@@ -20,6 +20,7 @@ const TrackerTab = lazy(() => import('./components/TrackerTab.tsx'));
 const StreaksTab = lazy(() => import('./components/StreaksTab.tsx'));
 const RecommendationsTab = lazy(() => import('./components/RecommendationsTab.tsx'));
 const AqalTab = lazy(() => import('./components/AqalTab.tsx'));
+const AQALLearningTab = lazy(() => import('./components/AQALLearningTab.tsx'));
 const MindToolsTab = lazy(() => import('./components/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./components/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./components/BodyToolsTab.tsx'));
@@ -1663,6 +1664,7 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
       case 'streaks': return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
       case 'recommendations': return <RecommendationsTab starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={Object.values(corePractices).flat()} addToStack={addToStack} personalizationSummary={currentPersonalizationSummary} />;
       case 'aqal': return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
+      case 'aqal-learning': return <AQALLearningTab />;
       case 'mind-tools': return <MindToolsTab
         setActiveWizard={setActiveWizardAndLink}
         attachmentAssessment={historyAttachment[historyAttachment.length - 1]}
