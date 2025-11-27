@@ -2,10 +2,14 @@
  * Model Fallback Utility
  * Manages fallback models for wizards and key features
  *
+ * Updated Model Hierarchy:
+ * PRIMARY: Grok 4.1 (x-ai/grok-4.1-fast) via OpenRouter
+ * FALLBACK: Gemini 2.5 (gemini-2.5-flash/pro) via Google API
+ *
  * Fallback Rules:
- * - DeepSeek --> Fallback to: xai/grok-4.1-fast (Coach primary model)
- * - Grok --> Fallback to: xai/grok-4.1-fast
- * - Gemini Model --> Fallback to: gpt-oss-120:exacto (via OpenRouter, bf16 quantization)
+ * - Grok 4.1 --> Fallback to: Gemini 2.5-flash (Google API)
+ * - DeepSeek --> Fallback to: Grok 4.1 (as before)
+ * - Gemini Model --> Fallback to: Grok 4.1 (reversed from original)
  */
 
 export type ModelProvider = 'google' | 'openrouter' | 'groq' | 'grok' | 'anthropic';
@@ -44,12 +48,26 @@ export function isGeminiModel(model: string): boolean {
 /**
  * Get the fallback model for a given primary model
  *
- * Rules:
- * - DeepSeek / Grok --> xai/grok-4.1-fast (OpenRouter)
- * - Gemini --> gpt-oss-120:exacto (OpenRouter)
+ * Updated Rules:
+ * - Grok 4.1 (x-ai/grok-4.1-fast) --> gemini-2.5-flash (Google API)
+ * - DeepSeek / Grok (other) --> xai/grok-4.1-fast (OpenRouter)
+ * - Gemini --> xai/grok-4.1-fast (OpenRouter) [reversed from original]
  * - Other --> returns the original model
  */
 export function getFallbackModel(primaryModel: string): FallbackConfig {
+  const lowerModel = primaryModel.toLowerCase();
+
+  // Grok 4.1 as primary --> fallback to Gemini
+  if (lowerModel.includes('grok-4.1') || lowerModel.includes('grok-4')) {
+    return {
+      model: primaryModel,
+      provider: 'openrouter',
+      fallbackModel: 'gemini-2.5-flash',
+      fallbackProvider: 'google',
+    };
+  }
+
+  // Other DeepSeek/Grok models --> fallback to Grok 4.1
   if (isDeepSeekOrGrokModel(primaryModel)) {
     return {
       model: primaryModel,
@@ -59,11 +77,12 @@ export function getFallbackModel(primaryModel: string): FallbackConfig {
     };
   }
 
+  // Gemini (legacy) --> fallback to Grok 4.1
   if (isGeminiModel(primaryModel)) {
     return {
       model: primaryModel,
       provider: 'google',
-      fallbackModel: 'openai/gpt-oss-120b:exacto',
+      fallbackModel: 'x-ai/grok-4.1-fast',
       fallbackProvider: 'openrouter',
     };
   }

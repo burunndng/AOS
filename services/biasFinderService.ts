@@ -15,9 +15,7 @@ import {
 } from '../types';
 import { getBiasById, getLikelyBiases, BIAS_LIBRARY } from '../data/biasLibrary';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
-
-// Initialize OpenRouter client for fallback
+// Initialize OpenRouter client for primary Grok 4.1 model
 let openRouter: OpenAI | null = null;
 
 function getOpenRouterClient(): OpenAI {
@@ -35,18 +33,32 @@ function getOpenRouterClient(): OpenAI {
   return openRouter;
 }
 
-async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'openai/gpt-oss-120b:exacto',
+      model: 'x-ai/grok-4.1-fast',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: { quantizations: ['bf16'] }
+      max_tokens: maxTokens
     });
     return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Grok 4.1 primary failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+// Initialize Google AI client for fallback
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
+
+async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    });
+    return response.text || '';
+  } catch (error) {
+    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -142,12 +154,11 @@ export async function generateOnboardingMessage(): Promise<string> {
 
 Keep it concise, clear, and analytical. Do NOT use markdown formatting - plain text only.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  return response.text;
+  try {
+    return await callGrokPrimary(prompt);
+  } catch (error) {
+    return await callGeminiFallback(prompt);
+  }
 }
 
 /**
@@ -164,12 +175,11 @@ export async function processTargetDecision(decision: string): Promise<string> {
 
 Keep it brief and analytical. Do NOT use markdown formatting - plain text only.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  return response.text;
+  try {
+    return await callGrokPrimary(prompt);
+  } catch (error) {
+    return await callGeminiFallback(prompt);
+  }
 }
 
 /**
@@ -187,12 +197,11 @@ export async function generateParameterRequest(): Promise<string> {
 
 Briefly explain why these parameters matter for accurate bias detection. Keep it analytical and concise. Do NOT use markdown formatting - plain text only.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  return response.text;
+  try {
+    return await callGrokPrimary(prompt);
+  } catch (error) {
+    return await callGeminiFallback(prompt);
+  }
 }
 
 /**
@@ -246,13 +255,15 @@ ${biasListText}
 
 Be conversational, transparent, and curious. Do NOT use markdown formatting - plain text only.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  let message: string;
+  try {
+    message = await callGrokPrimary(prompt);
+  } catch (error) {
+    message = await callGeminiFallback(prompt);
+  }
 
   return {
-    message: response.text,
+    message,
     hypotheses
   };
 }
@@ -305,12 +316,11 @@ Questions should be precise and curious, not leading. If they say something inte
 
 Do NOT use markdown formatting - plain text only.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  return response.text;
+  try {
+    return await callGrokPrimary(prompt);
+  } catch (error) {
+    return await callGeminiFallback(prompt);
+  }
 }
 
 /**
@@ -357,12 +367,12 @@ CONCLUSION: [your conclusion]
 CONFIDENCE: [numerical score 0-100]
 MESSAGE: [full message to user including reasoning and concurrence request]`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  const text = response.text;
+  let text: string;
+  try {
+    text = await callGrokPrimary(prompt);
+  } catch (error) {
+    text = await callGeminiFallback(prompt);
+  }
 
   // Parse the response
   const confidenceMatch = text.match(/CONFIDENCE:\s*(\d+)/);
@@ -420,15 +430,17 @@ Return your response as a JSON object with this structure:
   "nextTimeChecklist": ["concrete action 1", "concrete action 2", ...]
 }`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  let responseText: string;
+  try {
+    responseText = await callGrokPrimary(prompt);
+  } catch (error) {
+    responseText = await callGeminiFallback(prompt);
+  }
 
   // Parse JSON from response
   let reportData;
   try {
-    const jsonMatch = response.text.match(/\{[\s\S]*\}/);
+    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       reportData = JSON.parse(jsonMatch[0]);
     } else {
@@ -437,7 +449,7 @@ Return your response as a JSON object with this structure:
   } catch (error) {
     // Fallback if JSON parsing fails
     reportData = {
-      summary: response.text,
+      summary: responseText,
       recommendations: ['Review the decision-making process', 'Consider multiple perspectives'],
       nextTimeChecklist: ['Take time to reflect', 'Seek diverse viewpoints', 'Document your reasoning']
     };
@@ -510,20 +522,28 @@ ${biasListText}
 
 Be conversational, transparent, and curious. Do NOT use markdown formatting - plain text only.`;
 
-  const result = await ai.models.generateContentStream({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  // Try Grok first (non-streaming)
+  try {
+    const message = await callGrokPrimary(prompt);
+    yield message;
+    return { message, hypotheses };
+  } catch (error) {
+    // Fallback to Gemini streaming
+    const result = await ai.models.generateContentStream({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    });
 
-  let fullMessage = '';
-  for await (const chunk of result) {
-    if (chunk.text) {
-      fullMessage += chunk.text;
-      yield chunk.text;
+    let fullMessage = '';
+    for await (const chunk of result) {
+      if (chunk.text) {
+        fullMessage += chunk.text;
+        yield chunk.text;
+      }
     }
-  }
 
-  return { message: fullMessage, hypotheses };
+    return { message: fullMessage, hypotheses };
+  }
 }
 
 /**
@@ -574,20 +594,28 @@ Questions should be precise and curious, not leading. If they say something inte
 
 Do NOT use markdown formatting - plain text only.`;
 
-  const result = await ai.models.generateContentStream({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  // Try Grok first (non-streaming)
+  try {
+    const message = await callGrokPrimary(prompt);
+    yield message;
+    return message;
+  } catch (error) {
+    // Fallback to Gemini streaming
+    const result = await ai.models.generateContentStream({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    });
 
-  let fullMessage = '';
-  for await (const chunk of result) {
-    if (chunk.text) {
-      fullMessage += chunk.text;
-      yield chunk.text;
+    let fullMessage = '';
+    for await (const chunk of result) {
+      if (chunk.text) {
+        fullMessage += chunk.text;
+        yield chunk.text;
+      }
     }
-  }
 
-  return fullMessage;
+    return fullMessage;
+  }
 }
 
 /**
@@ -634,16 +662,24 @@ CONCLUSION: [your conclusion]
 CONFIDENCE: [numerical score 0-100]
 MESSAGE: [full message to user including reasoning and concurrence request]`;
 
-  const result = await ai.models.generateContentStream({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  // Try Grok first (non-streaming)
+  let fullMessage: string;
+  try {
+    fullMessage = await callGrokPrimary(prompt);
+    yield fullMessage;
+  } catch (error) {
+    // Fallback to Gemini streaming
+    const result = await ai.models.generateContentStream({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    });
 
-  let fullMessage = '';
-  for await (const chunk of result) {
-    if (chunk.text) {
-      fullMessage += chunk.text;
-      yield chunk.text;
+    fullMessage = '';
+    for await (const chunk of result) {
+      if (chunk.text) {
+        fullMessage += chunk.text;
+        yield chunk.text;
+      }
     }
   }
 
@@ -713,14 +749,21 @@ ${historyText}
 
 Stay analytical but warm. You're a guide, not a robot. Do NOT use markdown formatting - plain text only.`;
 
-  const result = await ai.models.generateContentStream({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  // Try Grok first (non-streaming)
+  try {
+    const message = await callGrokPrimary(prompt);
+    yield message;
+  } catch (error) {
+    // Fallback to Gemini streaming
+    const result = await ai.models.generateContentStream({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    });
 
-  for await (const chunk of result) {
-    if (chunk.text) {
-      yield chunk.text;
+    for await (const chunk of result) {
+      if (chunk.text) {
+        yield chunk.text;
+      }
     }
   }
 }
@@ -749,12 +792,12 @@ export async function generateAudioForBiasFinder(
 
     const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (!base64Audio) {
-      throw new Error('Failed to generate audio');
+      throw new Error('Failed to generate audio - no audio data in response');
     }
     return base64Audio;
   } catch (error) {
     console.error('Audio generation error:', error);
-    throw new Error('Failed to generate audio for response');
+    throw new Error(`Failed to generate audio for response: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -821,12 +864,12 @@ Create a 10-minute guided practice session that helps the user:
 
 Write the complete script now.`;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-
-  const script = response.text;
+  let script: string;
+  try {
+    script = await callGrokPrimary(prompt, 4000);
+  } catch (error) {
+    script = await callGeminiFallback(prompt, 4000);
+  }
 
   // Estimate duration (roughly 150 words per minute for spoken content)
   const estimatedDuration = Math.max(10, Math.ceil(script.split(' ').length / 150));

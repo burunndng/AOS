@@ -49,8 +49,8 @@ interface ProviderConfig {
 // Default provider configurations
 const PROVIDER_CONFIGS: Record<BigMindProvider, ProviderConfig> = {
   google: {
-    provider: 'google',
-    model: 'gemini-2.5-flash-lite',
+    provider: 'openrouter',
+    model: 'x-ai/grok-4.1-fast',
     maxTokens: 1000,
     temperature: 0.7
   },
@@ -217,12 +217,40 @@ Respond as the Guide. Keep your response to 1-3 sentences, focused on the curren
 }
 
 /**
- * Generate response using Google's Gemini API
+ * Generate response using Grok via OpenRouter with Gemini fallback
  */
 async function generateGoogleResponse(
   userPrompt: string,
   onStreamChunk?: (chunk: string) => void
 ): Promise<BigMindResponseResult> {
+  // Try Grok 4.1 via OpenRouter first
+  try {
+    const messages = buildMessagesWithSystem(
+      BIG_MIND_SYSTEM_PROMPT,
+      [{ role: 'user' as const, content: userPrompt }]
+    );
+
+    const response = await generateOpenRouterResponse(
+      messages,
+      onStreamChunk,
+      {
+        model: 'x-ai/grok-4.1-fast',
+        maxTokens: 1000,
+        temperature: 0.7
+      }
+    );
+
+    if (response.success) {
+      return { success: true, text: response.text };
+    }
+
+    // If Grok fails, fall through to Gemini fallback
+    console.warn('Grok via OpenRouter failed, falling back to Gemini:', response.error);
+  } catch (error) {
+    console.warn('Grok via OpenRouter error, falling back to Gemini:', error);
+  }
+
+  // Fallback to Gemini
   try {
     // Use streaming if callback provided
     if (onStreamChunk) {
@@ -253,7 +281,7 @@ async function generateGoogleResponse(
     return {
       success: false,
       text: '',
-      error: `Google API error: ${errorMessage}`
+      error: `Both Grok and Gemini failed: ${errorMessage}`
     };
   }
 }
@@ -433,7 +461,7 @@ Please provide a JSON response with:
 Return ONLY valid JSON.`;
 
     let responseText: string;
-    
+
     if (provider === 'groq') {
       // Use Groq for summarization
       const groqResponse = await getGroqClient().chat.completions.create({
@@ -453,35 +481,60 @@ Return ONLY valid JSON.`;
       });
       responseText = groqResponse.choices[0]?.message?.content || '{}';
     } else {
-      // Use Google for summarization
-      const googleResponse = await getGoogleAIClient().models.generateContent({
-        model: 'gemini-2.5-flash-lite',
-        contents: summarizationPrompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              primaryVoices: { type: Type.ARRAY, items: { type: Type.STRING } },
-              witnessPerspective: { type: Type.STRING },
-              integrationCommitments: { type: Type.ARRAY, items: { type: Type.STRING } },
-              recommendedPractices: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    practiceName: { type: Type.STRING },
-                    rationale: { type: Type.STRING }
-                  },
-                  required: ['practiceName', 'rationale']
-                }
-              }
-            },
-            required: ['primaryVoices', 'witnessPerspective', 'integrationCommitments', 'recommendedPractices']
+      // Try Grok 4.1 via OpenRouter first
+      try {
+        const messages = buildMessagesWithSystem(
+          'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.',
+          [{ role: 'user' as const, content: summarizationPrompt }]
+        );
+
+        const grokResponse = await generateOpenRouterResponse(
+          messages,
+          undefined,
+          {
+            model: 'x-ai/grok-4.1-fast',
+            maxTokens: 1500,
+            temperature: 0.3
           }
+        );
+
+        if (grokResponse.success) {
+          responseText = grokResponse.text;
+        } else {
+          throw new Error(grokResponse.error);
         }
-      });
-      responseText = googleResponse.text;
+      } catch (grokError) {
+        // Fallback to Gemini if Grok fails
+        console.warn('Grok via OpenRouter failed for summarization, falling back to Gemini:', grokError);
+        const googleResponse = await getGoogleAIClient().models.generateContent({
+          model: 'gemini-2.5-flash-lite',
+          contents: summarizationPrompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                primaryVoices: { type: Type.ARRAY, items: { type: Type.STRING } },
+                witnessPerspective: { type: Type.STRING },
+                integrationCommitments: { type: Type.ARRAY, items: { type: Type.STRING } },
+                recommendedPractices: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      practiceName: { type: Type.STRING },
+                      rationale: { type: Type.STRING }
+                    },
+                    required: ['practiceName', 'rationale']
+                  }
+                }
+              },
+              required: ['primaryVoices', 'witnessPerspective', 'integrationCommitments', 'recommendedPractices']
+            }
+          }
+        });
+        responseText = googleResponse.text;
+      }
     }
 
     const parsed = JSON.parse(responseText);
