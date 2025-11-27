@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 interface HeroProps {
   data: {
@@ -14,13 +13,7 @@ export default function HeroSection({ data }: HeroProps) {
     <section className="py-20 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-indigo-50 to-slate-50">
       <div className="max-w-4xl mx-auto">
         {/* SVG Placeholder for Human Map */}
-        <motion.div
-          className="flex justify-center mb-12"
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className="flex justify-center mb-12">
           <svg
             width="200"
             height="200"
@@ -40,40 +33,22 @@ export default function HeroSection({ data }: HeroProps) {
             {/* Heart */}
             <circle cx="100" cy="100" r="8" fill="currentColor" opacity="0.6" />
           </svg>
-        </motion.div>
+        </div>
 
         {/* Title */}
-        <motion.h1
-          className="text-5xl md:text-6xl font-bold text-center text-slate-900 mb-4"
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <h1 className="text-5xl md:text-6xl font-bold text-center text-slate-900 mb-4">
           {data.title}
-        </motion.h1>
+        </h1>
 
         {/* Subtitle */}
-        <motion.h2
-          className="text-2xl md:text-3xl font-semibold text-center text-indigo-600 mb-8"
-          initial={{ opacity: 0, y: -15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
+        <h2 className="text-2xl md:text-3xl font-semibold text-center text-indigo-600 mb-8">
           {data.subtitle}
-        </motion.h2>
+        </h2>
 
         {/* Body */}
-        <motion.p
-          className="text-lg text-slate-700 text-center leading-relaxed max-w-3xl mx-auto"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
+        <p className="text-lg text-slate-700 text-center leading-relaxed max-w-3xl mx-auto">
           {data.body}
-        </motion.p>
+        </p>
       </div>
     </section>
   );
