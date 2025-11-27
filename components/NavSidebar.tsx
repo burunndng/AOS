@@ -44,6 +44,7 @@ const navItems = [
     { id: 'aqal', label: 'AQAL Report', icon: BookOpen },
     { id: 'journal', label: 'Insight Journal', icon: Book },
     { id: 'quiz', label: 'ILP Graph Quiz', icon: HelpCircle, group: 'Learning' },
+    { id: 'aqal-learning', label: 'AQAL Explorer', icon: BookOpen, group: 'Learning' },
     { id: 'journey', label: 'The Journey', icon: Map, group: 'Learning' },
     { id: 'mind-tools', label: 'Mind Tools', icon: BrainCircuit, group: 'Toolkits' },
     { id: 'shadow-tools', label: 'Shadow Tools', icon: Shield },
