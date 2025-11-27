@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import HeroSection from './integralTheory/HeroSection';
 import LevelsSection from './integralTheory/LevelsSection';
 import LinesSection from './integralTheory/LinesSection';
@@ -86,62 +85,37 @@ const integralData = {
 };
 
 export default function IntegralTheory() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: 'easeOut' },
-    },
-  };
-
   return (
-    <motion.div
-      className="w-full bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
+    <div className="w-full bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
       {/* Hero Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn">
         <HeroSection data={integralData.hero} />
-      </motion.div>
+      </div>
 
       {/* Levels Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn" style={{ animationDelay: '0.1s' }}>
         <LevelsSection data={integralData.levels} />
-      </motion.div>
+      </div>
 
       {/* Lines Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn" style={{ animationDelay: '0.2s' }}>
         <LinesSection data={integralData.lines} />
-      </motion.div>
+      </div>
 
       {/* States Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn" style={{ animationDelay: '0.3s' }}>
         <StatesSection data={integralData.states} />
-      </motion.div>
+      </div>
 
       {/* Types & Shadow Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn" style={{ animationDelay: '0.4s' }}>
         <TypesShadowSection data={integralData.typesShadow} />
-      </motion.div>
+      </div>
 
       {/* Synthesis Section */}
-      <motion.div variants={itemVariants}>
+      <div className="animate-fadeIn" style={{ animationDelay: '0.5s' }}>
         <SynthesisSection data={integralData.synthesis} />
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
