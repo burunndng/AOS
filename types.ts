@@ -85,6 +85,7 @@ export type ActiveTab =
   | 'streaks'
   | 'recommendations'
   | 'aqal'
+  | 'aqal-learning'
   | 'mind-tools'
   | 'shadow-tools'
   | 'body-tools'
