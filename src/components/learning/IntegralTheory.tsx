@@ -84,38 +84,19 @@ const integralData = {
   }
 };
 
-export default function IntegralTheory() {
+interface IntegralTheoryProps {
+  onNavigateToBrowse?: () => void;
+}
+
+export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryProps) {
   return (
-    <div className="w-full bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
-      {/* Hero Section */}
-      <div className="animate-fadeIn">
-        <HeroSection data={integralData.hero} />
-      </div>
-
-      {/* Levels Section */}
-      <div className="animate-fadeIn" style={{ animationDelay: '0.1s' }}>
-        <LevelsSection data={integralData.levels} />
-      </div>
-
-      {/* Lines Section */}
-      <div className="animate-fadeIn" style={{ animationDelay: '0.2s' }}>
-        <LinesSection data={integralData.lines} />
-      </div>
-
-      {/* States Section */}
-      <div className="animate-fadeIn" style={{ animationDelay: '0.3s' }}>
-        <StatesSection data={integralData.states} />
-      </div>
-
-      {/* Types & Shadow Section */}
-      <div className="animate-fadeIn" style={{ animationDelay: '0.4s' }}>
-        <TypesShadowSection data={integralData.typesShadow} />
-      </div>
-
-      {/* Synthesis Section */}
-      <div className="animate-fadeIn" style={{ animationDelay: '0.5s' }}>
-        <SynthesisSection data={integralData.synthesis} />
-      </div>
+    <div className="bg-slate-50 min-h-screen">
+      <HeroSection data={integralData.hero} />
+      <LevelsSection data={integralData.levels} />
+      <LinesSection data={integralData.lines} />
+      <StatesSection data={integralData.states} />
+      <TypesShadowSection data={integralData.typesShadow} />
+      <SynthesisSection data={integralData.synthesis} onBuildRoutine={onNavigateToBrowse} />
     </div>
   );
 }

@@ -1666,7 +1666,7 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
       case 'recommendations': return <RecommendationsTab starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={Object.values(corePractices).flat()} addToStack={addToStack} personalizationSummary={currentPersonalizationSummary} />;
       case 'aqal': return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
       case 'aqal-learning': return <AQALLearningTab />;
-      case 'integral-theory': return <IntegralTheoryTab />;
+      case 'integral-theory': return <IntegralTheoryTab onNavigateToBrowse={() => setActiveTab('browse')} />;
       case 'mind-tools': return <MindToolsTab
         setActiveWizard={setActiveWizardAndLink}
         attachmentAssessment={historyAttachment[historyAttachment.length - 1]}

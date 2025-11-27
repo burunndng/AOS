@@ -16,6 +16,7 @@ interface SynthesisProps {
     grid: GridItem[];
     cta: string;
   };
+  onBuildRoutine?: () => void;
 }
 
 const gridColors = [
@@ -32,7 +33,7 @@ const gridBgHover = [
   'hover:from-slate-200 hover:to-slate-300'
 ];
 
-export default function SynthesisSection({ data }: SynthesisProps) {
+export default function SynthesisSection({ data, onBuildRoutine }: SynthesisProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const toggleExpand = (index: number) => {
@@ -117,7 +118,7 @@ export default function SynthesisSection({ data }: SynthesisProps) {
 
         {/* CTA Button */}
         <div className="flex justify-center">
-          <button className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-bold py-4 px-8 rounded-lg shadow-lg text-lg transition-all duration-200 hover:scale-105 active:scale-95">
+          <button onClick={onBuildRoutine} className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-bold py-4 px-8 rounded-lg shadow-lg text-lg transition-all duration-200 hover:scale-105 active:scale-95">
             {data.cta}
           </button>
         </div>
