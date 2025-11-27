@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 
 interface Axis {
   label: string;
@@ -121,13 +120,7 @@ export default function LinesSection({ data }: LinesProps) {
     <section className="py-20 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-slate-50 to-white">
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
-        <motion.div
-          className="mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className="mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-2">
             {data.title}
           </h2>
@@ -137,52 +130,30 @@ export default function LinesSection({ data }: LinesProps) {
           <p className="text-lg text-slate-700 leading-relaxed">
             {data.description}
           </p>
-        </motion.div>
+        </div>
 
         {/* Radar Chart */}
-        <motion.div
-          className="mb-12 bg-white p-8 rounded-lg shadow-sm border border-slate-200"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className="mb-12 bg-white p-8 rounded-lg shadow-sm border border-slate-200">
           <RadarChart />
-        </motion.div>
+        </div>
 
         {/* Axes Descriptions */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           {data.axes.map((axis, index) => (
-            <motion.div
+            <div
               key={index}
               className="p-4 bg-indigo-50 rounded-lg border border-indigo-200"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.05 }}
             >
               <h4 className="font-bold text-slate-900 mb-2">{axis.label}</h4>
               <p className="text-sm text-slate-700">{axis.desc}</p>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Caption */}
-        <motion.p
-          className="text-center text-lg text-slate-700 italic px-4 py-6 bg-slate-100 rounded-lg"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
+        <p className="text-center text-lg text-slate-700 italic px-4 py-6 bg-slate-100 rounded-lg">
           {data.caption}
-        </motion.p>
+        </p>
       </div>
     </section>
   );
