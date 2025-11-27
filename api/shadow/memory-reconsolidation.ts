@@ -1,15 +1,74 @@
 /**
  * Shadow Memory Reconsolidation API Endpoints
  * Provides stateless endpoints for implicit belief extraction, contradiction mining,
- * and session completion acknowledgements using Gemini API
+ * and session completion acknowledgements using Grok 4.1 (primary) and Gemini (fallback)
  */
 
 import { GoogleGenAI, Type } from '@google/genai';
 import type { ImplicitBelief, ContradictionInsight, SessionCompletionSummary } from './types';
 
+// Initialize OpenRouter client for Grok 4.1
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY,
 });
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+/**
+ * Call Grok 4.1 via OpenRouter as primary AI provider
+ */
+async function callGrokPrimary(prompt: string, maxTokens: number = 4000): Promise<string> {
+  if (!OPENROUTER_API_KEY) {
+    throw new Error('OpenRouter API key not configured');
+  }
+
+  const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': process.env.APP_URL || 'http://localhost:3000',
+      'X-Title': 'AOS Shadow Work',
+    },
+    body: JSON.stringify({
+      model: 'x-ai/grok-beta',
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+      max_tokens: maxTokens,
+      temperature: 0.7,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0]?.message?.content || '';
+}
+
+/**
+ * Call Gemini as fallback with schema validation
+ */
+async function callGeminiFallback(prompt: string, config: any): Promise<string> {
+  const response = await ai.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: prompt,
+    config,
+  });
+
+  return response.text;
+}
 
 // ============================================
 // EXTRACT BELIEFS ENDPOINT
@@ -58,12 +117,44 @@ Extract implicit beliefs that are embedded in this narrative. For each belief, i
 5. Limiting patterns that result from this belief
 6. Depth assessment (surface, moderate, or deep)
 
-Return a JSON array of beliefs with proper structure.`;
+Return a JSON object with this exact structure:
+{
+  "beliefs": [
+    {
+      "id": "unique-id",
+      "belief": "core belief statement",
+      "emotionalCharge": 1-10,
+      "bodyLocation": "body location or unknown",
+      "originStory": "origin story",
+      "limitingPatterns": ["pattern1", "pattern2"],
+      "depth": "surface|moderate|deep"
+    }
+  ],
+  "summary": "brief summary of extracted beliefs"
+}`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
+    let result: ExtractBeliefsResponse;
+
+    // Try Grok first
+    try {
+      console.log('[Memory Reconsolidation] Attempting with Grok 4.1...');
+      const grokResponse = await callGrokPrimary(prompt, 4000);
+
+      // Parse JSON manually
+      const parsedResponse = JSON.parse(grokResponse);
+
+      // Validate structure
+      if (!parsedResponse.beliefs || !Array.isArray(parsedResponse.beliefs)) {
+        throw new Error('Invalid response structure from Grok');
+      }
+
+      result = parsedResponse as ExtractBeliefsResponse;
+      console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
+    } catch (grokError) {
+      // Fall back to Gemini with schema validation
+      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+
+      const geminiResponse = await callGeminiFallback(prompt, {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -91,10 +182,11 @@ Return a JSON array of beliefs with proper structure.`;
           },
           required: ['beliefs', 'summary'],
         },
-      },
-    });
+      });
 
-    const result = JSON.parse(response.text) as ExtractBeliefsResponse;
+      result = JSON.parse(geminiResponse) as ExtractBeliefsResponse;
+      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
+    }
 
     // Validate and normalize response
     if (!Array.isArray(result.beliefs)) {
@@ -169,15 +261,43 @@ For each belief, provide:
 3. Regulation cues: Somatic (body-based) and cognitive resources that support the new truth
 4. Juxtaposition prompts: Prompts designed to juxtapose the old belief with new evidence
 
-Return a JSON object with:
-- contradictions: array of objects with beliefId, anchors[], newTruths[], regulationCues[], juxtapositionPrompts[]
-- juxtapositionCyclePrompts: array of full prompts for the juxtaposition meditation/cycle
-- integrationGuidance: guidance on embodying and integrating these new truths`;
+Return a JSON object with this exact structure:
+{
+  "contradictions": [
+    {
+      "beliefId": "belief-id",
+      "anchors": ["anchor1", "anchor2"],
+      "newTruths": ["truth1", "truth2"],
+      "regulationCues": ["cue1", "cue2"],
+      "juxtapositionPrompts": ["prompt1", "prompt2"]
+    }
+  ],
+  "juxtapositionCyclePrompts": ["full prompt 1", "full prompt 2"],
+  "integrationGuidance": "guidance on embodying and integrating these new truths"
+}`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
+    let result: MineContradictionsResponse;
+
+    // Try Grok first
+    try {
+      console.log('[Memory Reconsolidation] Attempting with Grok 4.1...');
+      const grokResponse = await callGrokPrimary(prompt, 5000);
+
+      // Parse JSON manually
+      const parsedResponse = JSON.parse(grokResponse);
+
+      // Validate structure
+      if (!parsedResponse.contradictions || !Array.isArray(parsedResponse.contradictions)) {
+        throw new Error('Invalid response structure from Grok');
+      }
+
+      result = parsedResponse as MineContradictionsResponse;
+      console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
+    } catch (grokError) {
+      // Fall back to Gemini with schema validation
+      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+
+      const geminiResponse = await callGeminiFallback(prompt, {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -207,10 +327,11 @@ Return a JSON object with:
           },
           required: ['contradictions', 'juxtapositionCyclePrompts', 'integrationGuidance'],
         },
-      },
-    });
+      });
 
-    const result = JSON.parse(response.text) as MineContradictionsResponse;
+      result = JSON.parse(geminiResponse) as MineContradictionsResponse;
+      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
+    }
 
     // Validate response
     if (!Array.isArray(result.contradictions)) {
@@ -268,17 +389,37 @@ Session completion data:
 - Intensity shift: ${payload.intensityShift} points
 - Integration choice: ${payload.integrationChoice}${notesContext}${sessionContext}
 
-Create a JSON response with:
-1. acknowledgement: A compassionate acknowledgement of the work done (2-3 sentences)
-2. closingPrompt: A final grounding or integration prompt (1-2 sentences)
-3. integrationReminder: A brief reminder for how to carry this work forward (1-2 sentences)
+Create a JSON response with this exact structure:
+{
+  "acknowledgement": "A compassionate acknowledgement of the work done (2-3 sentences)",
+  "closingPrompt": "A final grounding or integration prompt (1-2 sentences)",
+  "integrationReminder": "A brief reminder for how to carry this work forward (1-2 sentences)"
+}
 
 Make the response warm, affirming, and genuinely supportive.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
+    let result: CompleteSessionResponse;
+
+    // Try Grok first
+    try {
+      console.log('[Memory Reconsolidation] Attempting with Grok 4.1...');
+      const grokResponse = await callGrokPrimary(prompt, 2000);
+
+      // Parse JSON manually
+      const parsedResponse = JSON.parse(grokResponse);
+
+      // Validate structure
+      if (!parsedResponse.acknowledgement || !parsedResponse.closingPrompt || !parsedResponse.integrationReminder) {
+        throw new Error('Invalid response structure from Grok');
+      }
+
+      result = parsedResponse as CompleteSessionResponse;
+      console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
+    } catch (grokError) {
+      // Fall back to Gemini with schema validation
+      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+
+      const geminiResponse = await callGeminiFallback(prompt, {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -289,10 +430,11 @@ Make the response warm, affirming, and genuinely supportive.`;
           },
           required: ['acknowledgement', 'closingPrompt', 'integrationReminder'],
         },
-      },
-    });
+      });
 
-    const result = JSON.parse(response.text) as CompleteSessionResponse;
+      result = JSON.parse(geminiResponse) as CompleteSessionResponse;
+      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
+    }
 
     // Validate response
     if (!result.acknowledgement || !result.closingPrompt || !result.integrationReminder) {
