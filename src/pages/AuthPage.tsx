@@ -63,7 +63,14 @@ export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
       const data: AuthResponse = await response.json();
 
       if (!data.success) {
-        setError(data.error || 'Authentication failed');
+        // Provide helpful error messages
+        let errorMessage = data.error || 'Authentication failed';
+
+        if (response.status === 503) {
+          errorMessage = 'Backend database not configured. In development, set DATABASE_URL in your .env file.';
+        }
+
+        setError(errorMessage);
         return;
       }
 
