@@ -21,6 +21,7 @@ import {
     HelpCircle,
     Map,
     Book,
+    LogOut,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 
@@ -185,6 +186,19 @@ export default function NavSidebar({ activeTab, setActiveTab, onExport, onImport
                      <button onClick={onReset} className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
                         <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
                         <span>Reset App</span>
+                    </button>
+                    <button
+                        onClick={() => {
+                            localStorage.removeItem('token');
+                            localStorage.removeItem('userId');
+                            localStorage.removeItem('email');
+                            window.location.href = '/';
+                        }}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}
+                    >
+                        <LogOut size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                        <span>Sign Out</span>
                     </button>
                 </div>
             </div>
