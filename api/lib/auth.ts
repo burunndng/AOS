@@ -8,13 +8,13 @@ import { promisify } from 'util';
 
 const pbkdf2 = promisify(crypto.pbkdf2);
 
-// JWT_SECRET MUST be set in production - no default fallback for security
+// JWT_SECRET MUST be set - fail fast if missing
 const JWT_SECRET = process.env.JWT_SECRET?.trim();
 if (!JWT_SECRET) {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('CRITICAL: JWT_SECRET environment variable must be set in production');
-  }
-  console.warn('[Auth] WARNING: JWT_SECRET not set. Using temporary secret for development only.');
+  throw new Error(
+    'CRITICAL: JWT_SECRET environment variable must be set. ' +
+    'Generate one with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+  );
 }
 
 /**
