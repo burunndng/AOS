@@ -54,15 +54,22 @@ model Embedding {
 }
 
 model Practice {
-  id        String   @id @default(cuid())
-  name      String
-  description String?
-  why       String?
-  how       String[]
-  difficulty String?
-  roi       String?
+  id                    String   @id @default(cuid())
+  name                  String
+  description           String?
+  why                   String?
+  evidence              String?
+  how                   String[]
+  difficulty            String?  // beginner, intermediate, advanced
+  affectsSystem         String[] // nervous-system, hormones, cognition, etc
+  roi                   String?  // EXTREME, VERY HIGH, HIGH
+  duration              Int?     // minutes
+  timePerWeek           Float?   // hours per week expected
+  customizationQuestion String?
+  imageUrl              String?
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("practices")
 }

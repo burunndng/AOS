@@ -223,6 +223,42 @@ export class Database {
   }
 
   // ============================================
+  // EMBEDDING OPERATIONS
+  // ============================================
+
+  async addEmbedding(
+    userId: string,
+    vector: number[],
+    text: string,
+    metadata?: Record<string, any>,
+  ): Promise<string> {
+    const result = await prisma.embedding.create({
+      data: {
+        userId,
+        vector,
+        text,
+        metadata,
+      },
+    });
+    console.log(`[DB] Added embedding: ${result.id} for user: ${userId}`);
+    return result.id;
+  }
+
+  async getEmbeddings(userId: string): Promise<Array<{ id: string; vector: number[]; text: string; metadata?: Record<string, any>; createdAt: Date }>> {
+    const embeddings = await prisma.embedding.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return embeddings;
+  }
+
+  async getEmbeddingCount(userId: string): Promise<number> {
+    return prisma.embedding.count({
+      where: { userId },
+    });
+  }
+
+  // ============================================
   // UTILITY METHODS
   // ============================================
 

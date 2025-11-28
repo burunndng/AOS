@@ -1,17 +1,18 @@
 /**
  * Seed Practices Script
- * Seeds all practices from frontend constants into MongoDB and indexes in Pinecone
+ * Seeds all practices from frontend constants into PostgreSQL database
+ * Optionally indexes them in Upstash Vector for semantic search
  * Run with: npx ts-node scripts/seed-practices.ts
  */
 
 import { initializeDatabase, getDatabase } from '../api/lib/db.js';
-import { initializePinecone, batchUpsertVectors } from '../api/lib/pinecone.js';
+import { initializeUpstash, batchUpsertVectors } from '../api/lib/upstash-vector.js';
 import { generateEmbeddingWithMetadata } from '../api/lib/embeddings.js';
-import type { PracticeDocument, PineconeVector, PineconeVectorMetadata } from '../api/lib/types.js';
+import type { PineconeVector, PineconeVectorMetadata } from '../api/lib/types.js';
 import { practices as allPractices } from '../constants.js';
 
 /**
- * Convert practices from constants into PracticeDocument format
+ * Convert practices from constants into database format
  */
 function getPracticesData(): any[] {
   const practicesArray: any[] = [];
@@ -27,23 +28,18 @@ function getPracticesData(): any[] {
           category: category,
           why: practice.why || '',
           evidence: typeof practice.evidence === 'string'
-            ? [practice.evidence]
+            ? practice.evidence
             : Array.isArray(practice.evidence)
-              ? practice.evidence
-              : [],
+              ? practice.evidence.join('; ')
+              : '',
           roi: practice.roi || 'MEDIUM',
           difficulty: practice.difficulty || 'Medium',
-          duration: practice.timePerWeek ? Math.round(practice.timePerWeek * 60) : 0,
+          duration: practice.timePerWeek ? Math.round(practice.timePerWeek * 60) : undefined,
+          timePerWeek: practice.timePerWeek,
           how: practice.how || [],
           customizationQuestion: practice.customizationQuestion || '',
           affectsSystem: practice.affectsSystem || [],
-          frameworks: [],
-          tags: [
-            category,
-            ...(practice.affectsSystem || []),
-            practice.roi?.toLowerCase(),
-            practice.difficulty?.toLowerCase(),
-          ].filter(Boolean),
+          imageUrl: practice.imageUrl || undefined,
         });
       }
     }
@@ -62,41 +58,41 @@ async function seedPractices(): Promise<void> {
     // Initialize services
     console.log('📦 Initializing services...');
     const db = await initializeDatabase();
-    await initializePinecone();
+    await initializeUpstash();
 
     // Get all practices
     const practicesData = getPracticesData();
     console.log(`✓ Found ${practicesData.length} practices to seed\n`);
 
-    // Create practice documents and vectors
-    const practiceDocuments: PracticeDocument[] = [];
+    // Create practice records and vectors
     const vectors: PineconeVector[] = [];
 
     for (let i = 0; i < practicesData.length; i++) {
       const practice = practicesData[i];
 
       try {
-        // Create practice document
-        const document: PracticeDocument = {
+        // Map to Prisma schema fields
+        const practiceRecord = {
           id: practice.id,
-          title: practice.name,
+          name: practice.name,
           description: practice.description,
-          category: practice.category,
-          difficulty: (practice.difficulty || 'Medium') as any,
-          duration: practice.duration || 10,
-          instructions: practice.how || [],
-          evidence: practice.evidence || [],
-          roi: practice.roi || 'MEDIUM',
-          frameworks: practice.frameworks || [],
-          tags: practice.tags || [],
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          why: practice.why,
+          evidence: practice.evidence,
+          how: practice.how,
+          difficulty: practice.difficulty,
+          affectsSystem: practice.affectsSystem,
+          roi: practice.roi,
+          duration: practice.duration,
+          timePerWeek: practice.timePerWeek,
+          customizationQuestion: practice.customizationQuestion,
+          imageUrl: practice.imageUrl,
         };
 
-        practiceDocuments.push(document);
+        // Save to database
+        await db.addPractice(practiceRecord);
 
         // Generate embedding from practice content
-        const summary = `${practice.name}. ${practice.description}. ${practice.why}. Evidence: ${practice.evidence.join('; ')}`;
+        const summary = `${practice.name}. ${practice.description}. ${practice.why}. Evidence: ${practice.evidence}`;
         const embeddingResult = await generateEmbeddingWithMetadata(summary, {
           type: 'practice',
           practiceId: practice.id,
@@ -106,12 +102,11 @@ async function seedPractices(): Promise<void> {
           duration: practice.duration,
           evidence: practice.evidence,
           roi: practice.roi,
-          frameworks: practice.frameworks,
-          tags: practice.tags,
+          affectsSystem: practice.affectsSystem,
           description: practice.description,
         } as PineconeVectorMetadata);
 
-        // Create vector
+        // Create vector for semantic search
         const vector: PineconeVector = {
           id: `practice-${practice.id}`,
           values: embeddingResult.embedding,
@@ -133,13 +128,8 @@ async function seedPractices(): Promise<void> {
 
     console.log('\n');
 
-    // Insert into database
-    console.log(`📝 Inserting ${practiceDocuments.length} practices into database...`);
-    const insertedIds = await db.addPractices(practiceDocuments);
-    console.log(`✓ Inserted ${insertedIds.length} practices`);
-
-    // Insert into Pinecone
-    console.log(`📍 Indexing ${vectors.length} practices in Pinecone...`);
+    // Insert vectors into Upstash Vector for semantic search
+    console.log(`📍 Indexing ${vectors.length} practices in vector store...`);
     let indexed = 0;
     await batchUpsertVectors(vectors, 50, (current, total) => {
       const progress = (current / total) * 100;
@@ -148,14 +138,14 @@ async function seedPractices(): Promise<void> {
         `\rIndexing: ${progress.toFixed(1)}% (${current}/${total})`,
       );
     });
-    console.log(`\n✓ All ${indexed} practices indexed in Pinecone`);
+    console.log(`\n✓ All ${indexed} practices indexed in vector store`);
 
     // Get stats
     const stats = await db.getStats();
     console.log(`\n📊 SEED SUMMARY:`);
     console.log(`  • Practices in database: ${stats.practicesCount}`);
-    console.log(`  • Frameworks in database: ${stats.frameworksCount}`);
-    console.log(`  • User sessions indexed: ${stats.userSessionsCount}`);
+    console.log(`  • User sessions: ${stats.userSessionsCount}`);
+    console.log(`  • Embeddings stored: ${stats.embeddingsCount}`);
     console.log(`\n✅ SEEDING COMPLETE!\n`);
 
   } catch (error) {
