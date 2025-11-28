@@ -1,4 +1,5 @@
 import React from 'react';
+import { Compass } from 'lucide-react';
 
 interface HeroProps {
   data: {
@@ -8,48 +9,28 @@ interface HeroProps {
   };
 }
 
-export default function HeroSection({ data }: HeroProps) {
-  return (
-    <section className="py-20 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-indigo-50 to-slate-50">
-      <div className="max-w-4xl mx-auto">
-        {/* SVG Placeholder for Human Map */}
-        <div className="flex justify-center mb-12">
-          <svg
-            width="200"
-            height="200"
-            viewBox="0 0 200 200"
-            className="text-indigo-400"
-          >
-            {/* Head */}
-            <circle cx="100" cy="50" r="25" fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="2" />
-            {/* Body */}
-            <rect x="85" y="80" width="30" height="40" fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="2" />
-            {/* Arms */}
-            <line x1="85" y1="90" x2="50" y2="90" stroke="currentColor" strokeWidth="2" opacity="0.5" />
-            <line x1="115" y1="90" x2="150" y2="90" stroke="currentColor" strokeWidth="2" opacity="0.5" />
-            {/* Legs */}
-            <line x1="90" y1="120" x2="85" y2="160" stroke="currentColor" strokeWidth="2" opacity="0.5" />
-            <line x1="110" y1="120" x2="115" y2="160" stroke="currentColor" strokeWidth="2" opacity="0.5" />
-            {/* Heart */}
-            <circle cx="100" cy="100" r="8" fill="currentColor" opacity="0.6" />
-          </svg>
-        </div>
+export const HeroSection: React.FC<HeroProps> = ({ data }) => (
+  <div className="relative text-center py-20 overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-900/20 to-slate-950 border border-indigo-500/10">
+    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl -z-10" />
 
-        {/* Title */}
-        <h1 className="text-5xl md:text-6xl font-bold text-center text-slate-900 mb-4">
-          {data.title}
-        </h1>
+    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm font-medium mb-8">
+      <Compass size={16} />
+      <span>{data.subtitle}</span>
+    </div>
 
-        {/* Subtitle */}
-        <h2 className="text-2xl md:text-3xl font-semibold text-center text-indigo-600 mb-8">
-          {data.subtitle}
-        </h2>
+    <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-200 to-slate-400">
+      {data.title}
+    </h1>
 
-        {/* Body */}
-        <p className="text-lg text-slate-700 text-center leading-relaxed max-w-3xl mx-auto">
-          {data.body}
-        </p>
-      </div>
-    </section>
-  );
-}
+    <p className="max-w-2xl mx-auto text-lg text-slate-400 leading-relaxed mb-10">
+      {data.body}
+    </p>
+
+    <div className="flex justify-center gap-4 text-sm font-semibold text-slate-500 uppercase tracking-widest">
+      <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-500"/> Body</span>
+      <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-blue-500"/> Mind</span>
+      <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-purple-500"/> Spirit</span>
+      <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500"/> Shadow</span>
+    </div>
+  </div>
+);
