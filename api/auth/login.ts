@@ -34,7 +34,8 @@ export async function login(req: Request, res: Response) {
     }
 
     // Verify password
-    if (!verifyPassword(password, user.passwordHash)) {
+    const isPasswordValid = await verifyPassword(password, user.passwordHash);
+    if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
         error: 'Invalid email or password',
