@@ -6,8 +6,8 @@
  */
 
 import type { Request, Response } from 'express';
-import { prisma } from '../lib/db.ts';
-import { verifyPassword, generateToken } from '../lib/auth.ts';
+import { prisma } from '../lib/db';
+import { verifyPassword, generateToken } from '../lib/auth';
 
 export async function login(req: Request, res: Response) {
   try {
