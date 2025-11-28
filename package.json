@@ -12,6 +12,7 @@
     "build": "vite build",
     "type-check": "tsc --noEmit",
     "preview": "vite preview",
+    "postinstall": "prisma generate",
     "seed:practices": "npx ts-node scripts/seed-practices.ts",
     "seed:frameworks": "npx ts-node scripts/seed-frameworks.ts",
     "validate:seed": "npx ts-node scripts/validate-embeddings.ts"
