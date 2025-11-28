@@ -38,6 +38,7 @@ export interface FrameworkDocument {
 }
 
 export interface UserSessionDocument {
+  id: string;
   sessionId: string;
   userId: string;
   type: 'bias_detective' | 'ifs_work' | 'practice' | 'framework_assessment';
@@ -46,6 +47,9 @@ export interface UserSessionDocument {
   createdAt?: Date;
   completedAt?: Date;
 }
+
+// Alias for backward compatibility
+export type UserSession = UserSessionDocument;
 
 // ============================================
 // USER PROFILE & HISTORY
@@ -139,6 +143,13 @@ export interface PersonalizedRecommendation {
   customSteps?: string[];
 }
 
+export interface RecommendationResponse {
+  userId: string;
+  recommendations: PersonalizedRecommendation[];
+  insights: string[];
+  generatedAt: Date;
+}
+
 // ============================================
 // SYNC TYPES
 // ============================================
@@ -180,6 +191,49 @@ export interface RAGContext {
   retrievedFrameworks: SearchResult[];
   userSessions: UserSessionDocument[];
   relevantInsights: string[];
+}
+
+// ============================================
+// SHADOW WORK TYPES
+// ============================================
+
+export interface ImplicitBelief {
+  id: string;
+  belief: string;
+  emotionalCharge: number;
+  category?: string;
+  affectTone?: string;
+  bodyLocation?: string;
+  originStory?: string;
+  limitingPatterns?: string[];
+  depth: 'surface' | 'moderate' | 'deep';
+}
+
+export interface ContradictionInsight {
+  beliefId: string;
+  anchors: string[];
+  newTruths: string[];
+  regulationCues: string[];
+  juxtapositionPrompts: string[];
+  dateIdentified?: string;
+}
+
+export interface SessionCompletionSummary {
+  acknowledgeement?: string;
+  closingPrompt?: string;
+  encouragement?: string;
+}
+
+// ============================================
+// MIND - 8 ZONES TYPES
+// ============================================
+
+export interface ZoneAnalysis {
+  zoneNumber: number;
+  zoneFocus: string;
+  userInput: string;
+  enhancement?: string;
+  keyInsights?: string[];
 }
 
 // ============================================

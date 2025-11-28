@@ -25,6 +25,7 @@ export async function syncUserSession(
 
     // Store session in MongoDB
     const sessionDoc: UserSessionDocument = {
+      id: sessionData.id,
       userId,
       sessionId: sessionData.id,
       type: sessionData.type,
