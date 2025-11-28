@@ -5,8 +5,8 @@
  */
 
 import { Pinecone } from '@pinecone-database/pinecone';
-import { cosineSimilarity } from './embeddings';
-import type { PineconeVector, QueryResult, PineconeVectorMetadata } from './types';
+import { cosineSimilarity } from './embeddings.js';
+import type { PineconeVector, QueryResult, PineconeVectorMetadata } from './types.js';
 
 interface PineconeIndexClient {
   upsert(vectors: PineconeVector[]): Promise<number>;
