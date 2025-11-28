@@ -5,6 +5,7 @@
  */
 
 import { parseResponseJson } from '../utils/safeJsonParse';
+import { createAuthFetchOptions } from '../utils/auth';
 import type {
   RecommendationResponse,
   GenerationResponse,
@@ -32,11 +33,13 @@ export async function getPersonalizedRecommendations(
   query: string,
 ): Promise<RecommendationResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/recommendations/personalized`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, query, type: 'recommendation' }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/recommendations/personalized`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({ userId, query, type: 'recommendation' }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Recommendations API error: ${response.status}`);
@@ -82,15 +85,17 @@ export async function getAssessmentRecommendations(
   results: Record<string, any>,
 ): Promise<RecommendationResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/recommendations/assessment`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        assessmentType,
-        assessmentResults: results,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/recommendations/assessment`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          assessmentType,
+          assessmentResults: results,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Assessment recommendations API error: ${response.status}`);
@@ -116,15 +121,17 @@ export async function generateSessionInsights(
   sessionType: string,
 ): Promise<GenerationResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/insights/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        sessionData,
-        sessionType,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/insights/generate`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          sessionData,
+          sessionType,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Insights API error: ${response.status}`);
@@ -173,14 +180,16 @@ export async function generatePatternInsights(
   timeWindow: 'week' | 'month' | 'all' = 'month',
 ): Promise<GenerationResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/insights/patterns`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        timeWindow,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/insights/patterns`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          timeWindow,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Pattern insights API error: ${response.status}`);
@@ -207,16 +216,18 @@ export async function personalizePractice(
   customContext?: Record<string, any>,
 ): Promise<GenerationResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/practices/personalize`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        practiceId,
-        practiceTitle,
-        customContext,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/practices/personalize`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          practiceId,
+          practiceTitle,
+          customContext,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Personalization API error: ${response.status}`);
@@ -239,6 +250,7 @@ export async function getSuggestedCustomizations(
   try {
     const response = await fetch(
       `${RAG_API_BASE}/practices/customizations?userId=${userId}&practiceId=${practiceId}`,
+      createAuthFetchOptions({ method: 'GET' })
     );
 
     if (!response.ok) {
@@ -262,16 +274,18 @@ export async function saveCustomizedPractice(
   notes?: string,
 ): Promise<{ success: boolean; customPracticeId: string }> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/practices/save-custom`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        practiceId,
-        customSteps,
-        notes,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/practices/save-custom`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          practiceId,
+          customSteps,
+          notes,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Save custom practice API error: ${response.status}`);
@@ -305,11 +319,13 @@ export async function syncUserSession(
       timestamp: new Date(),
     };
 
-    const response = await fetch(`${RAG_API_BASE}/user/sync`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/user/sync`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Sync API error: ${response.status}`);
@@ -330,14 +346,16 @@ export async function batchSyncSessions(
   sessions: UserSession[],
 ): Promise<SyncResponse[]> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/user/sync-batch`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        sessions,
-      }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/user/sync-batch`,
+      createAuthFetchOptions({
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          sessions,
+        }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Batch sync API error: ${response.status}`);
@@ -355,7 +373,10 @@ export async function batchSyncSessions(
  */
 export async function getUserSyncStatus(userId: string): Promise<Record<string, any>> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/user/status?userId=${userId}`);
+    const response = await fetch(
+      `${RAG_API_BASE}/user/status?userId=${userId}`,
+      createAuthFetchOptions({ method: 'GET' })
+    );
 
     if (!response.ok) {
       throw new Error(`Sync status API error: ${response.status}`);
@@ -373,11 +394,13 @@ export async function getUserSyncStatus(userId: string): Promise<Record<string, 
  */
 export async function deleteUserData(userId: string): Promise<SyncResponse> {
   try {
-    const response = await fetch(`${RAG_API_BASE}/user/delete-data`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId }),
-    });
+    const response = await fetch(
+      `${RAG_API_BASE}/user/delete-data`,
+      createAuthFetchOptions({
+        method: 'DELETE',
+        body: JSON.stringify({ userId }),
+      })
+    );
 
     if (!response.ok) {
       throw new Error(`Delete API error: ${response.status}`);

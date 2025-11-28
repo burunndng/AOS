@@ -81,6 +81,14 @@
       "destination": "/api/server.ts"
     },
     {
+      "source": "/api/coach/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/images/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
       "source": "/api/health",
       "destination": "/api/server.ts"
     }
