@@ -1,31 +1,7 @@
 // services/biasDetectiveService.ts
-import { GoogleGenAI, Type } from "@google/genai";
-import OpenAI from 'openai';
+import { Type } from "@google/genai";
 import { executeWithFallback } from '../utils/modelFallback';
-
-const apiKey = process.env.API_KEY;
-if (!apiKey) {
-  throw new Error('API_KEY environment variable is not set');
-}
-const ai = new GoogleGenAI({ apiKey });
-
-// Initialize OpenRouter client for fallback
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
@@ -99,7 +75,7 @@ export async function generateBiasedDecisionAnalysis(
     'gemini-2.5-flash',
     async (primaryModel) => {
       try {
-        const response = await ai.models.generateContent({
+        const response = await getGeminiClient().models.generateContent({
           model: primaryModel,
           contents: prompt,
         });
@@ -150,7 +126,7 @@ export async function generateBiasScenarios(
     Return ONLY the JSON array.
     `;
 
-    const response = await ai.models.generateContent({
+    const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt,
       config: {

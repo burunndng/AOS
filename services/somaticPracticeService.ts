@@ -1,28 +1,8 @@
-import { GoogleGenAI, Type } from "@google/genai";
-import OpenAI from 'openai';
+import { Type } from "@google/genai";
 import { executeWithFallback } from '../utils/modelFallback';
 import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, SomaticPracticeType } from "../types.ts";
 import { PRACTICE_TYPES } from "../constants.ts";
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
-
-// Initialize OpenRouter client for fallback
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
@@ -165,7 +145,7 @@ export async function generateSomaticScript(
     Return ONLY the JSON object.
     `;
     
-    const response = await ai.models.generateContent({
+    const response = await getGeminiClient().models.generateContent({
         model: 'gemini-robotics-er-1.5-preview',
         contents: prompt,
         config: {
