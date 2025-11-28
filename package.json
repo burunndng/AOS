@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "npx ts-node api/server.ts",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
+    "type-check": "tsc --noEmit",
     "preview": "vite preview",
     "seed:practices": "npx ts-node scripts/seed-practices.ts",
     "seed:frameworks": "npx ts-node scripts/seed-frameworks.ts",
