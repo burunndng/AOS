@@ -495,4 +495,6 @@ if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
   startServer();
 }
 
+// Export for Vercel serverless deployment
+// Vercel's runtime will automatically wrap this Express app
 export default app;
