@@ -22,12 +22,14 @@ import {
     Map,
     Book,
     LogOut,
+    LogIn,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 
 interface NavSidebarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  onSignIn?: () => void;
   onExport: () => void;
   onImport: () => void;
   onReset: () => void;
@@ -78,7 +80,7 @@ const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, 
 );
 
 
-export default function NavSidebar({ activeTab, setActiveTab, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false }: NavSidebarProps) {
+export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false }: NavSidebarProps) {
     let lastGroup: string | undefined = undefined;
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -187,6 +189,16 @@ export default function NavSidebar({ activeTab, setActiveTab, onExport, onImport
                         <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
                         <span>Reset App</span>
                     </button>
+                    {onSignIn && (
+                        <button
+                            onClick={onSignIn}
+                            className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-blue-400 hover:bg-blue-900/30 hover:border hover:border-blue-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target"
+                            style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}
+                        >
+                            <LogIn size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                            <span>Sign In</span>
+                        </button>
+                    )}
                     <button
                         onClick={() => {
                             localStorage.removeItem('token');
