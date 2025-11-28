@@ -12,10 +12,6 @@
     "api/coach/generate-response.ts": {
       "memory": 1024,
       "maxDuration": 30
-    },
-    "api/generate-image.ts": {
-      "memory": 1024,
-      "maxDuration": 60
     }
   },
   "headers": [
@@ -60,10 +56,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/api/generate-image",
-      "destination": "/api/generate-image.ts"
-    },
     {
       "source": "/api/auth/:path*",
       "destination": "/api/server.ts"
