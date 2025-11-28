@@ -4,6 +4,7 @@
  * Handles recommendations, insights, personalization, and data sync
  */
 
+import { parseResponseJson } from '../utils/safeJsonParse';
 import type {
   RecommendationResponse,
   GenerationResponse,
@@ -41,7 +42,7 @@ export async function getPersonalizedRecommendations(
       throw new Error(`Recommendations API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error fetching recommendations:', error);
     throw error;
@@ -95,7 +96,7 @@ export async function getAssessmentRecommendations(
       throw new Error(`Assessment recommendations API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error fetching assessment recommendations:', error);
     throw error;
@@ -129,7 +130,7 @@ export async function generateSessionInsights(
       throw new Error(`Insights API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error generating insights:', error);
     throw error;
@@ -185,7 +186,7 @@ export async function generatePatternInsights(
       throw new Error(`Pattern insights API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error generating pattern insights:', error);
     throw error;
@@ -221,7 +222,7 @@ export async function personalizePractice(
       throw new Error(`Personalization API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error personalizing practice:', error);
     throw error;
@@ -244,7 +245,7 @@ export async function getSuggestedCustomizations(
       throw new Error(`Customizations API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error getting customizations:', error);
     throw error;
@@ -276,7 +277,7 @@ export async function saveCustomizedPractice(
       throw new Error(`Save custom practice API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error saving customized practice:', error);
     throw error;
@@ -314,7 +315,7 @@ export async function syncUserSession(
       throw new Error(`Sync API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error syncing session:', error);
     throw error;
@@ -342,7 +343,7 @@ export async function batchSyncSessions(
       throw new Error(`Batch sync API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error batch syncing sessions:', error);
     throw error;
@@ -360,7 +361,7 @@ export async function getUserSyncStatus(userId: string): Promise<Record<string, 
       throw new Error(`Sync status API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error getting sync status:', error);
     throw error;
@@ -382,7 +383,7 @@ export async function deleteUserData(userId: string): Promise<SyncResponse> {
       throw new Error(`Delete API error: ${response.status}`);
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Error deleting user data:', error);
     throw error;
@@ -412,7 +413,7 @@ export async function checkRAGHealth(): Promise<{
       };
     }
 
-    return response.json();
+    return parseResponseJson(response);
   } catch (error) {
     console.error('[RAG] Health check failed:', error);
     return {
