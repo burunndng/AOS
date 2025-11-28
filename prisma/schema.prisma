@@ -1,0 +1,67 @@
+// Prisma schema for Aura OS
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions  Session[]
+  embeddings Embedding[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  sessionId String   @unique
+  type      String   // "practice", "bias_finder", "big_mind", etc.
+  content   Json?    // Store any session data as JSON
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Embedding {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  vector    Float[]  // Embedding vector
+  text      String   // Original text that was embedded
+  metadata  Json?    // Additional metadata
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("embeddings")
+}
+
+model Practice {
+  id        String   @id @default(cuid())
+  name      String
+  description String?
+  why       String?
+  how       String[]
+  difficulty String?
+  roi       String?
+
+  createdAt DateTime @default(now())
+
+  @@map("practices")
+}
