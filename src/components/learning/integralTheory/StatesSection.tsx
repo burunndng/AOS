@@ -33,9 +33,9 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => (
             <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 mb-4">
               <Icon size={24} />
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">{card.title}</h3>
-            <p className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-3">{card.subtitle}</p>
-            <p className="text-sm text-slate-400">{card.text}</p>
+            <h3 className="text-base font-bold text-white mb-1">{card.title}</h3>
+            <p className="text-[10px] font-semibold text-indigo-300 uppercase tracking-wider mb-3">{card.subtitle}</p>
+            <p className="text-xs text-slate-400 leading-relaxed">{card.text}</p>
           </div>
         );
       })}
