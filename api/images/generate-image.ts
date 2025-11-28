@@ -116,7 +116,7 @@ async function generateWithImagen(prompt: string): Promise<GenerateImageResponse
         throw new Error(`Imagen API error: ${response.status}`);
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as any;
 
       if (data.predictions && data.predictions[0]) {
         const base64Image = data.predictions[0];
