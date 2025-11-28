@@ -1,10 +1,9 @@
 /**
  * User Data Sync API Endpoint
- * Synchronizes user sessions with backend and indexes them in Upstash Vector
+ * Synchronizes user sessions with backend and stores embeddings to database
  */
 
 import { generateEmbeddingWithMetadata } from '../lib/embeddings.js';
-import { upsertVectors } from '../lib/upstash-vector.js';
 import { getDatabase, initializeDatabase } from '../lib/db.js';
 import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../lib/types.js';
 
@@ -47,15 +46,14 @@ export async function syncUserSession(
       completionDate: timestamp.toISOString(),
     } as PineconeVectorMetadata);
 
-    // Index session in Pinecone
-    const vector: PineconeVector = {
-      id: `user-session-${userId}-${sessionData.id}`,
-      values: embeddingResult.embedding,
-      metadata: embeddingResult.metadata as PineconeVectorMetadata,
-    };
-
-    await upsertVectors([vector]);
-    console.log(`[Sync] Indexed session in Pinecone: ${vector.id}`);
+    // Store embedding in database (local persistence)
+    const embeddingId = await db.addEmbedding(
+      userId,
+      embeddingResult.embedding,
+      sessionSummary,
+      embeddingResult.metadata,
+    );
+    console.log(`[Sync] Stored embedding in database: ${embeddingId}`);
 
     // Store updated user preferences if provided
     if (userPreferences) {
@@ -176,14 +174,14 @@ async function generateUserEmbedding(
     userId,
   } as PineconeVectorMetadata);
 
-  // Store in Pinecone
-  const vector: PineconeVector = {
-    id: `user-profile-${userId}`,
-    values: embeddingResult.embedding,
-    metadata: embeddingResult.metadata as PineconeVectorMetadata,
-  };
-
-  await upsertVectors([vector]);
+  // Store in database (local persistence)
+  await db.addEmbedding(
+    userId,
+    embeddingResult.embedding,
+    profileSummary,
+    embeddingResult.metadata,
+  );
+  console.log(`[Sync] Stored user profile embedding in database for user: ${userId}`);
 
   return embeddingResult.embedding;
 }
