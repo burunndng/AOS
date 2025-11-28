@@ -1,36 +1,5 @@
-import OpenAI from 'openai';
-import { GoogleGenAI } from '@google/genai';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-
-// Lazy initialization to avoid crashes when API key is not set
-let openRouter: OpenAI | null = null;
-let geminiClient: GoogleGenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
-
-function getGeminiClient(): GoogleGenAI {
-  if (!geminiClient) {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      throw new Error('API_KEY is not set. Please configure your Gemini API key.');
-    }
-    geminiClient = new GoogleGenAI({ apiKey });
-  }
-  return geminiClient;
-}
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 export interface WorkoutExercise {
   name: string;
