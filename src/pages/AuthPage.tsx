@@ -20,7 +20,23 @@ export default function AuthPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001/api';
+  // Detect API base URL based on environment
+  const getApiBase = () => {
+    // 1. Check Vite environment variable
+    if (import.meta.env.VITE_API_BASE) {
+      return import.meta.env.VITE_API_BASE;
+    }
+
+    // 2. In production, use same origin as frontend (Vercel will route /api to backend)
+    if (process.env.NODE_ENV === 'production') {
+      return `${window.location.origin}/api`;
+    }
+
+    // 3. In development, use localhost
+    return 'http://localhost:3001/api';
+  };
+
+  const API_BASE = getApiBase();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
