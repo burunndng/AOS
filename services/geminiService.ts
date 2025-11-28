@@ -3,12 +3,17 @@
 
 // services/geminiService.ts
 import { Type, Modality, Blob, Content } from "@google/genai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext } from '../types.ts';
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 import { ApiResponse, createSuccessResponse, createErrorResponse, classifyError } from '../utils/apiErrors';
+
+// Initialize the Google Generative AI client
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const ai = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 
 /**
  * Helper function to call Grok 4.1 via OpenRouter (PRIMARY)
