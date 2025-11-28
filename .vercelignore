@@ -4,7 +4,6 @@
 
 # Unused image generation files (don't deploy these at all)
 api/generate-image.ts
-api/images/generate-image.ts
 
 # Note: We do NOT block api/auth/, api/lib/, etc. because api/server.ts
 # imports from them. Vercel's default behavior is that only files at
@@ -12,3 +11,6 @@ api/images/generate-image.ts
 # like api/auth/*.ts are deployed but don't become endpoints unless
 # explicitly listed in vercel.json "functions" config.
 
+# REMINDER: Keep all api/ subdirectories available. Their modules are
+# bundled by api/server.ts (Express) and removing them causes build
+# failures on Vercel.
