@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Lock, User, AlertCircle, Loader } from 'lucide-react';
+import { saveAuthData } from '../../utils/auth';
 
 interface AuthResponse {
   success: boolean;
@@ -75,9 +76,11 @@ export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
       }
 
       // Store token in localStorage
-      localStorage.setItem('token', data.data!.token);
-      localStorage.setItem('userId', data.data!.userId);
-      localStorage.setItem('email', data.data!.email);
+      saveAuthData({
+        token: data.data!.token,
+        userId: data.data!.userId,
+        email: data.data!.email,
+      });
 
       setSuccess(
         isLogin
