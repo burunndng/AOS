@@ -65,6 +65,10 @@
       "destination": "/api/generate-image.ts"
     },
     {
+      "source": "/api/auth/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
       "source": "/api/practices/:path*",
       "destination": "/api/server.ts"
     },
