@@ -8,6 +8,7 @@ import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { ApiResponse, createSuccessResponse, createErrorResponse, classifyError } from '../utils/apiErrors';
 
 /**
  * Helper function to call Grok 4.1 via OpenRouter (PRIMARY)
@@ -90,6 +91,25 @@ export async function generateText(prompt: string): Promise<string> {
       return await callGeminiFallback(prompt);
     }
   );
+}
+
+/**
+ * Type-safe version of generateText with structured error context
+ * UI can inspect error.code to show appropriate fallback or retry UI
+ */
+export async function generateTextSafe(prompt: string): Promise<ApiResponse<string>> {
+  try {
+    const result = await generateText(prompt);
+    return createSuccessResponse(result);
+  } catch (error) {
+    const code = classifyError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    return createErrorResponse<string>(
+      code,
+      message,
+      code !== 'API_KEY_MISSING' // Only API key errors are non-retryable
+    );
+  }
 }
 
 // FIX: Added missing `explainPractice` function called from `App.tsx`.
