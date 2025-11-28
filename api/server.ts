@@ -10,52 +10,49 @@ import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { initializeDatabase, getDatabase } from './lib/db.js';
 
-// Import endpoint handlers
-// Note: RAG endpoints (recommendations, insights) have been disabled as they depend on
-// Upstash Vector which is no longer being used. The coach API works independently.
+// Import middleware
+import { authMiddleware } from './middleware/authMiddleware.js';
 
+// Import handlers from lib (not treated as serverless functions)
 import {
   getSuggestedCustomizations,
   saveCustomizedPractice,
   healthCheck as practicesHealth,
-} from './practices/personalize.js';
+} from './lib/practices-handlers.js';
 
 import {
   getUserSyncStatus,
   healthCheck as syncHealth,
-} from './user/sync.js';
+} from './lib/user-handlers.js';
 
 import {
   extractBeliefsFromMemory,
   mineContradictions,
   completeSession,
   healthCheck as shadowHealth,
-} from './shadow/memory-reconsolidation.js';
+} from './lib/shadow-handlers.js';
 
 import {
   enhanceZoneAnalysis,
   synthesizeZones,
   submitSessionCompletion,
-} from './mind/eight-zones.js';
-
-// Coach API handler (imported from serverless function)
-import coachHandler from './coach/generate-response.js';
+} from './lib/mind-handlers.js';
 
 // Image generation handler
-import { generateImage } from './images/generate-image.js';
+import { generateImage } from './lib/image-handler.js';
 
 // Import insights endpoints
-import explainRouter from './insights/explain.js';
-import insightsStubRouter from './insights/stub-router.js';
+import explainRouter from './lib/insights-explain.js';
+import insightsStubRouter from './lib/insights-stub.js';
 
 // Import user stub endpoints
-import userStubRouter from './user/stub-router.js';
+import userStubRouter from './lib/user-stub.js';
 
 // Import auth endpoints
-import { signup } from './auth/signup.js';
-import { login } from './auth/login.js';
-import { logout } from './auth/logout.js';
-import { authMiddleware } from './middleware/authMiddleware.js';
+import { signup, login, logout } from './lib/auth-handlers.js';
+
+// Import coach handler
+import coachHandler from './lib/coach-handler.js';
 
 // ============================================
 // SERVER SETUP

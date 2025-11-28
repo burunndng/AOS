@@ -3,9 +3,8 @@
  * Personalizes practice instructions based on user context and preferences
  */
 
-import { generatePersonalizationPrompt } from '../rag/generate-prompt.js';
-import { getDatabase } from '../lib/db.js';
-import type { GenerationRequest, GenerationResponse, QueryResult } from '../lib/types.js';
+import { getDatabase } from './db.js';
+import type { GenerationRequest, GenerationResponse, QueryResult } from './types.js';
 
 /**
  * Personalize a practice for a specific user
