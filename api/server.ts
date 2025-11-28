@@ -54,6 +54,8 @@ import userStubRouter from './user/stub-router.js';
 // Import auth endpoints
 import { signup } from './auth/signup.js';
 import { login } from './auth/login.js';
+import { logout } from './auth/logout.js';
+import { authMiddleware } from './middleware/authMiddleware.js';
 
 // ============================================
 // SERVER SETUP
@@ -120,6 +122,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 const authRouter = Router();
 authRouter.post('/signup', signup);
 authRouter.post('/login', login);
+authRouter.post('/logout', authMiddleware, logout); // Optional: protect logout endpoint
 
 app.use(`${API_BASE}/auth`, authRouter);
 
@@ -183,7 +186,7 @@ practicesRouter.post('/save-custom', async (req: Request, res: Response) => {
   }
 });
 
-app.use(`${API_BASE}/practices`, practicesRouter);
+app.use(`${API_BASE}/practices`, authMiddleware, practicesRouter);
 
 // ============================================
 // USER SYNC ENDPOINTS
@@ -218,7 +221,7 @@ userRouter.get('/status', async (req: Request, res: Response) => {
 // This endpoint needs to remove data from Pinecone index
 // userRouter.delete('/delete-data', ...);
 
-app.use(`${API_BASE}/user`, userRouter);
+app.use(`${API_BASE}/user`, authMiddleware, userRouter);
 
 // ============================================
 // SHADOW MEMORY RECONSOLIDATION ENDPOINTS
@@ -271,7 +274,7 @@ shadowRouter.post('/complete', async (req: Request, res: Response) => {
   }
 });
 
-app.use(`${API_BASE}/shadow/memory-reconsolidation`, shadowRouter);
+app.use(`${API_BASE}/shadow/memory-reconsolidation`, authMiddleware, shadowRouter);
 
 // ============================================
 // MIND ROUTER - 8 ZONES OF KNOWING
@@ -324,7 +327,7 @@ mindRouter.post('/eight-zones/submit', async (req: Request, res: Response) => {
   }
 });
 
-app.use(`${API_BASE}/mind`, mindRouter);
+app.use(`${API_BASE}/mind`, authMiddleware, mindRouter);
 
 // ============================================
 // COACH API ENDPOINT
@@ -348,7 +351,7 @@ coachRouter.post('/generate-response', async (req: Request, res: Response) => {
   }
 });
 
-app.use(`${API_BASE}/coach`, coachRouter);
+app.use(`${API_BASE}/coach`, authMiddleware, coachRouter);
 
 // ============================================
 // IMAGE GENERATION ENDPOINT
@@ -358,23 +361,23 @@ const imagesRouter = Router();
 
 imagesRouter.post('/generate', generateImage);
 
-app.use(`${API_BASE}/images`, imagesRouter);
+app.use(`${API_BASE}/images`, authMiddleware, imagesRouter);
 
 // ============================================
 // INSIGHTS ENDPOINTS (Stub + Transparency)
 // ============================================
 
 // Mount stub router first for /generate and /patterns
-app.use(`${API_BASE}/insights`, insightsStubRouter);
+app.use(`${API_BASE}/insights`, authMiddleware, insightsStubRouter);
 
 // Mount explain router for /explain/*
-app.use(`${API_BASE}/insights`, explainRouter);
+app.use(`${API_BASE}/insights`, authMiddleware, explainRouter);
 
 // ============================================
 // USER ENDPOINTS (Stub)
 // ============================================
 
-app.use(`${API_BASE}/user`, userStubRouter);
+app.use(`${API_BASE}/user`, authMiddleware, userStubRouter);
 
 // ============================================
 // HEALTH CHECK ENDPOINT
