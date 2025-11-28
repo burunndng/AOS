@@ -1,25 +1,64 @@
-name: Prisma Migrate on Deploy
+name: Sync Prisma Schema to Vercel Database
 
 on:
+  # Trigger on push to main when schema changes
   push:
     branches:
       - main
+    paths:
+      - 'prisma/schema.prisma'
+
+  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      force_push:
+        description: 'Force schema push (use with caution)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
-  migrate:
+  sync-schema:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22.x'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Prisma migrations
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Push schema to database
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: npx prisma migrate deploy
+        run: |
+          echo "🔄 Syncing Prisma schema to Vercel database..."
+          if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
+            echo "⚠️  Force push enabled - accepting data loss warnings"
+            npx prisma db push --accept-data-loss
+          else
+            npx prisma db push
+          fi
+          echo "✅ Schema sync complete!"
+
+      - name: Verify database connection
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          echo "🔍 Verifying database connection..."
+          npx prisma db execute --stdin <<SQL
+          SELECT 1;
+          SQL
+          echo "✅ Database connection verified!"
