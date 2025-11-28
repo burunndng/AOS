@@ -104,7 +104,8 @@ import {
   AdaptiveCycleSession,
   EnhancedRecommendationSet,
   IntelligentGuidance,
-  NavigationEntry
+  NavigationEntry,
+  RoleAlignmentSession
 } from './types.ts';
 import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
 
