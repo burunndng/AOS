@@ -1242,12 +1242,13 @@ export interface JuxtapositionCycle {
 export interface GroundingOption {
   id: string;
   name: string; // e.g., "5-4-3-2-1 Grounding", "Vagus Tapping", "Safe Place Visualization"
-  modality: GroundingModality;
   description: string;
-  duration: number; // seconds or minutes
-  instructions: string[];
-  cueType: NervousSystemCueType;
-  supportedAffects: AffectTone[];
+  icon?: string; // Display icon for UI
+  modality?: GroundingModality;
+  duration?: number; // seconds or minutes
+  instructions?: string[];
+  cueType?: NervousSystemCueType;
+  supportedAffects?: AffectTone[];
 }
 
 /** Integration practice selection for post-reconsolidation anchoring. */
@@ -1295,47 +1296,6 @@ export interface MemoryReconsolidationDraft extends Partial<MemoryReconsolidatio
   currentStep: MemoryReconsolidationStep;
   id: string;
   date: string;
-}
-
-export interface MemoryReconsolidationSession {
-  id: string;
-  date: string;
-  currentStep: MemoryReconsolidationStep;
-  
-  // ONBOARDING
-  intention?: string;
-  safetyAcknowledged?: boolean;
-  baselineIntensity?: number;
-  
-  // MEMORY_SELECTION
-  memoryTitle?: string;
-  memoryEra?: string;
-  keyEmotions?: string;
-  bodySensations?: string;
-  protectorStrategies?: string;
-  sensoryAnchors?: string;
-  memoryNarrative?: string;
-  
-  // BELIEF_EXTRACTION
-  extractedBeliefs?: ImplicitBelief[];
-  selectedBeliefIds?: string[];
-  beliefExtractionError?: string;
-  
-  // CONTRADICTION_MINING
-  contradictionSeeds?: string[];
-  contradictionInsights?: ContradictionInsight[];
-  juxtapositionPrompts?: string[];
-  integrationGuidance?: string;
-  contradictionMiningError?: string;
-  
-  completedAt?: string;
-}
-
-export interface GroundingOption {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
 }
 
 // 8 Zones of Knowing Types
