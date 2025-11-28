@@ -6,7 +6,6 @@ api/user/
 api/shadow/
 api/mind/
 api/rag/
-api/lib/
 
 # Only allow api/server.ts to be deployed as a serverless function
 !api/server.ts
