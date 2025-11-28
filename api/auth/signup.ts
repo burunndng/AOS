@@ -66,9 +66,19 @@ export async function signup(req: Request, res: Response) {
     });
   } catch (error) {
     console.error('[Auth] Signup error:', error);
+    const message = error instanceof Error ? error.message : 'Signup failed';
+
+    // Check for database connection errors
+    if (message.includes('ECONNREFUSED') || message.includes('connect ECONNREFUSED') || message.includes('ENOENT')) {
+      return res.status(503).json({
+        success: false,
+        error: 'Database connection failed. Ensure DATABASE_URL is set and the database is running.',
+      });
+    }
+
     res.status(500).json({
       success: false,
-      error: 'Signup failed',
+      error: message,
     });
   }
 }
