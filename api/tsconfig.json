@@ -10,7 +10,8 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "noEmit": true
+    "noEmit": false,
+    "declaration": false
   },
   "include": ["./**/*.ts"],
   "exclude": ["node_modules", "../node_modules"]
