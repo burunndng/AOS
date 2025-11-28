@@ -170,6 +170,9 @@ export default function App() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
+  // Auth modal state
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
   // Clear highlight and insight context when changing tabs
   useEffect(() => {
     if (activeTab !== 'browse') {
@@ -1986,7 +1989,7 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
 
       {/* Desktop Sidebar - hidden on mobile */}
       <div className="hidden md:flex md:w-64 md:flex-shrink-0 relative z-20">
-        <NavSidebar activeTab={activeTab} setActiveTab={handleTabChange} onExport={handleExport} onImport={handleImport} onReset={handleReset} onSummonFlabbergaster={onSummonFlabbergaster} hasUnlockedFlabbergaster={hasUnlockedFlabbergaster} />
+        <NavSidebar activeTab={activeTab} setActiveTab={handleTabChange} onSignIn={() => setShowAuthModal(true)} onExport={handleExport} onImport={handleImport} onReset={handleReset} onSummonFlabbergaster={onSummonFlabbergaster} hasUnlockedFlabbergaster={hasUnlockedFlabbergaster} />
       </div>
 
       {/* Mobile Sidebar Overlay */}
@@ -1996,7 +1999,7 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
 
       {/* Mobile Sidebar - slides from left on mobile */}
       <div className="md:hidden fixed top-0 left-0 h-screen w-64 z-40 transform transition-transform duration-300 ease-out" style={{transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)'}}>
-        <NavSidebar activeTab={activeTab} setActiveTab={handleTabChange} onExport={handleExport} onImport={handleImport} onReset={handleReset} onSummonFlabbergaster={onSummonFlabbergaster} hasUnlockedFlabbergaster={hasUnlockedFlabbergaster} />
+        <NavSidebar activeTab={activeTab} setActiveTab={handleTabChange} onSignIn={() => setShowAuthModal(true)} onExport={handleExport} onImport={handleImport} onReset={handleReset} onSummonFlabbergaster={onSummonFlabbergaster} hasUnlockedFlabbergaster={hasUnlockedFlabbergaster} />
       </div>
 
       {/* Main Content */}
@@ -2104,6 +2107,25 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
       <Suspense fallback={<WizardLoadingFallback />}>
         {renderActiveWizard()}
       </Suspense>
+
+      {/* Auth Modal - Sign In/Register */}
+      {showAuthModal && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="relative max-h-[90vh] overflow-y-auto rounded-lg">
+            <Suspense fallback={<TabLoadingFallback />}>
+              <AuthPage onSuccess={() => setShowAuthModal(false)} />
+            </Suspense>
+            <button
+              onClick={() => setShowAuthModal(false)}
+              className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors z-10 bg-slate-800"
+              aria-label="Close auth modal"
+            >
+              <X size={24} className="text-slate-300" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <FlabbergasterPortal
         isOpen={isFlabbergasterPortalOpen}
         onClose={() => setIsFlabbergasterPortalOpen(false)}
