@@ -11,7 +11,11 @@ interface AuthResponse {
   error?: string;
 }
 
-export default function AuthPage() {
+interface AuthPageProps {
+  onSuccess?: () => void;
+}
+
+export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -76,7 +80,11 @@ export default function AuthPage() {
 
       // Redirect after success
       setTimeout(() => {
-        window.location.href = '/';
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          window.location.href = '/';
+        }
       }, 1500);
     } catch (err) {
       setError(
