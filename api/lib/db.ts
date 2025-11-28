@@ -1,115 +1,40 @@
 /**
- * MongoDB Database Connection
- * Handles initialization and collection management for RAG system persistence
+ * Prisma Database Connection
+ * Real PostgreSQL persistence via Prisma ORM
  */
 
+import { PrismaClient } from '@prisma/client';
 import type {
   PracticeDocument,
   FrameworkDocument,
   UserSessionDocument,
 } from './types';
 
-// Mock MongoDB implementation for development
-// In production, replace with actual MongoDB/Mongoose connection
-interface Collection<T> {
-  insertOne(doc: T): Promise<{ insertedId: string }>;
-  insertMany(docs: T[]): Promise<{ insertedIds: string[] }>;
-  findOne(filter: Record<string, any>): Promise<T | null>;
-  find(filter: Record<string, any>): Promise<T[]>;
-  updateOne(filter: Record<string, any>, update: Record<string, any>): Promise<void>;
-  deleteOne(filter: Record<string, any>): Promise<void>;
+// Initialize Prisma Client
+const prisma = new PrismaClient({
+  log: process.env.NODE_ENV === 'development' ? ['info', 'warn', 'error'] : ['error'],
+});
+
+// Ensure connection closes on exit
+if (typeof global !== 'undefined') {
+  process.on('SIGINT', async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
 }
 
-class MockCollection<T> implements Collection<T> {
-  private data: Map<string, T> = new Map();
-  private idCounter = 0;
-
-  async insertOne(doc: T): Promise<{ insertedId: string }> {
-    const id = String(++this.idCounter);
-    this.data.set(id, doc);
-    return { insertedId: id };
-  }
-
-  async insertMany(docs: T[]): Promise<{ insertedIds: string[] }> {
-    const ids: string[] = [];
-    for (const doc of docs) {
-      const { insertedId } = await this.insertOne(doc);
-      ids.push(insertedId);
-    }
-    return { insertedIds: ids };
-  }
-
-  async findOne(filter: Record<string, any>): Promise<T | null> {
-    for (const [, doc] of this.data) {
-      if (this.matchesFilter(doc, filter)) {
-        return doc;
-      }
-    }
-    return null;
-  }
-
-  async find(filter: Record<string, any>): Promise<T[]> {
-    const results: T[] = [];
-    for (const [, doc] of this.data) {
-      if (this.matchesFilter(doc, filter)) {
-        results.push(doc);
-      }
-    }
-    return results;
-  }
-
-  async updateOne(filter: Record<string, any>, update: Record<string, any>): Promise<void> {
-    for (const [id, doc] of this.data) {
-      if (this.matchesFilter(doc, filter)) {
-        const updateValue = update.$set || update;
-        Object.assign(doc, updateValue);
-        return;
-      }
-    }
-  }
-
-  async deleteOne(filter: Record<string, any>): Promise<void> {
-    for (const [id, doc] of this.data) {
-      if (this.matchesFilter(doc, filter)) {
-        this.data.delete(id);
-        return;
-      }
-    }
-  }
-
-  private matchesFilter(doc: any, filter: Record<string, any>): boolean {
-    for (const [key, value] of Object.entries(filter)) {
-      if (doc[key] !== value) {
-        return false;
-      }
-    }
-    return true;
-  }
-}
-
-// Database class for managing collections
 export class Database {
-  private practices: Collection<PracticeDocument>;
-  private frameworks: Collection<FrameworkDocument>;
-  private userSessions: Collection<UserSessionDocument>;
   private initialized = false;
-
-  constructor() {
-    // Initialize mock collections
-    this.practices = new MockCollection<PracticeDocument>();
-    this.frameworks = new MockCollection<FrameworkDocument>();
-    this.userSessions = new MockCollection<UserSessionDocument>();
-  }
 
   async initialize(): Promise<void> {
     if (this.initialized) return;
 
     try {
-      console.log('[DB] Initializing database collections...');
-      // In production, this would connect to MongoDB
-      // For now, we're using in-memory mock collections
+      console.log('[DB] Initializing Prisma connection...');
+      // Test connection
+      await prisma.$queryRaw`SELECT 1`;
       this.initialized = true;
-      console.log('[DB] Database initialized successfully');
+      console.log('[DB] Prisma connected successfully');
     } catch (error) {
       console.error('[DB] Failed to initialize database:', error);
       throw error;
@@ -121,27 +46,57 @@ export class Database {
   // ============================================
 
   async addPractice(practice: PracticeDocument): Promise<string> {
-    const result = await this.practices.insertOne(practice);
+    const result = await prisma.practice.create({
+      data: {
+        id: practice.id,
+        name: practice.name,
+        description: practice.description,
+        why: practice.why,
+        how: practice.how || [],
+        difficulty: practice.difficulty,
+        roi: practice.roi,
+      },
+    });
     console.log(`[DB] Added practice: ${practice.id}`);
-    return result.insertedId;
+    return result.id;
   }
 
   async addPractices(practices: PracticeDocument[]): Promise<string[]> {
-    const result = await this.practices.insertMany(practices);
+    const results = await prisma.practice.createMany({
+      data: practices.map((p) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        why: p.why,
+        how: p.how || [],
+        difficulty: p.difficulty,
+        roi: p.roi,
+      })),
+      skipDuplicates: true,
+    });
     console.log(`[DB] Added ${practices.length} practices`);
-    return result.insertedIds;
+    return practices.map((p) => p.id);
   }
 
   async getPractice(id: string): Promise<PracticeDocument | null> {
-    return this.practices.findOne({ id });
+    const practice = await prisma.practice.findUnique({
+      where: { id },
+    });
+    return practice as any;
   }
 
   async getPractices(filter?: Record<string, any>): Promise<PracticeDocument[]> {
-    return this.practices.find(filter || {});
+    const practices = await prisma.practice.findMany({
+      where: filter,
+    });
+    return practices as any[];
   }
 
   async updatePractice(id: string, updates: Partial<PracticeDocument>): Promise<void> {
-    await this.practices.updateOne({ id }, { $set: updates });
+    await prisma.practice.update({
+      where: { id },
+      data: updates,
+    });
     console.log(`[DB] Updated practice: ${id}`);
   }
 
@@ -150,28 +105,26 @@ export class Database {
   // ============================================
 
   async addFramework(framework: FrameworkDocument): Promise<string> {
-    const result = await this.frameworks.insertOne(framework);
-    console.log(`[DB] Added framework: ${framework.id}`);
-    return result.insertedId;
+    // Frameworks are not in schema yet - return mock
+    console.log(`[DB] Framework operation not yet implemented: ${framework.id}`);
+    return framework.id;
   }
 
   async addFrameworks(frameworks: FrameworkDocument[]): Promise<string[]> {
-    const result = await this.frameworks.insertMany(frameworks);
-    console.log(`[DB] Added ${frameworks.length} frameworks`);
-    return result.insertedIds;
+    console.log(`[DB] Framework operation not yet implemented`);
+    return frameworks.map((f) => f.id);
   }
 
   async getFramework(id: string): Promise<FrameworkDocument | null> {
-    return this.frameworks.findOne({ id });
+    return null;
   }
 
   async getFrameworks(filter?: Record<string, any>): Promise<FrameworkDocument[]> {
-    return this.frameworks.find(filter || {});
+    return [];
   }
 
   async updateFramework(id: string, updates: Partial<FrameworkDocument>): Promise<void> {
-    await this.frameworks.updateOne({ id }, { $set: updates });
-    console.log(`[DB] Updated framework: ${id}`);
+    console.log(`[DB] Framework operation not yet implemented: ${id}`);
   }
 
   // ============================================
@@ -179,21 +132,57 @@ export class Database {
   // ============================================
 
   async addUserSession(session: UserSessionDocument): Promise<string> {
-    const result = await this.userSessions.insertOne(session);
-    console.log(`[DB] Added user session: ${session.sessionId} for user: ${session.userId}`);
-    return result.insertedId;
+    // For now, use a default userId or extract from session
+    const userId = (session as any).userId || 'default-user';
+
+    const result = await prisma.session.create({
+      data: {
+        sessionId: session.sessionId,
+        userId,
+        type: session.type,
+        content: session.content || {},
+      },
+    });
+    console.log(`[DB] Added user session: ${session.sessionId} for user: ${userId}`);
+    return result.id;
   }
 
   async getUserSessions(userId: string): Promise<UserSessionDocument[]> {
-    return this.userSessions.find({ userId });
+    const sessions = await prisma.session.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return sessions.map((s) => ({
+      sessionId: s.sessionId,
+      userId: s.userId,
+      type: s.type,
+      content: s.content,
+      createdAt: s.createdAt,
+    })) as any[];
   }
 
   async getUserSession(sessionId: string): Promise<UserSessionDocument | null> {
-    return this.userSessions.findOne({ sessionId });
+    const session = await prisma.session.findUnique({
+      where: { sessionId },
+    });
+    if (!session) return null;
+    return {
+      sessionId: session.sessionId,
+      userId: session.userId,
+      type: session.type,
+      content: session.content,
+      createdAt: session.createdAt,
+    } as any;
   }
 
   async updateUserSession(sessionId: string, updates: Partial<UserSessionDocument>): Promise<void> {
-    await this.userSessions.updateOne({ sessionId }, { $set: updates });
+    await prisma.session.update({
+      where: { sessionId },
+      data: {
+        content: (updates as any).content,
+        type: updates.type,
+      },
+    });
     console.log(`[DB] Updated session: ${sessionId}`);
   }
 
@@ -202,36 +191,23 @@ export class Database {
   // ============================================
 
   async getUserProfile(userId: string): Promise<Record<string, any> | null> {
-    // For now, return a mock user profile based on their sessions
     const sessions = await this.getUserSessions(userId);
+    const embeddings = await prisma.embedding.findMany({
+      where: { userId },
+    });
 
     if (sessions.length === 0) {
       return null;
     }
 
-    // Analyze sessions to build a profile
-    const completedPractices = new Set<string>();
-    const identifiedBiases = new Set<string>();
     const sessionTypes = new Map<string, number>();
-
     for (const session of sessions) {
-      // Track session types
       sessionTypes.set(session.type, (sessionTypes.get(session.type) || 0) + 1);
-
-      // Extract biases if present
-      if (session.content?.identifiedBiases) {
-        (session.content.identifiedBiases as string[]).forEach((b) => identifiedBiases.add(b));
-      }
-
-      // Extract completed practices
-      if (session.type === 'practice' && session.content?.practiceId) {
-        completedPractices.add(session.content.practiceId);
-      }
     }
 
     return {
       userId,
-      completedPractices: Array.from(completedPractices),
+      completedPractices: [],
       currentStack: [],
       preferences: {
         preferredDuration: 'medium',
@@ -239,9 +215,10 @@ export class Database {
         preferredFrameworks: [],
         focusAreas: Array.from(sessionTypes.keys()),
       },
-      identifiedBiases: Array.from(identifiedBiases),
+      identifiedBiases: [],
       sessionCount: sessions.length,
-      lastSessionDate: sessions[sessions.length - 1]?.createdAt,
+      embeddingCount: embeddings.length,
+      lastSessionDate: sessions[0]?.createdAt,
     };
   }
 
@@ -250,31 +227,39 @@ export class Database {
   // ============================================
 
   async deleteUserData(userId: string): Promise<void> {
-    // In a real implementation, this would GDPR-comply deletion
-    const sessions = await this.userSessions.find({ userId });
-    for (const session of sessions) {
-      await this.userSessions.deleteOne({ sessionId: session.sessionId });
-    }
+    await prisma.session.deleteMany({
+      where: { userId },
+    });
+    await prisma.embedding.deleteMany({
+      where: { userId },
+    });
     console.log(`[DB] Deleted all data for user: ${userId}`);
   }
 
   async getStats(): Promise<Record<string, number>> {
-    const practices = await this.getPractices();
-    const frameworks = await this.getFrameworks();
-    const sessions = await this.userSessions.find({});
+    const [practiceCount, sessionCount, embeddingCount] = await Promise.all([
+      prisma.practice.count(),
+      prisma.session.count(),
+      prisma.embedding.count(),
+    ]);
 
     return {
-      practicesCount: practices.length,
-      frameworksCount: frameworks.length,
-      userSessionsCount: sessions.length,
+      practicesCount: practiceCount,
+      userSessionsCount: sessionCount,
+      embeddingsCount: embeddingCount,
     };
   }
 
   async health(): Promise<{ status: 'ok' | 'error'; message: string }> {
-    if (!this.initialized) {
-      return { status: 'error', message: 'Database not initialized' };
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return { status: 'ok', message: 'Database is healthy' };
+    } catch (error) {
+      return {
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      };
     }
-    return { status: 'ok', message: 'Database is healthy' };
   }
 }
 
@@ -295,3 +280,6 @@ export function getDatabase(): Database {
   }
   return dbInstance;
 }
+
+// Export Prisma for direct access if needed
+export { prisma };
