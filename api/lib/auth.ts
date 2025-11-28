@@ -4,30 +4,28 @@
  */
 
 import crypto from 'crypto';
+import { promisify } from 'util';
 
+const pbkdf2 = promisify(crypto.pbkdf2);
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
 /**
- * Hash a password with bcrypt-like behavior (using crypto for simplicity)
+ * Hash a password asynchronously
  */
-export function hashPassword(password: string): string {
+export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto
-    .pbkdf2Sync(password, salt, 1000, 64, 'sha512')
-    .toString('hex');
-  return `${salt}:${hash}`;
+  const hash = await pbkdf2(password, salt, 1000, 64, 'sha512');
+  return `${salt}:${(hash as Buffer).toString('hex')}`;
 }
 
 /**
- * Verify password against stored hash
+ * Verify password against stored hash asynchronously
  */
-export function verifyPassword(password: string, hash: string): boolean {
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   try {
     const [salt, storedHash] = hash.split(':');
-    const computedHash = crypto
-      .pbkdf2Sync(password, salt, 1000, 64, 'sha512')
-      .toString('hex');
-    return computedHash === storedHash;
+    const computedHash = await pbkdf2(password, salt, 1000, 64, 'sha512');
+    return (computedHash as Buffer).toString('hex') === storedHash;
   } catch {
     return false;
   }
