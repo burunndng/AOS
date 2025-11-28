@@ -3,8 +3,6 @@
  * Implements the 5-phase cognitive diagnostic protocol for identifying biases in past decisions
  */
 
-import { GoogleGenAI } from "@google/genai";
-import OpenAI from 'openai';
 import { executeWithFallback } from '../utils/modelFallback';
 import {
   BiasFinderPhase,
@@ -14,24 +12,7 @@ import {
   BiasFinderMessage
 } from '../types';
 import { getBiasById, getLikelyBiases, BIAS_LIBRARY } from '../data/biasLibrary';
-
-// Initialize OpenRouter client for primary Grok 4.1 model
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
@@ -47,12 +28,9 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
   }
 }
 
-// Initialize Google AI client for fallback
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
-
 async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await ai.models.generateContent({
+    const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt,
     });
