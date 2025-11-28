@@ -1,0 +1,3 @@
+# Prevent unused image generation endpoints from deploying as serverless functions
+api/generate-image.ts
+api/images/generate-image.ts
