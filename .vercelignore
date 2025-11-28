@@ -1,0 +1,36 @@
+# Only api/server.ts and api/coach/generate-response.ts should be serverless functions
+# Block all other .ts files in api subdirectories from becoming functions
+# They will still be available for imports (directories not blocked)
+
+# Unused image generation
+api/generate-image.ts
+api/images/generate-image.ts
+
+# Auth endpoints (handled by api/server.ts via rewrites)
+api/auth/login.ts
+api/auth/signup.ts
+
+# Insights endpoints (handled by api/server.ts via rewrites)
+api/insights/explain.ts
+api/insights/generate.ts
+api/insights/stub-router.ts
+api/insights/wizard-linking.ts
+
+# Mind endpoints (handled by api/server.ts via rewrites)
+api/mind/eight-zones.ts
+
+# Practice endpoints (handled by api/server.ts via rewrites)
+api/practices/personalize.ts
+
+# Recommendation endpoints (handled by api/server.ts via rewrites)
+api/recommendations/personalized.ts
+
+# Shadow endpoints (handled by api/server.ts via rewrites)
+api/shadow/memory-reconsolidation.ts
+
+# User endpoints (handled by api/server.ts via rewrites)
+api/user/stub-router.ts
+api/user/sync.ts
+
+# RAG utilities
+api/rag/generate-prompt.ts
