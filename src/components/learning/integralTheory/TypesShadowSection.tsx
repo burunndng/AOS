@@ -34,12 +34,12 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => (
 
       <div className="space-y-4">
         <div className="p-4 rounded-xl bg-slate-950/50 border-l-4 border-blue-500">
-          <h4 className="font-bold text-blue-400 mb-1">Agency</h4>
-          <p className="text-slate-300 text-sm">"{data.types.agency}"</p>
+          <h4 className="font-bold text-blue-400 mb-2 text-sm">Agency</h4>
+          <p className="text-slate-300 text-xs leading-relaxed">"{data.types.agency}"</p>
         </div>
         <div className="p-4 rounded-xl bg-slate-950/50 border-l-4 border-pink-500">
-          <h4 className="font-bold text-pink-400 mb-1">Communion</h4>
-          <p className="text-slate-300 text-sm">"{data.types.communion}"</p>
+          <h4 className="font-bold text-pink-400 mb-2 text-sm">Communion</h4>
+          <p className="text-slate-300 text-xs leading-relaxed">"{data.types.communion}"</p>
         </div>
       </div>
       <p className="mt-6 text-sm text-slate-500 italic text-center">{data.types.lesson}</p>
@@ -53,7 +53,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => (
         <h3 className="text-2xl font-bold text-white">The Shadow</h3>
       </div>
 
-      <p className="text-slate-400 text-sm mb-8">{data.shadow.intro}</p>
+      <p className="text-slate-400 text-xs leading-relaxed mb-6">{data.shadow.intro}</p>
 
       <div className="space-y-3">
         {data.shadow.process.map((step, idx) => (
@@ -61,9 +61,9 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => (
             <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-purple-500 group-hover:text-white transition-colors">
               {idx + 1}
             </div>
-            <div className="flex-1 p-3 rounded-lg border border-slate-800 bg-slate-900/50 group-hover:border-purple-500/30 transition-colors">
-              <span className="text-sm font-medium text-slate-200">{step.step.split(". ")[1]}</span>
-              <span className="text-xs text-slate-500 block">{step.desc}</span>
+            <div className="flex-1 p-2 rounded-lg border border-slate-800 bg-slate-900/50 group-hover:border-purple-500/30 transition-colors">
+              <span className="text-xs font-medium text-slate-200 block">{step.step.split(". ")[1]}</span>
+              <span className="text-[10px] text-slate-500 block leading-tight">{step.desc}</span>
             </div>
           </div>
         ))}
