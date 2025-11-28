@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle, ArrowUpCircle } from 'lucide-react';
 
 interface Stage {
   color: string;
   label: string;
   title: string;
   desc: string;
+  superpower: string;
   trap: string;
 }
 
@@ -22,90 +23,58 @@ interface LevelsProps {
   };
 }
 
-export default function LevelsSection({ data }: LevelsProps) {
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
+export const LevelsSection: React.FC<LevelsProps> = ({ data }) => (
+  <section className="space-y-12">
+    <div className="text-center space-y-4">
+      <h2 className="text-3xl font-bold text-white flex items-center justify-center gap-3">
+        <ArrowUpCircle className="text-indigo-500" />
+        {data.title}
+      </h2>
+      <p className="text-slate-400 max-w-2xl mx-auto">{data.description}</p>
+    </div>
 
-  const toggleExpand = (index: number) => {
-    setExpandedIndex(expandedIndex === index ? null : index);
-  };
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {data.stages.map((stage, idx) => (
+        <div
+          key={idx}
+          className="group relative overflow-hidden p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all duration-300 hover:-translate-y-1"
+        >
+          <div className={`absolute top-0 left-0 w-1 h-full ${stage.color} opacity-80`} />
 
-  return (
-    <section className="py-20 px-6 md:px-12 lg:px-20 bg-white">
-      <div className="max-w-4xl mx-auto">
-        {/* Section Header */}
-        <div className="mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-2">
-            {data.title}
-          </h2>
-          <h3 className="text-xl text-indigo-600 font-semibold mb-4">
-            {data.concept}
-          </h3>
-          <p className="text-lg text-slate-700 leading-relaxed">
-            {data.description}
-          </p>
-        </div>
-
-        {/* Stages List */}
-        <div className="space-y-4 mb-12">
-          {data.stages.map((stage, index) => (
-            <div key={index}>
-              <button
-                onClick={() => toggleExpand(index)}
-                className={`w-full p-4 rounded-lg border-2 transition-all ${
-                  expandedIndex === index
-                    ? 'border-indigo-400 bg-indigo-50'
-                    : 'border-slate-200 bg-slate-50 hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-full ${stage.color} flex items-center justify-center text-white font-bold text-lg`}>
-                    {stage.label}
-                  </div>
-                  <div className="flex-1 text-left">
-                    <h4 className="text-lg font-bold text-slate-900">
-                      {stage.title}
-                    </h4>
-                    <p className="text-sm text-slate-600">
-                      {stage.desc.split('.')[0]}.
-                    </p>
-                  </div>
-                  <div className={`transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''}`}>
-                    <ChevronDown className="w-5 h-5 text-slate-500" />
-                  </div>
-                </div>
-              </button>
-
-              {/* Expanded Content */}
-              {expandedIndex === index && (
-                <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                  <div className="bg-gradient-to-br from-indigo-50 to-slate-50 p-6 rounded-b-lg border-2 border-t-0 border-indigo-200 space-y-3">
-                    <div>
-                      <p className="text-slate-700 leading-relaxed">
-                        {stage.desc}
-                      </p>
-                    </div>
-                    <div className="pt-3 border-t border-indigo-200">
-                      <p className="text-sm text-slate-600">
-                        <span className="font-semibold text-slate-700">Trap:</span> {stage.trap}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+          <div className="pl-4">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded bg-slate-800 text-slate-300">
+                {stage.label}
+              </span>
+              {(stage.label === "Yellow" || stage.label === "Turquoise") && (
+                <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full">Tier 2</span>
               )}
             </div>
-          ))}
-        </div>
 
-        {/* Callout Box */}
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-lg p-8">
-          <h4 className="text-xl font-bold text-amber-900 mb-3">
-            {data.callout.title}
-          </h4>
-          <p className="text-amber-900 leading-relaxed">
-            {data.callout.text}
-          </p>
+            <h3 className="text-xl font-bold text-white mb-1">{stage.title}</h3>
+            <p className="text-sm text-slate-400 mb-4">{stage.desc}</p>
+
+            <div className="pt-4 border-t border-slate-800 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-slate-500 block mb-1">Superpower</span>
+                <span className="text-indigo-300 font-medium">{stage.superpower}</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block mb-1">The Trap</span>
+                <span className="text-red-300 font-medium">{stage.trap}</span>
+              </div>
+            </div>
+          </div>
         </div>
+      ))}
+    </div>
+
+    <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-6 flex items-start gap-4">
+      <AlertTriangle className="text-amber-500 shrink-0 mt-1" />
+      <div>
+        <h4 className="font-bold text-amber-200 mb-1">{data.callout.title}</h4>
+        <p className="text-sm text-amber-200/70">{data.callout.text}</p>
       </div>
-    </section>
-  );
-}
+    </div>
+  </section>
+);
