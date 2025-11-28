@@ -51,8 +51,8 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => (
               )}
             </div>
 
-            <h3 className="text-xl font-bold text-white mb-1">{stage.title}</h3>
-            <p className="text-sm text-slate-400 mb-4">{stage.desc}</p>
+            <h3 className="text-lg font-bold text-white mb-2">{stage.title}</h3>
+            <p className="text-xs text-slate-400 mb-4 leading-relaxed">{stage.desc}</p>
 
             <div className="pt-4 border-t border-slate-800 grid grid-cols-2 gap-2 text-xs">
               <div>
