@@ -1,6 +1,8 @@
 // services/tarotCardService.ts
 // Image generation using Gemini API REST endpoint
 
+import { parseAiResponse, parseResponseJson } from '../utils/safeJsonParse';
+
 export interface TarotCardRequest {
   description: string;
   style: string;
@@ -82,7 +84,7 @@ export async function generateTarotCard(request: TarotCardRequest): Promise<Taro
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      const errorData = await parseResponseJson<any>(response, { error: 'Unknown error' }) || { error: 'Unknown error' };
       console.error('Backend API error:', errorData);
 
       // Provide helpful error message
@@ -99,7 +101,7 @@ export async function generateTarotCard(request: TarotCardRequest): Promise<Taro
       };
     }
 
-    const result = await response.json() as TarotCardResponse;
+    const result = await parseResponseJson<TarotCardResponse>(response, { success: false, error: 'Failed to parse response' }) || { success: false, error: 'Failed to parse response' };
 
     if (result.success) {
       console.log('✓ Successfully generated tarot card');
