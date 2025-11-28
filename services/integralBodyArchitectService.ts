@@ -7,23 +7,10 @@ import {
   PersonalizationSummary
 } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
-import { GoogleGenAI } from "@google/genai";
+import { getGeminiClient } from './apiClientFactory';
 
 // Gemini Robotics model (primary)
 const GEMINI_ROBOTICS_MODEL = 'models/gemini-robotics-er-1.5-preview';
-
-// Initialize Gemini client
-let geminiClient: GoogleGenAI | null = null;
-function getGeminiClient(): GoogleGenAI {
-  if (!geminiClient) {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      throw new Error('API_KEY is not set for Gemini');
-    }
-    geminiClient = new GoogleGenAI({ apiKey });
-  }
-  return geminiClient;
-}
 
 interface GeneratePlanInput {
   goalStatement: string;
