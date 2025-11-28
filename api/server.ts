@@ -68,9 +68,19 @@ const API_BASE = '/api';
 // ============================================
 
 // CORS configuration
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',')
+  : [
+      'http://localhost:3000',
+      'http://localhost:5173',
+      // Production domains - add your Vercel URL
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+      'https://aura-os.vercel.app', // Replace with your actual domain
+    ].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || ['http://localhost:3000', 'http://localhost:5173'],
+    origin: corsOrigins,
     credentials: true,
   }),
 );
