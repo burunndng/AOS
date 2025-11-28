@@ -38,9 +38,9 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
         <div className="space-y-6">
           {data.axes.map((axis, idx) => (
             <div key={idx} className="group">
-              <div className="flex justify-between text-sm mb-2">
+              <div className="flex justify-between text-xs mb-2">
                 <span className="font-medium text-slate-200">{axis.label}</span>
-                <span className="text-slate-500 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-slate-500 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity truncate">
                   {axis.desc}
                 </span>
               </div>
