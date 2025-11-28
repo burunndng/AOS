@@ -1,8 +1,8 @@
 import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Menu, X } from 'lucide-react';
 
-// Auth
-import AuthPage from './src/pages/AuthPage';
+// Auth (optional)
+const AuthPage = lazy(() => import('./src/pages/AuthPage'));
 
 // Core Components (always loaded)
 import NavSidebar from './components/NavSidebar.tsx';
@@ -159,32 +159,8 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, React.Dispatch<Re
 }
 
 export default function App() {
-  // Auth state
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-
-  // Check if user is logged in
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    setIsAuthenticated(!!token);
-    setIsLoadingAuth(false);
-  }, []);
-
-  // Show auth page if not logged in
-  if (isLoadingAuth) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-slate-400">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <AuthPage />;
-  }
+  // Auth is optional - users can use app offline
+  // Token is stored if login succeeds, but not required
 
   const [activeTab, setActiveTab] = useLocalStorage<ActiveTab>('activeTab', 'dashboard');
   const [highlightPracticeId, setHighlightPracticeId] = useState<string | null>(null);
