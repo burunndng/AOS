@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Activity } from 'lucide-react';
 
 interface Axis {
   label: string;
@@ -15,146 +16,46 @@ interface LinesProps {
   };
 }
 
-export default function LinesSection({ data }: LinesProps) {
-  // Sample values for the psychograph (0-100 scale)
-  const [values] = useState([65, 55, 70, 60, 75]);
-
-  // SVG Radar Chart
-  const RadarChart = () => {
-    const size = 300;
-    const center = size / 2;
-    const numAxes = data.axes.length;
-    const angleSlice = (Math.PI * 2) / numAxes;
-    const radius = 80;
-
-    const getPoint = (index: number, value: number) => {
-      const angle = angleSlice * index - Math.PI / 2;
-      const r = (radius * value) / 100;
-      const x = center + r * Math.cos(angle);
-      const y = center + r * Math.sin(angle);
-      return { x, y };
-    };
-
-    const points = values.map((v, i) => getPoint(i, v)).map(p => `${p.x},${p.y}`).join(' ');
-
-    const gridPoints = [20, 40, 60, 80, 100].map(val => {
-      const pts = data.axes.map((_, i) => getPoint(i, val)).map(p => `${p.x},${p.y}`).join(' ');
-      return pts;
-    });
-
-    return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
-        {/* Grid circles */}
-        {gridPoints.map((pts, idx) => (
-          <polyline
-            key={`grid-${idx}`}
-            points={pts}
-            fill="none"
-            stroke="#e2e8f0"
-            strokeWidth="1"
-          />
-        ))}
-
-        {/* Axes */}
-        {data.axes.map((_, i) => {
-          const point = getPoint(i, 100);
-          return (
-            <line
-              key={`axis-${i}`}
-              x1={center}
-              y1={center}
-              x2={point.x}
-              y2={point.y}
-              stroke="#cbd5e1"
-              strokeWidth="1"
-            />
-          );
-        })}
-
-        {/* Data polygon */}
-        <polyline
-          points={points}
-          fill="#4f46e5"
-          fillOpacity="0.3"
-          stroke="#4f46e5"
-          strokeWidth="2"
-        />
-
-        {/* Data points */}
-        {values.map((_, i) => {
-          const point = getPoint(i, values[i]);
-          return (
-            <circle
-              key={`point-${i}`}
-              cx={point.x}
-              cy={point.y}
-              r="4"
-              fill="#4f46e5"
-            />
-          );
-        })}
-
-        {/* Axis labels */}
-        {data.axes.map((axis, i) => {
-          const point = getPoint(i, 115);
-          return (
-            <text
-              key={`label-${i}`}
-              x={point.x}
-              y={point.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize="12"
-              fontWeight="600"
-              fill="#334155"
-            >
-              {axis.label}
-            </text>
-          );
-        })}
-      </svg>
-    );
-  };
+export const LinesSection: React.FC<LinesProps> = ({ data }) => {
+  const widths = ["w-[85%]", "w-[40%]", "w-[65%]", "w-[50%]", "w-[90%]"];
+  const colors = ["bg-blue-500", "bg-pink-500", "bg-emerald-500", "bg-amber-500", "bg-purple-500"];
 
   return (
-    <section className="py-20 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-slate-50 to-white">
-      <div className="max-w-5xl mx-auto">
-        {/* Section Header */}
-        <div className="mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-2">
-            {data.title}
-          </h2>
-          <h3 className="text-xl text-indigo-600 font-semibold mb-4">
-            {data.concept}
-          </h3>
-          <p className="text-lg text-slate-700 leading-relaxed">
-            {data.description}
-          </p>
+    <section className="grid md:grid-cols-2 gap-12 items-center">
+      <div className="space-y-6">
+        <div className="inline-flex items-center gap-2 text-indigo-400 font-semibold uppercase tracking-wider text-sm">
+          <Activity size={16} />
+          {data.concept}
         </div>
-
-        {/* Radar Chart */}
-        <div className="mb-12 bg-white p-8 rounded-lg shadow-sm border border-slate-200">
-          <RadarChart />
-        </div>
-
-        {/* Axes Descriptions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          {data.axes.map((axis, index) => (
-            <div
-              key={index}
-              className="p-4 bg-indigo-50 rounded-lg border border-indigo-200"
-            >
-              <h4 className="font-bold text-slate-900 mb-2">{axis.label}</h4>
-              <p className="text-sm text-slate-700">{axis.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Caption */}
-        <p className="text-center text-lg text-slate-700 italic px-4 py-6 bg-slate-100 rounded-lg">
+        <h2 className="text-3xl font-bold text-white">{data.title}</h2>
+        <p className="text-slate-400 leading-relaxed">{data.description}</p>
+        <p className="text-sm text-slate-500 italic border-l-2 border-slate-700 pl-4">
           {data.caption}
         </p>
       </div>
+
+      <div className="bg-slate-900 p-8 rounded-3xl border border-slate-800">
+        <div className="space-y-6">
+          {data.axes.map((axis, idx) => (
+            <div key={idx} className="group">
+              <div className="flex justify-between text-sm mb-2">
+                <span className="font-medium text-slate-200">{axis.label}</span>
+                <span className="text-slate-500 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                  {axis.desc}
+                </span>
+              </div>
+              <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div className={`h-full rounded-full ${colors[idx]} ${widths[idx]} opacity-80 group-hover:opacity-100 transition-all`} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 flex justify-between text-xs text-slate-600 font-mono uppercase">
+          <span>Low</span>
+          <span>Medium</span>
+          <span>High</span>
+        </div>
+      </div>
     </section>
   );
-}
+};
