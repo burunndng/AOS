@@ -47,7 +47,16 @@ export async function syncUserSession(
       completionDate: timestamp.toISOString(),
     } as PineconeVectorMetadata);
 
-    // Index session in Pinecone
+    // Store embedding in database (local persistence)
+    const embeddingId = await db.addEmbedding(
+      userId,
+      embeddingResult.embedding,
+      sessionSummary,
+      embeddingResult.metadata,
+    );
+    console.log(`[Sync] Stored embedding in database: ${embeddingId}`);
+
+    // Index session in vector store (Upstash for semantic search)
     const vector: PineconeVector = {
       id: `user-session-${userId}-${sessionData.id}`,
       values: embeddingResult.embedding,
@@ -55,7 +64,7 @@ export async function syncUserSession(
     };
 
     await upsertVectors([vector]);
-    console.log(`[Sync] Indexed session in Pinecone: ${vector.id}`);
+    console.log(`[Sync] Indexed session in vector store: ${vector.id}`);
 
     // Store updated user preferences if provided
     if (userPreferences) {
@@ -176,7 +185,16 @@ async function generateUserEmbedding(
     userId,
   } as PineconeVectorMetadata);
 
-  // Store in Pinecone
+  // Store in database (local persistence)
+  await db.addEmbedding(
+    userId,
+    embeddingResult.embedding,
+    profileSummary,
+    embeddingResult.metadata,
+  );
+  console.log(`[Sync] Stored user profile embedding in database for user: ${userId}`);
+
+  // Store in vector store (Upstash for semantic search)
   const vector: PineconeVector = {
     id: `user-profile-${userId}`,
     values: embeddingResult.embedding,
@@ -184,6 +202,7 @@ async function generateUserEmbedding(
   };
 
   await upsertVectors([vector]);
+  console.log(`[Sync] Indexed user profile in vector store: ${vector.id}`);
 
   return embeddingResult.embedding;
 }
