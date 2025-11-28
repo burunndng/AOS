@@ -36,13 +36,13 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
             <div className="mb-4 text-slate-500 group-hover:text-indigo-400 transition-colors">
               <Icon size={28} />
             </div>
-            <h3 className="text-xl font-bold text-white mb-1">{item.title}</h3>
-            <p className="text-xs text-indigo-400 uppercase tracking-widest mb-4">{item.subtitle}</p>
-            <p className="text-sm text-slate-400 mb-6 min-h-[40px]">{item.text}</p>
+            <h3 className="text-base font-bold text-white mb-1">{item.title}</h3>
+            <p className="text-[10px] text-indigo-400 uppercase tracking-wider mb-3">{item.subtitle}</p>
+            <p className="text-xs text-slate-400 leading-relaxed mb-4">{item.text}</p>
 
-            <div className="bg-slate-950 rounded-lg p-3 border border-slate-800">
-              <span className="text-[10px] text-slate-500 uppercase block mb-1">Micro-Practice</span>
-              <span className="text-sm text-slate-200 font-medium">{item.micro}</span>
+            <div className="bg-slate-950 rounded-lg p-2 border border-slate-800">
+              <span className="text-[9px] text-slate-600 uppercase block mb-0.5 tracking-wide">Micro-Practice</span>
+              <span className="text-xs text-slate-200 font-medium leading-tight">{item.micro}</span>
             </div>
           </div>
         );
