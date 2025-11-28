@@ -51,6 +51,10 @@ import insightsStubRouter from './insights/stub-router';
 // Import user stub endpoints
 import userStubRouter from './user/stub-router';
 
+// Import auth endpoints
+import { signup } from './auth/signup';
+import { login } from './auth/login';
+
 // ============================================
 // SERVER SETUP
 // ============================================
@@ -98,6 +102,16 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   console.log(`[${timestamp}] ${req.method} ${req.path}`);
   next();
 });
+
+// ============================================
+// AUTH ENDPOINTS
+// ============================================
+
+const authRouter = Router();
+authRouter.post('/signup', signup);
+authRouter.post('/login', login);
+
+app.use(`${API_BASE}/auth`, authRouter);
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
