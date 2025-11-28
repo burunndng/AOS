@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Lock, User, AlertCircle, Loader } from 'lucide-react';
+import { parseResponseJson } from '../../utils/safeJsonParse';
 
 interface AuthResponse {
   success: boolean;
@@ -54,30 +55,45 @@ export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
         ? { email, password }
         : { email, password, name };
 
+      console.log(`[Auth] Attempting ${isLogin ? 'login' : 'signup'} to ${API_BASE}${endpoint}`);
+
       const response = await fetch(`${API_BASE}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
 
-      const data: AuthResponse = await response.json();
+      console.log(`[Auth] Response status: ${response.status}, content-type: ${response.headers.get('content-type')}`);
 
-      if (!data.success) {
+      // Use safe JSON parsing
+      const data = await parseResponseJson<AuthResponse>(response);
+
+      if (!data || !data.success) {
         // Provide helpful error messages
-        let errorMessage = data.error || 'Authentication failed';
+        let errorMessage = data?.error || 'Authentication failed';
 
         if (response.status === 503) {
           errorMessage = 'Backend database not configured. In development, set DATABASE_URL in your .env file.';
+        } else if (response.status === 404) {
+          errorMessage = 'Auth endpoint not found. Backend may not be running.';
+        } else if (response.status >= 500) {
+          errorMessage = `Server error (${response.status}). Backend may have an issue.`;
+        } else if (!response.ok) {
+          errorMessage = `Request failed: ${response.status} ${response.statusText}`;
         }
 
+        console.error(`[Auth] Authentication failed:`, errorMessage, data);
         setError(errorMessage);
         return;
       }
 
       // Store token in localStorage
-      localStorage.setItem('token', data.data!.token);
-      localStorage.setItem('userId', data.data!.userId);
-      localStorage.setItem('email', data.data!.email);
+      if (data.data?.token) {
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('userId', data.data.userId);
+        localStorage.setItem('email', data.data.email);
+        console.log('[Auth] Token stored successfully');
+      }
 
       setSuccess(
         isLogin
@@ -94,9 +110,9 @@ export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
         }
       }, 1500);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Network error. Check your connection.'
-      );
+      const errorMsg = err instanceof Error ? err.message : 'Network error. Check your connection.';
+      console.error('[Auth] Exception:', err);
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
