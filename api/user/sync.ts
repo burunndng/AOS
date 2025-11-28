@@ -1,10 +1,9 @@
 /**
  * User Data Sync API Endpoint
- * Synchronizes user sessions with backend and indexes them in Upstash Vector
+ * Synchronizes user sessions with backend and stores embeddings to database
  */
 
 import { generateEmbeddingWithMetadata } from '../lib/embeddings.js';
-import { upsertVectors } from '../lib/upstash-vector.js';
 import { getDatabase, initializeDatabase } from '../lib/db.js';
 import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../lib/types.js';
 
@@ -55,16 +54,6 @@ export async function syncUserSession(
       embeddingResult.metadata,
     );
     console.log(`[Sync] Stored embedding in database: ${embeddingId}`);
-
-    // Index session in vector store (Upstash for semantic search)
-    const vector: PineconeVector = {
-      id: `user-session-${userId}-${sessionData.id}`,
-      values: embeddingResult.embedding,
-      metadata: embeddingResult.metadata as PineconeVectorMetadata,
-    };
-
-    await upsertVectors([vector]);
-    console.log(`[Sync] Indexed session in vector store: ${vector.id}`);
 
     // Store updated user preferences if provided
     if (userPreferences) {
@@ -193,16 +182,6 @@ async function generateUserEmbedding(
     embeddingResult.metadata,
   );
   console.log(`[Sync] Stored user profile embedding in database for user: ${userId}`);
-
-  // Store in vector store (Upstash for semantic search)
-  const vector: PineconeVector = {
-    id: `user-profile-${userId}`,
-    values: embeddingResult.embedding,
-    metadata: embeddingResult.metadata as PineconeVectorMetadata,
-  };
-
-  await upsertVectors([vector]);
-  console.log(`[Sync] Indexed user profile in vector store: ${vector.id}`);
 
   return embeddingResult.embedding;
 }

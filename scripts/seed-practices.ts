@@ -1,14 +1,12 @@
 /**
  * Seed Practices Script
  * Seeds all practices from frontend constants into PostgreSQL database
- * Optionally indexes them in Upstash Vector for semantic search
  * Run with: npx ts-node scripts/seed-practices.ts
  */
 
-import { initializeDatabase, getDatabase } from '../api/lib/db.js';
-import { initializeUpstash, batchUpsertVectors } from '../api/lib/upstash-vector.js';
+import { initializeDatabase } from '../api/lib/db.js';
 import { generateEmbeddingWithMetadata } from '../api/lib/embeddings.js';
-import type { PineconeVector, PineconeVectorMetadata } from '../api/lib/types.js';
+import type { PineconeVectorMetadata } from '../api/lib/types.js';
 import { practices as allPractices } from '../constants.js';
 
 /**
@@ -58,14 +56,10 @@ async function seedPractices(): Promise<void> {
     // Initialize services
     console.log('📦 Initializing services...');
     const db = await initializeDatabase();
-    await initializeUpstash();
 
     // Get all practices
     const practicesData = getPracticesData();
     console.log(`✓ Found ${practicesData.length} practices to seed\n`);
-
-    // Create practice records and vectors
-    const vectors: PineconeVector[] = [];
 
     for (let i = 0; i < practicesData.length; i++) {
       const practice = practicesData[i];
@@ -88,10 +82,10 @@ async function seedPractices(): Promise<void> {
           imageUrl: practice.imageUrl,
         };
 
-        // Save to database
+        // Save practice to database
         await db.addPractice(practiceRecord);
 
-        // Generate embedding from practice content
+        // Generate embedding from practice content for local storage
         const summary = `${practice.name}. ${practice.description}. ${practice.why}. Evidence: ${practice.evidence}`;
         const embeddingResult = await generateEmbeddingWithMetadata(summary, {
           type: 'practice',
@@ -106,14 +100,8 @@ async function seedPractices(): Promise<void> {
           description: practice.description,
         } as PineconeVectorMetadata);
 
-        // Create vector for semantic search
-        const vector: PineconeVector = {
-          id: `practice-${practice.id}`,
-          values: embeddingResult.embedding,
-          metadata: embeddingResult.metadata as PineconeVectorMetadata,
-        };
-
-        vectors.push(vector);
+        // Note: Embeddings can be stored via db.addEmbedding() if needed for semantic search
+        // For now, embeddings are generated and can be used for future semantic search implementation
 
         // Progress indicator
         const progress = ((i + 1) / practicesData.length) * 100;
@@ -127,18 +115,6 @@ async function seedPractices(): Promise<void> {
     }
 
     console.log('\n');
-
-    // Insert vectors into Upstash Vector for semantic search
-    console.log(`📍 Indexing ${vectors.length} practices in vector store...`);
-    let indexed = 0;
-    await batchUpsertVectors(vectors, 50, (current, total) => {
-      const progress = (current / total) * 100;
-      indexed = current;
-      process.stdout.write(
-        `\rIndexing: ${progress.toFixed(1)}% (${current}/${total})`,
-      );
-    });
-    console.log(`\n✓ All ${indexed} practices indexed in vector store`);
 
     // Get stats
     const stats = await db.getStats();
