@@ -11,7 +11,9 @@ import { hashPassword, generateToken } from '../lib/auth.js';
 
 export async function signup(req: Request, res: Response) {
   try {
+    console.log('[Signup] Received signup request');
     const { email, password, name } = req.body;
+    console.log('[Signup] Email:', email ? 'provided' : 'missing');
 
     // Validate input
     if (!email || !password) {
@@ -66,6 +68,7 @@ export async function signup(req: Request, res: Response) {
     });
   } catch (error) {
     console.error('[Auth] Signup error:', error);
+    console.error('[Auth] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     const message = error instanceof Error ? error.message : 'Signup failed';
 
     // Check for database connection errors
