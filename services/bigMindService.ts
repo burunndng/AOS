@@ -1,39 +1,9 @@
 // services/bigMindService.ts
-import { GoogleGenAI, Type } from "@google/genai";
-import OpenAI from 'openai';
+import { Type } from "@google/genai";
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindInsightSummary, IntegratedInsight, ModuleKey } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, DEEPSEEK_MODEL } from './openRouterService';
-
-// Lazy initialization to avoid crashes when API keys are not set
-let googleAI: GoogleGenAI | null = null;
-let groq: OpenAI | null = null;
-
-function getGoogleAIClient(): GoogleGenAI {
-  if (!googleAI) {
-    const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not set. Please configure your API key.');
-    }
-    googleAI = new GoogleGenAI({ apiKey });
-  }
-  return googleAI;
-}
-
-function getGroqClient(): OpenAI {
-  if (!groq) {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-      throw new Error('GROQ_API_KEY is not set. Please configure your API key.');
-    }
-    groq = new OpenAI({
-      apiKey,
-      baseURL: 'https://api.groq.com/openai/v1',
-      dangerouslyAllowBrowser: true // Allow usage in browser for Vercel deployment
-    });
-  }
-  return groq;
-}
+import { getGeminiClient, getGroqClient } from './apiClientFactory';
 
 // Provider types
 export type BigMindProvider = 'google' | 'groq' | 'openrouter';
