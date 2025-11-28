@@ -1,11 +1,11 @@
 {
-  "extends": "../tsconfig.json",
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "esModuleInterop": false,
     "allowSyntheticDefaultImports": true,
+    "allowImportingTsExtensions": false,
     "strict": false,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -14,5 +14,5 @@
     "declaration": false
   },
   "include": ["./**/*.ts"],
-  "exclude": ["node_modules", "../node_modules"]
+  "exclude": ["node_modules", "../node_modules", "**/__tests__", "**/*.test.ts", "**/*.spec.ts"]
 }
