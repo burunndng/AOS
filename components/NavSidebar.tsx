@@ -2,6 +2,7 @@
 import React from 'react';
 // FIX: Correct import path for types.
 import { ActiveTab } from '../types.ts';
+import { clearAuthData } from '../utils/auth';
 import {
     Home,
     LayoutDashboard,
@@ -201,9 +202,7 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                     )}
                     <button
                         onClick={() => {
-                            localStorage.removeItem('token');
-                            localStorage.removeItem('userId');
-                            localStorage.removeItem('email');
+                            clearAuthData();
                             window.location.href = '/';
                         }}
                         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target"
