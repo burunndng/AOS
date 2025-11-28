@@ -66,7 +66,7 @@ async function safeGeminiCall(
     wizardName,
     model,
     async (primaryModel) => {
-      const response = await ai.models.generateContent({
+      const response = await ai.generateContent({
         model: primaryModel,
         contents: prompt,
       });
@@ -169,7 +169,7 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
         async (fallbackModel) => {
             try {
                 // Fallback to Gemini with schema validation
-                const response = await ai.models.generateContent({
+                const response = await ai.generateContent({
                     model: 'gemini-2.5-pro',
                     contents: prompt,
                     config: {
@@ -388,7 +388,7 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
             async (fallbackModel) => {
                 try {
                     // Fallback to Gemini with schema validation
-                    const response = await ai.models.generateContent({
+                    const response = await ai.generateContent({
                         model: 'gemini-2.5-pro',
                         contents: prompt,
                         config: {
@@ -431,7 +431,7 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 // Function for GuidedPracticeGenerator.tsx (Speech)
 export async function generateSpeechFromText(text: string, voiceName: string = 'Kore'): Promise<string> {
     // FIX: Use the correct model and configuration for text-to-speech generation.
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-flash-preview-tts',
         contents: [{ parts: [{ text }] }],
         config: {
@@ -490,7 +490,7 @@ export async function suggestSubjectObjectExperiments(pattern: string, subjectTo
                 return parsed as string[];
             },
             async (fallbackModel) => {
-                const response = await ai.models.generateContent({
+                const response = await ai.generateContent({
                     model: 'gemini-2.5-flash-lite',
                     contents: prompt,
                     config: {
@@ -572,7 +572,7 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
             return JSON.parse(cleanJson);
         },
         async (fallbackModel) => {
-            const response = await ai.models.generateContent({
+            const response = await ai.generateContent({
                 model: 'gemini-2.5-flash-lite',
                 contents: prompt,
                 config: {
@@ -617,7 +617,7 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
             return JSON.parse(cleanJson);
         },
         async (fallbackModel) => {
-            const response = await ai.models.generateContent({
+            const response = await ai.generateContent({
                 model: 'gemini-2.5-pro',
                 contents: prompt,
                 config: {
@@ -658,7 +658,7 @@ export async function generateRecommendations(context: string): Promise<string[]
             return JSON.parse(cleanJson);
         },
         async (fallbackModel) => {
-            const response = await ai.models.generateContent({
+            const response = await ai.generateContent({
                 model: 'gemini-2.5-flash-lite',
                 contents: prompt,
                 config: {
@@ -762,7 +762,7 @@ Return ONLY the JSON object.`;
         report = JSON.parse(cleanJson);
     } catch (error) {
         // Fallback to Gemini with schema validation
-        const response = await ai.models.generateContent({
+        const response = await ai.generateContent({
             model: 'gemini-2.5-pro',
             contents: prompt,
             config: {
@@ -833,7 +833,7 @@ export async function generatePracticeResearch(goal: string): Promise<{ why: str
         const cleanJson = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
         return JSON.parse(cleanJson);
     } catch (error) {
-        const response = await ai.models.generateContent({
+        const response = await ai.generateContent({
             model: 'gemini-2.5-pro',
             contents: prompt,
             config: {
@@ -862,7 +862,7 @@ export async function generatePracticeStructure(goal: string, why: string, timeP
     Act as a practice designer. Generate a fitting "name", a concise "description" (1 sentence), an array of 3-5 actionable "howSteps", a "difficulty" ('Low', 'Medium', or 'High'), and an array of 3-4 "affectsSystem" (body/mind systems it impacts).
     Return a JSON object with these keys.
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
         config: {
@@ -888,7 +888,7 @@ export async function generateShadowPatternInsights(pattern: string): Promise<{ 
     Act as a depth psychologist. Suggest a likely "origin" for this pattern (e.g., childhood dynamics, formative experiences) and a relevant psychological "framework" for understanding it (e.g., IFS, Attachment Theory, Jungian archetypes).
     Return a JSON object with keys: "origin" (string) and "framework" (string).
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
         config: {
@@ -914,7 +914,7 @@ export async function generateShadowWorkStructure(pattern: string, origin: strin
     Design a practice structure. Generate a creative "name", a concise "description", an array of 3-4 deep "inquiryQuestions" (instead of steps), and an array of psychological "affectsSystem" it impacts (e.g., 'reactivity', 'self-awareness').
     Return a JSON object with these keys.
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
         config: {
@@ -939,7 +939,7 @@ export async function generateSpiritualContext(aspiration: string): Promise<{ tr
     Act as a comparative spirituality expert. Identify the primary contemplative "tradition" this aspiration draws from (e.g., Zen Buddhism, Sufism) and summarize the key "teachings" or principles related to it.
     Return a JSON object with keys: "tradition" (string) and "teachings" (string).
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-flash-lite',
         contents: prompt,
         config: {
@@ -965,7 +965,7 @@ export async function generateSpiritualPracticeStructure(aspiration: string, tra
     Design a contemplative practice structure. Generate a fitting "name", a poetic "description", an array of 3-4 "stages" or movements for the practice, and an array of "consciousnessAspects" it cultivates (e.g., 'presence', 'non-duality').
     Return a JSON object with these keys.
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
         config: {
@@ -996,7 +996,7 @@ export async function refinePractice(name: string, description: string, why: str
     Act as a practice design coach. Provide an array of 3 short, actionable suggestions to refine or improve this practice. Focus on clarity, safety, or deepening the impact.
     Return a JSON array of strings.
     Return ONLY the JSON array.`;
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
         config: {
@@ -1061,7 +1061,7 @@ export async function detectPatternsAndSuggestShadowWork(
     `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-pro',
       contents: prompt,
       config: {
@@ -1208,7 +1208,7 @@ Important:
 - If responses show inconsistency, note lower confidence.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -1312,7 +1312,7 @@ Requirements:
 Return ONLY the probe question as plain text, no JSON or markdown formatting.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt
     });
@@ -1374,7 +1374,7 @@ Requirements:
 Return ONLY the probe question as plain text.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt
     });
@@ -1437,7 +1437,7 @@ Requirements:
 Return ONLY the probe question as plain text.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt
     });
@@ -1501,7 +1501,7 @@ Return a JSON object:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -1598,7 +1598,7 @@ Return a JSON object:
 Be specific and reference actual content from their responses. The probes should have revealed more nuanced understanding of their current structure.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -1701,7 +1701,7 @@ Return JSON:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -1802,7 +1802,7 @@ Return ONLY valid JSON (no markdown, no code blocks):
 }`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -1939,7 +1939,7 @@ Examples of good suggestions:
 Return ONLY the action suggestion as a string.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt
     });
@@ -1998,7 +1998,7 @@ Return a JSON object:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -2052,7 +2052,7 @@ Be gentle but direct. Use curious language ("I wonder if...", "What if...").
 Return ONLY the insight as a string.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt
     });
@@ -2116,7 +2116,7 @@ Return JSON:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
       config: {
@@ -2178,7 +2178,7 @@ Analysis: Look for:
 Return only one word: secure | anxious | avoidant | fearful`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
     });
@@ -2223,7 +2223,7 @@ Explain in 2-3 sentences why these specific practices help heal ${attachmentStyl
 Be warm, encouraging, and specific to their attachment style.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ai.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
     });
