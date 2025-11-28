@@ -1297,8 +1297,6 @@ export interface MemoryReconsolidationDraft extends Partial<MemoryReconsolidatio
   date: string;
 }
 
-export type MemoryReconsolidationStep = 'ONBOARDING' | 'MEMORY_SELECTION' | 'BELIEF_EXTRACTION' | 'CONTRADICTION_MINING';
-
 export interface MemoryReconsolidationSession {
   id: string;
   date: string;
