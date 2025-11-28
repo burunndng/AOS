@@ -2,44 +2,12 @@
 
 
 // services/geminiService.ts
-// FIX: Add `ThreeTwoOneSession` and `CustomPractice` to type imports.
-import { GoogleGenAI, Type, Modality, Blob, Content } from "@google/genai";
-import OpenAI from 'openai';
+import { Type, Modality, Blob, Content } from "@google/genai";
 import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext } from '../types.ts';
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-
-
-// Initialize OpenRouter client for primary Grok 4.1 model
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-      defaultHeaders: {
-        "HTTP-Referer": process.env.SITE_URL || "https://auraos.app",
-        "X-Title": "Aura OS - Integral Life Practice"
-      }
-    });
-  }
-  return openRouter;
-}
-
-// Initialize the Google AI client for fallback
-// FIX: Initialize GoogleGenAI with apiKey from environment variables as per guidelines.
-const apiKey = process.env.API_KEY;
-if (!apiKey) {
-  throw new Error('API_KEY environment variable is not set');
-}
-const ai = new GoogleGenAI({ apiKey });
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 /**
  * Helper function to call Grok 4.1 via OpenRouter (PRIMARY)
@@ -68,7 +36,7 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
  */
 async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await ai.models.generateContent({
+    const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
     });
