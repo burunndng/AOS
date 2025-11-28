@@ -282,7 +282,8 @@ Examples of good probes:
 Ask ONE powerful question that takes the dialogue deeper. Respond in the voice of the quality, as if responding to what the user just said.
 Return ONLY the response from the quality's perspective.`;
 
-    return await generateText(prompt);
+    // Use Gemini directly for fast live API response (skip Grok)
+    return await callGeminiFallback(prompt);
 }
 
 /**
@@ -310,7 +311,8 @@ This helps them see the trigger as a recurring pattern, not an isolated incident
 Formulate the probe as a warm, conversational question that invites reflection. Keep it to 2-3 sentences.
 Return ONLY the question.`;
 
-        return await generateText(prompt);
+        // Use Gemini directly for fast live API response (skip Grok)
+        return await callGeminiFallback(prompt);
     } else if (step === 'BE_IT') {
         const prompt = `A person is embodying a shadow quality: "${trigger}"
 
@@ -328,7 +330,8 @@ Example tone:
 
 Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
 
-        return await generateText(prompt);
+        // Use Gemini directly for fast live API response (skip Grok)
+        return await callGeminiFallback(prompt);
     }
 
     return '';
