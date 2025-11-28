@@ -1,28 +1,7 @@
 
-import { GoogleGenAI } from "@google/genai";
-import OpenAI from 'openai';
 import { executeWithFallback } from '../utils/modelFallback';
 import { Perspective } from '../types.ts';
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
-
-// Initialize OpenRouter client for fallback
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
+import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
@@ -60,7 +39,7 @@ Generate a brief, empathetic reflection (1-2 sentences) that:
 
 Be warm and non-judgmental. Help them go deeper. Return only the reflection as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
   return response.text;
 }
 
@@ -90,7 +69,7 @@ Generate a brief integration (3-4 sentences) that shows:
 
 This is the core insight moment. Make it simple, wise, and practical. Return only the synthesis as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
   return response.text;
 }
 
@@ -119,6 +98,6 @@ Format as a direct statement the user could make or action they could take. Make
 
 Write 3-4 sentences that they could actually say or do. Return only the action plan as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
   return response.text;
 }
