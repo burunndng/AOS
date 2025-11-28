@@ -41,7 +41,7 @@ export async function signup(req: Request, res: Response) {
     }
 
     // Hash password
-    const passwordHash = hashPassword(password);
+    const passwordHash = await hashPassword(password);
 
     // Create user
     const user = await prisma.user.create({
