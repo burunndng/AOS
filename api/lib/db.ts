@@ -8,7 +8,7 @@ import type {
   PracticeDocument,
   FrameworkDocument,
   UserSessionDocument,
-} from './types';
+} from './types.js';
 
 // Initialize Prisma Client
 const prisma = new PrismaClient({

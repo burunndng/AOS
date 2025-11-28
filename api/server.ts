@@ -8,7 +8,7 @@
 import express, { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { initializeDatabase, getDatabase } from './lib/db';
+import { initializeDatabase, getDatabase } from './lib/db.js';
 
 // Import endpoint handlers
 // Note: RAG endpoints (recommendations, insights) have been disabled as they depend on
@@ -18,42 +18,42 @@ import {
   getSuggestedCustomizations,
   saveCustomizedPractice,
   healthCheck as practicesHealth,
-} from './practices/personalize';
+} from './practices/personalize.js';
 
 import {
   getUserSyncStatus,
   healthCheck as syncHealth,
-} from './user/sync';
+} from './user/sync.js';
 
 import {
   extractBeliefsFromMemory,
   mineContradictions,
   completeSession,
   healthCheck as shadowHealth,
-} from './shadow/memory-reconsolidation';
+} from './shadow/memory-reconsolidation.js';
 
 import {
   enhanceZoneAnalysis,
   synthesizeZones,
   submitSessionCompletion,
-} from './mind/eight-zones';
+} from './mind/eight-zones.js';
 
 // Coach API handler (imported from serverless function)
-import coachHandler from './coach/generate-response';
+import coachHandler from './coach/generate-response.js';
 
 // Image generation handler
-import { generateImage } from './images/generate-image';
+import { generateImage } from './images/generate-image.js';
 
 // Import insights endpoints
-import explainRouter from './insights/explain';
-import insightsStubRouter from './insights/stub-router';
+import explainRouter from './insights/explain.js';
+import insightsStubRouter from './insights/stub-router.js';
 
 // Import user stub endpoints
-import userStubRouter from './user/stub-router';
+import userStubRouter from './user/stub-router.js';
 
 // Import auth endpoints
-import { signup } from './auth/signup';
-import { login } from './auth/login';
+import { signup } from './auth/signup.js';
+import { login } from './auth/login.js';
 
 // ============================================
 // SERVER SETUP
