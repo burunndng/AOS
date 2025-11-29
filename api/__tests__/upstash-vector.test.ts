@@ -11,8 +11,8 @@ import {
   deleteVectors,
   getIndexStats,
   semanticSearch,
-} from '../lib/upstash-vector.js';
-import type { PineconeVector } from '../lib/types.js';
+} from '../../lib/upstash-vector.js';
+import type { PineconeVector } from '../../lib/types.js';
 
 describe('Upstash Vector Integration', () => {
   beforeAll(async () => {

@@ -3,9 +3,9 @@
  * Synchronizes user sessions with backend and stores embeddings to database
  */
 
-import { generateEmbeddingWithMetadata } from '../lib/embeddings.js';
-import { getDatabase, initializeDatabase } from '../lib/db.js';
-import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../lib/types.js';
+import { generateEmbeddingWithMetadata } from '../../lib/embeddings.js';
+import { getDatabase, initializeDatabase } from '../../lib/db.js';
+import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../../lib/types.js';
 
 /**
  * Sync user session data with backend
