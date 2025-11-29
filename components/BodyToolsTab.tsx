@@ -126,6 +126,16 @@ export default function BodyToolsTab({
           </section>
         </>
       )}
+
+      <SectionDivider />
+
+      <section className="space-y-4 py-8">
+        <img
+          src="https://files.catbox.moe/atn6iy.png"
+          alt="Body Integration Map"
+          className="w-full rounded-lg shadow-lg border border-slate-700/50"
+        />
+      </section>
     </div>
   );
 }

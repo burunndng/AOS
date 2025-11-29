@@ -179,6 +179,16 @@ export default function ShadowToolsTab({
           </div>
         </button>
       </div>
+
+      <SectionDivider />
+
+      <section className="space-y-4 py-8">
+        <img
+          src="https://files.catbox.moe/xxid3e.png"
+          alt="Shadow Integration Map"
+          className="w-full rounded-lg shadow-lg border border-slate-700/50"
+        />
+      </section>
     </div>
   );
 }
