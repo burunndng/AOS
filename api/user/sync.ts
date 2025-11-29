@@ -25,7 +25,7 @@ export async function syncUserSession(
     // Store session in MongoDB
     const sessionDoc: UserSessionDocument = {
       userId,
-      sessionId: sessionData.sessionId || sessionData.id,
+      sessionId: sessionData.sessionId,
       type: sessionData.type,
       content: sessionData.content,
       insights: sessionData.insights || [],
@@ -41,7 +41,7 @@ export async function syncUserSession(
     const embeddingResult = await generateEmbeddingWithMetadata(sessionSummary, {
       type: 'user_session',
       userId,
-      sessionId: sessionData.sessionId || sessionData.id,
+      sessionId: sessionData.sessionId,
       sessionType: sessionData.type,
       completionDate: timestamp.toISOString(),
     } as EmbeddingMetadata);
@@ -66,7 +66,7 @@ export async function syncUserSession(
 
     const response: SyncResponse = {
       success: true,
-      message: `Successfully synced session ${sessionData.sessionId || sessionData.id} for user ${userId}`,
+      message: `Successfully synced session ${sessionData.sessionId} for user ${userId}`,
       indexedSessionId: embeddingId,
       updatedUserEmbedding: userEmbedding,
     };
