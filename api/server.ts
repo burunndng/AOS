@@ -43,10 +43,9 @@ import coachHandler from './coach/generate-response.js';
 
 // Import insights endpoints
 import explainRouter from './insights/explain.js';
-import insightsStubRouter from './insights/stub-router.js';
 
-// Import user stub endpoints
-import userStubRouter from './user/stub-router.js';
+// Import consolidated stub router
+import stubRouter from './stub-router.js';
 
 // Import auth endpoints
 import { signup } from './auth/signup.js';
@@ -351,20 +350,14 @@ coachRouter.post('/generate-response', async (req: Request, res: Response) => {
 app.use(`${API_BASE}/coach`, authMiddleware, coachRouter);
 
 // ============================================
-// INSIGHTS ENDPOINTS (Stub + Transparency)
+// STUB ROUTERS (Insights + User endpoints)
 // ============================================
 
-// Mount stub router first for /generate and /patterns
-app.use(`${API_BASE}/insights`, authMiddleware, insightsStubRouter);
+// Mount consolidated stub router for insights and user endpoints
+app.use(API_BASE, authMiddleware, stubRouter);
 
 // Mount explain router for /explain/*
 app.use(`${API_BASE}/insights`, authMiddleware, explainRouter);
-
-// ============================================
-// USER ENDPOINTS (Stub)
-// ============================================
-
-app.use(`${API_BASE}/user`, authMiddleware, userStubRouter);
 
 // ============================================
 // HEALTH CHECK ENDPOINT
