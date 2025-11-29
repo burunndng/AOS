@@ -5,7 +5,7 @@
 
 import { generateEmbeddingWithMetadata } from '../lib/_embeddings.js';
 import { getDatabase, initializeDatabase } from '../lib/db.js';
-import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../lib/types.js';
+import type { SyncPayload, SyncResponse, EmbeddingMetadata, UserSessionDocument } from '../lib/types.js';
 
 /**
  * Sync user session data with backend
@@ -44,7 +44,7 @@ export async function syncUserSession(
       sessionId: sessionData.sessionId || sessionData.id,
       sessionType: sessionData.type,
       completionDate: timestamp.toISOString(),
-    } as PineconeVectorMetadata);
+    } as EmbeddingMetadata);
 
     // Store embedding in database (local persistence)
     const embeddingId = await db.addEmbedding(
@@ -172,7 +172,7 @@ async function generateUserEmbedding(
   const embeddingResult = await generateEmbeddingWithMetadata(profileSummary, {
     type: 'user_profile',
     userId,
-  } as PineconeVectorMetadata);
+  } as EmbeddingMetadata);
 
   // Store in database (local persistence)
   await db.addEmbedding(
