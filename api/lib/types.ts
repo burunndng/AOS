@@ -183,6 +183,20 @@ export interface RAGContext {
 }
 
 // ============================================
+// ADDITIONAL API TYPES
+// ============================================
+
+export interface RecommendationResponse extends PersonalizedRecommendation {
+  userId?: string;
+  recommendations?: PersonalizedRecommendation[];
+  generatedAt?: Date;
+}
+
+export interface EmbeddingMetadata extends VectorMetadata {
+  [key: string]: any; // Allow additional metadata fields
+}
+
+// ============================================
 // DEPRECATED ALIASES FOR BACKWARD COMPATIBILITY
 // ============================================
 
