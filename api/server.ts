@@ -45,7 +45,7 @@ import coachHandler from './coach/generate-response.js';
 import explainRouter from './insights/explain.js';
 
 // Import consolidated stub router
-import stubRouter from './stub-router.js';
+import stubRouter from './lib/stub-router.js';
 
 // Import auth endpoints
 import { signup } from './auth/signup.js';
