@@ -4,9 +4,9 @@
  * Run with: npx ts-node scripts/seed-practices.ts
  */
 
-import { initializeDatabase } from '../api/lib/db.js';
-import { generateEmbeddingWithMetadata } from '../api/lib/embeddings.js';
-import type { PineconeVectorMetadata } from '../api/lib/types.js';
+import { initializeDatabase } from '../lib/db.js';
+import { generateEmbeddingWithMetadata } from '../lib/embeddings.js';
+import type { PineconeVectorMetadata } from '../lib/types.js';
 import { practices as allPractices } from '../constants.js';
 
 /**

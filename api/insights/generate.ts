@@ -5,13 +5,13 @@
  */
 
 import { generateInsightPrompt } from '../rag/generate-prompt.js';
-import { initializeDatabase, getDatabase } from '../lib/db.js';
-import { initializeUpstash } from '../lib/upstash-vector.js';
+import { initializeDatabase, getDatabase } from '../../lib/db.js';
+import { initializeUpstash } from '../../lib/upstash-vector.js';
 import {
   generateWizardLinkedRecommendations,
   buildIntegratedInsightWithPractices,
 } from './wizard-linking.js';
-import type { GenerationRequest, GenerationResponse, UserSession } from '../lib/types.js';
+import type { GenerationRequest, GenerationResponse, UserSession } from '../../lib/types.js';
 
 /**
  * Generate insights from a user session

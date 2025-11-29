@@ -6,8 +6,8 @@
  */
 
 import type { Request, Response } from 'express';
-import { prisma } from '../lib/db.js';
-import { hashPassword, generateToken } from '../lib/auth.js';
+import { prisma } from '../../lib/db.js';
+import { hashPassword, generateToken } from '../../lib/auth.js';
 
 export async function signup(req: Request, res: Response) {
   try {
