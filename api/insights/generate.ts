@@ -30,11 +30,13 @@ export async function generateInsights(
     const db = getDatabase();
     const session: UserSession = {
       id: `session-${Date.now()}`,
+      sessionId: `session-${Date.now()}`,
       userId,
       type: sessionType as any,
       content: sessionData,
       insights: [],
       completedAt: new Date(),
+      createdAt: new Date(),
     };
 
     // Generate insights from context
