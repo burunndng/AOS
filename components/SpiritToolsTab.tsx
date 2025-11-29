@@ -321,6 +321,16 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </div>
       </section>
+
+      <SectionDivider />
+
+      <section className="space-y-4 py-8">
+        <img
+          src="https://files.catbox.moe/jaue90.png"
+          alt="Spirit Integration Map"
+          className="w-full rounded-lg shadow-lg border border-slate-700/50"
+        />
+      </section>
     </div>
   );
 }

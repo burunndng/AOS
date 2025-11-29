@@ -236,6 +236,16 @@ export default function MindToolsTab({
         </div>
       </section>
 
+      <SectionDivider />
+
+      <section className="space-y-4 py-8">
+        <img
+          src="https://files.catbox.moe/dlf51f.png"
+          alt="Mind Integration Map"
+          className="w-full rounded-lg shadow-lg border border-slate-700/50"
+        />
+      </section>
+
     </div>
   );
 }
