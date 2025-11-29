@@ -118,21 +118,23 @@ export interface RecommendationResponse {
 }
 
 // ============================================
-// VECTOR & EMBEDDING TYPES
+// EMBEDDING & VECTOR STORAGE TYPES
 // ============================================
+// Supports any storage backend: local database, Prisma, etc.
 
-export interface PineconeVectorMetadata {
+export interface EmbeddingMetadata {
   type: string;
   userId: string;
   sessionId?: string;
   sessionType?: string;
   completionDate?: string;
+  [key: string]: any; // Allow additional metadata fields
 }
 
-export interface PineconeVector {
-  id: string;
-  values: number[];
-  metadata?: PineconeVectorMetadata;
+export interface EmbeddingResult {
+  embedding: number[];
+  metadata?: EmbeddingMetadata;
+  id?: string; // Optional ID from storage backend
 }
 
 export interface SyncResponse {
