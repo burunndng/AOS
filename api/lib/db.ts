@@ -244,12 +244,18 @@ export class Database {
     return result.id;
   }
 
-  async getEmbeddings(userId: string): Promise<Array<{ id: string; vector: number[]; text: string; metadata?: Record<string, any>; createdAt: Date }>> {
+  async getEmbeddings(userId: string): Promise<{ id: string; vector: number[]; text: string; metadata?: any; createdAt: Date }[]> {
     const embeddings = await prisma.embedding.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
     });
-    return embeddings;
+    return embeddings.map((e) => ({
+      id: e.id,
+      vector: e.vector as number[],
+      text: e.text,
+      metadata: e.metadata as any,
+      createdAt: e.createdAt,
+    }));
   }
 
   async getEmbeddingCount(userId: string): Promise<number> {
