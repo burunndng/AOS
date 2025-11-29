@@ -271,12 +271,14 @@ export const ILPGraphQuiz: React.FC = () => {
     beginner: 'Beginner',
     intermediate: 'Intermediate',
     advanced: 'Advanced',
+    ultra: 'Ultra',
   };
 
   const difficultyColor: Record<DifficultyLevel, string> = {
     beginner: 'text-green-400 bg-green-900/30 border-green-700/50',
     intermediate: 'text-yellow-400 bg-yellow-900/30 border-yellow-700/50',
     advanced: 'text-red-400 bg-red-900/30 border-red-700/50',
+    ultra: 'text-purple-400 bg-purple-900/30 border-purple-700/50',
   };
 
   const getScoreBadge = (score: number) => {
