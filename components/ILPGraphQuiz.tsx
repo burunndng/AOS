@@ -36,6 +36,8 @@ export const ILPGraphQuiz: React.FC = () => {
   const [results, setResults] = useState<QuizResult | null>(null);
   const [stats, setStats] = useState<QuizStats | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
 
   // Load stats on mount
   useEffect(() => {
@@ -149,16 +151,27 @@ export const ILPGraphQuiz: React.FC = () => {
   const selectAnswer = (answerId: string) => {
     if (!currentSession || quizQuestions.length === 0) return;
 
+    // Show explanation first
+    setSelectedAnswerId(answerId);
+    setShowExplanation(true);
+  };
+
+  const continueToNextQuestion = () => {
+    if (!currentSession || quizQuestions.length === 0 || !selectedAnswerId) return;
+
     const updatedSession = {
       ...currentSession,
       answers: [
         ...currentSession.answers,
         {
           questionId: quizQuestions[currentSession.currentQuestionIndex].id,
-          selectedAnswerId: answerId,
+          selectedAnswerId: selectedAnswerId,
         },
       ],
     };
+
+    setShowExplanation(false);
+    setSelectedAnswerId(null);
 
     if (currentSession.currentQuestionIndex < quizQuestions.length - 1) {
       setCurrentSession({
@@ -506,7 +519,8 @@ export const ILPGraphQuiz: React.FC = () => {
                 <button
                   key={answer.id}
                   onClick={() => selectAnswer(answer.id)}
-                  className="w-full text-left p-4 bg-slate-700/50 hover:bg-slate-600/70 border-2 border-slate-600/50 hover:border-neutral-500/70 rounded-lg transition-all duration-300 group hover:shadow-lg hover:shadow-neutral-500/20"
+                  disabled={showExplanation}
+                  className={`w-full text-left p-4 bg-slate-700/50 hover:bg-slate-600/70 border-2 border-slate-600/50 hover:border-neutral-500/70 rounded-lg transition-all duration-300 group ${showExplanation ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-neutral-500/20'}`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-r from-neutral-800 to-neutral-700 flex items-center justify-center text-sm font-bold group-hover:scale-110 transition-transform">
@@ -517,6 +531,53 @@ export const ILPGraphQuiz: React.FC = () => {
                 </button>
               ))}
             </div>
+
+            {/* Explanation Modal */}
+            {showExplanation && selectedAnswerId && (
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-neutral-700/50 max-w-2xl w-full p-8 shadow-2xl space-y-6">
+                  {/* Result Indicator */}
+                  <div className="flex items-center gap-3">
+                    {(() => {
+                      const isCorrect = currentQuestion.answers.find(a => a.id === selectedAnswerId)?.isCorrect;
+                      return isCorrect ? (
+                        <>
+                          <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                            <span className="text-2xl">✓</span>
+                          </div>
+                          <span className="text-xl font-bold text-green-400">Correct!</span>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+                            <span className="text-2xl">✗</span>
+                          </div>
+                          <span className="text-xl font-bold text-red-400">Incorrect</span>
+                        </>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Explanation of Correct Answer */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-3 text-neutral-300">Explanation</h3>
+                    <p className="text-slate-200 leading-relaxed">{currentQuestion.correctExplanation}</p>
+                  </div>
+
+                  {/* Continue Button */}
+                  <button
+                    onClick={continueToNextQuestion}
+                    className="w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 hover:from-neutral-600 hover:to-neutral-500 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-neutral-500/30 flex items-center justify-center gap-2"
+                  >
+                    {currentSession && currentSession.currentQuestionIndex < quizQuestions.length - 1
+                      ? 'Next Question'
+                      : 'See Results'
+                    }
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
