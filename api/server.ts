@@ -41,21 +41,18 @@ import {
 // Coach API handler (imported from serverless function)
 import coachHandler from './coach/generate-response.js';
 
-// Image generation handler
-import { generateImage } from './images/generate-image.js';
-
 // Import insights endpoints
 import explainRouter from './insights/explain.js';
-import insightsStubRouter from './insights/stub-router.js';
+import insightsStubRouter from './insights/_stub-router.js';
 
 // Import user stub endpoints
-import userStubRouter from './user/stub-router.js';
+import userStubRouter from './user/_stub-router.js';
 
 // Import auth endpoints
 import { signup } from './auth/signup.js';
 import { login } from './auth/login.js';
 import { logout } from './auth/logout.js';
-import { authMiddleware } from './middleware/authMiddleware.js';
+import { authMiddleware } from './middleware/_authMiddleware.js';
 
 // ============================================
 // SERVER SETUP
@@ -352,16 +349,6 @@ coachRouter.post('/generate-response', async (req: Request, res: Response) => {
 });
 
 app.use(`${API_BASE}/coach`, authMiddleware, coachRouter);
-
-// ============================================
-// IMAGE GENERATION ENDPOINT
-// ============================================
-
-const imagesRouter = Router();
-
-imagesRouter.post('/generate', generateImage);
-
-app.use(`${API_BASE}/images`, authMiddleware, imagesRouter);
 
 // ============================================
 // INSIGHTS ENDPOINTS (Stub + Transparency)
