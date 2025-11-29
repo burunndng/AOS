@@ -4,10 +4,10 @@
  * Implements semantic search to find relevant practices and frameworks
  */
 
-import { semanticSearch } from '../lib/upstash-vector.js';
-import { generateEmbedding } from '../lib/embeddings.js';
-import { getDatabase } from '../lib/db.js';
-import type { GenerationRequest, RAGContext, UserHistory, QueryResult } from '../lib/types.js';
+import { semanticSearch } from '../../lib/upstash-vector.js';
+import { generateEmbedding } from '../../lib/embeddings.js';
+import { getDatabase } from '../../lib/db.js';
+import type { GenerationRequest, RAGContext, UserHistory, QueryResult } from '../../lib/types.js';
 
 export interface RAGPromptResponse {
   prompt: string;

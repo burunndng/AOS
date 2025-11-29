@@ -4,8 +4,8 @@
  */
 
 import { generatePersonalizationPrompt } from '../rag/generate-prompt.js';
-import { getDatabase } from '../lib/db.js';
-import type { GenerationRequest, GenerationResponse, QueryResult } from '../lib/types.js';
+import { getDatabase } from '../../lib/db.js';
+import type { GenerationRequest, GenerationResponse, QueryResult } from '../../lib/types.js';
 
 /**
  * Personalize a practice for a specific user
