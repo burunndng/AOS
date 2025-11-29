@@ -5,7 +5,7 @@
  */
 
 import { GoogleGenAI, Type } from '@google/genai';
-import type { ImplicitBelief, ContradictionInsight, SessionCompletionSummary } from './types.js';
+import type { ImplicitBelief, ContradictionInsight, SessionCompletionSummary } from '../../lib/types.js';
 
 // Initialize OpenRouter client for Grok 4.1
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
