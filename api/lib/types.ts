@@ -1,24 +1,43 @@
 /**
- * Core Type Definitions
- * Shared types for Database, API, and Services
+ * API Type Definitions
+ * Re-exports common types from /lib/types.ts and adds API-specific types
  */
 
 // ============================================
-// DATABASE DOCUMENT TYPES
+// RE-EXPORTS FROM LIB/TYPES
+// ============================================
+
+export type {
+  ZoneAnalysis,
+  ImplicitBelief,
+  ContradictionInsight,
+  SessionCompletionSummary,
+  UserSessionDocument,
+  UserSession,
+  SyncPayload,
+  GenerationRequest,
+  GenerationResponse,
+  PersonalizedRecommendation,
+  RecommendationResponse,
+  EmbeddingMetadata,
+  EmbeddingResult,
+  SyncResponse,
+} from '../../lib/types.js';
+
+// ============================================
+// API-SPECIFIC TYPES
 // ============================================
 
 export interface PracticeDocument {
   id: string;
-  name: string;        // Aligned with Prisma schema and db.ts
+  name: string;
   description: string;
-  why: string;         // Aligned with Prisma schema and db.ts
-  how: string[];       // Aligned with Prisma schema and db.ts
+  why: string;
+  how: string[];
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   roi?: string;
-
-  // Optional fields for UI/Frontend compatibility
   category?: string;
-  duration?: number; // minutes
+  duration?: number;
   frameworks?: string[];
   tags?: string[];
   createdAt?: Date;
@@ -37,20 +56,6 @@ export interface FrameworkDocument {
   updatedAt?: Date;
 }
 
-export interface UserSessionDocument {
-  sessionId: string;
-  userId: string;
-  type: 'bias_detective' | 'ifs_work' | 'practice' | 'framework_assessment';
-  content: Record<string, any>;
-  insights?: string[];
-  createdAt?: Date;
-  completedAt?: Date;
-}
-
-// ============================================
-// USER PROFILE & HISTORY
-// ============================================
-
 export interface UserPreferences {
   preferredDuration: 'short' | 'medium' | 'long';
   preferredModalities: string[];
@@ -68,12 +73,7 @@ export interface UserHistory {
   attachmentStyle?: string;
 }
 
-// ============================================
-// VECTOR & SEARCH TYPES
-// ============================================
-
 export interface VectorMetadata {
-  // Practice-specific metadata
   practiceId?: string;
   practiceTitle?: string;
   category?: string;
@@ -81,18 +81,12 @@ export interface VectorMetadata {
   duration?: number;
   roi?: string;
   frameworks?: string[];
-
-  // Framework metadata
   frameworkId?: string;
   frameworkType?: 'Kegan' | 'AQAL' | 'Attachment' | 'Biases' | 'IFS';
-
-  // User session metadata
   userId?: string;
   sessionId?: string;
   sessionType?: 'bias_detective' | 'ifs_work' | 'practice' | 'framework_assessment';
   completionDate?: string;
-
-  // General metadata
   type: 'practice' | 'framework' | 'user_session' | 'insight' | 'user_profile';
   source?: string;
   description?: string;
@@ -112,88 +106,13 @@ export interface SearchResult {
   text?: string;
 }
 
-// ============================================
-// SERVICE TYPES
-// ============================================
-
-export interface EmbeddingResult {
-  text: string;
-  embedding: number[];
-  metadata: Record<string, any>;
-}
-
-export interface GenerationResponse {
-  type: string;
-  content: string;
-  sources: SearchResult[];
-  confidence: number;
-  metadata: Record<string, any>;
-}
-
-export interface PersonalizedRecommendation {
-  practiceId: string;
-  practiceTitle: string;
-  reasoning: string;
-  relevanceScore: number;
-  personalizationNotes: string[];
-  customSteps?: string[];
-}
-
-// ============================================
-// SYNC TYPES
-// ============================================
-
-export interface SyncPayload {
-  userId: string;
-  sessionData: UserSessionDocument;
-  userPreferences: UserPreferences;
-  timestamp: Date;
-}
-
-export interface SyncResponse {
-  success: boolean;
-  message: string;
-  indexedSessionId?: string;
-  updatedUserEmbedding?: number[];
-}
-
-// ============================================
-// RAG & GENERATION TYPES (Legacy Support)
-// ============================================
-
-export interface GenerationRequest {
-  userId: string;
-  type: 'recommendation' | 'insight' | 'personalization' | 'prompt_generation';
-  query?: string;
-  filters?: {
-    category?: string;
-    difficulty?: string;
-    frameworkType?: string;
-  };
-  topK?: number;
-}
-
 export interface RAGContext {
   userId: string;
   userHistory: UserHistory;
   retrievedPractices: SearchResult[];
   retrievedFrameworks: SearchResult[];
-  userSessions: UserSessionDocument[];
+  userSessions: UserSessionDocument;
   relevantInsights: string[];
-}
-
-// ============================================
-// ADDITIONAL API TYPES
-// ============================================
-
-export interface RecommendationResponse extends PersonalizedRecommendation {
-  userId?: string;
-  recommendations?: PersonalizedRecommendation[];
-  generatedAt?: Date;
-}
-
-export interface EmbeddingMetadata extends VectorMetadata {
-  [key: string]: any; // Allow additional metadata fields
 }
 
 // ============================================
