@@ -64,7 +64,8 @@ export interface UserSession extends UserSessionDocument {
 export interface SyncPayload {
   userId: string;
   sessionData: {
-    id: string;
+    id?: string;
+    sessionId?: string;
     type: string;
     content: Record<string, any>;
     insights?: string[];

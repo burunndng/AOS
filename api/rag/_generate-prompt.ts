@@ -5,7 +5,7 @@
  */
 
 import { semanticSearch } from '../lib/upstash-vector.js';
-import { generateEmbedding } from '../lib/embeddings.js';
+import { generateEmbedding } from '../lib/_embeddings.js';
 import { getDatabase } from '../lib/db.js';
 import type { GenerationRequest, RAGContext, UserHistory, QueryResult } from '../lib/types.js';
 

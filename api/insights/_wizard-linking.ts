@@ -4,7 +4,7 @@
  */
 
 import { semanticSearch } from '../lib/upstash-vector.js';
-import { generateEmbedding } from '../lib/embeddings.js';
+import { generateEmbedding } from '../lib/_embeddings.js';
 import type { QueryResult } from '../lib/types.js';
 
 /**
