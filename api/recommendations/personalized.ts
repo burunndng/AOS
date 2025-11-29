@@ -34,7 +34,6 @@ export async function generatePersonalizedRecommendations(
     const response: RecommendationResponse = {
       userId,
       recommendations,
-      insights: ragPrompt.context.userInsights,
       generatedAt: new Date(),
     };
 
