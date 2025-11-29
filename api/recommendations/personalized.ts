@@ -5,7 +5,6 @@
 
 import { generateRecommendationPrompt } from '../rag/_generate-prompt.js';
 import { initializeDatabase } from '../lib/db.js';
-import { initializeUpstash } from '../lib/upstash-vector.js';
 import type { GenerationRequest, RecommendationResponse, PersonalizedRecommendation } from '../lib/types.js';
 
 /**
@@ -22,7 +21,6 @@ export async function generatePersonalizedRecommendations(
   try {
     // Initialize services (required for serverless environment)
     await initializeDatabase();
-    await initializeUpstash();
 
     // Generate RAG prompt with context
     const ragPrompt = await generateRecommendationPrompt(request);
