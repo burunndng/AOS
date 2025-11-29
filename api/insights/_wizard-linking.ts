@@ -3,8 +3,8 @@
  * Connects wizard outputs to recommended practices for integrated learning
  */
 
-import { semanticSearch } from '../lib/upstash-vector.js';
 import { generateEmbedding } from '../lib/_embeddings.js';
+import { getDatabase } from '../lib/db.js';
 import type { QueryResult } from '../lib/types.js';
 
 /**
@@ -323,6 +323,8 @@ export async function findWizardAlignedPractices(
   sessionData: Record<string, any>,
   topK: number = 5,
 ): Promise<QueryResult[]> {
+  const db = getDatabase();
+
   // Generate insight query
   const insightQuery = await generateWizardInsightQuery(sessionType, sessionData);
 
@@ -341,11 +343,7 @@ export async function findWizardAlignedPractices(
     for (const context of mapping.contexts.slice(0, 2)) {
       // Use top 2 contexts
       const contextEmbedding = await generateEmbedding(context);
-      const results = await semanticSearch(contextEmbedding, {
-        topK: Math.ceil(topK / 2),
-        type: 'practice',
-        minSimilarity: 0.5,
-      });
+      const results = await db.searchEmbeddingsBySimilarity(contextEmbedding, 5, { type: 'practice' });
 
       for (const result of results) {
         if (!resultIds.has(result.id)) {
@@ -357,11 +355,7 @@ export async function findWizardAlignedPractices(
   }
 
   // Second search: use the general insight query
-  const queryResults = await semanticSearch(queryEmbedding, {
-    topK: topK,
-    type: 'practice',
-    minSimilarity: 0.5,
-  });
+  const queryResults = await db.searchEmbeddingsBySimilarity(queryEmbedding, topK, { type: 'practice' });
 
   for (const result of queryResults) {
     if (!resultIds.has(result.id)) {
