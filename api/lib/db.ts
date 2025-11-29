@@ -316,7 +316,7 @@ export class Database {
     queryVector: number[],
     topK: number = 5,
     filter?: { type?: string; userId?: string }
-  ): Promise<Array<{ id: string; text: string; similarity: number; metadata: any }>> {
+  ): Promise<Array<{ id: string; text: string; score: number; metadata: any }>> {
     try {
       const embeddings = await this.getEmbeddings(filter?.userId || '');
 
@@ -326,11 +326,11 @@ export class Database {
 
       // Calculate cosine similarity for all embeddings
       const similarities = embeddings.map((emb) => {
-        const similarity = this.cosineSimilarity(queryVector, emb.vector);
+        const score = this.cosineSimilarity(queryVector, emb.vector);
         return {
           id: emb.id,
           text: emb.text,
-          similarity,
+          score,
           metadata: emb.metadata,
         };
       });
@@ -341,8 +341,8 @@ export class Database {
         results = results.filter((r) => r.metadata?.type === filter.type);
       }
 
-      // Sort by similarity descending and take top K
-      return results.sort((a, b) => b.similarity - a.similarity).slice(0, topK);
+      // Sort by score descending and take top K
+      return results.sort((a, b) => b.score - a.score).slice(0, topK);
     } catch (error) {
       console.error('[DB] Error searching embeddings:', error);
       return [];

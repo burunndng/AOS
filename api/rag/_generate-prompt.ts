@@ -26,12 +26,13 @@ export async function generateRecommendationPrompt(
   request: GenerationRequest,
 ): Promise<RAGPromptResponse> {
   const { userId, query, topK = 10, filters } = request;
+  const db = getDatabase();
 
   try {
     // Generate embedding for the query
     const queryEmbedding = await generateEmbedding(query || 'practices for personal growth');
 
-    // Retrieve relevant practices from Pinecone
+    // Retrieve relevant practices from Prisma
     const practiceResults = await db.searchEmbeddingsBySimilarity(queryEmbedding, topK, { type: 'practice' });
 
     // Retrieve relevant frameworks if specified
@@ -40,11 +41,7 @@ export async function generateRecommendationPrompt(
       const frameworkQuery = await generateEmbedding(
         `${filters.frameworkType} framework for ${query || 'personal development'}`,
       );
-      frameworkResults = await semanticSearch(frameworkQuery, {
-        topK: 5,
-        type: 'framework',
-        minSimilarity: 0.6,
-      });
+      frameworkResults = await db.searchEmbeddingsBySimilarity(frameworkQuery, 5, { type: 'framework' });
     }
 
     // Retrieve user history
@@ -88,6 +85,7 @@ export async function generateInsightPrompt(
   request: GenerationRequest,
 ): Promise<RAGPromptResponse> {
   const { userId, query, topK = 8, filters } = request;
+  const db = getDatabase();
 
   try {
     // Generate embedding for the insight query
@@ -104,11 +102,7 @@ export async function generateInsightPrompt(
       const frameworkEmbedding = await generateEmbedding(
         `${filters.frameworkType} framework insights for ${query || 'growth'}`,
       );
-      frameworkResults = await semanticSearch(frameworkEmbedding, {
-        topK: 3,
-        type: 'framework',
-        minSimilarity: 0.6,
-      });
+      frameworkResults = await db.searchEmbeddingsBySimilarity(frameworkEmbedding, 3, { type: 'framework' });
     }
 
     // Get user history for context
@@ -143,6 +137,7 @@ export async function generateInsightPrompt(
  */
 export async function generatePracticePrompt(request: GenerationRequest): Promise<RAGPromptResponse> {
   const { userId, query, topK = 5 } = request;
+  const db = getDatabase();
 
   try {
     // Generate embedding for practice customization
@@ -181,6 +176,7 @@ export async function generatePersonalizationPrompt(
   practiceTitle?: string,
 ): Promise<RAGPromptResponse> {
   const { userId, topK = 5 } = request;
+  const db = getDatabase();
 
   try {
     // Generate embedding for the practice title
@@ -227,6 +223,7 @@ export async function generateCustomizationPrompt(
   request: GenerationRequest,
 ): Promise<RAGPromptResponse> {
   const { userId, query, topK = 5 } = request;
+  const db = getDatabase();
 
   try {
     const queryEmbedding = await generateEmbedding(

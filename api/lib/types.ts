@@ -3,6 +3,10 @@
  * Re-exports common types from /lib/types.ts and adds API-specific types
  */
 
+import type {
+  UserSessionDocument,
+} from '../../lib/types';
+
 // ============================================
 // RE-EXPORTS FROM LIB/TYPES
 // ============================================
@@ -22,7 +26,7 @@ export type {
   EmbeddingMetadata,
   EmbeddingResult,
   SyncResponse,
-} from '../../lib/types.js';
+} from '../../lib/types';
 
 // ============================================
 // API-SPECIFIC TYPES
