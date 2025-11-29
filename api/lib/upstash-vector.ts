@@ -4,7 +4,7 @@
  * Supports both real Upstash (production) and mock (development)
  */
 
-import { cosineSimilarity } from './embeddings.js';
+import { cosineSimilarity } from './_embeddings.js';
 import type { PineconeVector, QueryResult, PineconeVectorMetadata } from './types.js';
 
 interface UpstashIndexClient {
