@@ -3,7 +3,7 @@
  * Synchronizes user sessions with backend and stores embeddings to database
  */
 
-import { generateEmbeddingWithMetadata } from '../lib/embeddings.js';
+import { generateEmbeddingWithMetadata } from '../lib/_embeddings.js';
 import { getDatabase, initializeDatabase } from '../lib/db.js';
 import type { SyncPayload, SyncResponse, PineconeVector, PineconeVectorMetadata, UserSessionDocument } from '../lib/types.js';
 
@@ -25,7 +25,7 @@ export async function syncUserSession(
     // Store session in MongoDB
     const sessionDoc: UserSessionDocument = {
       userId,
-      sessionId: sessionData.id,
+      sessionId: sessionData.sessionId || sessionData.id,
       type: sessionData.type,
       content: sessionData.content,
       insights: sessionData.insights || [],
@@ -41,7 +41,7 @@ export async function syncUserSession(
     const embeddingResult = await generateEmbeddingWithMetadata(sessionSummary, {
       type: 'user_session',
       userId,
-      sessionId: sessionData.id,
+      sessionId: sessionData.sessionId || sessionData.id,
       sessionType: sessionData.type,
       completionDate: timestamp.toISOString(),
     } as PineconeVectorMetadata);
@@ -66,8 +66,8 @@ export async function syncUserSession(
 
     const response: SyncResponse = {
       success: true,
-      message: `Successfully synced session ${sessionData.id} for user ${userId}`,
-      indexedSessionId: vector.id,
+      message: `Successfully synced session ${sessionData.sessionId || sessionData.id} for user ${userId}`,
+      indexedSessionId: embeddingId,
       updatedUserEmbedding: userEmbedding,
     };
 
