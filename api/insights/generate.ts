@@ -6,7 +6,6 @@
 
 import { generateInsightPrompt } from '../rag/_generate-prompt.js';
 import { initializeDatabase, getDatabase } from '../lib/db.js';
-import { initializeUpstash } from '../lib/upstash-vector.js';
 import {
   generateWizardLinkedRecommendations,
   buildIntegratedInsightWithPractices,
@@ -26,17 +25,18 @@ export async function generateInsights(
   try {
     // Initialize services (required for serverless environment)
     await initializeDatabase();
-    await initializeUpstash();
 
     // Store the session
     const db = getDatabase();
     const session: UserSession = {
       id: `session-${Date.now()}`,
+      sessionId: `session-${Date.now()}`,
       userId,
       type: sessionType as any,
       content: sessionData,
       insights: [],
       completedAt: new Date(),
+      createdAt: new Date(),
     };
 
     // Generate insights from context

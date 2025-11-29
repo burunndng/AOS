@@ -104,9 +104,8 @@ export async function generateEmbeddingWithMetadata(
 ): Promise<EmbeddingResult> {
   const embedding = await generateEmbedding(text);
   return {
-    text,
     embedding,
-    metadata,
+    metadata: metadata as any,
   };
 }
 
@@ -120,9 +119,8 @@ export async function generateEmbeddingsWithMetadata(
   const embeddings = await generateEmbeddings(texts);
 
   return items.map((item, index) => ({
-    text: item.text,
     embedding: embeddings[index],
-    metadata: item.metadata,
+    metadata: item.metadata as any,
   }));
 }
 

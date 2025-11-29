@@ -303,6 +303,71 @@ export class Database {
       };
     }
   }
+
+  // ============================================
+  // SIMILARITY SEARCH (replaces Upstash)
+  // ============================================
+
+  /**
+   * Search embeddings by cosine similarity
+   * Uses local Prisma database instead of external vector store
+   */
+  async searchEmbeddingsBySimilarity(
+    queryVector: number[],
+    topK: number = 5,
+    filter?: { type?: string; userId?: string }
+  ): Promise<Array<{ id: string; text: string; score: number; metadata: any }>> {
+    try {
+      const embeddings = await this.getEmbeddings(filter?.userId || '');
+
+      if (embeddings.length === 0) {
+        return [];
+      }
+
+      // Calculate cosine similarity for all embeddings
+      const similarities = embeddings.map((emb) => {
+        const score = this.cosineSimilarity(queryVector, emb.vector);
+        return {
+          id: emb.id,
+          text: emb.text,
+          score,
+          metadata: emb.metadata,
+        };
+      });
+
+      // Filter by type if specified
+      let results = similarities;
+      if (filter?.type) {
+        results = results.filter((r) => r.metadata?.type === filter.type);
+      }
+
+      // Sort by score descending and take top K
+      return results.sort((a, b) => b.score - a.score).slice(0, topK);
+    } catch (error) {
+      console.error('[DB] Error searching embeddings:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Calculate cosine similarity between two vectors
+   */
+  private cosineSimilarity(a: number[], b: number[]): number {
+    if (a.length !== b.length) return 0;
+
+    let dotProduct = 0;
+    let normA = 0;
+    let normB = 0;
+
+    for (let i = 0; i < a.length; i++) {
+      dotProduct += a[i] * b[i];
+      normA += a[i] * a[i];
+      normB += b[i] * b[i];
+    }
+
+    const denominator = Math.sqrt(normA) * Math.sqrt(normB);
+    return denominator === 0 ? 0 : dotProduct / denominator;
+  }
 }
 
 // Singleton instance
