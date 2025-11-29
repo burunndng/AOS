@@ -183,6 +183,37 @@ export interface RAGContext {
 }
 
 // ============================================
+// RECOMMENDATION TYPES
+// ============================================
+
+export interface GenerationRequest {
+  userId: string;
+  query?: string;
+  context?: string;
+  preferences?: string[];
+  history?: string[];
+}
+
+export interface PersonalizedRecommendation {
+  id: string;
+  practiceId: string;
+  title: string;
+  category: string;
+  reason: string;
+  confidence: number;
+  priority: number;
+  duration: number;
+}
+
+export interface RecommendationResponse {
+  recommendations: PersonalizedRecommendation[];
+  totalRecommendations: number;
+  confidence: number;
+  explanation: string;
+  generatedAt: string;
+}
+
+// ============================================
 // DEPRECATED ALIASES FOR BACKWARD COMPATIBILITY
 // ============================================
 
