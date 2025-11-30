@@ -1,153 +1,122 @@
 /**
  * Intelligence Hub Parser Tests
- * Validates the new Markdown + JSON format parsing
  */
 
-// Mock response from Grok with new format
-const mockGrokResponse = `## Where You Are
+import { describe, it, expect } from '@jest/globals';
+import { __intelligenceHubTestUtils } from '../intelligenceHub';
 
-You have 6 practices in your stack: Meditation, IFS, Self-Compassion, Zone 2 Cardio, Gratitude, Breathwork. Completed 7/7 today [cite: completion data 2024-11-14]. I don't see any completed wizard sessions or developmental assessments yet.
+const { parseGuidanceResponse } = __intelligenceHubTestUtils;
 
-## Primary Focus
+describe('parseGuidanceResponse', () => {
+  const baseResponse = {
+    synthesis: 'You have completed 3 wizard sessions focused on inner critic work. Your practice stack emphasizes self-compassion and body awareness.',
+    primaryFocus: 'Integrate your critical parts through IFS dialogue and embodiment practices.',
+    recommendations: {
+      nextWizard: {
+        type: 'IFS',
+        name: 'Internal Family Systems',
+        reason: 'Your recent work shows strong inner critic patterns that are ready for dialogue.',
+        focus: 'Dialogue with the critical part to understand its protective function.',
+        priority: 'high',
+        confidence: 0.87,
+        evidence: ['Session-001', 'Insight-002'],
+        timing: 'this_week',
+      },
+      practiceChanges: {
+        add: [
+          {
+            practiceId: 'test-practice',
+            practiceName: 'Test Practice',
+            reason: 'Builds self-compassion to soften critical parts.',
+            priority: 'high',
+            startTiming: 'now',
+            timeCommitment: '15 min/day',
+            sequenceWeek: 1,
+            sequenceGuidance: 'Start immediately to build foundation.',
+            expectedBenefits: 'Increased self-compassion and reduced self-criticism.',
+            integrationTips: 'Practice after IFS sessions when vulnerable parts are activated.',
+          },
+        ],
+        remove: [],
+        modify: [],
+      },
+      insightWork: {
+        pattern: 'Harsh inner critic driving perfectionism.',
+        approachSuggestion: 'Use IFS to dialogue with the critic and understand its origins.',
+      },
+      stackBalance: {
+        body: '25%',
+        mind: '35%',
+        spirit: '20%',
+        shadow: '20%',
+      },
+    },
+    reasoning: {
+      whatINoticed: [
+        'You completed 3 wizard sessions in the past week.',
+        'Your practice stack emphasizes self-compassion work.',
+        'Recent completions show commitment to emotional work.',
+      ],
+      whyThisMatters: [
+        'High activity level indicates readiness for deeper work.',
+        'Self-compassion practices are aligned with your growth edge.',
+        'Consistency builds the foundation for breakthrough.',
+      ],
+      howItConnects: [
+        'IFS work directly addresses the critical voice.',
+        'Loving-kindness meditation prepares you for vulnerable parts work.',
+        'All practices converge on the same developmental edge.',
+      ],
+    },
+    cautions: [
+      'Inner critic work can be activating; pace yourself.',
+      'Ensure you have support if strong emotions arise.',
+      'Take breaks if you feel overwhelmed.',
+    ],
+  };
 
-Your broad foundation suggests readiness for diagnostic work. Start with Kegan Assessment to identify your growth edge.
+  it('parses a well-formed JSON response into IntelligentGuidance', () => {
+    const result = parseGuidanceResponse(JSON.stringify(baseResponse, null, 2));
 
-## Recommended Next Steps
-
-\`\`\`json
-{
-  "nextWizard": {
-    "type": "kegan_assessment",
-    "name": "Kegan Developmental Assessment",
-    "reason": "No developmental data exists; this establishes baseline",
-    "focus": "Identify your subject-object structure",
-    "priority": "high",
-    "confidence": 0.88,
-    "evidence": ["[No assessments in profile]"],
-    "timing": "this_week"
-  },
-  "practiceChanges": {
-    "add": [],
-    "remove": [],
-    "modify": []
-  },
-  "insightWork": {
-    "pattern": "No pending patterns yet",
-    "approachSuggestion": "Complete diagnostic wizard first"
-  },
-  "stackBalance": {
-    "body": "33%",
-    "mind": "50%",
-    "spirit": "17%",
-    "shadow": "0%"
-  }
-}
-\`\`\`
-
-## How It All Connects
-
-### What I Noticed:
-- Strong practice consistency (7/7 completion)
-- No shadow work in stack despite IFS practice
-- Gap: diagnostic data missing
-- Balanced Body/Mind modules
-
-### Connections:
-- IFS work benefits from knowing developmental stage
-- Shadow gap limits integration of Mind practices
-- Kegan assessment will reveal growth edge for targeted practice selection
-
-## Cautions
-
-⚠️ **Edge Avoidance via Practice Stacking**
-*Evidence:* 7/7 practice completion but 0 wizard sessions [cite: session count]
-*Risk:* You might feel "too busy" to start Kegan Assessment
-*Signal:* You add another practice instead of doing the wizard this week
-*Response:* Pause Breathwork (newest addition) to make space for wizard work
-`;
-
-describe('Intelligence Hub Parser', () => {
-  test('should extract markdown sections correctly', () => {
-    // Test section extraction
-    const whereYouAreRegex = /## Where You Are\s*\n([\s\S]*?)(?=\n##|$)/i;
-    const match = mockGrokResponse.match(whereYouAreRegex);
-
-    expect(match).toBeTruthy();
-    expect(match![1]).toContain('6 practices');
-    expect(match![1]).toContain('Completed 7/7');
+    expect(result.synthesis).toBe(baseResponse.synthesis);
+    expect(result.primaryFocus).toBe(baseResponse.primaryFocus);
+    expect(result.recommendations.nextWizard?.type).toBe('IFS');
+    expect(result.recommendations.practiceChanges?.add?.length).toBe(1);
+    expect(result.recommendations.practiceChanges?.add?.[0].practice.name).toBe('Test Practice');
+    expect(result.reasoning.whyThisMatters).toEqual(baseResponse.reasoning.whyThisMatters);
+    expect(result.cautions).toEqual(baseResponse.cautions);
+    expect(typeof result.rawMarkdown).toBe('string');
   });
 
-  test('should extract JSON block correctly', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-
-    expect(jsonMatch).toBeTruthy();
-
-    const parsed = JSON.parse(jsonMatch![1]);
-
-    expect(parsed.nextWizard.type).toBe('kegan_assessment');
-    expect(parsed.nextWizard.confidence).toBe(0.88);
-    expect(parsed.nextWizard.priority).toBe('high');
-    expect(parsed.stackBalance.shadow).toBe('0%');
+  it('parses JSON even when wrapped in ```json code fences', () => {
+    const fenced = `\`\`\`json\n${JSON.stringify(baseResponse, null, 2)}\n\`\`\``;
+    const result = parseGuidanceResponse(fenced);
+    expect(result.recommendations.nextWizard?.name).toBe('Internal Family Systems');
+    expect(result.reasoning.whatINoticed.length).toBe(3);
   });
 
-  test('should extract list items from subsections', () => {
-    const connectionsRegex = /### Connections:\s*\n([\s\S]*?)(?=\n##|$)/i;
-    const match = mockGrokResponse.match(connectionsRegex);
+  it('gracefully degrades when reasoning block is missing', () => {
+    const partialResponse = {
+      synthesis: 'Partial snapshot of your journey.',
+      primaryFocus: 'Focus on foundational consistency.',
+      recommendations: {
+        practiceChanges: { add: [], remove: [], modify: [] },
+        stackBalance: { body: '25%', mind: '25%', spirit: '25%', shadow: '25%' },
+      },
+      cautions: ['Stay consistent with basics while we gather more data.'],
+    };
 
-    expect(match).toBeTruthy();
+    const result = parseGuidanceResponse(JSON.stringify(partialResponse));
 
-    const items = match![1]
-      .split('\n')
-      .filter(line => line.trim().startsWith('-'))
-      .map(line => line.replace(/^-\s*/, '').trim());
-
-    expect(items.length).toBeGreaterThan(0);
-    expect(items[0]).toContain('IFS work benefits');
+    expect(result.synthesis).toBe('Partial snapshot of your journey.');
+    expect(result.reasoning.whatINoticed[0]).toBe('Data extracted from partial response');
+    expect(result.cautions.length).toBe(1);
   });
 
-  test('should extract cautions with structure', () => {
-    const cautionsRegex = /## Cautions\s*\n([\s\S]*?)$/i;
-    const match = mockGrokResponse.match(cautionsRegex);
-
-    expect(match).toBeTruthy();
-    expect(match![1]).toContain('⚠️');
-    expect(match![1]).toContain('Evidence:');
-    expect(match![1]).toContain('Risk:');
-    expect(match![1]).toContain('Signal:');
-    expect(match![1]).toContain('Response:');
-  });
-
-  test('validates recommended wizard has required fields', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-    const parsed = JSON.parse(jsonMatch![1]);
-    const wizard = parsed.nextWizard;
-
-    // Required fields from new schema
-    expect(wizard).toHaveProperty('type');
-    expect(wizard).toHaveProperty('name');
-    expect(wizard).toHaveProperty('reason');
-    expect(wizard).toHaveProperty('focus');
-    expect(wizard).toHaveProperty('priority');
-    expect(wizard).toHaveProperty('confidence');
-    expect(wizard).toHaveProperty('evidence');
-    expect(wizard).toHaveProperty('timing');
-  });
-
-  test('validates stack balance percentages', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-    const parsed = JSON.parse(jsonMatch![1]);
-    const balance = parsed.stackBalance;
-
-    expect(balance).toHaveProperty('body');
-    expect(balance).toHaveProperty('mind');
-    expect(balance).toHaveProperty('spirit');
-    expect(balance).toHaveProperty('shadow');
-
-    // Verify format
-    expect(balance.body).toMatch(/^\d+%$/);
-    expect(balance.mind).toMatch(/^\d+%$/);
+  it('returns minimal fallback guidance when no JSON is present', () => {
+    const result = parseGuidanceResponse('This response is not valid JSON');
+    expect(result.synthesis).toMatch(/Unable to generate comprehensive guidance/);
+    expect(result.reasoning.whatINoticed[0]).toBe('Insufficient data to generate detailed analysis');
+    expect(result.recommendations.practiceChanges?.add?.length).toBe(0);
   });
 });
-
-// Export mock for use in other tests
-export { mockGrokResponse };
