@@ -8,6 +8,7 @@ import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSessi
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import { generateOpenRouterResponse, OpenRouterMessage } from './openRouterService';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 import { ApiResponse, createSuccessResponse, createErrorResponse, classifyError } from '../utils/apiErrors';
 
@@ -85,8 +86,26 @@ export async function generateText(prompt: string): Promise<string> {
     'x-ai/grok-4.1-fast:free',
     async (primaryModel) => {
       try {
-        // Use Grok 4.1 Fast as primary via OpenRouter
-        return await callGrokPrimary(prompt, 2000, primaryModel);
+        // Use Grok 4.1 Fast as primary via OpenRouter with reasoning
+        const messages = [{ role: 'user' as const, content: prompt }];
+        const response = await generateOpenRouterResponse(
+          messages,
+          undefined, // no streaming
+          {
+            model: primaryModel,
+            maxTokens: 4000,
+            temperature: 0.7,
+            reasoning: { enabled: true },
+            provider: {
+              quantizations: ['bf16'],
+              sort: 'throughput'
+            }
+          }
+        );
+        if (!response.success || !response.text) {
+          throw new Error('Failed to generate response');
+        }
+        return response.text;
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         throw new Error(`Failed to generate text: ${errorMessage}`);
