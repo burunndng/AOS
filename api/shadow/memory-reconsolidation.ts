@@ -60,11 +60,11 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 4000): Promis
 /**
  * Call Gemini as fallback with schema validation
  */
-async function callGeminiFallback(prompt: string, config: any): Promise<string> {
+async function callGeminiFallback(prompt: string, generationConfig: any): Promise<string> {
   const response = await ai.models.generateContent({
     model: 'gemini-2.5-flash',
     contents: prompt,
-    config,
+    generationConfig,
   });
 
   return response.text;
