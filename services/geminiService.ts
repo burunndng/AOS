@@ -349,6 +349,7 @@ export async function getPersonalizedHowTo(practice: Practice, userAnswer: strin
 }
 
 // Function for GuidedPracticeGenerator.tsx (Script)
+// Uses a text-capable Gemini model (gemini-2.5-flash) for generating practice text
 export async function generatePracticeScript(userPrompt: string): Promise<{ title: string, script: string }> {
     try {
         const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
@@ -363,9 +364,9 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 
     Return ONLY the JSON object.`;
 
-        // FIX: Use `gemini-2.5-flash-lite` for complex JSON generation and define the response schema correctly.
+        // Use gemini-2.5-flash for text generation (NOT a TTS model)
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-pro',
+            model: 'gemini-2.5-flash',
             contents: prompt,
             generationConfig: {
                 responseMimeType: 'application/json',
@@ -399,13 +400,15 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 }
 
 // Function for GuidedPracticeGenerator.tsx (Speech)
+// Uses TTS Gemini model (gemini-2.5-flash-preview-tts) to convert text to audio
+// CRITICAL: This function should ONLY be called when user explicitly requests audio playback
 export async function generateSpeechFromText(text: string, voiceName: string = 'Kore'): Promise<string> {
-    // FIX: Use the correct model and configuration for text-to-speech generation.
+    // Use gemini-2.5-flash-preview-tts ONLY for audio generation with AUDIO modality
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-preview-tts',
         contents: [{ parts: [{ text }] }],
         generationConfig: {
-            responseModalities: [Modality.AUDIO],
+            responseModalities: [Modality.AUDIO], // TTS model requires AUDIO modality
             speechConfig: {
                 voiceConfig: {
                     prebuiltVoiceConfig: { voiceName },
@@ -413,7 +416,7 @@ export async function generateSpeechFromText(text: string, voiceName: string = '
             },
         },
     });
-    // FIX: Correctly access the base64 audio data from the response.
+    // Extract base64-encoded audio data from response
     const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (!base64Audio) {
         throw new Error("Failed to generate audio from the provided text.");
