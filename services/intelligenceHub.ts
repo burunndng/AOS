@@ -68,7 +68,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       undefined, // no streaming
       {
         model: 'openai/gpt-oss-120b',
-        maxTokens: 3500,  // Increased from 2000 to ensure complete output
+        maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
         temperature: 0.3,
         reasoning: { enabled: true },
         provider: {
@@ -104,7 +104,8 @@ function buildSystemPrompt(dataConfidence: number = 0.7): string {
 
   return `You are an Integral Life Practice AI coach. Analyze user data systematically. Generate structured, evidence-backed guidance that helps users grow.
 
-Reasoning: medium
+## MODEL SETTINGS
+reasoning: high (prioritize deep, step-by-step analysis over surface-level summaries)
 
 ${toneInstructions}
 
