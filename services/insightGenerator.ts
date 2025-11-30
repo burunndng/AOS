@@ -4,7 +4,7 @@
  *
  * This service:
  * 1. Takes any wizard session and converts to standardized format
- * 2. Uses Grok-4-Fast (primary) or Gemini (fallback) to detect patterns
+ * 2. Uses Grok-4.1-Fast (primary) or Gemini (fallback) to detect patterns
  * 3. Suggests both shadow work (reflection) and next steps (action)
  * 4. Tailors recommendations based on user profile (Phase 2)
  * 5. Tracks outcomes to show pattern improvement over time
