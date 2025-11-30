@@ -67,9 +67,14 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       messages,
       undefined, // no streaming
       {
-        model: 'gpt-oss-120',
+        model: 'openai/gpt-oss-120b',
         maxTokens: 3500,  // Increased from 2000 to ensure complete output
         temperature: 0.3,
+        reasoning: { enabled: true },
+        provider: {
+          quantizations: ['bf16'],
+          sort: 'throughput'
+        }
       }
     );
 
