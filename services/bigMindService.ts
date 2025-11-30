@@ -479,7 +479,7 @@ Return ONLY valid JSON.`;
         const googleResponse = await getGoogleAIClient().models.generateContent({
           model: 'gemini-2.5-flash-lite',
           contents: summarizationPrompt,
-          config: {
+          generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,

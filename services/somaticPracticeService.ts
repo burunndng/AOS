@@ -148,7 +148,7 @@ export async function generateSomaticScript(
     const response = await getGeminiClient().models.generateContent({
         model: 'gemini-robotics-er-1.5-preview',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,

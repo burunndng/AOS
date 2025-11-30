@@ -195,7 +195,7 @@ async function callGeminiFallback(prompt: string): Promise<string> {
     const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         temperature: 0.7,
         maxOutputTokens: 8000,
       }
