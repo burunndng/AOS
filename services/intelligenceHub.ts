@@ -1,6 +1,6 @@
 /**
  * Intelligence Hub - Unified AI Guidance System
- * Uses Qwen 3-235B via OpenRouter to synthesize all user data
+ * Uses GPT-OSS-120 via OpenRouter to synthesize all user data
  * Includes confidence validation and tonal shifts
  */
 
@@ -30,7 +30,7 @@ export async function getIntelligentGuidance(
   }
 
   // Generate new guidance
-  console.log('[IntelligenceHub] Generating new guidance with Qwen 3-235B');
+  console.log('[IntelligenceHub] Generating new guidance with GPT-OSS-120');
   const guidance = await generateGuidance(context, userProfile);
 
   // Cache the result
@@ -40,7 +40,7 @@ export async function getIntelligentGuidance(
 }
 
 /**
- * Generate guidance using Qwen 3-235B
+ * Generate guidance using GPT-OSS-120
  */
 async function generateGuidance(context: IntelligenceContext, userProfile?: UserProfile): Promise<IntelligentGuidance> {
   // Calculate actual confidence from data volume
@@ -67,7 +67,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       messages,
       undefined, // no streaming
       {
-        model: 'qwen/qwen3-235b-a22b-2507',
+        model: 'gpt-oss-120',
         maxTokens: 3500,  // Increased from 2000 to ensure complete output
         temperature: 0.3,
       }
@@ -98,6 +98,8 @@ function buildSystemPrompt(dataConfidence: number = 0.7): string {
   const toneInstructions = buildToneInstructions(dataConfidence);
 
   return `You are an Integral Life Practice AI coach. Analyze user data systematically. Generate structured, evidence-backed guidance that helps users grow.
+
+Reasoning: medium
 
 ${toneInstructions}
 
@@ -322,7 +324,7 @@ function buildUserPrompt(context: IntelligenceContext, userProfile?: UserProfile
 }
 
 /**
- * Parse guidance response from Qwen (New Markdown + JSON format)
+ * Parse guidance response from GPT-OSS-120 (New Markdown + JSON format)
  */
 function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generatedAt'> {
   try {
