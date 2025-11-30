@@ -173,7 +173,7 @@ Format your response as a JSON object with keys: blindSpots (array of strings), 
     const response = await ai.models.generateContent({
       model: MODEL,
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
