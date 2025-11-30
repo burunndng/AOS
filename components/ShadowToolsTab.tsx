@@ -1,8 +1,8 @@
 
 // FIX: Add file content for components/ShadowToolsTab.tsx
 import React from 'react';
-import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession } from '../types.ts';
-import { ChevronDown, ChevronUp, Shield, GitMerge, Users, MessageCircle, Brain } from 'lucide-react';
+import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../types.ts';
+import { ChevronDown, ChevronUp, Shield, GitMerge, Users, MessageCircle, Brain, BookOpen, Eye, X } from 'lucide-react';
 import { SectionDivider } from './SectionDivider.tsx';
 
 interface ShadowToolsTabProps {
@@ -12,10 +12,13 @@ interface ShadowToolsTabProps {
   onResumeIFS: (linkedInsightId?: string) => void; // Resume IFS draft
   onStartMemoryRecon: () => void; // Start new Memory Reconsolidation session
   onResumeMemoryRecon: (linkedInsightId?: string) => void; // Resume Memory Reconsolidation draft
+  onStartShadowJournal: () => void; // Start new Shadow Journaling session
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
   memoryReconHistory: MemoryReconsolidationSession[];
+  shadowSessionHistory: ShadowSessionResult[];
+  onViewShadowSession: (session: ShadowSessionResult) => void;
   draft321Session: Partial<ThreeTwoOneSession> | null;
   draftIFSSession: IFSSession | null;
   draftMemoryRecon: MemoryReconsolidationDraft | null;
@@ -55,10 +58,13 @@ export default function ShadowToolsTab({
   onResumeIFS,
   onStartMemoryRecon,
   onResumeMemoryRecon,
+  onStartShadowJournal,
   setActiveWizard,
   sessionHistory321,
   sessionHistoryIFS,
   memoryReconHistory,
+  shadowSessionHistory,
+  onViewShadowSession,
   draft321Session,
   draftIFSSession,
   draftMemoryRecon,
@@ -106,6 +112,23 @@ export default function ShadowToolsTab({
           hasDraft={!!draftMemoryRecon}
           draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
         />
+        <div className="bg-gradient-to-br from-purple-900/30 to-indigo-900/30 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
+          <div className="flex items-center gap-4 mb-3">
+            <BookOpen size={32} className="text-purple-400"/>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
+            <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold">Structured Exercises + AI Reflection</span>
+          </div>
+          <p className="text-slate-300 mb-5 flex-grow">
+            Work with 6 structured shadow journaling exercises (Projection Inventory, Golden Shadow, Trigger Tracking, Shame Archaeology, Letter to Shadow, Integration Statement).
+            Complete guided prompts and receive an AI reflection that acknowledges, mirrors, inquires, and returns agency.
+          </p>
+          <button
+            onClick={() => onStartShadowJournal()}
+            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start"
+          >
+            Start Shadow Journaling
+          </button>
+        </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
           <div className="flex items-center gap-4 mb-3">
             <MessageCircle size={32} className="text-neutral-400"/>
@@ -124,6 +147,51 @@ export default function ShadowToolsTab({
             Start Conversation
           </button>
         </div>
+      </div>
+
+      <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
+            <Eye size={20} className="text-purple-300" /> Recent Shadow Sessions
+          </h3>
+          <span className="text-xs bg-purple-500/20 text-purple-200 px-2 py-1 rounded-full font-semibold">
+            Local Only
+          </span>
+        </div>
+        {shadowSessionHistory.length === 0 ? (
+          <p className="text-slate-400 text-sm">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
+        ) : (
+          <div className="space-y-3">
+            {shadowSessionHistory.slice(-5).reverse().map(session => (
+              <div
+                key={session.id}
+                className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-4 flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between text-sm text-slate-400">
+                  <span>{new Date(session.createdAt).toLocaleDateString()}</span>
+                  <span className="capitalize bg-slate-700/60 text-slate-200 px-2 py-0.5 rounded-full text-xs">{session.exercisePhase}</span>
+                </div>
+                <div className="text-slate-100 font-semibold">{session.exerciseName}</div>
+                {session.crisisLevel !== 'none' && (
+                  <div className="text-amber-300 text-xs flex items-center gap-1 mt-1">
+                    <span>⚠️</span> Support resources shown
+                  </div>
+                )}
+                <div className="flex items-center justify-between mt-3 text-sm">
+                  <span className="text-slate-400">
+                    {session.wordToCarry ? `Word: ${session.wordToCarry}` : 'View entry & reflection'}
+                  </span>
+                  <button
+                    onClick={() => onViewShadowSession(session)}
+                    className="text-purple-300 hover:text-purple-200 font-semibold text-xs"
+                  >
+                    Open
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {memoryReconHistory.length > 0 && (
