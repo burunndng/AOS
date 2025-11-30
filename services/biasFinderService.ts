@@ -758,7 +758,7 @@ export async function generateAudioForBiasFinder(
     const response = await (ai.models as any).generateContent({
       model: 'gemini-2.5-flash-preview-tts',
       contents: [{ parts: [{ text }] }],
-      config: {
+      generationConfig: {
         responseModalities: ['audio'],
         speechConfig: {
           voiceConfig: {
