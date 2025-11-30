@@ -22,6 +22,9 @@ export interface OpenRouterOptions {
   temperature?: number;
   systemPrompt?: string;
   preset?: string;
+  reasoning?: {
+    enabled?: boolean;
+  };
   provider?: {
     quantizations?: string[];
     sort?: string;
@@ -76,6 +79,7 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
+    reasoning,
     provider
   } = options;
 
@@ -113,6 +117,7 @@ export async function generateOpenRouterResponse(
             temperature,
             stream: true,
             ...(preset ? { preset } : {}),
+            ...(reasoning ? { reasoning } : {}),
             ...(provider ? { provider } : {}),
           });
 
@@ -139,6 +144,7 @@ export async function generateOpenRouterResponse(
             max_tokens: maxTokens,
             temperature,
             ...(preset ? { preset } : {}),
+            ...(reasoning ? { reasoning } : {}),
             ...(provider ? { provider } : {}),
           });
 
