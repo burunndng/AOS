@@ -165,6 +165,61 @@ export interface IntegrationPlan {
   relatedPracticeId?: string; // Link to practice for integration
 }
 
+export type CrisisLevel = 'none' | 'concern' | 'high';
+
+export type ShadowExerciseId =
+  | 'projection-inventory'
+  | 'golden-shadow-inventory'
+  | 'trigger-tracking'
+  | 'shame-archaeology'
+  | 'letter-to-shadow'
+  | 'integration-statement';
+
+export type ShadowExercisePhase = 'discovery' | 'excavation' | 'dialogue' | 'integration';
+
+export type ShadowExerciseFieldType = 'text' | 'textarea' | 'scale';
+
+export interface ShadowExerciseField {
+  id: string;
+  label: string;
+  type: ShadowExerciseFieldType;
+  placeholder?: string;
+  required?: boolean;
+  description?: string;
+  maxLength?: number;
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleLabels?: { min: string; max: string };
+}
+
+export type ShadowExerciseUiType = 'table' | 'qna' | 'letter' | 'formula';
+
+export interface ShadowExerciseTemplate {
+  id: ShadowExerciseId;
+  name: string;
+  phase: ShadowExercisePhase;
+  shortDescription: string;
+  longInstructions: string;
+  uiType: ShadowExerciseUiType;
+  fields: ShadowExerciseField[];
+  estimatedTime: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+}
+
+export interface ShadowSessionResult {
+  id: string;
+  exerciseId: ShadowExerciseId;
+  exerciseName: string;
+  exercisePhase: ShadowExercisePhase;
+  createdAt: string;
+  userEntry: Record<string, string | number>;
+  normalizedEntry: string;
+  guideReflection: string;
+  crisisLevel: CrisisLevel;
+  wordToCarry?: string;
+  selfCompassionStatement?: string;
+}
+
 export interface ThreeTwoOneSession {
   id: string;
   date: string;
@@ -352,7 +407,8 @@ export interface IntegratedInsight {
     | 'Consciousness Graph'
     | 'Attachment Assessment'
     | 'Integral Body Plan'
-    | 'Workout Program';
+    | 'Workout Program'
+    | 'Shadow Journaling';
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;

@@ -65,6 +65,8 @@ const IntegralBodyArchitectWizard = lazy(() => import('./components/IntegralBody
 const DynamicWorkoutArchitectWizard = lazy(() => import('./components/DynamicWorkoutArchitectWizard.tsx'));
 const InsightOuroborosVisualizer = lazy(() => import('./components/InsightOuroborosVisualizer.tsx'));
 const MemoryReconsolidationWizard = lazy(() => import('./components/MemoryReconsolidationWizard.tsx'));
+const ShadowJournalingWizard = lazy(() => import('./components/ShadowJournalingWizard.tsx'));
+const ShadowSessionViewer = lazy(() => import('./components/ShadowSessionViewer.tsx'));
 
 
 // Constants & Types
@@ -105,7 +107,8 @@ import {
   EnhancedRecommendationSet,
   IntelligentGuidance,
   NavigationEntry,
-  RoleAlignmentSession
+  RoleAlignmentSession,
+  ShadowSessionResult
 } from './types.ts';
 import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
 
@@ -231,12 +234,13 @@ export default function App() {
   const [somaticPracticeHistory, setSomaticPracticeHistory] = useLocalStorage<SomaticPracticeSession[]>('somaticPracticeHistory', []);
   const [historyAttachment, setHistoryAttachment] = useLocalStorage<AttachmentAssessmentSession[]>('historyAttachment', []);
   const [historyBigMind, setHistoryBigMind] = useLocalStorage<BigMindSession[]>('historyBigMind', []);
+  const [shadowSessionHistory, setShadowSessionHistory] = useLocalStorage<ShadowSessionResult[]>('shadowSessions', []);
   const [integralBodyPlans, setIntegralBodyPlans] = useLocalStorage<IntegralBodyPlan[]>('integralBodyPlans', []);
   const [workoutPrograms, setWorkoutPrograms] = useLocalStorage<WorkoutProgram[]>('workoutPrograms', []);
-  
+
   // Plan History State
   const [integralBodyPlanHistory, setIntegralBodyPlanHistory] = useLocalStorage<PlanHistoryEntry[]>('integralBodyPlanHistory', []);
-  const [planProgressByDay, setPlanProgressByDay] = useLocalStorage<PlanProgressByDay>('planProgressByDay', {});
+
   const [currentPersonalizationSummary, setCurrentPersonalizationSummary] = useState<PersonalizationSummary | null>(null);
   
   // AI-generated data
@@ -260,6 +264,7 @@ export default function App() {
   const [isEnergyWorkGuideOpen, setIsEnergyWorkGuideOpen] = useState(false);
   const [bodyArchitectHandoff, setBodyArchitectHandoff] = useState<{ type: 'yin' | 'yang'; payload: any } | null>(null);
   const [workoutHandoffSource, setWorkoutHandoffSource] = useState<'integral-body' | 'standalone' | null>(null);
+  const [viewingShadowSession, setViewingShadowSession] = useState<ShadowSessionResult | null>(null);
   
   // Integrated Insights
   const [integratedInsights, setIntegratedInsights] = useLocalStorage<IntegratedInsight[]>('integratedInsights', []);
@@ -1538,6 +1543,53 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
     alert('Memory Reconsolidation session saved! Your shift has been added to history.');
   };
 
+  const handleSaveShadowSession = async (session: ShadowSessionResult) => {
+    // Save to history (keep last 20 sessions)
+    setShadowSessionHistory(prev => {
+      const filtered = prev.filter(s => s.id !== session.id);
+      const updated = [...filtered, session];
+      return updated.slice(-10); // Keep only last ~10 sessions
+    });
+
+    navigateBack();
+
+    // Build report for Intelligence Hub
+    const report = `# Shadow Journaling: ${session.exerciseName}
+- Phase: ${session.exercisePhase}
+- Date: ${new Date(session.createdAt).toLocaleDateString()}
+${session.crisisLevel !== 'none' ? `- ⚠️ Crisis Level: ${session.crisisLevel}\n` : ''}
+
+## User Entry
+
+${session.normalizedEntry}
+
+## Guide Reflection
+
+${session.guideReflection}
+
+${session.wordToCarry ? `## Word to Carry\n${session.wordToCarry}\n` : ''}
+${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.selfCompassionStatement}` : ''}`;
+
+    const summary = `Completed ${session.exerciseName} (${session.exercisePhase} phase)${session.wordToCarry ? ` - carrying: "${session.wordToCarry}"` : ''}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Shadow Journaling',
+        sessionId: session.id,
+        sessionName: session.exerciseName,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+      });
+      setIntegratedInsights((prev) => [...prev, insight]);
+      console.log('✅ [Shadow Journaling] Insight generated and saved');
+    } catch (error) {
+      console.error('❌ [Shadow Journaling] Failed to generate insight:', error);
+    }
+  };
+
   const markInsightAsAddressed = (insightId: string, shadowToolType: string, shadowSessionId: string) => {
     setIntegratedInsights(prev => prev.map(insight => {
         if (insight.id === insightId) {
@@ -1693,10 +1745,13 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
         onResumeIFS={(id) => setActiveWizardAndLink('ifs', id)}
         onStartMemoryRecon={() => { setDraftMemoryRecon(null); setActiveWizardAndLink('memory-reconsolidation'); }}
         onResumeMemoryRecon={(id) => setActiveWizardAndLink('memory-reconsolidation', id)}
+        onStartShadowJournal={() => setActiveWizardAndLink('shadow-journaling')}
+        onViewShadowSession={(session) => setViewingShadowSession(session)}
         setActiveWizard={setActiveWizardAndLink}
         sessionHistory321={history321}
         sessionHistoryIFS={historyIFS}
         memoryReconHistory={memoryReconHistory}
+        shadowSessionHistory={shadowSessionHistory}
         draft321Session={draft321}
         draftIFSSession={draftIFS}
         draftMemoryRecon={draftMemoryRecon}
@@ -1914,6 +1969,13 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
             userId={userId}
           />
         );
+      case 'shadow-journaling':
+        return (
+          <ShadowJournalingWizard
+            onClose={() => navigateBack()}
+            onComplete={handleSaveShadowSession}
+          />
+        );
       case 'integral-body-architect':
         return (
           <IntegralBodyArchitectWizard
@@ -2108,6 +2170,15 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
       <Suspense fallback={<WizardLoadingFallback />}>
         {renderActiveWizard()}
       </Suspense>
+
+      {viewingShadowSession && (
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <ShadowSessionViewer
+            session={viewingShadowSession}
+            onClose={() => setViewingShadowSession(null)}
+          />
+        </Suspense>
+      )}
 
       {/* Auth Modal - Sign In/Register */}
       {showAuthModal && (
