@@ -90,8 +90,13 @@ export default function BioenergeneticsSubWizard({
 
     // Check practice's common questions
     for (const qa of practice.commonQuestions) {
-      const questionKeywords = qa.question.toLowerCase().split(/\s+/);
-      if (questionKeywords.some((keyword) => queryLower.includes(keyword))) {
+      const questionLower = qa.question.toLowerCase();
+      // Split into meaningful words (length > 2 to ignore common articles/prepositions)
+      const questionKeywords = questionLower.split(/\s+/).filter((w) => w.length > 2);
+      // Count how many keywords match
+      const matchCount = questionKeywords.filter((keyword) => queryLower.includes(keyword)).length;
+      // Require at least 2 keyword matches for a confident answer
+      if (matchCount >= 2) {
         return qa.answer;
       }
     }
