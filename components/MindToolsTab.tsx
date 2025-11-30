@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw } from 'lucide-react'; // Removed Activity
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield } from 'lucide-react'; // Removed Activity
 import { SectionDivider } from './SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../types.ts';
 import { AttachmentStyle } from '../data/attachmentMappings.ts';
 import AttachmentRecommendations from './AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from './AttachmentAssessmentWizard.tsx';
+import SpecialistAgentSwitchboard from './SpecialistAgentSwitchboard.tsx';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -15,7 +16,7 @@ interface MindToolsTabProps {
   userId?: string;
 }
 
-const ToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode, title: string, description: string, onStart: () => void }) => (
+const ToolCard = ({ icon, title, description, onStart, ctaLabel = 'Start New Session' }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, ctaLabel?: string }) => (
     <div className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 flex flex-col">
         <div className="flex items-center gap-4 mb-3">
             {icon}
@@ -23,7 +24,7 @@ const ToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode
         </div>
         <p className="text-slate-400 mb-5 flex-grow">{description}</p>
         <button onClick={onStart} className="btn-luminous px-4 py-2 rounded-md font-medium transition text-sm self-start">
-            Start New Session
+            {ctaLabel}
         </button>
     </div>
 );
@@ -38,6 +39,7 @@ export default function MindToolsTab({
 }: MindToolsTabProps) {
   const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
   const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
+  const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -210,6 +212,13 @@ export default function MindToolsTab({
           description="Align your key roles with your deeper values. Score each role, identify misalignments, and discover small shifts to increase harmony."
           onStart={() => setActiveWizard('role-alignment')}
         />
+        <ToolCard
+          icon={<Shield size={28} className="text-slate-200"/>}
+          title="Crs!sBot Specialist Switchboard"
+          description="Access 8 protocol-driven specialist agents for cravings, panic cycles, obsessive loops, and values reconnection. Fast, clinical crisis support."
+          onStart={() => setShowCrisisTools(true)}
+          ctaLabel="Open Specialist Agents"
+        />
         </div>
       </section>
 
@@ -246,6 +255,9 @@ export default function MindToolsTab({
         />
       </section>
 
+      {showCrisisTools && (
+        <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
+      )}
     </div>
   );
 }

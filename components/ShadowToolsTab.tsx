@@ -1,10 +1,9 @@
 
 // FIX: Add file content for components/ShadowToolsTab.tsx
-import React, { useState } from 'react';
+import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../types.ts';
-import { ChevronDown, ChevronUp, Shield, GitMerge, Users, MessageCircle, Brain, BookOpen, Eye, X, AlertTriangle } from 'lucide-react';
+import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye } from 'lucide-react';
 import { SectionDivider } from './SectionDivider.tsx';
-import SpecialistAgentSwitchboard from './SpecialistAgentSwitchboard.tsx';
 
 interface ShadowToolsTabProps {
   onStart321: () => void; // Start new 321 session
@@ -71,35 +70,12 @@ export default function ShadowToolsTab({
   draftMemoryRecon,
   onOpenEnergyWorkGuide,
 }: ShadowToolsTabProps) {
-  const [showCrisisTools, setShowCrisisTools] = useState(false);
-
   return (
     <div className="space-y-6 sm:space-y-8">
        <header>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Shadow Tools</h1>
         <p className="text-sm sm:text-base text-slate-400 mt-2">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
       </header>
-
-      <SectionDivider />
-
-      <div className="bg-gradient-to-br from-red-900/30 to-orange-900/30 border-2 border-red-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
-        <div className="flex items-center gap-4 mb-3">
-          <AlertTriangle size={32} className="text-red-400"/>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-100">Crisis Tools</h2>
-          <span className="text-xs bg-red-500/20 text-red-300 px-2 py-1 rounded-full font-semibold">Addiction Support</span>
-        </div>
-        <p className="text-slate-300 mb-5 flex-grow">
-          Fast, protocol-driven interventions for addiction cravings. 8 specialist agents for physiological panic, 
-          cognitive distortions, obsessive thoughts, trigger locations, isolation spirals, shame, and values reconnection.
-          Direct, clinical support—not therapy.
-        </p>
-        <button
-          onClick={() => setShowCrisisTools(true)}
-          className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-md font-semibold transition text-sm self-start"
-        >
-          Open Crisis Tools
-        </button>
-      </div>
 
       <SectionDivider />
 
@@ -280,10 +256,6 @@ export default function ShadowToolsTab({
           className="w-full rounded-lg shadow-lg border border-slate-700/50"
         />
       </section>
-
-      {showCrisisTools && (
-        <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
-      )}
     </div>
   );
 }
