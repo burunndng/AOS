@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, CalendarRange, FileText, ChevronDown, ChevronUp, Calendar, Dumbbell, Download } from 'lucide-react';
+import { Activity, CalendarRange, FileText, ChevronDown, ChevronUp, Calendar, Dumbbell, Download, Wind } from 'lucide-react';
 import { SectionDivider } from './SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../services/planExportUtils.ts';
@@ -74,6 +74,12 @@ export default function BodyToolsTab({
           title="Somatic Practice Generator"
           description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
           onStart={() => setActiveWizard('somatic')}
+        />
+        <ToolCard
+          icon={<Wind size={28} className="text-purple-400" />}
+          title="Bioenergetics & Breathing"
+          description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
+          onStart={() => setActiveWizard('bioenergetics')}
         />
       </div>
 

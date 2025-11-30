@@ -67,6 +67,7 @@ const InsightOuroborosVisualizer = lazy(() => import('./components/InsightOurobo
 const MemoryReconsolidationWizard = lazy(() => import('./components/MemoryReconsolidationWizard.tsx'));
 const ShadowJournalingWizard = lazy(() => import('./components/ShadowJournalingWizard.tsx'));
 const ShadowSessionViewer = lazy(() => import('./components/ShadowSessionViewer.tsx'));
+const BioenergeneticsWizard = lazy(() => import('./components/BioenergeneticsWizard.tsx'));
 
 
 // Constants & Types
@@ -108,7 +109,8 @@ import {
   IntelligentGuidance,
   NavigationEntry,
   RoleAlignmentSession,
-  ShadowSessionResult
+  ShadowSessionResult,
+  BioenergeneticsSession
 } from './types.ts';
 import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
 
@@ -1896,6 +1898,23 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
           <SomaticGeneratorWizard
             onClose={() => navigateBack()}
             onSave={handleSaveSomaticPractice}
+          />
+        );
+      case 'bioenergetics':
+        return (
+          <BioenergeneticsWizard
+            onClose={() => navigateBack()}
+            onSessionSave={(session) => {
+              // Save to localStorage
+              try {
+                const existing = localStorage.getItem('bioenergeneticsSessions');
+                const sessions: BioenergeneticsSession[] = existing ? JSON.parse(existing) : [];
+                sessions.push(session);
+                localStorage.setItem('bioenergeneticsSessions', JSON.stringify(sessions));
+              } catch (error) {
+                console.error('Failed to save bioenergetics session:', error);
+              }
+            }}
           />
         );
       case 'meditation':
