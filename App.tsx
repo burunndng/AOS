@@ -240,6 +240,7 @@ export default function App() {
 
   // Plan History State
   const [integralBodyPlanHistory, setIntegralBodyPlanHistory] = useLocalStorage<PlanHistoryEntry[]>('integralBodyPlanHistory', []);
+  const [planProgressByDay, setPlanProgressByDay] = useLocalStorage<PlanProgressByDay>('planProgressByDay', {});
 
   const [currentPersonalizationSummary, setCurrentPersonalizationSummary] = useState<PersonalizationSummary | null>(null);
   
