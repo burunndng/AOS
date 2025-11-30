@@ -129,7 +129,7 @@ export async function generateBiasScenarios(
     const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.ARRAY,

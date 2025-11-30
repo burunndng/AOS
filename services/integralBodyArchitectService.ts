@@ -35,7 +35,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
     const response = await gemini.models.generateContent({
       model: GEMINI_ROBOTICS_MODEL,
       contents: `You are an expert weekly planner. Return ONLY valid JSON with no markdown.\n\n${prompt}`,
-      config: {
+      generationConfig: {
         temperature: 0.7,
         maxOutputTokens: 16000,
       }
