@@ -40,7 +40,8 @@ interface InsightGenerationInput {
     | 'Jhana Guide'
     | 'Attachment Assessment'
     | 'Integral Body Plan'
-    | 'Workout Program';
+    | 'Workout Program'
+    | 'Shadow Journaling';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
