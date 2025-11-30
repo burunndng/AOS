@@ -1588,3 +1588,82 @@ export interface AdaptiveCycleSession {
   fullReport?: string;
 }
 
+// ===== BIOENERGETICS & BREATHING TYPES =====
+
+export interface BioenergeneticsStep {
+  order: number;
+  title: string;
+  instructions: string; // Clear, embodied cues
+  duration?: string; // "30-60 seconds" or "until you feel trembling"
+  cues: string[]; // Body sensation cues, breath coordination
+  safety?: string; // Safety note for this step
+  ifModified?: string; // Modification or what to do if something goes wrong
+}
+
+export interface BioenergeneticsPractice {
+  id: string;
+  name: string;
+  shortDescription: string; // 1-2 lines for menu
+  intention: string; // "Release chest armor," "Build grounding," etc.
+  duration: { min: number; max: number }; // in minutes
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  focusSegments: string[]; // Which segments it targets (ocular, oral, cervical, etc.)
+  safetyNotes: string[];
+  contraindications: string[];
+  evidenceLevel: 'Strong' | 'Moderate' | 'Emerging';
+  primaryMechanism: string; // What's happening physiologically
+
+  // Sub-wizard content
+  explanation: {
+    overview: string; // 2-3 paragraphs
+    mechanism: string; // What's happening physiologically
+    benefits: string[];
+    whenToUse: string;
+  };
+
+  steps: BioenergeneticsStep[];
+
+  // Chatbot knowledge base (curated Q&A, no LLM)
+  commonQuestions: {
+    question: string;
+    answer: string;
+  }[];
+}
+
+export interface BioenergeneticsSession {
+  id: string;
+  userId: string;
+  date: string;
+  practiceId: string;
+  practiceName: string;
+
+  // Session data
+  completedAt?: string;
+  durationMinutes?: number;
+  currentStep?: number;
+
+  // Subjective experience
+  intentionSet?: string;
+  sensationsNoticed?: string[];
+  emotionsArose?: string[]; // "relief", "tears", "anger", etc.
+  vibrationObserved?: boolean;
+  vibrationLocation?: string;
+
+  // Safety data
+  sudsAtStart?: number; // 0-10 distress scale
+  sudsAtEnd?: number;
+  sudsMax?: number;
+  dissociationOccurred?: boolean;
+  overwhelmOccurred?: boolean;
+
+  // Notes & linking
+  userNotes?: string;
+  linkedInsightId?: string; // For Intelligence Hub synthesis
+}
+
+export interface ChatbotMessage {
+  role: 'user' | 'bot';
+  text: string;
+  timestamp: number;
+}
+
