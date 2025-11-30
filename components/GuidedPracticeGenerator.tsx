@@ -371,14 +371,16 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
     audioBufferRef.current = null;
 
     try {
+      // Step 1: Generate practice text using gemini-2.5-flash
       const { title, script } = await geminiService.generatePracticeScript(enhancedPrompt);
-      const audioBase64 = await geminiService.generateSpeechFromText(script);
 
+      // Step 2: Store practice WITHOUT audio initially
+      // Audio will be generated on-demand when user clicks Play
       const newPractice: GeneratedPractice = {
         id: `practice-${Date.now()}`,
         title,
         script,
-        audioBase64,
+        audioBase64: '', // Empty - audio generated on-demand
         createdAt: new Date().toISOString(),
         duration,
         tone,
@@ -696,7 +698,7 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
                     <p className="text-sm font-medium text-slate-200">
                       {isLoading ? 'Generating Audio...' : isPlaying ? 'Playing...' : 'Listen to Your Practice'}
                     </p>
-                    <p className="text-xs text-slate-400">High-quality AI-generated audio</p>
+                    <p className="text-xs text-slate-400">Audio is generated on demand the first time you press play.</p>
                   </div>
                 </div>
 
