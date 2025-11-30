@@ -36,7 +36,7 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 4000): Promis
       'X-Title': 'AOS Shadow Work',
     },
     body: JSON.stringify({
-      model: 'x-ai/grok-beta',
+      model: 'x-ai/grok-4.1-fast',
       messages: [
         {
           role: 'user',
