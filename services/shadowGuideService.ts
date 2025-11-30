@@ -1,11 +1,15 @@
 /**
  * Shadow Guide AI Service
- * Uses OpenRouter (Grok 4.1) to provide wise, compassionate reflections on shadow journaling exercises
+ * Uses OpenRouter (Grok 4.1 @ temperature 0.5) to provide wise, compassionate reflections on shadow journaling exercises
  * Follows ACKNOWLEDGE → MIRROR → INQUIRE → RETURN AGENCY pattern
  */
 
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
 import type { ShadowExerciseId, ShadowExercisePhase } from '../types';
+
+export const SHADOW_JOURNALING_MODEL = 'x-ai/grok-4.1-fast';
+export const SHADOW_JOURNALING_TEMPERATURE = 0.5;
+const SHADOW_JOURNALING_MAX_TOKENS = 800;
 
 export interface ShadowReflectionRequest {
   exerciseId: ShadowExerciseId;
@@ -161,9 +165,9 @@ Provide a reflection following the ACKNOWLEDGE → MIRROR → INQUIRE → RETURN
       messages,
       undefined, // no streaming
       {
-        model: 'x-ai/grok-4.1-fast',
-        maxTokens: 800,
-        temperature: 0.7,
+        model: SHADOW_JOURNALING_MODEL,
+        maxTokens: SHADOW_JOURNALING_MAX_TOKENS,
+        temperature: SHADOW_JOURNALING_TEMPERATURE,
       }
     );
 
