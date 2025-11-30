@@ -708,7 +708,7 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
             stopMicrophone(); // Ensure cleanup
           },
         },
-        config: {
+        generationConfig: {
           responseModalities: [Modality.AUDIO],
           outputAudioTranscription: {},
           inputAudioTranscription: {},

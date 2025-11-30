@@ -157,7 +157,7 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
                 const response = await ai.models.generateContent({
                     model: primaryModel,
                     contents: prompt,
-                    config: {
+                    generationConfig: {
                         responseMimeType: 'application/json',
                         responseSchema: {
                             type: Type.OBJECT,
@@ -367,7 +367,7 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-pro',
             contents: prompt,
-            config: {
+            generationConfig: {
                 responseMimeType: 'application/json',
                 responseSchema: {
                     type: Type.OBJECT,
@@ -404,7 +404,7 @@ export async function generateSpeechFromText(text: string, voiceName: string = '
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-preview-tts',
         contents: [{ parts: [{ text }] }],
-        config: {
+        generationConfig: {
             responseModalities: [Modality.AUDIO],
             speechConfig: {
                 voiceConfig: {
@@ -447,7 +447,7 @@ export async function suggestSubjectObjectExperiments(pattern: string, subjectTo
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash-lite',
             contents: prompt,
-            config: {
+            generationConfig: {
                 responseMimeType: 'application/json',
                 responseSchema: {
                     type: Type.ARRAY,
@@ -517,7 +517,7 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
      const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-lite',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -550,7 +550,7 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -579,7 +579,7 @@ export async function generateRecommendations(context: string): Promise<string[]
      const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-lite',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.ARRAY,
@@ -673,7 +673,7 @@ Return ONLY the JSON object.`;
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -737,7 +737,7 @@ export async function generatePracticeResearch(goal: string): Promise<{ why: str
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -765,7 +765,7 @@ export async function generatePracticeStructure(goal: string, why: string, timeP
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -791,7 +791,7 @@ export async function generateShadowPatternInsights(pattern: string): Promise<{ 
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -817,7 +817,7 @@ export async function generateShadowWorkStructure(pattern: string, origin: strin
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -842,7 +842,7 @@ export async function generateSpiritualContext(aspiration: string): Promise<{ tr
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-lite',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -868,7 +868,7 @@ export async function generateSpiritualPracticeStructure(aspiration: string, tra
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-pro',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.OBJECT,
@@ -899,7 +899,7 @@ export async function refinePractice(name: string, description: string, why: str
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
-        config: {
+        generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: {
                 type: Type.ARRAY,
@@ -964,7 +964,7 @@ export async function detectPatternsAndSuggestShadowWork(
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-pro',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1111,7 +1111,7 @@ Important:
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1404,7 +1404,7 @@ Return a JSON object:
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1501,7 +1501,7 @@ Be specific and reference actual content from their responses. The probes should
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1604,7 +1604,7 @@ Return JSON:
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1705,7 +1705,7 @@ Return ONLY valid JSON (no markdown, no code blocks):
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -1901,7 +1901,7 @@ Return a JSON object:
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -2019,7 +2019,7 @@ Return JSON:
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash-lite',
       contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
