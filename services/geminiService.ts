@@ -18,10 +18,10 @@ const ai = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 /**
  * Helper function to call Grok 4.1 via OpenRouter (PRIMARY)
  */
-async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callGrokPrimary(prompt: string, maxTokens: number = 2000, model: string = 'x-ai/grok-4.1-fast:free'): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'x-ai/grok-4.1-fast',
+      model: model,
       messages: [
         {
           role: 'user',
@@ -33,7 +33,7 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
     });
     return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Grok 4.1 primary call failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Grok primary call failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -82,11 +82,11 @@ async function safeGeminiCall(
 export async function generateText(prompt: string): Promise<string> {
   return await executeWithFallback(
     'GeminiService',
-    'x-ai/grok-4.1-fast',
+    'x-ai/grok-4.1-fast:free',
     async (primaryModel) => {
       try {
-        // Use Grok 4.1 as primary via OpenRouter
-        return await callGrokPrimary(prompt);
+        // Use Grok 4.1 Fast as primary via OpenRouter
+        return await callGrokPrimary(prompt, 2000, primaryModel);
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         throw new Error(`Failed to generate text: ${errorMessage}`);
