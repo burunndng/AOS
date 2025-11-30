@@ -297,7 +297,7 @@ export default function PracticeChatbot({
             }
           },
         },
-        config: {
+        generationConfig: {
           responseModalities: [Modality.AUDIO],
           outputAudioTranscription: {},
           inputAudioTranscription: {},
