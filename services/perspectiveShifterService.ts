@@ -3,18 +3,29 @@ import { executeWithFallback } from '../utils/modelFallback';
 import { Perspective } from '../types.ts';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
-async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'openai/gpt-oss-120b:exacto',
+      model: 'x-ai/grok-4.1-fast',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: { quantizations: ['bf16'] }
+      max_tokens: maxTokens
     });
     return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Grok 4.1 primary failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getGeminiClient().models.generateContent({
+      model: 'gemini-2.5-flash-lite',
+      contents: prompt,
+    });
+    return response.text || '';
+  } catch (error) {
+    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -39,8 +50,16 @@ Generate a brief, empathetic reflection (1-2 sentences) that:
 
 Be warm and non-judgmental. Help them go deeper. Return only the reflection as a string.`;
 
-  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await executeWithFallback(
+    'PerspectiveReflection',
+    'x-ai/grok-4.1-fast',
+    async (primaryModel) => {
+      return await callGrokPrimary(prompt);
+    },
+    async (fallbackModel) => {
+      return await callGeminiFallback(prompt);
+    }
+  );
 }
 
 /**
@@ -69,8 +88,16 @@ Generate a brief integration (3-4 sentences) that shows:
 
 This is the core insight moment. Make it simple, wise, and practical. Return only the synthesis as a string.`;
 
-  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await executeWithFallback(
+    'SynthesizePerspectives',
+    'x-ai/grok-4.1-fast',
+    async (primaryModel) => {
+      return await callGrokPrimary(prompt);
+    },
+    async (fallbackModel) => {
+      return await callGeminiFallback(prompt);
+    }
+  );
 }
 
 
@@ -98,6 +125,14 @@ Format as a direct statement the user could make or action they could take. Make
 
 Write 3-4 sentences that they could actually say or do. Return only the action plan as a string.`;
 
-  const response = await getGeminiClient().models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await executeWithFallback(
+    'ActionPlanFromPerspectives',
+    'x-ai/grok-4.1-fast',
+    async (primaryModel) => {
+      return await callGrokPrimary(prompt);
+    },
+    async (fallbackModel) => {
+      return await callGeminiFallback(prompt);
+    }
+  );
 }
