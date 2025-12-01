@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Zap, Heart, Wind, Groundwork, Volume2 } from 'lucide-react';
+import { X, Zap, Heart, Wind, Mountain, Volume2 } from 'lucide-react';
 import { BioenergeneticsPractice } from '../types.ts';
 
 interface BioenergeneticsMenuProps {
@@ -10,13 +10,13 @@ interface BioenergeneticsMenuProps {
 
 const getIconForPractice = (practiceId: string) => {
   const iconMap: Record<string, React.ReactNode> = {
-    'standing-meditation': <Groundwork size={32} className="text-teal-400" />,
+    'standing-meditation': <Mountain size={32} className="text-teal-400" />,
     'heel-drops': <Zap size={32} className="text-yellow-400" />,
     'forward-bend': <Wind size={32} className="text-blue-400" />,
     'the-bow': <Heart size={32} className="text-red-400" />,
     'pelvic-rocking': <Zap size={32} className="text-orange-400" />,
     'connected-breathing': <Wind size={32} className="text-purple-400" />,
-    'extended-exhalation': <Groundwork size={32} className="text-cyan-400" />,
+    'extended-exhalation': <Wind size={32} className="text-cyan-400" />,
     'sound-movement': <Volume2 size={32} className="text-pink-400" />
   };
   return iconMap[practiceId] || <Heart size={32} className="text-slate-400" />;

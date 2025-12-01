@@ -1,13 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle, Loader } from 'lucide-react';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../types.ts';
-import { universalChatbotQueries } from '../data/bioenergeneticsLibrary.ts';
+import { universalChatbotQueries, bioenergeneticsPractices } from '../data/bioenergeneticsLibrary.ts';
+import { generateBioenergeneticsChatbotResponse } from '../services/bioenergeneticsChatbotService.ts';
+import { getSilhouetteComponent } from './BioenergeneticsSilhouettes.tsx';
 
 interface BioenergeneticsSubWizardProps {
   practice: BioenergeneticsPractice;
   userId: string;
   onBack: () => void;
   onSessionSave: (session: BioenergeneticsSession) => void;
+  linkedInsightId?: string;
+  markInsightAsAddressed?: (insightId: string, wizardName: string, sessionId: string) => void;
 }
 
 type TabType = 'explanation' | 'guided' | 'before';
@@ -17,7 +21,9 @@ export default function BioenergeneticsSubWizard({
   practice,
   userId,
   onBack,
-  onSessionSave
+  onSessionSave,
+  linkedInsightId,
+  markInsightAsAddressed
 }: BioenergeneticsSubWizardProps) {
   const [activeTab, setActiveTab] = useState<TabType>('explanation');
   const [wizardStep, setWizardStep] = useState<SubWizardStep>('intro');
@@ -32,6 +38,7 @@ export default function BioenergeneticsSubWizard({
     }
   ]);
   const [chatInput, setChatInput] = useState('');
+  const [isChatLoading, setIsChatLoading] = useState(false);
   const [sessionData, setSessionData] = useState<Partial<BioenergeneticsSession>>({
     sudsAtStart: 5,
     sudsAtEnd: 5,
@@ -63,8 +70,8 @@ export default function BioenergeneticsSubWizard({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleChatSubmit = () => {
-    if (!chatInput.trim()) return;
+  const handleChatSubmit = async () => {
+    if (!chatInput.trim() || isChatLoading) return;
 
     const userMessage: ChatbotMessage = {
       role: 'user',
@@ -72,32 +79,77 @@ export default function BioenergeneticsSubWizard({
       timestamp: Date.now()
     };
     setChatMessages((prev) => [...prev, userMessage]);
-
-    // Find matching Q&A
-    const answer = findChatbotAnswer(chatInput.toLowerCase());
-    const botMessage: ChatbotMessage = {
-      role: 'bot',
-      text: answer,
-      timestamp: Date.now()
-    };
-    setChatMessages((prev) => [...prev, botMessage]);
-
+    const currentInput = chatInput;
     setChatInput('');
-  };
+    setIsChatLoading(true);
 
-  const findChatbotAnswer = (query: string): string => {
-    const queryLower = query.toLowerCase();
+    try {
+      let streamedText = '';
+      const result = await generateBioenergeneticsChatbotResponse(
+        practice,
+        currentInput,
+        chatMessages,
+        (chunk) => {  // onStreamChunk callback
+          streamedText += chunk;
+          // Update streaming response in real-time
+          setChatMessages((prev) => {
+            const lastMsg = prev[prev.length - 1];
+            if (lastMsg?.role === 'bot') {
+              return [
+                ...prev.slice(0, -1),
+                { ...lastMsg, text: streamedText }
+              ];
+            } else {
+              return [
+                ...prev,
+                {
+                  role: 'bot',
+                  text: streamedText,
+                  timestamp: Date.now()
+                }
+              ];
+            }
+          });
+        },
+        bioenergeneticsPractices  // Pass all practices for context
+      );
 
-    // Check practice's common questions
-    for (const qa of practice.commonQuestions) {
-      const questionKeywords = qa.question.toLowerCase().split(/\s+/);
-      if (questionKeywords.some((keyword) => queryLower.includes(keyword))) {
-        return qa.answer;
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to generate response');
       }
-    }
 
-    // Fallback response
-    return "That's a great question! For personalized guidance on this topic, consider consulting a somatic practitioner or trauma-informed therapist. I'm here to support with this practice specifically.";
+      // Set final response
+      setChatMessages((prev) => {
+        const lastMsg = prev[prev.length - 1];
+        if (lastMsg?.role === 'bot') {
+          return [
+            ...prev.slice(0, -1),
+            { ...lastMsg, text: result.text }
+          ];
+        } else {
+          return [
+            ...prev,
+            {
+              role: 'bot',
+              text: result.text,
+              timestamp: Date.now()
+            }
+          ];
+        }
+      });
+    } catch (error) {
+      console.error('Chatbot error:', error);
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: 'bot',
+          text: "I'm having trouble responding. Try asking again or continue with your practice.",
+          timestamp: Date.now()
+        }
+      ]);
+    } finally {
+      setIsChatLoading(false);
+    }
   };
 
   const handleQuickReply = (query: string) => {
@@ -150,8 +202,14 @@ export default function BioenergeneticsSubWizard({
       practiceName: practice.name,
       completedAt: new Date().toISOString(),
       durationMinutes: Math.round(elapsedSeconds / 60),
+      linkedInsightId, // Link to Intelligence Hub insight if provided
       ...(sessionData as BioenergeneticsSession)
     };
+
+    // Mark insight as addressed if linked to Intelligence Hub
+    if (linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(linkedInsightId, 'Bioenergetics & Breathing', session.id);
+    }
 
     onSessionSave(session);
     onBack();
@@ -217,6 +275,14 @@ export default function BioenergeneticsSubWizard({
                   <div>
                     <h3 className="text-2xl font-bold text-slate-100 mb-4">Overview</h3>
                     <p className="text-slate-300 leading-relaxed mb-4">{practice.explanation.overview}</p>
+                  </div>
+
+                  {/* Practice Silhouette */}
+                  <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
+                    {React.createElement(getSilhouetteComponent(practice.id), {
+                      size: 160,
+                      className: 'text-teal-400'
+                    })}
                   </div>
 
                   <div>
@@ -296,6 +362,14 @@ export default function BioenergeneticsSubWizard({
                                 Duration: {practice.steps[currentPracticeStep].duration}
                               </p>
                             )}
+                          </div>
+
+                          {/* Step Silhouette Visualization */}
+                          <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
+                            {React.createElement(getSilhouetteComponent(practice.id), {
+                              size: 140,
+                              className: 'text-cyan-400'
+                            })}
                           </div>
 
                           {/* Cues */}
@@ -588,19 +662,25 @@ export default function BioenergeneticsSubWizard({
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !e.shiftKey && !isChatLoading) {
                       e.preventDefault();
                       handleChatSubmit();
                     }
                   }}
                   placeholder="Ask..."
-                  className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                  disabled={isChatLoading}
+                  className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent disabled:opacity-50"
                 />
                 <button
                   onClick={handleChatSubmit}
-                  className="bg-accent hover:bg-accent/90 text-slate-900 font-semibold px-3 py-2 rounded transition"
+                  disabled={isChatLoading}
+                  className="bg-accent hover:bg-accent/90 disabled:bg-slate-600 text-slate-900 font-semibold px-3 py-2 rounded transition flex items-center gap-1"
                 >
-                  Send
+                  {isChatLoading ? (
+                    <Loader size={16} className="animate-spin" />
+                  ) : (
+                    'Send'
+                  )}
                 </button>
               </div>
             </div>
