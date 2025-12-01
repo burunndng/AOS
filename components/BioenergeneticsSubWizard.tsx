@@ -3,6 +3,7 @@ import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircl
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../data/bioenergeneticsLibrary.ts';
 import { generateBioenergeneticsChatbotResponse } from '../services/bioenergeneticsChatbotService.ts';
+import { getSilhouetteComponent } from './BioenergeneticsSilhouettes.tsx';
 
 interface BioenergeneticsSubWizardProps {
   practice: BioenergeneticsPractice;
@@ -266,6 +267,14 @@ export default function BioenergeneticsSubWizard({
                     <p className="text-slate-300 leading-relaxed mb-4">{practice.explanation.overview}</p>
                   </div>
 
+                  {/* Practice Silhouette */}
+                  <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
+                    {React.createElement(getSilhouetteComponent(practice.id), {
+                      size: 160,
+                      className: 'text-teal-400'
+                    })}
+                  </div>
+
                   <div>
                     <h3 className="text-2xl font-bold text-slate-100 mb-4">How It Works</h3>
                     <p className="text-slate-300 leading-relaxed mb-4">{practice.explanation.mechanism}</p>
@@ -343,6 +352,14 @@ export default function BioenergeneticsSubWizard({
                                 Duration: {practice.steps[currentPracticeStep].duration}
                               </p>
                             )}
+                          </div>
+
+                          {/* Step Silhouette Visualization */}
+                          <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
+                            {React.createElement(getSilhouetteComponent(practice.id), {
+                              size: 140,
+                              className: 'text-cyan-400'
+                            })}
                           </div>
 
                           {/* Cues */}
