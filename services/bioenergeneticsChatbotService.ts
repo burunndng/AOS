@@ -1,7 +1,7 @@
 /**
  * Bioenergetics Practice Chatbot Service
  * Uses OpenRouter API for real-time Q&A about specific practices
- * Primary Model: Kimi-K2 (MoonShot AI) - Best for embodied, nuanced responses
+ * Primary Model: Qwen 3 Next 80B (fast, efficient responses)
  * Fallback Model: DeepSeek v3.2
  */
 
@@ -108,10 +108,10 @@ export async function generateBioenergeneticsChatbotResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'moonshotai/kimi-k2-thinking';
+    const primaryModel = 'qwen/qwen3-next-80b-a3b-instruct';
     const fallbackModel = 'deepseek/deepseek-v3.2-exp';
 
-    // Try primary model (Kimi-K2 for nuanced somatic responses)
+    // Try primary model (Qwen 3 Next for fast somatic responses)
     try {
       const response = await generateOpenRouterResponse(fullMessages, onStreamChunk, {
         model: primaryModel,
@@ -133,7 +133,7 @@ export async function generateBioenergeneticsChatbotResponse(
       } catch (fallbackError) {
         console.error('[BioenergeneticsChatbot] Fallback model also failed:', fallbackError);
         throw new Error(
-          `Both models failed. Primary (Kimi): ${String(primaryError).substring(0, 100)}. Fallback (DeepSeek): ${String(fallbackError).substring(0, 100)}`
+          `Both models failed. Primary (Qwen): ${String(primaryError).substring(0, 100)}. Fallback (DeepSeek): ${String(fallbackError).substring(0, 100)}`
         );
       }
     }
