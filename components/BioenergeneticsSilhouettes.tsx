@@ -127,121 +127,89 @@ export const TheBowSilhouette: React.FC<SilhouetteProps> = ({ size = 120, classN
   </svg>
 );
 
-// Pelvic Rocking: Standing, pelvis tilted, pelvic energy swirling
-export const PelvicRockingSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
-    {/* Head */}
-    <circle cx="60" cy="25" r="12" />
-    {/* Shoulders */}
-    <line x1="60" y1="37" x2="60" y2="55" strokeWidth="10" strokeLinecap="round" />
-    {/* Arms at sides */}
-    <line x1="45" y1="50" x2="30" y2="90" strokeWidth="6" strokeLinecap="round" />
-    <line x1="75" y1="50" x2="90" y2="90" strokeWidth="6" strokeLinecap="round" />
-    {/* Torso */}
-    <line x1="60" y1="55" x2="60" y2="105" strokeWidth="10" strokeLinecap="round" />
-    {/* PELVIS emphasized - tilted */}
-    <ellipse cx="60" cy="115" rx="18" ry="12" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="3,3" />
-    {/* Legs */}
-    <line x1="48" y1="110" x2="42" y2="175" strokeWidth="7" strokeLinecap="round" />
-    <line x1="72" y1="110" x2="78" y2="175" strokeWidth="7" strokeLinecap="round" />
-    {/* Feet */}
-    <ellipse cx="42" cy="178" rx="6" ry="4" />
-    <ellipse cx="78" cy="178" rx="6" ry="4" />
-
-    {/* ENERGY: Spiral/swirl in pelvis (sexual/creative energy) */}
-    <g opacity="0.5">
-      <circle cx="60" cy="115" r="10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2,2" />
-      <path d="M 60 105 Q 65 110 65 115 Q 65 120 60 122" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </g>
-  </svg>
-);
-
-// Connected Breathing: Standing upright, central channel activated
+// Connected Breathing: Abstract central channel with chakra energy centers
 export const ConnectedBreathingSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
-    {/* Head */}
-    <circle cx="60" cy="25" r="12" />
-    {/* Shoulders */}
-    <line x1="60" y1="37" x2="60" y2="55" strokeWidth="10" strokeLinecap="round" />
-    {/* Arms at sides */}
-    <line x1="45" y1="50" x2="30" y2="90" strokeWidth="6" strokeLinecap="round" />
-    <line x1="75" y1="50" x2="90" y2="90" strokeWidth="6" strokeLinecap="round" />
-    {/* Torso */}
-    <line x1="60" y1="55" x2="60" y2="110" strokeWidth="10" strokeLinecap="round" />
-    {/* Legs straight, grounded */}
-    <line x1="48" y1="110" x2="42" y2="175" strokeWidth="7" strokeLinecap="round" />
-    <line x1="72" y1="110" x2="78" y2="175" strokeWidth="7" strokeLinecap="round" />
-    {/* Feet */}
-    <ellipse cx="42" cy="178" rx="6" ry="4" />
-    <ellipse cx="78" cy="178" rx="6" ry="4" />
+    {/* Central nadi/channel */}
+    <line x1="60" y1="10" x2="60" y2="170" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
 
-    {/* ENERGY: Central channel (nadi/meridian) activated */}
-    <g opacity="0.6">
-      <line x1="60" y1="30" x2="60" y2="110" strokeWidth="2" strokeLinecap="round" strokeDasharray="4,2" />
-      <circle cx="60" cy="45" r="3" fill="currentColor" opacity="0.7" />
-      <circle cx="60" cy="70" r="3" fill="currentColor" opacity="0.7" />
-      <circle cx="60" cy="90" r="3" fill="currentColor" opacity="0.7" />
-    </g>
+    {/* 7 Chakra points */}
+    <circle cx="60" cy="20" r="6" opacity="0.8" /> {/* Crown */}
+    <circle cx="60" cy="40" r="7" opacity="0.8" /> {/* Third Eye */}
+    <circle cx="60" cy="60" r="7" opacity="0.8" /> {/* Throat */}
+    <circle cx="60" cy="80" r="8" opacity="0.9" /> {/* Heart */}
+    <circle cx="60" cy="105" r="7" opacity="0.8" /> {/* Solar Plexus */}
+    <circle cx="60" cy="130" r="7" opacity="0.8" /> {/* Sacral */}
+    <circle cx="60" cy="155" r="6" opacity="0.8" /> {/* Root */}
+
+    {/* Energy spirals around channel */}
+    <path d="M 50 40 Q 45 50 50 60 Q 55 70 50 80" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+    <path d="M 70 50 Q 75 60 70 70 Q 65 80 70 90" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+    <path d="M 55 110 Q 50 120 55 130" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+    <path d="M 65 110 Q 70 120 65 130" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
   </svg>
 );
 
-// Extended Exhalation: Standing upright, relaxed, parasympathetic calm
+// Extended Exhalation: Abstract calm, flowing, parasympathetic waves
 export const ExtendedExhalationSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
-    {/* Head */}
-    <circle cx="60" cy="25" r="12" />
-    {/* Shoulders relaxed */}
-    <line x1="60" y1="37" x2="60" y2="55" strokeWidth="10" strokeLinecap="round" />
-    {/* Arms relaxed at sides */}
-    <line x1="45" y1="50" x2="30" y2="95" strokeWidth="6" strokeLinecap="round" />
-    <line x1="75" y1="50" x2="90" y2="95" strokeWidth="6" strokeLinecap="round" />
-    {/* Torso - LONG EXHALE (belly soft) */}
-    <line x1="60" y1="55" x2="60" y2="115" strokeWidth="10" strokeLinecap="round" />
-    {/* Belly emphasized as relaxed */}
-    <circle cx="60" cy="90" r="8" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2,2" />
-    {/* Legs straight, grounded */}
-    <line x1="48" y1="115" x2="42" y2="175" strokeWidth="7" strokeLinecap="round" />
-    <line x1="72" y1="115" x2="78" y2="175" strokeWidth="7" strokeLinecap="round" />
-    {/* Feet */}
-    <ellipse cx="42" cy="178" rx="6" ry="4" />
-    <ellipse cx="78" cy="178" rx="6" ry="4" />
+    {/* Concentric calming waves (like ripples) */}
+    <circle cx="60" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.8" />
+    <circle cx="60" cy="60" r="25" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+    <circle cx="60" cy="60" r="35" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.4" />
 
-    {/* ENERGY: Long exhale releasing, calming waves */}
-    <g opacity="0.5">
-      <path d="M 50 85 Q 55 80 70 85" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M 45 95 Q 60 88 85 95" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </g>
+    {/* Flowing breath curves (exhale patterns) */}
+    <path d="M 20 80 Q 40 75 60 80 Q 80 85 100 80" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7" />
+    <path d="M 15 110 Q 40 105 60 110 Q 80 115 105 110" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
+    <path d="M 25 140 Q 45 135 60 140 Q 75 145 95 140" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+
+    {/* Belly/core symbol */}
+    <ellipse cx="60" cy="70" rx="12" ry="15" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" strokeDasharray="3,3" />
   </svg>
 );
 
-// Sound + Movement: Dynamic, expressive, vibrational energy radiating
+// Sound + Movement: Abstract vibration and sound waves radiating
 export const SoundMovementSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
-    {/* Head thrown back (expression) */}
-    <circle cx="60" cy="28" r="12" />
-    {/* Mouth open for sound */}
-    <ellipse cx="60" cy="35" rx="8" ry="6" fill="currentColor" opacity="0.6" />
-    {/* Neck engaged */}
-    <line x1="60" y1="40" x2="60" y2="55" strokeWidth="8" strokeLinecap="round" />
-    {/* Arms UP and OUT (expressive movement) */}
-    <line x1="50" y1="55" x2="20" y2="40" strokeWidth="7" strokeLinecap="round" />
-    <line x1="70" y1="55" x2="100" y2="40" strokeWidth="7" strokeLinecap="round" />
-    {/* Torso dynamic */}
-    <path d="M 60 55 Q 55 85 58 115" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
-    {/* Legs in movement/discharge stance */}
-    <line x1="48" y1="115" x2="40" y2="175" strokeWidth="7" strokeLinecap="round" />
-    <line x1="68" y1="115" x2="80" y2="175" strokeWidth="7" strokeLinecap="round" />
-    {/* Feet apart for stability */}
-    <ellipse cx="40" cy="178" rx="6" ry="4" />
-    <ellipse cx="80" cy="178" rx="6" ry="4" />
+    {/* Source point (mouth/throat) */}
+    <circle cx="60" cy="30" r="5" fill="currentColor" opacity="0.8" />
 
-    {/* ENERGY: Vibrational waves radiating outward from sound & movement */}
-    <g opacity="0.6">
-      <circle cx="60" cy="40" r="12" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="60" cy="40" r="18" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.6" />
-      <path d="M 55 70 Q 45 70 40 75" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M 65 70 Q 75 70 80 75" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </g>
+    {/* Concentric sound waves expanding outward */}
+    <circle cx="60" cy="30" r="12" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.8" />
+    <circle cx="60" cy="30" r="22" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+    <circle cx="60" cy="30" r="32" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.4" />
+
+    {/* Frequency/vibration lines radiating downward */}
+    <path d="M 50 50 L 48 80" stroke="currentColor" strokeWidth="2" opacity="0.7" strokeDasharray="2,2" />
+    <path d="M 60 48 L 60 85" stroke="currentColor" strokeWidth="2.5" opacity="0.8" strokeDasharray="2,2" />
+    <path d="M 70 50 L 72 80" stroke="currentColor" strokeWidth="2" opacity="0.7" strokeDasharray="2,2" />
+
+    {/* Body grounding (legs) */}
+    <line x1="55" y1="90" x2="50" y2="160" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+    <line x1="65" y1="90" x2="70" y2="160" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+  </svg>
+);
+
+// Pelvic Rocking: Abstract pelvic energy and creative/sexual chakra
+export const PelvicRockingSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+    {/* Pelvic bone structure (abstract) */}
+    <ellipse cx="60" cy="70" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
+
+    {/* Sacral chakra center */}
+    <circle cx="60" cy="70" r="12" fill="none" stroke="currentColor" strokeWidth="2.5" opacity="0.8" />
+    <circle cx="60" cy="70" r="6" fill="currentColor" opacity="0.6" />
+
+    {/* Spiral/creative energy swirling */}
+    <path d="M 60 60 Q 68 65 70 75 Q 68 85 60 88 Q 52 85 50 75 Q 52 65 60 60" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7" />
+
+    {/* Movement indicators (rocking motion) */}
+    <path d="M 45 90 Q 60 95 75 90" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" strokeDasharray="3,2" />
+    <path d="M 40 110 Q 60 115 80 110" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" strokeDasharray="3,2" />
+
+    {/* Grounding legs */}
+    <line x1="50" y1="100" x2="45" y2="160" strokeWidth="5" strokeLinecap="round" opacity="0.4" />
+    <line x1="70" y1="100" x2="75" y2="160" strokeWidth="5" strokeLinecap="round" opacity="0.4" />
   </svg>
 );
 
