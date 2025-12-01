@@ -86,44 +86,49 @@ export default function BioenergeneticsSubWizard({
   };
 
   const findChatbotAnswer = (query: string): string => {
-    const stopWords = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'if', 'or', 'and', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'what', 'which', 'who', 'when', 'where', 'why', 'how']);
+    const queryLower = query.toLowerCase();
+    const stopWords = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'if', 'or', 'and', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'i', 'you', 'he', 'she', 'it', 'we', 'they']);
 
-    const tokenize = (text: string): string[] => {
+    const extractKeywords = (text: string): string[] => {
       return text.toLowerCase()
         .replace(/[.,!?;:'"()-]/g, ' ')
         .split(/\s+/)
-        .filter((w) => w.length > 0 && !stopWords.has(w));
+        .filter((w) => w.length > 2 && !stopWords.has(w));
     };
 
-    const queryTokens = new Set(tokenize(query));
+    const queryKeywords = extractKeywords(queryLower);
+    if (queryKeywords.length === 0) {
+      return "I'm here to help! Try asking something specific about this practice.";
+    }
+
     let bestMatch = null;
     let bestScore = 0;
 
+    // Score each Q&A pair
     for (const qa of practice.commonQuestions) {
-      const qaTokens = new Set(tokenize(qa.question));
+      const questionLower = qa.question.toLowerCase();
+      const qaKeywords = extractKeywords(questionLower);
 
-      // Calculate overlap: common tokens / total unique tokens (Jaccard similarity)
-      const intersection = new Set([...queryTokens].filter(x => qaTokens.has(x)));
-      const union = new Set([...queryTokens, ...qaTokens]);
-      const similarity = union.size > 0 ? intersection.size / union.size : 0;
+      // Count matching keywords
+      const matchedKeywords = queryKeywords.filter(kw =>
+        qaKeywords.some(qkw => qkw.includes(kw) || kw.includes(qkw))
+      ).length;
 
-      // Also count if query tokens are in question (to catch substring matches)
-      const matchedTokens = intersection.size;
+      const score = qaKeywords.length > 0 ? matchedKeywords / qaKeywords.length : 0;
 
-      // Require at least 1 significant token match OR high similarity
-      if (matchedTokens >= 1 || similarity > 0.3) {
-        if (similarity > bestScore) {
-          bestScore = similarity;
-          bestMatch = qa;
-        }
+      // Pick best match (highest keyword overlap percentage)
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = qa;
       }
     }
 
-    if (bestMatch && bestScore > 0) {
+    // Return best match if we have at least one keyword overlap, or if similarity is decent
+    if (bestMatch && bestScore > 0.2) {
       return bestMatch.answer;
     }
 
-    // Fallback response
+    // Fallback: user asked something not in KB
     return "That's a great question! For personalized guidance on this topic, consider consulting a somatic practitioner or trauma-informed therapist. I'm here to support with this practice specifically.";
   };
 
