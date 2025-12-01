@@ -86,19 +86,41 @@ export default function BioenergeneticsSubWizard({
   };
 
   const findChatbotAnswer = (query: string): string => {
-    const queryLower = query.toLowerCase();
+    const stopWords = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'if', 'or', 'and', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'what', 'which', 'who', 'when', 'where', 'why', 'how']);
 
-    // Check practice's common questions
+    const tokenize = (text: string): string[] => {
+      return text.toLowerCase()
+        .replace(/[.,!?;:'"()-]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 0 && !stopWords.has(w));
+    };
+
+    const queryTokens = new Set(tokenize(query));
+    let bestMatch = null;
+    let bestScore = 0;
+
     for (const qa of practice.commonQuestions) {
-      const questionLower = qa.question.toLowerCase();
-      // Split into meaningful words (length > 2 to ignore common articles/prepositions)
-      const questionKeywords = questionLower.split(/\s+/).filter((w) => w.length > 2);
-      // Count how many keywords match
-      const matchCount = questionKeywords.filter((keyword) => queryLower.includes(keyword)).length;
-      // Require at least 2 keyword matches for a confident answer
-      if (matchCount >= 2) {
-        return qa.answer;
+      const qaTokens = new Set(tokenize(qa.question));
+
+      // Calculate overlap: common tokens / total unique tokens (Jaccard similarity)
+      const intersection = new Set([...queryTokens].filter(x => qaTokens.has(x)));
+      const union = new Set([...queryTokens, ...qaTokens]);
+      const similarity = union.size > 0 ? intersection.size / union.size : 0;
+
+      // Also count if query tokens are in question (to catch substring matches)
+      const matchedTokens = intersection.size;
+
+      // Require at least 1 significant token match OR high similarity
+      if (matchedTokens >= 1 || similarity > 0.3) {
+        if (similarity > bestScore) {
+          bestScore = similarity;
+          bestMatch = qa;
+        }
       }
+    }
+
+    if (bestMatch && bestScore > 0) {
+      return bestMatch.answer;
     }
 
     // Fallback response
