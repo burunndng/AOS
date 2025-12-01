@@ -8,9 +8,11 @@ import { saveBioenergeneticsSession } from '../services/bioenergeneticsSessionSe
 interface BioenergeneticsWizardProps {
   onClose: () => void;
   onSessionSave?: (session: BioenergeneticsSession) => void;
+  linkedInsightId?: string;
+  markInsightAsAddressed?: (insightId: string, wizardName: string, sessionId: string) => void;
 }
 
-export default function BioenergeneticsWizard({ onClose, onSessionSave }: BioenergeneticsWizardProps) {
+export default function BioenergeneticsWizard({ onClose, onSessionSave, linkedInsightId, markInsightAsAddressed }: BioenergeneticsWizardProps) {
   const [selectedPractice, setSelectedPractice] = useState<BioenergeneticsPractice | null>(null);
   const [userId] = useState(() => {
     try {
@@ -54,6 +56,8 @@ export default function BioenergeneticsWizard({ onClose, onSessionSave }: Bioene
           userId={userId}
           onBack={handleBack}
           onSessionSave={handleSessionSave}
+          linkedInsightId={linkedInsightId}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       )}
     </div>
