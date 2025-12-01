@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle, Loader } from 'lucide-react';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../types.ts';
-import { universalChatbotQueries } from '../data/bioenergeneticsLibrary.ts';
+import { universalChatbotQueries, bioenergeneticsPractices } from '../data/bioenergeneticsLibrary.ts';
+import { generateBioenergeneticsChatbotResponse } from '../services/bioenergeneticsChatbotService.ts';
 
 interface BioenergeneticsSubWizardProps {
   practice: BioenergeneticsPractice;
@@ -32,6 +33,7 @@ export default function BioenergeneticsSubWizard({
     }
   ]);
   const [chatInput, setChatInput] = useState('');
+  const [isChatLoading, setIsChatLoading] = useState(false);
   const [sessionData, setSessionData] = useState<Partial<BioenergeneticsSession>>({
     sudsAtStart: 5,
     sudsAtEnd: 5,
@@ -63,8 +65,8 @@ export default function BioenergeneticsSubWizard({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleChatSubmit = () => {
-    if (!chatInput.trim()) return;
+  const handleChatSubmit = async () => {
+    if (!chatInput.trim() || isChatLoading) return;
 
     const userMessage: ChatbotMessage = {
       role: 'user',
@@ -72,64 +74,77 @@ export default function BioenergeneticsSubWizard({
       timestamp: Date.now()
     };
     setChatMessages((prev) => [...prev, userMessage]);
-
-    // Find matching Q&A
-    const answer = findChatbotAnswer(chatInput.toLowerCase());
-    const botMessage: ChatbotMessage = {
-      role: 'bot',
-      text: answer,
-      timestamp: Date.now()
-    };
-    setChatMessages((prev) => [...prev, botMessage]);
-
+    const currentInput = chatInput;
     setChatInput('');
-  };
+    setIsChatLoading(true);
 
-  const findChatbotAnswer = (query: string): string => {
-    const queryLower = query.toLowerCase();
-    const stopWords = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'if', 'or', 'and', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'i', 'you', 'he', 'she', 'it', 'we', 'they']);
+    try {
+      let streamedText = '';
+      const result = await generateBioenergeneticsChatbotResponse(
+        practice,
+        currentInput,
+        chatMessages,
+        (chunk) => {  // onStreamChunk callback
+          streamedText += chunk;
+          // Update streaming response in real-time
+          setChatMessages((prev) => {
+            const lastMsg = prev[prev.length - 1];
+            if (lastMsg?.role === 'bot') {
+              return [
+                ...prev.slice(0, -1),
+                { ...lastMsg, text: streamedText }
+              ];
+            } else {
+              return [
+                ...prev,
+                {
+                  role: 'bot',
+                  text: streamedText,
+                  timestamp: Date.now()
+                }
+              ];
+            }
+          });
+        },
+        bioenergeneticsPractices  // Pass all practices for context
+      );
 
-    const extractKeywords = (text: string): string[] => {
-      return text.toLowerCase()
-        .replace(/[.,!?;:'"()-]/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length > 2 && !stopWords.has(w));
-    };
-
-    const queryKeywords = extractKeywords(queryLower);
-    if (queryKeywords.length === 0) {
-      return "I'm here to help! Try asking something specific about this practice.";
-    }
-
-    let bestMatch = null;
-    let bestScore = 0;
-
-    // Score each Q&A pair
-    for (const qa of practice.commonQuestions) {
-      const questionLower = qa.question.toLowerCase();
-      const qaKeywords = extractKeywords(questionLower);
-
-      // Count matching keywords
-      const matchedKeywords = queryKeywords.filter(kw =>
-        qaKeywords.some(qkw => qkw.includes(kw) || kw.includes(qkw))
-      ).length;
-
-      const score = qaKeywords.length > 0 ? matchedKeywords / qaKeywords.length : 0;
-
-      // Pick best match (highest keyword overlap percentage)
-      if (score > bestScore) {
-        bestScore = score;
-        bestMatch = qa;
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to generate response');
       }
-    }
 
-    // Return best match if we have at least one keyword overlap, or if similarity is decent
-    if (bestMatch && bestScore > 0.2) {
-      return bestMatch.answer;
+      // Set final response
+      setChatMessages((prev) => {
+        const lastMsg = prev[prev.length - 1];
+        if (lastMsg?.role === 'bot') {
+          return [
+            ...prev.slice(0, -1),
+            { ...lastMsg, text: result.text }
+          ];
+        } else {
+          return [
+            ...prev,
+            {
+              role: 'bot',
+              text: result.text,
+              timestamp: Date.now()
+            }
+          ];
+        }
+      });
+    } catch (error) {
+      console.error('Chatbot error:', error);
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: 'bot',
+          text: "I'm having trouble responding. Try asking again or continue with your practice.",
+          timestamp: Date.now()
+        }
+      ]);
+    } finally {
+      setIsChatLoading(false);
     }
-
-    // Fallback: user asked something not in KB
-    return "That's a great question! For personalized guidance on this topic, consider consulting a somatic practitioner or trauma-informed therapist. I'm here to support with this practice specifically.";
   };
 
   const handleQuickReply = (query: string) => {
@@ -620,19 +635,25 @@ export default function BioenergeneticsSubWizard({
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !e.shiftKey && !isChatLoading) {
                       e.preventDefault();
                       handleChatSubmit();
                     }
                   }}
                   placeholder="Ask..."
-                  className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                  disabled={isChatLoading}
+                  className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent disabled:opacity-50"
                 />
                 <button
                   onClick={handleChatSubmit}
-                  className="bg-accent hover:bg-accent/90 text-slate-900 font-semibold px-3 py-2 rounded transition"
+                  disabled={isChatLoading}
+                  className="bg-accent hover:bg-accent/90 disabled:bg-slate-600 text-slate-900 font-semibold px-3 py-2 rounded transition flex items-center gap-1"
                 >
-                  Send
+                  {isChatLoading ? (
+                    <Loader size={16} className="animate-spin" />
+                  ) : (
+                    'Send'
+                  )}
                 </button>
               </div>
             </div>
