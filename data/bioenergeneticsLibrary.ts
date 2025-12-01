@@ -36,48 +36,56 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Find Your Stance',
-        instructions: 'Stand with your feet hip-width apart (about 6-8 inches between your feet). Toes pointing forward, parallel. Knees slightly bent—not locked, not deeply bent. Just soft.',
+        instructions: 'Stand with your feet hip-width apart (about 6-8 inches between your feet). Toes pointing forward, parallel. Knees slightly bent—not locked rigid, not deeply bent. Just soft, like you\'re ready to move but not tense. Your feet are your foundation. Everything else follows.',
         cues: [
-          'Feet parallel (not turned out)',
-          'Knees soft, not rigid',
-          'Weight balanced evenly on both feet'
+          'Feet parallel, toes forward',
+          'Feel both heels contacting the ground equally',
+          'Knees have a soft bend—you should be able to straighten them slightly if you lock them',
+          'Weight balanced 50/50 between both feet',
+          'Shoulders relaxed, not hunched'
         ],
-        safety: 'If you feel unstable, widen your feet or place your hand on something for balance'
+        safety: 'If you feel unstable, widen your feet or place your hand on something. This is normal—your legs may have forgotten how to stand naturally.'
       },
       {
         order: 2,
-        title: 'Feel the Ground',
-        instructions: 'Close your eyes if comfortable. Take 3 deep breaths. Then, shift your attention to your feet. Don\'t think about it—just notice. Can you feel your feet on the floor? Notice the contact: the sole of your foot, your heel, your toes.',
+        title: 'Wake Up Your Feet',
+        instructions: 'Close your eyes if it feels safe, or soften your gaze down. Take 3 slow, full breaths. Then shift your attention down to your feet. Don\'t try to force sensation—just gently notice. What does contact with the ground feel like? Temperature? Pressure? Texture?',
         duration: '60 seconds',
         cues: [
-          'What does the ground feel like?',
-          'Can you feel individual parts of your feet?',
-          'Is the contact solid or vague?',
-          'If nothing, gently rock your weight forward and back until sensation appears'
+          'What texture is the ground? Hard? Warm?',
+          'Can you feel the full arch of your foot, or just the heel and ball?',
+          'Is the contact solid, vague, or somewhere in between?',
+          'Rock your weight slightly forward-back, side-to-side to wake sensation',
+          'If you feel numb, this is NOT failure—your nervous system is just protective'
         ],
-        safety: 'If you feel numb or "floaty," come back to earth. Open your eyes. Look around. Name 5 things you see.'
+        ifModified: 'Numbness in feet is common in modern life. We spend hours in shoes, sitting, disconnected. Your feet will "turn on" with practice.',
+        safety: 'If you feel dizzy, open your eyes and look at the horizon. If dissociated or floaty, ground yourself: look around, name 5 things you see, 4 things you can touch.'
       },
       {
         order: 3,
-        title: 'Let Gravity Work',
-        instructions: 'Imagine gravity pulling down through your legs, through your feet, into the earth. You don\'t have to hold yourself up—the ground holds you. Let your weight sink. Breathe naturally.',
+        title: 'Become the Earth',
+        instructions: 'Now imagine your bones are heavy—heavy like stone, heavy like they\'re made of earth. Gravity is pulling down through your legs, through your feet, right into the ground beneath you. You don\'t have to hold yourself up anymore. The earth holds you. Let your weight sink with each exhale. Breathe naturally, no control.',
         duration: '2-3 minutes',
         cues: [
-          'Feel the ground pushing UP against your feet',
-          'Notice if your legs start to vibrate (this is good)',
-          'Belly stays soft, not held',
-          'Jaw relaxed'
+          'Feel the ground pushing UP into your feet with equal force',
+          'Your legs might start to tremble or vibrate—this is your nervous system releasing. Let it.',
+          'Keep your belly soft. If you\'re holding your stomach, you\'re holding your breath, which blocks release.',
+          'Jaw relaxed. Check if you\'re clenching.',
+          'As you settle, notice if your breathing slows on its own',
+          'Your whole body is supported. You are held.'
         ],
-        ifModified: 'If you feel shaking or trembling in your legs, this is normal and healthy. Don\'t stop it. Let it happen. Your nervous system is releasing.'
+        ifModified: 'If tremoring is intense, soften the bend in your knees. Tremors are GOOD—this is your body discharging old activation.'
       },
       {
         order: 4,
-        title: 'Notice and Close',
-        instructions: 'After 3-5 minutes, open your eyes (if closed). Notice what changed. How do your feet feel now? Do you feel more settled? More present?',
+        title: 'Witness What Shifted',
+        instructions: 'Slowly open your eyes (if closed). Don\'t rush. Take a moment. Notice: What\'s different now? Do your feet feel more solid, more present? Does your body feel heavier, or lighter? Are you more anxious, or more calm? There\'s no right answer—just witness.',
         cues: [
-          'Do you feel more grounded or more anxious?',
-          'Did your legs vibrate?',
-          'What sensations are you noticing?'
+          'How is your breathing now? Faster, slower, or about the same?',
+          'Are you feeling more grounded, or more anxious?',
+          'Did your legs vibrate or tremble? If so, that\'s excellent.',
+          'How does the ground feel under your feet compared to before?',
+          'Notice your emotional state without judgment—just observe'
         ]
       }
     ],
