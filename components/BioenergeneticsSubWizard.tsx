@@ -10,6 +10,8 @@ interface BioenergeneticsSubWizardProps {
   userId: string;
   onBack: () => void;
   onSessionSave: (session: BioenergeneticsSession) => void;
+  linkedInsightId?: string;
+  markInsightAsAddressed?: (insightId: string, wizardName: string, sessionId: string) => void;
 }
 
 type TabType = 'explanation' | 'guided' | 'before';
@@ -19,7 +21,9 @@ export default function BioenergeneticsSubWizard({
   practice,
   userId,
   onBack,
-  onSessionSave
+  onSessionSave,
+  linkedInsightId,
+  markInsightAsAddressed
 }: BioenergeneticsSubWizardProps) {
   const [activeTab, setActiveTab] = useState<TabType>('explanation');
   const [wizardStep, setWizardStep] = useState<SubWizardStep>('intro');
@@ -198,8 +202,14 @@ export default function BioenergeneticsSubWizard({
       practiceName: practice.name,
       completedAt: new Date().toISOString(),
       durationMinutes: Math.round(elapsedSeconds / 60),
+      linkedInsightId, // Link to Intelligence Hub insight if provided
       ...(sessionData as BioenergeneticsSession)
     };
+
+    // Mark insight as addressed if linked to Intelligence Hub
+    if (linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(linkedInsightId, 'Bioenergetics & Breathing', session.id);
+    }
 
     onSessionSave(session);
     onBack();
