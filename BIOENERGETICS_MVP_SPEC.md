@@ -1,22 +1,22 @@
 # Bioenergetics & Breathing Wizard - MVP Specification
 
-**Status**: Ready for Implementation
+**Status**: Active Development
 **Target**: Body Tools Tab integration
-**Approach**: Single-session practice generator + guided instructions + lightweight chatbot
-**No AI text generation. No TTS. Curated technique library.**
+**Approach**: Single-session practice generator + guided instructions + AI-powered chatbot + visual silhouettes
+**AI-powered chatbot (Qwen 3 Next 80B via OpenRouter). Visual SVG silhouettes for practice poses.**
 
 ---
 
 ## 1. OVERVIEW
 
-A stunning, minimal UI for exploring Reichian-Lowenian bioenergetics practices. Users select a practice from a visual menu, then enter a sub-wizard modal that provides:
+A stunning, embodied UI for exploring Reichian-Lowenian bioenergetics practices. Users select a practice from a visual menu, then enter a sub-wizard modal that provides:
 
-- **Visual explanation** (text + simple diagrams)
-- **Chatbot Q&A sidebar** (curated knowledge base, no LLM)
-- **Step-by-step guided practice** with body position cues
+- **Visual explanation** (text + SVG silhouettes of poses)
+- **AI chatbot sidebar** (real-time Q&A with somatic expertise)
+- **Step-by-step guided practice** with body position cues + visual silhouettes
 - **Session data saved** for Intelligence Hub synthesis
 
-**Key design principle**: Minimal text on menu. Rich, embodied explanations in sub-wizard. Chatbot answers common questions (no long generation delays).
+**Key design principle**: Visual-first. Silhouettes show what to do. Chatbot understands context. Flow is embodied, not mechanical.
 
 ---
 
@@ -283,40 +283,36 @@ export interface ChatbotMessage {
 
 ---
 
-## 5. CHATBOT KNOWLEDGE BASE (Curated, No LLM)
+## 5. AI CHATBOT SIDEBAR (Real-time Somatic Expert)
 
-Each practice has a set of pre-written Q&A pairs. Pattern: **question → answer**.
+The chatbot is **AI-powered** using Qwen 3 Next 80B (via OpenRouter) with fallback to DeepSeek. It's a live somatic coach aware of:
 
-**Example for "The Bow"**:
+- **Current practice context** (name, mechanism, contraindications, safety)
+- **All available practices** (can suggest modifications, alternatives)
+- **Reichian-Lowenian framework** (character armor, segments, vagal tone)
+- **Nervous system science** (grounding, dissociation, discharge)
 
-```typescript
-commonQuestions: [
-  {
-    question: "I don't feel anything. Am I doing it wrong?",
-    answer: "No. Armoring means you may be dissociated from sensation. This is normal. Keep the position steady, breathe into your chest, and let sensations come on their own timeline. Never force feeling."
-  },
-  {
-    question: "Is the arching and sound required?",
-    answer: "The sound is important—it breaks the armoring from the inside. But start gentle. You can whisper 'AHHH' instead of shouting. Over time, you may find voice wants to come louder."
-  },
-  {
-    question: "What if I feel panicked?",
-    answer: "Come out of the position immediately. Stand upright. Take 3-5 slow, full breaths. Ground your feet. You're safe. You can try again, or try a gentler practice like Standing Meditation or Extended Exhalation instead."
-  },
-  {
-    question: "Is this safe for someone with back pain?",
-    answer: "Back arching may exacerbate certain conditions. If you have spinal issues, consult your doctor first. A gentler alternative: try the Chest Opening with hands behind you, but keep your spine neutral (no arch)."
-  }
-]
-```
+**System prompt specialization**:
+- Expert in bioenergetics & embodied trauma work
+- Grounds all guidance in polyvagal theory & somatic experiencing
+- Can suggest pausing, grounding, or trying different practices
+- Never diagnoses; refers to healthcare providers for medical concerns
+- Direct, warm, embodied tone (never mystical)
 
 **Chatbot behavior**:
-1. User types question
-2. System checks if question keywords match any `commonQuestions`
-3. If match found: display answer from KB
-4. If no match: show "That's a great question! For personalized guidance on [topic], consider consulting a somatic practitioner or therapist."
+1. User types any question about the practice
+2. AI reads the question in context of current practice
+3. AI generates embodied, somatic response (2-3 sentences MAX)
+4. Streams response in real-time
+5. If user is overwhelmed, can suggest pausing or trying Standing Meditation first
 
-**No LLM generation. Pure keyword matching → curated responses.**
+**Example interaction**:
+```
+User: "I don't feel anything in my chest. Am I doing it wrong?"
+Bot: "No. Armoring means your nervous system may have dissociated from sensation—that's normal, not wrong. Keep the position steady, breathe into your chest, and let sensations emerge naturally. Never force feeling."
+```
+
+**Key difference from static KB**: AI understands context, body state, and can suggest specific alternatives from the practice library.
 
 ---
 
