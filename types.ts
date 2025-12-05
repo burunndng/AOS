@@ -1710,3 +1710,125 @@ export interface ChatbotMessage {
   timestamp: number;
 }
 
+// ============================================================================
+// Phase 4: Cross-Modal Detection & Predictive Guidance Types
+// ============================================================================
+
+/**
+ * Union type for all session types across modalities
+ * Used by cross-modal analyzer to detect patterns across Shadow/Body/Mind/Spirit
+ */
+export type AllSessionTypes =
+  | ThreeTwoOneSession
+  | IFSSession
+  | BiasDetectiveSession
+  | SubjectObjectSession
+  | PerspectiveShifterSession
+  | PolarityMap
+  | KeganAssessmentSession
+  | AttachmentAssessmentSession
+  | RelationalPatternSession
+  | RoleAlignmentSession
+  | BigMindSession
+  | BiasFinderSession
+  | SomaticPracticeSession
+  | JhanaSession
+  | IntegralBodyArchitectSession
+  | MemoryReconsolidationSession
+  | EightZonesSession
+  | AdaptiveCycleSession
+  | ShadowSessionResult
+  | BioenergeneticsSession;
+
+/**
+ * Cross-modal pattern detected across multiple modalities
+ * Shows how shadow themes manifest in body/mind/spirit sessions
+ */
+export interface CrossModalPattern {
+  id: string;
+  shadowTheme?: string; // e.g., "fear of rejection", "shame"
+  somaticPattern?: string; // e.g., "chronic shoulder tension", "shallow breathing"
+  mindPattern?: string; // e.g., "confirmation bias", "black-and-white thinking"
+  spiritPattern?: string; // e.g., "difficulty with lovingkindness", "disconnection"
+  strength: number; // 0-1, based on consistency across modalities
+  relatedInsights: string[]; // IntegratedInsight IDs
+  relatedSessions: Array<{
+    sessionId: string;
+    sessionType: string;
+    modality: 'shadow' | 'body' | 'mind' | 'spirit';
+    date: string;
+  }>;
+  firstDetected: string; // ISO timestamp
+  lastObserved: string; // ISO timestamp
+}
+
+/**
+ * Specialized IntegratedInsight for cross-modal patterns
+ * Extends IntegratedInsight with cross-modal metadata
+ */
+export interface CrossModalInsight extends IntegratedInsight {
+  mindToolType: 'Cross-Modal';
+  crossModalPattern: CrossModalPattern;
+  modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'>;
+  synthesisNarrative: string; // How the pattern manifests across modalities
+}
+
+/**
+ * Developmental phase classification based on session history
+ */
+export type DevelopmentalPhase =
+  | 'early_stabilization' // Just starting, building basic practices
+  | 'pattern_recognition' // Identifying recurring patterns
+  | 'integration' // Actively integrating insights into life
+  | 'advanced_practice'; // Sophisticated multi-modal work
+
+/**
+ * Predictive alert for upcoming challenges
+ */
+export interface PredictiveAlert {
+  id: string;
+  type: 'risk' | 'opportunity' | 'transition';
+  severity: 'low' | 'medium' | 'high';
+  timeframe: string; // e.g., "next 2-3 weeks", "1-2 months"
+  title: string;
+  description: string;
+  triggerIndicators: string[]; // What signs led to this prediction
+  recommendation: GuidanceRecommendation;
+  confidence: number; // 0-1
+  generatedAt: string;
+}
+
+/**
+ * Forecast for next challenge based on pattern trends
+ */
+export interface Forecast {
+  timeframe: string; // e.g., "14-21 days", "1-2 months"
+  likelyChallenge: string; // What challenge is predicted
+  confidence: number; // 0-1
+  triggerIndicators: string[]; // Signs that suggest this forecast
+  recommendedModality: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
+  preparatoryPractices: string[]; // Practice IDs to prepare
+  rationale: string; // Why this forecast was made
+}
+
+/**
+ * Guidance recommendation from predictive engine
+ */
+export interface GuidanceRecommendation {
+  action: string; // What to do
+  priority: 'critical' | 'high' | 'medium' | 'low';
+  practices: Array<{
+    practiceId: string;
+    practiceName: string;
+    rationale: string;
+    frequency: string;
+  }>;
+  wizards: Array<{
+    wizardType: string;
+    wizardName: string;
+    reason: string;
+    focus: string;
+  }>;
+  timing: string; // When to act
+}
+
