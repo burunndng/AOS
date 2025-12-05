@@ -368,6 +368,7 @@ function createRiskAlert(
     recommendation,
     confidence: matchScore,
     generatedAt: new Date().toISOString(),
+    recommendedModality: archetype.recommendedModality,
   };
 }
 
@@ -420,6 +421,7 @@ function detectEscalationPattern(
           },
           confidence: 0.8,
           generatedAt: new Date().toISOString(),
+          recommendedModality: 'multi-modal',
         };
       }
     }
