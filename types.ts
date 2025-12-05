@@ -452,6 +452,49 @@ export interface IntegratedInsight {
   confidenceScore?: number; // 0-1 confidence in the insight
 }
 
+/**
+ * Pattern Cluster - group of semantically similar IntegratedInsights
+ */
+export interface PatternCluster {
+  id: string;
+  insights: IntegratedInsight[];
+  centroid: number[]; // Average embedding of the cluster
+  similarity_scores: Record<string, number>; // insight id -> similarity score
+  metadata: {
+    theme: string; // Identified theme across insights
+    strength: number; // 0-1, based on average similarity
+    representative_insight_id: string; // Most representative insight
+  };
+}
+
+/**
+ * Pattern Family - related clusters grouped by theme
+ */
+export interface PatternFamily {
+  id: string;
+  name: string;
+  clusters: PatternCluster[];
+  evolution_history: PatternEvolution[];
+  timestamp: string;
+  metadata: {
+    total_insights: number;
+    primary_theme: string;
+    related_themes: string[];
+    strength: number; // Overall family strength
+  };
+}
+
+/**
+ * Pattern Evolution - tracks how patterns change over time
+ */
+export interface PatternEvolution {
+  emerged_at: string; // ISO timestamp
+  evolved_at: string; // ISO timestamp
+  strength_trend: 'increasing' | 'stable' | 'decreasing';
+  related_patterns: string[]; // IDs of related pattern families
+  description: string; // How this pattern evolved
+}
+
 export interface SomaticScriptSegment {
   instruction: string;
   duration_seconds: number;
