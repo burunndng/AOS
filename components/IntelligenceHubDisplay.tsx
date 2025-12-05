@@ -31,6 +31,8 @@ export function IntelligenceHubDisplay({
   }
 
   const { synthesis, primaryFocus, recommendations, reasoning, cautions } = guidance;
+  const predictiveAlerts = recommendations.predictiveAlerts ?? [];
+  const showPredictiveAlerts = Array.isArray(recommendations.predictiveAlerts);
 
   // Detect cross-modal patterns from integrated insights
   const crossModalPatterns = useMemo(() => {
@@ -156,6 +158,127 @@ export function IntelligenceHubDisplay({
         </section>
       )}
     </div>
+  );
+}
+
+function PredictiveAlertsSection({ alerts }: { alerts: PredictiveAlert[] }) {
+  const confidenceLabel = (value?: number) => {
+    if (typeof value !== 'number') return 'Unknown';
+    if (value >= 0.8) return 'High';
+    if (value >= 0.6) return 'Medium';
+    return 'Low';
+  };
+
+  const confidenceStyles = (value?: number) => {
+    if (typeof value !== 'number') return 'border-slate-600 text-slate-300';
+    if (value >= 0.8) return 'border-green-400/70 text-green-300';
+    if (value >= 0.6) return 'border-amber-400/70 text-amber-200';
+    return 'border-orange-400/70 text-orange-200';
+  };
+
+  const formatModality = (modality?: PredictiveAlert['recommendedModality']) => {
+    if (!modality) return 'Multi-Modal';
+    return modality
+      .split('-')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  };
+
+  const formatPhase = (phase?: string) => {
+    if (!phase) return '';
+    return phase
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
+  return (
+    <section className="bg-gradient-to-br from-rose-900/30 via-amber-900/20 to-slate-900/20 border border-rose-500/40 rounded-lg p-6">
+      <div className="flex items-center gap-3 mb-4">
+        <AlertTriangle className="text-rose-300" size={24} />
+        <div>
+          <h2 className="text-2xl font-bold text-slate-100">Predictive Alerts</h2>
+          <p className="text-sm text-slate-400">Signals the Intelligence Hub is monitoring over the next few weeks.</p>
+        </div>
+      </div>
+
+      {alerts.length === 0 ? (
+        <div className="text-sm text-slate-400 bg-slate-900/50 border border-slate-800 rounded-lg p-4">
+          All clear for now. Keep doing what&apos;s working and check back after your next few sessions.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {alerts.map((alert) => {
+            const practices = alert.recommendation?.practices?.slice(0, 2) || [];
+            const phase = formatPhase(alert.developmentalPhase);
+
+            return (
+              <div
+                key={alert.id}
+                className="bg-slate-900/50 border border-slate-800 rounded-xl p-5 shadow-inner"
+              >
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-rose-200/70">{alert.timeframe}</p>
+                    <h3 className="text-xl font-semibold text-slate-100">{alert.title}</h3>
+                  </div>
+                  <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${confidenceStyles(alert.confidence)}`}>
+                    {confidenceLabel(alert.confidence)} confidence
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-300 mb-4">{alert.description}</p>
+
+                <div className="flex flex-wrap gap-2 mb-4 text-xs text-slate-300">
+                  <span className="px-3 py-1 rounded-full bg-slate-800/70 border border-slate-700">
+                    Modality: {formatModality(alert.recommendedModality)}
+                  </span>
+                  {phase && (
+                    <span className="px-3 py-1 rounded-full bg-slate-800/70 border border-slate-700">
+                      Phase: {phase}
+                    </span>
+                  )}
+                  {alert.recommendation?.timing && (
+                    <span className="px-3 py-1 rounded-full bg-slate-800/70 border border-slate-700">
+                      Timing: {alert.recommendation.timing}
+                    </span>
+                  )}
+                </div>
+
+                {practices.length > 0 && (
+                  <div className="mb-3">
+                    <p className="text-xs font-semibold uppercase text-slate-400 mb-2">Recommended Practices</p>
+                    <div className="flex flex-wrap gap-2">
+                      {practices.map((practice) => (
+                        <span
+                          key={`${alert.id}-${practice.practiceId}`}
+                          className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200"
+                        >
+                          {practice.practiceName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {alert.triggerIndicators?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 text-[11px] text-slate-400">
+                    {alert.triggerIndicators.slice(0, 3).map((indicator, idx) => (
+                      <span
+                        key={`${alert.id}-indicator-${idx}`}
+                        className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700"
+                      >
+                        {indicator}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
