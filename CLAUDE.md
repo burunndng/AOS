@@ -92,7 +92,7 @@ Currently no test framework is set up. For testing individual features:
 - `biasFinderService.ts` - Cognitive bias detection
 - `bigMindService.ts` - Big Mind facilitation
 - `memoryReconsolidationService.ts` - Shadow work processing
-- `practiceRecommendationService.ts` - Local DB recommendations (Upstash/Pinecone deprecated)
+- `practiceRecommendationService.ts` - Local DB recommendations with semantic search
 - `openRouterService.ts` - OpenRouter API integration for fallback LLM calls
 - `tonalShifter.ts` - Adaptive tone adjustment based on user confidence
 - `confidenceValidator.ts` - Data volume-based confidence scoring
@@ -172,11 +172,15 @@ Vite is configured with aggressive code splitting for different feature groups:
 ## Important Notes
 
 ### RAG/Vector Search Status
-Upstash Vector and Pinecone RAG endpoints have been **removed/disabled**. The system now uses:
-- Direct LLM calls for text generation and coaching
-- Local database queries for recommendations
-- Intelligence Hub for unified AI synthesis
-- No vector embeddings for semantic search (though Embedding model remains in Prisma schema)
+**Local-Only Implementation**: All RAG functionality uses in-memory vector storage with mock embeddings.
+
+- **No external dependencies**: Pinecone and Upstash have been removed
+- **Local vector storage**: `lib/upstash-vector.ts` uses `LocalVectorIndex` (in-memory Map)
+- **Mock embeddings**: `lib/embeddings.ts` generates deterministic 1024-dimensional vectors
+- **Semantic search**: Works via cosine similarity on local vectors
+- **Active endpoints**: `/recommendations`, `/insights`, `/rag` all use local storage
+- **Intelligence Hub**: Primary AI synthesis (GPT-OSS-120) - does not use vector search
+- **Embedding model**: Remains in Prisma schema but unused (not written to/queried)
 
 ### Authentication
 - JWT-based with 7-day expiration
@@ -324,7 +328,7 @@ This enables:
 │   ├── recommendations/     # Recommendation routes
 │   ├── shadow/              # Shadow work routes
 │   ├── mind/                # Mind work routes
-│   ├── rag/                 # RAG template routes
+│   ├── rag/                 # RAG template routes (local vector storage)
 │   ├── user/                # User sync routes
 │   └── tsconfig.json        # Server TypeScript config
 ├── components/              # 78 React components
@@ -341,7 +345,7 @@ This enables:
 │   └── ...                  # Other services
 ├── src/pages/              # Minimal page structure
 ├── hooks/                  # Custom React hooks
-├── lib/                    # Core utilities (db, auth, types)
+├── lib/                    # Core utilities (db, auth, types, local vector storage)
 ├── utils/                  # Helper functions
 ├── data/                   # Static practice/framework data
 ├── config/                 # Configuration (specialistAgents.ts)
@@ -386,6 +390,14 @@ This enables:
 - BioenergeneticsSilhouettes for visual representation
 - Integrated with Intelligence Hub for cross-modal insights
 
+### RAG Migration to Local-Only (December 2024)
+- Removed external dependencies: Pinecone and Upstash
+- Converted to local in-memory vector storage (`lib/upstash-vector.ts`)
+- Mock embeddings for deterministic semantic search (`lib/embeddings.ts`)
+- All RAG endpoints (`/recommendations`, `/insights`, `/rag`) now use local storage
+- No external API calls or credentials required for RAG functionality
+- Archived old documentation to `docs/archive/`
+
 ### API Enhancements
 - `/insights/generate` - Generate insights from wizard sessions
 - `/insights/explain` - Explain specific insights
@@ -395,8 +407,9 @@ This enables:
 
 ## Known Issues & Workarounds
 
-- RAG/vector search functionality has been removed; text generation relies on LLM-only approach
-- Recommendations feature still exists but uses local DB queries instead of semantic search
+- **RAG functionality is local-only**: All semantic search uses in-memory vectors with mock embeddings (no external services)
+- **Recommendations**: Use local vector storage for semantic similarity matching
+- **Embedding model in Prisma**: Exists in schema but unused (not written to or queried)
 - Some documentation files in root directory may be outdated; prefer reading source code
 - TypeScript strict mode not fully enabled; use `npm run type-check` before committing to catch issues
 - Intelligence Hub guidance cache stored in localStorage; cleared on logout
