@@ -49,6 +49,38 @@ export default function RecommendationsTab({
 
   const pendingInsights = getPendingInsights(integratedInsights);
   const highImpactPractices = getHighImpactPractices(integratedInsights, allPractices, 2);
+  const predictiveAlerts = intelligentGuidance?.recommendations.predictiveAlerts ?? [];
+  const showPredictiveAlerts = Array.isArray(intelligentGuidance?.recommendations.predictiveAlerts);
+
+  const getAlertConfidenceLabel = (value?: number) => {
+    if (typeof value !== 'number') return 'Unknown';
+    if (value >= 0.8) return 'High';
+    if (value >= 0.6) return 'Medium';
+    return 'Low';
+  };
+
+  const getAlertConfidenceClass = (value?: number) => {
+    if (typeof value !== 'number') return 'bg-slate-700 text-slate-200';
+    if (value >= 0.8) return 'bg-green-500/20 text-green-300';
+    if (value >= 0.6) return 'bg-amber-500/20 text-amber-300';
+    return 'bg-orange-500/20 text-orange-200';
+  };
+
+  const formatModality = (modality?: string) => {
+    if (!modality) return 'Multi-Modal';
+    return modality
+      .split('-')
+      .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+      .join(' ');
+  };
+
+  const formatPhase = (phase?: string) => {
+    if (!phase) return '';
+    return phase
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
 
   return (
     <div className="space-y-8">
@@ -120,6 +152,67 @@ export default function RecommendationsTab({
               </h3>
               <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.primaryFocus)}</p>
             </div>
+
+            {/* Predictive Alerts */}
+            {showPredictiveAlerts && (
+              <div className="bg-slate-800/60 border border-rose-500/30 rounded-lg p-5">
+                <div className="flex items-start gap-3 mb-4">
+                  <AlertTriangle className="text-rose-300 mt-1" size={20} />
+                  <div>
+                    <h3 className="text-lg font-semibold text-rose-200">Predictive Alerts</h3>
+                    <p className="text-sm text-slate-400">Signals the Intelligence Hub is monitoring over the next few weeks.</p>
+                  </div>
+                </div>
+
+                {predictiveAlerts.length === 0 ? (
+                  <p className="text-sm text-slate-400">
+                    No proactive alerts right now. Keep logging sessions and the Intelligence Hub will flag shifts as they emerge.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {predictiveAlerts.map((alert) => (
+                      <div key={alert.id} className="bg-slate-900/60 border border-slate-700/70 rounded-lg p-4">
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wide text-rose-200/80">{alert.timeframe}</p>
+                            <h4 className="text-lg font-semibold text-slate-100">{alert.title}</h4>
+                          </div>
+                          <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${getAlertConfidenceClass(alert.confidence)}`}>
+                            {getAlertConfidenceLabel(alert.confidence)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-300 mb-3">{stripCitations(alert.description)}</p>
+                        <div className="flex flex-wrap gap-2 text-[11px] text-slate-400 mb-3">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700">
+                            Modality: {formatModality(alert.recommendedModality)}
+                          </span>
+                          {alert.developmentalPhase && (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700">
+                              Phase: {formatPhase(alert.developmentalPhase)}
+                            </span>
+                          )}
+                        </div>
+                        {alert.recommendation?.practices?.length > 0 && (
+                          <div className="text-xs text-slate-400">
+                            <p className="font-semibold text-slate-300 mb-1">Suggested practices</p>
+                            <div className="flex flex-wrap gap-2">
+                              {alert.recommendation.practices.slice(0, 2).map((practice) => (
+                                <span
+                                  key={`${alert.id}-${practice.practiceId}`}
+                                  className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200"
+                                >
+                                  {practice.practiceName}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Recommendations */}
             <div className="space-y-4">

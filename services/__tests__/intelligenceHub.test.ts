@@ -1,12 +1,26 @@
 /**
  * Intelligence Hub Service Tests
- * Example of testing a service layer with mocked dependencies
+ * Verifies integration between guidance generation and predictive alerts
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { IntelligenceContext, PredictiveAlert } from '../../types';
 import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
 
-// Mock the openRouterService before importing intelligenceHub
+const analyzeTrajectoriesForRiskMock = vi.fn(() => [] as PredictiveAlert[]);
+const forecastNextChallengeMock = vi.fn(() => null);
+const recommendProactiveActionMock = vi.fn(() => ({
+  action: 'Act now',
+  priority: 'high',
+  practices: [],
+  wizards: [],
+  timing: 'soon',
+}));
+const predictDevelopmentalStageMock = vi.fn(() => 'integration');
+const clusterInsightsMock = vi.fn().mockResolvedValue([]);
+const detectPatternFamiliesMock = vi.fn().mockResolvedValue([]);
+
+// Mock OpenRouter before importing the service
 vi.mock('../openRouterService', () => ({
   generateOpenRouterResponse: vi.fn().mockResolvedValue(
     JSON.stringify(mockIntelligenceHubGuidance)
@@ -14,30 +28,81 @@ vi.mock('../openRouterService', () => ({
   buildMessagesWithSystem: vi.fn().mockReturnValue([]),
 }));
 
-// Now import the service under test
+vi.mock('../predictiveGuidanceEngine', () => ({
+  analyzeTrajectoriesForRisk: analyzeTrajectoriesForRiskMock,
+  forecastNextChallenge: forecastNextChallengeMock,
+  recommendProactiveAction: recommendProactiveActionMock,
+  predictDevelopmentalStage: predictDevelopmentalStageMock,
+}));
+
+vi.mock('../patternRecognitionEngine', () => ({
+  clusterInsights: clusterInsightsMock,
+  detectPatternFamilies: detectPatternFamiliesMock,
+}));
+
+// Import service under test
 import { getIntelligentGuidance } from '../intelligenceHub';
+
+const buildContext = (overrides: Partial<IntelligenceContext> = {}): IntelligenceContext => ({
+  currentPracticeStack: [],
+  practiceNotes: {},
+  completionHistory: [],
+  wizardSessions: [],
+  integratedInsights: [],
+  pendingPatterns: [],
+  developmentalStage: undefined,
+  attachmentStyle: undefined,
+  primaryChallenges: [],
+  ...overrides,
+});
+
+const createInsight = (id: string): any => ({
+  id,
+  mindToolType: 'IFS Session',
+  mindToolSessionId: `session-${id}`,
+  mindToolName: 'IFS Session',
+  mindToolReport: 'Report',
+  mindToolShortSummary: 'Summary',
+  detectedPattern: 'pattern',
+  suggestedShadowWork: [],
+  suggestedNextSteps: [],
+  suggestedPractices: [],
+  status: 'pending',
+  dateCreated: new Date().toISOString(),
+});
+
+const createWizardSession = (id: number) => ({
+  type: 'ifs_work',
+  date: new Date().toISOString(),
+  keyInsights: [],
+  sessionData: { id },
+});
 
 describe('Intelligence Hub Service', () => {
   beforeEach(() => {
-    // Clear mocks before each test
     vi.clearAllMocks();
-    // Clear localStorage cache
     localStorage.clear();
+
+    analyzeTrajectoriesForRiskMock.mockReturnValue([]);
+    forecastNextChallengeMock.mockReturnValue(null);
+    recommendProactiveActionMock.mockReturnValue({
+      action: 'Act now',
+      priority: 'high',
+      practices: [],
+      wizards: [],
+      timing: 'soon',
+    });
+    predictDevelopmentalStageMock.mockReturnValue('integration');
+    clusterInsightsMock.mockResolvedValue([]);
+    detectPatternFamiliesMock.mockResolvedValue([]);
   });
 
   describe('getIntelligentGuidance', () => {
     it('should generate guidance from user context', async () => {
-      const mockContext = {
-        wizardSessions: [
-          {
-            type: 'ifs_work',
-            date: new Date().toISOString(),
-            data: { parts: ['Inner Critic'] },
-          },
-        ],
-        insights: [],
-        practices: [],
-      };
+      const mockContext = buildContext({
+        wizardSessions: [createWizardSession(1)],
+        integratedInsights: [createInsight('insight-1')],
+      });
 
       const result = await getIntelligentGuidance(mockContext);
 
@@ -48,70 +113,72 @@ describe('Intelligence Hub Service', () => {
     });
 
     it('should calculate confidence based on data volume', async () => {
-      const mockContext = {
-        wizardSessions: Array(10).fill({
-          type: 'ifs_work',
-          date: new Date().toISOString(),
-          data: {},
-        }),
-        insights: Array(5).fill({ id: '1', text: 'test' }),
-        practices: Array(3).fill({ id: '1', name: 'test' }),
-      };
+      const mockContext = buildContext({
+        wizardSessions: Array.from({ length: 10 }, (_, idx) => createWizardSession(idx)),
+        integratedInsights: Array.from({ length: 5 }, (_, idx) => createInsight(`insight-${idx}`)),
+      });
 
       const result = await getIntelligentGuidance(mockContext);
 
-      // Should have high confidence with lots of data
       expect(result.recommendations.nextWizard?.confidence).toBeGreaterThan(0.5);
     });
 
     it('should cache guidance for 24 hours', async () => {
-      const mockContext = {
-        wizardSessions: [],
-        insights: [],
-        practices: [],
-      };
+      const mockContext = buildContext();
 
-      // First call
       await getIntelligentGuidance(mockContext);
+      const cachedResult = await getIntelligentGuidance(mockContext);
 
-      // Second call should use cache
-      const result = await getIntelligentGuidance(mockContext);
-
-      expect(result).toBeDefined();
-      // Verify cache was used (implementation-specific)
+      expect(cachedResult).toBeDefined();
     });
 
     it('should handle empty context gracefully', async () => {
-      const emptyContext = {
-        wizardSessions: [],
-        insights: [],
-        practices: [],
-      };
-
-      const result = await getIntelligentGuidance(emptyContext);
+      const result = await getIntelligentGuidance(buildContext());
 
       expect(result).toBeDefined();
       expect(result.synthesis).toBeTruthy();
     });
 
     it('should adapt tone based on confidence level', async () => {
-      const lowDataContext = {
-        wizardSessions: [
-          {
-            type: 'ifs_work',
-            date: new Date().toISOString(),
-            data: {},
-          },
-        ],
-        insights: [],
-        practices: [],
-      };
+      const lowDataContext = buildContext({ wizardSessions: [createWizardSession(1)] });
 
       const result = await getIntelligentGuidance(lowDataContext);
 
-      // With low data, should be more exploratory
       expect(result).toBeDefined();
-      // Tone assertions would go here
+    });
+
+    it('should attach predictive alerts from the predictive engine', async () => {
+      const alert: PredictiveAlert = {
+        id: 'alert-1',
+        type: 'risk',
+        severity: 'high',
+        timeframe: 'next 2 weeks',
+        title: 'Test Alert',
+        description: 'Description',
+        triggerIndicators: ['indicator'],
+        recommendation: {
+          action: 'Act now',
+          priority: 'high',
+          practices: [],
+          wizards: [],
+          timing: 'soon',
+        },
+        confidence: 0.85,
+        generatedAt: new Date().toISOString(),
+        recommendedModality: 'shadow',
+      };
+
+      analyzeTrajectoriesForRiskMock.mockReturnValue([alert]);
+
+      const context = buildContext({
+        wizardSessions: [createWizardSession(1)],
+        integratedInsights: [createInsight('insight-99')],
+      });
+
+      const result = await getIntelligentGuidance(context);
+
+      expect(result.recommendations.predictiveAlerts).toBeDefined();
+      expect(result.recommendations.predictiveAlerts?.length).toBeGreaterThan(0);
     });
   });
 });
