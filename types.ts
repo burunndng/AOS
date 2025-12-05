@@ -408,7 +408,8 @@ export interface IntegratedInsight {
     | 'Attachment Assessment'
     | 'Integral Body Plan'
     | 'Workout Program'
-    | 'Shadow Journaling';
+    | 'Shadow Journaling'
+    | 'Cross-Modal';
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;

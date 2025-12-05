@@ -1,10 +1,11 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary } from '../types.ts';
-import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, Brain, AlertTriangle, TrendingUp, RefreshCw } from 'lucide-react';
+import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, Brain, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
 import { SectionDivider } from './SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../services/insightContext.ts';
+import { detectCrossModalPatterns, findComplementaryPractices } from '../services/crossModalAnalyzer.ts';
 import TransparencyButton from './TransparencyButton.tsx';
 
 interface RecommendationsTabProps {
@@ -153,66 +154,12 @@ export default function RecommendationsTab({
               <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.primaryFocus)}</p>
             </div>
 
-            {/* Predictive Alerts */}
-            {showPredictiveAlerts && (
-              <div className="bg-slate-800/60 border border-rose-500/30 rounded-lg p-5">
-                <div className="flex items-start gap-3 mb-4">
-                  <AlertTriangle className="text-rose-300 mt-1" size={20} />
-                  <div>
-                    <h3 className="text-lg font-semibold text-rose-200">Predictive Alerts</h3>
-                    <p className="text-sm text-slate-400">Signals the Intelligence Hub is monitoring over the next few weeks.</p>
-                  </div>
-                </div>
-
-                {predictiveAlerts.length === 0 ? (
-                  <p className="text-sm text-slate-400">
-                    No proactive alerts right now. Keep logging sessions and the Intelligence Hub will flag shifts as they emerge.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {predictiveAlerts.map((alert) => (
-                      <div key={alert.id} className="bg-slate-900/60 border border-slate-700/70 rounded-lg p-4">
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wide text-rose-200/80">{alert.timeframe}</p>
-                            <h4 className="text-lg font-semibold text-slate-100">{alert.title}</h4>
-                          </div>
-                          <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${getAlertConfidenceClass(alert.confidence)}`}>
-                            {getAlertConfidenceLabel(alert.confidence)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-300 mb-3">{stripCitations(alert.description)}</p>
-                        <div className="flex flex-wrap gap-2 text-[11px] text-slate-400 mb-3">
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700">
-                            Modality: {formatModality(alert.recommendedModality)}
-                          </span>
-                          {alert.developmentalPhase && (
-                            <span className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700">
-                              Phase: {formatPhase(alert.developmentalPhase)}
-                            </span>
-                          )}
-                        </div>
-                        {alert.recommendation?.practices?.length > 0 && (
-                          <div className="text-xs text-slate-400">
-                            <p className="font-semibold text-slate-300 mb-1">Suggested practices</p>
-                            <div className="flex flex-wrap gap-2">
-                              {alert.recommendation.practices.slice(0, 2).map((practice) => (
-                                <span
-                                  key={`${alert.id}-${practice.practiceId}`}
-                                  className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200"
-                                >
-                                  {practice.practiceName}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            {/* Cross-Modal Patterns Section */}
+            <CrossModalPatternsSection
+              integratedInsights={integratedInsights}
+              allPractices={allPractices}
+              onAddPractice={addToStack}
+            />
 
             {/* Recommendations */}
             <div className="space-y-4">
@@ -621,6 +568,147 @@ export default function RecommendationsTab({
           ))}
         </div>
       </section>
+    </div>
+  );
+}
+
+// Cross-Modal Patterns Section Component
+function CrossModalPatternsSection({
+  integratedInsights,
+  allPractices,
+  onAddPractice,
+}: {
+  integratedInsights: IntegratedInsight[];
+  allPractices: AllPractice[];
+  onAddPractice: (practice: AllPractice) => void;
+}) {
+  // Detect cross-modal patterns from integrated insights
+  const crossModalPatterns = useMemo(() => {
+    if (integratedInsights.length === 0) return [];
+    try {
+      const sessions = integratedInsights.map((insight) => ({
+        id: insight.id,
+        date: insight.dateCreated,
+        ...insight,
+      })) as any[];
+      return detectCrossModalPatterns(sessions);
+    } catch (error) {
+      console.error('[RecommendationsTab] Error detecting cross-modal patterns:', error);
+      return [];
+    }
+  }, [integratedInsights]);
+
+  if (crossModalPatterns.length === 0) {
+    return null;
+  }
+
+  const modalityConfig = {
+    shadow: { label: 'Shadow', color: 'bg-slate-700', textColor: 'text-slate-300' },
+    body: { label: 'Body', color: 'bg-red-600', textColor: 'text-red-200' },
+    mind: { label: 'Mind', color: 'bg-blue-600', textColor: 'text-blue-200' },
+    spirit: { label: 'Spirit', color: 'bg-purple-600', textColor: 'text-purple-200' },
+  };
+
+  return (
+    <div className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 border border-emerald-500/50 rounded-lg p-5 space-y-4">
+      <div className="flex items-center gap-2">
+        <Zap className="text-emerald-400" size={20} />
+        <h3 className="text-lg font-semibold text-slate-100">Cross-Modal Patterns</h3>
+      </div>
+
+      <p className="text-slate-300 text-sm">
+        Multi-dimensional patterns showing how shadow themes surface across your practice:
+      </p>
+
+      <div className="space-y-3">
+        {crossModalPatterns.map((pattern) => {
+          const practices = findComplementaryPractices(pattern);
+          const modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'> = [];
+          if (pattern.shadowTheme) modalitiesInvolved.push('shadow');
+          if (pattern.somaticPattern) modalitiesInvolved.push('body');
+          if (pattern.mindPattern) modalitiesInvolved.push('mind');
+          if (pattern.spiritPattern) modalitiesInvolved.push('spirit');
+
+          return (
+            <div
+              key={pattern.id}
+              className="bg-slate-800/40 border border-emerald-500/30 rounded-lg p-4 hover:border-emerald-400/50 transition-all"
+            >
+              {/* Pattern Header */}
+              <div className="flex items-start justify-between mb-3">
+                <h4 className="font-semibold text-slate-100">
+                  {pattern.shadowTheme ? `${pattern.shadowTheme.charAt(0).toUpperCase() + pattern.shadowTheme.slice(1)}` : 'Multi-Dimensional Pattern'}
+                </h4>
+                <span className="text-xs font-mono px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">
+                  {Math.round(pattern.strength * 100)}% strength
+                </span>
+              </div>
+
+              {/* Pattern Description */}
+              <p className="text-sm text-slate-300 mb-3">
+                {pattern.shadowTheme && `Shadow: ${pattern.shadowTheme}`}
+                {pattern.somaticPattern && ` • Body: ${pattern.somaticPattern}`}
+                {pattern.mindPattern && ` • Mind: ${pattern.mindPattern}`}
+                {pattern.spiritPattern && ` • Spirit: ${pattern.spiritPattern}`}
+              </p>
+
+              {/* Modalities Involved */}
+              <div className="flex flex-wrap gap-2 mb-3">
+                {modalitiesInvolved.map((modality) => {
+                  const config = modalityConfig[modality];
+                  return (
+                    <span
+                      key={modality}
+                      className={`text-xs font-medium px-2 py-1 rounded ${config.color} ${config.textColor}`}
+                    >
+                      {config.label}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {/* Recommended Practices */}
+              {(practices.shadow.length > 0 || practices.nextSteps.length > 0) && (
+                <div className="space-y-2 border-t border-slate-700/50 pt-3">
+                  <p className="text-xs text-slate-400 font-semibold">Complementary Practices:</p>
+                  <div className="space-y-1">
+                    {practices.shadow.map((rec, idx) => {
+                      const practice = allPractices.find((p) => p.id === rec.practiceId);
+                      return practice ? (
+                        <button
+                          key={`shadow-${idx}`}
+                          onClick={() => onAddPractice(practice)}
+                          className="w-full text-left text-xs p-2 bg-slate-700/30 hover:bg-slate-700/50 rounded border border-slate-600/30 hover:border-emerald-500/50 transition"
+                        >
+                          <span className="font-medium text-slate-200 hover:text-emerald-300">
+                            {rec.practiceName}
+                          </span>
+                          <span className="text-slate-400 ml-1">- {rec.rationale}</span>
+                        </button>
+                      ) : null;
+                    })}
+                    {practices.nextSteps.map((rec, idx) => {
+                      const practice = allPractices.find((p) => p.id === rec.practiceId);
+                      return practice ? (
+                        <button
+                          key={`next-${idx}`}
+                          onClick={() => onAddPractice(practice)}
+                          className="w-full text-left text-xs p-2 bg-slate-700/30 hover:bg-slate-700/50 rounded border border-slate-600/30 hover:border-emerald-500/50 transition"
+                        >
+                          <span className="font-medium text-slate-200 hover:text-emerald-300">
+                            {rec.practiceName}
+                          </span>
+                          <span className="text-slate-400 ml-1">- {rec.rationale}</span>
+                        </button>
+                      ) : null;
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
