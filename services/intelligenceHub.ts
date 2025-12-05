@@ -4,13 +4,29 @@
  * Includes confidence validation and tonal shifts
  */
 
-import type { IntelligenceContext, IntelligentGuidance, CachedGuidance, AllPractice, StackBalance } from '../types';
+import type {
+  IntelligenceContext,
+  IntelligentGuidance,
+  CachedGuidance,
+  AllPractice,
+  StackBalance,
+  IntegratedInsight,
+  PredictiveAlert,
+  PatternFamily,
+} from '../types';
 import { practices as allPractices } from '../constants';
 import { summarizeWizardSessionsForAI } from '../utils/sessionSummarizer';
 import { hashContext, type UserProfile } from '../utils/contextAggregator';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
 import { buildToneInstructions } from './tonalShifter';
 import { calculateConfidenceFromDataVolume } from './confidenceValidator';
+import {
+  analyzeTrajectoriesForRisk,
+  forecastNextChallenge,
+  recommendProactiveAction,
+  predictDevelopmentalStage,
+} from './predictiveGuidanceEngine';
+import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -56,6 +72,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 
   const systemPrompt = buildSystemPrompt(dataConfidence);
   const userPrompt = buildUserPrompt(context, userProfile);
+  const predictiveAlertsPromise = generatePredictiveAlerts(context);
 
   try {
     // Build messages array with system prompt
@@ -84,9 +101,14 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 
     // Parse the JSON response
     const parsed = parseGuidanceResponse(response.text);
+    const predictiveAlerts = await predictiveAlertsPromise;
 
     return {
       ...parsed,
+      recommendations: {
+        ...parsed.recommendations,
+        predictiveAlerts,
+      },
       generatedAt: new Date().toISOString(),
     };
   } catch (error) {
@@ -368,7 +390,7 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       throw new Error('Missing required fields in AI response');
     }
 
-    const recommendations = parsed.recommendations;
+    const recommendations = parsed.recommendations ?? {};
 
     // Normalize practice changes
     const practiceChangesRaw = recommendations.practiceChanges ?? {};
@@ -438,6 +460,10 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       shadow: formatPercent(stackBalanceSource.shadow),
     };
 
+    if (!Array.isArray(recommendations.predictiveAlerts)) {
+      recommendations.predictiveAlerts = [];
+    }
+
     if (recommendations.nextWizard) {
       const wizard = recommendations.nextWizard;
       wizard.name = wizard.name || wizard.type || 'Recommended Wizard';
@@ -485,7 +511,8 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       synthesis: 'Unable to generate comprehensive guidance at this time. This may be due to limited data or a technical issue.',
       primaryFocus: 'Continue with your current practices and consider completing more wizard sessions to build your developmental profile.',
       recommendations: {
-        practiceChanges: { add: [], remove: [], modify: [] }
+        practiceChanges: { add: [], remove: [], modify: [] },
+        predictiveAlerts: [],
       },
       reasoning: {
         whatINoticed: ['Insufficient data to generate detailed analysis'],
@@ -545,10 +572,15 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
       if (parsed.synthesis && parsed.primaryFocus) {
+        const fallbackRecommendations = parsed.recommendations || {};
+        if (!Array.isArray(fallbackRecommendations.predictiveAlerts)) {
+          fallbackRecommendations.predictiveAlerts = [];
+        }
+
         return {
           synthesis: parsed.synthesis,
           primaryFocus: parsed.primaryFocus,
-          recommendations: parsed.recommendations || {},
+          recommendations: fallbackRecommendations,
           reasoning: {
             whatINoticed: parsed.reasoning?.whatINoticed || ['Data extracted from partial response'],
             whyThisMatters: parsed.reasoning?.whyThisMatters || [],
@@ -590,7 +622,14 @@ function getCachedGuidance(context: IntelligenceContext): IntelligentGuidance | 
       return null;
     }
 
-    return parsedCache.guidance;
+    const cachedGuidance = parsedCache.guidance;
+    return {
+      ...cachedGuidance,
+      recommendations: {
+        ...(cachedGuidance.recommendations || {}),
+        predictiveAlerts: cachedGuidance.recommendations?.predictiveAlerts || [],
+      },
+    };
   } catch (error) {
     console.warn('[IntelligenceHub] Failed to read cache:', error);
     return null;
@@ -621,6 +660,71 @@ function cacheGuidance(context: IntelligenceContext, guidance: IntelligentGuidan
 export function clearGuidanceCache(): void {
   localStorage.removeItem(CACHE_KEY);
   console.log('[IntelligenceHub] Cache cleared');
+}
+
+async function generatePredictiveAlerts(context: IntelligenceContext): Promise<PredictiveAlert[]> {
+  try {
+    const insights = context.integratedInsights || [];
+    const sessions = context.wizardSessions || [];
+
+    if (insights.length === 0) {
+      return [];
+    }
+
+    const alerts = analyzeTrajectoriesForRisk(insights, sessions);
+    const developmentalPhase = predictDevelopmentalStage(sessions, insights);
+
+    const patternFamilies = await buildPatternFamiliesFromInsights(insights);
+    let forecastAlert: PredictiveAlert | null = null;
+
+    if (patternFamilies.length > 0) {
+      const forecast = forecastNextChallenge(patternFamilies, insights.slice(0, 15));
+      if (forecast) {
+        const proactiveRecommendation = recommendProactiveAction(forecast);
+        forecastAlert = {
+          id: `forecast-${Date.now()}`,
+          type: 'transition',
+          severity: forecast.confidence > 0.8 ? 'high' : forecast.confidence > 0.6 ? 'medium' : 'low',
+          timeframe: forecast.timeframe,
+          title: `Upcoming: ${forecast.likelyChallenge}`,
+          description: forecast.rationale,
+          triggerIndicators: forecast.triggerIndicators,
+          recommendation: proactiveRecommendation,
+          confidence: forecast.confidence,
+          generatedAt: new Date().toISOString(),
+          recommendedModality: forecast.recommendedModality,
+        };
+      }
+    }
+
+    const combinedAlerts = [...(forecastAlert ? [forecastAlert] : []), ...alerts];
+
+    return combinedAlerts.map((alert) => ({
+      ...alert,
+      developmentalPhase: alert.developmentalPhase ?? developmentalPhase,
+    }));
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to compute predictive alerts:', error);
+    return [];
+  }
+}
+
+async function buildPatternFamiliesFromInsights(insights: IntegratedInsight[]): Promise<PatternFamily[]> {
+  if (!insights || insights.length < 2) {
+    return [];
+  }
+
+  try {
+    const clusters = await clusterInsights(insights);
+    if (!clusters || clusters.length === 0) {
+      return [];
+    }
+
+    return await detectPatternFamilies(clusters);
+  } catch (error) {
+    console.warn('[IntelligenceHub] Pattern family analysis failed:', error);
+    return [];
+  }
 }
 
 /**
