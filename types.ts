@@ -1556,6 +1556,8 @@ export interface IntelligentGuidance {
     };
 
     stackBalance?: StackBalance;
+
+    predictiveAlerts?: PredictiveAlert[];
   };
 
   reasoning: {
@@ -1797,6 +1799,8 @@ export interface PredictiveAlert {
   recommendation: GuidanceRecommendation;
   confidence: number; // 0-1
   generatedAt: string;
+  recommendedModality?: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
+  developmentalPhase?: DevelopmentalPhase;
 }
 
 /**
