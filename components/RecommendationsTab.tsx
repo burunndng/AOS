@@ -50,6 +50,38 @@ export default function RecommendationsTab({
 
   const pendingInsights = getPendingInsights(integratedInsights);
   const highImpactPractices = getHighImpactPractices(integratedInsights, allPractices, 2);
+  const predictiveAlerts = intelligentGuidance?.recommendations.predictiveAlerts ?? [];
+  const showPredictiveAlerts = Array.isArray(intelligentGuidance?.recommendations.predictiveAlerts);
+
+  const getAlertConfidenceLabel = (value?: number) => {
+    if (typeof value !== 'number') return 'Unknown';
+    if (value >= 0.8) return 'High';
+    if (value >= 0.6) return 'Medium';
+    return 'Low';
+  };
+
+  const getAlertConfidenceClass = (value?: number) => {
+    if (typeof value !== 'number') return 'bg-slate-700 text-slate-200';
+    if (value >= 0.8) return 'bg-green-500/20 text-green-300';
+    if (value >= 0.6) return 'bg-amber-500/20 text-amber-300';
+    return 'bg-orange-500/20 text-orange-200';
+  };
+
+  const formatModality = (modality?: string) => {
+    if (!modality) return 'Multi-Modal';
+    return modality
+      .split('-')
+      .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+      .join(' ');
+  };
+
+  const formatPhase = (phase?: string) => {
+    if (!phase) return '';
+    return phase
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
 
   return (
     <div className="space-y-8">
