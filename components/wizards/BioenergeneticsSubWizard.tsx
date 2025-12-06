@@ -3,7 +3,7 @@ import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircl
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
 import { generateBioenergeneticsChatbotResponse } from '../../services/bioenergeneticsChatbotService.ts';
-import { getSilhouetteComponent } from './BioenergeneticsSilhouettes.tsx';
+import { getSilhouetteComponent } from '../shared/BioenergeneticsSilhouettes.tsx';
 
 interface BioenergeneticsSubWizardProps {
   practice: BioenergeneticsPractice;

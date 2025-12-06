@@ -20,8 +20,8 @@ import {
   generateDiagnosticStreaming
 } from '../../services/biasFinderService';
 import { getBiasById } from '../../data/biasLibrary';
-import BiasFinderAudioPlayer from './BiasFinderAudioPlayer';
-import BiasPracticeSessionGenerator from './BiasPracticeSessionGenerator';
+import BiasFinderAudioPlayer from '../shared/BiasFinderAudioPlayer';
+import BiasPracticeSessionGenerator from '../shared/BiasPracticeSessionGenerator';
 
 interface BiasFinderWizardProps {
   onClose: () => void;

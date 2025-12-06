@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Sparkles, Search } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
-import { MerkabaIcon } from './MerkabaIcon.tsx';
-import VideoMinigame from './VideoMinigame.tsx';
+import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
+import VideoMinigame from '../shared/VideoMinigame.tsx';
 
 interface DashboardTabProps {
   openGuidedPracticeGenerator: () => void;

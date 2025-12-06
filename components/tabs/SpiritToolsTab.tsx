@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, Flame, Moon, Sun, GitCompare, Brain, Zap } from 'lucide-react';
-import { SectionDivider } from './SectionDivider.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab } from '../../types.ts';
 
 interface SpiritToolsTabProps {

@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import { Practice, ModuleKey, AllPractice, AttachmentAssessmentSession } from '../../types.ts';
 import { practices, modules } from '../../constants.ts';
 import { Check, Plus, Search } from 'lucide-react';
-import PracticeInfoModal from './PracticeInfoModal.tsx';
-import PracticeChatbot from './PracticeChatbot.tsx';
-import { SectionDivider } from './SectionDivider.tsx';
+import PracticeInfoModal from '../modals/PracticeInfoModal.tsx';
+import PracticeChatbot from '../shared/PracticeChatbot.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 
 interface BrowseTabProps {
   practiceStack: AllPractice[];
