@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, AlertTriangle, Send } from 'lucide-react';
+import { X, AlertTriangle, Send, Construction } from 'lucide-react';
 import { SPECIALIST_GROUPS, SPECIALIST_AGENTS } from '../../config/specialistAgents.ts';
 import {
   createSpecialistSession,
@@ -121,20 +121,29 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div className="bg-slate-900 border-2 border-red-500/40 rounded-lg shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
-          <div className="sticky top-0 bg-slate-900 border-b border-slate-700 px-6 py-4 flex items-center justify-between z-10">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-100">Crisis Tools</h2>
-              <p className="text-sm text-slate-400 mt-1">
-                Fast, protocol-driven interventions for addiction cravings
+          <div className="sticky top-0 z-10">
+            <div className="bg-amber-950/90 backdrop-blur-sm border-b border-amber-500/30 px-4 py-2 flex items-center justify-center gap-2 text-center">
+              <Construction size={18} className="text-amber-500 flex-shrink-0" />
+              <p className="text-sm font-medium text-amber-200">
+                <span className="font-bold uppercase tracking-wider mr-1 sm:mr-2">Under Construction</span>
+                New specialist protocols are currently being trained.
               </p>
             </div>
-            <button
-              onClick={onClose}
-              className="text-slate-400 hover:text-slate-200 transition"
-              aria-label="Close"
-            >
-              <X size={28} />
-            </button>
+            <div className="bg-slate-900 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-100">Crisis Tools</h2>
+                <p className="text-sm text-slate-400 mt-1">
+                  Fast, protocol-driven interventions for addiction cravings
+                </p>
+              </div>
+              <button
+                onClick={onClose}
+                className="text-slate-400 hover:text-slate-200 transition"
+                aria-label="Close"
+              >
+                <X size={28} />
+              </button>
+            </div>
           </div>
 
           <div className="p-6 space-y-8">

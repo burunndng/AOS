@@ -5,6 +5,8 @@
 // FIX: Add `ThreeTwoOneSession` and `CustomPractice` to type imports.
 import { GoogleGenAI, Type, Modality, Blob, Content } from "@google/genai";
 import OpenAI from 'openai';
+import { ErrorHandler } from '../lib/errorHandler';
+import { safeJsonParse } from '../lib/safeJson';
 import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext } from '../types.ts';
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
@@ -121,8 +123,9 @@ async function callGrokThenGeminiJson<T>(
   try {
     // Try Grok first (no schema validation)
     const grokResponse = await callOpenRouterGrokPrimary(prompt);
-    const cleanJson = grokResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    return JSON.parse(cleanJson) as T;
+    const parsed = safeJsonParse(grokResponse, null, `${wizardName}.Grok`);
+    if (!parsed) throw new Error('Grok JSON parsing failed');
+    return parsed as T;
   } catch (grokError) {
     // Fallback to Gemini with schema validation
     try {
@@ -141,8 +144,9 @@ async function callGrokThenGeminiJson<T>(
         throw new Error('API response returned empty text');
       }
 
-      const cleanJson = response.text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      return JSON.parse(cleanJson) as T;
+      const parsed = safeJsonParse(response.text, null, `${wizardName}.Gemini`);
+      if (!parsed) throw new Error('Gemini JSON parsing failed');
+      return parsed as T;
     } catch (geminiError) {
       throw new Error(
         `Both Grok (${String(grokError).substring(0, 80)}) and Gemini ` +
@@ -182,18 +186,28 @@ async function safeGeminiCall(
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function generateText(prompt: string): Promise<string> {
-  return await executeWithFallback(
-    'GeminiService',
-    'x-ai/grok-4.1-fast',
-    async (primaryModel) => {
-      // Call Grok 4.1 as primary
-      return await callOpenRouterGrokPrimary(prompt);
+  const { data, error } = await ErrorHandler.wrapAsync(
+    async () => {
+      return await executeWithFallback(
+        'GeminiService',
+        'x-ai/grok-4.1-fast',
+        async (primaryModel) => {
+          // Call Grok 4.1 as primary
+          return await callOpenRouterGrokPrimary(prompt);
+        },
+        async (fallbackModel) => {
+          // Fallback to Gemini
+          return await callGeminiFallback('gemini-2.5-flash-lite', prompt);
+        }
+      );
     },
-    async (fallbackModel) => {
-      // Fallback to Gemini
-      return await callGeminiFallback('gemini-2.5-flash-lite', prompt);
+    {
+      context: 'geminiService.generateText',
+      fallback: ''
     }
   );
+
+  return data || '';
 }
 
 // FIX: Added missing `explainPractice` function called from `App.tsx`.
@@ -227,51 +241,66 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
     Return a JSON object with keys: "description" (string), "why" (string), and "how" (array of strings).
     Return ONLY the JSON object.`;
 
-    return await executeWithFallback(
-        'PopulateCustomPractice',
-        'x-ai/grok-4.1-fast',
-        async (primaryModel) => {
-            try {
-                const responseText = await callOpenRouterGrokPrimary(prompt);
-                const cleanJson = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                const parsed = JSON.parse(cleanJson);
-                return parsed as { description: string; why: string; how: string[]; };
-            } catch (error) {
-                const errorMessage = error instanceof Error ? error.message : String(error);
-                throw new Error(`Failed to populate custom practice: ${errorMessage}`);
-            }
-        },
-        async (fallbackModel) => {
-            try {
-                const response = await ai.models.generateContent({
-                    model: 'gemini-2.5-pro',
-                    contents: prompt,
-                    generationConfig: {
-                        responseMimeType: 'application/json',
-                        responseSchema: {
-                            type: Type.OBJECT,
-                            properties: {
-                                description: { type: Type.STRING },
-                                why: { type: Type.STRING },
-                                how: { type: Type.ARRAY, items: { type: Type.STRING } },
-                            },
-                            required: ['description', 'why', 'how']
-                        }
+    const defaultFallback = {
+        description: 'Could not generate description. Please try again.',
+        why: 'Could not generate rationale.',
+        how: ['Step 1: Set your intention', 'Step 2: Practice consistently']
+    };
+
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            return await executeWithFallback(
+                'PopulateCustomPractice',
+                'x-ai/grok-4.1-fast',
+                async (primaryModel) => {
+                    try {
+                        const responseText = await callOpenRouterGrokPrimary(prompt);
+                        const parsed = safeJsonParse(responseText, null, 'populateCustomPractice.grok');
+                        if (!parsed) throw new Error('Failed to parse Grok response');
+                        return parsed as { description: string; why: string; how: string[]; };
+                    } catch (error) {
+                        throw error;
                     }
-                });
+                },
+                async (fallbackModel) => {
+                    try {
+                        const response = await ai.models.generateContent({
+                            model: 'gemini-2.5-pro',
+                            contents: prompt,
+                            generationConfig: {
+                                responseMimeType: 'application/json',
+                                responseSchema: {
+                                    type: Type.OBJECT,
+                                    properties: {
+                                        description: { type: Type.STRING },
+                                        why: { type: Type.STRING },
+                                        how: { type: Type.ARRAY, items: { type: Type.STRING } },
+                                    },
+                                    required: ['description', 'why', 'how']
+                                }
+                            }
+                        });
 
-                if (!response.text) {
-                    throw new Error('API response returned empty text');
+                        if (!response.text) {
+                            throw new Error('API response returned empty text');
+                        }
+
+                        const parsed = safeJsonParse(response.text, null, 'populateCustomPractice.gemini');
+                        if (!parsed) throw new Error('Failed to parse Gemini response');
+                        return parsed as { description: string; why: string; how: string[]; };
+                    } catch (error) {
+                        throw new Error(`Fallback parsing failed: ${error instanceof Error ? error.message : String(error)}`);
+                    }
                 }
-
-                const cleanJson = response.text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                const parsed = JSON.parse(cleanJson);
-                return parsed as { description: string; why: string; how: string[]; };
-            } catch (error) {
-                throw new Error(`Fallback parsing failed: ${error instanceof Error ? error.message : String(error)}`);
-            }
+            );
+        },
+        {
+            context: 'geminiService.populateCustomPractice',
+            fallback: defaultFallback
         }
     );
+
+    return data || defaultFallback;
 }
 
 // FIX: Added missing `getDailyReflection` function called from `TrackerTab.tsx`.
@@ -424,8 +453,14 @@ export async function getPersonalizedHowTo(practice: Practice, userAnswer: strin
 // Function for GuidedPracticeGenerator.tsx (Script)
 // Uses a text-capable Gemini model (gemini-2.5-flash) for generating practice text
 export async function generatePracticeScript(userPrompt: string): Promise<{ title: string, script: string }> {
-    try {
-        const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
+    const fallback = { 
+        title: 'Guided Practice', 
+        script: 'We are unable to generate a script at this moment. Please try again or create your own practice.' 
+    };
+
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
     The output should be a JSON object with two keys: "title" (a creative and fitting title for the practice) and "script" (the full text of the guided meditation script, around 300-500 words).
     The script should be gentle, guiding, and paced appropriately for a spoken meditation. Include pauses where appropriate, indicated by "(...)"
 
@@ -437,39 +472,42 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 
     Return ONLY the JSON object.`;
 
-        // Use gemini-2.5-flash for text generation (NOT a TTS model)
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-            generationConfig: {
-                responseMimeType: 'application/json',
-                responseSchema: {
-                    type: Type.OBJECT,
-                    properties: {
-                        title: { type: Type.STRING },
-                        script: { type: Type.STRING }
-                    },
-                    required: ['title', 'script']
+            // Use gemini-2.5-flash for text generation (NOT a TTS model)
+            const response = await ai.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents: prompt,
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: Type.OBJECT,
+                        properties: {
+                            title: { type: Type.STRING },
+                            script: { type: Type.STRING }
+                        },
+                        required: ['title', 'script']
+                    }
                 }
+            });
+
+            if (!response.text) {
+                throw new Error('API response returned empty text');
             }
-        });
 
-        if (!response.text) {
-            throw new Error('API response returned empty text');
+            const parsed = safeJsonParse(response.text, null, 'generatePracticeScript');
+
+            if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
+                throw new Error('Invalid response structure - missing title or script');
+            }
+
+            return parsed as { title: string, script: string };
+        },
+        {
+            context: 'geminiService.generatePracticeScript',
+            fallback
         }
+    );
 
-        const cleanJson = response.text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-        const parsed = JSON.parse(cleanJson);
-
-        if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
-            throw new Error('Invalid response structure - missing title or script');
-        }
-
-        return parsed as { title: string, script: string };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        throw new Error(`Failed to generate practice script: ${errorMessage}`);
-    }
+    return data || fallback;
 }
 
 // Function for GuidedPracticeGenerator.tsx (Speech)
@@ -512,7 +550,9 @@ export async function articulateSubjectTo(pattern: string, feelings: string): Pr
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function suggestSubjectObjectExperiments(pattern: string, subjectToStatement: string, costs: string[]): Promise<string[]> {
-    const prompt = `A user is working on making a pattern object.
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            const prompt = `A user is working on making a pattern object.
 - Pattern: "${pattern}"
 - Subject to: "${subjectToStatement}"
 - Costs: "${costs.join(', ')}"
@@ -522,23 +562,31 @@ Return a JSON array of strings.
 Example: ["For one day, what if you acted as if the opposite were true?", "Notice the physical sensation just before the pattern starts."]
 Return ONLY the JSON array.`;
 
-    const schema = {
-        type: Type.ARRAY,
-        items: { type: Type.STRING }
-    };
+            const schema = {
+                type: Type.ARRAY,
+                items: { type: Type.STRING }
+            };
 
-    const result = await callGrokThenGeminiJson<string[]>(
-        'SuggestSubjectObjectExperiments',
-        prompt,
-        'gemini-2.5-flash-lite',
-        schema
+            const result = await callGrokThenGeminiJson<string[]>(
+                'SuggestSubjectObjectExperiments',
+                prompt,
+                'gemini-2.5-flash-lite',
+                schema
+            );
+
+            if (!Array.isArray(result)) {
+                throw new Error('Invalid response structure - expected an array');
+            }
+
+            return result;
+        },
+        {
+            context: 'geminiService.suggestSubjectObjectExperiments',
+            fallback: []
+        }
     );
-
-    if (!Array.isArray(result)) {
-        throw new Error('Invalid response structure - expected an array');
-    }
-
-    return result;
+    
+    return data || [];
 }
 
 // FIX: Add new function to provide AI suggestions for tracing the origin of a pattern.
@@ -573,7 +621,11 @@ export async function generateIntegrationInsight(pattern: string, subjectToState
 
 // Functions for IFSWizard.tsx
 export async function extractPartInfo(transcript: string): Promise<{ role: string, fears: string, positiveIntent: string }> {
-    const prompt = `Analyze this IFS session transcript to identify the part's role, fears, and positive intent.
+    const fallback = { role: 'Part', fears: 'Unknown', positiveIntent: 'Positive Intent' };
+    
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            const prompt = `Analyze this IFS session transcript to identify the part's role, fears, and positive intent.
     Transcript:
     ---
     ${transcript}
@@ -581,27 +633,39 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
     Return a JSON object with three keys: "role" (e.g., "Protector," "Critic"), "fears" (what it's afraid of), and "positiveIntent" (what it's trying to achieve for the user).
     Be concise.
     Return ONLY the JSON object.`;
-     const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash-lite',
-        contents: prompt,
-        generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                    role: { type: Type.STRING },
-                    fears: { type: Type.STRING },
-                    positiveIntent: { type: Type.STRING },
-                },
-                required: ['role', 'fears', 'positiveIntent']
-            }
+            const response = await ai.models.generateContent({
+                model: 'gemini-2.5-flash-lite',
+                contents: prompt,
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: Type.OBJECT,
+                        properties: {
+                            role: { type: Type.STRING },
+                            fears: { type: Type.STRING },
+                            positiveIntent: { type: Type.STRING },
+                        },
+                        required: ['role', 'fears', 'positiveIntent']
+                    }
+                }
+            });
+            return safeJsonParse(response.text, fallback, 'extractPartInfo');
+        },
+        {
+            context: 'geminiService.extractPartInfo',
+            fallback
         }
-    });
-    return JSON.parse(response.text);
+    );
+    
+    return data || fallback;
 }
 
 export async function summarizeIFSSession(transcript: string, partInfo: { role: string, fears: string, positiveIntent: string }): Promise<{ summary: string, aiIndications: string[] }> {
-    const prompt = `Analyze this IFS session transcript and part info.
+    const fallback = { summary: 'Session summary unavailable.', aiIndications: [] };
+    
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            const prompt = `Analyze this IFS session transcript and part info.
     Part Info:
     - Role: ${partInfo.role}
     - Fears: ${partInfo.fears}
@@ -614,29 +678,39 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     Provide a 2-3 sentence summary of the session. Then, provide 2-3 "AI Indications" - potential themes, connections to other parts, or areas for future exploration.
     Return a JSON object with keys: "summary" (string) and "aiIndications" (array of strings).
     Return ONLY the JSON object.`;
-    const response = await ai.models.generateContent({
-        model: 'gemini-2.5-pro',
-        contents: prompt,
-        generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                    summary: { type: Type.STRING },
-                    aiIndications: { type: Type.ARRAY, items: { type: Type.STRING } },
-                },
-                required: ['summary', 'aiIndications']
-            }
+            const response = await ai.models.generateContent({
+                model: 'gemini-2.5-pro',
+                contents: prompt,
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: Type.OBJECT,
+                        properties: {
+                            summary: { type: Type.STRING },
+                            aiIndications: { type: Type.ARRAY, items: { type: Type.STRING } },
+                        },
+                        required: ['summary', 'aiIndications']
+                    }
+                }
+            });
+            return safeJsonParse(response.text, fallback, 'summarizeIFSSession');
+        },
+        {
+            context: 'geminiService.summarizeIFSSession',
+            fallback
         }
-    });
-    return JSON.parse(response.text);
+    );
+    
+    return data || fallback;
 }
 
 // Function for RecommendationsTab.tsx
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function generateRecommendations(context: string): Promise<string[]> {
-    const prompt = `Based on the user's current ILP context, provide 3 actionable recommendations.
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            const prompt = `Based on the user's current ILP context, provide 3 actionable recommendations.
 Context:
 ---
 ${context}
@@ -646,17 +720,25 @@ Return a JSON array of strings.
 Example: ["You're doing great with Body practices. Consider adding 'Daily Meditation' to bring in the Spirit module.", "Your notes mention feeling overwhelmed. The '3-2-1 Process' could help you work with that feeling."]
 Return ONLY the JSON array.`;
 
-    const schema = {
-        type: Type.ARRAY,
-        items: { type: Type.STRING }
-    };
+            const schema = {
+                type: Type.ARRAY,
+                items: { type: Type.STRING }
+            };
 
-    return await callGrokThenGeminiJson<string[]>(
-        'GenerateRecommendations',
-        prompt,
-        'gemini-2.5-flash-lite',
-        schema
+            return await callGrokThenGeminiJson<string[]>(
+                'GenerateRecommendations',
+                prompt,
+                'gemini-2.5-flash-lite',
+                schema
+            );
+        },
+        {
+            context: 'geminiService.generateRecommendations',
+            fallback: []
+        }
     );
+    
+    return data || [];
 }
 
 // Wizard to AQAL Quadrant Mapping (MVP)
@@ -680,25 +762,35 @@ const WIZARD_QUADRANT_MAP: Record<string, string> = {
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generateAqalReport(context: IntelligenceContext): Promise<AqalReportData> {
-    // Format rich context for AI
-    const practiceList = context.currentPracticeStack.map(p => `- ${p.name}`).join('\n');
-    const completionCount = context.completionHistory.filter(c => c.completed).length;
-    const wizardSummary = context.wizardSessions.slice(0, 5).map(s =>
-      `${s.type} (${s.date}): ${s.keyInsights.slice(0, 2).join('; ')}`
-    ).join('\n');
-    const insightsSummary = context.integratedInsights.slice(0, 3).map(i => i.detectedPattern).join('; ');
+    const fallback: AqalReportData = {
+        summary: 'Report unavailable due to an error.',
+        quadrantInsights: { I: 'N/A', It: 'N/A', We: 'N/A', Its: 'N/A' },
+        recommendations: [],
+        quadrantScores: { I: 0, It: 0, We: 0, Its: 0 },
+        generatedAt: new Date().toISOString()
+    };
 
-    // Map wizards to quadrants for balance analysis
-    const quadrantActivity = { I: 0, It: 0, We: 0, Its: 0 };
-    context.wizardSessions.forEach(s => {
-      const quadrant = WIZARD_QUADRANT_MAP[s.type];
-      if (quadrant) quadrantActivity[quadrant as keyof typeof quadrantActivity]++;
-    });
+    const { data } = await ErrorHandler.wrapAsync(
+        async () => {
+            // Format rich context for AI
+            const practiceList = context.currentPracticeStack.map(p => `- ${p.name}`).join('\n');
+            const completionCount = context.completionHistory.filter(c => c.completed).length;
+            const wizardSummary = context.wizardSessions.slice(0, 5).map(s =>
+              `${s.type} (${s.date}): ${s.keyInsights.slice(0, 2).join('; ')}`
+            ).join('\n');
+            const insightsSummary = context.integratedInsights.slice(0, 3).map(i => i.detectedPattern).join('; ');
 
-    // Calculate total sessions for prompt
-    const totalSessions = Object.values(quadrantActivity).reduce((a, b) => a + b, 0);
+            // Map wizards to quadrants for balance analysis
+            const quadrantActivity = { I: 0, It: 0, We: 0, Its: 0 };
+            context.wizardSessions.forEach(s => {
+              const quadrant = WIZARD_QUADRANT_MAP[s.type];
+              if (quadrant) quadrantActivity[quadrant as keyof typeof quadrantActivity]++;
+            });
 
-    const prompt = `Analyze this user's integral practice through the AQAL (All Quadrants, All Levels) lens.
+            // Calculate total sessions for prompt
+            const totalSessions = Object.values(quadrantActivity).reduce((a, b) => a + b, 0);
+
+            const prompt = `Analyze this user's integral practice through the AQAL (All Quadrants, All Levels) lens.
 
 CURRENT PRACTICES:
 ${practiceList || 'No practices in stack yet - encourage building a practice stack'}
@@ -741,59 +833,67 @@ Provide:
 
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            summary: { type: Type.STRING },
-            quadrantInsights: {
+            const schema = {
                 type: Type.OBJECT,
                 properties: {
-                    I: { type: Type.STRING },
-                    It: { type: Type.STRING },
-                    We: { type: Type.STRING },
-                    Its: { type: Type.STRING },
+                    summary: { type: Type.STRING },
+                    quadrantInsights: {
+                        type: Type.OBJECT,
+                        properties: {
+                            I: { type: Type.STRING },
+                            It: { type: Type.STRING },
+                            We: { type: Type.STRING },
+                            Its: { type: Type.STRING },
+                        },
+                        required: ['I', 'It', 'We', 'Its']
+                    },
+                    recommendations: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING }
+                    }
                 },
-                required: ['I', 'It', 'We', 'Its']
-            },
-            recommendations: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-            }
+                required: ['summary', 'quadrantInsights', 'recommendations']
+            };
+
+            const report = await callGrokThenGeminiJson<any>(
+                'GenerateAqalReport',
+                prompt,
+                'gemini-2.5-pro',
+                schema
+            );
+
+            // Calculate quadrant scores (0-10) based on wizard activity and practice engagement
+            // Score formula: Base on absolute activity (each session worth ~2-3 points, capped at 10)
+            const calculateScore = (activity: number, totalActivity: number): number => {
+                if (totalActivity === 0) return 0; // No data yet
+                // Give credit for absolute activity (1 session = 2 points, 5+ sessions = 10 points)
+                const absoluteScore = Math.min(10, activity * 2);
+                // Bonus for balanced distribution (penalty if this quadrant is neglected relative to others)
+                const proportion = activity / totalActivity;
+                const balanceBonus = proportion >= 0.15 ? 2 : 0; // Bonus if at least 15% of total activity
+                return Math.min(10, absoluteScore + balanceBonus);
+            };
+
+            const quadrantScores = {
+                I: calculateScore(quadrantActivity.I, totalSessions),
+                It: calculateScore(quadrantActivity.It, totalSessions),
+                We: calculateScore(quadrantActivity.We, totalSessions),
+                Its: calculateScore(quadrantActivity.Its, totalSessions),
+            };
+
+            return {
+                ...report,
+                quadrantScores,
+                generatedAt: new Date().toISOString(),
+            };
         },
-        required: ['summary', 'quadrantInsights', 'recommendations']
-    };
-
-    const report = await callGrokThenGeminiJson(
-        'GenerateAqalReport',
-        prompt,
-        'gemini-2.5-pro',
-        schema
+        {
+            context: 'geminiService.generateAqalReport',
+            fallback
+        }
     );
-
-    // Calculate quadrant scores (0-10) based on wizard activity and practice engagement
-    // Score formula: Base on absolute activity (each session worth ~2-3 points, capped at 10)
-    const calculateScore = (activity: number, totalActivity: number): number => {
-        if (totalActivity === 0) return 0; // No data yet
-        // Give credit for absolute activity (1 session = 2 points, 5+ sessions = 10 points)
-        const absoluteScore = Math.min(10, activity * 2);
-        // Bonus for balanced distribution (penalty if this quadrant is neglected relative to others)
-        const proportion = activity / totalActivity;
-        const balanceBonus = proportion >= 0.15 ? 2 : 0; // Bonus if at least 15% of total activity
-        return Math.min(10, absoluteScore + balanceBonus);
-    };
-
-    const quadrantScores = {
-        I: calculateScore(quadrantActivity.I, totalSessions),
-        It: calculateScore(quadrantActivity.It, totalSessions),
-        We: calculateScore(quadrantActivity.We, totalSessions),
-        Its: calculateScore(quadrantActivity.Its, totalSessions),
-    };
-
-    return {
-        ...report,
-        quadrantScores,
-        generatedAt: new Date().toISOString(),
-    };
+    
+    return data || fallback;
 }
 
 // --- Functions for CustomPracticeModal ---
@@ -1123,11 +1223,40 @@ export async function analyzeKeganStage(responses: KeganResponse[]): Promise<{
   recommendations: string[];
   fullAnalysis: string;
 }> {
-  const responsesContext = responses.map(r =>
-    `Domain: ${r.domain}\nResponse: ${r.response}`
-  ).join('\n\n---\n\n');
+  const fallback: {
+      centerOfGravity: KeganStage;
+      confidence: 'Low' | 'Medium' | 'High';
+      domainVariation: Record<KeganDomain, KeganStage>;
+      developmentalEdge: string;
+      recommendations: string[];
+      fullAnalysis: string;
+    } = {
+      centerOfGravity: 'Self-Authoring Mind',
+      confidence: 'Low',
+      domainVariation: {
+        'Relationships': 'Self-Authoring Mind',
+        'Work & Purpose': 'Self-Authoring Mind',
+        'Values & Beliefs': 'Self-Authoring Mind',
+        'Conflict & Feedback': 'Self-Authoring Mind',
+        'Identity & Self': 'Self-Authoring Mind'
+      },
+      fullAnalysis: 'Analysis could not be completed. Please try again.',
+      developmentalEdge: 'Unable to determine at this time.',
+      recommendations: [
+        'Retake the assessment with more detailed responses',
+        'Work with the Subject-Object Explorer tool',
+        'Consider working with a developmental coach or therapist',
+        'Read "Immunity to Change" by Kegan & Lahey'
+      ]
+    };
 
-  const prompt = `You are a developmental psychologist trained in Robert Kegan's constructive-developmental theory. Analyze these responses from a self-assessment based on Kegan's framework.
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const responsesContext = responses.map(r =>
+        `Domain: ${r.domain}\nResponse: ${r.response}`
+      ).join('\n\n---\n\n');
+
+      const prompt = `You are a developmental psychologist trained in Robert Kegan's constructive-developmental theory. Analyze these responses from a self-assessment based on Kegan's framework.
 
 # Kegan's Framework Overview
 
@@ -1190,63 +1319,47 @@ Important:
 - Base assessment on actual response content, not assumptions.
 - If responses show inconsistency, note lower confidence.`;
 
-  try {
-    const schema = {
-      type: Type.OBJECT,
-      properties: {
-        centerOfGravity: { type: Type.STRING },
-        confidence: { type: Type.STRING },
-        domainVariation: {
-          type: Type.OBJECT,
-          properties: {
-            'Relationships': { type: Type.STRING },
-            'Work & Purpose': { type: Type.STRING },
-            'Values & Beliefs': { type: Type.STRING },
-            'Conflict & Feedback': { type: Type.STRING },
-            'Identity & Self': { type: Type.STRING }
+      const schema = {
+        type: Type.OBJECT,
+        properties: {
+          centerOfGravity: { type: Type.STRING },
+          confidence: { type: Type.STRING },
+          domainVariation: {
+            type: Type.OBJECT,
+            properties: {
+              'Relationships': { type: Type.STRING },
+              'Work & Purpose': { type: Type.STRING },
+              'Values & Beliefs': { type: Type.STRING },
+              'Conflict & Feedback': { type: Type.STRING },
+              'Identity & Self': { type: Type.STRING }
+            }
+          },
+          fullAnalysis: { type: Type.STRING },
+          developmentalEdge: { type: Type.STRING },
+          recommendations: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING }
           }
         },
-        fullAnalysis: { type: Type.STRING },
-        developmentalEdge: { type: Type.STRING },
-        recommendations: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
-        }
-      },
-      required: ['centerOfGravity', 'confidence', 'domainVariation', 'fullAnalysis', 'developmentalEdge', 'recommendations']
-    };
+        required: ['centerOfGravity', 'confidence', 'domainVariation', 'fullAnalysis', 'developmentalEdge', 'recommendations']
+      };
 
-    // PRIMARY: Grok 4.1 via OpenRouter
-    // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
-      'AnalyzeKeganStage',
-      prompt,
-      'gemini-2.5-flash-lite',
-      schema
-    );
-  } catch (error) {
-    console.error('Error analyzing Kegan stage:', error);
-    // Fallback
-    return {
-      centerOfGravity: 'Self-Authoring Mind',
-      confidence: 'Low',
-      domainVariation: {
-        'Relationships': 'Self-Authoring Mind',
-        'Work & Purpose': 'Self-Authoring Mind',
-        'Values & Beliefs': 'Self-Authoring Mind',
-        'Conflict & Feedback': 'Self-Authoring Mind',
-        'Identity & Self': 'Self-Authoring Mind'
-      },
-      fullAnalysis: 'Analysis could not be completed. Please try again.',
-      developmentalEdge: 'Unable to determine at this time.',
-      recommendations: [
-        'Retake the assessment with more detailed responses',
-        'Work with the Subject-Object Explorer tool',
-        'Consider working with a developmental coach or therapist',
-        'Read "Immunity to Change" by Kegan & Lahey'
-      ]
-    };
-  }
+      // PRIMARY: Grok 4.1 via OpenRouter
+      // FALLBACK: Gemini 2.5-flash-lite via Google API
+      return await callGrokThenGeminiJson(
+        'AnalyzeKeganStage',
+        prompt,
+        'gemini-2.5-flash-lite',
+        schema
+      );
+    },
+    {
+      context: 'geminiService.analyzeKeganStage',
+      fallback
+    }
+  );
+
+  return data || fallback;
 }
 
 // Kegan Post-Dialogue Probe Generation Functions
