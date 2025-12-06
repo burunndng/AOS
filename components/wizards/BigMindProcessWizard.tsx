@@ -12,6 +12,8 @@ interface BigMindProcessWizardProps {
   completionHistory: Record<string, string[]>;
   addPracticeToStack: (practiceId: string) => void;
   userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const STAGE_ORDER: BigMindStage[] = ['VOICE_ID', 'VOICE_DIALOGUE', 'WITNESS', 'INTEGRATION', 'SUMMARY'];
@@ -39,7 +41,9 @@ export default function BigMindProcessWizard({
   practiceStack,
   completionHistory,
   addPracticeToStack,
-  userId
+  userId,
+  insightContext,
+  markInsightAsAddressed
 }: BigMindProcessWizardProps) {
   const [session, setSession] = useState<Partial<BigMindSession>>(() => {
     return draft || {
@@ -66,6 +70,7 @@ export default function BigMindProcessWizard({
   const [error, setError] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<BigMindProvider>(() => getBestProvider());
   const [showProviderSettings, setShowProviderSettings] = useState(false);
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const currentStage = STAGE_ORDER[currentStageIndex] || 'VOICE_ID';
@@ -77,6 +82,13 @@ export default function BigMindProcessWizard({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [session.messages]);
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   const handleAddVoice = () => {
     if (!newVoiceName.trim()) return;
@@ -219,6 +231,7 @@ export default function BigMindProcessWizard({
       voices: session.voices || [],
       messages: session.messages || [],
       summary: session.summary,
+      linkedInsightId,
       completedAt: new Date().toISOString()
     };
 
@@ -250,6 +263,11 @@ export default function BigMindProcessWizard({
         insights: insights.metadata?.insights || [],
         completedAt: new Date(),
       });
+
+      // Mark Intelligence Hub insight as addressed
+      if (linkedInsightId) {
+        markInsightAsAddressed(linkedInsightId, 'Big Mind Process', finalSession.id || '');
+      }
 
       console.log('[BigMindProcessWizard] Session synced and indexed');
     } catch (err) {
@@ -588,6 +606,13 @@ export default function BigMindProcessWizard({
           {error && (
             <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-red-200 text-sm">
               {error}
+            </div>
+          )}
+          {insightContext && (
+            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+              <p className="text-sm text-blue-200">
+                <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+              </p>
             </div>
           )}
           {renderStageContent()}

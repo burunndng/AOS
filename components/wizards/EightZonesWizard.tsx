@@ -5,6 +5,7 @@ import {
   EightZonesStep,
   ZoneAnalysis,
   DialogueEntry,
+  IntegratedInsight,
 } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Zap, Lightbulb, MessageCircle, Loader } from 'lucide-react';
 import { enhanceZoneAnalysis, generateSynthesis, submitSessionCompletion, generateConnectionDialogue } from '../../services/eightZonesService.ts';
@@ -16,6 +17,8 @@ interface EightZonesWizardProps {
   session: EightZonesDraft | null;
   setDraft: (session: EightZonesDraft | null) => void;
   userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const STEPS: EightZonesStep[] = [
@@ -61,11 +64,14 @@ export default function EightZonesWizard({
   session: draft,
   setDraft,
   userId,
+  insightContext,
+  markInsightAsAddressed,
 }: EightZonesWizardProps) {
   const [session, setSession] = useState<EightZonesSession>(() => hydrateSession(draft));
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
 
   // Input state for each zone
   const [topicInput, setTopicInput] = useState(draft?.focalQuestion || '');
@@ -97,10 +103,18 @@ export default function EightZonesWizard({
     if (draft) setSession(hydrateSession(draft));
   }, [draft]);
 
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
+
   const handleSaveDraftAndClose = () => {
     setDraft({
       ...session,
       focalQuestion: topicInput,
+      linkedInsightId,
       zoneAnalyses: Object.entries(zoneInputs).reduce((acc, [zoneNum, input]) => {
         if (input.trim()) {
           acc[parseInt(zoneNum)] = {
@@ -298,10 +312,17 @@ export default function EightZonesWizard({
   const handleComplete = () => {
     const finalSession: EightZonesSession = {
       ...session,
+      linkedInsightId,
       completedAt: new Date().toISOString(),
     };
     onSave(finalSession);
     setDraft(null);
+
+    // Mark Intelligence Hub insight as addressed
+    if (linkedInsightId) {
+      markInsightAsAddressed(linkedInsightId, 'Eight Zones', finalSession.id);
+    }
+
     onClose(); // Explicitly close the wizard
   };
 
@@ -676,6 +697,14 @@ export default function EightZonesWizard({
               >
                 Retry
               </button>
+            </div>
+          )}
+
+          {insightContext && (
+            <div className="mb-6 bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+              <p className="text-sm text-blue-200">
+                <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+              </p>
             </div>
           )}
 

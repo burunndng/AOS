@@ -6,7 +6,7 @@ import {
   generateIntegralReflection
 } from '../../services/geminiService';
 
-import type { RoleAlignmentSession } from '../../types.ts';
+import type { RoleAlignmentSession, IntegratedInsight } from '../../types.ts';
 
 interface RoleAlignmentWizardProps {
   onClose: () => void;
@@ -14,6 +14,8 @@ interface RoleAlignmentWizardProps {
   session?: RoleAlignmentSession | null;
   setDraft?: (session: RoleAlignmentSession | null) => void;
   userId?: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'welcome' | 'profile' | 'alignment' | 'summary';
@@ -46,7 +48,7 @@ const ACTION_TEMPLATES = {
   ]
 };
 
-export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft, userId }: RoleAlignmentWizardProps) {
+export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft, userId, insightContext, markInsightAsAddressed }: RoleAlignmentWizardProps) {
   const [step, setStep] = useState<WizardStep>('welcome');
   const [sessionId] = useState(() => session?.id || `role-alignment-${Date.now()}`);
   const [roles, setRoles] = useState<Role[]>([

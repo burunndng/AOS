@@ -10,7 +10,8 @@ import {
   IntensityReading,
   GroundingOption,
   SessionCompletionSummary,
-  IntegrationChoiceType
+  IntegrationChoiceType,
+  IntegratedInsight
 } from '../../types.ts';
 import { X, ArrowRight, Download, Copy, Search, CheckCircle } from 'lucide-react';
 import { 
@@ -27,6 +28,8 @@ interface MemoryReconsolidationWizardProps {
   session: MemoryReconsolidationDraft | null;
   setDraft: (session: MemoryReconsolidationDraft | null) => void;
   userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const STEPS: MemoryReconsolidationStep[] = [
@@ -90,12 +93,13 @@ const mapIntegrationTypeToUi = (
   return null;
 };
 
-export default function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft, userId }: MemoryReconsolidationWizardProps) {
+export default function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: MemoryReconsolidationWizardProps) {
   const [session, setSession] = useState<MemoryReconsolidationSession>(() => hydrateSession(draft));
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
   
   // Belief identification state
   const [beliefContext, setBeliefContext] = useState('');
@@ -132,6 +136,13 @@ export default function MemoryReconsolidationWizard({ onClose, onSave, session: 
   useEffect(() => {
     setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   // Initialize postIntensity when entering GROUNDING step
   useEffect(() => {
@@ -333,8 +344,15 @@ export default function MemoryReconsolidationWizard({ onClose, onSave, session: 
     const finalSession: MemoryReconsolidationSession = {
       ...session,
       completedAt: new Date().toISOString(),
+      linkedInsightId
     };
     onSave(finalSession);
+
+    // Mark Intelligence Hub insight as addressed
+    if (linkedInsightId) {
+      markInsightAsAddressed(linkedInsightId, 'Memory Reconsolidation', finalSession.id);
+    }
+
     setDraft(null);
   };
 
@@ -1117,6 +1135,14 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
             style={{ width: `${progress}%` }}
           />
         </div>
+
+        {insightContext && (
+          <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 mx-6 mt-4">
+            <p className="text-sm text-blue-200">
+              <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+            </p>
+          </div>
+        )}
 
         <div className="p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
           {error && (
