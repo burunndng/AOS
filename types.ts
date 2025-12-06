@@ -2115,12 +2115,41 @@ export interface TriggerPattern {
 }
 
 /**
- * Test status for progress tracking
+ * Severity level for schema scores (EMSA 90-item assessment)
  */
-export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
+export type SchemaSeverityLevel =
+  | 'not-present'      // 5-10
+  | 'mild'             // 11-14
+  | 'moderate'         // 15-20
+  | 'strong'           // 21-25
+  | 'very-strong';     // 26-30
 
 /**
- * Result from analyzing a single schema test (updated)
+ * Individual schema score from EMSA (5 items per schema, max 30)
+ */
+export interface SchemaScore {
+  name: SchemaName;
+  domain: SchemaDomain;
+  score: number; // Sum of 5 Likert items (range: 5-30)
+  severity: SchemaSeverityLevel;
+  meetsThreshold: boolean; // True if score ≥ 15
+  interpretation: string; // Brief interpretation of this score
+}
+
+/**
+ * Domain-level analysis (aggregated from schemas in domain)
+ */
+export interface DomainAnalysis {
+  domain: SchemaDomain;
+  domainLabel: string; // Human-readable label
+  totalScore: number; // Sum of all schema scores in this domain
+  schemasInDomain: SchemaScore[]; // Reference to schemas in this domain
+  interpretation: string; // Domain-level interpretation
+  dominantSchemas: SchemaName[]; // Schemas that meet threshold (≥15)
+}
+
+/**
+ * Result from analyzing a single schema test
  */
 export interface SchemaTestResult {
   testId: SchemaTestId;
@@ -2133,25 +2162,11 @@ export interface SchemaTestResult {
   responses: SchemaTestResponse[]; // All user responses
   responseCount: number;           // Total number of responses
   
-  // Likert scale metadata (for structured tests: ems, schema-modes)
-  likertConfig?: LikertScaleConfig;
-  
-  // New structured scorecard outputs (for ems test)
-  schemaScores?: SchemaScore[];       // Individual schema scores
-  domainAnalyses?: DomainAnalysis[];  // Domain-level analyses
-  topSchemas?: Array<{                // Top 3-5 most elevated schemas
-    schemaName: SchemaName;
-    score: SchemaScore;
-    rank: number;
-  }>;
-  
-  // New structured scorecard outputs (for schema-modes test)
-  modeProfile?: ModeProfile;          // Complete mode profile
-  modeScores?: ModeScore[];           // Individual mode scores
-  
-  // Legacy results (for backward compatibility with conversational tests)
-  identifiedSchemas?: IdentifiedSchema[]; // For legacy core-schema test
-  identifiedModes?: IdentifiedMode[];     // For legacy mode-identification test
+  // Results vary by test type
+  identifiedSchemas?: IdentifiedSchema[]; // For core-schema test (legacy, pre-EMSA)
+  schemaScores?: SchemaScore[]; // For EMSA 90-item core-schema test
+  domainAnalyses?: DomainAnalysis[]; // Domain aggregation for EMSA
+  identifiedModes?: IdentifiedMode[]; // For mode-identification test
   copingPatterns?: IdentifiedCopingPattern[]; // For coping-style test
   triggerPatterns?: TriggerPattern[];     // For trigger-pattern test
   
