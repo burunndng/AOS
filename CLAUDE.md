@@ -141,6 +141,25 @@ When you notice something that could be better but is 🔴 level:
 | `harden` | Production mode, quality > speed | "harden auth flow" |
 | `audit [area]` | Security/performance review | "audit LLM API key handling" |
 
+### Project Subagents
+
+Custom subagents are available in `.claude/agents/`:
+
+| Agent | Purpose | Use Case |
+|-------|---------|----------|
+| `wizard-builder` | Create new wizards following patterns | "Use wizard-builder to create a grief processing wizard" |
+| `llm-debugger` | Debug Grok/Gemini LLM issues | "Use llm-debugger to fix this API error" |
+| `component-refactor` | Move/reorganize components | "Use component-refactor to split this component" |
+| `storage-manager` | localStorage data management | "Use storage-manager to add a new data type" |
+| `type-fixer` | Fix TypeScript compilation errors | "Use type-fixer to resolve type-check failures" |
+
+**How to use:**
+- Agents are auto-invoked when appropriate based on task context
+- Or invoke explicitly: "Use {agent-name} to do {task}"
+- Agents have specialized knowledge of project patterns and will guide implementation
+
+---
+
 ### Safety Rails (Hard Limits)
 
 Never do without explicit command:
