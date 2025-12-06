@@ -12,7 +12,7 @@ import {
   Clock,
   Sparkles
 } from 'lucide-react';
-import { IntegratedInsight, ActiveTab } from '../types.ts';
+import { IntegratedInsight, ActiveTab } from '../../types.ts';
 
 interface JournalTabProps {
   integratedInsights: IntegratedInsight[];

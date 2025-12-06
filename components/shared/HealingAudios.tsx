@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import AlchemicalAudioPlayer from './AlchemicalAudioPlayer';
 import { MerkabaIcon } from './MerkabaIcon';
-import { healingAudios, audioCategories } from '../data/healingAudios';
+import { healingAudios, audioCategories } from '../../data/healingAudios';
 
 export default function HealingAudios() {
   // Group audios by category

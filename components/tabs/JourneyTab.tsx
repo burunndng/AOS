@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { journeyRegions, journeyBadges } from '../data/journeyContent.ts';
-import { JourneyProgress } from '../types.ts';
+import { journeyRegions, journeyBadges } from '../../data/journeyContent.ts';
+import { JourneyProgress } from '../../types.ts';
 import LearningCard from './LearningCard.tsx';
 import { ChevronLeft, ChevronRight, MapPin, Trophy, Compass, Activity, Eye, Sun, Moon, Hexagon } from 'lucide-react';
 

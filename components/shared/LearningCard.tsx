@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { JourneyCard } from '../types.ts';
+import { JourneyCard } from '../../types.ts';
 import { Check } from 'lucide-react';
 
 interface LearningCardProps {

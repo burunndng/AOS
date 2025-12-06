@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { BioenergeneticsPractice, BioenergeneticsSession } from '../types.ts';
-import { bioenergeneticsPractices } from '../data/bioenergeneticsLibrary.ts';
+import { BioenergeneticsPractice, BioenergeneticsSession } from '../../types.ts';
+import { bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
 import BioenergeneticsMenu from './BioenergeneticsMenu.tsx';
 import BioenergeneticsSubWizard from './BioenergeneticsSubWizard.tsx';
-import { saveBioenergeneticsSession } from '../services/bioenergeneticsSessionService.ts';
+import { saveBioenergeneticsSession } from '../../services/bioenergeneticsSessionService.ts';
 
 interface BioenergeneticsWizardProps {
   onClose: () => void;

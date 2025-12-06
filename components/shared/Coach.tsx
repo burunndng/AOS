@@ -1,10 +1,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageCircle, Send, X, ChevronsDown, Sparkles } from 'lucide-react';
-import { CoachMessage, Practice, ModuleKey, ModuleInfo, AllPractice } from '../types.ts';
-import { practices } from '../constants.ts';
+import { CoachMessage, Practice, ModuleKey, ModuleInfo, AllPractice } from '../../types.ts';
+import { practices } from '../../constants.ts';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
-import { generateCoachResponse, CoachContext, AppStructure } from '../services/coachChatService.ts';
+import { generateCoachResponse, CoachContext, AppStructure } from '../../services/coachChatService.ts';
 
 interface CoachProps {
   userId: string;

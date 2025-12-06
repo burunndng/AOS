@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
-import meditationPractices, { MeditationPractice } from '../data/meditationPractices.ts';
+import meditationPractices, { MeditationPractice } from '../../data/meditationPractices.ts';
 import {
   assessmentQuestions,
   sectionOrder,
@@ -8,8 +8,8 @@ import {
   getQuestionsBySection,
   Question,
   UserProfile
-} from '../data/meditationAssessment.ts';
-import meditationRecommender, { RecommendationReport } from '../services/meditationRecommender.ts';
+} from '../../data/meditationAssessment.ts';
+import meditationRecommender, { RecommendationReport } from '../../services/meditationRecommender.ts';
 import MeditationIntroductionScreens from './MeditationIntroductionScreens';
 
 interface MeditationWizardProps {

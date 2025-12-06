@@ -1,8 +1,8 @@
 
 
 import React, { useState } from 'react';
-import { Practice, ModuleKey, AllPractice, AttachmentAssessmentSession } from '../types.ts';
-import { practices, modules } from '../constants.ts';
+import { Practice, ModuleKey, AllPractice, AttachmentAssessmentSession } from '../../types.ts';
+import { practices, modules } from '../../constants.ts';
 import { Check, Plus, Search } from 'lucide-react';
 import PracticeInfoModal from './PracticeInfoModal.tsx';
 import PracticeChatbot from './PracticeChatbot.tsx';

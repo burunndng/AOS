@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Zap, Heart, Wind, Mountain, Volume2 } from 'lucide-react';
-import { BioenergeneticsPractice } from '../types.ts';
+import { BioenergeneticsPractice } from '../../types.ts';
 
 interface BioenergeneticsMenuProps {
   practices: BioenergeneticsPractice[];

@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { X, ArrowRight, Dumbbell, Zap, CheckCircle, Download, ChevronDown, ChevronUp, Bookmark, Share2, AlertCircle, FileText } from 'lucide-react';
-import { generateDynamicWorkout, WorkoutProgram, GeneratedWorkout } from '../services/dynamicWorkoutArchitectService.ts';
-import { formatWorkoutProgramAsText, downloadAsFile } from '../services/planExportUtils.ts';
+import { generateDynamicWorkout, WorkoutProgram, GeneratedWorkout } from '../../services/dynamicWorkoutArchitectService.ts';
+import { formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
 
 interface DynamicWorkoutArchitectWizardProps {
   onClose: () => void;

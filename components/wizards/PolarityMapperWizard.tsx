@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-import { PolarityMap, PolarityMapperStep, PolarityMapDraft } from '../types.ts';
+import { PolarityMap, PolarityMapperStep, PolarityMapDraft } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, GitCompareArrows, Check } from 'lucide-react';
-import * as ragService from '../services/ragService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface PolarityMapperWizardProps {
   onClose: (draft: PolarityMapDraft | null) => void;

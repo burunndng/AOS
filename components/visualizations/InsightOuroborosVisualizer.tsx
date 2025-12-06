@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { INSIGHT_OUROBOROS_STAGES, getOuroborosStageByNumber } from '../services/insightOuroborosService';
+import { INSIGHT_OUROBOROS_STAGES, getOuroborosStageByNumber } from '../../services/insightOuroborosService';
 import { Zap } from 'lucide-react';
 
 interface InsightOuroborosVisualizerProps {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { JhanaSession, JhanaLevel, JhanaFactor, NimittaType } from '../types.ts';
+import { JhanaSession, JhanaLevel, JhanaFactor, NimittaType } from '../../types.ts';
 import { X, ArrowRight, Info, Sparkles, Book, Target, Lightbulb, CheckCircle } from 'lucide-react';
 import JhanaSpiralVisualizer3D from './JhanaSpiralVisualizer3D.tsx';
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Play, Pause, RotateCcw, Download, Clock, BookOpen, AlertCircle, Loader } from 'lucide-react';
 import { BiasFinderParameters, BiasHypothesis } from '../types';
-import { generateBiasPracticeSession, generateAudioForBiasFinder } from '../services/biasFinderService';
+import { generateBiasPracticeSession, generateAudioForBiasFinder } from '../../services/biasFinderService';
 import BiasFinderAudioPlayer from './BiasFinderAudioPlayer';
 
 interface BiasPracticeSessionGeneratorProps {

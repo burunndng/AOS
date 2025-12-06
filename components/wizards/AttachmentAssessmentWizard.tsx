@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { AttachmentAssessmentSession } from '../types.ts';
-import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../data/attachmentAssessment.ts';
+import { AttachmentAssessmentSession } from '../../types.ts';
+import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
 import { X, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
-import * as ragService from '../services/ragService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface AttachmentAssessmentWizardProps {
   onClose: () => void;

@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../types.ts';
+import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, MessageCircle, Heart, Zap, Loader } from 'lucide-react';
-import { summarizeThreeTwoOneSession, generateSocraticProbe, generateReflectiveProbe } from '../services/geminiService.ts';
-import type { WizardSequenceContext } from '../services/wizardSequenceContext.ts';
+import { summarizeThreeTwoOneSession, generateSocraticProbe, generateReflectiveProbe } from '../../services/geminiService.ts';
+import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
 
 type Step = 'ONBOARDING' | 'TRIGGER' | 'FACE_IT' | 'TALK_TO_IT' | 'BE_IT' | 'INTEGRATE' | 'SUMMARY';
 

@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle, Loader } from 'lucide-react';
-import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../types.ts';
-import { universalChatbotQueries, bioenergeneticsPractices } from '../data/bioenergeneticsLibrary.ts';
-import { generateBioenergeneticsChatbotResponse } from '../services/bioenergeneticsChatbotService.ts';
+import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
+import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
+import { generateBioenergeneticsChatbotResponse } from '../../services/bioenergeneticsChatbotService.ts';
 import { getSilhouetteComponent } from './BioenergeneticsSilhouettes.tsx';
 
 interface BioenergeneticsSubWizardProps {

@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 // FIX: Add `Practice` to the type imports to resolve errors on lines 29 and 36.
-import { CustomPractice, ModuleKey, Practice } from '../types.ts';
-import { modules } from '../constants.ts';
+import { CustomPractice, ModuleKey, Practice } from '../../types.ts';
+import { modules } from '../../constants.ts';
 import { X, Save, Sparkles, AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
-import { practices as corePractices } from '../constants.ts';
+import * as geminiService from '../../services/geminiService.ts';
+import { practices as corePractices } from '../../constants.ts';
 
 interface CustomPracticeModalProps {
   isOpen: boolean;

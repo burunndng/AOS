@@ -5,10 +5,10 @@ import {
   EightZonesStep,
   ZoneAnalysis,
   DialogueEntry,
-} from '../types.ts';
+} from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Zap, Lightbulb, MessageCircle, Loader } from 'lucide-react';
-import { enhanceZoneAnalysis, generateSynthesis, submitSessionCompletion, generateConnectionDialogue } from '../services/eightZonesService.ts';
-import { EIGHT_ZONES } from '../constants.ts';
+import { enhanceZoneAnalysis, generateSynthesis, submitSessionCompletion, generateConnectionDialogue } from '../../services/eightZonesService.ts';
+import { EIGHT_ZONES } from '../../constants.ts';
 
 interface EightZonesWizardProps {
   onClose: () => void;

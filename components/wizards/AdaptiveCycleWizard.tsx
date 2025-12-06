@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, RefreshCw, Loader, TrendingUp, Shield, Zap } from 'lucide-react';
-import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, AdaptiveCycleQuadrantAnalysis } from '../types.ts';
-import { generateFullAdaptiveCycleLandscape } from '../services/adaptiveCycleService.ts';
+import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, AdaptiveCycleQuadrantAnalysis } from '../../types.ts';
+import { generateFullAdaptiveCycleLandscape } from '../../services/adaptiveCycleService.ts';
 
 type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'LANDSCAPE' | 'COMPLETE';
 

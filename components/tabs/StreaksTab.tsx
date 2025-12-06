@@ -1,9 +1,9 @@
 
 
 import React from 'react';
-import { AllPractice, ModuleKey } from '../types.ts';
+import { AllPractice, ModuleKey } from '../../types.ts';
 // FIX: Add file extension to import path.
-import { modules } from '../constants.ts';
+import { modules } from '../../constants.ts';
 import { Zap } from 'lucide-react';
 
 interface StreaksTabProps {

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield } from 'lucide-react'; // Removed Activity
 import { SectionDivider } from './SectionDivider.tsx';
-import { ActiveTab, AttachmentAssessmentSession, Practice } from '../types.ts';
-import { AttachmentStyle } from '../data/attachmentMappings.ts';
+import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
+import { AttachmentStyle } from '../../data/attachmentMappings.ts';
 import AttachmentRecommendations from './AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from './AttachmentAssessmentWizard.tsx';
 import SpecialistAgentSwitchboard from './SpecialistAgentSwitchboard.tsx';

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import * as geminiService from '../services/geminiService.ts';
+import * as geminiService from '../../services/geminiService.ts';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
 interface GuidedPracticeGeneratorProps {
