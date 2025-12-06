@@ -830,6 +830,16 @@ PORT=3001                   # Express server port
 - `/insights/explain` - Explain specific insights
 - `/insights/_wizard-linking.ts` - Link insights across wizards
 
+**Intelligence Hub Wizard Integration (Phase 2)**
+- All 23 wizards now support Intelligence Hub context and insight addressing
+- Shadow work: BiasDetective, BiasFinder, SubjectObject, PerspectiveShifter, PolarityMapper, MemoryReconsolidation, ShadowJournaling (7)
+- Mind work: Kegan, EightZones, BigMind (3)
+- Body work: Somatic, IntegralBodyArchitect, DynamicWorkoutArchitect, Bioenergetics (4)
+- Spirit work: Meditation, Jhana (2)
+- Relational: RoleAlignment, RelationalPatternChatbot (2)
+- Adaptive: AdaptiveCycle (1)
+- Feature: Blue context banners show "Working with pattern" when launched from Intelligence Hub recommendations
+
 ---
 
 *Last updated: December 2025*
