@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Zap, Heart, Wind, Mountain, Volume2 } from 'lucide-react';
+import { X, Zap, Heart, Wind, Mountain, Volume2, ArrowRight, Clock, Activity } from 'lucide-react';
 import { BioenergeneticsPractice } from '../../types.ts';
 
 interface BioenergeneticsMenuProps {
@@ -10,12 +10,12 @@ interface BioenergeneticsMenuProps {
 
 const getIconForPractice = (practiceId: string) => {
   const iconMap: Record<string, React.ReactNode> = {
-    'standing-meditation': <Mountain size={32} className="text-teal-400" />,
-    'heel-drops': <Zap size={32} className="text-yellow-400" />,
-    'forward-bend': <Wind size={32} className="text-blue-400" />,
-    'the-bow': <Heart size={32} className="text-red-400" />,
-    'pelvic-rocking': <Zap size={32} className="text-orange-400" />,
-    'connected-breathing': <Wind size={32} className="text-purple-400" />,
+    'standing-meditation': <Mountain size={32} className="text-emerald-400" />,
+    'heel-drops': <Zap size={32} className="text-amber-400" />,
+    'forward-bend': <Wind size={32} className="text-sky-400" />,
+    'the-bow': <Heart size={32} className="text-rose-400" />,
+    'pelvic-rocking': <Activity size={32} className="text-orange-400" />,
+    'connected-breathing': <Wind size={32} className="text-violet-400" />,
     'extended-exhalation': <Wind size={32} className="text-cyan-400" />,
     'sound-movement': <Volume2 size={32} className="text-pink-400" />
   };
@@ -25,13 +25,13 @@ const getIconForPractice = (practiceId: string) => {
 const getDifficultyColor = (difficulty: string) => {
   switch (difficulty) {
     case 'Beginner':
-      return 'bg-green-900/40 text-green-300 border border-green-700';
+      return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
     case 'Intermediate':
-      return 'bg-yellow-900/40 text-yellow-300 border border-yellow-700';
+      return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
     case 'Advanced':
-      return 'bg-red-900/40 text-red-300 border border-red-700';
+      return 'bg-rose-500/20 text-rose-300 border-rose-500/30';
     default:
-      return 'bg-slate-700/40 text-slate-300';
+      return 'bg-slate-700/40 text-slate-300 border-slate-600';
   }
 };
 
@@ -41,19 +41,25 @@ export default function BioenergeneticsMenu({
   onClose
 }: BioenergeneticsMenuProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-slate-900 rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto border border-slate-700/80 shadow-2xl">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 sm:p-6 animate-in fade-in duration-200">
+      <div className="bg-slate-900/90 rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden border border-slate-800 shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border-b border-slate-700/80 p-6 sm:p-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-slate-100 font-mono tracking-tighter">
+        <div className="flex-shrink-0 bg-gradient-to-b from-slate-800/50 to-slate-900/50 border-b border-slate-700/50 p-6 sm:p-8 flex items-start justify-between relative overflow-hidden">
+          {/* Decorative background element */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+          
+          <div className="relative z-10">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">
               Bioenergetics & Breathing
             </h1>
-            <p className="text-slate-400 mt-2">Select a practice to begin. All sessions are saved.</p>
+            <p className="text-slate-400 max-w-2xl text-lg">
+              Explore Reichian-Lowenian bodywork practices to release chronic tension, 
+              increase energy flow, and integrate mind and body.
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-200 transition p-2"
+            className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full z-10"
             aria-label="Close"
           >
             <X size={28} />
@@ -61,59 +67,61 @@ export default function BioenergeneticsMenu({
         </div>
 
         {/* Practice Grid */}
-        <div className="p-6 sm:p-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
             {practices.map((practice) => (
               <button
                 key={practice.id}
                 onClick={() => onSelectPractice(practice)}
-                className="group bg-slate-800/50 hover:bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-lg p-6 transition-all duration-200 text-left flex flex-col h-full"
+                className="group relative flex flex-col text-left bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 hover:border-accent/30 rounded-xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-black/20 hover:-translate-y-1"
               >
-                {/* Icon */}
-                <div className="mb-4 p-3 bg-slate-700/40 rounded-lg w-fit group-hover:bg-slate-700/60 transition">
-                  {getIconForPractice(practice.id)}
-                </div>
-
-                {/* Title & Intention */}
-                <h3 className="text-xl font-bold text-slate-100 mb-1 group-hover:text-white transition">
-                  {practice.name}
-                </h3>
-                <p className="text-sm text-slate-400 mb-3 flex-grow">{practice.intention}</p>
-
-                {/* Difficulty Badge & Duration */}
-                <div className="flex items-center justify-between mb-4">
+                {/* Card Header */}
+                <div className="flex items-start justify-between mb-4 w-full">
+                  <div className="p-3 bg-slate-900/50 rounded-xl group-hover:scale-110 transition-transform duration-300 border border-slate-700/30 group-hover:border-slate-600/50 shadow-inner">
+                    {getIconForPractice(practice.id)}
+                  </div>
                   <span
-                    className={`text-xs font-semibold px-3 py-1 rounded-full ${getDifficultyColor(
+                    className={`text-xs font-semibold px-3 py-1 rounded-full border ${getDifficultyColor(
                       practice.difficulty
                     )}`}
                   >
                     {practice.difficulty}
                   </span>
-                  <span className="text-xs text-slate-400">
-                    {practice.duration.min}-{practice.duration.max}m
-                  </span>
                 </div>
 
-                {/* Start Button */}
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onSelectPractice(practice);
-                  }}
-                  className="w-full bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-semibold py-2 rounded-lg transition-all duration-200 group-hover:shadow-lg group-hover:shadow-accent/50"
-                >
-                  Start Practice
-                </button>
+                {/* Content */}
+                <div className="flex-grow">
+                  <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-accent transition-colors">
+                    {practice.name}
+                  </h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-4 line-clamp-3">
+                    {practice.intention}
+                  </p>
+                </div>
+
+                {/* Footer */}
+                <div className="mt-4 pt-4 border-t border-slate-700/30 flex items-center justify-between text-sm text-slate-400 w-full">
+                  <div className="flex items-center gap-1.5">
+                    <Clock size={14} />
+                    <span>{practice.duration.min}-{practice.duration.max} min</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-1 text-accent font-medium opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0">
+                    Begin <ArrowRight size={14} />
+                  </div>
+                </div>
+                
+                {/* Active state indicator */}
+                <div className="absolute inset-0 border-2 border-accent/0 rounded-xl group-hover:border-accent/20 transition-colors pointer-events-none" />
               </button>
             ))}
           </div>
         </div>
 
         {/* Footer Info */}
-        <div className="bg-slate-800/30 border-t border-slate-700/80 p-6 sm:p-8">
-          <p className="text-sm text-slate-400 text-center">
-            All practices are based on Reichian-Lowenian bioenergetics principles. Start with grounding
-            (Beginner) before exploring advanced techniques.
+        <div className="flex-shrink-0 bg-slate-900/80 border-t border-slate-700/50 p-4 text-center">
+          <p className="text-xs text-slate-500">
+            Start with grounding (Beginner) practices before exploring advanced charge/discharge techniques.
           </p>
         </div>
       </div>
