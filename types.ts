@@ -466,6 +466,7 @@ export interface SchemaTestQuestion {
   associatedSchemas?: EarlyMaladaptiveSchemaId[];
   associatedModes?: SchemaModeId[];
   associatedCopingStyles?: SchemaCopingStyle[];
+  associatedTriggers?: SchemaTriggerCategory[];
   metadata?: Record<string, any>;
 }
 
