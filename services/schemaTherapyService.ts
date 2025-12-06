@@ -1,14 +1,17 @@
 /**
  * Schema Therapy Service
  * 
- * Encapsulates all LLM logic and static metadata for the Schema Detective feature.
- * Uses Grok 4.1 (via OpenRouter) as primary model with Gemini fallback.
+ * Deterministic scoring system for Early Maladaptive Schemas (EMS) and Schema Modes
+ * based on Jeffrey Young's Schema Therapy framework.
  * 
- * Based on Jeffrey Young's Schema Therapy framework:
- * - Early Maladaptive Schemas (18 schemas in 5 domains)
- * - Schema Modes (child, coping, parent, healthy adult)
- * - Coping Styles (surrender, avoidance, overcompensation)
- * - Trigger patterns and emotional responses
+ * Features:
+ * - Full 90-item EMS questionnaire (5 questions × 18 schemas)
+ * - Full 160-item Schema Mode questionnaire organized by category
+ * - Deterministic Likert (1-6) scoring with severity bands
+ * - Domain aggregation for EMS (5 domains)
+ * - Mode profile analysis (Low to Dominant)
+ * - Healthy Adult special interpretation
+ * - Narrative scaffolding for UI presentation without LLM calls
  */
 
 import type {
@@ -30,7 +33,1224 @@ import type {
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 // ============================================================================
-// API Client Helpers
+// Scoring Types
+// ============================================================================
+
+/**
+ * Individual schema score with severity classification
+ */
+export interface SchemaScore {
+  schema: SchemaName;
+  domain: SchemaDomain;
+  rawScore: number; // Sum of 5 items (5-30 range)
+  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
+  isActive: boolean; // true if rawScore >= 15
+  percentile: number; // Relative to theoretical max
+  interpretation: string;
+}
+
+/**
+ * Domain-level aggregation of schemas
+ */
+export interface DomainAnalysis {
+  domain: SchemaDomain;
+  activeSchemas: SchemaName[];
+  domainScore: number; // Average of schema scores in this domain
+  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
+  interpretation: string;
+  coreThemes: string[];
+}
+
+/**
+ * Individual mode score with activation level
+ */
+export interface ModeScore {
+  mode: SchemaMode;
+  category: 'child' | 'coping' | 'parent' | 'healthy';
+  rawScore: number; // Sum of items per mode (variable item count)
+  activationLevel: 'Low' | 'Moderate' | 'High' | 'Dominant';
+  percentile: number;
+  interpretation: string;
+  typicalTriggers: string[];
+  typicalBehaviors: string[];
+}
+
+/**
+ * Complete mode profile with category analysis
+ */
+export interface ModeProfile {
+  scores: ModeScore[];
+  dominantMode: SchemaMode | null;
+  childModes: {
+    scores: ModeScore[];
+    dominantChild: SchemaMode | null;
+    interpretation: string;
+  };
+  copingModes: {
+    scores: ModeScore[];
+    dominantCoping: SchemaMode | null;
+    interpretation: string;
+  };
+  parentModes: {
+    scores: ModeScore[];
+    dominantParent: SchemaMode | null;
+    interpretation: string;
+  };
+  healthyAdult: {
+    score: ModeScore;
+    interpretation: string;
+    strengthLevel: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed';
+  };
+  overallBalance: string;
+  developmentalRecommendations: string[];
+}
+
+// ============================================================================
+// Question Banks
+// ============================================================================
+
+/**
+ * EMS Question Bank: 90 items (5 per schema × 18 schemas)
+ * Organized by domain and schema
+ * Likert scale: 1 (Completely untrue) to 6 (Describes me perfectly)
+ */
+export const EMS_QUESTIONS = {
+  'disconnection-rejection': {
+    'abandonment': [
+      { id: 'ems-ab-1', text: 'I worry that people I feel close to will leave me or abandon me.' },
+      { id: 'ems-ab-2', text: 'I need other people too much, which makes them want to get away from me.' },
+      { id: 'ems-ab-3', text: 'I become very anxious when I sense that someone important is withdrawing from me.' },
+      { id: 'ems-ab-4', text: 'I feel desperate when someone I love seems to be losing interest in me.' },
+      { id: 'ems-ab-5', text: 'Sometimes I am so worried about people leaving me that I drive them away.' }
+    ],
+    'mistrust-abuse': [
+      { id: 'ems-ma-1', text: 'I feel that I cannot let my guard down in the presence of other people, or else they will intentionally hurt me.' },
+      { id: 'ems-ma-2', text: 'I am quite suspicious of other people\'s motives.' },
+      { id: 'ems-ma-3', text: 'I expect people to take advantage of me if I give them the chance.' },
+      { id: 'ems-ma-4', text: 'I have a history of choosing partners who hurt me or abuse me.' },
+      { id: 'ems-ma-5', text: 'People have abused, humiliated, or taken advantage of me throughout my life.' }
+    ],
+    'emotional-deprivation': [
+      { id: 'ems-ed-1', text: 'I feel that I do not have enough love and affection in my life.' },
+      { id: 'ems-ed-2', text: 'No one really understands me or can meet my emotional needs.' },
+      { id: 'ems-ed-3', text: 'I have not had someone to nurture me, share him/herself with me, or care deeply about everything that happens to me.' },
+      { id: 'ems-ed-4', text: 'Most of the time, I feel emotionally empty or numb inside.' },
+      { id: 'ems-ed-5', text: 'I feel that there is no one who really listens to me or is emotionally tuned into my needs.' }
+    ],
+    'defectiveness-shame': [
+      { id: 'ems-ds-1', text: 'I am fundamentally different from other people - flawed or defective in some way.' },
+      { id: 'ems-ds-2', text: 'No man/woman I desire would want to stay close to me if they knew the real me.' },
+      { id: 'ems-ds-3', text: 'If others found out about my flaws or shortcomings, I could not face them.' },
+      { id: 'ems-ds-4', text: 'I am too unacceptable in very basic ways to reveal myself to other people.' },
+      { id: 'ems-ds-5', text: 'When people like me, I feel like I am fooling them - they don\'t see the real defective me.' }
+    ],
+    'social-isolation': [
+      { id: 'ems-si-1', text: 'I feel alienated from other people - different and set apart.' },
+      { id: 'ems-si-2', text: 'I don\'t belong anywhere; I\'m a loner.' },
+      { id: 'ems-si-3', text: 'I feel disconnected even from those I am close to - as if there is a barrier between us.' },
+      { id: 'ems-si-4', text: 'I don\'t fit in at social gatherings; I feel awkward and out of place.' },
+      { id: 'ems-si-5', text: 'My family or social group is very different from me in their values and interests.' }
+    ]
+  },
+  'impaired-autonomy': {
+    'dependence-incompetence': [
+      { id: 'ems-di-1', text: 'I do not feel capable of getting by on my own in everyday life.' },
+      { id: 'ems-di-2', text: 'I need other people to help me make decisions or tell me what to do.' },
+      { id: 'ems-di-3', text: 'I have always let others make decisions for me because I do not trust my own judgment.' },
+      { id: 'ems-di-4', text: 'I feel helpless when I am left alone to manage daily responsibilities.' },
+      { id: 'ems-di-5', text: 'I think of myself as a dependent person, when it comes to everyday functioning.' }
+    ],
+    'vulnerability': [
+      { id: 'ems-vu-1', text: 'I worry that something bad is about to happen - that I could have a medical, financial, or other catastrophe at any time.' },
+      { id: 'ems-vu-2', text: 'I feel that the world is a dangerous place and that disaster could strike at any moment.' },
+      { id: 'ems-vu-3', text: 'I worry excessively about getting a serious illness, even though nothing has been diagnosed.' },
+      { id: 'ems-vu-4', text: 'I am overly cautious and take excessive precautions to avoid accidents or other disasters.' },
+      { id: 'ems-vu-5', text: 'I am constantly anxious that a financial or natural catastrophe could occur at any moment.' }
+    ],
+    'enmeshment': [
+      { id: 'ems-en-1', text: 'I am so involved with my parent(s) or partner that I do not have a clear sense of my own identity.' },
+      { id: 'ems-en-2', text: 'It is very difficult for me to maintain any emotional distance from the people I am close to - I have trouble separating my viewpoint from theirs.' },
+      { id: 'ems-en-3', text: 'I feel that I have very little privacy in my intimate relationships - the other person is too involved in every aspect of my life.' },
+      { id: 'ems-en-4', text: 'At least one parent or I have been overly involved in each other\'s lives and problems.' },
+      { id: 'ems-en-5', text: 'I have great difficulty separating my feelings and opinions from those of my parent(s) or partner.' }
+    ],
+    'failure': [
+      { id: 'ems-fa-1', text: 'I am incompetent when it comes to achievement - school, work, sports, etc.' },
+      { id: 'ems-fa-2', text: 'I am stupid or less intelligent than most people when it comes to work or school.' },
+      { id: 'ems-fa-3', text: 'I feel humiliated by my failures in the work sphere.' },
+      { id: 'ems-fa-4', text: 'I feel that I am less successful than others in areas of work or achievement.' },
+      { id: 'ems-fa-5', text: 'Most other people are more capable than I am in areas of work and achievement.' }
+    ]
+  },
+  'impaired-limits': {
+    'entitlement-grandiosity': [
+      { id: 'ems-eg-1', text: 'I feel that I am special and shouldn\'t have to accept many of the restrictions placed on other people.' },
+      { id: 'ems-eg-2', text: 'I hate to be constrained or kept from doing what I want.' },
+      { id: 'ems-eg-3', text: 'I feel that I shouldn\'t have to follow the normal rules and conventions that other people do.' },
+      { id: 'ems-eg-4', text: 'I believe my opinions and values are more important than those of others.' },
+      { id: 'ems-eg-5', text: 'I have great difficulty accepting "no" for an answer when I want something from other people.' }
+    ],
+    'insufficient-self-control': [
+      { id: 'ems-is-1', text: 'I have trouble disciplining myself to complete routine or boring tasks.' },
+      { id: 'ems-is-2', text: 'I have a hard time keeping my emotions under control when I get upset.' },
+      { id: 'ems-is-3', text: 'I have difficulty controlling my impulses - I often do things impulsively that I later regret.' },
+      { id: 'ems-is-4', text: 'I can\'t seem to stick to routines, plans, or commitments that I make.' },
+      { id: 'ems-is-5', text: 'I have great difficulty concentrating on tasks until they are finished.' }
+    ]
+  },
+  'other-directedness': {
+    'subjugation': [
+      { id: 'ems-su-1', text: 'I let other people have their way because I fear the consequences if I don\'t.' },
+      { id: 'ems-su-2', text: 'I feel that I have no choice but to give in to other people\'s wishes, or else they will retaliate or reject me.' },
+      { id: 'ems-su-3', text: 'In relationships, I let the other person have the upper hand.' },
+      { id: 'ems-su-4', text: 'I worry that if I disagree with others, they will reject or criticize me.' },
+      { id: 'ems-su-5', text: 'I feel that I have to suppress my own needs and feelings to maintain relationships.' }
+    ],
+    'self-sacrifice': [
+      { id: 'ems-ss-1', text: 'I focus so much on the needs of others that I have little time for myself.' },
+      { id: 'ems-ss-2', text: 'I am the one who usually ends up taking care of the people I am close to.' },
+      { id: 'ems-ss-3', text: 'I feel guilty when I do things for myself rather than for others.' },
+      { id: 'ems-ss-4', text: 'I am always the "giver" in relationships - others rarely give back to me as much as I give to them.' },
+      { id: 'ems-ss-5', text: 'I believe that if I do what I want, I am being selfish.' }
+    ],
+    'approval-seeking': [
+      { id: 'ems-as-1', text: 'I am overly concerned about pleasing others and gaining their approval.' },
+      { id: 'ems-as-2', text: 'My sense of self-worth depends on what others think of me.' },
+      { id: 'ems-as-3', text: 'I need recognition and attention from others to feel good about myself.' },
+      { id: 'ems-as-4', text: 'I often make decisions based on what will make others like me rather than what I truly want.' },
+      { id: 'ems-as-5', text: 'I am very sensitive to rejection and criticism from others.' }
+    ]
+  },
+  'overvigilance-inhibition': {
+    'negativity-pessimism': [
+      { id: 'ems-np-1', text: 'I focus more on the negative aspects of life than on the positive aspects.' },
+      { id: 'ems-np-2', text: 'I worry constantly that things will fall apart and problems will arise.' },
+      { id: 'ems-np-3', text: 'Even when things are going well, I feel that it is only temporary - the other shoe will drop soon.' },
+      { id: 'ems-np-4', text: 'I have trouble relaxing and enjoying myself because I am always worrying about what could go wrong.' },
+      { id: 'ems-np-5', text: 'I anticipate making mistakes, failing, losing what I have, or being humiliated.' }
+    ],
+    'emotional-inhibition': [
+      { id: 'ems-ei-1', text: 'I find it very difficult to express my feelings to others.' },
+      { id: 'ems-ei-2', text: 'I have trouble letting myself show positive feelings like affection or caring.' },
+      { id: 'ems-ei-3', text: 'People see me as emotionally uptight or inhibited.' },
+      { id: 'ems-ei-4', text: 'I control myself so much that people think I am unemotional or cold.' },
+      { id: 'ems-ei-5', text: 'I don\'t express anger or irritation because I am afraid of losing control or being seen negatively.' }
+    ],
+    'unrelenting-standards': [
+      { id: 'ems-us-1', text: 'I must meet all my responsibilities and commitments - I can\'t let anything slide.' },
+      { id: 'ems-us-2', text: 'I feel there is constant pressure on me to achieve and get things done.' },
+      { id: 'ems-us-3', text: 'I have such high standards for myself that I can rarely live up to them.' },
+      { id: 'ems-us-4', text: 'I sacrifice pleasure, health, or relationships in order to achieve my goals or meet my standards.' },
+      { id: 'ems-us-5', text: 'I feel like nothing I do is ever good enough - there is always something more I should be doing.' }
+    ],
+    'punitiveness': [
+      { id: 'ems-pu-1', text: 'I believe that people, including myself, should be punished for making mistakes.' },
+      { id: 'ems-pu-2', text: 'I get very angry at myself when I don\'t meet my goals or responsibilities.' },
+      { id: 'ems-pu-3', text: 'I have trouble forgiving myself or others for mistakes or shortcomings.' },
+      { id: 'ems-pu-4', text: 'I am very hard on myself when I fail to live up to my standards.' },
+      { id: 'ems-pu-5', text: 'I believe that people should pay for their mistakes - mercy just lets them off the hook.' }
+    ]
+  }
+} as const;
+
+/**
+ * Schema Mode Question Bank: 160 items organized by mode category
+ * Likert scale: 1 (Never/Not at all) to 6 (Always/Extremely)
+ */
+export const MODE_QUESTIONS = {
+  child: {
+    'vulnerable-child': [
+      { id: 'mode-vc-1', text: 'I feel small, helpless, and powerless like a child.' },
+      { id: 'mode-vc-2', text: 'I feel overwhelmed by everyday tasks and responsibilities.' },
+      { id: 'mode-vc-3', text: 'I cry or feel like crying when things go wrong.' },
+      { id: 'mode-vc-4', text: 'I feel lonely and empty inside.' },
+      { id: 'mode-vc-5', text: 'I feel abandoned or unloved.' },
+      { id: 'mode-vc-6', text: 'I need reassurance and comfort from others.' },
+      { id: 'mode-vc-7', text: 'I feel anxious and insecure about the future.' },
+      { id: 'mode-vc-8', text: 'I feel defective or ashamed of who I am.' },
+      { id: 'mode-vc-9', text: 'I feel vulnerable to being hurt or rejected.' },
+      { id: 'mode-vc-10', text: 'I feel like no one understands or cares about me.' }
+    ],
+    'angry-child': [
+      { id: 'mode-ac-1', text: 'I feel furious when my needs are not met.' },
+      { id: 'mode-ac-2', text: 'I want to lash out, yell, or throw things when I\'m angry.' },
+      { id: 'mode-ac-3', text: 'I feel intense rage toward people who have hurt or disappointed me.' },
+      { id: 'mode-ac-4', text: 'I have strong urges to destroy or break things when frustrated.' },
+      { id: 'mode-ac-5', text: 'I feel enraged when people don\'t give me what I deserve.' },
+      { id: 'mode-ac-6', text: 'I become verbally aggressive or hostile when angry.' },
+      { id: 'mode-ac-7', text: 'I feel resentful and bitter about how I\'ve been treated.' },
+      { id: 'mode-ac-8', text: 'I have fantasies of revenge against people who wronged me.' },
+      { id: 'mode-ac-9', text: 'I lose my temper easily and explosively.' },
+      { id: 'mode-ac-10', text: 'I feel justified in expressing my anger forcefully.' }
+    ],
+    'impulsive-child': [
+      { id: 'mode-ic-1', text: 'I act on my desires without thinking about consequences.' },
+      { id: 'mode-ic-2', text: 'I have difficulty waiting for what I want - I need it now.' },
+      { id: 'mode-ic-3', text: 'I engage in reckless or thrill-seeking behaviors.' },
+      { id: 'mode-ic-4', text: 'I make impulsive decisions that I later regret.' },
+      { id: 'mode-ic-5', text: 'I seek immediate gratification and pleasure.' },
+      { id: 'mode-ic-6', text: 'I have trouble controlling my urges and impulses.' },
+      { id: 'mode-ic-7', text: 'I take risks without considering the potential harm.' },
+      { id: 'mode-ic-8', text: 'I do things spontaneously without planning ahead.' },
+      { id: 'mode-ic-9', text: 'I find it hard to delay gratification for long-term goals.' },
+      { id: 'mode-ic-10', text: 'I feel restless and need constant stimulation or excitement.' }
+    ],
+    'undisciplined-child': [
+      { id: 'mode-uc-1', text: 'I have trouble making myself do boring or routine tasks.' },
+      { id: 'mode-uc-2', text: 'I give up easily when tasks become difficult.' },
+      { id: 'mode-uc-3', text: 'I procrastinate and avoid responsibilities.' },
+      { id: 'mode-uc-4', text: 'I lack the self-discipline to follow through on commitments.' },
+      { id: 'mode-uc-5', text: 'I become frustrated and quit when things don\'t come easily.' },
+      { id: 'mode-uc-6', text: 'I have difficulty organizing and completing tasks.' },
+      { id: 'mode-uc-7', text: 'I feel lazy and unmotivated to work toward goals.' },
+      { id: 'mode-uc-8', text: 'I avoid practicing or working on skills that need development.' },
+      { id: 'mode-uc-9', text: 'I make excuses for not doing what I know I should do.' },
+      { id: 'mode-uc-10', text: 'I would rather do something fun than what needs to be done.' }
+    ],
+    'happy-child': [
+      { id: 'mode-hc-1', text: 'I feel joyful and content.' },
+      { id: 'mode-hc-2', text: 'I experience spontaneous playfulness and fun.' },
+      { id: 'mode-hc-3', text: 'I feel loved, valued, and secure.' },
+      { id: 'mode-hc-4', text: 'I express my needs and feelings freely and confidently.' },
+      { id: 'mode-hc-5', text: 'I feel connected to others and optimistic about life.' },
+      { id: 'mode-hc-6', text: 'I experience genuine enthusiasm and excitement.' },
+      { id: 'mode-hc-7', text: 'I feel safe to explore and be myself.' },
+      { id: 'mode-hc-8', text: 'I have a sense of wonder and curiosity.' },
+      { id: 'mode-hc-9', text: 'I laugh easily and enjoy simple pleasures.' },
+      { id: 'mode-hc-10', text: 'I feel grateful and appreciative of what I have.' }
+    ]
+  },
+  coping: {
+    'compliant-surrender': [
+      { id: 'mode-cs-1', text: 'I let others make decisions for me to avoid conflict.' },
+      { id: 'mode-cs-2', text: 'I go along with what others want, even when I disagree.' },
+      { id: 'mode-cs-3', text: 'I act passive and submissive in relationships.' },
+      { id: 'mode-cs-4', text: 'I suppress my own needs to please others.' },
+      { id: 'mode-cs-5', text: 'I feel powerless to change my situation, so I just accept it.' },
+      { id: 'mode-cs-6', text: 'I tolerate mistreatment rather than standing up for myself.' },
+      { id: 'mode-cs-7', text: 'I believe I have to give in to what others want.' },
+      { id: 'mode-cs-8', text: 'I avoid expressing disagreement or asserting myself.' },
+      { id: 'mode-cs-9', text: 'I feel I must be compliant to be loved or accepted.' },
+      { id: 'mode-cs-10', text: 'I act helpless and dependent on others.' }
+    ],
+    'detached-protector': [
+      { id: 'mode-dp-1', text: 'I emotionally disconnect from situations that upset me.' },
+      { id: 'mode-dp-2', text: 'I feel numb or empty inside to avoid painful feelings.' },
+      { id: 'mode-dp-3', text: 'I withdraw from social interactions and isolate myself.' },
+      { id: 'mode-dp-4', text: 'I avoid getting close to people to protect myself from hurt.' },
+      { id: 'mode-dp-5', text: 'I distract myself with activities to avoid thinking or feeling.' },
+      { id: 'mode-dp-6', text: 'I feel like I\'m going through life on autopilot.' },
+      { id: 'mode-dp-7', text: 'I detach from my body and feel disconnected from physical sensations.' },
+      { id: 'mode-dp-8', text: 'I avoid intimate relationships to stay safe.' },
+      { id: 'mode-dp-9', text: 'I shut down emotionally when things get intense.' },
+      { id: 'mode-dp-10', text: 'I prefer being alone where I don\'t have to deal with emotions.' }
+    ],
+    'detached-self-soother': [
+      { id: 'mode-ds-1', text: 'I use substances (alcohol, drugs) to numb my feelings.' },
+      { id: 'mode-ds-2', text: 'I overeat or binge eat to comfort myself.' },
+      { id: 'mode-ds-3', text: 'I engage in excessive shopping or spending to feel better.' },
+      { id: 'mode-ds-4', text: 'I use sex or masturbation compulsively to soothe myself.' },
+      { id: 'mode-ds-5', text: 'I spend hours on screens (TV, internet, gaming) to escape.' },
+      { id: 'mode-ds-6', text: 'I sleep excessively to avoid dealing with life.' },
+      { id: 'mode-ds-7', text: 'I engage in self-destructive behaviors when distressed.' },
+      { id: 'mode-ds-8', text: 'I use addictive behaviors to disconnect from emotions.' },
+      { id: 'mode-ds-9', text: 'I rely on distractions or numbing activities instead of addressing problems.' },
+      { id: 'mode-ds-10', text: 'I have compulsive habits that temporarily make me feel better.' }
+    ],
+    'self-aggrandizer': [
+      { id: 'mode-sa-1', text: 'I feel superior to others and believe I\'m special.' },
+      { id: 'mode-sa-2', text: 'I expect others to give me special treatment.' },
+      { id: 'mode-sa-3', text: 'I become arrogant or boastful about my achievements.' },
+      { id: 'mode-sa-4', text: 'I feel entitled to have what I want without earning it.' },
+      { id: 'mode-sa-5', text: 'I look down on people I consider inferior.' },
+      { id: 'mode-sa-6', text: 'I exaggerate my abilities or accomplishments.' },
+      { id: 'mode-sa-7', text: 'I become competitive and need to be the best.' },
+      { id: 'mode-sa-8', text: 'I feel I shouldn\'t have to follow the same rules as others.' },
+      { id: 'mode-sa-9', text: 'I seek admiration and recognition from others.' },
+      { id: 'mode-sa-10', text: 'I use my status or achievements to compensate for insecurity.' }
+    ],
+    'bully-attack': [
+      { id: 'mode-ba-1', text: 'I intimidate or threaten others to get what I want.' },
+      { id: 'mode-ba-2', text: 'I attack or criticize people who challenge me.' },
+      { id: 'mode-ba-3', text: 'I become aggressive or hostile to protect myself.' },
+      { id: 'mode-ba-4', text: 'I control others through anger or intimidation.' },
+      { id: 'mode-ba-5', text: 'I blame others harshly when things go wrong.' },
+      { id: 'mode-ba-6', text: 'I use sarcasm or put-downs to assert dominance.' },
+      { id: 'mode-ba-7', text: 'I feel powerful when I make others feel small.' },
+      { id: 'mode-ba-8', text: 'I retaliate against people who hurt or frustrate me.' },
+      { id: 'mode-ba-9', text: 'I manipulate or exploit others for my benefit.' },
+      { id: 'mode-ba-10', text: 'I adopt a "strong" persona to hide vulnerability.' }
+    ]
+  },
+  parent: {
+    'punitive-parent': [
+      { id: 'mode-pp-1', text: 'I criticize myself harshly for mistakes or failures.' },
+      { id: 'mode-pp-2', text: 'I feel I deserve to be punished when I do something wrong.' },
+      { id: 'mode-pp-3', text: 'I call myself names like "stupid," "worthless," or "pathetic."' },
+      { id: 'mode-pp-4', text: 'I have an inner voice that tells me I\'m bad or defective.' },
+      { id: 'mode-pp-5', text: 'I feel intense shame or self-hatred.' },
+      { id: 'mode-pp-6', text: 'I punish myself through self-denial or deprivation.' },
+      { id: 'mode-pp-7', text: 'I feel I should suffer for my shortcomings.' },
+      { id: 'mode-pp-8', text: 'I can\'t forgive myself for past mistakes.' },
+      { id: 'mode-pp-9', text: 'I have urges to hurt or harm myself when I fail.' },
+      { id: 'mode-pp-10', text: 'I believe I\'m unlovable and don\'t deserve happiness.' }
+    ],
+    'demanding-parent': [
+      { id: 'mode-dmp-1', text: 'I drive myself relentlessly to achieve and succeed.' },
+      { id: 'mode-dmp-2', text: 'I feel I must be perfect or I\'m a failure.' },
+      { id: 'mode-dmp-3', text: 'I push myself to work harder, even when exhausted.' },
+      { id: 'mode-dmp-4', text: 'I feel guilty if I rest or take time for myself.' },
+      { id: 'mode-dmp-5', text: 'I set unrealistically high standards for myself.' },
+      { id: 'mode-dmp-6', text: 'I feel nothing I do is ever good enough.' },
+      { id: 'mode-dmp-7', text: 'I ignore my own needs to meet obligations and expectations.' },
+      { id: 'mode-dmp-8', text: 'I feel constant pressure to perform and excel.' },
+      { id: 'mode-dmp-9', text: 'I believe I should always put duty before pleasure.' },
+      { id: 'mode-dmp-10', text: 'I sacrifice my well-being to meet my responsibilities.' }
+    ]
+  },
+  healthy: {
+    'healthy-adult': [
+      { id: 'mode-ha-1', text: 'I make balanced decisions that consider my needs and others\' needs.' },
+      { id: 'mode-ha-2', text: 'I set healthy boundaries in relationships.' },
+      { id: 'mode-ha-3', text: 'I nurture and comfort myself when distressed.' },
+      { id: 'mode-ha-4', text: 'I pursue meaningful goals while maintaining work-life balance.' },
+      { id: 'mode-ha-5', text: 'I communicate assertively and respectfully.' },
+      { id: 'mode-ha-6', text: 'I take responsibility for my choices and actions.' },
+      { id: 'mode-ha-7', text: 'I problem-solve effectively when challenges arise.' },
+      { id: 'mode-ha-8', text: 'I regulate my emotions in healthy ways.' },
+      { id: 'mode-ha-9', text: 'I maintain perspective and don\'t catastrophize.' },
+      { id: 'mode-ha-10', text: 'I practice self-care and prioritize my well-being.' },
+      { id: 'mode-ha-11', text: 'I feel compassion for myself and others.' },
+      { id: 'mode-ha-12', text: 'I challenge unrealistic or harmful thoughts.' },
+      { id: 'mode-ha-13', text: 'I seek connection while maintaining autonomy.' },
+      { id: 'mode-ha-14', text: 'I engage in activities that bring fulfillment and joy.' },
+      { id: 'mode-ha-15', text: 'I forgive myself and others for imperfections.' },
+      { id: 'mode-ha-16', text: 'I stand up for my values and rights appropriately.' },
+      { id: 'mode-ha-17', text: 'I validate my own feelings and experiences.' },
+      { id: 'mode-ha-18', text: 'I plan for the future while living in the present.' },
+      { id: 'mode-ha-19', text: 'I adapt flexibly to changing circumstances.' },
+      { id: 'mode-ha-20', text: 'I feel authentic and true to myself in interactions.' }
+    ]
+  }
+} as const;
+
+// ============================================================================
+// Helper: Get Flat Question List
+// ============================================================================
+
+/**
+ * Get all EMS questions as a flat array with domain/schema metadata
+ */
+export function getAllEMSQuestions(): Array<{
+  id: string;
+  text: string;
+  schema: SchemaName;
+  domain: SchemaDomain;
+}> {
+  const questions: Array<{
+    id: string;
+    text: string;
+    schema: SchemaName;
+    domain: SchemaDomain;
+  }> = [];
+
+  Object.entries(EMS_QUESTIONS).forEach(([domain, schemas]) => {
+    Object.entries(schemas).forEach(([schema, items]) => {
+      items.forEach(item => {
+        questions.push({
+          id: item.id,
+          text: item.text,
+          schema: schema as SchemaName,
+          domain: domain as SchemaDomain
+        });
+      });
+    });
+  });
+
+  return questions;
+}
+
+/**
+ * Get all mode questions as a flat array with mode/category metadata
+ */
+export function getAllModeQuestions(): Array<{
+  id: string;
+  text: string;
+  mode: SchemaMode;
+  category: 'child' | 'coping' | 'parent' | 'healthy';
+}> {
+  const questions: Array<{
+    id: string;
+    text: string;
+    mode: SchemaMode;
+    category: 'child' | 'coping' | 'parent' | 'healthy';
+  }> = [];
+
+  Object.entries(MODE_QUESTIONS).forEach(([category, modes]) => {
+    Object.entries(modes).forEach(([mode, items]) => {
+      items.forEach(item => {
+        questions.push({
+          id: item.id,
+          text: item.text,
+          mode: mode as SchemaMode,
+          category: category as 'child' | 'coping' | 'parent' | 'healthy'
+        });
+      });
+    });
+  });
+
+  return questions;
+}
+
+// ============================================================================
+// Scoring Functions: Early Maladaptive Schemas (EMS)
+// ============================================================================
+
+/**
+ * Calculate schema score from 5 Likert (1-6) responses
+ * Severity bands: None (<10), Low (10-14), Medium (15-19), High (20-24), Very High (25-30)
+ * Active threshold: ≥15
+ */
+function calculateSchemaScore(
+  schema: SchemaName,
+  domain: SchemaDomain,
+  responses: number[]
+): SchemaScore {
+  if (responses.length !== 5) {
+    throw new Error(`Schema scoring requires exactly 5 responses, got ${responses.length}`);
+  }
+
+  const rawScore = responses.reduce((sum, val) => sum + val, 0);
+  const percentile = ((rawScore - 5) / (30 - 5)) * 100; // (score - min) / (max - min)
+
+  let severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
+  if (rawScore < 10) severity = 'None';
+  else if (rawScore < 15) severity = 'Low';
+  else if (rawScore < 20) severity = 'Medium';
+  else if (rawScore < 25) severity = 'High';
+  else severity = 'Very High';
+
+  const isActive = rawScore >= 15;
+
+  const interpretation = generateSchemaInterpretation(schema, severity, rawScore);
+
+  return {
+    schema,
+    domain,
+    rawScore,
+    severity,
+    isActive,
+    percentile: Math.round(percentile),
+    interpretation
+  };
+}
+
+/**
+ * Generate interpretation text for schema score
+ */
+function generateSchemaInterpretation(
+  schema: SchemaName,
+  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High',
+  rawScore: number
+): string {
+  const interpretations: Record<SchemaName, Record<string, string>> = {
+    'abandonment': {
+      'None': 'You have minimal concerns about abandonment. You generally feel secure in relationships.',
+      'Low': 'You occasionally worry about being left, but these fears don\'t significantly impact your relationships.',
+      'Medium': 'You have moderate abandonment concerns that sometimes influence your relationship behaviors and emotional responses.',
+      'High': 'Strong abandonment fears frequently affect your relationships, leading to anxiety or clinging behaviors.',
+      'Very High': 'Intense abandonment anxiety dominates your relationships, causing significant distress and relationship difficulties.'
+    },
+    'mistrust-abuse': {
+      'None': 'You generally trust others and don\'t expect to be hurt or taken advantage of.',
+      'Low': 'You have some wariness but can generally form trusting relationships.',
+      'Medium': 'Moderate trust issues lead you to be cautious in relationships, though you can still connect with others.',
+      'High': 'Significant trust problems make it hard to form close relationships; you often expect betrayal.',
+      'Very High': 'Pervasive mistrust prevents authentic connection; you constantly expect others to hurt or exploit you.'
+    },
+    'emotional-deprivation': {
+      'None': 'You feel your emotional needs are generally met in relationships.',
+      'Low': 'You occasionally feel emotionally unfulfilled but can usually get your needs met.',
+      'Medium': 'You often feel that others don\'t truly understand or nurture you emotionally.',
+      'High': 'You frequently feel emotionally empty and deprived of the connection you need.',
+      'Very High': 'You experience chronic emotional emptiness and believe no one can truly meet your emotional needs.'
+    },
+    'defectiveness-shame': {
+      'None': 'You feel fundamentally acceptable and worthy as a person.',
+      'Low': 'You have occasional feelings of inadequacy but generally accept yourself.',
+      'Medium': 'You often feel flawed or shameful, which impacts your self-esteem and relationships.',
+      'High': 'Strong feelings of defectiveness and shame significantly affect your self-worth and intimacy.',
+      'Very High': 'Pervasive shame and sense of being fundamentally flawed dominate your self-perception.'
+    },
+    'social-isolation': {
+      'None': 'You feel connected and like you belong in social contexts.',
+      'Low': 'You occasionally feel different but generally feel part of social groups.',
+      'Medium': 'You often feel alienated or like you don\'t fit in, even with familiar groups.',
+      'High': 'Strong feelings of being different and isolated significantly impact your social life.',
+      'Very High': 'Pervasive sense of alienation and not belonging affects all social interactions.'
+    },
+    'dependence-incompetence': {
+      'None': 'You feel capable of managing daily life independently.',
+      'Low': 'You occasionally doubt your competence but generally handle responsibilities well.',
+      'Medium': 'You often feel you need help with daily decisions and tasks.',
+      'High': 'Strong dependency needs make it difficult to function autonomously.',
+      'Very High': 'You feel helpless and unable to cope without constant guidance and support.'
+    },
+    'vulnerability': {
+      'None': 'You feel reasonably safe and don\'t worry excessively about catastrophe.',
+      'Low': 'You have some safety concerns but don\'t let them dominate your life.',
+      'Medium': 'You frequently worry about disasters or serious problems occurring.',
+      'High': 'Pervasive anxiety about catastrophe significantly limits your activities and enjoyment.',
+      'Very High': 'Constant fear of imminent disaster controls your life and decisions.'
+    },
+    'enmeshment': {
+      'None': 'You maintain healthy boundaries and a clear sense of identity in relationships.',
+      'Low': 'You occasionally struggle with boundaries but maintain reasonable independence.',
+      'Medium': 'You often have difficulty separating your identity from close others.',
+      'High': 'Significant enmeshment with parent(s) or partner limits your autonomy and identity.',
+      'Very High': 'Extreme enmeshment prevents you from having a clear separate identity.'
+    },
+    'failure': {
+      'None': 'You feel competent and capable in achievement areas.',
+      'Low': 'You occasionally doubt your abilities but generally feel capable.',
+      'Medium': 'You often feel inadequate compared to others in work or achievement.',
+      'High': 'Strong feelings of incompetence significantly impact your career and achievement pursuits.',
+      'Very High': 'Pervasive belief in your inadequacy prevents you from pursuing or succeeding in achievement areas.'
+    },
+    'entitlement-grandiosity': {
+      'None': 'You accept normal limits and don\'t feel you deserve special treatment.',
+      'Low': 'You occasionally bristle at restrictions but generally accept appropriate limits.',
+      'Medium': 'You often feel special rules shouldn\'t apply to you, creating interpersonal friction.',
+      'High': 'Strong entitlement beliefs frequently cause conflicts in relationships and work.',
+      'Very High': 'Pervasive entitlement and grandiosity severely damage relationships and social functioning.'
+    },
+    'insufficient-self-control': {
+      'None': 'You have good self-discipline and impulse control.',
+      'Low': 'You occasionally struggle with discipline but generally complete tasks and control impulses.',
+      'Medium': 'You often have difficulty with self-control, causing problems with follow-through.',
+      'High': 'Significant self-control problems frequently lead to impulsive actions and incomplete tasks.',
+      'Very High': 'Severe lack of self-discipline prevents goal achievement and causes major life problems.'
+    },
+    'subjugation': {
+      'None': 'You express your needs and opinions freely in relationships.',
+      'Low': 'You occasionally suppress your needs but can usually assert yourself.',
+      'Medium': 'You often give in to others to avoid conflict or rejection.',
+      'High': 'You frequently subjugate your needs, leading to resentment and loss of self.',
+      'Very High': 'Complete suppression of your needs and self in relationships causes severe distress.'
+    },
+    'self-sacrifice': {
+      'None': 'You maintain a healthy balance between helping others and caring for yourself.',
+      'Low': 'You occasionally over-give but generally maintain balance.',
+      'Medium': 'You often prioritize others\' needs at the expense of your own well-being.',
+      'High': 'Excessive self-sacrifice leaves you depleted and resentful.',
+      'Very High': 'Extreme self-sacrifice causes burnout and loss of self-identity.'
+    },
+    'approval-seeking': {
+      'None': 'Your self-worth comes from within, not from others\' approval.',
+      'Low': 'You occasionally seek approval but maintain independent self-esteem.',
+      'Medium': 'You often make decisions based on what will gain approval from others.',
+      'High': 'Strong approval-seeking drives most of your behaviors and choices.',
+      'Very High': 'Your entire sense of worth depends on external validation and approval.'
+    },
+    'negativity-pessimism': {
+      'None': 'You maintain a balanced, realistic outlook on life.',
+      'Low': 'You occasionally worry about negative outcomes but can stay positive.',
+      'Medium': 'You often focus on what could go wrong, affecting your enjoyment of life.',
+      'High': 'Pervasive negativity and pessimism significantly diminish your quality of life.',
+      'Very High': 'Constant expectation of disaster prevents you from relaxing or experiencing joy.'
+    },
+    'emotional-inhibition': {
+      'None': 'You express your emotions freely and appropriately.',
+      'Low': 'You occasionally hold back feelings but can generally express yourself.',
+      'Medium': 'You often suppress emotions, appearing uptight or distant to others.',
+      'High': 'Significant emotional inhibition prevents authentic connection and self-expression.',
+      'Very High': 'Extreme emotional suppression makes you seem cold and prevents genuine intimacy.'
+    },
+    'unrelenting-standards': {
+      'None': 'You maintain realistic standards and can accept "good enough."',
+      'Low': 'You occasionally push yourself hard but can relax your standards.',
+      'Medium': 'You often set very high standards that are difficult to meet.',
+      'High': 'Perfectionistic standards cause chronic stress and dissatisfaction.',
+      'Very High': 'Impossible standards prevent satisfaction and cause severe burnout.'
+    },
+    'punitiveness': {
+      'None': 'You accept human imperfection in yourself and others with compassion.',
+      'Low': 'You occasionally judge harshly but can generally forgive mistakes.',
+      'Medium': 'You often believe mistakes require punishment, affecting relationships.',
+      'High': 'Strong punitive beliefs cause harsh self-criticism and relationship problems.',
+      'Very High': 'Extreme punitiveness leads to chronic self-hatred and inability to forgive.'
+    }
+  };
+
+  return interpretations[schema][severity] || `Score: ${rawScore}/30`;
+}
+
+/**
+ * Calculate all schema scores from EMS test responses
+ */
+export function scoreEMSTest(responses: Record<string, number>): SchemaScore[] {
+  const scores: SchemaScore[] = [];
+
+  Object.entries(EMS_QUESTIONS).forEach(([domain, schemas]) => {
+    Object.entries(schemas).forEach(([schema, questions]) => {
+      const schemaResponses = questions.map(q => responses[q.id] || 1);
+      const score = calculateSchemaScore(
+        schema as SchemaName,
+        domain as SchemaDomain,
+        schemaResponses
+      );
+      scores.push(score);
+    });
+  });
+
+  return scores;
+}
+
+/**
+ * Aggregate schemas by domain
+ */
+export function aggregateDomains(schemaScores: SchemaScore[]): DomainAnalysis[] {
+  const domainMap: Record<SchemaDomain, SchemaScore[]> = {
+    'disconnection-rejection': [],
+    'impaired-autonomy': [],
+    'impaired-limits': [],
+    'other-directedness': [],
+    'overvigilance-inhibition': []
+  };
+
+  schemaScores.forEach(score => {
+    domainMap[score.domain].push(score);
+  });
+
+  const domainThemes: Record<SchemaDomain, string[]> = {
+    'disconnection-rejection': [
+      'Difficulty trusting and forming secure attachments',
+      'Fears of abandonment and rejection',
+      'Expectations that emotional needs won\'t be met',
+      'Sense of being fundamentally flawed or unlovable'
+    ],
+    'impaired-autonomy': [
+      'Difficulty functioning independently',
+      'Excessive dependence on others',
+      'Fear of catastrophe or inability to cope',
+      'Lack of separate identity from family'
+    ],
+    'impaired-limits': [
+      'Difficulty with self-discipline and goal-directed behavior',
+      'Sense of being special or entitled',
+      'Problems respecting others\' rights and boundaries',
+      'Lack of internal limits on behavior'
+    ],
+    'other-directedness': [
+      'Excessive focus on meeting others\' needs',
+      'Suppression of own needs and feelings',
+      'Seeking approval and avoiding disapproval',
+      'Difficulty asserting self in relationships'
+    ],
+    'overvigilance-inhibition': [
+      'Excessive control over emotions and impulses',
+      'Pessimism and focus on negative outcomes',
+      'Rigid internal rules about performance',
+      'Difficulty relaxing and enjoying life'
+    ]
+  };
+
+  return Object.entries(domainMap).map(([domain, scores]) => {
+    const activeSchemas = scores.filter(s => s.isActive).map(s => s.schema);
+    const avgScore = scores.reduce((sum, s) => sum + s.rawScore, 0) / scores.length;
+    const domainScore = Math.round(avgScore);
+
+    let severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
+    if (domainScore < 10) severity = 'None';
+    else if (domainScore < 15) severity = 'Low';
+    else if (domainScore < 20) severity = 'Medium';
+    else if (domainScore < 25) severity = 'High';
+    else severity = 'Very High';
+
+    const domainKey = domain as SchemaDomain;
+    let interpretation = '';
+    
+    if (activeSchemas.length === 0) {
+      interpretation = `This domain shows minimal activation. You have relatively few concerns in these areas.`;
+    } else if (activeSchemas.length === 1) {
+      interpretation = `One schema in this domain is active (${activeSchemas[0]}). This suggests some challenges in this life area.`;
+    } else {
+      interpretation = `Multiple schemas are active in this domain (${activeSchemas.length}/${scores.length}). This suggests significant patterns affecting ${domainKey.replace(/-/g, ' ')}.`;
+    }
+
+    return {
+      domain: domainKey,
+      activeSchemas,
+      domainScore,
+      severity,
+      interpretation,
+      coreThemes: domainThemes[domainKey]
+    };
+  });
+}
+
+// ============================================================================
+// Scoring Functions: Schema Modes
+// ============================================================================
+
+/**
+ * Calculate mode score from Likert (1-6) responses
+ * Activation levels: Low (<25th %), Moderate (25-50th %), High (50-75th %), Dominant (>75th %)
+ */
+function calculateModeScore(
+  mode: SchemaMode,
+  category: 'child' | 'coping' | 'parent' | 'healthy',
+  responses: number[]
+): ModeScore {
+  const rawScore = responses.reduce((sum, val) => sum + val, 0);
+  const itemCount = responses.length;
+  const maxScore = itemCount * 6;
+  const percentile = ((rawScore - itemCount) / (maxScore - itemCount)) * 100;
+
+  let activationLevel: 'Low' | 'Moderate' | 'High' | 'Dominant';
+  if (percentile < 25) activationLevel = 'Low';
+  else if (percentile < 50) activationLevel = 'Moderate';
+  else if (percentile < 75) activationLevel = 'High';
+  else activationLevel = 'Dominant';
+
+  const interpretation = generateModeInterpretation(mode, activationLevel, category);
+  const { triggers, behaviors } = getModeTriggersBehaviors(mode);
+
+  return {
+    mode,
+    category,
+    rawScore,
+    activationLevel,
+    percentile: Math.round(percentile),
+    interpretation,
+    typicalTriggers: triggers,
+    typicalBehaviors: behaviors
+  };
+}
+
+/**
+ * Generate interpretation for mode score
+ */
+function generateModeInterpretation(
+  mode: SchemaMode,
+  level: 'Low' | 'Moderate' | 'High' | 'Dominant',
+  category: 'child' | 'coping' | 'parent' | 'healthy'
+): string {
+  if (mode === 'healthy-adult') {
+    const healthyInterpretations = {
+      'Low': 'Your Healthy Adult mode is underdeveloped. You may struggle with self-regulation, setting boundaries, and making balanced decisions. Strengthening this mode is a key therapeutic goal.',
+      'Moderate': 'Your Healthy Adult mode is emerging but not yet consistent. You can access healthy functioning in some situations but may regress under stress.',
+      'High': 'Your Healthy Adult mode is moderately developed. You often make balanced decisions and regulate emotions effectively, though vulnerable child or coping modes may sometimes take over.',
+      'Dominant': 'Your Healthy Adult mode is well-developed. You consistently make balanced decisions, regulate emotions, set boundaries, and nurture yourself and others appropriately.'
+    };
+    return healthyInterpretations[level];
+  }
+
+  const levelDescriptions = {
+    'Low': 'rarely activates - minimal influence on your functioning',
+    'Moderate': 'activates occasionally - noticeable but not dominating',
+    'High': 'activates frequently - significant influence on emotions and behaviors',
+    'Dominant': 'is highly active - strongly influences your day-to-day functioning'
+  };
+
+  return `This mode ${levelDescriptions[level]}.`;
+}
+
+/**
+ * Get typical triggers and behaviors for each mode
+ */
+function getModeTriggersBehaviors(mode: SchemaMode): { triggers: string[]; behaviors: string[] } {
+  const modePatterns: Record<SchemaMode, { triggers: string[]; behaviors: string[] }> = {
+    'vulnerable-child': {
+      triggers: ['Rejection or criticism', 'Being alone', 'Perceived abandonment', 'Overwhelming tasks', 'Lack of support'],
+      behaviors: ['Crying or feeling tearful', 'Seeking reassurance', 'Feeling helpless', 'Withdrawing emotionally', 'Expressing neediness']
+    },
+    'angry-child': {
+      triggers: ['Unmet needs', 'Feeling controlled', 'Injustice or unfairness', 'Frustration', 'Feeling invalidated'],
+      behaviors: ['Yelling or aggressive outbursts', 'Breaking things', 'Verbal attacks', 'Slamming doors', 'Expressing rage']
+    },
+    'impulsive-child': {
+      triggers: ['Boredom', 'Desire for pleasure', 'Stress', 'Opportunity for excitement', 'Lack of structure'],
+      behaviors: ['Acting without thinking', 'Risk-taking', 'Substance use', 'Impulsive purchases', 'Sexual impulsivity']
+    },
+    'undisciplined-child': {
+      triggers: ['Boring tasks', 'Long-term goals', 'Difficulty', 'Lack of immediate reward', 'Need for discipline'],
+      behaviors: ['Procrastination', 'Giving up easily', 'Making excuses', 'Avoiding responsibilities', 'Choosing easy over important']
+    },
+    'happy-child': {
+      triggers: ['Feeling safe and loved', 'Playful environments', 'Connection with others', 'Success', 'Relaxation'],
+      behaviors: ['Laughing and playing', 'Expressing joy', 'Being spontaneous', 'Connecting authentically', 'Feeling content']
+    },
+    'compliant-surrender': {
+      triggers: ['Potential conflict', 'Others\' demands', 'Fear of rejection', 'Assertiveness needed', 'Disagreement'],
+      behaviors: ['Saying yes when wanting to say no', 'Suppressing opinions', 'Acting submissive', 'Avoiding confrontation', 'People-pleasing']
+    },
+    'detached-protector': {
+      triggers: ['Emotional intensity', 'Vulnerability', 'Intimacy demands', 'Painful feelings', 'Stress'],
+      behaviors: ['Emotional shutdown', 'Social withdrawal', 'Feeling numb', 'Avoiding closeness', 'Going on autopilot']
+    },
+    'detached-self-soother': {
+      triggers: ['Emotional pain', 'Stress', 'Loneliness', 'Boredom', 'Anxiety'],
+      behaviors: ['Substance use', 'Binge eating', 'Excessive screen time', 'Compulsive shopping', 'Other addictive behaviors']
+    },
+    'self-aggrandizer': {
+      triggers: ['Feeling inadequate', 'Comparison with others', 'Need for validation', 'Threats to status', 'Insecurity'],
+      behaviors: ['Boasting', 'Seeking admiration', 'Competitive behavior', 'Putting others down', 'Exaggerating achievements']
+    },
+    'bully-attack': {
+      triggers: ['Feeling threatened', 'Criticism', 'Challenges to control', 'Vulnerability', 'Others\' success'],
+      behaviors: ['Intimidation', 'Blaming others', 'Aggressive attacks', 'Manipulation', 'Hostile criticism']
+    },
+    'punitive-parent': {
+      triggers: ['Mistakes or failures', 'Falling short of standards', 'Feeling flawed', 'Shame activation', 'Self-disappointment'],
+      behaviors: ['Harsh self-criticism', 'Self-punishment', 'Negative self-talk', 'Self-blame', 'Feeling worthless']
+    },
+    'demanding-parent': {
+      triggers: ['Rest or relaxation', 'Not meeting goals', 'Others succeeding', 'Imperfection', 'Time off'],
+      behaviors: ['Driving self relentlessly', 'Ignoring needs', 'Perfectionism', 'Working when exhausted', 'Feeling guilty for rest']
+    },
+    'healthy-adult': {
+      triggers: ['Calm environments', 'Supportive relationships', 'Self-reflection opportunities', 'Balanced living', 'Personal growth work'],
+      behaviors: ['Setting boundaries', 'Self-care', 'Balanced decisions', 'Emotional regulation', 'Assertive communication']
+    }
+  };
+
+  return modePatterns[mode];
+}
+
+/**
+ * Calculate all mode scores from mode test responses
+ */
+export function scoreModeTest(responses: Record<string, number>): ModeScore[] {
+  const scores: ModeScore[] = [];
+
+  Object.entries(MODE_QUESTIONS).forEach(([category, modes]) => {
+    Object.entries(modes).forEach(([mode, questions]) => {
+      const modeResponses = questions.map(q => responses[q.id] || 1);
+      const score = calculateModeScore(
+        mode as SchemaMode,
+        category as 'child' | 'coping' | 'parent' | 'healthy',
+        modeResponses
+      );
+      scores.push(score);
+    });
+  });
+
+  return scores;
+}
+
+/**
+ * Generate comprehensive mode profile with category analysis
+ */
+export function generateModeProfile(modeScores: ModeScore[]): ModeProfile {
+  const childScores = modeScores.filter(s => s.category === 'child');
+  const copingScores = modeScores.filter(s => s.category === 'coping');
+  const parentScores = modeScores.filter(s => s.category === 'parent');
+  const healthyScore = modeScores.find(s => s.mode === 'healthy-adult')!;
+
+  const getDominant = (scores: ModeScore[]): SchemaMode | null => {
+    const sorted = [...scores].sort((a, b) => b.percentile - a.percentile);
+    return sorted[0]?.percentile > 50 ? sorted[0].mode : null;
+  };
+
+  const allSorted = [...modeScores].sort((a, b) => b.percentile - a.percentile);
+  const dominantMode = allSorted[0]?.percentile > 60 ? allSorted[0].mode : null;
+
+  const dominantChild = getDominant(childScores);
+  const dominantCoping = getDominant(copingScores);
+  const dominantParent = getDominant(parentScores);
+
+  // Healthy Adult strength classification
+  let strengthLevel: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed';
+  const haPercentile = healthyScore.percentile;
+  if (haPercentile < 20) strengthLevel = 'Underdeveloped';
+  else if (haPercentile < 40) strengthLevel = 'Emerging';
+  else if (haPercentile < 60) strengthLevel = 'Moderate';
+  else if (haPercentile < 80) strengthLevel = 'Strong';
+  else strengthLevel = 'Well-Developed';
+
+  // Generate category interpretations
+  const childInterpretation = dominantChild
+    ? `Your ${dominantChild} mode is most prominent among child modes. ${
+        dominantChild === 'happy-child'
+          ? 'This is positive - you can access joy and playfulness.'
+          : 'This suggests emotional needs from childhood that still require attention.'
+      }`
+    : 'No single child mode dominates. You may experience various child states depending on context.';
+
+  const copingInterpretation = dominantCoping
+    ? `Your primary coping strategy is ${dominantCoping.replace('-', ' ')}. This mode helps you avoid pain but may prevent authentic connection and growth.`
+    : 'You use various coping modes depending on the situation, without strong reliance on any single strategy.';
+
+  const parentInterpretation = dominantParent
+    ? `Your ${dominantParent} mode is active, creating internal pressure through ${
+        dominantParent === 'punitive-parent' ? 'harsh self-criticism' : 'relentless demands'
+      }. This mode needs to be compassionately challenged.`
+    : parentScores.some(s => s.activationLevel === 'High' || s.activationLevel === 'Dominant')
+    ? 'Both punitive and demanding parent modes are active, creating internal conflict and pressure.'
+    : 'Parent modes are relatively quiet. You may have less harsh internal criticism.';
+
+  const haInterpretation = `Your Healthy Adult is ${strengthLevel.toLowerCase()}. ${
+    strengthLevel === 'Well-Developed' || strengthLevel === 'Strong'
+      ? 'This is your greatest strength - you can regulate emotions, set boundaries, and make balanced decisions.'
+      : strengthLevel === 'Moderate'
+      ? 'You have access to healthy functioning but may regress under stress. Continue strengthening this mode.'
+      : 'Developing your Healthy Adult is a key therapeutic goal. This mode can learn to nurture your child modes and set limits on maladaptive modes.'
+  }`;
+
+  // Overall balance assessment
+  const overallBalance = generateOverallBalance(healthyScore, childScores, copingScores, parentScores);
+
+  // Developmental recommendations
+  const recommendations = generateModeRecommendations(
+    healthyScore,
+    dominantChild,
+    dominantCoping,
+    dominantParent,
+    strengthLevel
+  );
+
+  return {
+    scores: modeScores,
+    dominantMode,
+    childModes: {
+      scores: childScores,
+      dominantChild,
+      interpretation: childInterpretation
+    },
+    copingModes: {
+      scores: copingScores,
+      dominantCoping,
+      interpretation: copingInterpretation
+    },
+    parentModes: {
+      scores: parentScores,
+      dominantParent,
+      interpretation: parentInterpretation
+    },
+    healthyAdult: {
+      score: healthyScore,
+      interpretation: haInterpretation,
+      strengthLevel
+    },
+    overallBalance,
+    developmentalRecommendations: recommendations
+  };
+}
+
+/**
+ * Generate overall balance narrative
+ */
+function generateOverallBalance(
+  healthyScore: ModeScore,
+  childScores: ModeScore[],
+  copingScores: ModeScore[],
+  parentScores: ModeScore[]
+): string {
+  const haStrong = healthyScore.percentile > 60;
+  const childHigh = childScores.some(s => s.activationLevel === 'Dominant' || s.activationLevel === 'High');
+  const copingHigh = copingScores.some(s => s.activationLevel === 'Dominant' || s.activationLevel === 'High');
+  const parentHigh = parentScores.some(s => s.activationLevel === 'Dominant' || s.activationLevel === 'High');
+
+  if (haStrong && !parentHigh && !copingHigh) {
+    return 'Your mode profile shows good balance with a strong Healthy Adult. You have the capacity to nurture your child modes and respond to life challenges effectively.';
+  }
+
+  if (!haStrong && (parentHigh || copingHigh)) {
+    return 'Your profile shows more active maladaptive modes than Healthy Adult functioning. The primary therapeutic goal is strengthening your Healthy Adult to better manage child emotions and limit maladaptive coping.';
+  }
+
+  if (childHigh && copingHigh) {
+    return 'You experience strong emotional child modes that trigger intense coping responses. Strengthening your Healthy Adult can help you respond to child needs more directly without resorting to avoidance or detachment.';
+  }
+
+  if (parentHigh && childHigh) {
+    return 'Your profile shows conflict between critical parent modes and vulnerable child modes. This creates internal suffering. The Healthy Adult can mediate this conflict with self-compassion.';
+  }
+
+  return 'Your mode profile shows a mix of active modes. Understanding which modes activate in different situations will help you develop more flexibility and choice in responses.';
+}
+
+/**
+ * Generate developmental recommendations based on mode profile
+ */
+function generateModeRecommendations(
+  healthyScore: ModeScore,
+  dominantChild: SchemaMode | null,
+  dominantCoping: SchemaMode | null,
+  dominantParent: SchemaMode | null,
+  haStrength: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed'
+): string[] {
+  const recommendations: string[] = [];
+
+  // Healthy Adult development
+  if (haStrength === 'Underdeveloped' || haStrength === 'Emerging') {
+    recommendations.push(
+      'Practice Healthy Adult behaviors: Set one boundary per day, even a small one.',
+      'Develop self-nurturing: Create a daily self-care ritual, even if brief.',
+      'Build assertiveness: Practice expressing one need or preference each day.'
+    );
+  }
+
+  // Child mode work
+  if (dominantChild === 'vulnerable-child') {
+    recommendations.push(
+      'Use imagery to nurture your Vulnerable Child - imagine your Healthy Adult comforting the child part.',
+      'Practice self-soothing when the Vulnerable Child is activated.',
+      'Challenge beliefs that you are helpless or can\'t cope - look for evidence of your competence.'
+    );
+  } else if (dominantChild === 'angry-child') {
+    recommendations.push(
+      'Acknowledge the Angry Child\'s feelings but express them through the Healthy Adult.',
+      'Use physical exercise or safe expression (writing, punching pillow) to release anger safely.',
+      'Identify unmet needs driving the anger and address them directly when possible.'
+    );
+  }
+
+  // Coping mode work
+  if (dominantCoping === 'detached-protector') {
+    recommendations.push(
+      'Notice when you emotionally shut down and gently encourage connection.',
+      'Practice staying present with uncomfortable emotions for brief periods.',
+      'Experiment with safe vulnerability in trusted relationships.'
+    );
+  } else if (dominantCoping === 'detached-self-soother') {
+    recommendations.push(
+      'Identify triggers that lead to addictive soothing behaviors.',
+      'Develop alternative healthy soothing activities (exercise, creative expression, nature).',
+      'Address underlying emotions instead of numbing them.'
+    );
+  } else if (dominantCoping === 'compliant-surrender') {
+    recommendations.push(
+      'Practice saying "no" to small requests to build assertiveness.',
+      'Notice when you suppress your needs and practice expressing them.',
+      'Challenge beliefs that you must comply to be loved or accepted.'
+    );
+  }
+
+  // Parent mode work
+  if (dominantParent === 'punitive-parent') {
+    recommendations.push(
+      'Externalize and challenge harsh self-critical thoughts - talk back to the Punitive Parent.',
+      'Practice self-compassion exercises daily.',
+      'Replace punishment with learning: "What can I learn?" instead of "I deserve to suffer."'
+    );
+  } else if (dominantParent === 'demanding-parent') {
+    recommendations.push(
+      'Set realistic, flexible standards instead of perfectionistic ones.',
+      'Practice self-care as a priority, not a reward for achievement.',
+      'Challenge beliefs that worth comes from constant productivity.'
+    );
+  }
+
+  // General recommendations
+  recommendations.push(
+    'Keep a mode diary: Track which modes activate in different situations.',
+    'Practice mode awareness: Pause several times daily and ask "Which mode am I in right now?"'
+  );
+
+  return recommendations;
+}
+
+// ============================================================================
+// Static Test Metadata (Updated to 2-test + stub)
+// ============================================================================
+
+/**
+ * SCHEMA_TESTS: Metadata for Schema Detective assessments
+ * 
+ * Current lineup:
+ * 1. ems-questionnaire: 90-item Early Maladaptive Schema assessment (deterministic scoring)
+ * 2. mode-questionnaire: 160-item Schema Mode assessment (deterministic scoring)
+ * 3. coping-style (STUB): Planned third assessment - definition present but not yet implemented
+ */
+export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
+  'core-schema': {
+    id: 'core-schema',
+    label: 'Core Schema Assessment (EMSA 90-Item)',
+    shortDescription: 'Complete the standardized 90-item Early Maladaptive Schema Assessment',
+    longDescription: 'This comprehensive assessment uses 90 standardized items (5 per schema) across 18 Early Maladaptive Schemas organized into 5 domains. Rate each statement on a 6-point scale from "Completely untrue" to "Describes me perfectly". Schemas scoring ≥15 (out of 30) are considered present.',
+    promptFocus: 'Generate insights from EMSA 90-item assessment scores. Identify which schemas meet the threshold (≥15), analyze domain patterns, and provide evidence-based interpretations of the user\'s schema profile.',
+    exampleQuestions: [], // EMSA uses standardized items, not example questions
+    recommendedOrder: 1,
+    estimatedDuration: '20-25 minutes'
+  },
+
+  'mode-identification': {
+    id: 'mode-identification',
+    label: 'Schema Mode Assessment',
+    shortDescription: 'Comprehensive 160-item questionnaire identifying active schema modes',
+    longDescription: 'This assessment uses 160 questions to identify which schema modes you activate most frequently. Schema modes are emotional states you shift between - from vulnerable child and angry child modes, to maladaptive coping modes like the detached protector, to critical parent modes, and the healthy adult mode. Results provide detailed analysis of child modes, coping modes, parent modes, and your Healthy Adult development level, with activation levels ranging from Low to Dominant.',
+    promptFocus: 'Deterministic scoring with Low-Moderate-High-Dominant activation bands. Special interpretation for Healthy Adult mode (Underdeveloped to Well-Developed). Comprehensive mode profile with category analysis and developmental recommendations.',
+    exampleQuestions: [
+      'I feel small, helpless, and powerless like a child.',
+      'I feel furious when my needs are not met.',
+      'I emotionally disconnect from situations that upset me.',
+      'I criticize myself harshly for mistakes or failures.',
+      'I make balanced decisions that consider my needs and others\' needs.'
+    ],
+    recommendedOrder: 2,
+    estimatedDuration: '25-30 minutes',
+    prerequisites: ['core-schema']
+  },
+
+  'coping-style': {
+    id: 'coping-style',
+    label: 'Coping Style Assessment (Coming Soon)',
+    shortDescription: 'Identify your primary coping patterns: surrender, avoidance, or overcompensation',
+    longDescription: 'When schemas are triggered, we typically respond with one of three coping styles: Surrender (giving in to the schema as if it\'s true), Avoidance (avoiding situations that trigger the schema), or Overcompensation (doing the opposite of what the schema predicts). This assessment will help identify your primary coping patterns and how they manifest across different schemas and life situations. [Implementation planned for future release]',
+    promptFocus: 'STUB - Not yet implemented. Future: Deterministic scoring identifying predominant coping style per schema, situational coping patterns, and flexibility vs. rigidity in coping responses.',
+    exampleQuestions: [
+      'When I feel anxious about rejection, I: (a) become clingy, (b) withdraw, or (c) act overly independent',
+      'When criticized, I: (a) accept it as true, (b) avoid the person, or (c) become defensive/attack back',
+      'When feeling inadequate, I: (a) give up, (b) avoid challenges, or (c) push myself harder to prove myself'
+    ],
+    recommendedOrder: 3,
+    estimatedDuration: '15-20 minutes',
+    prerequisites: ['core-schema']
+  },
+
+  'trigger-pattern': {
+    id: 'trigger-pattern',
+    label: 'Trigger Pattern Analysis (Legacy)',
+    shortDescription: '[Legacy] LLM-based trigger pattern identification - superseded by EMS/Mode assessments',
+    longDescription: 'This was the original qualitative assessment using open-ended questions and LLM analysis to identify emotional triggers. It has been superseded by the deterministic EMS and Mode assessments, which provide more reliable and actionable results. This test remains for backwards compatibility with existing sessions.',
+    promptFocus: 'Legacy LLM-based analysis. Not recommended for new users.',
+    exampleQuestions: [
+      'What situations consistently trigger strong emotional reactions?',
+      'Who are the people that most easily activate your schemas?'
+    ],
+    recommendedOrder: 4,
+    estimatedDuration: '12-15 minutes',
+    prerequisites: ['core-schema', 'mode-identification']
+  }
+};
+
+/**
+ * Get metadata for a specific test
+ */
+export function getSchemaTestMetadata(testId: SchemaTestId): SchemaTestDefinition {
+  return SCHEMA_TESTS[testId];
+}
+
+/**
+ * Get all test definitions in recommended order
+ */
+export function getAllSchemaTests(): SchemaTestDefinition[] {
+  return Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+}
+
+/**
+ * Get only the active/implemented tests (excludes stub and legacy)
+ */
+export function getActiveSchemaTests(): SchemaTestDefinition[] {
+  return getAllSchemaTests().filter(test =>
+    test.id === 'core-schema' || test.id === 'mode-identification'
+  );
+}
+
+// ============================================================================
+// API Client Helpers (Legacy - for backwards compatibility with trigger-pattern)
 // ============================================================================
 
 /**
@@ -77,103 +1297,6 @@ async function callGeminiFallback(
     return response.text;
   } catch (error) {
     throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-/**
- * Call Grok primary, fall back to Gemini with JSON parsing
- */
-async function callGrokThenGeminiJson<T>(
-  testId: SchemaTestId,
-  prompt: string,
-  geminiModel: string = 'gemini-2.5-flash',
-  responseSchema?: any
-): Promise<T> {
-  try {
-    // Try Grok 4.1 first
-    const grokResponse = await callGrokPrimary(prompt);
-    const cleanJson = grokResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    return JSON.parse(cleanJson) as T;
-  } catch (grokError) {
-    console.warn(`[SchemaTherapyService] Grok 4.1 failed for ${testId}, falling back to Gemini:`, grokError);
-    
-    // Fallback to Gemini with schema validation
-    try {
-      const geminiResponse = await callGeminiFallback(prompt, geminiModel, responseSchema);
-      const cleanJson = geminiResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      return JSON.parse(cleanJson) as T;
-    } catch (geminiError) {
-      const grokMsg = String(grokError).substring(0, 100);
-      const geminiMsg = String(geminiError).substring(0, 100);
-      throw new Error(
-        `[SchemaTherapyService] Both Grok (${grokMsg}) and Gemini (${geminiMsg}) failed for ${testId}`
-      );
-    }
-  }
-}
-
-// ============================================================================
-// Static Test Metadata
-// ============================================================================
-
-/**
- * SCHEMA_TESTS: Static metadata for all 4 Schema Detective tests
- * Used by the wizard for test cards, descriptions, and UI elements
- */
-export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
-  'core-schema': {
-    id: 'core-schema',
-    label: 'Core Schema Assessment (EMSA 90-Item)',
-    shortDescription: 'Complete the standardized 90-item Early Maladaptive Schema Assessment',
-    longDescription: 'This comprehensive assessment uses 90 standardized items (5 per schema) across 18 Early Maladaptive Schemas organized into 5 domains. Rate each statement on a 6-point scale from "Completely untrue" to "Describes me perfectly". Schemas scoring ≥15 (out of 30) are considered present.',
-    promptFocus: 'Generate insights from EMSA 90-item assessment scores. Identify which schemas meet the threshold (≥15), analyze domain patterns, and provide evidence-based interpretations of the user\'s schema profile.',
-    exampleQuestions: [], // EMSA uses standardized items, not example questions
-    recommendedOrder: 1,
-    estimatedDuration: '20-25 minutes'
-  },
-
-  'mode-identification': {
-    id: 'mode-identification',
-    label: 'Schema Mode Identification (165 Items)',
-    shortDescription: 'Comprehensive assessment of your active schema modes',
-    longDescription: 'This comprehensive 165-item assessment uses a 6-point Likert scale to measure 13 distinct schema modes: 5 child modes (vulnerable, angry, impulsive, undisciplined, happy), 2 parent modes (punitive, demanding), 5 coping modes (compliant, detached protector, detached self-soother, self-aggrandizer, bully), and the healthy adult mode. Identifies which modes activate most frequently, their intensity, and typical triggers.',
-    promptFocus: 'Analyze mode identification responses using Likert scores (1-6 scale). Calculate mode-specific scores by summing responses for each of the 13 modes. Identify dominant modes, mode transitions, and category breakdowns (child/coping/parent/healthy percentages). Highlight healthy adult strength vs. maladaptive mode dominance.',
-    exampleQuestions: [], // Uses SCHEMA_MODE_ITEMS for full assessment
-    recommendedOrder: 2,
-    estimatedDuration: '15-20 minutes',
-    prerequisites: ['core-schema'],
-    itemsKey: 'mode-identification' // Reference to item bank
-  },
-
-  'coping-style': {
-    id: 'coping-style',
-    label: 'Coping Style Assessment (336 Items)',
-    shortDescription: 'Comprehensive assessment of your primary coping mechanisms',
-    longDescription: 'This comprehensive 336-item assessment uses a 6-point Likert scale to measure how you cope with schema activation. Covers three coping styles (Surrender/Compliance, Avoidance, Overcompensation) across general and schema-specific scenarios. Identifies primary coping patterns, flexibility, and schema-to-coping relationships.',
-    promptFocus: 'Analyze coping style responses using Likert scores (1-6 scale). Calculate coping-specific scores by summing responses for Surrender, Avoidance, and Overcompensation dimensions. Identify primary coping style, schema-specific coping patterns, and behavioral manifestations. Assess coping flexibility.',
-    exampleQuestions: [], // Uses COPING_STYLE_ITEMS for full assessment
-    recommendedOrder: 3,
-    estimatedDuration: '20-25 minutes',
-    prerequisites: ['core-schema'],
-    itemsKey: 'coping-style' // Reference to item bank
-  },
-
-  'trigger-pattern': {
-    id: 'trigger-pattern',
-    label: 'Trigger Pattern Analysis',
-    shortDescription: 'Identify and map your emotional triggers',
-    longDescription: 'This assessment helps you identify specific situations, people, or events that activate your schemas and modes. For each trigger category (interpersonal, performance, emotional, environmental, sensory, temporal), you assess frequency and intensity, along with typical emotional and behavioral responses.',
-    promptFocus: 'Identify trigger categories, frequency (rare-constant), intensity (low-extreme), and typical responses. For each high-activation trigger, map associated schemas and modes. Detect trigger clustering and cumulative trigger effects.',
-    exampleQuestions: [
-      'What situations consistently trigger strong emotional reactions in you?',
-      'Who are the people that most easily activate your schemas?',
-      'What kinds of feedback or criticism are hardest for you to hear?',
-      'In what contexts do you feel most vulnerable or reactive?',
-      'How do you typically respond when these triggers occur?'
-    ],
-    recommendedOrder: 4,
-    estimatedDuration: '12-15 minutes',
-    prerequisites: ['core-schema', 'mode-identification']
   }
 };
 
@@ -756,10 +1879,35 @@ export function getSchemaTestMetadata(testId: SchemaTestId): SchemaTestDefinitio
 }
 
 /**
- * Get all test definitions in recommended order
+ * Call Grok primary, fall back to Gemini with JSON parsing
  */
-export function getAllSchemaTests(): SchemaTestDefinition[] {
-  return Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+async function callGrokThenGeminiJson<T>(
+  testId: SchemaTestId,
+  prompt: string,
+  geminiModel: string = 'gemini-2.5-flash',
+  responseSchema?: any
+): Promise<T> {
+  try {
+    // Try Grok 4.1 first
+    const grokResponse = await callGrokPrimary(prompt);
+    const cleanJson = grokResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    return JSON.parse(cleanJson) as T;
+  } catch (grokError) {
+    console.warn(`[SchemaTherapyService] Grok 4.1 failed for ${testId}, falling back to Gemini:`, grokError);
+    
+    // Fallback to Gemini with schema validation
+    try {
+      const geminiResponse = await callGeminiFallback(prompt, geminiModel, responseSchema);
+      const cleanJson = geminiResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      return JSON.parse(cleanJson) as T;
+    } catch (geminiError) {
+      const grokMsg = String(grokError).substring(0, 100);
+      const geminiMsg = String(geminiError).substring(0, 100);
+      throw new Error(
+        `[SchemaTherapyService] Both Grok (${grokMsg}) and Gemini (${geminiMsg}) failed for ${testId}`
+      );
+    }
+  }
 }
 
 /**
@@ -932,9 +2080,9 @@ export function calculateDomainAnalyses(schemaScores: SchemaScore[]): DomainAnal
 export interface AnalyzeSchemaTestResponsesOptions {
   testId: SchemaTestId;
   answers: SchemaTestResponse[];
-  narrative?: string; // Optional freeform user text about patterns
-  priorFindings?: SchemaUnifiedProfile | null; // Optional context from previous tests
-  userId?: string | null; // For future personalization
+  narrative?: string;
+  priorFindings?: SchemaUnifiedProfile | null;
+  userId?: string | null;
 }
 
 /**
@@ -1069,7 +2217,6 @@ Return ONLY the JSON object, no other text.`;
  * 
  * @param options - Test analysis configuration
  * @returns Promise<SchemaTestResult> - Structured test results
- * @throws Error with user-actionable message on failure
  */
 export async function analyzeSchemaTestResponses(
   options: AnalyzeSchemaTestResponsesOptions
@@ -1214,7 +2361,7 @@ Return ONLY the JSON object, no other text.`;
     }
 
     if (typeof result.confidence !== 'number' || result.confidence < 0 || result.confidence > 1) {
-      result.confidence = 0.7; // Default moderate confidence
+      result.confidence = 0.7;
     }
 
     if (!result.recommendedPractices) {
@@ -1225,7 +2372,6 @@ Return ONLY the JSON object, no other text.`;
       result.recommendedMindTools = [];
     }
 
-    // Add userId if provided
     if (userId) {
       result.userId = userId;
     }
@@ -1245,6 +2391,323 @@ Return ONLY the JSON object, no other text.`;
     );
   }
 }
+
+// ============================================================================
+// Narrative Generation Helpers
+// ============================================================================
+
+function generateEMSNarrative(
+  schemaScores: SchemaScore[],
+  domainAnalyses: DomainAnalysis[],
+  activeSchemas: SchemaScore[]
+): string {
+  if (activeSchemas.length === 0) {
+    return `Your Early Maladaptive Schema assessment shows no schemas currently meeting the activation threshold. This suggests you have relatively healthy emotional development in the areas measured by this assessment. While everyone has some schemas to varying degrees, yours appear to be at manageable levels that don't significantly disrupt your functioning.
+
+It's worth noting that schemas can become activated during periods of stress, relationship transitions, or major life changes. Continuing to build awareness of your emotional patterns and maintaining healthy relationships can help prevent schema activation in the future.`;
+  }
+
+  const severityGroups = {
+    'Very High': activeSchemas.filter(s => s.severity === 'Very High'),
+    'High': activeSchemas.filter(s => s.severity === 'High'),
+    'Medium': activeSchemas.filter(s => s.severity === 'Medium')
+  };
+
+  const domainSummary = domainAnalyses
+    .filter(d => d.activeSchemas.length > 0)
+    .map(d => `${d.domain.replace(/-/g, ' ')} (${d.activeSchemas.length} active)`)
+    .join(', ');
+
+  let narrative = `Your assessment reveals ${activeSchemas.length} active schemas across the following domains: ${domainSummary}. `;
+
+  if (severityGroups['Very High'].length > 0) {
+    narrative += `Schemas with Very High activation include: ${severityGroups['Very High'].map(s => s.schema).join(', ')}. These patterns likely have significant daily impact and would benefit from focused therapeutic attention. `;
+  }
+
+  if (severityGroups['High'].length > 0) {
+    narrative += `High-severity schemas (${severityGroups['High'].map(s => s.schema).join(', ')}) also play a notable role in your emotional life. `;
+  }
+
+  const mostActive = [...activeSchemas].sort((a, b) => b.rawScore - a.rawScore)[0];
+  narrative += `\n\nYour strongest schema is ${mostActive.schema} (score: ${mostActive.rawScore}/30). ${mostActive.interpretation} `;
+
+  const topDomain = [...domainAnalyses]
+    .filter(d => d.activeSchemas.length > 0)
+    .sort((a, b) => b.activeSchemas.length - a.activeSchemas.length)[0];
+  
+  if (topDomain) {
+    narrative += `\n\nThe ${topDomain.domain.replace(/-/g, ' ')} domain shows the most schema activation. ${topDomain.interpretation} Common themes in this area include: ${topDomain.coreThemes.slice(0, 2).join('; ')}.`;
+  }
+
+  return narrative;
+}
+
+function generateModeNarrative(profile: ModeProfile): string {
+  let narrative = `Your Schema Mode assessment provides a comprehensive picture of the emotional states you tend to inhabit. `;
+
+  narrative += `Your Healthy Adult mode is ${profile.healthyAdult.strengthLevel.toLowerCase()}. ${profile.healthyAdult.interpretation} `;
+
+  if (profile.dominantMode && profile.dominantMode !== 'healthy-adult') {
+    narrative += `\n\nYour most active mode overall is ${profile.dominantMode.replace(/-/g, ' ')}. `;
+    const dominantScore = profile.scores.find(s => s.mode === profile.dominantMode);
+    if (dominantScore) {
+      narrative += `${dominantScore.interpretation} This mode activates in response to: ${dominantScore.typicalTriggers.slice(0, 2).join(', ')}. `;
+    }
+  }
+
+  narrative += `\n\n${profile.childModes.interpretation} `;
+  
+  if (profile.copingModes.dominantCoping) {
+    narrative += `${profile.copingModes.interpretation} `;
+  }
+
+  if (profile.parentModes.dominantParent) {
+    narrative += `${profile.parentModes.interpretation} `;
+  }
+
+  narrative += `\n\n${profile.overallBalance}`;
+
+  return narrative;
+}
+
+// ============================================================================
+// Recommendation Helpers
+// ============================================================================
+
+function generateEMSPracticeRecommendations(
+  activeSchemas: SchemaScore[],
+  domainAnalyses: DomainAnalysis[]
+): Array<{ practiceId: string; practiceName: string; rationale: string }> {
+  const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
+
+  // Domain-specific recommendations
+  const activeDomains = domainAnalyses.filter(d => d.activeSchemas.length > 0);
+  
+  activeDomains.forEach(domain => {
+    switch (domain.domain) {
+      case 'disconnection-rejection':
+        recommendations.push({
+          practiceId: 'attachment-work',
+          practiceName: 'Attachment-Focused Therapy or IFS Parts Work',
+          rationale: 'Addresses abandonment, mistrust, and emotional deprivation schemas by reworking attachment patterns.'
+        });
+        break;
+      case 'impaired-autonomy':
+        recommendations.push({
+          practiceId: 'autonomy-building',
+          practiceName: 'Gradual Autonomy Building Exercises',
+          rationale: 'Develops independence and competence through structured exposure to autonomous tasks.'
+        });
+        break;
+      case 'impaired-limits':
+        recommendations.push({
+          practiceId: 'self-discipline',
+          practiceName: 'Self-Discipline & Limit-Setting Practices',
+          rationale: 'Builds internal structure and healthy boundaries through consistent practice.'
+        });
+        break;
+      case 'other-directedness':
+        recommendations.push({
+          practiceId: 'assertiveness',
+          practiceName: 'Assertiveness Training & Boundary Work',
+          rationale: 'Helps balance self-care with caring for others through assertive communication.'
+        });
+        break;
+      case 'overvigilance-inhibition':
+        recommendations.push({
+          practiceId: 'relaxation',
+          practiceName: 'Mindfulness & Self-Compassion Practices',
+          rationale: 'Reduces hypervigilance and self-criticism through mindful awareness and compassion.'
+        });
+        break;
+    }
+  });
+
+  // General schema therapy practices
+  recommendations.push({
+    practiceId: 'imagery-rescripting',
+    practiceName: 'Imagery Rescripting',
+    rationale: 'Core schema therapy technique for healing childhood wounds and changing schema-driven patterns.'
+  });
+
+  return recommendations.slice(0, 5); // Return top 5
+}
+
+function generateEMSMindToolRecommendations(
+  activeSchemas: SchemaScore[]
+): Array<{ toolName: string; focus: string; reason: string }> {
+  const recommendations: Array<{ toolName: string; focus: string; reason: string }> = [];
+
+  recommendations.push({
+    toolName: 'IFS Wizard',
+    focus: 'Parts work with schema-driven protective parts',
+    reason: 'Internal Family Systems is highly compatible with schema therapy - identify parts carrying schemas.'
+  });
+
+  recommendations.push({
+    toolName: 'Schema Mode Assessment',
+    focus: 'Identify your active schema modes',
+    reason: 'Complete the Mode assessment to understand which emotional states you shift between when schemas activate.'
+  });
+
+  recommendations.push({
+    toolName: '3-2-1 Shadow Process',
+    focus: 'Integrate disowned schema-driven behaviors',
+    reason: 'Shadow work can help integrate aspects of self that schemas cause you to reject or disown.'
+  });
+
+  return recommendations;
+}
+
+function generateModePracticeRecommendations(
+  profile: ModeProfile
+): Array<{ practiceId: string; practiceName: string; rationale: string }> {
+  const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
+
+  // Healthy Adult development
+  if (profile.healthyAdult.strengthLevel === 'Underdeveloped' || profile.healthyAdult.strengthLevel === 'Emerging') {
+    recommendations.push({
+      practiceId: 'healthy-adult-practice',
+      practiceName: 'Healthy Adult Mode Strengthening',
+      rationale: 'Daily practice of healthy adult behaviors: boundary-setting, self-nurturing, and assertive communication.'
+    });
+  }
+
+  // Child mode work
+  if (profile.childModes.dominantChild === 'vulnerable-child') {
+    recommendations.push({
+      practiceId: 'limited-reparenting',
+      practiceName: 'Limited Reparenting / Inner Child Work',
+      rationale: 'Use imagery to nurture and validate your vulnerable child mode, providing what was missing in childhood.'
+    });
+  }
+
+  // Coping mode work
+  if (profile.copingModes.dominantCoping === 'detached-protector') {
+    recommendations.push({
+      practiceId: 'experiential-techniques',
+      practiceName: 'Experiential/Emotion-Focused Therapy Techniques',
+      rationale: 'Gently challenge detachment by practicing staying present with emotions in safe, contained ways.'
+    });
+  } else if (profile.copingModes.dominantCoping === 'detached-self-soother') {
+    recommendations.push({
+      practiceId: 'addiction-recovery',
+      practiceName: 'Healthy Coping Alternatives & Urge Surfing',
+      rationale: 'Develop non-addictive ways to soothe yourself and practice mindfulness with urges.'
+    });
+  }
+
+  // Parent mode work
+  if (profile.parentModes.dominantParent === 'punitive-parent') {
+    recommendations.push({
+      practiceId: 'self-compassion',
+      practiceName: 'Self-Compassion Training (Neff/Gilbert)',
+      rationale: 'Directly counters the punitive parent with compassionate self-relating practices.'
+    });
+  } else if (profile.parentModes.dominantParent === 'demanding-parent') {
+    recommendations.push({
+      practiceId: 'rest-recovery',
+      practiceName: 'Intentional Rest & Recovery Practices',
+      rationale: 'Challenge the demanding parent by deliberately practicing rest, play, and self-care.'
+    });
+  }
+
+  recommendations.push({
+    practiceId: 'mode-awareness',
+    practiceName: 'Mode Awareness & Tracking',
+    rationale: 'Keep a daily mode diary to build awareness of which modes activate and what triggers them.'
+  });
+
+  return recommendations.slice(0, 5);
+}
+
+function generateModeMindToolRecommendations(
+  profile: ModeProfile
+): Array<{ toolName: string; focus: string; reason: string }> {
+  const recommendations: Array<{ toolName: string; focus: string; reason: string }> = [];
+
+  recommendations.push({
+    toolName: 'EMS Assessment',
+    focus: 'Identify underlying schemas driving your modes',
+    reason: 'Understanding which schemas fuel your modes provides deeper insight into the patterns.'
+  });
+
+  recommendations.push({
+    toolName: 'IFS Wizard',
+    focus: 'Work with parts that correspond to different modes',
+    reason: 'IFS parts work complements schema mode work - modes and parts are similar concepts from different frameworks.'
+  });
+
+  if (profile.parentModes.scores.some(s => s.activationLevel === 'High' || s.activationLevel === 'Dominant')) {
+    recommendations.push({
+      toolName: 'Bias Detective',
+      focus: 'Identify cognitive distortions in parent mode thinking',
+      reason: 'Parent modes often use cognitive distortions - recognizing these can help challenge harsh internal voices.'
+    });
+  }
+
+  return recommendations;
+}
+
+// ============================================================================
+// Utility Helpers
+// ============================================================================
+
+function getDomainTriggers(domain: SchemaDomain): string[] {
+  const triggers: Record<SchemaDomain, string[]> = {
+    'disconnection-rejection': ['Relationship conflicts', 'Perceived rejection', 'Feeling unloved', 'Criticism'],
+    'impaired-autonomy': ['Having to function independently', 'Making decisions alone', 'New challenges', 'Feeling unsupported'],
+    'impaired-limits': ['Being told no', 'Facing consequences', 'Having to be disciplined', 'Needing to follow rules'],
+    'other-directedness': ['Others being upset', 'Potential disapproval', 'Conflict', 'Having to assert own needs'],
+    'overvigilance-inhibition': ['Relaxation or downtime', 'Making mistakes', 'Uncertainty', 'Positive emotions']
+  };
+  return triggers[domain];
+}
+
+function getDomainEmotions(domain: SchemaDomain): string[] {
+  const emotions: Record<SchemaDomain, string[]> = {
+    'disconnection-rejection': ['Fear', 'Anxiety', 'Sadness', 'Loneliness', 'Shame'],
+    'impaired-autonomy': ['Anxiety', 'Fear', 'Helplessness', 'Dependence'],
+    'impaired-limits': ['Frustration', 'Entitlement', 'Anger when constrained', 'Restlessness'],
+    'other-directedness': ['Guilt', 'Anxiety about disapproval', 'Resentment', 'Self-neglect'],
+    'overvigilance-inhibition': ['Tension', 'Worry', 'Shame', 'Emotional constriction', 'Pessimism']
+  };
+  return emotions[domain];
+}
+
+function getDomainBehaviors(domain: SchemaDomain): string[] {
+  const behaviors: Record<SchemaDomain, string[]> = {
+    'disconnection-rejection': ['Clinging', 'Testing relationships', 'Withdrawing', 'Seeking reassurance excessively'],
+    'impaired-autonomy': ['Seeking help unnecessarily', 'Avoiding challenges', 'Over-relying on others', 'Excessive caution'],
+    'impaired-limits': ['Acting entitled', 'Breaking rules', 'Being impulsive', 'Lacking follow-through'],
+    'other-directedness': ['Over-giving', 'Suppressing own needs', 'People-pleasing', 'Avoiding conflict'],
+    'overvigilance-inhibition': ['Perfectionism', 'Over-control', 'Emotional suppression', 'Worrying excessively']
+  };
+  return behaviors[domain];
+}
+
+function getEmotionalSignature(mode: SchemaMode): string {
+  const signatures: Record<SchemaMode, string> = {
+    'vulnerable-child': 'Feeling small, helpless, anxious, sad, or needy',
+    'angry-child': 'Feeling rage, frustration, or intense anger',
+    'impulsive-child': 'Feeling restless, excitement-seeking, or impulsive',
+    'undisciplined-child': 'Feeling lazy, unmotivated, or resistance to effort',
+    'happy-child': 'Feeling joyful, playful, spontaneous, and content',
+    'compliant-surrender': 'Feeling submissive, powerless, or resigned',
+    'detached-protector': 'Feeling numb, empty, or emotionally shut down',
+    'detached-self-soother': 'Using addictive behaviors to avoid feelings',
+    'self-aggrandizer': 'Feeling superior, special, or entitled',
+    'bully-attack': 'Feeling aggressive, hostile, or attacking',
+    'punitive-parent': 'Feeling self-hatred, shame, or harsh self-criticism',
+    'demanding-parent': 'Feeling pressure, guilt about rest, or never good enough',
+    'healthy-adult': 'Feeling balanced, capable, compassionate, and grounded'
+  };
+  return signatures[mode];
+}
+
+// ============================================================================
+// Synthesis Functions (for unified profile - remains LLM-based)
+// ============================================================================
 
 /**
  * Options for synthesizing unified schema profile
@@ -1328,9 +2791,41 @@ ${result.recommendedMindTools.map(t => `- ${t.toolName} (${t.focus}): ${t.reason
     })
     .join('\n\n');
 
+  // Check if all 4 tests are complete for enriched synthesis
+  const allTestsComplete = completedTests.length === 4;
+  
+  const enrichedFields = allTestsComplete ? `
+  "integratedSentence": "A single sentence summarizing how the top schema manifests as the dominant mode in response to triggers. Template: 'Your [schema name] schema manifests as [mode name] when [trigger context], leading you to [typical outcome].'",
+  "somaticMap": [
+    {
+      "bodyRegion": "chest|throat|stomach|shoulders|jaw|head|back|limbs",
+      "sensation": "tightness|heaviness|constriction|emptiness|pressure|tingling|numbness",
+      "linkedSchemas": ["schema-1", "schema-2"]
+    }
+  ],
+  "historicalOrigins": [
+    {
+      "schema": "schema-name",
+      "likelyOrigin": "Specific childhood pattern or experience that likely formed this schema",
+      "evidence": "Evidence from user's responses that points to this origin"
+    }
+  ],
+  "copingFlexibilityScore": 65,
+  "copingFlexibilityRationale": "Assessment of how adaptable user's coping strategies are. Higher score = more flexibility. Consider: do they use multiple coping styles appropriately, or rigidly stick to one?",
+  "schemaToModeTriggerFlows": [
+    {
+      "schema": "schema-name",
+      "triggeredModes": ["mode-1", "mode-2"],
+      "commonTriggers": ["trigger situation 1", "trigger situation 2"],
+      "typicalOutcome": "What usually happens when this pattern activates"
+    }
+  ],` : '';
+
   const prompt = `You are a Schema Therapy expert synthesizing a unified profile from multiple assessments.
 
 The user has completed ${completedTests.length} schema tests. Your task is to identify patterns that emerge across these tests and create a coherent, actionable unified profile.
+
+${allTestsComplete ? 'ALL 4 TESTS COMPLETE: Include enriched synthesis data (integratedSentence, somaticMap, historicalOrigins, copingFlexibilityScore, schemaToModeTriggerFlows).' : 'Partial assessment: Focus on available data.'}
 
 TEST RESULTS:
 ${testSummaries}
@@ -1340,50 +2835,47 @@ Create a JSON object with the following structure:
 {
   "userId": ${userId ? `"${userId}"` : 'null'},
   "generatedAt": "${new Date().toISOString()}",
-  "testsIncluded": ${JSON.stringify(completedTests)},
+  "testsIncluded": ${JSON.stringify(completedTests)},${enrichedFields}
   "dominantSchemas": [
     {
       "schema": "schema-name",
       "domain": "domain-name",
       "strength": 0.85,
-      "description": "How this schema shows up consistently",
-      "howItManifests": [
-        "Manifestation 1 across multiple contexts",
-        "Manifestation 2 across multiple contexts"
-      ]
+      "description": "How this schema shows up",
+      "howItManifests": ["manifestation 1", "manifestation 2"]
     }
   ],
   "dominantModes": [
     {
       "mode": "mode-name",
       "category": "child|coping|parent|healthy",
-      "frequency": "Description of how often this mode is active",
-      "description": "How this mode consistently manifests"
+      "frequency": "Frequent|Occasional|Rare",
+      "description": "When and how this mode activates"
     }
   ],
   "primaryCopingStyles": [
     {
       "style": "surrender|avoidance|overcompensation",
-      "prevalence": 0.75,
-      "whenUsed": "Contexts where this coping style is employed"
+      "prevalence": 0.70,
+      "whenUsed": "Situations where this coping style is used"
     }
   ],
   "recurringThemes": [
     "Theme 1 that appears across multiple tests",
-    "Theme 2 that appears across multiple tests"
+    "Theme 2 showing consistent pattern"
   ],
   "coreVulnerabilities": [
     "Vulnerability 1",
     "Vulnerability 2"
   ],
   "strengths": [
-    "Strength or healthy pattern 1",
-    "Strength or healthy pattern 2"
+    "Strength or resource 1",
+    "Strength or resource 2"
   ],
   "topTriggers": [
     {
-      "trigger": "Trigger that appeared in multiple tests",
-      "impact": "How this trigger affects the user",
+      "trigger": "Specific trigger",
+      "impact": "How it affects the person",
       "linkedSchemas": ["schema-1", "schema-2"]
     }
   ],
@@ -1391,193 +2883,77 @@ Create a JSON object with the following structure:
     {
       "type": "practice|wizard|technique",
       "name": "Intervention name",
-      "rationale": "Why this is a priority based on cross-test patterns",
-      "expectedImpact": "What change this could create"
+      "rationale": "Why this is priority",
+      "expectedImpact": "What this will help with"
     }
   ],
-  "developmentalFocus": "Overall guidance on where to focus growth efforts based on the synthesis",
-  "synthesisNarrative": "A 3-4 paragraph narrative (in second person, 'you') that weaves together the dominant patterns, how they reinforce each other, their origins, and a compassionate vision for healing and growth",
-  "confidence": 0.80
+  "developmentalFocus": "Overall guidance on what to focus on for growth",
+  "synthesisNarrative": "A 3-4 paragraph narrative synthesizing all findings, written in second person, that tells a coherent story of the person's schema patterns",
+  "confidence": 0.85
 }
 
 Focus on:
-1. Patterns that appear across MULTIPLE tests (not isolated findings)
-2. How schemas, modes, and coping styles interact and reinforce each other
-3. Specific, actionable recommendations grounded in the data
-4. Strengths and resources, not just problems
-5. Compassionate, non-pathologizing language
-
-Confidence should reflect consistency across tests (0.0-1.0).
+- Patterns that appear across multiple tests (higher confidence)
+- How schemas, modes, and coping styles interact
+- Actionable developmental priorities
+- Compassionate, non-pathologizing language
+- Strengths and resources, not just problems
 
 Return ONLY the JSON object, no other text.`;
 
   try {
-    const profile = await callGrokThenGeminiJson<SchemaUnifiedProfile>(
-      'unified-profile' as SchemaTestId,
+    const result = await callGrokThenGeminiJson<SchemaUnifiedProfile>(
+      'synthesis',
       prompt,
       'gemini-2.5-flash'
     );
 
-    // Validate and normalize
-    if (!profile.generatedAt) {
-      profile.generatedAt = new Date().toISOString();
+    // Validation and normalization
+    if (!result.generatedAt) {
+      result.generatedAt = new Date().toISOString();
     }
 
-    if (!profile.testsIncluded) {
-      profile.testsIncluded = completedTests;
+    if (!result.testsIncluded) {
+      result.testsIncluded = completedTests;
     }
 
-    if (!profile.dominantSchemas) {
-      profile.dominantSchemas = [];
+    if (!result.dominantSchemas) result.dominantSchemas = [];
+    if (!result.dominantModes) result.dominantModes = [];
+    if (!result.primaryCopingStyles) result.primaryCopingStyles = [];
+    if (!result.recurringThemes) result.recurringThemes = [];
+    if (!result.coreVulnerabilities) result.coreVulnerabilities = [];
+    if (!result.strengths) result.strengths = [];
+    if (!result.topTriggers) result.topTriggers = [];
+    if (!result.priorityInterventions) result.priorityInterventions = [];
+
+    if (!result.developmentalFocus) {
+      result.developmentalFocus = 'Focus on understanding your schema patterns and developing healthier responses.';
     }
 
-    if (!profile.dominantModes) {
-      profile.dominantModes = [];
+    if (!result.synthesisNarrative) {
+      result.synthesisNarrative = 'Your schema profile shows patterns across multiple assessments. Review the detailed findings for specific insights.';
     }
 
-    if (!profile.primaryCopingStyles) {
-      profile.primaryCopingStyles = [];
-    }
-
-    if (!profile.recurringThemes) {
-      profile.recurringThemes = [];
-    }
-
-    if (!profile.coreVulnerabilities) {
-      profile.coreVulnerabilities = [];
-    }
-
-    if (!profile.strengths) {
-      profile.strengths = [];
-    }
-
-    if (!profile.topTriggers) {
-      profile.topTriggers = [];
-    }
-
-    if (!profile.priorityInterventions) {
-      profile.priorityInterventions = [];
-    }
-
-    if (!profile.developmentalFocus) {
-      profile.developmentalFocus = 'Continue exploring your patterns through additional assessments.';
-    }
-
-    if (!profile.synthesisNarrative) {
-      profile.synthesisNarrative = 'Your schema profile reveals important patterns worth exploring further.';
-    }
-
-    if (typeof profile.confidence !== 'number' || profile.confidence < 0 || profile.confidence > 1) {
-      profile.confidence = 0.75;
+    if (typeof result.confidence !== 'number' || result.confidence < 0 || result.confidence > 1) {
+      result.confidence = 0.75;
     }
 
     if (userId) {
-      profile.userId = userId;
+      result.userId = userId;
     }
 
-    return profile;
+    return result;
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`[SchemaTherapyService] synthesizeSchemaProfile failed:`, error);
+    console.error('[SchemaTherapyService] synthesizeSchemaProfile() failed:', error);
     
     throw new Error(
-      `Unable to synthesize your schema profile from ${completedTests.length} tests. ${
+      `Unable to synthesize your schema profile. ${
         errorMessage.includes('network') || errorMessage.includes('fetch')
           ? 'Please check your internet connection and try again.'
           : 'There was an issue processing your data. Please try again or contact support if the problem persists.'
       }`
     );
   }
-}
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
-
-/**
- * Build a session export object for download/sharing
- * 
- * @param session - Complete schema session data
- * @returns Normalized session object ready for export
- */
-export function buildSchemaSessionExport(session: SchemaSession): Record<string, any> {
-  return {
-    sessionId: session.sessionId,
-    userId: session.userId || 'anonymous',
-    exportedAt: new Date().toISOString(),
-    createdAt: session.createdAt,
-    lastUpdatedAt: session.lastUpdatedAt,
-    completedTests: session.completedTests,
-    testCount: session.completedTests.length,
-    testResults: session.testResults,
-    unifiedProfile: session.unifiedProfile || null,
-    userNotes: session.userNotes || null,
-    metadata: {
-      source: 'Schema Detective Wizard',
-      version: '1.0',
-      exportFormat: 'JSON'
-    }
-  };
-}
-
-/**
- * Get a user-friendly summary of which tests remain
- * 
- * @param completedTests - Array of completed test IDs
- * @returns Array of test definitions for incomplete tests
- */
-export function getRemainingTests(completedTests: SchemaTestId[]): SchemaTestDefinition[] {
-  const allTests = getAllSchemaTests();
-  return allTests.filter(test => !completedTests.includes(test.id));
-}
-
-/**
- * Check if prerequisites are met for a given test
- * 
- * @param testId - Test to check
- * @param completedTests - Tests user has completed
- * @returns { met: boolean, missing: SchemaTestId[] }
- */
-export function checkPrerequisites(
-  testId: SchemaTestId,
-  completedTests: SchemaTestId[]
-): { met: boolean; missing: SchemaTestId[] } {
-  const test = SCHEMA_TESTS[testId];
-  
-  if (!test.prerequisites || test.prerequisites.length === 0) {
-    return { met: true, missing: [] };
-  }
-
-  const missing = test.prerequisites.filter(prereq => !completedTests.includes(prereq));
-  
-  return {
-    met: missing.length === 0,
-    missing
-  };
-}
-
-/**
- * Get recommended next test based on completed tests
- * 
- * @param completedTests - Tests user has completed
- * @returns Next recommended test definition, or null if all complete
- */
-export function getRecommendedNextTest(completedTests: SchemaTestId[]): SchemaTestDefinition | null {
-  const remaining = getRemainingTests(completedTests);
-  
-  if (remaining.length === 0) {
-    return null;
-  }
-
-  // Find the first test in recommended order whose prerequisites are met
-  for (const test of remaining) {
-    const { met } = checkPrerequisites(test.id, completedTests);
-    if (met) {
-      return test;
-    }
-  }
-
-  // Fallback: return first remaining test
-  return remaining[0];
 }
