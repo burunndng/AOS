@@ -134,16 +134,18 @@ function IntegralMandala() {
         zIndex: 10,
         display: 'flex',
         flexDirection: 'row',
-        minHeight: '100vh'
+        minHeight: '100vh',
+        flexWrap: 'wrap'
       }}>
         {/* Left: Mandala */}
         <div style={{
-          flex: 1,
+          flex: '1 1 400px',
+          minWidth: '300px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '40px'
+          padding: '20px'
         }}>
 
           {/* Instructions */}
@@ -350,10 +352,15 @@ function IntegralMandala() {
 
         {/* Right: Panel */}
         <aside style={{
-          width: '380px',
+          flex: '0 0 320px',
+          width: '100%',
+          maxWidth: '380px',
+          minWidth: '280px',
           borderLeft: '1px solid rgba(255,255,255,0.05)',
           backgroundColor: 'rgba(8,8,10,0.9)',
-          backdropFilter: 'blur(20px)'
+          backdropFilter: 'blur(20px)',
+          overflowX: 'hidden',
+          overflowY: 'auto'
         }}>
           {selected ? (
             <DetailPanel nodeKey={selected} onClose={() => setSelected(null)} />
@@ -373,17 +380,18 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
   const practice = mod.practices[quadrant as keyof typeof mod.practices];
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '32px' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}>
       <button
         onClick={onClose}
         style={{
           alignSelf: 'flex-end',
-          marginBottom: '32px',
+          marginBottom: '24px',
           padding: '8px',
           background: 'none',
           border: 'none',
           color: '#555',
-          cursor: 'pointer'
+          cursor: 'pointer',
+          flexShrink: 0
         }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -391,52 +399,56 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
         </svg>
       </button>
 
-      <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '24px' }}>
-          <span style={{ fontSize: '28px', fontWeight: 200, color: mod.color }}>{module}</span>
-          <span style={{ fontSize: '20px', color: '#333' }}>/</span>
-          <span style={{ fontSize: '22px', fontWeight: 200, color: '#888' }}>{quad.label}</span>
+      <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '24px', fontWeight: 200, color: mod.color, wordBreak: 'break-word' }}>{module}</span>
+          <span style={{ fontSize: '18px', color: '#333' }}>/</span>
+          <span style={{ fontSize: '20px', fontWeight: 200, color: '#888' }}>{quad.label}</span>
         </div>
 
-        <h2 style={{ fontSize: '20px', fontWeight: 300, color: mod.color, marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 300, color: mod.color, marginBottom: '8px', wordBreak: 'break-word' }}>
           {practice.title}
         </h2>
-        <p style={{ fontSize: '13px', color: '#555', marginBottom: '32px' }}>
+        <p style={{ fontSize: '13px', color: '#555', marginBottom: '24px', wordBreak: 'break-word' }}>
           {mod.description} through {quad.desc.toLowerCase()} perspective
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '24px' }}>
           <div style={{
-            padding: '16px',
+            padding: '12px',
             borderRadius: '12px',
             backgroundColor: `${mod.colorDark}20`,
-            border: `1px solid ${mod.colorDark}40`
+            border: `1px solid ${mod.colorDark}40`,
+            minWidth: 0,
+            overflow: 'hidden'
           }}>
             <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Module</div>
-            <div style={{ fontSize: '14px', color: mod.color }}>{module}</div>
+            <div style={{ fontSize: '14px', color: mod.color, wordBreak: 'break-word' }}>{module}</div>
           </div>
           <div style={{
-            padding: '16px',
+            padding: '12px',
             borderRadius: '12px',
             backgroundColor: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.05)'
+            border: '1px solid rgba(255,255,255,0.05)',
+            minWidth: 0,
+            overflow: 'hidden'
           }}>
             <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Quadrant</div>
-            <div style={{ fontSize: '14px', color: '#aaa' }}>{quad.name}</div>
+            <div style={{ fontSize: '13px', color: '#aaa', wordBreak: 'break-word' }}>{quad.name}</div>
           </div>
         </div>
 
         <div>
-          <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '16px' }}>
+          <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px' }}>
             Practices
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {practice.examples.map((ex, i) => (
               <div key={i} style={{
                 display: 'flex',
                 alignItems: 'flex-start',
-                gap: '12px',
-                padding: '12px',
+                gap: '10px',
+                padding: '10px',
                 borderRadius: '8px',
                 backgroundColor: `${mod.colorDark}15`
               }}>
@@ -448,7 +460,7 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
                   marginTop: '6px',
                   flexShrink: 0
                 }} />
-                <span style={{ fontSize: '14px', color: '#999' }}>{ex}</span>
+                <span style={{ fontSize: '13px', color: '#999', wordBreak: 'break-word', minWidth: 0 }}>{ex}</span>
               </div>
             ))}
           </div>
@@ -458,10 +470,12 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
       <p style={{
         fontSize: '11px',
         color: '#444',
-        paddingTop: '24px',
+        paddingTop: '20px',
         marginTop: 'auto',
         borderTop: '1px solid rgba(255,255,255,0.05)',
-        lineHeight: 1.6
+        lineHeight: 1.6,
+        flexShrink: 0,
+        wordBreak: 'break-word'
       }}>
         Integral practice touches all sixteen nodes — the same module through other perspectives,
         other modules through this perspective.
@@ -479,40 +493,42 @@ function EmptyPanel() {
       justifyContent: 'center',
       alignItems: 'center',
       textAlign: 'center',
-      padding: '32px'
+      padding: '20px',
+      overflow: 'auto'
     }}>
       <div style={{
-        width: '64px',
-        height: '64px',
+        width: '56px',
+        height: '56px',
         borderRadius: '50%',
         border: '1px solid rgba(255,255,255,0.08)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: '24px',
+        marginBottom: '20px',
+        flexShrink: 0,
         background: 'radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%)'
       }}>
         <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.15)' }} />
       </div>
 
-      <p style={{ fontSize: '14px', color: '#555', marginBottom: '40px', maxWidth: '280px', lineHeight: 1.6 }}>
+      <p style={{ fontSize: '13px', color: '#555', marginBottom: '32px', maxWidth: '260px', lineHeight: 1.6, wordBreak: 'break-word' }}>
         Each glowing node marks where a module meets a quadrant —
         a unique territory of practice. Select any to explore.
       </p>
 
-      <div style={{ width: '100%', textAlign: 'left', fontSize: '12px', paddingTop: '24px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ fontSize: '10px', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '16px' }}>
+      <div style={{ width: '100%', textAlign: 'left', fontSize: '12px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ fontSize: '10px', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '12px' }}>
           The Geometry
         </div>
         {[
-          ['Center', 'Unity — the source from which all emanates'],
-          ['Axes', 'Four quadrants — irreducible perspectives'],
-          ['Rings', 'Four modules — territories of development'],
-          ['Nodes', 'Sixteen intersections — where practice lives'],
+          ['Center', 'Unity — source of all'],
+          ['Axes', 'Four quadrants'],
+          ['Rings', 'Four modules'],
+          ['Nodes', 'Sixteen intersections'],
         ].map(([label, desc]) => (
-          <div key={label} style={{ display: 'flex', gap: '12px', marginBottom: '8px' }}>
-            <span style={{ color: '#555', width: '50px', flexShrink: 0 }}>{label}</span>
-            <span style={{ color: '#666' }}>{desc}</span>
+          <div key={label} style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+            <span style={{ color: '#555', width: '48px', flexShrink: 0, fontSize: '11px' }}>{label}</span>
+            <span style={{ color: '#666', fontSize: '11px', flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{desc}</span>
           </div>
         ))}
       </div>
