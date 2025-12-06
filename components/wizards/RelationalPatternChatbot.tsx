@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext, RelationshipType } from '../../types.ts';
+import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext, RelationshipType, IntegratedInsight } from '../../types.ts';
 import { X, Send, Download, Sparkles, Users, RotateCcw } from 'lucide-react';
 import * as geminiService from '../../services/geminiService.ts';
 import { attachmentProfiles } from '../../data/attachmentMappings.ts';
@@ -10,6 +10,8 @@ interface RelationalPatternChatbotProps {
   session: RelationalPatternSession | null;
   setDraft: (session: RelationalPatternSession | null) => void;
   userId?: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 // Pattern Overview Panel Component
@@ -107,7 +109,7 @@ To start: **Think of a recent moment when you felt reactive in a relationship.**
 
 What relationship was it, and what happened?`;
 
-export default function RelationalPatternChatbot({ onClose, onSave, session: draft, setDraft, userId }: RelationalPatternChatbotProps) {
+export default function RelationalPatternChatbot({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: RelationalPatternChatbotProps) {
   const [session, setSession] = useState<RelationalPatternSession>(draft || {
     id: `relational-${Date.now()}`,
     date: new Date().toISOString(),
