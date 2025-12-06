@@ -216,6 +216,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSaveBiasFinderSession}
           session={draftBiasFinder}
           setDraft={setDraftBiasFinder}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'so':
