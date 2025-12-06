@@ -529,11 +529,12 @@ This enables:
 │   ├── rag/                 # RAG template routes (local vector storage)
 │   ├── user/                # User sync routes
 │   └── tsconfig.json        # Server TypeScript config
-├── components/              # 78 React components
-│   ├── *Wizard.tsx          # 20+ wizard components
-│   ├── *Tab.tsx             # Tab navigation components
-│   ├── *Modal.tsx           # Modal components
-│   └── ...                  # Other UI components
+├── components/              # 78 React components (organized by domain)
+│   ├── /wizards/            # 23 wizard components (shadow, mind, body, spirit)
+│   ├── /tabs/               # 15 tab components (navigation views)
+│   ├── /modals/             # 7 modal components (practice management)
+│   ├── /visualizations/     # 6 visualization components (graphs, spirals)
+│   └── /shared/             # 27 shared UI components (sidebars, coaches, generators)
 ├── services/                # 40 service files
 │   ├── geminiService.ts     # Primary LLM service
 │   ├── intelligenceHub.ts   # Unified AI guidance
@@ -572,6 +573,17 @@ This enables:
 ---
 
 ## Recent Features & Updates
+
+### Component Directory Restructuring (December 2024)
+- **Reorganized 78 components** into domain-based subdirectories:
+  - `/wizards/` (23) - Shadow, mind, body, spirit, relational wizards
+  - `/tabs/` (15) - Dashboard, stack, practice, analysis views
+  - `/modals/` (7) - Practice management and explanation modals
+  - `/visualizations/` (6) - D3 graphs, spirals, visual explorers
+  - `/shared/` (27) - UI utilities, coaches, generators, sidebars
+- **Benefits**: Faster navigation, clearer mental model, easier code splitting, better scalability
+- **Zero breaking changes**: All imports updated automatically; existing functionality preserved
+- **Maintainability improvement**: 78-file flat directory → organized, logically grouped structure
 
 ### Grok 4.1 Primary LLM Migration (December 2024)
 - **35+ features** now use Grok 4.1 Fast (via OpenRouter) as primary LLM
