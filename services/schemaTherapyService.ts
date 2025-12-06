@@ -1190,8 +1190,7 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
       'I make balanced decisions that consider my needs and others\' needs.'
     ],
     recommendedOrder: 2,
-    estimatedDuration: '25-30 minutes',
-    prerequisites: ['core-schema']
+    estimatedDuration: '25-30 minutes'
   },
 
   'coping-style': {
@@ -1206,8 +1205,7 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
       'When feeling inadequate, I: (a) give up, (b) avoid challenges, or (c) push myself harder to prove myself'
     ],
     recommendedOrder: 3,
-    estimatedDuration: '15-20 minutes',
-    prerequisites: ['core-schema']
+    estimatedDuration: '15-20 minutes'
   },
 
   'trigger-pattern': {
@@ -1221,8 +1219,7 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
       'Who are the people that most easily activate your schemas?'
     ],
     recommendedOrder: 4,
-    estimatedDuration: '12-15 minutes',
-    prerequisites: ['core-schema', 'mode-identification']
+    estimatedDuration: '12-15 minutes'
   }
 };
 
