@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType } from '../types.ts';
-import { generateSomaticScript, validatePracticeContent } from '../services/somaticPracticeService.ts';
-import { generateSpeechFromText } from '../services/geminiService.ts';
+import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType } from '../../types.ts';
+import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
+import { generateSpeechFromText } from '../../services/geminiService.ts';
 import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
-import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../constants.ts';
+import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../../constants.ts';
 
 // --- Re-using audio helpers ---
 function decode(base64: string) {

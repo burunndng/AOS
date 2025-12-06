@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ChevronDown } from 'lucide-react';
-import { JhanaLevel } from '../types.ts';
+import { JhanaLevel } from '../../types.ts';
 
 const JHANA_COLORS: Record<JhanaLevel, string> = {
   'Access Concentration': '#a78bfa',

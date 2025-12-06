@@ -7,10 +7,10 @@ import {
   KeganDomain,
   KeganStage,
   KeganProbeSession
-} from '../types.ts';
+} from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Sparkles, Brain, Users, Target, MessageSquare, User, Download } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
-import * as ragService from '../services/ragService.ts';
+import * as geminiService from '../../services/geminiService.ts';
+import * as ragService from '../../services/ragService.ts';
 import KeganPostDialogueProbe from './KeganPostDialogueProbe.tsx';
 
 interface KeganAssessmentWizardProps {

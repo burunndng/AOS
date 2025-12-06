@@ -11,15 +11,15 @@ import {
   GroundingOption,
   SessionCompletionSummary,
   IntegrationChoiceType
-} from '../types.ts';
+} from '../../types.ts';
 import { X, ArrowRight, Download, Copy, Search, CheckCircle } from 'lucide-react';
 import { 
   extractImplicitBeliefs, 
   mineContradictions,
   type ExtractImplicitBeliefsPayload,
   type MineContradictionsPayload
-} from '../services/memoryReconsolidationService.ts';
-import { GROUNDING_OPTIONS } from '../constants.ts';
+} from '../../services/memoryReconsolidationService.ts';
+import { GROUNDING_OPTIONS } from '../../constants.ts';
 
 interface MemoryReconsolidationWizardProps {
   onClose: () => void;

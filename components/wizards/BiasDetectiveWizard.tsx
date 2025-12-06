@@ -1,10 +1,10 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { BiasDetectiveSession, DiscoveryAnswers, BiasScenario } from '../types.ts';
+import { BiasDetectiveSession, DiscoveryAnswers, BiasScenario } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, BrainCircuit, Lightbulb, Check, ChevronRight, Download } from 'lucide-react';
-import { generateBiasedDecisionAnalysis, generateBiasScenarios } from '../services/biasDetectiveService.ts';
-import * as ragService from '../services/ragService.ts';
+import { generateBiasedDecisionAnalysis, generateBiasScenarios } from '../../services/biasDetectiveService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface BiasDetectiveWizardProps {
   onClose: () => void;
