@@ -1739,6 +1739,21 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
     }
   };
 
+  // Helper functions for TabRoutes component
+  const openGuidedPracticeGenerator = () => setIsGuidedPracticeGeneratorOpen(true);
+  const openCustomPracticeModal = () => setIsCustomPracticeModalOpen(true);
+  const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
+
+  // Shadow Tools handlers
+  const onStart321 = () => { setDraft321(null); setActiveWizardAndLink('321'); };
+  const onResume321 = (id: string) => setActiveWizardAndLink('321', id);
+  const onStartIFS = () => { setDraftIFS(null); setActiveWizardAndLink('ifs'); };
+  const onResumeIFS = (id: string) => setActiveWizardAndLink('ifs', id);
+  const onStartMemoryRecon = () => { setDraftMemoryRecon(null); setActiveWizardAndLink('memory-reconsolidation'); };
+  const onResumeMemoryRecon = (id: string) => setActiveWizardAndLink('memory-reconsolidation', id);
+  const onStartShadowJournal = () => setActiveWizardAndLink('shadow-journaling');
+  const onViewShadowSession = (session: any) => setViewingShadowSession(session);
+
   return (
     <ErrorBoundary>
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
