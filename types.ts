@@ -2249,6 +2249,27 @@ export interface SchemaUnifiedProfile {
   developmentalFocus: string; // Overall guidance on growth direction
   synthesisNarrative: string; // LLM-generated narrative tying everything together
   
+  // Enriched synthesis data (only when all 4 tests complete)
+  integratedSentence?: string; // Dynamic sentence: "Your [top schema] schema manifests as [dominant mode]..."
+  somaticMap?: Array<{
+    bodyRegion: string; // e.g., "chest", "throat", "stomach", "shoulders"
+    sensation: string; // e.g., "tightness", "heaviness", "constriction"
+    linkedSchemas: SchemaName[];
+  }>;
+  historicalOrigins?: Array<{
+    schema: SchemaName;
+    likelyOrigin: string; // Childhood pattern or experience
+    evidence: string; // Evidence from user responses
+  }>;
+  copingFlexibilityScore?: number; // 0-100, measures ability to adapt coping strategies
+  copingFlexibilityRationale?: string; // Explanation of the score
+  schemaToModeTriggerFlows?: Array<{
+    schema: SchemaName;
+    triggeredModes: SchemaMode[];
+    commonTriggers: string[];
+    typicalOutcome: string;
+  }>;
+  
   // Metadata
   confidence: number; // Overall confidence in synthesis (0-1)
   linkedInsightId?: string; // For Intelligence Hub integration
