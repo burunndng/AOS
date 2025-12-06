@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield } from 'lucide-react'; // Removed Activity
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain } from 'lucide-react'; // Removed Activity
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -73,6 +73,35 @@ export default function MindToolsTab({
             className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
           >
             Start Assessment
+          </button>
+        </div>
+      </section>
+
+      <SectionDivider />
+
+      {/* Schema Therapy Section */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-100 mb-1">Schema Therapy</h2>
+          <p className="text-sm text-slate-400">Identify and work with deep emotional patterns from childhood</p>
+        </div>
+        <div className="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-2 border-indigo-500/40 rounded-lg p-6">
+          <div className="flex items-center gap-4 mb-3">
+            <Brain size={32} className="text-indigo-400" />
+            <h3 className="text-2xl font-bold tracking-tight text-slate-100">Schema Detective</h3>
+          </div>
+          <p className="text-slate-300 mb-4 leading-relaxed">
+            Discover your Early Maladaptive Schemas—deep emotional patterns formed in childhood that influence your reactions, relationships, and life choices. 
+            Explore schema modes, coping styles, and trigger patterns through 4 guided assessments.
+          </p>
+          <p className="text-sm text-slate-400 mb-5 italic">
+            Based on Jeffrey Young's Schema Therapy framework. Complete all 4 tests for a comprehensive unified profile. Takes 45-60 minutes total.
+          </p>
+          <button
+            onClick={() => setActiveWizard('schema-detective')}
+            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
+          >
+            Start Schema Detective
           </button>
         </div>
       </section>
