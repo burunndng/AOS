@@ -30,8 +30,9 @@ export async function generateInsights(
 
     // Store the session
     const db = getDatabase();
+    const sessionId = `session-${Date.now()}`;
     const session: UserSession = {
-      id: `session-${Date.now()}`,
+      sessionId,
       userId,
       type: sessionType as any,
       content: sessionData,
@@ -51,7 +52,7 @@ export async function generateInsights(
       sources: [], // Would be populated from RAG context
       confidence: 0.85,
       metadata: {
-        sessionId: session.id,
+        sessionId,
         sessionType,
         generatedAt: new Date(),
         insightCount: insights.length,
