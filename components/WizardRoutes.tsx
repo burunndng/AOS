@@ -239,6 +239,9 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSavePSSession}
           session={draftPS}
           setDraft={setDraftPS}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'pm':
