@@ -25,6 +25,7 @@ const ShadowJournalingWizard = lazy(() => import('./wizards/ShadowJournalingWiza
 const IntegralBodyArchitectWizard = lazy(() => import('./wizards/IntegralBodyArchitectWizard.tsx'));
 const DynamicWorkoutArchitectWizard = lazy(() => import('./wizards/DynamicWorkoutArchitectWizard.tsx'));
 const InsightOuroborosVisualizer = lazy(() => import('./visualizations/InsightOuroborosVisualizer.tsx'));
+const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -54,6 +55,7 @@ interface WizardRoutesProps {
   handleSaveWorkoutProgram: (program: any) => void;
   handleLaunchYangPractice: (practice: any) => void;
   handleLaunchYinPractice: (practice: any) => void;
+  handleSaveSchemaSession: (session: any) => void;
   // State and data
   draft321: any;
   draftIFS: any;
@@ -68,6 +70,7 @@ interface WizardRoutesProps {
   draftEightZones: any;
   draftBigMind: any;
   draftMemoryRecon: any;
+  draftSchemaSession: any;
   setDraft321: (session: any) => void;
   setDraftIFS: (session: any) => void;
   setDraftBias: (session: any) => void;
@@ -81,6 +84,7 @@ interface WizardRoutesProps {
   setDraftEightZones: (session: any) => void;
   setDraftBigMind: (session: any) => void;
   setDraftMemoryRecon: (session: any) => void;
+  setDraftSchemaSession: (session: any) => void;
   partsLibrary: any[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   userId: string;
@@ -149,6 +153,9 @@ export default function WizardRoutes(props: WizardRoutesProps) {
     setDraftEightZones,
     setDraftBigMind,
     setDraftMemoryRecon,
+    handleSaveSchemaSession,
+    draftSchemaSession,
+    setDraftSchemaSession,
     practiceStack,
     completionHistory,
     addToStack,
@@ -445,6 +452,18 @@ export default function WizardRoutes(props: WizardRoutesProps) {
             <InsightOuroborosVisualizer />
           </div>
         </div>
+      );
+    case 'schema-detective':
+      return (
+        <SchemaDetectiveWizard
+          onClose={() => navigateBack()}
+          onSave={handleSaveSchemaSession}
+          session={draftSchemaSession}
+          setDraft={setDraftSchemaSession}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
+        />
       );
     default:
       return null;
