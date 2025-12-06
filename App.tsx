@@ -173,6 +173,9 @@ export default function App() {
   // Auth is optional - users can use app offline
   // Token is stored if login succeeds, but not required
 
+  // Flatten corePractices into a single array for TabRoutes
+  const allPractices = Object.values(corePractices).flat();
+
   const [activeTab, setActiveTab] = useLocalStorage<ActiveTab>('activeTab', 'dashboard');
   const [highlightPracticeId, setHighlightPracticeId] = useState<string | null>(null);
   const [linkedInsightIdForBrowse, setLinkedInsightIdForBrowse] = useState<string | null>(null);
@@ -1862,7 +1865,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 handleGenerateIntelligentGuidance={handleGenerateIntelligentGuidance}
                 handleClearGuidanceCache={handleClearGuidanceCache}
                 integratedInsights={integratedInsights}
-                allPractices={corePractices}
+                allPractices={allPractices}
                 personalizationSummary={currentPersonalizationSummary}
                 aqalReport={aqalReport}
                 generateAqalReport={generateAqalReport}
