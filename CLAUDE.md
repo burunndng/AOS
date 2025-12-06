@@ -87,30 +87,40 @@ Currently no test framework is set up. For testing individual features:
 - `/rag` - Prompt templates for LLM generation
 
 **Key Services** (in `/services/`):
-- `geminiService.ts` (90KB) - Master LLM service with streaming and fallbacks
-- `intelligenceHub.ts` - **NEW** Unified AI guidance system using GPT-OSS-120
+- `geminiService.ts` (120KB) - Master LLM service with Grok 4.1 primary (35+ functions) and Gemini fallback
+- `intelligenceHub.ts` - Unified AI guidance system using GPT-OSS-120 via OpenRouter
+- `openRouterService.ts` - OpenRouter API integration for Grok 4.1 and Intelligence Hub
 - `biasFinderService.ts` - Cognitive bias detection
 - `bigMindService.ts` - Big Mind facilitation
 - `memoryReconsolidationService.ts` - Shadow work processing
 - `practiceRecommendationService.ts` - Local DB recommendations with semantic search
-- `openRouterService.ts` - OpenRouter API integration for fallback LLM calls
 - `tonalShifter.ts` - Adaptive tone adjustment based on user confidence
 - `confidenceValidator.ts` - Data volume-based confidence scoring
 
 **Database** (`/prisma/`):
-- PostgreSQL via Prisma ORM
+- **Currently Local-Only**: No external PostgreSQL/Prisma in use for now
+- Local in-memory implementations for development
+- When needed: PostgreSQL via Prisma ORM (schema in place)
 - Core models: User, Session, Embedding, Practice
 - Sessions track all wizard interactions as JSON
-- Singleton database connection with lazy initialization
+- Singleton database connection with lazy initialization (when enabled)
 
 ### AI Integration
 
-**Primary**: Google Gemini API (via `@google/generative-ai`)
-**Fallback**: OpenRouter API (supports DeepSeek, GPT-OSS-120B, etc.)
-**Secondary**: Groq API (fast inference for chatbots)
+**Primary**: OpenRouter API (Grok 4.1 Fast via `x-ai/grok-4.1-fast`)
+**Fallback**: Google Gemini API (via `@google/generative-ai`)
 **Intelligence Hub**: GPT-OSS-120 via OpenRouter for unified AI synthesis
+**Special Models**:
+- TTS: `gemini-2.5-flash-preview-tts` (Gemini-only, no fallback)
+- Voice Dialogue: `gemini-2.5-flash-native-audio-preview-09-2025` (Gemini-only, no fallback)
 
 All LLM calls support streaming and have graceful degradation between providers.
+
+**Grok 4.1 Coverage**: 35+ features migrated to use Grok 4.1 as primary with Gemini fallback
+**Gemini-Primary Exceptions** (4 functions - no fallback):
+- `generatePracticeScript()` - Guided meditation script generation (gemini-2.5-flash)
+- `extractPartInfo()` - IFS parts analysis (gemini-2.5-flash-lite)
+- `summarizeIFSSession()` - IFS session synthesis (gemini-2.5-pro)
 
 #### Intelligence Hub
 
@@ -135,13 +145,15 @@ The Intelligence Hub is a **unified AI guidance system** that synthesizes all us
 ## Key Architectural Decisions
 
 1. **Hybrid Deployment**: Single Express app runnable locally or as Vercel serverless function
-2. **Graceful Degradation**: Gemini → OpenRouter fallback for LLM calls
+2. **Graceful Degradation**: Grok 4.1 (OpenRouter) → Gemini API fallback for LLM calls
 3. **Offline-First Frontend**: Heavy localStorage usage; auth is optional
 4. **Session-Based Tracking**: All wizard interactions stored as sessions in database
 5. **Lazy Code Splitting**: Strategic bundling of wizards (shadow/practice/modals/tabs) to optimize chunk sizes
 6. **Service Abstraction**: Specialist agents defined in config (`specialistAgents.ts`), implementation in services
 7. **Type Safety**: Strict TypeScript across codebase (though not all strict flags enabled)
 8. **Intelligence Hub Integration**: Wizards can link to Intelligence Hub insights via `linkedInsightId`
+9. **Local-Only RAG/Vector Storage**: No external databases - all vector search and embeddings are in-memory and local
+10. **Grok 4.1 Primary**: 35+ features use Grok 4.1 Fast as primary LLM with automatic Gemini fallback
 
 ### Build Optimization
 
@@ -192,14 +204,22 @@ Vite is configured with aggressive code splitting for different feature groups:
 ### Environment Variables
 Copy `.env.example` to `.env.local` and populate:
 ```
-GEMINI_API_KEY=...          # Google Generative AI
-OPENROUTER_API_KEY=...      # Fallback LLM provider + Intelligence Hub
-GROQ_API_KEY=...            # Fast chatbot inference
+OPENROUTER_API_KEY=...      # REQUIRED: Primary LLM provider (Grok 4.1) + Intelligence Hub
+GEMINI_API_KEY=...          # REQUIRED: Fallback LLM provider for Grok failures
+GROQ_API_KEY=...            # Optional: Fast chatbot inference (if using Groq)
 JWT_SECRET=...              # Auth token signing
-DATABASE_URL=...            # Prisma PostgreSQL connection
+DATABASE_URL=...            # Prisma PostgreSQL connection (optional, local-only for now)
 NODE_ENV=development        # or production
 PORT=3001                   # Express server port
 ```
+
+**Required for Production:**
+- `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for 35+ features
+- `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails, required for audio models
+
+**Optional:**
+- `DATABASE_URL` - Not required for current local-only development
+- `GROQ_API_KEY` - Only needed if using Groq for specific features
 
 ### Vite Configuration
 - Dev proxy: `/api/*` → `http://localhost:3001`
@@ -280,6 +300,9 @@ This enables:
 ### Adding a New Wizard
 1. Create component in `/components/` (e.g., `NewWizard.tsx`)
 2. Add service logic in `/services/` if LLM interaction needed
+   - Use Grok 4.1 primary with Gemini fallback via `geminiService.ts` helpers
+   - For JSON: Use `callGrokThenGeminiJson<T>(wizardName, prompt, fallbackModel, schema)`
+   - For text: Use `generateText(prompt)` (already has Grok primary)
 3. Register in App.tsx tab handling or modal logic
 4. Lazy load with `React.lazy(() => import('./components/NewWizard'))`
 5. Add to Vite's `manualChunks` in vite.config.ts if >50KB
@@ -299,12 +322,17 @@ This enables:
 4. Query from services using Prisma client from `/lib/db.ts`
 
 ### Debugging LLM Calls
-- Check `geminiService.ts` for primary implementation
-- Review `openRouterService.ts` for fallback logic
-- Check `intelligenceHub.ts` for unified synthesis
+- Check `geminiService.ts` for LLM implementation (Grok 4.1 primary, Gemini fallback)
+- Review `openRouterService.ts` for Grok 4.1 API integration
+- Check `intelligenceHub.ts` for unified synthesis (uses GPT-OSS-120)
 - Review `specialistAgents.ts` for prompt templates
-- OpenRouter fallback triggers on Gemini errors
+- Grok 4.1 triggers on OpenRouter errors
+- Gemini fallback triggers when Grok 4.1 fails (except for audio models)
 - Enable streaming logs by checking component state updates
+- Helper functions in `geminiService.ts`:
+  - `callOpenRouterGrokPrimary()` - Grok 4.1 primary calls
+  - `callGrokThenGeminiJson<T>()` - JSON schema calls with automatic fallback
+  - `callGeminiFallback()` - Gemini-only fallback option
 
 ### Working with Intelligence Hub
 - Generate guidance: `getIntelligentGuidance(context, userProfile)`
@@ -375,6 +403,22 @@ This enables:
 
 ## Recent Features & Updates
 
+### Grok 4.1 Primary LLM Migration (December 2024)
+- **35+ features** now use Grok 4.1 Fast (via OpenRouter) as primary LLM
+- Automatic fallback to Gemini 2.5 (flash, flash-lite, or pro) on errors
+- Helper functions for seamless primary/fallback handling:
+  - `callOpenRouterGrokPrimary()` - Direct Grok 4.1 calls
+  - `callGrokThenGeminiJson<T>()` - JSON schema calls with automatic fallback
+  - `callGeminiFallback()` - Explicit Gemini fallback option
+- **4 Gemini-Primary Exceptions** (no fallback):
+  - `generatePracticeScript()` - Meditation script generation
+  - `extractPartInfo()` - IFS parts analysis
+  - `summarizeIFSSession()` - IFS session synthesis
+- **Audio Models** (Gemini-only, no fallback):
+  - `gemini-2.5-flash-preview-tts` - Text-to-speech generation
+  - `gemini-2.5-flash-native-audio-preview-09-2025` - Voice dialogue (IFS, Practice chatbots)
+- Performance improvements and cost optimization from Grok 4.1 efficiency
+
 ### Intelligence Hub (December 2024)
 - Unified AI guidance system using GPT-OSS-120 via OpenRouter
 - 24-hour caching for performance optimization
@@ -407,9 +451,13 @@ This enables:
 
 ## Known Issues & Workarounds
 
-- **RAG functionality is local-only**: All semantic search uses in-memory vectors with mock embeddings (no external services)
-- **Recommendations**: Use local vector storage for semantic similarity matching
-- **Embedding model in Prisma**: Exists in schema but unused (not written to or queried)
+- **All storage is local-only**: No external PostgreSQL, Prisma, or vector databases in use
+  - RAG functionality uses in-memory vectors with mock embeddings
+  - Recommendations use local vector storage for semantic similarity
+  - Embedding model in Prisma schema exists but unused (not written to/queried)
+  - When external DB needed in future, schema is already defined
+- **Grok 4.1 primary**: 35+ features use Grok 4.1 as primary; ensure `OPENROUTER_API_KEY` is set
+- **Audio models Gemini-only**: `generateSpeechFromText()` and voice dialogue require `GEMINI_API_KEY` (no Grok alternative)
 - Some documentation files in root directory may be outdated; prefer reading source code
 - TypeScript strict mode not fully enabled; use `npm run type-check` before committing to catch issues
 - Intelligence Hub guidance cache stored in localStorage; cleared on logout
@@ -422,10 +470,14 @@ This enables:
 2. **Test both frontend and backend**: Run `npm run dev` and `npm run dev:api` concurrently
 3. **Use lazy loading for large components**: Components >50KB should be lazy loaded
 4. **Follow the wizard integration pattern**: Use `linkedInsightId` for Intelligence Hub integration
-5. **Handle LLM failures gracefully**: Always implement fallback logic for AI calls
+5. **Handle LLM failures gracefully**: Use Grok 4.1 primary with Gemini fallback
+   - For JSON schema: Use `callGrokThenGeminiJson<T>()`
+   - For text: Use `generateText()` or `callOpenRouterGrokPrimary()`
+   - Exception: Audio models require `gemini-2.5-flash-preview-tts` (no fallback)
 6. **Maintain session data structure**: All wizard sessions must be stored as JSON in Session model
 7. **Update manual chunks**: Add new large wizards to vite.config.ts `manualChunks`
 8. **Document new features**: Update this CLAUDE.md when adding significant features
+9. **Verify environment variables**: Both `OPENROUTER_API_KEY` (Grok primary) and `GEMINI_API_KEY` (fallback + audio) are required
 
 ---
 
@@ -450,4 +502,5 @@ This enables:
 ---
 
 *Last updated: December 2024*
+*Recent major changes: Grok 4.1 primary LLM migration (35+ features), local-only RAG/vector storage, local-only database implementation*
 *For questions or issues, refer to source code or documentation in `/docs/`*
