@@ -58,25 +58,25 @@ export default function BodyToolsTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ToolCard
-          icon={<CalendarRange size={28} className="text-accent" />}
+          icon={<CalendarRange size={28} className="text-emerald-400" />}
           title="Integral Body Architect"
           description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
           onStart={() => setActiveWizard('integral-body-architect')}
         />
         <ToolCard
-          icon={<Activity size={28} className="text-teal-400" />}
+          icon={<Activity size={28} className="text-emerald-400" />}
           title="Dynamic Workout Architect"
           description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
           onStart={() => setActiveWizard('dynamic-workout-architect')}
         />
         <ToolCard
-          icon={<Activity size={28} className="text-teal-400" />}
+          icon={<Activity size={28} className="text-emerald-400" />}
           title="Somatic Practice Generator"
           description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
           onStart={() => setActiveWizard('somatic')}
         />
         <ToolCard
-          icon={<Wind size={28} className="text-purple-400" />}
+          icon={<Wind size={28} className="text-emerald-400" />}
           title="Bioenergetics & Breathing"
           description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
           onStart={() => setActiveWizard('bioenergetics')}
@@ -94,7 +94,7 @@ export default function BodyToolsTab({
             {integralBodyPlans.length > 0 && (
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                  <CalendarRange size={20} className="text-accent" />
+                  <CalendarRange size={20} className="text-emerald-400" />
                   Integral Body Plans ({integralBodyPlans.length})
                 </h3>
                 <div className="space-y-3">
@@ -114,7 +114,7 @@ export default function BodyToolsTab({
             {workoutPrograms.length > 0 && (
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                  <Dumbbell size={20} className="text-teal-400" />
+                  <Dumbbell size={20} className="text-emerald-400" />
                   Workout Programs ({workoutPrograms.length})
                 </h3>
                 <div className="space-y-3">
@@ -164,7 +164,7 @@ function PlanReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <Calendar size={18} className="text-accent" />
+            <Calendar size={18} className="text-emerald-400" />
             <h4 className="text-lg font-semibold text-slate-100">{plan.goalStatement}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400">
@@ -219,12 +219,12 @@ function PlanReportCard({
                   <p className="text-xs text-slate-400">{day.summary}</p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
                     {day.workout && (
-                      <span className="bg-blue-500/20 text-blue-300 px-2 py-1 rounded">
+                      <span className="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">
                         💪 {day.workout.name}
                       </span>
                     )}
                     {day.yinPractices.map((practice, pIdx) => (
-                      <span key={pIdx} className="bg-teal-500/20 text-teal-300 px-2 py-1 rounded">
+                      <span key={pIdx} className="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">
                         🧘 {practice.name}
                       </span>
                     ))}
@@ -273,7 +273,7 @@ function WorkoutReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <Dumbbell size={18} className="text-teal-400" />
+            <Dumbbell size={18} className="text-emerald-400" />
             <h4 className="text-lg font-semibold text-slate-100">{program.title}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400">
