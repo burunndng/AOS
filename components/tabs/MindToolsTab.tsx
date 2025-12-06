@@ -56,9 +56,9 @@ export default function MindToolsTab({
           <h2 className="text-2xl font-bold text-slate-100 mb-1">Developmental Assessment</h2>
           <p className="text-sm text-slate-400">Understand your center of gravity across Kegan's stages of adult development</p>
         </div>
-        <div className="bg-gradient-to-br from-amber-900/30 to-neutral-900/30 border-2 border-accent/40 rounded-lg p-6">
+        <div className="bg-gradient-to-br from-blue-900/30 to-blue-900/30 border-2 border-blue-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <TrendingUp size={32} className="text-accent" />
+            <TrendingUp size={32} className="text-blue-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">Kegan Stage Assessment</h3>
           </div>
           <p className="text-slate-300 mb-4 leading-relaxed">
@@ -88,7 +88,7 @@ export default function MindToolsTab({
 
         {!attachmentAssessment ? (
           /* Assessment CTA */
-          <div className="bg-gradient-to-br from-pink-900/30 to-rose-900/30 border-2 border-pink-700/40 rounded-lg p-6 text-center space-y-4">
+          <div className="bg-gradient-to-br from-blue-900/30 to-blue-900/30 border-2 border-blue-700/40 rounded-lg p-6 text-center space-y-4">
             <h3 className="text-xl font-bold text-slate-100">Take the Attachment Assessment</h3>
             <p className="text-slate-300 max-w-md mx-auto">
               Understand your attachment style in relationships and discover personalized practices to support healing and secure connection.
@@ -177,43 +177,43 @@ export default function MindToolsTab({
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ToolCard
-          icon={<BrainCircuit size={28} className="text-neutral-400"/>}
+          icon={<BrainCircuit size={28} className="text-blue-400"/>}
           title="Bias Detective"
           description="Uncover the unconscious cognitive biases that shape your decisions and learn to think with greater clarity."
           onStart={() => setActiveWizard('bias')}
         />
         <ToolCard
-          icon={<SearchCode size={28} className="text-purple-400"/>}
+          icon={<SearchCode size={28} className="text-blue-400"/>}
           title="Bias Finder"
           description="AI-guided chatbot that systematically analyzes past decisions to identify cognitive biases through Socratic questioning."
           onStart={() => setActiveWizard('biasfinder')}
         />
         <ToolCard
-          icon={<Layers size={28} className="text-neutral-400"/>}
+          icon={<Layers size={28} className="text-blue-400"/>}
           title="Subject-Object Explorer"
           description="A guided process to make unconscious patterns visible, moving them from 'subject' (what runs you) to 'object' (what you can see)."
           onStart={() => setActiveWizard('so')}
         />
-        <ToolCard 
-          icon={<GitCompareArrows size={28} className="text-orange-400"/>}
+        <ToolCard
+          icon={<GitCompareArrows size={28} className="text-blue-400"/>}
           title="Perspective Shifter"
           description="Dissolve stuck situations and conflicts by systematically adopting 1st, 2nd, 3rd, and Witness perspectives."
           onStart={() => setActiveWizard('ps')}
         />
         <ToolCard
-          icon={<Shuffle size={28} className="text-green-400"/>}
+          icon={<Shuffle size={28} className="text-blue-400"/>}
           title="Polarity Mapper"
           description="Reframe 'either/or' problems into 'both/and' polarities, developing the capacity to manage complex tensions productively."
           onStart={() => setActiveWizard('pm')}
         />
         <ToolCard
-          icon={<Target size={28} className="text-orange-400"/>}
+          icon={<Target size={28} className="text-blue-400"/>}
           title="Role Alignment Wizard"
           description="Align your key roles with your deeper values. Score each role, identify misalignments, and discover small shifts to increase harmony."
           onStart={() => setActiveWizard('role-alignment')}
         />
         <ToolCard
-          icon={<Shield size={28} className="text-slate-200"/>}
+          icon={<Shield size={28} className="text-blue-400"/>}
           title="Crs!sBot Specialist Switchboard"
           description="Access 8 protocol-driven specialist agents for cravings, panic cycles, obsessive loops, and values reconnection. Fast, clinical crisis support."
           onStart={() => setShowCrisisTools(true)}
@@ -231,13 +231,13 @@ export default function MindToolsTab({
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ToolCard
-          icon={<Compass size={28} className="text-teal-400"/>}
+          icon={<Compass size={28} className="text-blue-400"/>}
           title="8 Zones of Knowing"
           description="Apply Integral Theory to understand any complex topic through eight interconnected perspectives. Avoid flatland thinking and generate holistic insights."
           onStart={() => setActiveWizard('eight-zones')}
         />
         <ToolCard
-          icon={<RefreshCw size={28} className="text-cyan-400"/>}
+          icon={<RefreshCw size={28} className="text-blue-400"/>}
           title="Adaptive Cycle Lens"
           description="Generate a living map of your system across growth, conservation, release, and renewal to reveal the dynamics shaping your next move."
           onStart={() => setActiveWizard('adaptive-cycle')}
