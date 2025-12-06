@@ -59,7 +59,7 @@ interface TabRoutesProps {
   handleGenerateIntelligentGuidance: () => void;
   handleClearGuidanceCache: () => void;
   integratedInsights: IntegratedInsight[];
-  allPractices: Practice[];
+  allPractices: AllPractice[];
   personalizationSummary: any;
   // Aqal
   aqalReport: any;
