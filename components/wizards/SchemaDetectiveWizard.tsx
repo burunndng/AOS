@@ -12,7 +12,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin } from 'lucide-react';
 import type {
   SchemaTestId,
   SchemaTestResponse,
@@ -39,7 +39,7 @@ interface SchemaDetectiveWizardProps {
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'complete';
+type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'synthesis' | 'complete';
 
 const TEST_ICONS: Record<SchemaTestId, React.ReactNode> = {
   'core-schema': <Brain className="w-6 h-6" />,
@@ -181,12 +181,13 @@ export default function SchemaDetectiveWizard({
 
       // Update state
       const newTestResults = { ...testResults, [activeTest]: result };
-      const newCompletedTests = [...completedTests, activeTest];
+      const isRetake = completedTests.includes(activeTest);
+      const newCompletedTests = isRetake ? completedTests : [...completedTests, activeTest];
 
       setTestResults(newTestResults);
       setCompletedTests(newCompletedTests);
 
-      // If we have 2+ tests, synthesize unified profile
+      // If we have 2+ tests, synthesize unified profile (regenerate on recompute)
       if (newCompletedTests.length >= 2) {
         try {
           const profile = await synthesizeSchemaProfile({
@@ -196,6 +197,11 @@ export default function SchemaDetectiveWizard({
           });
           profile.linkedInsightId = linkedInsightId;
           setUnifiedProfile(profile);
+          
+          // Auto-navigate to synthesis if all 4 tests complete
+          if (newCompletedTests.length === 4) {
+            console.log('[SchemaDetectiveWizard] All 4 tests complete, synthesis available');
+          }
         } catch (synthError) {
           console.error('[SchemaDetectiveWizard] Profile synthesis failed:', synthError);
           // Non-fatal, continue showing test results
@@ -257,7 +263,51 @@ export default function SchemaDetectiveWizard({
       exportText += `\n## Unified Profile\n`;
       exportText += `${'─'.repeat(40)}\n`;
       exportText += `${session.unifiedProfile.synthesisNarrative}\n\n`;
-      exportText += `Developmental Focus: ${session.unifiedProfile.developmentalFocus}\n`;
+      exportText += `Developmental Focus: ${session.unifiedProfile.developmentalFocus}\n\n`;
+      
+      // Add enriched synthesis data if all 4 tests complete
+      if (session.completedTests.length === 4) {
+        exportText += `\n## Comprehensive Synthesis\n`;
+        exportText += `${'─'.repeat(40)}\n`;
+        
+        if (session.unifiedProfile.integratedSentence) {
+          exportText += `\nCore Pattern:\n${session.unifiedProfile.integratedSentence}\n\n`;
+        }
+        
+        if (session.unifiedProfile.copingFlexibilityScore !== undefined) {
+          exportText += `Coping Flexibility Score: ${session.unifiedProfile.copingFlexibilityScore}/100\n`;
+          exportText += `${session.unifiedProfile.copingFlexibilityRationale}\n\n`;
+        }
+        
+        if (session.unifiedProfile.schemaToModeTriggerFlows && session.unifiedProfile.schemaToModeTriggerFlows.length > 0) {
+          exportText += `Pattern Flows:\n`;
+          session.unifiedProfile.schemaToModeTriggerFlows.forEach(flow => {
+            exportText += `  • ${String(flow.schema).replace(/-/g, ' ')} → ${flow.triggeredModes.map(m => String(m).replace(/-/g, ' ')).join(', ')}\n`;
+            exportText += `    Triggers: ${flow.commonTriggers.join(', ')}\n`;
+            exportText += `    Outcome: ${flow.typicalOutcome}\n`;
+          });
+          exportText += '\n';
+        }
+        
+        if (session.unifiedProfile.somaticMap && session.unifiedProfile.somaticMap.length > 0) {
+          exportText += `Body Signature:\n`;
+          session.unifiedProfile.somaticMap.forEach(soma => {
+            exportText += `  • ${soma.bodyRegion}: ${soma.sensation}\n`;
+            exportText += `    Linked schemas: ${soma.linkedSchemas.map(s => String(s).replace(/-/g, ' ')).join(', ')}\n`;
+          });
+          exportText += '\n';
+        }
+        
+        if (session.unifiedProfile.historicalOrigins && session.unifiedProfile.historicalOrigins.length > 0) {
+          exportText += `Developmental Origins:\n`;
+          session.unifiedProfile.historicalOrigins.forEach(origin => {
+            exportText += `  • ${String(origin.schema).replace(/-/g, ' ')}\n`;
+            exportText += `    Origin: ${origin.likelyOrigin}\n`;
+            exportText += `    Evidence: ${origin.evidence}\n`;
+          });
+          exportText += '\n';
+        }
+      }
     }
 
     const blob = new Blob([exportText], { type: 'text/plain' });
@@ -391,7 +441,27 @@ export default function SchemaDetectiveWizard({
         })}
       </div>
 
-      {completedTests.length >= 2 && (
+      {completedTests.length === 4 && (
+        <div className="bg-gradient-to-br from-violet-900/30 to-purple-800/30 border-2 border-violet-500/40 rounded-lg p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Sparkles className="w-6 h-6 text-violet-400 animate-pulse" />
+              <div>
+                <h3 className="font-semibold text-slate-100">🎉 Full Battery Complete!</h3>
+                <p className="text-sm text-slate-400">All 4 tests done. View your comprehensive synthesis with integrated insights.</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setPhase('synthesis')}
+              className="px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white rounded-lg font-medium transition"
+            >
+              View Synthesis
+            </button>
+          </div>
+        </div>
+      )}
+
+      {completedTests.length >= 2 && completedTests.length < 4 && (
         <div className="bg-gradient-to-br from-emerald-900/30 to-emerald-800/30 border-2 border-emerald-500/40 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1048,6 +1118,241 @@ export default function SchemaDetectiveWizard({
     );
   };
 
+  // Render synthesis phase (all 4 tests complete)
+  const renderSynthesis = () => {
+    if (!unifiedProfile || unifiedProfile.insufficientTests || completedTests.length < 4) {
+      return (
+        <div className="text-center py-12">
+          <p className="text-slate-400">Complete all 4 tests to unlock the comprehensive synthesis.</p>
+          <button
+            onClick={() => setPhase('test-selection')}
+            className="mt-4 px-4 py-2 text-indigo-400 hover:text-indigo-300"
+          >
+            Back to Tests
+          </button>
+        </div>
+      );
+    }
+
+    const topSchema = unifiedProfile.dominantSchemas[0];
+    const topMode = unifiedProfile.dominantModes[0];
+    const flexScore = unifiedProfile.copingFlexibilityScore || 0;
+    
+    // Determine flex badge color
+    const getFlexBadgeColor = (score: number) => {
+      if (score >= 75) return 'from-emerald-600 to-green-600';
+      if (score >= 50) return 'from-amber-600 to-yellow-600';
+      return 'from-rose-600 to-red-600';
+    };
+
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <div className="w-12 h-12 mx-auto bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+            <Sparkles className="w-6 h-6 text-white" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-100">Comprehensive Schema Synthesis</h2>
+          <p className="text-sm text-slate-400">
+            Complete analysis from all 4 assessments
+          </p>
+        </div>
+
+        {/* Integrated Sentence */}
+        {unifiedProfile.integratedSentence && (
+          <div className="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-2 border-indigo-500/40 rounded-lg p-6">
+            <div className="flex items-start gap-3">
+              <Brain className="w-6 h-6 text-indigo-400 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="text-sm font-semibold text-indigo-300 mb-2">Core Pattern</h3>
+                <p className="text-slate-100 text-lg leading-relaxed">{unifiedProfile.integratedSentence}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Schema → Mode → Trigger Flow Cards */}
+        {unifiedProfile.schemaToModeTriggerFlows && unifiedProfile.schemaToModeTriggerFlows.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-violet-400" />
+              Pattern Flows
+            </h3>
+            <div className="grid gap-3">
+              {unifiedProfile.schemaToModeTriggerFlows.map((flow, i) => (
+                <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="px-3 py-1 bg-blue-600/30 border border-blue-500/50 rounded-full text-sm font-medium text-blue-300">
+                      {String(flow.schema).replace(/-/g, ' ')}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-500" />
+                    <div className="flex flex-wrap gap-1">
+                      {flow.triggeredModes.map((mode, mi) => (
+                        <span key={mi} className="px-2 py-0.5 bg-purple-600/30 border border-purple-500/50 rounded text-xs text-purple-300">
+                          {String(mode).replace(/-/g, ' ')}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    <div>
+                      <span className="text-slate-400">Triggers:</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {flow.commonTriggers.map((trigger, ti) => (
+                          <span key={ti} className="px-2 py-0.5 bg-rose-900/30 border border-rose-700/40 rounded text-xs text-rose-300">
+                            {trigger}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-slate-400">Outcome:</span>
+                      <p className="text-slate-300 mt-1">{flow.typicalOutcome}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Coping Flexibility Badge */}
+        <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Activity className="w-5 h-5 text-amber-400" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-300">Coping Flexibility</h3>
+                <p className="text-xs text-slate-400 mt-0.5">{unifiedProfile.copingFlexibilityRationale}</p>
+              </div>
+            </div>
+            <div className={`px-4 py-2 bg-gradient-to-r ${getFlexBadgeColor(flexScore)} rounded-lg text-white font-bold text-2xl`}>
+              {flexScore}
+            </div>
+          </div>
+          <div className="mt-3 h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div
+              className={`h-full bg-gradient-to-r ${getFlexBadgeColor(flexScore)} transition-all duration-500`}
+              style={{ width: `${flexScore}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Somatic/Body Map Visualization */}
+        {unifiedProfile.somaticMap && unifiedProfile.somaticMap.length > 0 && (
+          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+              <Heart className="w-4 h-4 text-rose-400" />
+              Body Signature
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {unifiedProfile.somaticMap.map((soma, i) => (
+                <div key={i} className="bg-slate-900/50 rounded-lg p-3 border border-slate-700/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MapPin className="w-4 h-4 text-rose-400" />
+                    <span className="text-sm font-medium text-slate-200 capitalize">{soma.bodyRegion}</span>
+                  </div>
+                  <p className="text-xs text-slate-400 mb-2 italic">{soma.sensation}</p>
+                  <div className="flex flex-wrap gap-1">
+                    {soma.linkedSchemas.map((schema, si) => (
+                      <span key={si} className="px-1.5 py-0.5 bg-blue-900/30 border border-blue-700/40 rounded text-xs text-blue-300">
+                        {String(schema).replace(/-/g, ' ')}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Historical Origins Highlights */}
+        {unifiedProfile.historicalOrigins && unifiedProfile.historicalOrigins.length > 0 && (
+          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-amber-400" />
+              Developmental Origins
+            </h3>
+            <div className="space-y-3">
+              {unifiedProfile.historicalOrigins.map((origin, i) => (
+                <div key={i} className="bg-slate-900/50 rounded-lg p-4 border-l-4 border-amber-500/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="px-2 py-0.5 bg-blue-600/30 border border-blue-500/50 rounded text-xs font-medium text-blue-300">
+                      {String(origin.schema).replace(/-/g, ' ')}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-300 mb-2">{origin.likelyOrigin}</p>
+                  <p className="text-xs text-slate-500 italic">Evidence: {origin.evidence}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Synthesis Narrative */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-slate-300 mb-3">Integration</h3>
+          <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{unifiedProfile.synthesisNarrative}</p>
+        </div>
+
+        {/* Prioritized Intervention Guidance */}
+        {unifiedProfile.priorityInterventions.length > 0 && (
+          <div className="bg-emerald-900/20 border border-emerald-700/40 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-emerald-300 mb-3">Prioritized Action Steps</h3>
+            <div className="space-y-3">
+              {unifiedProfile.priorityInterventions.slice(0, 3).map((intervention, i) => (
+                <div key={i} className="bg-slate-900/50 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="w-6 h-6 bg-emerald-600/30 rounded-full flex items-center justify-center text-xs font-bold text-emerald-300">
+                      {i + 1}
+                    </span>
+                    <span className="px-2 py-0.5 bg-emerald-600/30 rounded text-xs text-emerald-300 capitalize">{intervention.type}</span>
+                    <span className="font-medium text-slate-200">{intervention.name}</span>
+                  </div>
+                  <p className="text-sm text-slate-400 mb-2">{intervention.rationale}</p>
+                  <p className="text-xs text-emerald-300/80">Expected: {intervention.expectedImpact}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Developmental Focus */}
+        <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-4">
+          <h3 className="text-sm font-semibold text-indigo-300 mb-2">Growth Direction</h3>
+          <p className="text-sm text-slate-300">{unifiedProfile.developmentalFocus}</p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-between pt-4 border-t border-slate-700">
+          <button
+            onClick={() => setPhase('test-selection')}
+            className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Tests
+          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={handleExport}
+              className="px-4 py-2 border border-slate-600 text-slate-300 hover:bg-slate-700 rounded-lg flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+            <button
+              onClick={handleComplete}
+              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
+            >
+              Complete
+              <Check className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // Render complete phase
   const renderComplete = () => (
     <div className="text-center py-12 space-y-6">
@@ -1057,8 +1362,13 @@ export default function SchemaDetectiveWizard({
       <div className="space-y-2">
         <h2 className="text-2xl font-bold text-slate-100">Session Complete</h2>
         <p className="text-slate-400">
-          Your schema insights have been saved and will inform your Intelligence Hub recommendations.
+          Your schema insights have been saved{completedTests.length === 4 ? ' with comprehensive synthesis' : ''} and will inform your Intelligence Hub recommendations.
         </p>
+        {completedTests.length === 4 && linkedInsightId && (
+          <p className="text-emerald-400 text-sm">
+            ✓ Full battery linked to Intelligence Hub for integrated guidance
+          </p>
+        )}
       </div>
       <div className="flex justify-center gap-4">
         <button
@@ -1108,6 +1418,7 @@ export default function SchemaDetectiveWizard({
           {phase === 'analyzing' && renderAnalyzing()}
           {phase === 'test-results' && renderTestResults()}
           {phase === 'unified-profile' && renderUnifiedProfile()}
+          {phase === 'synthesis' && renderSynthesis()}
           {phase === 'complete' && renderComplete()}
         </div>
       </div>

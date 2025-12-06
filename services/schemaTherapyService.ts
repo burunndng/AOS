@@ -901,9 +901,41 @@ ${result.recommendedMindTools.map(t => `- ${t.toolName} (${t.focus}): ${t.reason
     })
     .join('\n\n');
 
+  // Check if all 4 tests are complete for enriched synthesis
+  const allTestsComplete = completedTests.length === 4;
+  
+  const enrichedFields = allTestsComplete ? `
+  "integratedSentence": "A single sentence summarizing how the top schema manifests as the dominant mode in response to triggers. Template: 'Your [schema name] schema manifests as [mode name] when [trigger context], leading you to [typical outcome].'",
+  "somaticMap": [
+    {
+      "bodyRegion": "chest|throat|stomach|shoulders|jaw|head|back|limbs",
+      "sensation": "tightness|heaviness|constriction|emptiness|pressure|tingling|numbness",
+      "linkedSchemas": ["schema-1", "schema-2"]
+    }
+  ],
+  "historicalOrigins": [
+    {
+      "schema": "schema-name",
+      "likelyOrigin": "Specific childhood pattern or experience that likely formed this schema",
+      "evidence": "Evidence from user's responses that points to this origin"
+    }
+  ],
+  "copingFlexibilityScore": 65,
+  "copingFlexibilityRationale": "Assessment of how adaptable user's coping strategies are. Higher score = more flexibility. Consider: do they use multiple coping styles appropriately, or rigidly stick to one?",
+  "schemaToModeTriggerFlows": [
+    {
+      "schema": "schema-name",
+      "triggeredModes": ["mode-1", "mode-2"],
+      "commonTriggers": ["trigger situation 1", "trigger situation 2"],
+      "typicalOutcome": "What usually happens when this pattern activates"
+    }
+  ],` : '';
+
   const prompt = `You are a Schema Therapy expert synthesizing a unified profile from multiple assessments.
 
 The user has completed ${completedTests.length} schema tests. Your task is to identify patterns that emerge across these tests and create a coherent, actionable unified profile.
+
+${allTestsComplete ? 'ALL 4 TESTS COMPLETE: Include enriched synthesis data (integratedSentence, somaticMap, historicalOrigins, copingFlexibilityScore, schemaToModeTriggerFlows).' : 'Partial assessment: Focus on available data.'}
 
 TEST RESULTS:
 ${testSummaries}
@@ -913,7 +945,7 @@ Create a JSON object with the following structure:
 {
   "userId": ${userId ? `"${userId}"` : 'null'},
   "generatedAt": "${new Date().toISOString()}",
-  "testsIncluded": ${JSON.stringify(completedTests)},
+  "testsIncluded": ${JSON.stringify(completedTests)},${enrichedFields}
   "dominantSchemas": [
     {
       "schema": "schema-name",
