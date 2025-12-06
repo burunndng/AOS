@@ -12,6 +12,7 @@ import VideoMinigame from './components/shared/VideoMinigame.tsx';
 import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/shared/LoadingFallback.tsx';
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
+import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 
 // Lazy-loaded Core Enhancements
 const Coach = lazy(() => import('./components/shared/Coach.tsx'));
@@ -1672,23 +1673,9 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
   };
 
   const handleExport = () => {
-    const data = {
-        // Core practice data
-        practiceStack, practiceNotes, dailyNotes, completionHistory,
-
-        // Session histories - all reflection and development tools
-        history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS, historyPM,
-        historyKegan, historyRelational, historyAttachment, historyBigMind, historyJhana,
-
-        // Additional tracking data
-        partsLibrary, somaticPracticeHistory, memoryReconHistory, eightZonesHistory,
-
-        // Insights and reports
-        integratedInsights, aqalReport, journeyProgress,
-
-        // Integral body work
-        integralBodyPlans, workoutPrograms, integralBodyPlanHistory, planProgressByDay
-    };
+    // Use StorageManager to export all localStorage data
+    const data = StorageManager.exportAll();
+    
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1710,44 +1697,12 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
                 try {
                     const data = JSON.parse(event.target?.result as string);
                     if (window.confirm('This will overwrite all current data. Are you sure?')) {
-                        // Core practice data
-                        setPracticeStack(data.practiceStack || []);
-                        setPracticeNotes(data.practiceNotes || {});
-                        setDailyNotes(data.dailyNotes || {});
-                        setCompletionHistory(data.completionHistory || {});
-
-                        // Session histories - all reflection and development tools
-                        setHistory321(data.history321 || []);
-                        setHistoryIFS(data.historyIFS || []);
-                        setHistoryBias(data.historyBias || []);
-                        setHistoryBiasFinder(data.historyBiasFinder || []);
-                        setHistorySO(data.historySO || []);
-                        setHistoryPS(data.historyPS || []);
-                        setHistoryPM(data.historyPM || []);
-                        setHistoryKegan(data.historyKegan || []);
-                        setHistoryRelational(data.historyRelational || []);
-                        setHistoryAttachment(data.historyAttachment || []);
-                        setHistoryBigMind(data.historyBigMind || []);
-                        setHistoryJhana(data.historyJhana || []);
-
-                        // Additional tracking data
-                        setPartsLibrary(data.partsLibrary || []);
-                        setSomaticPracticeHistory(data.somaticPracticeHistory || []);
-                        setMemoryReconHistory(data.memoryReconHistory || []);
-                        setEightZonesHistory(data.eightZonesHistory || []);
-
-                        // Insights and reports
-                        setIntegratedInsights(data.integratedInsights || []);
-                        setAqalReport(data.aqalReport || null);
-                        setJourneyProgress(data.journeyProgress || { visitedRegions: [], completedCards: [], earnedBadges: [] });
-
-                        // Integral body work
-                        setIntegralBodyPlans(data.integralBodyPlans || []);
-                        setWorkoutPrograms(data.workoutPrograms || []);
-                        setIntegralBodyPlanHistory(data.integralBodyPlanHistory || []);
-                        setPlanProgressByDay(data.planProgressByDay || {});
-
-                        alert('Data imported successfully!');
+                        // Use StorageManager to import all data
+                        StorageManager.importAll(data);
+                        
+                        alert('Data imported successfully! Reloading...');
+                        // Reload to ensure all state is synced
+                        window.location.reload();
                     }
                 } catch (err) {
                     alert('Error importing file. It may be corrupted.');
@@ -1797,6 +1752,7 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
   return (
     <ToastProvider>
       <ErrorBoundary>
+      <StorageQuotaWarning />
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
         {/* Layer 1: Solid dark base */}
       <div className="absolute inset-0 bg-black" />
