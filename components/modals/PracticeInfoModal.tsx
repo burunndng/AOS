@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef } from 'react';
-import { Practice } from '../types.ts';
+import { Practice } from '../../types.ts';
 // FIX: Import Sparkles and Lightbulb icons for the new AI feature buttons.
 import { X, Plus, Clock, BarChart, Zap, Sparkles, Lightbulb } from 'lucide-react';
 

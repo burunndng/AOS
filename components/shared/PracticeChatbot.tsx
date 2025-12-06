@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Mic, MicOff, PhoneOff, Volume2, Loader } from 'lucide-react';
-import { Practice } from '../types.ts';
-import { AttachmentStyle } from '../data/attachmentMappings.ts';
-import { getPracticePrompt } from '../data/practicePrompts.ts';
+import { Practice } from '../../types.ts';
+import { AttachmentStyle } from '../../data/attachmentMappings.ts';
+import { getPracticePrompt } from '../../data/practicePrompts.ts';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob } from "@google/genai";
 
 // Audio Helper Functions (from IFSWizard)

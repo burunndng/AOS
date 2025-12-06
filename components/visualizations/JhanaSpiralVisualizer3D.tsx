@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { JhanaLevel } from '../types.ts';
+import { JhanaLevel } from '../../types.ts';
 import { X } from 'lucide-react';
 
 interface JhanaSpiralVisualizer3DProps {

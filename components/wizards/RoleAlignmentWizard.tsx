@@ -4,9 +4,9 @@ import {
   generateRoleActionSuggestion,
   generateShadowWorkInsight,
   generateIntegralReflection
-} from '../services/geminiService';
+} from '../../services/geminiService';
 
-import type { RoleAlignmentSession } from '../types.ts';
+import type { RoleAlignmentSession } from '../../types.ts';
 
 interface RoleAlignmentWizardProps {
   onClose: () => void;

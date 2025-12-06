@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2 } from 'lucide-react';
-import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage } from '../services/flabbergasterChatService.ts';
+import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
 
 interface FlabbergasterPortalProps {

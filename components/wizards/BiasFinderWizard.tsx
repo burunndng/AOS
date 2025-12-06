@@ -18,8 +18,8 @@ import {
   generateHypothesesStreaming,
   generateSocraticQuestionsStreaming,
   generateDiagnosticStreaming
-} from '../services/biasFinderService';
-import { getBiasById } from '../data/biasLibrary';
+} from '../../services/biasFinderService';
+import { getBiasById } from '../../data/biasLibrary';
 import BiasFinderAudioPlayer from './BiasFinderAudioPlayer';
 import BiasPracticeSessionGenerator from './BiasPracticeSessionGenerator';
 

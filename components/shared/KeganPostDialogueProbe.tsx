@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../types.ts';
+import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../../types.ts';
 import { X, Send, Download, Brain, ChevronRight } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
+import * as geminiService from '../../services/geminiService.ts';
 
 interface KeganPostDialogueProbeProps {
   assessmentSession: KeganAssessmentSession;

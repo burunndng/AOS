@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { AttachmentStyle, attachmentProfiles } from '../data/attachmentMappings.ts';
-import { attachmentPracticeSequences, calculatePhaseCompletion } from '../data/attachmentPracticeSequences.ts';
-import { Practice, AllPractice } from '../types.ts';
-import { practices } from '../constants.ts';
+import { AttachmentStyle, attachmentProfiles } from '../../data/attachmentMappings.ts';
+import { attachmentPracticeSequences, calculatePhaseCompletion } from '../../data/attachmentPracticeSequences.ts';
+import { Practice, AllPractice } from '../../types.ts';
+import { practices } from '../../constants.ts';
 import { Heart, Sparkles, Check, Lock } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
+import * as geminiService from '../../services/geminiService.ts';
 import PracticeChatbot from './PracticeChatbot.tsx';
 
 interface AttachmentRecommendationsProps {

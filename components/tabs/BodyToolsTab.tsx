@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Activity, CalendarRange, FileText, ChevronDown, ChevronUp, Calendar, Dumbbell, Download, Wind } from 'lucide-react';
 import { SectionDivider } from './SectionDivider.tsx';
-import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../types.ts';
-import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../services/planExportUtils.ts';
+import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
+import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;

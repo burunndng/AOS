@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 // FIX: Correct import path for types.
-import { AllPractice, ModuleKey, Practice } from '../types.ts';
+import { AllPractice, ModuleKey, Practice } from '../../types.ts';
 // FIX: Add file extension to import path.
-import { modules, practices as corePractices } from '../constants.ts';
+import { modules, practices as corePractices } from '../../constants.ts';
 import { X, GripVertical, Edit2, Save, Plus, Sparkles } from 'lucide-react';
 
 interface StackItemProps {

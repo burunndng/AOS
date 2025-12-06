@@ -1,8 +1,8 @@
 
 import React from 'react';
 // FIX: Correct import path for types.
-import { ActiveTab } from '../types.ts';
-import { clearAuthData } from '../utils/auth';
+import { ActiveTab } from '../../types.ts';
+import { clearAuthData } from '../../utils/auth';
 import {
     Home,
     LayoutDashboard,

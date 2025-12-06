@@ -12,8 +12,8 @@ import {
   QUIZ_SESSIONS_STORAGE_KEY,
   QUIZ_RESULTS_STORAGE_KEY,
   getCategoryStats,
-} from '../data/ilpGraphQuizzes';
-import { generateId } from '../utils/helpers';
+} from '../../data/ilpGraphQuizzes';
+import { generateId } from '../../utils/helpers';
 import { Trophy, Target, TrendingUp, Award, RotateCcw, ChevronRight } from 'lucide-react';
 
 type QuizStep = 'menu' | 'quiz' | 'results' | 'review';
