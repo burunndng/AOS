@@ -251,6 +251,9 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSavePMSession}
           draft={draftPM}
           setDraft={setDraftPM}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'kegan':
