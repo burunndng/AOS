@@ -31,19 +31,19 @@ interface ShadowToolsTabProps {
   onOpenEnergyWorkGuide: () => void;
 }
 
-const ToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string }) => (
-    <div className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 flex flex-col">
+const ToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string }) => (
+    <div className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 flex flex-col" role="region" aria-label={ariaLabel}>
         <div className="flex items-center gap-4 mb-3">
             {icon}
             <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
         </div>
         <p className="text-slate-400 mb-5 flex-grow">{description}</p>
         <div className="flex gap-4">
-          <button onClick={() => onStart()} className="btn-luminous px-4 py-2 rounded-md font-medium transition text-sm">
+          <button onClick={() => onStart()} className="btn-luminous px-4 py-2 rounded-md font-medium transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
             Start New
           </button>
           {hasDraft && (
-            <button onClick={() => onResume(draftLinkedInsightId)} className="bg-slate-600/80 hover:bg-slate-700 text-white px-4 py-2 rounded-md font-medium transition text-sm">
+            <button onClick={() => onResume(draftLinkedInsightId)} className="bg-slate-600/80 hover:bg-slate-700 text-white px-4 py-2 rounded-md font-medium transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
               Resume Draft
             </button>
           )}
@@ -85,31 +85,34 @@ export default function ShadowToolsTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <ToolCard
-          icon={<GitMerge size={28} className="text-amber-400"/>}
+          icon={<GitMerge size={28} className="text-purple-400"/>}
           title="3-2-1 Process"
           description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
           onStart={() => onStart321()}
           onResume={(linkedInsightId) => onResume321(linkedInsightId)}
           hasDraft={!!draft321Session}
           draftLinkedInsightId={draft321Session?.linkedInsightId}
+          ariaLabel="3-2-1 Shadow Process tool"
         />
         <ToolCard
-          icon={<Users size={28} className="text-cyan-400"/>}
+          icon={<Users size={28} className="text-purple-400"/>}
           title="Internal Family Systems"
           description="Connect with your internal 'parts' with curiosity and compassion to understand their positive intent."
           onStart={() => onStartIFS()}
           onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
           hasDraft={!!draftIFSSession}
           draftLinkedInsightId={draftIFSSession?.linkedInsightId}
+          ariaLabel="Internal Family Systems (IFS) tool"
         />
         <ToolCard
-          icon={<Brain size={28} className="text-emerald-400"/>}
+          icon={<Brain size={28} className="text-purple-400"/>}
           title="Memory Reconsolidation"
           description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions, then anchor the shift."
           onStart={() => onStartMemoryRecon()}
           onResume={(linkedInsightId) => onResumeMemoryRecon(linkedInsightId)}
           hasDraft={!!draftMemoryRecon}
           draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
+          ariaLabel="Memory Reconsolidation tool"
         />
         <div className="bg-gradient-to-br from-purple-900/30 to-indigo-900/30 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
           <div className="flex items-center gap-4 mb-3">
@@ -123,7 +126,8 @@ export default function ShadowToolsTab({
           </p>
           <button
             onClick={() => onStartShadowJournal()}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start"
+            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+            aria-label="Start new Shadow Journaling session"
           >
             Start Shadow Journaling
           </button>
@@ -141,7 +145,8 @@ export default function ShadowToolsTab({
           </p>
           <button
             onClick={() => setActiveWizard('relational')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start"
+            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+            aria-label="Start Relational Pattern Tracker conversation"
           >
             Start Conversation
           </button>
@@ -182,7 +187,8 @@ export default function ShadowToolsTab({
                   </span>
                   <button
                     onClick={() => onViewShadowSession(session)}
-                    className="text-purple-300 hover:text-purple-200 font-semibold text-xs"
+                    className="text-purple-300 hover:text-purple-200 font-semibold text-xs focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-purple-300"
+                    aria-label={`View ${session.exerciseName} session from ${new Date(session.createdAt).toLocaleDateString()}`}
                   >
                     Open
                   </button>
