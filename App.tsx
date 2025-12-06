@@ -15,6 +15,11 @@ import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 // Lazy-loaded Core Enhancements
 const Coach = lazy(() => import('./components/shared/Coach.tsx'));
 
+// Routing Components
+import TabRoutes from './components/TabRoutes.tsx';
+import WizardRoutes from './components/WizardRoutes.tsx';
+import ModalRoutes from './components/ModalRoutes.tsx';
+
 // Lazy-loaded Tab Components
 const DashboardTab = lazy(() => import('./components/tabs/DashboardTab.tsx'));
 const StackTab = lazy(() => import('./components/tabs/StackTab.tsx'));
@@ -1721,333 +1726,6 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
       }
   };
 
-  const renderActiveTab = () => {
-    switch (activeTab) {
-      case 'dashboard': return <DashboardTab openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} setActiveTab={setActiveTab} />;
-      case 'stack': return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={() => setIsCustomPracticeModalOpen(true)} openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} />;
-      case 'browse': return <BrowseTab practiceStack={practiceStack} addToStack={addToStack} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} highlightPracticeId={highlightPracticeId} linkedInsightId={linkedInsightIdForBrowse} markInsightAsAddressedByPractice={markInsightAsAddressedByPractice} attachmentAssessment={historyAttachment[historyAttachment.length - 1]} />;
-      case 'tracker': return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} />;
-      case 'streaks': return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
-      case 'recommendations': return <RecommendationsTab starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={Object.values(corePractices).flat()} addToStack={addToStack} personalizationSummary={currentPersonalizationSummary} />;
-      case 'aqal': return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
-      case 'aqal-learning': return <AQALLearningTab />;
-      case 'integral-theory': return <IntegralTheoryTab onNavigateToBrowse={() => setActiveTab('browse')} />;
-      case 'mind-tools': return <MindToolsTab
-        setActiveWizard={setActiveWizardAndLink}
-        attachmentAssessment={historyAttachment[historyAttachment.length - 1]}
-        onCompleteAttachmentAssessment={handleSaveAttachmentAssessment}
-        addToStack={addToStack}
-        practiceStack={practiceStack}
-        userId={userId}
-      />;
-      // FIX: Changed prop `setDraftIFSSession` to `setDraftIFS` to match the updated ShadowToolsTabProps interface.
-      case 'shadow-tools': return <ShadowToolsTab
-        onStart321={() => { setDraft321(null); setActiveWizardAndLink('321'); }}
-        onResume321={(id) => setActiveWizardAndLink('321', id)}
-        onStartIFS={() => { setDraftIFS(null); setActiveWizardAndLink('ifs'); }}
-        onResumeIFS={(id) => setActiveWizardAndLink('ifs', id)}
-        onStartMemoryRecon={() => { setDraftMemoryRecon(null); setActiveWizardAndLink('memory-reconsolidation'); }}
-        onResumeMemoryRecon={(id) => setActiveWizardAndLink('memory-reconsolidation', id)}
-        onStartShadowJournal={() => setActiveWizardAndLink('shadow-journaling')}
-        onViewShadowSession={(session) => setViewingShadowSession(session)}
-        setActiveWizard={setActiveWizardAndLink}
-        sessionHistory321={history321}
-        sessionHistoryIFS={historyIFS}
-        memoryReconHistory={memoryReconHistory}
-        shadowSessionHistory={shadowSessionHistory}
-        draft321Session={draft321}
-        draftIFSSession={draftIFS}
-        draftMemoryRecon={draftMemoryRecon}
-        setDraft321Session={setDraft321}
-        setDraftIFS={setDraftIFS}
-        partsLibrary={partsLibrary}
-        markInsightAsAddressed={markInsightAsAddressed}
-        onOpenEnergyWorkGuide={() => setIsEnergyWorkGuideOpen(true)}
-      />;
-      case 'body-tools': return <BodyToolsTab
-        setActiveWizard={setActiveWizardAndLink}
-        integralBodyPlans={integralBodyPlans}
-        workoutPrograms={workoutPrograms}
-        planHistory={integralBodyPlanHistory}
-        onLogPlanFeedback={logPlanFeedback}
-        getPlanProgress={getPlanProgress}
-        onUpdatePlanStatus={updatePlanStatus}
-      />;
-      case 'spirit-tools': return <SpiritToolsTab setActiveWizard={setActiveWizardAndLink} historyBigMind={historyBigMind} />;
-      case 'library': return <LibraryTab />;
-      case 'journal': return <JournalTab integratedInsights={integratedInsights} setActiveWizard={setActiveWizardAndLink} setActiveTab={setActiveTab} setHighlightPracticeId={setHighlightPracticeId} setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse} />;
-      case 'quiz': return <ILPGraphQuiz />;
-      case 'journey': return <JourneyTab journeyProgress={journeyProgress} updateJourneyProgress={setJourneyProgress} />;
-      default: return <DashboardTab openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} setActiveTab={setActiveTab} />;
-    }
-  };
-
-  const renderActiveWizard = () => {
-    if (!activeWizard) return null;
-    const insightContext = getActiveInsightContext();
-
-    // Generate wizard sequence context for current wizard
-    let sequenceContext = null;
-    if (activeWizard === '321') {
-      sequenceContext = getWizardSequenceContext(
-        '3-2-1 Reflection',
-        history321,
-        integratedInsights,
-        linkedInsightId
-      );
-    }
-
-    switch (activeWizard) {
-      case '321':
-        return (
-          <ThreeTwoOneWizard
-            onClose={() => navigateBack()}
-            onSave={handleSave321Session}
-            session={draft321}
-            insightContext={insightContext}
-            markInsightAsAddressed={markInsightAsAddressed}
-            sequenceContext={sequenceContext}
-          />
-        );
-      case 'ifs':
-        return (
-          <IFSWizard
-            isOpen={true}
-            onClose={(draft) => { setDraftIFS(draft); navigateBack(); }}
-            onSaveSession={handleSaveIFSSession}
-            draft={draftIFS}
-            partsLibrary={partsLibrary}
-            insightContext={insightContext}
-            markInsightAsAddressed={markInsightAsAddressed}
-            userId={userId}
-          />
-        );
-      case 'bias':
-        return (
-          <BiasDetectiveWizard
-            userId={userId}
-            onClose={() => navigateBack()}
-            onSave={handleSaveBiasSession}
-            session={draftBias}
-            setDraft={setDraftBias}
-          />
-        );
-      case 'biasfinder':
-        return (
-          <BiasFinderWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveBiasFinderSession}
-            session={draftBiasFinder}
-            setDraft={setDraftBiasFinder}
-          />
-        );
-      case 'so':
-        return (
-          <SubjectObjectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveSOSession}
-            session={draftSO}
-            setDraft={setDraftSO}
-          />
-        );
-      case 'ps':
-        return (
-          <PerspectiveShifterWizard
-            onClose={() => navigateBack()}
-            onSave={handleSavePSSession}
-            session={draftPS}
-            setDraft={setDraftPS}
-          />
-        );
-      case 'pm':
-        return (
-          <PolarityMapperWizard
-            onClose={() => navigateBack()}
-            onSave={handleSavePMSession}
-            draft={draftPM}
-            setDraft={setDraftPM}
-          />
-        );
-      case 'kegan':
-        return (
-          <KeganAssessmentWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveKeganSession}
-            session={draftKegan}
-            setDraft={setDraftKegan}
-          />
-        );
-      case 'relational':
-        return (
-          <RelationalPatternChatbot
-            onClose={() => navigateBack()}
-            onSave={handleSaveRelationalSession}
-            session={draftRelational}
-            setDraft={setDraftRelational}
-          />
-        );
-      case 'jhana':
-        return (
-          <JhanaTracker
-            onClose={() => navigateBack()}
-            onSave={handleSaveJhanaSession}
-          />
-        );
-      case 'somatic':
-        return (
-          <SomaticGeneratorWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveSomaticPractice}
-          />
-        );
-      case 'bioenergetics':
-        return (
-          <BioenergeneticsWizard
-            onClose={() => navigateBack()}
-            onSessionSave={(session) => {
-              // Save to localStorage
-              try {
-                const existing = localStorage.getItem('bioenergeneticsSessions');
-                const sessions: BioenergeneticsSession[] = existing ? JSON.parse(existing) : [];
-                sessions.push(session);
-                localStorage.setItem('bioenergeneticsSessions', JSON.stringify(sessions));
-              } catch (error) {
-                console.error('Failed to save bioenergetics session:', error);
-              }
-            }}
-          />
-        );
-      case 'meditation':
-        return (
-          <MeditationWizard
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'consciousness-graph':
-        return (
-          <ConsciousnessGraph
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'sota-dashboard':
-        return (
-          <SOTADashboard
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'role-alignment':
-        return (
-          <RoleAlignmentWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveRoleAlignmentSession}
-            session={draftRoleAlignment}
-            setDraft={setDraftRoleAlignment}
-            userId={userId}
-          />
-        );
-      case 'eight-zones':
-        return (
-          <EightZonesWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveEightZonesSession}
-            session={draftEightZones}
-            setDraft={setDraftEightZones}
-            userId={userId}
-          />
-        );
-      case 'adaptive-cycle':
-        return (
-          <AdaptiveCycleWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveAdaptiveCycleSession}
-          />
-        );
-      case 'big-mind':
-        return (
-          <BigMindProcessWizard
-            onClose={(draft) => { setDraftBigMind(draft); navigateBack(); }}
-            onSave={handleSaveBigMindSession}
-            session={draftBigMind}
-            practiceStack={practiceStack.map(p => p.id)}
-            completionHistory={completionHistory}
-            addPracticeToStack={(practiceId: string) => {
-              const practice = Object.values(corePractices).flat().find(p => p.id === practiceId);
-              if (practice && !practiceStack.some(p => p.id === practiceId)) {
-                addToStack(practice);
-              }
-            }}
-            userId={userId}
-          />
-        );
-      case 'memory-reconsolidation':
-        return (
-          <MemoryReconsolidationWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveMemoryReconSession}
-            session={draftMemoryRecon}
-            setDraft={setDraftMemoryRecon}
-            userId={userId}
-          />
-        );
-      case 'shadow-journaling':
-        return (
-          <ShadowJournalingWizard
-            onClose={() => navigateBack()}
-            onComplete={handleSaveShadowSession}
-          />
-        );
-      case 'integral-body-architect':
-        return (
-          <IntegralBodyArchitectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveIntegralBodyPlan}
-            onLaunchYangPractice={handleLaunchYangPractice}
-            onLaunchYinPractice={handleLaunchYinPractice}
-            personalizationSummary={currentPersonalizationSummary}
-          />
-        );
-      case 'dynamic-workout-architect':
-        return (
-          <DynamicWorkoutArchitectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveWorkoutProgram}
-          />
-        );
-      case 'insight-practice-map':
-        return (
-          <div className="fixed inset-0 bg-neutral-950 z-50 flex flex-col">
-            {/* Header with close button */}
-            <div className="border-b border-neutral-800/50 px-8 py-4 flex justify-between items-center">
-              <h1 className="text-2xl font-bold text-slate-100">Progress of Insight</h1>
-              <button
-                onClick={() => navigateBack()}
-                className="text-neutral-600 hover:text-neutral-300 transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-            {/* Ouroboros Visualizer */}
-            <div className="flex-1 overflow-hidden p-8">
-              <InsightOuroborosVisualizer />
-            </div>
-          </div>
-        );
-      // DISABLED: Memory Reconsolidation - keeping code for future reference
-      /* case 'memory-reconsolidation':
-        return (
-          <MemoryReconsolidationWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveMemoryReconSession}
-            session={draftMemoryRecon}
-            setDraft={setDraftMemoryRecon}
-            userId={userId}
-          />
-        ); */
-      default:
-        return null;
-    }
-  };
-
   const getActiveInsightContext = () => {
     if (!linkedInsightId) return null;
     return integratedInsights.find(i => i.id === linkedInsightId) || null;
@@ -2137,7 +1815,77 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
         <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 relative z-10" style={{background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)'}}>
           <div className="relative z-10">
             <Suspense fallback={<TabLoadingFallback />}>
-              {renderActiveTab()}
+              <TabRoutes
+                activeTab={activeTab}
+                openGuidedPracticeGenerator={openGuidedPracticeGenerator}
+                setActiveTab={setActiveTab}
+                practiceStack={practiceStack}
+                removeFromStack={removeFromStack}
+                practiceNotes={practiceNotes}
+                updatePracticeNote={updatePracticeNote}
+                openCustomPracticeModal={openCustomPracticeModal}
+                addToStack={addToStack}
+                handleExplainPractice={handleExplainPractice}
+                setCustomizationModalPractice={setCustomizationModalPractice}
+                highlightPracticeId={highlightPracticeId}
+                linkedInsightIdForBrowse={linkedInsightIdForBrowse}
+                markInsightAsAddressedByPractice={markInsightAsAddressedByPractice}
+                attachmentAssessmentHistory={attachmentAssessmentHistory}
+                completedToday={completedToday}
+                togglePracticeCompletion={togglePracticeCompletion}
+                dailyNotes={dailyNotes}
+                updateDailyNote={updateDailyNote}
+                findModuleKey={findModuleKey}
+                completionHistory={completionHistory}
+                starterStacks={starterStacks}
+                applyStarterStack={applyStarterStack}
+                aiLoading={aiLoading}
+                aiError={aiError}
+                intelligentGuidance={intelligentGuidance}
+                isGuidanceLoading={isGuidanceLoading}
+                guidanceError={guidanceError}
+                handleGenerateIntelligentGuidance={handleGenerateIntelligentGuidance}
+                handleClearGuidanceCache={handleClearGuidanceCache}
+                integratedInsights={integratedInsights}
+                allPractices={allPractices}
+                personalizationSummary={currentPersonalizationSummary}
+                aqalReport={aqalReport}
+                generateAqalReport={generateAqalReport}
+                setActiveWizardAndLink={setActiveWizardAndLink}
+                historyAttachment={attachmentAssessmentHistory}
+                handleSaveAttachmentAssessment={handleSaveAttachmentAssessment}
+                userId={userId}
+                onStart321={onStart321}
+                onResume321={onResume321}
+                onStartIFS={onStartIFS}
+                onResumeIFS={onResumeIFS}
+                onStartMemoryRecon={onStartMemoryRecon}
+                onResumeMemoryRecon={onResumeMemoryRecon}
+                onStartShadowJournal={onStartShadowJournal}
+                onViewShadowSession={onViewShadowSession}
+                history321={history321}
+                historyIFS={historyIFS}
+                memoryReconHistory={memoryReconHistory}
+                shadowSessionHistory={shadowSessionHistory}
+                draft321={draft321}
+                draftIFS={draftIFS}
+                draftMemoryRecon={draftMemoryRecon}
+                setDraft321={setDraft321}
+                setDraftIFS={setDraftIFS}
+                partsLibrary={partsLibrary}
+                markInsightAsAddressed={markInsightAsAddressed}
+                openEnergyWorkGuide={openEnergyWorkGuide}
+                integralBodyPlans={integralBodyPlans}
+                workoutPrograms={workoutPrograms}
+                planHistory={planHistory}
+                logPlanFeedback={logPlanFeedback}
+                getPlanProgress={getPlanProgress}
+                updatePlanStatus={updatePlanStatus}
+                journeyProgress={journeyProgress}
+                updateJourneyProgress={updateJourneyProgress}
+                setHighlightPracticeId={setHighlightPracticeId}
+                setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse}
+              />
             </Suspense>
           </div>
         </div>
@@ -2157,109 +1905,106 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
             userProfile={userProfile}
         />
       </Suspense>
-      {infoModalPractice && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeInfoModal practice={infoModalPractice} onClose={() => setInfoModalPractice(null)} onAdd={addToStack} isInStack={practiceStack.some(p => p.id === infoModalPractice.id)} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} />
-        </Suspense>
-      )}
-      {explanationModal.isOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeExplanationModal isOpen={explanationModal.isOpen} onClose={() => setExplanationModal({ isOpen: false, title: '', explanation: '' })} title={explanationModal.title} explanation={explanationModal.explanation} />
-        </Suspense>
-      )}
-      {customizationModalPractice && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeCustomizationModal userId={userId} practice={customizationModalPractice} onClose={() => setCustomizationModalPractice(null)} onSave={handlePersonalizePractice} />
-        </Suspense>
-      )}
-      {isCustomPracticeModalOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <CustomPracticeModal isOpen={isCustomPracticeModalOpen} onClose={() => setIsCustomPracticeModalOpen(false)} onSave={handleSaveCustomPractice} />
-        </Suspense>
-      )}
-      {isGuidedPracticeGeneratorOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <GuidedPracticeGenerator isOpen={isGuidedPracticeGeneratorOpen} onClose={() => setIsGuidedPracticeGeneratorOpen(false)} onLogPractice={() => alert('Practice logged!')} />
-        </Suspense>
-      )}
-      {isEnergyWorkGuideOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <EnergyWorkGuideModal isOpen={isEnergyWorkGuideOpen} onClose={() => setIsEnergyWorkGuideOpen(false)} />
-        </Suspense>
-      )}
+      {/* Wizard Routes - Renders active wizard */}
       <Suspense fallback={<WizardLoadingFallback />}>
-        {renderActiveWizard()}
+        <WizardRoutes
+          activeWizard={activeWizard}
+          linkedInsightId={linkedInsightId}
+          navigateBack={navigateBack}
+          getActiveInsightContext={getActiveInsightContext}
+          getWizardSequenceContext={getWizardSequenceContext}
+          handleSave321Session={handleSave321Session}
+          handleSaveIFSSession={handleSaveIFSSession}
+          handleSaveBiasSession={handleSaveBiasSession}
+          handleSaveBiasFinderSession={handleSaveBiasFinderSession}
+          handleSaveSOSession={handleSaveSOSession}
+          handleSavePSSession={handleSavePSSession}
+          handleSavePMSession={handleSavePMSession}
+          handleSaveKeganSession={handleSaveKeganSession}
+          handleSaveRelationalSession={handleSaveRelationalSession}
+          handleSaveJhanaSession={handleSaveJhanaSession}
+          handleSaveSomaticPractice={handleSaveSomaticPractice}
+          handleSaveRoleAlignmentSession={handleSaveRoleAlignmentSession}
+          handleSaveEightZonesSession={handleSaveEightZonesSession}
+          handleSaveAdaptiveCycleSession={handleSaveAdaptiveCycleSession}
+          handleSaveBigMindSession={handleSaveBigMindSession}
+          handleSaveMemoryReconSession={handleSaveMemoryReconSession}
+          handleSaveShadowSession={handleSaveShadowSession}
+          handleSaveIntegralBodyPlan={handleSaveIntegralBodyPlan}
+          handleSaveWorkoutProgram={handleSaveWorkoutProgram}
+          handleLaunchYangPractice={handleLaunchYangPractice}
+          handleLaunchYinPractice={handleLaunchYinPractice}
+          draft321={draft321}
+          draftIFS={draftIFS}
+          draftBias={draftBias}
+          draftBiasFinder={draftBiasFinder}
+          draftSO={draftSO}
+          draftPS={draftPS}
+          draftPM={draftPM}
+          draftKegan={draftKegan}
+          draftRelational={draftRelational}
+          draftRoleAlignment={draftRoleAlignment}
+          draftEightZones={draftEightZones}
+          draftBigMind={draftBigMind}
+          draftMemoryRecon={draftMemoryRecon}
+          setDraft321={setDraft321}
+          setDraftIFS={setDraftIFS}
+          setDraftBias={setDraftBias}
+          setDraftBiasFinder={setDraftBiasFinder}
+          setDraftSO={setDraftSO}
+          setDraftPS={setDraftPS}
+          setDraftPM={setDraftPM}
+          setDraftKegan={setDraftKegan}
+          setDraftRelational={setDraftRelational}
+          setDraftRoleAlignment={setDraftRoleAlignment}
+          setDraftEightZones={setDraftEightZones}
+          setDraftBigMind={setDraftBigMind}
+          setDraftMemoryRecon={setDraftMemoryRecon}
+          partsLibrary={partsLibrary}
+          markInsightAsAddressed={markInsightAsAddressed}
+          userId={userId}
+          practiceStack={practiceStack}
+          completionHistory={completionHistory}
+          addToStack={addToStack}
+          integratedInsights={integratedInsights}
+          corePractices={corePractices}
+          currentPersonalizationSummary={currentPersonalizationSummary}
+          history321={history321}
+        />
       </Suspense>
 
-      {viewingShadowSession && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <ShadowSessionViewer
-            session={viewingShadowSession}
-            onClose={() => setViewingShadowSession(null)}
-          />
-        </Suspense>
-      )}
-
-      {/* Auth Modal - Sign In/Register */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="relative max-h-[90vh] overflow-y-auto rounded-lg">
-            <Suspense fallback={<TabLoadingFallback />}>
-              <AuthPage onSuccess={() => setShowAuthModal(false)} />
-            </Suspense>
-            <button
-              onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors z-10 bg-slate-800"
-              aria-label="Close auth modal"
-            >
-              <X size={24} className="text-slate-300" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <FlabbergasterPortal
-        isOpen={isFlabbergasterPortalOpen}
-        onClose={() => setIsFlabbergasterPortalOpen(false)}
-        hasUnlocked={hasUnlockedFlabbergaster}
+      {/* Modal Routes - Renders all modals and game components */}
+      <ModalRoutes
+        infoModalPractice={infoModalPractice}
+        setInfoModalPractice={setInfoModalPractice}
+        explanationModal={explanationModal}
+        setExplanationModal={setExplanationModal}
+        customizationModalPractice={customizationModalPractice}
+        setCustomizationModalPractice={setCustomizationModalPractice}
+        isCustomPracticeModalOpen={isCustomPracticeModalOpen}
+        setIsCustomPracticeModalOpen={setIsCustomPracticeModalOpen}
+        isGuidedPracticeGeneratorOpen={isGuidedPracticeGeneratorOpen}
+        setIsGuidedPracticeGeneratorOpen={setIsGuidedPracticeGeneratorOpen}
+        isEnergyWorkGuideOpen={isEnergyWorkGuideOpen}
+        setIsEnergyWorkGuideOpen={setIsEnergyWorkGuideOpen}
+        viewingShadowSession={viewingShadowSession}
+        setViewingShadowSession={setViewingShadowSession}
+        showAuthModal={showAuthModal}
+        setShowAuthModal={setShowAuthModal}
+        isFlabbergasterPortalOpen={isFlabbergasterPortalOpen}
+        setIsFlabbergasterPortalOpen={setIsFlabbergasterPortalOpen}
+        hasUnlockedFlabbergaster={hasUnlockedFlabbergaster}
         onHiddenModeDiscovered={onHiddenModeDiscovered}
-        onStartGeometricGame={() => {
-          setIsFlabbergasterPortalOpen(false);
-          setIsGeometricGameOpen(true);
-        }}
-        onStartVideoGame={() => {
-          setIsFlabbergasterPortalOpen(false);
-          setIsVideoGameOpen(true);
-        }}
-        onGameComplete={(data) => {
-          if (data?.resonanceAchieved) {
-            // Reopen the portal so user can see the Oracle's response
-            setIsFlabbergasterPortalOpen(true);
-          }
-        }}
-      />
-      <GeometricResonanceGame
-        isOpen={isGeometricGameOpen}
-        onClose={(data) => {
-          setIsGeometricGameOpen(false);
-          // Trigger game completion callback in the portal
-          if ((window as any).__handleGameCompletion) {
-            (window as any).__handleGameCompletion(data);
-          }
-        }}
-        onGameEvent={(event, data) => {
-          console.log(`🎮 Game Event: ${event}`, data);
-        }}
-      />
-      <VideoMinigame
-        isOpen={isVideoGameOpen}
-        onClose={() => setIsVideoGameOpen(false)}
-        videoSources={[
-          { src: "https://files.catbox.moe/xl0g67.webp", type: "video/webp" },
-          { src: "https://files.catbox.moe/phesm3.avif", type: "image/avif" },
-          { src: "https://files.catbox.moe/hw4tg3.mp4", type: "video/mp4" }
-        ]}
-        title="Second Minigame (Coming Soon)"
+        isGeometricGameOpen={isGeometricGameOpen}
+        setIsGeometricGameOpen={setIsGeometricGameOpen}
+        isVideoGameOpen={isVideoGameOpen}
+        setIsVideoGameOpen={setIsVideoGameOpen}
+        addToStack={addToStack}
+        handleExplainPractice={handleExplainPractice}
+        handlePersonalizePractice={handlePersonalizePractice}
+        handleSaveCustomPractice={handleSaveCustomPractice}
+        userId={userId}
+        practiceStack={practiceStack}
       />
       </div>
     </ErrorBoundary>
