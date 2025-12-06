@@ -1,91 +1,114 @@
 /**
  * Theme Configuration
- * Professional dark theme for the Aura ILP meditation/growth app
- * Design philosophy: Dark, serious, elegant
+ * Mystical Editorial - A distinctive design system for Aura ILP
+ * Design philosophy: Sophisticated depth with meaningful color personality
+ * Each module embodies its domain through color, atmosphere, and character
  */
 
 export const theme = {
-  // Background colors - Deep blacks and dark grays
+  // Background colors - Deep cosmic blacks with subtle depth
   background: {
     base: 'neutral-950',
     elevated: 'neutral-900/60',
     glass: 'neutral-900/30',
+    cosmic: 'linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%)',
   },
 
-  // Module-specific color system - Monochromatic with subtle variations
+  // Module-specific color system - Each domain has meaningful character
   modules: {
     mind: {
-      primary: 'neutral-400',
-      primaryHex: '#a3a3a3',
-      glow: 'rgba(0, 0, 0, 0.6)',
-      gradient: 'from-neutral-800 to-neutral-700',
-      borderColor: 'border-neutral-700/30',
-      borderColorHover: 'hover:border-neutral-600/50',
-      accentClass: 'accent-neutral',
+      // Cool cyans/blues - Clarity, intellect, mental space
+      primary: 'cyan-400',
+      primaryHex: '#22d3ee',
+      secondary: '#0ea5e9',
+      glow: 'rgba(34, 211, 238, 0.25)',
+      gradient: 'from-cyan-500/20 via-blue-500/15 to-cyan-600/20',
+      gradientBg: 'from-cyan-950/40 to-blue-950/30',
+      borderColor: 'border-cyan-500/30',
+      borderColorHover: 'hover:border-cyan-400/60',
+      accentClass: 'accent-cyan',
+      shadowColor: '0 8px 32px rgba(34, 211, 238, 0.2)',
       label: 'Mind',
     },
     shadow: {
-      primary: 'neutral-500',
-      primaryHex: '#737373',
-      glow: 'rgba(0, 0, 0, 0.6)',
-      gradient: 'from-neutral-800 to-neutral-700',
-      borderColor: 'border-neutral-700/30',
-      borderColorHover: 'hover:border-neutral-600/50',
-      accentClass: 'accent-neutral',
+      // Deep purples/violets - Mystery, depth, unconscious
+      primary: 'purple-400',
+      primaryHex: '#c084fc',
+      secondary: '#a855f7',
+      glow: 'rgba(192, 132, 252, 0.25)',
+      gradient: 'from-purple-500/20 via-violet-500/15 to-purple-600/20',
+      gradientBg: 'from-purple-950/40 to-violet-950/30',
+      borderColor: 'border-purple-500/30',
+      borderColorHover: 'hover:border-purple-400/60',
+      accentClass: 'accent-purple',
+      shadowColor: '0 8px 32px rgba(192, 132, 252, 0.2)',
       label: 'Shadow',
     },
     body: {
-      primary: 'neutral-400',
-      primaryHex: '#a3a3a3',
-      glow: 'rgba(0, 0, 0, 0.6)',
-      gradient: 'from-neutral-800 to-neutral-700',
-      borderColor: 'border-neutral-700/30',
-      borderColorHover: 'hover:border-neutral-600/50',
-      accentClass: 'accent-neutral',
+      // Warm oranges/ambers - Vitality, grounding, physical presence
+      primary: 'orange-400',
+      primaryHex: '#fb923c',
+      secondary: '#f97316',
+      glow: 'rgba(251, 146, 60, 0.25)',
+      gradient: 'from-orange-500/20 via-amber-500/15 to-orange-600/20',
+      gradientBg: 'from-orange-950/40 to-amber-950/30',
+      borderColor: 'border-orange-500/30',
+      borderColorHover: 'hover:border-orange-400/60',
+      accentClass: 'accent-orange',
+      shadowColor: '0 8px 32px rgba(251, 146, 60, 0.2)',
       label: 'Body',
     },
     spirit: {
-      primary: 'neutral-400',
-      primaryHex: '#a3a3a3',
-      glow: 'rgba(0, 0, 0, 0.6)',
-      gradient: 'from-neutral-800 to-neutral-700',
-      borderColor: 'border-neutral-700/30',
-      borderColorHover: 'hover:border-neutral-600/50',
-      accentClass: 'accent-neutral',
+      // Ethereal gold/teal - Illumination, transcendence, connection
+      primary: 'yellow-400',
+      primaryHex: '#facc15',
+      secondary: '#14b8a6',
+      glow: 'rgba(250, 204, 21, 0.25)',
+      gradient: 'from-yellow-500/20 via-teal-500/15 to-yellow-600/20',
+      gradientBg: 'from-yellow-950/40 to-teal-950/30',
+      borderColor: 'border-yellow-500/30',
+      borderColorHover: 'hover:border-yellow-400/60',
+      accentClass: 'accent-yellow',
+      shadowColor: '0 8px 32px rgba(250, 204, 21, 0.2)',
       label: 'Spirit',
     },
   },
 
-  // Text colors - High contrast grays
+  // Text colors - High contrast with warmth
   text: {
-    primary: 'neutral-100',
-    secondary: 'neutral-500',
-    accent: 'neutral-300',
+    primary: 'neutral-50',
+    secondary: 'neutral-400',
+    accent: 'neutral-200',
+    muted: 'neutral-500',
   },
 
-  // Card styles - Professional depth through shadows
+  // Card styles - Atmospheric depth with subtle glow
   card: {
-    base: 'bg-neutral-900/50 backdrop-blur-sm',
+    base: 'bg-neutral-900/50 backdrop-blur-md',
     border: 'border border-neutral-800/50',
-    shadow: 'shadow-[0_4px_24px_rgba(0,0,0,0.6)]',
-    shadowHover: 'hover:shadow-[0_8px_32px_rgba(0,0,0,0.8)]',
-    transition: 'transition-all duration-300',
-    hover: 'hover:-translate-y-0.5',
+    shadow: 'shadow-[0_8px_32px_rgba(0,0,0,0.7)]',
+    shadowHover: 'hover:shadow-[0_16px_48px_rgba(0,0,0,0.9)]',
+    transition: 'transition-all duration-500 ease-out',
+    hover: 'hover:-translate-y-1',
+    glow: 'shadow-[0_0_24px_rgba(255,255,255,0.03)]',
   },
 
-  // Button styles - Minimal and elegant
+  // Button styles - Sophisticated with personality
   button: {
-    primary: 'bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 shadow-lg hover:shadow-xl transform hover:scale-[1.02]',
-    secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 border border-neutral-800/60',
+    primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 border border-neutral-600/50 shadow-lg hover:shadow-2xl transform hover:scale-[1.03] backdrop-blur-sm',
+    secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 border border-neutral-700/40 backdrop-blur-sm',
+    ghost: 'bg-transparent hover:bg-neutral-800/30 border border-transparent hover:border-neutral-700/40',
   },
 
-  // Animation classes
+  // Animation classes - Enhanced with sophistication
   animation: {
     fadeIn: 'animate-fade-in',
     fadeInUp: 'animate-fade-in-up',
     slideInRight: 'animate-slide-in-right',
     popIn: 'animate-pop-in',
-    glow: 'animate-shadow',
+    glow: 'animate-glow-pulse',
+    shimmer: 'animate-shimmer',
+    float: 'animate-float',
   },
 };
 

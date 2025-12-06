@@ -61,22 +61,38 @@ const navItems = [
 const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => (
     <button
         onClick={onClick}
-        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-300 group relative overflow-hidden touch-target ${
+        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${
             isActive
-                ? 'bg-gradient-to-r from-accent/20 to-accent/8 text-accent font-semibold border border-accent/40 shadow-lg'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 hover:border hover:border-accent/30 hover:shadow-md'
+                ? 'bg-gradient-to-r from-purple-500/20 via-purple-600/15 to-purple-500/10 text-purple-300 font-semibold border border-purple-400/40 shadow-lg'
+                : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
         }`}
         style={isActive ? {
-          boxShadow: '0 8px 32px rgba(217, 170, 239, 0.2), 0 0 20px rgba(217, 170, 239, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.1)',
-          backdropFilter: 'blur(12px)'
+          boxShadow: '0 8px 32px rgba(192, 132, 252, 0.25), 0 0 24px rgba(192, 132, 252, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.1)',
+          backdropFilter: 'blur(16px)'
         } : {
-          boxShadow: isActive ? '' : '0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.05)'
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.03)',
+          backdropFilter: 'blur(8px)'
         }}
     >
-        <item.icon size={18} className="group-hover:scale-110 transition-transform duration-300" />
-        <span>{item.label}</span>
-        {/* Shine effect on hover */}
-        {!isActive && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-10 translate-x-[-100%] group-hover:translate-x-[100%] transition-all duration-700" />}
+        <item.icon size={18} className="group-hover:scale-110 transition-transform duration-500 ease-out" />
+        <span className="font-sans">{item.label}</span>
+        {/* Shimmer effect on hover */}
+        {!isActive && (
+            <div
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-10 translate-x-[-100%] group-hover:translate-x-[100%] transition-all duration-1000 ease-out"
+                style={{backgroundSize: '200% 100%'}}
+            />
+        )}
+        {/* Glow effect when active */}
+        {isActive && (
+            <div
+                className="absolute inset-0 rounded-lg opacity-50 animate-glow-pulse"
+                style={{
+                    background: 'radial-gradient(circle at center, rgba(192, 132, 252, 0.1) 0%, transparent 70%)',
+                    pointerEvents: 'none'
+                }}
+            />
+        )}
     </button>
 );
 
@@ -119,12 +135,26 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
     }, []);
 
     return (
-        <aside className="w-64 p-4 flex flex-col sticky top-0 h-screen" style={{background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(26, 40, 71, 0.75) 50%, rgba(15, 23, 42, 0.85) 100%)', backdropFilter: 'blur(16px)', borderRight: '1px solid rgba(217, 170, 239, 0.15)', boxShadow: '8px 0 40px rgba(0, 0, 0, 0.4), -2px 0 16px rgba(217, 170, 239, 0.08), inset -1px 0 2px rgba(217, 170, 239, 0.2)'}}>
-            <div className="flex items-center gap-3 px-2 flex-shrink-0 group cursor-pointer relative">
-                {/* FIX: MerkabaIcon now accepts 'size' prop for explicit sizing. */}
+        <aside
+            className="w-64 p-4 flex flex-col sticky top-0 h-screen"
+            style={{
+                background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.95) 0%, rgba(20, 20, 31, 0.9) 50%, rgba(15, 10, 20, 0.95) 100%)',
+                backdropFilter: 'blur(20px)',
+                borderRight: '1px solid rgba(192, 132, 252, 0.12)',
+                boxShadow: '8px 0 48px rgba(0, 0, 0, 0.6), -2px 0 20px rgba(192, 132, 252, 0.04), inset -1px 0 2px rgba(192, 132, 252, 0.08)'
+            }}
+        >
+            <div className="flex items-center gap-3 px-2 flex-shrink-0 group cursor-pointer relative mb-1">
                 <div className="relative">
-                    <MerkabaIcon className="text-accent group-hover:animate-spin drop-shadow-lg" size={28} style={{transition: 'all 0.3s ease'}} />
-                    {/* Flabbergaster Spark Trigger - Visible easter egg (will be made subtle after testing) */}
+                    <MerkabaIcon
+                        className="text-purple-400 group-hover:text-purple-300 drop-shadow-lg transition-all duration-500 group-hover:animate-float"
+                        size={32}
+                        style={{
+                            filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.4))',
+                            transition: 'all 0.5s ease'
+                        }}
+                    />
+                    {/* Flabbergaster Spark - Mystical easter egg */}
                     <button
                         onClick={handleSparkClick}
                         onKeyDown={(e) => {
@@ -133,20 +163,22 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                                 handleSparkClick(e as any);
                             }
                         }}
-                        className="absolute -top-2 -right-2 w-5 h-5 rounded-full opacity-90 hover:opacity-100 transition-all duration-200 animate-pulse cursor-pointer"
+                        className="absolute -top-2 -right-2 w-5 h-5 rounded-full opacity-90 hover:opacity-100 transition-all duration-300 cursor-pointer animate-float"
                         style={{
-                            background: 'linear-gradient(135deg, rgb(217, 170, 239), rgb(255, 215, 0))',
-                            animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                            boxShadow: '0 0 12px rgba(217, 170, 239, 1), 0 0 24px rgba(255, 215, 0, 0.6), inset 0 0 4px rgba(255, 255, 255, 0.5)',
-                            border: '2px solid rgba(255, 255, 255, 0.4)'
+                            background: 'linear-gradient(135deg, rgb(192, 132, 252), rgb(250, 204, 21))',
+                            animation: 'float 4s ease-in-out infinite',
+                            boxShadow: '0 0 16px rgba(192, 132, 252, 0.8), 0 0 32px rgba(250, 204, 21, 0.4), inset 0 0 6px rgba(255, 255, 255, 0.6)',
+                            border: '2px solid rgba(255, 255, 255, 0.5)'
                         }}
                         aria-label="Flabbergaster spark (triple-click to unlock)"
                         title={hasUnlockedFlabbergaster ? "🗝️ Flabbergaster Portal" : ""}
                     />
                 </div>
                 <div>
-                    <h1 className="text-2xl font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent drop-shadow-lg">Aura OS</h1>
-                    <p className="text-xs text-slate-500 mt-0.5">Integral Life Practice</p>
+                    <h1 className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent" style={{filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))'}}>
+                        Aura OS
+                    </h1>
+                    <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
                 </div>
             </div>
             <nav className="flex flex-col gap-1 mt-6 flex-grow overflow-y-auto pr-2 -mr-2">
@@ -156,11 +188,11 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                     return (
                         <React.Fragment key={item.id}>
                             {isGroupStart && (
-                                <div className="mt-4 mb-2">
-                                    <h2 className="font-mono text-xs font-semibold text-slate-400 uppercase px-3 tracking-wider opacity-70">
+                                <div className="mt-5 mb-2">
+                                    <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase px-3 tracking-widest opacity-80">
                                         {item.group}
                                     </h2>
-                                    <div className="h-px bg-gradient-to-r from-accent/20 to-transparent mt-2"></div>
+                                    <div className="h-px bg-gradient-to-r from-purple-500/30 via-purple-400/20 to-transparent mt-2.5"></div>
                                 </div>
                             )}
                             <NavButton
@@ -173,30 +205,42 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                 })}
             </nav>
             {/* App Settings Section */}
-            <div className="flex-shrink-0 mt-4 pt-4 border-t border-accent/20">
-                 <h2 className="font-mono text-xs font-semibold text-slate-400 uppercase mt-4 mb-3 px-3 tracking-wider opacity-70">
+            <div className="flex-shrink-0 mt-4 pt-4 border-t border-purple-500/20">
+                 <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mt-4 mb-3 px-3 tracking-widest opacity-80">
                     App Settings
                 </h2>
-                <div className="space-y-1">
-                    <button onClick={onExport} className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 hover:border hover:border-accent/30 transition-all duration-300 group shadow-sm hover:shadow-md touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
-                        <Download size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                <div className="space-y-1.5">
+                    <button
+                        onClick={onExport}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                    >
+                        <Download size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Export Data</span>
                     </button>
-                    <button onClick={onImport} className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 hover:border hover:border-accent/30 transition-all duration-300 group shadow-sm hover:shadow-md touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
-                        <Upload size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                    <button
+                        onClick={onImport}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                    >
+                        <Upload size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Import Data</span>
                     </button>
-                     <button onClick={onReset} className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
-                        <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                     <button
+                        onClick={onReset}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                    >
+                        <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Reset App</span>
                     </button>
                     {onSignIn && (
                         <button
                             onClick={onSignIn}
-                            className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-blue-400 hover:bg-blue-900/30 hover:border hover:border-blue-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target"
-                            style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}
+                            className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                            style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                         >
-                            <LogIn size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                            <LogIn size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                             <span>Sign In</span>
                         </button>
                     )}
@@ -205,10 +249,10 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                             clearAuthData();
                             window.location.href = '/';
                         }}
-                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-300 group shadow-sm hover:shadow-md touch-target"
-                        style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                     >
-                        <LogOut size={18} className="group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
+                        <LogOut size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Sign Out</span>
                     </button>
                 </div>
