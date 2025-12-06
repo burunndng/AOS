@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, MessageCircle, Loader } from 'lucide-react';
+import { 
+  X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, 
+  MessageCircle, Loader, Maximize2, Minimize2, ArrowLeft, 
+  Play, RotateCcw, Save, Shield
+} from 'lucide-react';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
 import { generateBioenergeneticsChatbotResponse } from '../../services/bioenergeneticsChatbotService.ts';
@@ -30,6 +34,11 @@ export default function BioenergeneticsSubWizard({
   const [currentPracticeStep, setCurrentPracticeStep] = useState(0);
   const [isPracticingStarted, setIsPracticingStarted] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  
+  // View States
+  const [isFocusMode, setIsFocusMode] = useState(false);
+  const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
+
   const [chatMessages, setChatMessages] = useState<ChatbotMessage[]>([
     {
       role: 'bot',
@@ -50,7 +59,7 @@ export default function BioenergeneticsSubWizard({
   // Auto-scroll chat to bottom
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages]);
+  }, [chatMessages, isMobileChatOpen]);
 
   // Timer effect
   useEffect(() => {
@@ -91,7 +100,6 @@ export default function BioenergeneticsSubWizard({
         chatMessages,
         (chunk) => {  // onStreamChunk callback
           streamedText += chunk;
-          // Update streaming response in real-time
           setChatMessages((prev) => {
             const lastMsg = prev[prev.length - 1];
             if (lastMsg?.role === 'bot') {
@@ -111,32 +119,26 @@ export default function BioenergeneticsSubWizard({
             }
           });
         },
-        bioenergeneticsPractices  // Pass all practices for context
+        bioenergeneticsPractices
       );
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to generate response');
       }
 
-      // Set final response
+      // Ensure final state is consistent
       setChatMessages((prev) => {
         const lastMsg = prev[prev.length - 1];
         if (lastMsg?.role === 'bot') {
-          return [
-            ...prev.slice(0, -1),
-            { ...lastMsg, text: result.text }
-          ];
-        } else {
-          return [
-            ...prev,
-            {
-              role: 'bot',
-              text: result.text,
-              timestamp: Date.now()
-            }
-          ];
+            // If the streamed text is incomplete or slightly different, use final result
+            return [
+              ...prev.slice(0, -1),
+              { ...lastMsg, text: result.text }
+            ];
         }
+        return prev;
       });
+
     } catch (error) {
       console.error('Chatbot error:', error);
       setChatMessages((prev) => [
@@ -170,8 +172,12 @@ export default function BioenergeneticsSubWizard({
 
   const handleStartPractice = () => {
     setWizardStep('practice');
+    setActiveTab('guided');
     setCurrentPracticeStep(0);
     setIsPracticingStarted(true);
+    if (window.innerWidth < 640) {
+      setIsFocusMode(true); // Auto focus on mobile
+    }
   };
 
   const handleCompletePractice = () => {
@@ -191,6 +197,7 @@ export default function BioenergeneticsSubWizard({
 
     setWizardStep('summary');
     setSessionData(session);
+    setIsFocusMode(false);
   };
 
   const handleSaveSession = async () => {
@@ -202,11 +209,10 @@ export default function BioenergeneticsSubWizard({
       practiceName: practice.name,
       completedAt: new Date().toISOString(),
       durationMinutes: Math.round(elapsedSeconds / 60),
-      linkedInsightId, // Link to Intelligence Hub insight if provided
+      linkedInsightId,
       ...(sessionData as BioenergeneticsSession)
     };
 
-    // Mark insight as addressed if linked to Intelligence Hub
     if (linkedInsightId && markInsightAsAddressed) {
       markInsightAsAddressed(linkedInsightId, 'Bioenergetics & Breathing', session.id);
     }
@@ -216,221 +222,330 @@ export default function BioenergeneticsSubWizard({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-slate-900 rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-slate-900 rounded-none sm:rounded-2xl w-full h-full sm:h-[90vh] sm:max-w-7xl overflow-hidden border-0 sm:border border-slate-700/80 shadow-2xl flex flex-col relative">
+        
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border-b border-slate-700/80 p-6 flex-shrink-0">
+        <div className="flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/50 p-4 sm:p-6 flex-shrink-0 z-20">
           <div className="flex items-center gap-4">
             <button
               onClick={onBack}
-              className="text-slate-400 hover:text-slate-200 transition p-2 -ml-2"
+              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full -ml-2"
               aria-label="Back"
             >
-              <ChevronLeft size={24} />
+              <ArrowLeft size={24} />
             </button>
             <div>
-              <h2 className="text-2xl font-bold text-slate-100 font-mono">{practice.name}</h2>
-              <p className="text-sm text-slate-400 mt-1">{practice.intention}</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-100">{practice.name}</h2>
+              <div className="flex items-center gap-2">
+                <span className={`text-xs px-2 py-0.5 rounded-full border ${
+                   practice.difficulty === 'Beginner' ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300' :
+                   practice.difficulty === 'Intermediate' ? 'bg-amber-500/20 border-amber-500/30 text-amber-300' :
+                   'bg-rose-500/20 border-rose-500/30 text-rose-300'
+                }`}>
+                  {practice.difficulty}
+                </span>
+                <span className="text-xs text-slate-400 hidden sm:inline">{practice.intention}</span>
+              </div>
             </div>
           </div>
-          <button
-            onClick={onBack}
-            className="text-slate-400 hover:text-slate-200 transition p-2"
-            aria-label="Close"
-          >
-            <X size={24} />
-          </button>
+          <div className="flex items-center gap-2">
+            {wizardStep === 'practice' && (
+              <button 
+                onClick={() => setIsFocusMode(!isFocusMode)}
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 transition-colors border border-slate-700"
+              >
+                {isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
+              </button>
+            )}
+            
+            {/* Mobile Chat Toggle */}
+            <button 
+              onClick={() => setIsMobileChatOpen(!isMobileChatOpen)}
+              className="sm:hidden p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-full relative"
+            >
+              <MessageCircle size={24} />
+              {chatMessages.length > 1 && (
+                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-accent rounded-full border-2 border-slate-900" />
+              )}
+            </button>
+
+            <button
+              onClick={onBack}
+              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full"
+              aria-label="Close"
+            >
+              <X size={24} />
+            </button>
+          </div>
         </div>
 
-        {/* Main Content */}
-        <div className="flex flex-1 overflow-hidden">
-          {/* Left Content Area (70%) */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Tabs */}
+        {/* Main Layout */}
+        <div className="flex flex-1 overflow-hidden relative">
+          
+          {/* Content Area */}
+          <div className={`flex-1 flex flex-col overflow-hidden transition-all duration-300 ${isFocusMode ? 'w-full' : 'w-full sm:w-[65%] lg:w-[70%]'}`}>
+            
+            {/* Navigation Tabs */}
             {wizardStep !== 'summary' && (
-              <div className="flex border-b border-slate-700/80 bg-slate-800/30 flex-shrink-0">
-                {['explanation', 'guided', 'before'].map((tab) => (
+              <div className="flex border-b border-slate-700/50 bg-slate-900/50 flex-shrink-0 overflow-x-auto">
+                {['explanation', 'before', 'guided'].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab as TabType)}
-                    className={`flex-1 px-4 py-3 font-semibold text-sm transition ${
+                    className={`flex-1 min-w-[100px] px-4 py-3 font-medium text-sm transition-colors whitespace-nowrap relative ${
                       activeTab === tab
-                        ? 'text-accent border-b-2 border-accent'
-                        : 'text-slate-400 hover:text-slate-300'
+                        ? 'text-accent'
+                        : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {tab === 'explanation' && 'Explanation'}
+                    {tab === 'explanation' && 'Overview'}
                     {tab === 'guided' && 'Guided Practice'}
-                    {tab === 'before' && 'Before You Start'}
+                    {tab === 'before' && 'Safety Check'}
+                    {activeTab === tab && (
+                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />
+                    )}
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto p-6 sm:p-8">
-              {/* EXPLANATION TAB */}
-              {activeTab === 'explanation' && wizardStep === 'intro' && (
-                <div className="space-y-6 max-w-2xl">
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-100 mb-4">Overview</h3>
-                    <p className="text-slate-300 leading-relaxed mb-4">{practice.explanation.overview}</p>
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
+              
+              {/* === EXPLANATION TAB === */}
+              {activeTab === 'explanation' && wizardStep !== 'summary' && (
+                <div className="space-y-8 max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
+                  {/* Hero Section */}
+                  <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
+                    <div className="flex-1 space-y-4">
+                      <h3 className="text-2xl font-bold text-white">Understanding the Practice</h3>
+                      <p className="text-slate-300 leading-relaxed text-lg">
+                        {practice.explanation.overview}
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {practice.explanation.benefits.slice(0, 3).map((benefit, idx) => (
+                          <span key={idx} className="bg-slate-800/60 border border-slate-700/50 rounded-full px-3 py-1 text-xs text-slate-300 flex items-center gap-1.5">
+                            <Check size={12} className="text-accent" /> {benefit}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-6 flex justify-center shadow-lg w-full md:w-auto">
+                      {React.createElement(getSilhouetteComponent(practice.id), {
+                        size: 140,
+                        className: 'text-accent drop-shadow-glow'
+                      })}
+                    </div>
                   </div>
 
-                  {/* Practice Silhouette */}
-                  <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
-                    {React.createElement(getSilhouetteComponent(practice.id), {
-                      size: 160,
-                      className: 'text-teal-400'
-                    })}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="bg-slate-800/30 border border-slate-700/50 rounded-xl p-5">
+                      <h4 className="font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                        <Clock size={18} className="text-sky-400" /> 
+                        Mechanism
+                      </h4>
+                      <p className="text-slate-400 text-sm leading-relaxed">
+                        {practice.explanation.mechanism}
+                      </p>
+                    </div>
+                    <div className="bg-slate-800/30 border border-slate-700/50 rounded-xl p-5">
+                      <h4 className="font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                        <Clock size={18} className="text-amber-400" /> 
+                        When to Use
+                      </h4>
+                      <p className="text-slate-400 text-sm leading-relaxed">
+                        {practice.explanation.whenToUse}
+                      </p>
+                    </div>
                   </div>
 
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-100 mb-4">How It Works</h3>
-                    <p className="text-slate-300 leading-relaxed mb-4">{practice.explanation.mechanism}</p>
+                  <div className="flex justify-center pt-4">
+                    <button
+                      onClick={() => setActiveTab('before')}
+                      className="group flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-8 rounded-xl transition-all border border-slate-700"
+                    >
+                      Next: Safety Check <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                    </button>
                   </div>
+                </div>
+              )}
 
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-100 mb-3">Benefits</h3>
+              {/* === BEFORE YOU START TAB === */}
+              {activeTab === 'before' && wizardStep !== 'summary' && (
+                <div className="space-y-8 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
+                  <div className="bg-rose-950/20 border border-rose-500/20 rounded-xl p-6">
+                    <h3 className="text-lg font-bold text-rose-200 mb-4 flex items-center gap-2">
+                      <AlertTriangle size={20} className="text-rose-400" />
+                      Contraindications
+                    </h3>
                     <ul className="space-y-2">
-                      {practice.explanation.benefits.map((benefit, idx) => (
-                        <li key={idx} className="flex items-start gap-3">
-                          <Check size={20} className="text-accent flex-shrink-0 mt-0.5" />
-                          <span className="text-slate-300">{benefit}</span>
+                      {practice.contraindications.map((item, idx) => (
+                        <li key={idx} className="text-rose-100/80 text-sm flex items-start gap-2">
+                          <span className="text-rose-400 font-bold">•</span>
+                          {item}
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4 mt-6">
-                    <p className="text-sm text-slate-400">
-                      <strong className="text-slate-300">When to use: </strong>
-                      {practice.explanation.whenToUse}
-                    </p>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-100 mb-4 flex items-center gap-2">
+                      <Shield size={20} className="text-emerald-400" /> Safety Checklist
+                    </h3>
+                    <div className="space-y-3 bg-slate-800/30 p-6 rounded-xl border border-slate-700/50">
+                      {[
+                        "You're not in acute crisis or severe dissociation",
+                        "You're not pregnant (unless practice is explicitly safe)",
+                        "No sharp injuries or recent surgery affecting this area",
+                        'You have read the contraindications above'
+                      ].map((item, idx) => (
+                        <label key={idx} className="flex items-start gap-3 cursor-pointer group">
+                          <div className="relative flex items-center mt-0.5">
+                            <input type="checkbox" className="peer w-5 h-5 rounded border-slate-600 bg-slate-800 text-accent focus:ring-accent/50 transition-all" defaultChecked />
+                          </div>
+                          <span className="text-slate-300 group-hover:text-slate-200 transition-colors text-sm">{item}</span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
 
-                  <button
-                    onClick={handleStartPractice}
-                    className="w-full bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-3 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-accent/50 mt-8"
-                  >
-                    Ready to Start?
-                  </button>
+                  <div className="flex justify-center pt-6">
+                    <button
+                      onClick={handleStartPractice}
+                      className="w-full sm:w-auto bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-4 px-10 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40 flex items-center justify-center gap-2"
+                    >
+                      <Play size={20} fill="currentColor" /> Ready to Start
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* GUIDED PRACTICE TAB */}
-              {activeTab === 'guided' && (wizardStep === 'intro' || wizardStep === 'practice') && (
-                <div className="space-y-6 max-w-2xl">
-                  {wizardStep === 'intro' ? (
-                    <div className="text-center space-y-6">
-                      <p className="text-slate-300 text-lg">
-                        This practice has {practice.steps.length} steps and takes {practice.duration.min}-
-                        {practice.duration.max} minutes.
-                      </p>
-                      <button
-                        onClick={handleStartPractice}
-                        className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-3 px-8 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-accent/50"
-                      >
-                        Begin Practice
-                      </button>
-                    </div>
+              {/* === GUIDED PRACTICE TAB === */}
+              {activeTab === 'guided' && wizardStep !== 'summary' && (
+                <div className="h-full flex flex-col max-w-4xl mx-auto animate-in fade-in duration-300">
+                  {!isPracticingStarted ? (
+                     <div className="flex-1 flex flex-col items-center justify-center text-center space-y-8 p-8">
+                       <div className="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mb-4">
+                         <Play size={40} className="text-accent ml-1" />
+                       </div>
+                       <div>
+                         <h3 className="text-3xl font-bold text-white mb-2">Ready to Practice?</h3>
+                         <p className="text-slate-400 max-w-md mx-auto">
+                           This session will guide you through {practice.steps.length} steps over approx. {practice.duration.min}-{practice.duration.max} minutes.
+                         </p>
+                       </div>
+                       <button
+                          onClick={handleStartPractice}
+                          className="bg-accent hover:bg-accent/90 text-slate-900 font-bold py-4 px-12 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40 hover:scale-105 text-lg"
+                        >
+                          Begin Session
+                        </button>
+                     </div>
                   ) : (
                     <>
-                      {/* Step Counter & Timer */}
-                      <div className="flex items-center justify-between bg-slate-800/40 rounded-lg p-4 border border-slate-700/60">
-                        <div className="text-sm font-semibold text-slate-300">
-                          Step {currentPracticeStep + 1} of {practice.steps.length}
+                      {/* Timer & Progress Bar */}
+                      <div className="mb-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 sticky top-0 z-10 backdrop-blur-md">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-sm font-medium text-slate-300">
+                            Step {currentPracticeStep + 1} of {practice.steps.length}
+                          </span>
+                          <div className="flex items-center gap-2 text-accent font-mono font-medium bg-accent/10 px-3 py-1 rounded-lg">
+                            <Clock size={16} />
+                            {formatTime(elapsedSeconds)}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-400">
-                          <Clock size={16} />
-                          <span>{formatTime(elapsedSeconds)}</span>
+                        <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-accent transition-all duration-500 ease-out"
+                            style={{ width: `${((currentPracticeStep + 1) / practice.steps.length) * 100}%` }}
+                          />
                         </div>
                       </div>
 
-                      {/* Current Step */}
-                      {practice.steps[currentPracticeStep] && (
-                        <div className="space-y-4">
-                          <div>
-                            <h4 className="text-2xl font-bold text-slate-100 mb-2">
-                              {practice.steps[currentPracticeStep].title}
-                            </h4>
-                            <p className="text-slate-300 leading-relaxed mb-4">
-                              {practice.steps[currentPracticeStep].instructions}
-                            </p>
-                            {practice.steps[currentPracticeStep].duration && (
-                              <p className="text-sm text-slate-400 mb-4">
-                                Duration: {practice.steps[currentPracticeStep].duration}
-                              </p>
-                            )}
-                          </div>
+                      {/* Step Content */}
+                      <div className="flex-1 overflow-y-auto min-h-0">
+                        {practice.steps[currentPracticeStep] && (
+                          <div className="space-y-6">
+                            <div className="flex flex-col md:flex-row gap-8">
+                              <div className="flex-1">
+                                <h2 className="text-3xl font-bold text-white mb-4 leading-tight">
+                                  {practice.steps[currentPracticeStep].title}
+                                </h2>
+                                <p className="text-xl text-slate-300 leading-relaxed mb-6 font-light">
+                                  {practice.steps[currentPracticeStep].instructions}
+                                </p>
+                                
+                                <div className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 mb-6">
+                                  <h5 className="font-semibold text-teal-300 mb-3 flex items-center gap-2">
+                                    <Activity size={18} /> Body Cues
+                                  </h5>
+                                  <ul className="space-y-2">
+                                    {practice.steps[currentPracticeStep].cues.map((cue, idx) => (
+                                      <li key={idx} className="text-slate-300 flex items-start gap-3">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-teal-400 mt-2 flex-shrink-0" />
+                                        {cue}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
 
-                          {/* Step Silhouette Visualization */}
-                          <div className="bg-slate-800/30 border border-slate-700/60 rounded-lg p-6 flex justify-center">
-                            {React.createElement(getSilhouetteComponent(practice.id), {
-                              size: 140,
-                              className: 'text-cyan-400'
-                            })}
-                          </div>
-
-                          {/* Cues */}
-                          <div className="bg-teal-900/20 border border-teal-700/40 rounded-lg p-4">
-                            <h5 className="font-semibold text-teal-300 mb-3">Body Cues</h5>
-                            <ul className="space-y-2">
-                              {practice.steps[currentPracticeStep].cues.map((cue, idx) => (
-                                <li key={idx} className="text-sm text-slate-300 flex items-start gap-2">
-                                  <span className="text-teal-400 font-bold">•</span>
-                                  {cue}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Safety Note */}
-                          {practice.steps[currentPracticeStep].safety && (
-                            <div className="bg-yellow-900/20 border border-yellow-700/40 rounded-lg p-4 flex items-start gap-3">
-                              <AlertTriangle size={20} className="text-yellow-400 flex-shrink-0 mt-0.5" />
-                              <p className="text-sm text-slate-300">
-                                {practice.steps[currentPracticeStep].safety}
-                              </p>
+                                {(practice.steps[currentPracticeStep].safety || practice.steps[currentPracticeStep].ifModified) && (
+                                  <div className="grid sm:grid-cols-2 gap-4">
+                                    {practice.steps[currentPracticeStep].safety && (
+                                      <div className="bg-amber-900/10 border border-amber-500/20 rounded-lg p-4 text-sm">
+                                        <strong className="block text-amber-400 mb-1">Safety Note</strong>
+                                        <span className="text-amber-100/80">{practice.steps[currentPracticeStep].safety}</span>
+                                      </div>
+                                    )}
+                                    {practice.steps[currentPracticeStep].ifModified && (
+                                      <div className="bg-blue-900/10 border border-blue-500/20 rounded-lg p-4 text-sm">
+                                        <strong className="block text-blue-400 mb-1">Modification</strong>
+                                        <span className="text-blue-100/80">{practice.steps[currentPracticeStep].ifModified}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              
+                              {/* Visual */}
+                              <div className="flex-shrink-0 flex justify-center items-start">
+                                <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl p-8 sticky top-4">
+                                  {React.createElement(getSilhouetteComponent(practice.id), {
+                                    size: 180,
+                                    className: 'text-accent/80'
+                                  })}
+                                </div>
+                              </div>
                             </div>
-                          )}
+                          </div>
+                        )}
+                      </div>
 
-                          {/* Modification */}
-                          {practice.steps[currentPracticeStep].ifModified && (
-                            <div className="bg-blue-900/20 border border-blue-700/40 rounded-lg p-4">
-                              <h5 className="font-semibold text-blue-300 mb-2">If Needed</h5>
-                              <p className="text-sm text-slate-300">
-                                {practice.steps[currentPracticeStep].ifModified}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Controls */}
-                      <div className="flex gap-3 pt-6 border-t border-slate-700/60">
+                      {/* Controls Footer */}
+                      <div className="mt-6 pt-6 border-t border-slate-800 flex items-center justify-between gap-4">
                         <button
                           onClick={handlePrevStep}
                           disabled={currentPracticeStep === 0}
-                          className="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-slate-300 rounded-lg transition"
+                          className="px-6 py-3 rounded-xl font-medium flex items-center gap-2 transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-slate-400 hover:bg-slate-800 hover:text-white"
                         >
-                          <ChevronLeft size={18} />
-                          Previous
+                          <ChevronLeft size={20} /> Previous
                         </button>
-                        <button
-                          onClick={handleNextStep}
-                          disabled={currentPracticeStep === practice.steps.length - 1}
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-slate-300 rounded-lg transition"
-                        >
-                          Next
-                          <ChevronRight size={18} />
-                        </button>
-                        {currentPracticeStep === practice.steps.length - 1 && (
+                        
+                        {currentPracticeStep < practice.steps.length - 1 ? (
+                          <button
+                            onClick={handleNextStep}
+                            className="bg-slate-100 hover:bg-white text-slate-900 font-bold py-3 px-8 rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center gap-2"
+                          >
+                            Next Step <ChevronRight size={20} />
+                          </button>
+                        ) : (
                           <button
                             onClick={handleCompletePractice}
-                            className="flex-1 bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-2 rounded-lg transition-all duration-200"
+                            className="bg-accent hover:bg-accent/90 text-slate-900 font-bold py-3 px-8 rounded-xl transition-all shadow-lg shadow-accent/20 hover:shadow-accent/40 hover:-translate-y-0.5 flex items-center gap-2"
                           >
-                            Complete
+                            Complete Practice <Check size={20} />
                           </button>
                         )}
                       </div>
@@ -439,107 +554,38 @@ export default function BioenergeneticsSubWizard({
                 </div>
               )}
 
-              {/* BEFORE YOU START TAB */}
-              {activeTab === 'before' && wizardStep === 'intro' && (
-                <div className="space-y-6 max-w-2xl">
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-100 mb-4">Safety Checklist</h3>
-                    <div className="space-y-3">
-                      {[
-                        "You're not in acute crisis or severe dissociation",
-                        "You're not pregnant (unless practice is explicitly safe)",
-                        "You don't have uncontrolled high blood pressure",
-                        "No sharp injuries or recent surgery affecting this area",
-                        'You have read the contraindications below'
-                      ].map((item, idx) => (
-                        <label key={idx} className="flex items-center gap-3 cursor-pointer">
-                          <input type="checkbox" className="w-5 h-5 rounded" defaultChecked />
-                          <span className="text-slate-300">{item}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-100 mb-3 flex items-center gap-2">
-                      <AlertTriangle size={20} className="text-red-400" />
-                      Contraindications
-                    </h3>
-                    <ul className="space-y-2">
-                      {practice.contraindications.map((item, idx) => (
-                        <li key={idx} className="text-slate-300 flex items-start gap-2">
-                          <span className="text-red-400 font-bold">•</span>
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-100 mb-3">Safety Notes</h3>
-                    <ul className="space-y-2">
-                      {practice.safetyNotes.map((item, idx) => (
-                        <li key={idx} className="text-slate-300 flex items-start gap-2">
-                          <span className="text-yellow-400 font-bold">•</span>
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4">
-                    <p className="text-sm text-slate-400">
-                      <strong className="text-slate-300">Evidence Level: </strong>
-                      {practice.evidenceLevel}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* SUMMARY SCREEN */}
+              {/* === SUMMARY SCREEN === */}
               {wizardStep === 'summary' && (
-                <div className="space-y-6 max-w-2xl">
-                  <div className="text-center">
-                    <h3 className="text-3xl font-bold text-accent mb-4">Practice Complete!</h3>
-                    <p className="text-slate-300 text-lg mb-8">
-                      You completed {practice.name} in {formatTime(elapsedSeconds)}
+                <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 py-4">
+                  <div className="text-center space-y-2">
+                    <div className="w-20 h-20 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Check size={40} className="text-accent" />
+                    </div>
+                    <h3 className="text-3xl font-bold text-white">Session Complete</h3>
+                    <p className="text-slate-400">
+                      You practiced for <span className="text-white font-medium">{formatTime(elapsedSeconds)}</span>
                     </p>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 space-y-6">
                     <div>
                       <label className="block text-sm font-semibold text-slate-300 mb-2">
-                        What did you set as your intention?
-                      </label>
-                      <input
-                        type="text"
-                        value={sessionData.intentionSet || ''}
-                        onChange={(e) =>
-                          setSessionData((prev) => ({ ...prev, intentionSet: e.target.value }))
-                        }
-                        placeholder="e.g., Release chest armor"
-                        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-slate-300 mb-2">
-                        What sensations did you notice?
+                        How did it feel? (Notes)
                       </label>
                       <textarea
                         value={sessionData.userNotes || ''}
                         onChange={(e) =>
                           setSessionData((prev) => ({ ...prev, userNotes: e.target.value }))
                         }
-                        placeholder="e.g., Trembling in legs, warmth in chest..."
-                        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent h-24"
+                        placeholder="I noticed warmth in my chest, trembling in my legs..."
+                        className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all h-24 resize-none"
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-6">
                       <div>
                         <label className="block text-sm font-semibold text-slate-300 mb-2">
-                          Distress before (0-10)
+                          Distress Before (0-10)
                         </label>
                         <input
                           type="number"
@@ -552,12 +598,12 @@ export default function BioenergeneticsSubWizard({
                               sudsAtStart: parseInt(e.target.value)
                             }))
                           }
-                          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-accent"
+                          className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-semibold text-slate-300 mb-2">
-                          Distress after (0-10)
+                          Distress After (0-10)
                         </label>
                         <input
                           type="number"
@@ -570,38 +616,41 @@ export default function BioenergeneticsSubWizard({
                               sudsAtEnd: parseInt(e.target.value)
                             }))
                           }
-                          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-accent"
+                          className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
                         />
                       </div>
                     </div>
 
-                    <label className="flex items-center gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={sessionData.vibrationObserved || false}
-                        onChange={(e) =>
-                          setSessionData((prev) => ({
-                            ...prev,
-                            vibrationObserved: e.target.checked
-                          }))
-                        }
-                      />
-                      <span className="text-slate-300">I noticed trembling or vibration</span>
-                    </label>
+                    <div className="bg-slate-900/30 rounded-xl p-4 border border-slate-700/30">
+                      <label className="flex items-center gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={sessionData.vibrationObserved || false}
+                          onChange={(e) =>
+                            setSessionData((prev) => ({
+                              ...prev,
+                              vibrationObserved: e.target.checked
+                            }))
+                          }
+                          className="w-5 h-5 rounded border-slate-600 bg-slate-800 text-accent focus:ring-accent/50"
+                        />
+                        <span className="text-slate-300">I noticed spontaneous trembling or vibration</span>
+                      </label>
+                    </div>
                   </div>
 
-                  <div className="flex gap-3 pt-6 border-t border-slate-700/60">
+                  <div className="flex gap-4 pt-4">
                     <button
                       onClick={onBack}
-                      className="flex-1 px-4 py-3 bg-slate-800/50 hover:bg-slate-800 text-slate-300 font-semibold rounded-lg transition"
+                      className="flex-1 px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl transition border border-slate-700 hover:border-slate-600"
                     >
-                      Back to Menu
+                      Discard
                     </button>
                     <button
                       onClick={handleSaveSession}
-                      className="flex-1 bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-3 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-accent/50"
+                      className="flex-1 bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-3 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40 flex items-center justify-center gap-2"
                     >
-                      Save Session
+                      <Save size={18} /> Save Session
                     </button>
                   </div>
                 </div>
@@ -609,26 +658,51 @@ export default function BioenergeneticsSubWizard({
             </div>
           </div>
 
-          {/* Right Chatbot Sidebar (30%) */}
-          <div className="w-full sm:w-96 border-l border-slate-700/80 bg-slate-800/50 flex flex-col hidden sm:flex">
-            {/* Chatbot Header */}
-            <div className="border-b border-slate-700/80 p-4 flex items-center gap-2 flex-shrink-0">
-              <MessageCircle size={20} className="text-teal-400" />
-              <h4 className="font-bold text-slate-100">Practice Support</h4>
+          {/* Chatbot Sidebar - Desktop (Right Side) & Mobile (Overlay) */}
+          <div className={`
+            ${isFocusMode ? 'hidden' : 'hidden sm:flex'} 
+            ${isMobileChatOpen ? 'fixed inset-0 z-50 flex' : ''}
+            sm:relative sm:w-[35%] lg:w-[30%] sm:flex flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur-md transition-all duration-300
+          `}>
+            
+            {/* Mobile Header for Chat */}
+            {isMobileChatOpen && (
+              <div className="sm:hidden flex items-center justify-between p-4 border-b border-slate-700/50 bg-slate-900">
+                <h3 className="font-bold text-white flex items-center gap-2">
+                  <MessageCircle size={20} className="text-accent" /> AI Guide
+                </h3>
+                <button 
+                  onClick={() => setIsMobileChatOpen(false)}
+                  className="p-2 text-slate-400 hover:text-white rounded-full bg-slate-800"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            )}
+
+            {/* Desktop Header */}
+            <div className="hidden sm:flex border-b border-slate-700/50 p-4 items-center gap-3 bg-slate-900/50">
+              <div className="p-2 bg-accent/10 rounded-lg">
+                <MessageCircle size={20} className="text-accent" />
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-100 text-sm">AI Guide</h4>
+                <p className="text-xs text-slate-400">Ask about technique or modifications</p>
+              </div>
             </div>
 
-            {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-slate-950/30">
               {chatMessages.map((msg, idx) => (
                 <div
                   key={idx}
                   className={`flex ${msg.role === 'bot' ? 'justify-start' : 'justify-end'}`}
                 >
                   <div
-                    className={`max-w-xs rounded-lg px-4 py-2 text-sm ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
                       msg.role === 'bot'
-                        ? 'bg-slate-700 text-slate-100'
-                        : 'bg-accent/30 text-slate-100 border border-accent/50'
+                        ? 'bg-slate-800 border border-slate-700/50 text-slate-200 rounded-tl-none'
+                        : 'bg-accent text-slate-900 font-medium rounded-tr-none'
                     }`}
                   >
                     {msg.text}
@@ -638,25 +712,27 @@ export default function BioenergeneticsSubWizard({
               <div ref={chatEndRef} />
             </div>
 
-            {/* Quick Replies */}
-            {chatMessages.length <= 1 && (
-              <div className="border-t border-slate-700/80 p-3 space-y-2 flex-shrink-0">
-                <p className="text-xs text-slate-400 font-semibold mb-2">Quick Questions</p>
-                {universalChatbotQueries.map((query, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleQuickReply(query.text)}
-                    className="w-full text-left text-xs bg-slate-700/50 hover:bg-slate-700 text-slate-300 rounded px-3 py-2 transition"
-                  >
-                    {query.icon} {query.text}
-                  </button>
-                ))}
+            {/* Quick Suggestions */}
+            {chatMessages.length <= 2 && (
+              <div className="p-4 bg-slate-900/50 border-t border-slate-800">
+                <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">Suggested Questions</p>
+                <div className="space-y-2">
+                  {universalChatbotQueries.slice(0, 3).map((query, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuickReply(query.text)}
+                      className="w-full text-left text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 rounded-lg px-3 py-2.5 transition-colors flex items-center gap-2"
+                    >
+                      {query.icon} {query.text}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
-            {/* Chat Input */}
-            <div className="border-t border-slate-700/80 p-3 flex-shrink-0">
-              <div className="flex gap-2">
+            {/* Input Area */}
+            <div className="p-4 border-t border-slate-800 bg-slate-900">
+              <div className="flex gap-2 relative">
                 <input
                   type="text"
                   value={chatInput}
@@ -667,19 +743,20 @@ export default function BioenergeneticsSubWizard({
                       handleChatSubmit();
                     }
                   }}
-                  placeholder="Ask..."
+                  placeholder="Ask a question..."
                   disabled={isChatLoading}
-                  className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent disabled:opacity-50"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-4 pr-12 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all disabled:opacity-50"
                 />
                 <button
                   onClick={handleChatSubmit}
-                  disabled={isChatLoading}
-                  className="bg-accent hover:bg-accent/90 disabled:bg-slate-600 text-slate-900 font-semibold px-3 py-2 rounded transition flex items-center gap-1"
+                  disabled={isChatLoading || !chatInput.trim()}
+                  className="absolute right-1.5 top-1.5 bottom-1.5 aspect-square bg-slate-800 hover:bg-accent hover:text-slate-900 disabled:bg-slate-800 disabled:text-slate-600 text-slate-400 rounded-lg transition-all flex items-center justify-center"
                 >
                   {isChatLoading ? (
                     <Loader size={16} className="animate-spin" />
                   ) : (
-                    'Send'
+                    <ArrowLeft size={16} className="rotate-90 sm:rotate-0 sm:scale-x-[-1]" /> 
+                    // Using rotated arrow or mirrored arrow to look like "Send"
                   )}
                 </button>
               </div>
