@@ -14,6 +14,7 @@ interface BioenergeneticsWizardProps {
 
 export default function BioenergeneticsWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: BioenergeneticsWizardProps) {
   const [selectedPractice, setSelectedPractice] = useState<BioenergeneticsPractice | null>(null);
+  const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
   const [userId] = useState(() => {
     try {
       const id = localStorage.getItem('userId');
