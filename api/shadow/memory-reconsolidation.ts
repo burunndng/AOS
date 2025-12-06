@@ -5,7 +5,7 @@
  */
 
 import { GoogleGenAI, Type } from '@google/genai';
-import type { ImplicitBelief, ContradictionInsight, SessionCompletionSummary } from './types.js';
+import type { ImplicitBelief, ContradictionInsight, SessionCompletionSummary } from '../../lib/shadow-types.js';
 
 // Initialize OpenRouter client for Grok 4.1
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
@@ -65,7 +65,7 @@ async function callGeminiFallback(prompt: string, generationConfig: any): Promis
     model: 'gemini-2.5-flash',
     contents: prompt,
     generationConfig,
-  });
+  } as any);
 
   return response.text;
 }
