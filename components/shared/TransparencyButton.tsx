@@ -7,9 +7,9 @@
 
 import React, { useState } from 'react';
 import { HelpCircle } from 'lucide-react';
-import ExplanationModal from './ExplanationModal.tsx';
-import { useExplanation } from '../hooks/useExplanation.ts';
-import type { ExplanationData } from './ExplanationModal.tsx';
+import ExplanationModal from '../modals/ExplanationModal.tsx';
+import { useExplanation } from '../../hooks/useExplanation.ts';
+import type { ExplanationData } from '../modals/ExplanationModal.tsx';
 
 interface TransparencyButtonProps {
   recommendationId: string;
