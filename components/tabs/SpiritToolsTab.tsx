@@ -41,7 +41,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <Sparkles size={32} className="text-neutral-400" />
+            <Sparkles size={32} className="text-amber-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">Meditation Practice Finder</h3>
             <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
           </div>
@@ -87,7 +87,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <GitCompare size={32} className="text-neutral-400" />
+            <GitCompare size={32} className="text-amber-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">Interactive Consciousness Graph</h3>
             <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
           </div>
@@ -140,7 +140,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <Brain size={32} className="text-neutral-400" />
+            <Brain size={32} className="text-amber-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">Big Mind Process</h3>
             <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
           </div>
@@ -229,7 +229,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <Sparkles size={32} className="text-neutral-400" />
+            <Sparkles size={32} className="text-amber-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">Jhana/Samadhi Guide</h3>
             <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">Instructional</span>
           </div>
@@ -262,7 +262,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         </div>
         <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
           <div className="flex items-center gap-4 mb-3">
-            <Moon size={32} className="text-neutral-400" />
+            <Moon size={32} className="text-amber-400" />
             <h3 className="text-2xl font-bold tracking-tight text-slate-100">The Insight Ouroboros</h3>
             <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold">3D Interactive</span>
           </div>
@@ -314,7 +314,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
           <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-6">
             <div className="flex items-center gap-4 mb-3">
-              <Flame size={28} className="text-orange-400"/>
+              <Flame size={28} className="text-amber-400"/>
               <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
             </div>
             <p className="text-slate-400 text-sm">Coming soon...</p>
