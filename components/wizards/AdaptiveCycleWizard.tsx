@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, RefreshCw, Loader, TrendingUp, Shield, Zap } from 'lucide-react';
-import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, AdaptiveCycleQuadrantAnalysis } from '../../types.ts';
+import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, AdaptiveCycleQuadrantAnalysis, IntegratedInsight } from '../../types.ts';
 import { generateFullAdaptiveCycleLandscape } from '../../services/adaptiveCycleService.ts';
 
 type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'LANDSCAPE' | 'COMPLETE';
@@ -8,9 +8,11 @@ type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'LANDSCAPE' | 'COMPLE
 interface AdaptiveCycleWizardProps {
   onClose: () => void;
   onSave: (session: AdaptiveCycleSession) => Promise<void> | void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-export default function AdaptiveCycleWizard({ onClose, onSave }: AdaptiveCycleWizardProps) {
+export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, markInsightAsAddressed }: AdaptiveCycleWizardProps) {
   const [step, setStep] = useState<Step>('ONBOARDING');
   const [systemToAnalyze, setSystemToAnalyze] = useState('');
   const [userHint, setUserHint] = useState<AdaptiveCycleDiagnosticAnswers>({

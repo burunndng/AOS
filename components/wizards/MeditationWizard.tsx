@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
+import { IntegratedInsight } from '../../types.ts';
 import meditationPractices, { MeditationPractice } from '../../data/meditationPractices.ts';
 import {
   assessmentQuestions,
@@ -14,11 +15,13 @@ import MeditationIntroductionScreens from '../shared/MeditationIntroductionScree
 
 interface MeditationWizardProps {
   onClose: () => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'welcome' | 'assessment' | 'results' | 'practice-details';
 
-export default function MeditationWizard({ onClose }: MeditationWizardProps) {
+export default function MeditationWizard({ onClose, insightContext, markInsightAsAddressed }: MeditationWizardProps) {
   const [step, setStep] = useState<WizardStep>('welcome');
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
