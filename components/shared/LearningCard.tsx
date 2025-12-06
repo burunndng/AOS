@@ -61,15 +61,15 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
 
         <div className="relative z-10">
         {/* Header */}
-        <div className="flex items-start justify-between mb-8">
-          <div className="flex-1">
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-accent via-purple-400 to-accent bg-clip-text text-transparent mb-2">{card.title}</h2>
-            <p className="text-slate-300 leading-relaxed">{card.description}</p>
+        <div className="flex items-start justify-between gap-4 mb-8">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-accent via-purple-400 to-accent bg-clip-text text-transparent mb-2 break-words">{card.title}</h2>
+            <p className="text-slate-300 leading-relaxed break-words">{card.description}</p>
           </div>
           {isCompleted && (
-            <div className="ml-4 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500/20 to-green-500/10 border border-green-500/50 rounded-xl animate-pulse">
+            <div className="ml-2 flex-shrink-0 flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-green-500/20 to-green-500/10 border border-green-500/50 rounded-xl animate-pulse">
               <Check size={16} className="text-green-400" />
-              <span className="text-sm font-semibold text-green-300">Completed</span>
+              <span className="text-sm font-semibold text-green-300 whitespace-nowrap">Completed</span>
             </div>
           )}
         </div>
@@ -124,7 +124,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
 
           {card.interactionType === 'poll' && card.interactionData?.options && (
             <div className="space-y-3">
-              <p className="font-semibold text-slate-200 mb-4">
+              <p className="font-semibold text-slate-200 mb-4 break-words">
                 {card.interactionData.question}
               </p>
               <div className="space-y-2">
@@ -132,7 +132,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
                   <button
                     key={idx}
                     onClick={() => handlePoll(option)}
-                    className="w-full text-left px-4 py-3 bg-neutral-700 hover:bg-accent/20 border border-neutral-600 hover:border-accent/40 rounded-lg transition-all"
+                    className="w-full text-left px-4 py-3 bg-neutral-700 hover:bg-accent/20 border border-neutral-600 hover:border-accent/40 rounded-lg transition-all break-words"
                   >
                     {option}
                   </button>
@@ -143,13 +143,13 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
 
           {card.interactionType === 'quiz' && card.quizQuestion && (
             <div>
-              <p className="font-semibold text-slate-200 mb-4">{card.quizQuestion.question}</p>
+              <p className="font-semibold text-slate-200 mb-4 break-words">{card.quizQuestion.question}</p>
               <div className="space-y-2">
                 {card.quizQuestion.options.map((option, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleQuizAnswer(idx)}
-                    className={`w-full text-left px-4 py-3 rounded-lg transition-all border ${
+                    className={`w-full text-left px-4 py-3 rounded-lg transition-all border break-words ${
                       selectedAnswer === idx
                         ? idx === card.quizQuestion?.correct
                           ? 'bg-green-500/20 border-green-500 text-green-300'
@@ -171,7 +171,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
 
           {card.interactionType === 'reflection' && (
             <div>
-              <p className="font-semibold text-slate-200 mb-4">
+              <p className="font-semibold text-slate-200 mb-4 break-words">
                 {card.interactionData?.prompt}
               </p>
               <textarea
@@ -192,16 +192,16 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
 
           {card.interactionType === 'drag-drop' && card.interactionData?.pairs && (
             <div>
-              <p className="font-semibold text-slate-200 mb-4">
+              <p className="font-semibold text-slate-200 mb-4 break-words">
                 {card.interactionData.question}
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {card.interactionData.pairs.map((pair: any, idx: number) => (
-                  <div key={idx} className="text-center">
-                    <div className="px-3 py-2 bg-neutral-700 rounded-lg border border-neutral-600 text-sm text-slate-300 mb-2">
+                  <div key={idx} className="text-center min-w-0">
+                    <div className="px-3 py-2 bg-neutral-700 rounded-lg border border-neutral-600 text-sm text-slate-300 mb-2 break-words">
                       {pair.item}
                     </div>
-                    <div className="px-3 py-2 bg-accent/20 rounded-lg border border-accent/40 text-sm text-accent">
+                    <div className="px-3 py-2 bg-accent/20 rounded-lg border border-accent/40 text-sm text-accent break-words">
                       {pair.practice}
                     </div>
                   </div>

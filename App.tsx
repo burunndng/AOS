@@ -73,6 +73,7 @@ const MemoryReconsolidationWizard = lazy(() => import('./components/wizards/Memo
 const ShadowJournalingWizard = lazy(() => import('./components/wizards/ShadowJournalingWizard.tsx'));
 const ShadowSessionViewer = lazy(() => import('./components/shared/ShadowSessionViewer.tsx'));
 const BioenergeneticsWizard = lazy(() => import('./components/wizards/BioenergeneticsWizard.tsx'));
+const SchemaDetectiveWizard = lazy(() => import('./components/wizards/SchemaDetectiveWizard.tsx'));
 
 
 // Constants & Types
@@ -115,7 +116,8 @@ import {
   NavigationEntry,
   RoleAlignmentSession,
   ShadowSessionResult,
-  BioenergeneticsSession
+  BioenergeneticsSession,
+  SchemaSession
 } from './types.ts';
 import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
 
@@ -223,6 +225,7 @@ export default function App() {
   const [draftBigMind, setDraftBigMind] = useLocalStorage<Partial<BigMindSession> | null>('draftBigMind', null);
   const [draftMemoryRecon, setDraftMemoryRecon] = useLocalStorage<MemoryReconsolidationDraft | null>('memoryReconDraft', null);
   const [draftEightZones, setDraftEightZones] = useLocalStorage<EightZonesDraft | null>('draftEightZones', null);
+  const [draftSchemaSession, setDraftSchemaSession] = useLocalStorage<SchemaSession | null>('draftSchemaSession', null);
 
   // Session History
   const [history321, setHistory321] = useLocalStorage<ThreeTwoOneSession[]>('history321', []);
@@ -247,6 +250,7 @@ export default function App() {
   const [shadowSessionHistory, setShadowSessionHistory] = useLocalStorage<ShadowSessionResult[]>('shadowSessions', []);
   const [integralBodyPlans, setIntegralBodyPlans] = useLocalStorage<IntegralBodyPlan[]>('integralBodyPlans', []);
   const [workoutPrograms, setWorkoutPrograms] = useLocalStorage<WorkoutProgram[]>('workoutPrograms', []);
+  const [schemaDetectiveSessions, setSchemaDetectiveSessions] = useLocalStorage<SchemaSession[]>('schemaDetectiveSessions', []);
 
   // Plan History State
   const [integralBodyPlanHistory, setIntegralBodyPlanHistory] = useLocalStorage<PlanHistoryEntry[]>('integralBodyPlanHistory', []);
@@ -301,8 +305,8 @@ export default function App() {
   const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
   const [hasDiscoveredHiddenMode, setHasDiscoveredHiddenMode] = useLocalStorage<boolean>('hasDiscoveredHiddenMode', false);
 
-  // Mobile sidebar toggle
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Mobile sidebar toggle - default to closed on mobile for better UX
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const onSummonFlabbergaster = () => {
     console.log('🌑 onSummonFlabbergaster called! Current state:', isFlabbergasterPortalOpen);
@@ -1601,6 +1605,75 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
     }
   };
 
+  const handleSaveSchemaSession = async (session: SchemaSession) => {
+    // Save to history
+    setSchemaDetectiveSessions(prev => {
+      const filtered = prev.filter(s => s.sessionId !== session.sessionId);
+      const updated = [...filtered, session];
+      return updated.slice(-20); // Keep only last 20 sessions
+    });
+
+    // Clear draft
+    setDraftSchemaSession(null);
+    navigateBack();
+
+    // Build report for Intelligence Hub
+    const testsCompleted = session.completedTests.join(', ');
+    let schemasSummary = '';
+    let modesSummary = '';
+    let copingSummary = '';
+    let focusArea = '';
+
+    if (session.unifiedProfile && !session.unifiedProfile.insufficientTests) {
+      if (session.unifiedProfile.dominantSchemas?.length > 0) {
+        schemasSummary = session.unifiedProfile.dominantSchemas
+          .slice(0, 3)
+          .map(s => `${s.schema} (${s.domain})`)
+          .join(', ');
+      }
+      if (session.unifiedProfile.dominantModes?.length > 0) {
+        modesSummary = session.unifiedProfile.dominantModes
+          .slice(0, 3)
+          .map(m => m.mode)
+          .join(', ');
+      }
+      if (session.unifiedProfile.primaryCopingStyles?.length > 0) {
+        copingSummary = session.unifiedProfile.primaryCopingStyles
+          .map(c => c.style)
+          .join(', ');
+      }
+      focusArea = session.unifiedProfile.developmentalFocus || '';
+    }
+
+    const report = `# Schema Detective Session
+- Tests Completed: ${testsCompleted}
+- Date: ${new Date(session.lastUpdatedAt).toLocaleDateString()}
+
+## Key Findings
+${schemasSummary ? `- Dominant Schemas: ${schemasSummary}\n` : ''}${modesSummary ? `- Active Modes: ${modesSummary}\n` : ''}${copingSummary ? `- Primary Coping Styles: ${copingSummary}\n` : ''}
+${session.unifiedProfile?.synthesisNarrative ? `## Synthesis\n${session.unifiedProfile.synthesisNarrative}\n` : ''}
+${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
+
+    const summary = `Completed ${session.completedTests.length} schema tests${schemasSummary ? `. Dominant: ${schemasSummary}` : ''}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Schema Detective',
+        sessionId: session.sessionId,
+        sessionName: 'Schema Therapy Assessment',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+      });
+      setIntegratedInsights((prev) => [...prev, insight]);
+      console.log('✅ [Schema Detective] Insight generated and saved');
+    } catch (error) {
+      console.error('❌ [Schema Detective] Failed to generate insight:', error);
+    }
+  };
+
   const markInsightAsAddressed = (insightId: string, shadowToolType: string, shadowSessionId: string) => {
     setIntegratedInsights(prev => prev.map(insight => {
         if (insight.id === insightId) {
@@ -1784,13 +1857,14 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
         {/* Header with Hamburger and Back Button */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0">
-          {/* Mobile Menu Toggle */}
-          <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px]">
+          {/* Left side: Mobile Menu Toggle + Title OR Desktop Back Button */}
+          <div className="flex items-center gap-2">
+            {/* Mobile Menu Toggle - only visible on mobile */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
-              aria-label="Toggle menu"
+              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
+              aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={sidebarOpen}
             >
               {sidebarOpen ? (
@@ -1799,34 +1873,41 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 <Menu size={24} className="text-slate-400" />
               )}
             </button>
-            <h1 className="text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Mobile Title */}
+            <h1 className="md:hidden text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Desktop Back Button (left side when history exists) */}
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span className="text-sm font-medium">Back</span>
+              </button>
+            )}
           </div>
 
-          {/* Back Button (visible on both mobile and desktop when history exists) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <span className="text-sm font-medium">← Back</span>
-            </button>
-          )}
-
-          {/* Mobile Back Button (right side) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-          )}
+          {/* Right side: Mobile Back Button */}
+          <div className="flex items-center gap-2">
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Scrollable Content Area */}
@@ -1952,6 +2033,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
           handleSaveWorkoutProgram={handleSaveWorkoutProgram}
           handleLaunchYangPractice={handleLaunchYangPractice}
           handleLaunchYinPractice={handleLaunchYinPractice}
+          handleSaveSchemaSession={handleSaveSchemaSession}
           draft321={draft321}
           draftIFS={draftIFS}
           draftBias={draftBias}
@@ -1965,6 +2047,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
           draftEightZones={draftEightZones}
           draftBigMind={draftBigMind}
           draftMemoryRecon={draftMemoryRecon}
+          draftSchemaSession={draftSchemaSession}
           setDraft321={setDraft321}
           setDraftIFS={setDraftIFS}
           setDraftBias={setDraftBias}
@@ -1978,6 +2061,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
           setDraftEightZones={setDraftEightZones}
           setDraftBigMind={setDraftBigMind}
           setDraftMemoryRecon={setDraftMemoryRecon}
+          setDraftSchemaSession={setDraftSchemaSession}
           partsLibrary={partsLibrary}
           markInsightAsAddressed={markInsightAsAddressed}
           userId={userId}
