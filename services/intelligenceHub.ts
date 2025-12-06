@@ -232,6 +232,7 @@ Pick ONE wizard based on the dominant growth edge:
 - **Role Alignment**: Overwhelm from role conflict or expectations
 - **Attachment**: Attachment patterns driving behavior
 - **Meditation Finder**: Deepening meditation practice or finding right technique
+- **Schema Detective**: Early Maladaptive Schemas from childhood driving emotional reactions; coping patterns (surrender, avoidance, overcompensation); recurring emotional triggers; schema modes (vulnerable child, detached protector, etc.)
 
 ## PRACTICE MATCHING RULES
 

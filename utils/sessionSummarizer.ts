@@ -33,6 +33,7 @@ export function extractWizardSessions(): WizardSessionSummary[] {
     'meditationWizardSessions',
     'integralBodyArchitectSessions',
     'dynamicWorkoutSessions',
+    'schemaDetectiveSessions',  // SchemaSession[] - Schema Detective wizard
   ];
 
   for (const key of wizardKeys) {
@@ -85,6 +86,7 @@ function mapKeyToWizardType(key: string): string {
     'meditationWizardSessions': 'meditationWizard',
     'integralBodyArchitectSessions': 'integralBodyArchitect',
     'dynamicWorkoutSessions': 'dynamicWorkout',
+    'schemaDetectiveSessions': 'schemaDetective',
   };
 
   return keyMap[key] || key.replace('Sessions', '').replace('Session', '').replace('history', '').replace('History', '');
@@ -271,6 +273,39 @@ function summarizeSession(wizardType: string, session: any): WizardSessionSummar
       }
       break;
 
+    case 'schemaDetective':
+      if (session.completedTests && session.completedTests.length > 0) {
+        insights.push(`Completed ${session.completedTests.length} schema tests: ${session.completedTests.join(', ')}`);
+      }
+      if (session.unifiedProfile) {
+        if (session.unifiedProfile.dominantSchemas && session.unifiedProfile.dominantSchemas.length > 0) {
+          const schemaNames = session.unifiedProfile.dominantSchemas
+            .map((s: any) => s.schema || s.name)
+            .slice(0, 3)
+            .join(', ');
+          insights.push(`Dominant schemas: ${schemaNames}`);
+        }
+        if (session.unifiedProfile.primaryCopingStyles && session.unifiedProfile.primaryCopingStyles.length > 0) {
+          const copingStyles = session.unifiedProfile.primaryCopingStyles
+            .map((c: any) => c.style)
+            .join(', ');
+          insights.push(`Primary coping styles: ${copingStyles}`);
+        }
+        if (session.unifiedProfile.developmentalFocus) {
+          insights.push(`Focus area: ${session.unifiedProfile.developmentalFocus.substring(0, 100)}`);
+        }
+      }
+      // If no unified profile yet, show individual test results
+      if (!session.unifiedProfile && session.testResults) {
+        for (const [testId, result] of Object.entries(session.testResults)) {
+          const testResult = result as any;
+          if (testResult.keyInsights && testResult.keyInsights.length > 0) {
+            insights.push(`${testId}: ${testResult.keyInsights[0]}`);
+          }
+        }
+      }
+      break;
+
     default:
       insights.push(`Completed ${wizardType} session`);
   }
@@ -346,6 +381,7 @@ function formatWizardName(type: string): string {
     meditationWizard: 'Meditation Wizard',
     integralBodyArchitect: 'Integral Body Architect',
     dynamicWorkout: 'Dynamic Workout Architect',
+    schemaDetective: 'Schema Detective (Schema Therapy)',
   };
 
   return names[type] || type;
