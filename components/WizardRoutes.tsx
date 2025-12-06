@@ -374,6 +374,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           session={draftMemoryRecon}
           setDraft={setDraftMemoryRecon}
           userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'shadow-journaling':
