@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from 'react';
-import HealingAudios from './HealingAudios';
+import HealingAudios from '../shared/HealingAudios';
 
-const ILPKnowledgeGraph = lazy(() => import('./ILPKnowledgeGraph.tsx').then(module => ({ default: module.ILPKnowledgeGraph })));
+const ILPKnowledgeGraph = lazy(() => import('../visualizations/ILPKnowledgeGraph.tsx').then(module => ({ default: module.ILPKnowledgeGraph })));
 
 export default function LibraryTab() {
   return (

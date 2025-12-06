@@ -3,7 +3,7 @@
 import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
 import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye } from 'lucide-react';
-import { SectionDivider } from './SectionDivider.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 
 interface ShadowToolsTabProps {
   onStart321: () => void; // Start new 321 session
