@@ -1900,7 +1900,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 getPlanProgress={getPlanProgress}
                 updatePlanStatus={updatePlanStatus}
                 journeyProgress={journeyProgress}
-                updateJourneyProgress={updateJourneyProgress}
+                updateJourneyProgress={setJourneyProgress}
                 setHighlightPracticeId={setHighlightPracticeId}
                 setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse}
               />
