@@ -11,6 +11,7 @@ import GeometricResonanceGame from './components/shared/GeometricResonanceGame.t
 import VideoMinigame from './components/shared/VideoMinigame.tsx';
 import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/shared/LoadingFallback.tsx';
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
+import { ToastProvider } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
 const Coach = lazy(() => import('./components/shared/Coach.tsx'));
@@ -94,7 +95,7 @@ import {
   AqalReportData,
   IntegratedInsight,
   SomaticPracticeSession,
-  PolarityMapDraft, // FIX: Imported PolarityMapDraft
+  PolarityMapDraft,
   KeganAssessmentSession,
   RelationalPatternSession,
   JhanaSession,
@@ -119,7 +120,7 @@ import {
   BioenergeneticsSession,
   SchemaSession
 } from './types.ts';
-import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
+import { practices as corePractices, starterStacks, modules } from './constants.ts';
 
 
 // Services
@@ -1831,7 +1832,8 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
   const onViewShadowSession = (session: any) => setViewingShadowSession(session);
 
   return (
-    <ErrorBoundary>
+    <ToastProvider>
+      <ErrorBoundary>
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
         {/* Layer 1: Solid dark base */}
       <div className="absolute inset-0 bg-black" />
@@ -2110,5 +2112,6 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
       />
       </div>
     </ErrorBoundary>
+    </ToastProvider>
   );
 }
