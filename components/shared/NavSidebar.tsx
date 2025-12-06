@@ -205,42 +205,42 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                 })}
             </nav>
             {/* App Settings Section */}
-            <div className="flex-shrink-0 mt-4 pt-4 border-t border-purple-500/20">
-                 <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mt-4 mb-3 px-3 tracking-widest opacity-80">
+            <div className="flex-shrink-0 pt-3 border-t border-purple-500/20">
+                 <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
                     App Settings
                 </h2>
-                <div className="space-y-1.5">
+                <div className="space-y-0.5">
                     <button
                         onClick={onExport}
-                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                     >
-                        <Download size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Export Data</span>
                     </button>
                     <button
                         onClick={onImport}
-                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                     >
-                        <Upload size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Import Data</span>
                     </button>
                      <button
                         onClick={onReset}
-                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                     >
-                        <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Reset App</span>
                     </button>
                     {onSignIn && (
                         <button
                             onClick={onSignIn}
-                            className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                             style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                         >
-                            <LogIn size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                            <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                             <span>Sign In</span>
                         </button>
                     )}
@@ -249,10 +249,10 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                             clearAuthData();
                             window.location.href = '/';
                         }}
-                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
                     >
-                        <LogOut size={18} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Sign Out</span>
                     </button>
                 </div>
