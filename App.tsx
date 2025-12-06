@@ -1895,7 +1895,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 openEnergyWorkGuide={openEnergyWorkGuide}
                 integralBodyPlans={integralBodyPlans}
                 workoutPrograms={workoutPrograms}
-                planHistory={planHistory}
+                planHistory={integralBodyPlanHistory}
                 logPlanFeedback={logPlanFeedback}
                 getPlanProgress={getPlanProgress}
                 updatePlanStatus={updatePlanStatus}
