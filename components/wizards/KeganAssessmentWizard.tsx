@@ -11,7 +11,7 @@ import {
 import { X, ArrowLeft, ArrowRight, Sparkles, Brain, Users, Target, MessageSquare, User, Download } from 'lucide-react';
 import * as geminiService from '../../services/geminiService.ts';
 import * as ragService from '../../services/ragService.ts';
-import KeganPostDialogueProbe from './KeganPostDialogueProbe.tsx';
+import KeganPostDialogueProbe from '../shared/KeganPostDialogueProbe.tsx';
 
 interface KeganAssessmentWizardProps {
   onClose: () => void;
