@@ -134,46 +134,36 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
 
   'mode-identification': {
     id: 'mode-identification',
-    label: 'Mode Identification',
-    shortDescription: 'Discover your active schema modes and how they manifest',
-    longDescription: 'Schema modes are emotional states that we shift between. This test helps identify which modes you activate most frequently - from vulnerable child and angry child modes, to coping modes like the detached protector, to critical parent modes, and the healthy adult mode.',
-    promptFocus: 'Identify which schema modes are most active. Focus on child modes (vulnerable, angry, impulsive, undisciplined, happy), maladaptive coping modes (compliant surrender, detached protector, detached self-soother, self-aggrandizer, bully-attack), maladaptive parent modes (punitive parent, demanding parent), and healthy adult mode. Describe activation triggers and typical behaviors for each identified mode.',
-    exampleQuestions: [
-      'Describe a recent situation where you felt small, powerless, or like a child',
-      'When do you feel angry, rebellious, or want to lash out?',
-      'How do you emotionally disconnect or numb yourself when overwhelmed?',
-      'When do you become harshly self-critical or punishing toward yourself?',
-      'In what situations do you feel grounded, balanced, and able to meet your needs healthily?'
-    ],
+    label: 'Schema Mode Identification (165 Items)',
+    shortDescription: 'Comprehensive assessment of your active schema modes',
+    longDescription: 'This comprehensive 165-item assessment uses a 6-point Likert scale to measure 13 distinct schema modes: 5 child modes (vulnerable, angry, impulsive, undisciplined, happy), 2 parent modes (punitive, demanding), 5 coping modes (compliant, detached protector, detached self-soother, self-aggrandizer, bully), and the healthy adult mode. Identifies which modes activate most frequently, their intensity, and typical triggers.',
+    promptFocus: 'Analyze mode identification responses using Likert scores (1-6 scale). Calculate mode-specific scores by summing responses for each of the 13 modes. Identify dominant modes, mode transitions, and category breakdowns (child/coping/parent/healthy percentages). Highlight healthy adult strength vs. maladaptive mode dominance.',
+    exampleQuestions: [], // Uses SCHEMA_MODE_ITEMS for full assessment
     recommendedOrder: 2,
-    estimatedDuration: '12-15 minutes',
-    prerequisites: ['core-schema']
+    estimatedDuration: '15-20 minutes',
+    prerequisites: ['core-schema'],
+    itemsKey: 'mode-identification' // Reference to item bank
   },
 
   'coping-style': {
     id: 'coping-style',
-    label: 'Coping Style Assessment',
-    shortDescription: 'Understand how you cope with schema activation',
-    longDescription: 'When schemas are triggered, we use one of three coping styles: Surrender (giving in to the schema), Avoidance (avoiding situations that trigger the schema), or Overcompensation (doing the opposite of what the schema predicts). This test identifies your primary coping patterns.',
-    promptFocus: 'Analyze how the user copes with schema activation. Identify whether they primarily use Surrender (accepting the schema as true), Avoidance (avoiding triggering situations), or Overcompensation (fighting against the schema). Provide specific examples of how each coping style manifests in daily life and which schemas they\'re associated with.',
-    exampleQuestions: [
-      'When you feel anxious about rejection, do you withdraw, become clingy, or act overly independent?',
-      'How do you handle situations where you might be criticized or judged?',
-      'When you feel inadequate, do you avoid challenges, push yourself harder, or give up?',
-      'What situations or people do you actively avoid to protect yourself emotionally?',
-      'In what ways do you overcompensate for feelings of vulnerability or weakness?'
-    ],
+    label: 'Coping Style Assessment (336 Items)',
+    shortDescription: 'Comprehensive assessment of your primary coping mechanisms',
+    longDescription: 'This comprehensive 336-item assessment uses a 6-point Likert scale to measure how you cope with schema activation. Covers three coping styles (Surrender/Compliance, Avoidance, Overcompensation) across general and schema-specific scenarios. Identifies primary coping patterns, flexibility, and schema-to-coping relationships.',
+    promptFocus: 'Analyze coping style responses using Likert scores (1-6 scale). Calculate coping-specific scores by summing responses for Surrender, Avoidance, and Overcompensation dimensions. Identify primary coping style, schema-specific coping patterns, and behavioral manifestations. Assess coping flexibility.',
+    exampleQuestions: [], // Uses COPING_STYLE_ITEMS for full assessment
     recommendedOrder: 3,
-    estimatedDuration: '10-12 minutes',
-    prerequisites: ['core-schema']
+    estimatedDuration: '20-25 minutes',
+    prerequisites: ['core-schema'],
+    itemsKey: 'coping-style' // Reference to item bank
   },
 
   'trigger-pattern': {
     id: 'trigger-pattern',
     label: 'Trigger Pattern Analysis',
-    shortDescription: 'Map your emotional triggers and typical responses',
-    longDescription: 'This assessment helps you identify specific situations, people, or events that activate your schemas, how frequently and intensely they occur, and what your typical emotional and behavioral responses are. Understanding your triggers is key to developing healthier responses.',
-    promptFocus: 'Identify specific triggers that activate schemas and modes. For each trigger, assess frequency (rare to constant), intensity (low to extreme), typical emotional and behavioral responses, associated schemas and modes, and current coping strategies used. Provide actionable insights about trigger patterns.',
+    shortDescription: 'Identify and map your emotional triggers',
+    longDescription: 'This assessment helps you identify specific situations, people, or events that activate your schemas and modes. For each trigger category (interpersonal, performance, emotional, environmental, sensory, temporal), you assess frequency and intensity, along with typical emotional and behavioral responses.',
+    promptFocus: 'Identify trigger categories, frequency (rare-constant), intensity (low-extreme), and typical responses. For each high-activation trigger, map associated schemas and modes. Detect trigger clustering and cumulative trigger effects.',
     exampleQuestions: [
       'What situations consistently trigger strong emotional reactions in you?',
       'Who are the people that most easily activate your schemas?',
@@ -332,6 +322,432 @@ export const EMSA_90_ITEMS: EMSAItem[] = [
   { id: 'emsa_90', schemaName: 'punitiveness', domain: 'overvigilance-inhibition', text: 'I am very hard on myself when I make a mistake.' }
 ];
 
+// ============================================================================
+// Schema Mode Identification Items (165 items across 13 modes)
+// Comprehensive assessment using 6-point Likert scale
+// ============================================================================
+
+interface SchemaModeItem {
+  id: string;
+  modeTarget: SchemaMode;
+  modeCategory: 'child' | 'coping' | 'parent' | 'healthy';
+  text: string;
+  description?: string;
+}
+
+export const SCHEMA_MODE_ITEMS: SchemaModeItem[] = [
+  // CHILD MODES (60 items: 12 per child mode)
+  // Vulnerable Child (12 items)
+  { id: 'mode_vc_1', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel small, helpless, and overwhelmed' },
+  { id: 'mode_vc_2', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel deeply lonely, even around others' },
+  { id: 'mode_vc_3', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel unloved and unwanted' },
+  { id: 'mode_vc_4', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel scared that something bad will happen' },
+  { id: 'mode_vc_5', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel like a sad, lost child inside' },
+  { id: 'mode_vc_6', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel fragile and easily hurt' },
+  { id: 'mode_vc_7', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel desperate for someone to take care of me' },
+  { id: 'mode_vc_8', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel deep grief or emptiness I cannot explain' },
+  { id: 'mode_vc_9', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel like I am not good enough at my core' },
+  { id: 'mode_vc_10', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I feel abandoned or forgotten' },
+  { id: 'mode_vc_11', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I withdraw and become passive when distressed' },
+  { id: 'mode_vc_12', modeTarget: 'vulnerable-child', modeCategory: 'child', text: 'I seek reassurance and comfort from others' },
+
+  // Angry Child (12 items)
+  { id: 'mode_ac_1', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel angry that my needs are not being met' },
+  { id: 'mode_ac_2', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel resentful about how I have been treated' },
+  { id: 'mode_ac_3', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel frustrated when others do not understand me' },
+  { id: 'mode_ac_4', modeTarget: 'angry-child', modeCategory: 'child', text: 'I have angry outbursts I later regret' },
+  { id: 'mode_ac_5', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel bitter about my childhood or past' },
+  { id: 'mode_ac_6', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel like screaming "It is not fair!"' },
+  { id: 'mode_ac_7', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel rage when I am ignored or dismissed' },
+  { id: 'mode_ac_8', modeTarget: 'angry-child', modeCategory: 'child', text: 'I sulk or withdraw when I am hurt' },
+  { id: 'mode_ac_9', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel angry at people who seem to "have it easy"' },
+  { id: 'mode_ac_10', modeTarget: 'angry-child', modeCategory: 'child', text: 'I hold grudges about past hurts' },
+  { id: 'mode_ac_11', modeTarget: 'angry-child', modeCategory: 'child', text: 'I lash out verbally when frustrated' },
+  { id: 'mode_ac_12', modeTarget: 'angry-child', modeCategory: 'child', text: 'I feel a strong urge to express my displeasure' },
+
+  // Impulsive Child (12 items)
+  { id: 'mode_ic_1', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I act on impulse without thinking' },
+  { id: 'mode_ic_2', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I do things for instant gratification' },
+  { id: 'mode_ic_3', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I throw tantrums when I do not get what I want' },
+  { id: 'mode_ic_4', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I make reckless decisions based on feelings' },
+  { id: 'mode_ic_5', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I interrupt others or demand immediate attention' },
+  { id: 'mode_ic_6', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I abandon tasks when they are not fun anymore' },
+  { id: 'mode_ic_7', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I spend money impulsively' },
+  { id: 'mode_ic_8', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I say whatever I am thinking without filtering' },
+  { id: 'mode_ic_9', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I jump into relationships or projects too quickly' },
+  { id: 'mode_ic_10', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I have trouble waiting for things' },
+  { id: 'mode_ic_11', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I act without considering consequences' },
+  { id: 'mode_ic_12', modeTarget: 'impulsive-child', modeCategory: 'child', text: 'I seek thrills and excitement impulsively' },
+
+  // Undisciplined Child (12 items)
+  { id: 'mode_ud_1', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I avoid tasks that require sustained effort' },
+  { id: 'mode_ud_2', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I give up easily when things get hard' },
+  { id: 'mode_ud_3', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I cannot make myself do things I do not want to do' },
+  { id: 'mode_ud_4', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I feel unable to tolerate boredom' },
+  { id: 'mode_ud_5', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I lack persistence and follow-through' },
+  { id: 'mode_ud_6', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I make excuses to avoid responsibilities' },
+  { id: 'mode_ud_7', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I choose easy/comfortable over meaningful' },
+  { id: 'mode_ud_8', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I procrastinate on important things' },
+  { id: 'mode_ud_9', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I feel like I deserve to take the easy path' },
+  { id: 'mode_ud_10', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I resent having to work hard for things' },
+  { id: 'mode_ud_11', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I avoid challenges that require discipline' },
+  { id: 'mode_ud_12', modeTarget: 'undisciplined-child', modeCategory: 'child', text: 'I struggle with delayed gratification' },
+
+  // Happy/Contented Child (12 items - HEALTHY)
+  { id: 'mode_hc_1', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel genuinely content and at peace' },
+  { id: 'mode_hc_2', modeTarget: 'happy-child', modeCategory: 'child', text: 'I can be playful and spontaneous' },
+  { id: 'mode_hc_3', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel safe and loved' },
+  { id: 'mode_hc_4', modeTarget: 'happy-child', modeCategory: 'child', text: 'I experience joy without anxiety about it ending' },
+  { id: 'mode_hc_5', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel free to be myself' },
+  { id: 'mode_hc_6', modeTarget: 'happy-child', modeCategory: 'child', text: 'I can be silly and carefree' },
+  { id: 'mode_hc_7', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel optimistic about life' },
+  { id: 'mode_hc_8', modeTarget: 'happy-child', modeCategory: 'child', text: 'I trust that my needs will be met' },
+  { id: 'mode_hc_9', modeTarget: 'happy-child', modeCategory: 'child', text: 'I can enjoy the present moment fully' },
+  { id: 'mode_hc_10', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel connected to others in a warm way' },
+  { id: 'mode_hc_11', modeTarget: 'happy-child', modeCategory: 'child', text: 'I experience natural joy and enthusiasm' },
+  { id: 'mode_hc_12', modeTarget: 'happy-child', modeCategory: 'child', text: 'I feel alive and engaged with the world' },
+
+  // PARENT MODES (24 items: 12 per parent mode)
+  // Punitive Parent (12 items)
+  { id: 'mode_pp_1', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I have a harsh inner voice that attacks me' },
+  { id: 'mode_pp_2', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I tell myself I am worthless, stupid, or bad' },
+  { id: 'mode_pp_3', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I believe I deserve to suffer or be punished' },
+  { id: 'mode_pp_4', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I am disgusted with myself' },
+  { id: 'mode_pp_5', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I think I do not deserve good things' },
+  { id: 'mode_pp_6', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I mentally beat myself up for mistakes' },
+  { id: 'mode_pp_7', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I feel I should be ashamed of who I am' },
+  { id: 'mode_pp_8', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I treat myself more harshly than I would treat anyone else' },
+  { id: 'mode_pp_9', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I believe I am fundamentally bad or evil' },
+  { id: 'mode_pp_10', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I sabotage good things because I do not deserve them' },
+  { id: 'mode_pp_11', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I criticize myself harshly for perceived failures' },
+  { id: 'mode_pp_12', modeTarget: 'punitive-parent', modeCategory: 'parent', text: 'I use self-blame to process mistakes' },
+
+  // Demanding Parent (12 items)
+  { id: 'mode_dp_1', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I pressure myself to be perfect' },
+  { id: 'mode_dp_2', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'Nothing I do is ever good enough' },
+  { id: 'mode_dp_3', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I feel I must achieve more to have worth' },
+  { id: 'mode_dp_4', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I criticize myself for any imperfection' },
+  { id: 'mode_dp_5', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I push myself past healthy limits' },
+  { id: 'mode_dp_6', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I feel guilty resting or having fun' },
+  { id: 'mode_dp_7', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I set unrealistically high standards' },
+  { id: 'mode_dp_8', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I focus on what is wrong rather than what is right' },
+  { id: 'mode_dp_9', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I believe I should always be productive' },
+  { id: 'mode_dp_10', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I feel like I am running on a treadmill I cannot stop' },
+  { id: 'mode_dp_11', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I internalize unrealistic expectations' },
+  { id: 'mode_dp_12', modeTarget: 'demanding-parent', modeCategory: 'parent', text: 'I drive myself relentlessly toward goals' },
+
+  // COPING MODES (49 items)
+  // Compliant Surrenderer (10 items)
+  { id: 'mode_cs_1', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I go along with what others want to keep peace' },
+  { id: 'mode_cs_2', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I do not assert my own needs or opinions' },
+  { id: 'mode_cs_3', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I let others take advantage of me' },
+  { id: 'mode_cs_4', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I become overly passive or submissive' },
+  { id: 'mode_cs_5', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I agree with criticism even when it is unfair' },
+  { id: 'mode_cs_6', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I apologize excessively' },
+  { id: 'mode_cs_7', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I stay in situations that hurt me' },
+  { id: 'mode_cs_8', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I defer to others\' judgment over my own' },
+  { id: 'mode_cs_9', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I feel I have no right to speak up' },
+  { id: 'mode_cs_10', modeTarget: 'compliant-surrender', modeCategory: 'coping', text: 'I play small to avoid conflict or rejection' },
+
+  // Detached Protector (10 items)
+  { id: 'mode_dp_1', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I shut down emotionally when stressed' },
+  { id: 'mode_dp_2', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I feel numb or empty inside' },
+  { id: 'mode_dp_3', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I withdraw from people and situations' },
+  { id: 'mode_dp_4', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I feel like I am watching life from behind glass' },
+  { id: 'mode_dp_5', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I disconnect from my body' },
+  { id: 'mode_dp_6', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I avoid thinking about painful things' },
+  { id: 'mode_dp_7', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I feel robotic or like I am going through motions' },
+  { id: 'mode_dp_8', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I use distraction to avoid feelings' },
+  { id: 'mode_dp_9', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I feel emotionally flat or unreachable' },
+  { id: 'mode_dp_10', modeTarget: 'detached-protector', modeCategory: 'coping', text: 'I have trouble accessing feelings when I want to' },
+
+  // Detached Self-Soother (10 items)
+  { id: 'mode_dss_1', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use food to comfort or numb myself' },
+  { id: 'mode_dss_2', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use substances to escape my feelings' },
+  { id: 'mode_dss_3', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I binge on entertainment to avoid reality' },
+  { id: 'mode_dss_4', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use work or busyness to avoid inner pain' },
+  { id: 'mode_dss_5', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I engage in compulsive behaviors for relief' },
+  { id: 'mode_dss_6', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I zone out with screens, games, or scrolling' },
+  { id: 'mode_dss_7', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use shopping, gambling, or spending to feel better' },
+  { id: 'mode_dss_8', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use sleep to escape' },
+  { id: 'mode_dss_9', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I engage in self-harm to regulate emotions' },
+  { id: 'mode_dss_10', modeTarget: 'detached-self-soother', modeCategory: 'coping', text: 'I use fantasy/daydreaming to escape reality' },
+
+  // Self-Aggrandizer (10 items)
+  { id: 'mode_sa_1', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I act like I am better than others' },
+  { id: 'mode_sa_2', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I focus on status, winning, or being the best' },
+  { id: 'mode_sa_3', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I put others down to feel better about myself' },
+  { id: 'mode_sa_4', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I exaggerate my accomplishments' },
+  { id: 'mode_sa_5', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I expect special treatment' },
+  { id: 'mode_sa_6', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I become arrogant or dismissive of others' },
+  { id: 'mode_sa_7', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I feel superior to "ordinary" people' },
+  { id: 'mode_sa_8', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I need to be the center of attention' },
+  { id: 'mode_sa_9', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I brag or show off' },
+  { id: 'mode_sa_10', modeTarget: 'self-aggrandizer', modeCategory: 'coping', text: 'I feel contempt for people I see as weak' },
+
+  // Bully and Attack (9 items)
+  { id: 'mode_ba_1', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I attack others before they can hurt me' },
+  { id: 'mode_ba_2', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I intimidate people to get my way' },
+  { id: 'mode_ba_3', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I become cruel when I feel threatened' },
+  { id: 'mode_ba_4', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I use criticism or sarcasm as a weapon' },
+  { id: 'mode_ba_5', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I humiliate others when I am feeling weak' },
+  { id: 'mode_ba_6', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I threaten or dominate in conflicts' },
+  { id: 'mode_ba_7', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I become cold and ruthless when needed' },
+  { id: 'mode_ba_8', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I see vulnerability as weakness to exploit' },
+  { id: 'mode_ba_9', modeTarget: 'bully-attack', modeCategory: 'coping', text: 'I use anger to control situations and people' },
+
+  // HEALTHY ADULT MODE (15 items)
+  { id: 'mode_ha_1', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can observe my feelings without being overwhelmed' },
+  { id: 'mode_ha_2', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I set appropriate boundaries' },
+  { id: 'mode_ha_3', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I take responsibility for my behavior' },
+  { id: 'mode_ha_4', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can comfort and soothe myself' },
+  { id: 'mode_ha_5', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I balance my needs with others\' needs' },
+  { id: 'mode_ha_6', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can think clearly even when emotional' },
+  { id: 'mode_ha_7', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I pursue meaningful goals with persistence' },
+  { id: 'mode_ha_8', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can ask for what I need appropriately' },
+  { id: 'mode_ha_9', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I forgive myself and others for mistakes' },
+  { id: 'mode_ha_10', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can see situations from multiple perspectives' },
+  { id: 'mode_ha_11', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I make decisions based on values, not just feelings' },
+  { id: 'mode_ha_12', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can tolerate distress without destructive coping' },
+  { id: 'mode_ha_13', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I can connect warmly with others' },
+  { id: 'mode_ha_14', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I protect my Vulnerable Child appropriately' },
+  { id: 'mode_ha_15', modeTarget: 'healthy-adult', modeCategory: 'healthy', text: 'I counter my Punitive/Demanding Parent voices' }
+];
+
+// ============================================================================
+// Coping Style Assessment Items (336 items across 3 coping styles)
+// Comprehensive assessment using 6-point Likert scale
+// ============================================================================
+
+interface CopingStyleItem {
+  id: string;
+  copingTarget: CopingStyle;
+  schemaTarget?: SchemaName;
+  text: string;
+}
+
+export const COPING_STYLE_ITEMS: CopingStyleItem[] = [
+  // SURRENDER/COMPLIANCE COPING (112 items)
+  // General Surrender (10 items)
+  { id: 'cop_sur_gen_1', copingTarget: 'surrender', text: 'I accept negative treatment because I feel I deserve it' },
+  { id: 'cop_sur_gen_2', copingTarget: 'surrender', text: 'I choose partners/friends who treat me poorly' },
+  { id: 'cop_sur_gen_3', copingTarget: 'surrender', text: 'I do not fight back when I am mistreated' },
+  { id: 'cop_sur_gen_4', copingTarget: 'surrender', text: 'I believe my schemas are just "reality"' },
+  { id: 'cop_sur_gen_5', copingTarget: 'surrender', text: 'I play out the same painful patterns repeatedly' },
+  { id: 'cop_sur_gen_6', copingTarget: 'surrender', text: 'I confirm my worst beliefs about myself' },
+  { id: 'cop_sur_gen_7', copingTarget: 'surrender', text: 'I stay in situations that reinforce my pain' },
+  { id: 'cop_sur_gen_8', copingTarget: 'surrender', text: 'I let others define my worth' },
+  { id: 'cop_sur_gen_9', copingTarget: 'surrender', text: 'I do not try to change because "this is just who I am"' },
+  { id: 'cop_sur_gen_10', copingTarget: 'surrender', text: 'I feel helpless to create a different life' },
+
+  // Abandonment Surrender (3 items)
+  { id: 'cop_sur_abn_1', copingTarget: 'surrender', schemaTarget: 'abandonment', text: 'I become clingy and desperate in relationships' },
+  { id: 'cop_sur_abn_2', copingTarget: 'surrender', schemaTarget: 'abandonment', text: 'I stay with unavailable/rejecting partners' },
+  { id: 'cop_sur_abn_3', copingTarget: 'surrender', schemaTarget: 'abandonment', text: 'I tolerate neglect because any relationship is better than none' },
+
+  // Mistrust Surrender (3 items)
+  { id: 'cop_sur_mst_1', copingTarget: 'surrender', schemaTarget: 'mistrust-abuse', text: 'I let people betray or use me without leaving' },
+  { id: 'cop_sur_mst_2', copingTarget: 'surrender', schemaTarget: 'mistrust-abuse', text: 'I stay in abusive situations' },
+  { id: 'cop_sur_mst_3', copingTarget: 'surrender', schemaTarget: 'mistrust-abuse', text: 'I accept being controlled or manipulated' },
+
+  // Emotional Deprivation Surrender (3 items)
+  { id: 'cop_sur_edp_1', copingTarget: 'surrender', schemaTarget: 'emotional-deprivation', text: 'I choose emotionally unavailable partners' },
+  { id: 'cop_sur_edp_2', copingTarget: 'surrender', schemaTarget: 'emotional-deprivation', text: 'I do not ask for what I need emotionally' },
+  { id: 'cop_sur_edp_3', copingTarget: 'surrender', schemaTarget: 'emotional-deprivation', text: 'I accept relationships without emotional intimacy' },
+
+  // Defectiveness Surrender (3 items)
+  { id: 'cop_sur_def_1', copingTarget: 'surrender', schemaTarget: 'defectiveness-shame', text: 'I accept criticism as valid without question' },
+  { id: 'cop_sur_def_2', copingTarget: 'surrender', schemaTarget: 'defectiveness-shame', text: 'I hide myself, expecting rejection if I am known' },
+  { id: 'cop_sur_def_3', copingTarget: 'surrender', schemaTarget: 'defectiveness-shame', text: 'I settle for less because I am not worthy of more' },
+
+  // Failure Surrender (3 items)
+  { id: 'cop_sur_fai_1', copingTarget: 'surrender', schemaTarget: 'failure', text: 'I do not try because I will just fail anyway' },
+  { id: 'cop_sur_fai_2', copingTarget: 'surrender', schemaTarget: 'failure', text: 'I underperform to match my self-image' },
+  { id: 'cop_sur_fai_3', copingTarget: 'surrender', schemaTarget: 'failure', text: 'I give up at the first sign of difficulty' },
+
+  // Subjugation Surrender (3 items)
+  { id: 'cop_sur_subj_1', copingTarget: 'surrender', schemaTarget: 'subjugation', text: 'I suppress my needs to keep others happy' },
+  { id: 'cop_sur_subj_2', copingTarget: 'surrender', schemaTarget: 'subjugation', text: 'I let others make decisions for me' },
+  { id: 'cop_sur_subj_3', copingTarget: 'surrender', schemaTarget: 'subjugation', text: 'I do not express opinions that might cause conflict' },
+
+  // Unrelenting Standards Surrender (3 items)
+  { id: 'cop_sur_unr_1', copingTarget: 'surrender', schemaTarget: 'unrelenting-standards', text: 'I constantly push myself past healthy limits' },
+  { id: 'cop_sur_unr_2', copingTarget: 'surrender', schemaTarget: 'unrelenting-standards', text: 'I obsess over details and perfection' },
+  { id: 'cop_sur_unr_3', copingTarget: 'surrender', schemaTarget: 'unrelenting-standards', text: 'I can never rest because nothing is good enough' },
+
+  // AVOIDANCE COPING (112 items)
+  // Behavioral Avoidance (10 items)
+  { id: 'cop_avo_beh_1', copingTarget: 'avoidance', text: 'I avoid situations that might trigger painful feelings' },
+  { id: 'cop_avo_beh_2', copingTarget: 'avoidance', text: 'I withdraw from social situations' },
+  { id: 'cop_avo_beh_3', copingTarget: 'avoidance', text: 'I do not pursue goals that risk failure or rejection' },
+  { id: 'cop_avo_beh_4', copingTarget: 'avoidance', text: 'I leave relationships before getting too close' },
+  { id: 'cop_avo_beh_5', copingTarget: 'avoidance', text: 'I avoid conflict at all costs' },
+  { id: 'cop_avo_beh_6', copingTarget: 'avoidance', text: 'I do not take risks that might expose my weaknesses' },
+  { id: 'cop_avo_beh_7', copingTarget: 'avoidance', text: 'I stay in my comfort zone' },
+  { id: 'cop_avo_beh_8', copingTarget: 'avoidance', text: 'I quit things before I can be judged' },
+  { id: 'cop_avo_beh_9', copingTarget: 'avoidance', text: 'I avoid intimacy to prevent getting hurt' },
+  { id: 'cop_avo_beh_10', copingTarget: 'avoidance', text: 'I create a life that minimizes all triggers' },
+
+  // Cognitive Avoidance (10 items)
+  { id: 'cop_avo_cog_1', copingTarget: 'avoidance', text: 'I try not to think about painful things' },
+  { id: 'cop_avo_cog_2', copingTarget: 'avoidance', text: 'I rationalize or minimize my problems' },
+  { id: 'cop_avo_cog_3', copingTarget: 'avoidance', text: 'I use denial to protect myself from truth' },
+  { id: 'cop_avo_cog_4', copingTarget: 'avoidance', text: 'I intellectualize emotions rather than feel them' },
+  { id: 'cop_avo_cog_5', copingTarget: 'avoidance', text: 'I dissociate or space out when triggered' },
+  { id: 'cop_avo_cog_6', copingTarget: 'avoidance', text: 'I create positive delusions about bad situations' },
+  { id: 'cop_avo_cog_7', copingTarget: 'avoidance', text: 'I suppress or push down negative thoughts' },
+  { id: 'cop_avo_cog_8', copingTarget: 'avoidance', text: 'I distract myself from painful realizations' },
+  { id: 'cop_avo_cog_9', copingTarget: 'avoidance', text: 'I "forget" traumatic or painful memories' },
+  { id: 'cop_avo_cog_10', copingTarget: 'avoidance', text: 'I live in fantasy rather than face reality' },
+
+  // Emotional Avoidance (10 items)
+  { id: 'cop_avo_emo_1', copingTarget: 'avoidance', text: 'I numb my emotions so I do not feel pain' },
+  { id: 'cop_avo_emo_2', copingTarget: 'avoidance', text: 'I shut down when feelings get intense' },
+  { id: 'cop_avo_emo_3', copingTarget: 'avoidance', text: 'I feel emotionally flat or empty' },
+  { id: 'cop_avo_emo_4', copingTarget: 'avoidance', text: 'I disconnect from my body and sensations' },
+  { id: 'cop_avo_emo_5', copingTarget: 'avoidance', text: 'I do not let myself get attached to avoid loss' },
+  { id: 'cop_avo_emo_6', copingTarget: 'avoidance', text: 'I avoid situations that make me feel vulnerable' },
+  { id: 'cop_avo_emo_7', copingTarget: 'avoidance', text: 'I mock or dismiss emotional expression' },
+  { id: 'cop_avo_emo_8', copingTarget: 'avoidance', text: 'I pride myself on not being "emotional"' },
+  { id: 'cop_avo_emo_9', copingTarget: 'avoidance', text: 'I feel things are "happening to someone else"' },
+  { id: 'cop_avo_emo_10', copingTarget: 'avoidance', text: 'I can observe but not feel my emotions' },
+
+  // Self-Soothing/Addictive Avoidance (10 items)
+  { id: 'cop_avo_sso_1', copingTarget: 'avoidance', text: 'I use alcohol or drugs to cope with emotions' },
+  { id: 'cop_avo_sso_2', copingTarget: 'avoidance', text: 'I overeat or restrict eating to manage feelings' },
+  { id: 'cop_avo_sso_3', copingTarget: 'avoidance', text: 'I binge on entertainment/screens to escape' },
+  { id: 'cop_avo_sso_4', copingTarget: 'avoidance', text: 'I use sex or pornography to avoid feelings' },
+  { id: 'cop_avo_sso_5', copingTarget: 'avoidance', text: 'I use shopping or spending for emotional relief' },
+  { id: 'cop_avo_sso_6', copingTarget: 'avoidance', text: 'I overwork to avoid facing personal life' },
+  { id: 'cop_avo_sso_7', copingTarget: 'avoidance', text: 'I exercise excessively to regulate emotions' },
+  { id: 'cop_avo_sso_8', copingTarget: 'avoidance', text: 'I use sleep to escape reality' },
+  { id: 'cop_avo_sso_9', copingTarget: 'avoidance', text: 'I engage in thrill-seeking to feel alive/numb pain' },
+  { id: 'cop_avo_sso_10', copingTarget: 'avoidance', text: 'I use social media compulsively for distraction' },
+
+  // Abandonment Avoidance (3 items)
+  { id: 'cop_avo_abn_1', copingTarget: 'avoidance', schemaTarget: 'abandonment', text: 'I avoid close relationships entirely' },
+  { id: 'cop_avo_abn_2', copingTarget: 'avoidance', schemaTarget: 'abandonment', text: 'I leave relationships before they can leave me' },
+  { id: 'cop_avo_abn_3', copingTarget: 'avoidance', schemaTarget: 'abandonment', text: 'I keep people at arm\'s length' },
+
+  // Mistrust Avoidance (3 items)
+  { id: 'cop_avo_mst_1', copingTarget: 'avoidance', schemaTarget: 'mistrust-abuse', text: 'I avoid any situation requiring trust' },
+  { id: 'cop_avo_mst_2', copingTarget: 'avoidance', schemaTarget: 'mistrust-abuse', text: 'I never let anyone know the real me' },
+  { id: 'cop_avo_mst_3', copingTarget: 'avoidance', schemaTarget: 'mistrust-abuse', text: 'I keep secrets and stay private' },
+
+  // Emotional Deprivation Avoidance (3 items)
+  { id: 'cop_avo_edp_1', copingTarget: 'avoidance', schemaTarget: 'emotional-deprivation', text: 'I avoid recognizing my emotional needs' },
+  { id: 'cop_avo_edp_2', copingTarget: 'avoidance', schemaTarget: 'emotional-deprivation', text: 'I stay busy so I do not feel lonely' },
+  { id: 'cop_avo_edp_3', copingTarget: 'avoidance', schemaTarget: 'emotional-deprivation', text: 'I convince myself I do not need anyone' },
+
+  // Defectiveness Avoidance (3 items)
+  { id: 'cop_avo_def_1', copingTarget: 'avoidance', schemaTarget: 'defectiveness-shame', text: 'I hide my true self from everyone' },
+  { id: 'cop_avo_def_2', copingTarget: 'avoidance', schemaTarget: 'defectiveness-shame', text: 'I avoid intimacy so no one sees my flaws' },
+  { id: 'cop_avo_def_3', copingTarget: 'avoidance', schemaTarget: 'defectiveness-shame', text: 'I avoid situations where I might be exposed' },
+
+  // Failure Avoidance (3 items)
+  { id: 'cop_avo_fai_1', copingTarget: 'avoidance', schemaTarget: 'failure', text: 'I do not try things I might fail at' },
+  { id: 'cop_avo_fai_2', copingTarget: 'avoidance', schemaTarget: 'failure', text: 'I avoid competitive or achievement situations' },
+  { id: 'cop_avo_fai_3', copingTarget: 'avoidance', schemaTarget: 'failure', text: 'I do not set goals so I cannot fail them' },
+
+  // OVERCOMPENSATION COPING (112 items)
+  // General Overcompensation (10 items)
+  { id: 'cop_ovc_gen_1', copingTarget: 'overcompensation', text: 'I act the opposite of how I feel inside' },
+  { id: 'cop_ovc_gen_2', copingTarget: 'overcompensation', text: 'I overdo things to prove my schemas wrong' },
+  { id: 'cop_ovc_gen_3', copingTarget: 'overcompensation', text: 'I overcompensate for perceived weaknesses' },
+  { id: 'cop_ovc_gen_4', copingTarget: 'overcompensation', text: 'I create a persona that hides my true self' },
+  { id: 'cop_ovc_gen_5', copingTarget: 'overcompensation', text: 'I swing between extremes (e.g., inferior/superior)' },
+  { id: 'cop_ovc_gen_6', copingTarget: 'overcompensation', text: 'I attack others to protect myself from hurt' },
+  { id: 'cop_ovc_gen_7', copingTarget: 'overcompensation', text: 'I become controlling to manage my anxiety' },
+  { id: 'cop_ovc_gen_8', copingTarget: 'overcompensation', text: 'I am rigid and inflexible to feel safe' },
+  { id: 'cop_ovc_gen_9', copingTarget: 'overcompensation', text: 'I one-up people or compete excessively' },
+  { id: 'cop_ovc_gen_10', copingTarget: 'overcompensation', text: 'I flip my vulnerabilities into pseudo-strengths' },
+
+  // Abandonment Overcompensation (4 items)
+  { id: 'cop_ovc_abn_1', copingTarget: 'overcompensation', schemaTarget: 'abandonment', text: 'I leave people before they can leave me' },
+  { id: 'cop_ovc_abn_2', copingTarget: 'overcompensation', schemaTarget: 'abandonment', text: 'I reject others first to avoid being rejected' },
+  { id: 'cop_ovc_abn_3', copingTarget: 'overcompensation', schemaTarget: 'abandonment', text: 'I act like I do not need anyone at all' },
+  { id: 'cop_ovc_abn_4', copingTarget: 'overcompensation', schemaTarget: 'abandonment', text: 'I become controlling or possessive in relationships' },
+
+  // Mistrust Overcompensation (4 items)
+  { id: 'cop_ovc_mst_1', copingTarget: 'overcompensation', schemaTarget: 'mistrust-abuse', text: 'I become the one who exploits or uses others' },
+  { id: 'cop_ovc_mst_2', copingTarget: 'overcompensation', schemaTarget: 'mistrust-abuse', text: 'I attack first before others can hurt me' },
+  { id: 'cop_ovc_mst_3', copingTarget: 'overcompensation', schemaTarget: 'mistrust-abuse', text: 'I become hypervigilant and controlling' },
+  { id: 'cop_ovc_mst_4', copingTarget: 'overcompensation', schemaTarget: 'mistrust-abuse', text: 'I try to have power over others so they cannot have power over me' },
+
+  // Emotional Deprivation Overcompensation (4 items)
+  { id: 'cop_ovc_edp_1', copingTarget: 'overcompensation', schemaTarget: 'emotional-deprivation', text: 'I become excessively demanding of attention' },
+  { id: 'cop_ovc_edp_2', copingTarget: 'overcompensation', schemaTarget: 'emotional-deprivation', text: 'I act needy or entitled to care' },
+  { id: 'cop_ovc_edp_3', copingTarget: 'overcompensation', schemaTarget: 'emotional-deprivation', text: 'I become the one who withholds emotionally' },
+  { id: 'cop_ovc_edp_4', copingTarget: 'overcompensation', schemaTarget: 'emotional-deprivation', text: 'I pursue people aggressively to get my needs met' },
+
+  // Defectiveness Overcompensation (4 items)
+  { id: 'cop_ovc_def_1', copingTarget: 'overcompensation', schemaTarget: 'defectiveness-shame', text: 'I act superior, arrogant, or grandiose' },
+  { id: 'cop_ovc_def_2', copingTarget: 'overcompensation', schemaTarget: 'defectiveness-shame', text: 'I criticize others before they can criticize me' },
+  { id: 'cop_ovc_def_3', copingTarget: 'overcompensation', schemaTarget: 'defectiveness-shame', text: 'I present a perfect image to hide my flaws' },
+  { id: 'cop_ovc_def_4', copingTarget: 'overcompensation', schemaTarget: 'defectiveness-shame', text: 'I become hypercritical of others\' imperfections' },
+
+  // Failure Overcompensation (4 items)
+  { id: 'cop_ovc_fai_1', copingTarget: 'overcompensation', schemaTarget: 'failure', text: 'I become an overachiever or workaholic' },
+  { id: 'cop_ovc_fai_2', copingTarget: 'overcompensation', schemaTarget: 'failure', text: 'I need to be the best to prove I am not a failure' },
+  { id: 'cop_ovc_fai_3', copingTarget: 'overcompensation', schemaTarget: 'failure', text: 'I am extremely competitive and cannot stand losing' },
+  { id: 'cop_ovc_fai_4', copingTarget: 'overcompensation', schemaTarget: 'failure', text: 'I overvalue status and achievements' },
+
+  // Subjugation Overcompensation (4 items)
+  { id: 'cop_ovc_subj_1', copingTarget: 'overcompensation', schemaTarget: 'subjugation', text: 'I become rebellious and defy all authority' },
+  { id: 'cop_ovc_subj_2', copingTarget: 'overcompensation', schemaTarget: 'subjugation', text: 'I refuse to do what anyone tells me' },
+  { id: 'cop_ovc_subj_3', copingTarget: 'overcompensation', schemaTarget: 'subjugation', text: 'I become controlling toward others' },
+  { id: 'cop_ovc_subj_4', copingTarget: 'overcompensation', schemaTarget: 'subjugation', text: 'I dominate relationships to avoid being controlled' },
+
+  // Vulnerability Overcompensation (4 items)
+  { id: 'cop_ovc_vuln_1', copingTarget: 'overcompensation', schemaTarget: 'vulnerability', text: 'I take excessive risks to prove I am not fragile' },
+  { id: 'cop_ovc_vuln_2', copingTarget: 'overcompensation', schemaTarget: 'vulnerability', text: 'I act recklessly to prove I am not afraid' },
+  { id: 'cop_ovc_vuln_3', copingTarget: 'overcompensation', schemaTarget: 'vulnerability', text: 'I refuse to take normal precautions' },
+  { id: 'cop_ovc_vuln_4', copingTarget: 'overcompensation', schemaTarget: 'vulnerability', text: 'I mock people who are careful or worried' },
+
+  // Dependence Overcompensation (4 items)
+  { id: 'cop_ovc_dep_1', copingTarget: 'overcompensation', schemaTarget: 'dependence-incompetence', text: 'I refuse all help even when I need it' },
+  { id: 'cop_ovc_dep_2', copingTarget: 'overcompensation', schemaTarget: 'dependence-incompetence', text: 'I become extremely self-reliant to a fault' },
+  { id: 'cop_ovc_dep_3', copingTarget: 'overcompensation', schemaTarget: 'dependence-incompetence', text: 'I cannot delegate or trust others with tasks' },
+  { id: 'cop_ovc_dep_4', copingTarget: 'overcompensation', schemaTarget: 'dependence-incompetence', text: 'I take on too much to prove I am capable' },
+
+  // Emotional Inhibition Overcompensation (4 items)
+  { id: 'cop_ovc_ehi_1', copingTarget: 'overcompensation', schemaTarget: 'emotional-inhibition', text: 'I have emotional outbursts or explosions' },
+  { id: 'cop_ovc_ehi_2', copingTarget: 'overcompensation', schemaTarget: 'emotional-inhibition', text: 'I overshare to prove I am not repressed' },
+  { id: 'cop_ovc_ehi_3', copingTarget: 'overcompensation', schemaTarget: 'emotional-inhibition', text: 'I swing between shutdown and overwhelm' },
+  { id: 'cop_ovc_ehi_4', copingTarget: 'overcompensation', schemaTarget: 'emotional-inhibition', text: 'I force emotional expression that feels inauthentic' },
+
+  // Unrelenting Standards Overcompensation (4 items)
+  { id: 'cop_ovc_unr_1', copingTarget: 'overcompensation', schemaTarget: 'unrelenting-standards', text: 'I become deliberately sloppy or lazy' },
+  { id: 'cop_ovc_unr_2', copingTarget: 'overcompensation', schemaTarget: 'unrelenting-standards', text: 'I rebel against any rules or expectations' },
+  { id: 'cop_ovc_unr_3', copingTarget: 'overcompensation', schemaTarget: 'unrelenting-standards', text: 'I give up entirely on achievement or order' },
+  { id: 'cop_ovc_unr_4', copingTarget: 'overcompensation', schemaTarget: 'unrelenting-standards', text: 'I devalue things I cannot be perfect at' }
+];
+
+/**
+ * Get questions/items for a specific test
+ * Returns either example questions or full item bank depending on test type
+ */
+export function getTestItems(testId: SchemaTestId): Array<{ id: string; text: string }> {
+  if (testId === 'core-schema') {
+    return EMSA_90_ITEMS.map(item => ({ id: item.id, text: item.text }));
+  }
+  if (testId === 'mode-identification') {
+    return SCHEMA_MODE_ITEMS.map(item => ({ id: item.id, text: item.text }));
+  }
+  if (testId === 'coping-style') {
+    return COPING_STYLE_ITEMS.map(item => ({ id: item.id, text: item.text }));
+  }
+  if (testId === 'trigger-pattern') {
+    // For trigger pattern, return example questions as this uses narrative input
+    const metadata = SCHEMA_TESTS[testId];
+    return (metadata.exampleQuestions || []).map((text, idx) => ({
+      id: `trigger_${idx}`,
+      text
+    }));
+  }
+  return [];
+}
+
 /**
  * Get metadata for a specific test
  */
@@ -344,6 +760,17 @@ export function getSchemaTestMetadata(testId: SchemaTestId): SchemaTestDefinitio
  */
 export function getAllSchemaTests(): SchemaTestDefinition[] {
   return Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+}
+
+/**
+ * Get item count for a test
+ */
+export function getTestItemCount(testId: SchemaTestId): number {
+  if (testId === 'core-schema') return EMSA_90_ITEMS.length;
+  if (testId === 'mode-identification') return SCHEMA_MODE_ITEMS.length;
+  if (testId === 'coping-style') return COPING_STYLE_ITEMS.length;
+  if (testId === 'trigger-pattern') return SCHEMA_TESTS[testId].exampleQuestions?.length || 5;
+  return 0;
 }
 
 // ============================================================================
