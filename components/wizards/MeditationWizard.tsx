@@ -10,7 +10,7 @@ import {
   UserProfile
 } from '../../data/meditationAssessment.ts';
 import meditationRecommender, { RecommendationReport } from '../../services/meditationRecommender.ts';
-import MeditationIntroductionScreens from './MeditationIntroductionScreens';
+import MeditationIntroductionScreens from '../shared/MeditationIntroductionScreens';
 
 interface MeditationWizardProps {
   onClose: () => void;

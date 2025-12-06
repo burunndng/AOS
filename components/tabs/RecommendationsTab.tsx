@@ -3,10 +3,10 @@ import React, { useState, useMemo } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary } from '../../types.ts';
 import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, Brain, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
-import { SectionDivider } from './SectionDivider.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
-import TransparencyButton from './TransparencyButton.tsx';
+import TransparencyButton from '../shared/TransparencyButton.tsx';
 
 interface RecommendationsTabProps {
   starterStacks: Record<string, StarterStack>;

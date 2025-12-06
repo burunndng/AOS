@@ -6,7 +6,7 @@
 import React from 'react';
 import { X, Download } from 'lucide-react';
 import type { ShadowSessionResult } from '../types';
-import SafetyBanner from './SafetyBanner';
+import SafetyBanner from '../shared/SafetyBanner';
 
 interface ShadowSessionViewerProps {
   session: ShadowSessionResult;
