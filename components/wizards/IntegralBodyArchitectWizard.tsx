@@ -10,7 +10,8 @@ import {
   WorkoutRoutine,
   PersonalizationSummary,
   TimeWindow,
-  InjuryRestriction
+  InjuryRestriction,
+  IntegratedInsight
 } from '../../types.ts';
 import { generateIntegralWeeklyPlan } from '../../services/integralBodyArchitectService.ts';
 import { formatIntegralBodyPlanAsText, downloadAsFile } from '../../services/planExportUtils.ts';
@@ -38,6 +39,8 @@ interface IntegralBodyArchitectWizardProps {
   onLaunchYinPractice?: (payload: PracticeHandoffPayload) => void;
   onLaunchYangPractice?: (payload: WorkoutHandoffPayload) => void;
   personalizationSummary?: PersonalizationSummary | null;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
@@ -87,7 +90,9 @@ export default function IntegralBodyArchitectWizard({
   onSave,
   onLaunchYinPractice,
   onLaunchYangPractice,
-  personalizationSummary
+  personalizationSummary,
+  insightContext,
+  markInsightAsAddressed
 }: IntegralBodyArchitectWizardProps) {
   const [step, setStep] = useState<WizardStep>('BLUEPRINT');
   const [isLoading, setIsLoading] = useState(false);

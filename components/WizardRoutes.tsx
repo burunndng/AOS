@@ -263,6 +263,9 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSaveKeganSession}
           session={draftKegan}
           setDraft={setDraftKegan}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'relational':
@@ -272,6 +275,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSaveRelationalSession}
           session={draftRelational}
           setDraft={setDraftRelational}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'jhana':
@@ -279,6 +284,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
         <JhanaTracker
           onClose={() => navigateBack()}
           onSave={handleSaveJhanaSession}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'somatic':
@@ -286,6 +293,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
         <SomaticGeneratorWizard
           onClose={() => navigateBack()}
           onSave={handleSaveSomaticPractice}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'bioenergetics':
@@ -302,12 +311,16 @@ export default function WizardRoutes(props: WizardRoutesProps) {
               console.error('Failed to save bioenergetics session:', error);
             }
           }}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'meditation':
       return (
         <MeditationWizard
           onClose={() => navigateBack()}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'consciousness-graph':
@@ -330,6 +343,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           session={draftRoleAlignment}
           setDraft={setDraftRoleAlignment}
           userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'eight-zones':
@@ -340,6 +355,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           session={draftEightZones}
           setDraft={setDraftEightZones}
           userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'adaptive-cycle':
@@ -347,6 +364,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
         <AdaptiveCycleWizard
           onClose={() => navigateBack()}
           onSave={handleSaveAdaptiveCycleSession}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'big-mind':
@@ -364,6 +383,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
             }
           }}
           userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'memory-reconsolidation':
@@ -395,6 +416,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onLaunchYangPractice={handleLaunchYangPractice}
           onLaunchYinPractice={handleLaunchYinPractice}
           personalizationSummary={currentPersonalizationSummary}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'dynamic-workout-architect':
@@ -402,6 +425,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
         <DynamicWorkoutArchitectWizard
           onClose={() => navigateBack()}
           onSave={handleSaveWorkoutProgram}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'insight-practice-map':

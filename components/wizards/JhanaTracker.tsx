@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { JhanaSession, JhanaLevel, JhanaFactor, NimittaType } from '../../types.ts';
+import { JhanaSession, JhanaLevel, JhanaFactor, NimittaType, IntegratedInsight } from '../../types.ts';
 import { X, ArrowRight, Info, Sparkles, Book, Target, Lightbulb, CheckCircle } from 'lucide-react';
 import JhanaSpiralVisualizer3D from '../visualizations/JhanaSpiralVisualizer3D.tsx';
 
 interface JhanaTrackerProps {
   onClose: () => void;
   onSave: (session: JhanaSession) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const JHANA_INFO: Record<JhanaLevel, {
@@ -209,7 +211,7 @@ const FACTOR_EXPLANATIONS = {
   }
 };
 
-export default function JhanaTracker({ onClose, onSave }: JhanaTrackerProps) {
+export default function JhanaTracker({ onClose, onSave, insightContext, markInsightAsAddressed }: JhanaTrackerProps) {
   const [mode, setMode] = useState<'guide' | 'practice-log'>('guide');
   const [selectedJhana, setSelectedJhana] = useState<JhanaLevel>('1st Jhana');
   const [view, setView] = useState<'overview' | 'factors' | 'log'>('overview');

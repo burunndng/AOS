@@ -1,11 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { X, ArrowRight, Dumbbell, Zap, CheckCircle, Download, ChevronDown, ChevronUp, Bookmark, Share2, AlertCircle, FileText } from 'lucide-react';
 import { generateDynamicWorkout, WorkoutProgram, GeneratedWorkout } from '../../services/dynamicWorkoutArchitectService.ts';
+import { IntegratedInsight } from '../../types.ts';
 import { formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
 
 interface DynamicWorkoutArchitectWizardProps {
   onClose: () => void;
   onSave: (program: WorkoutProgram) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
@@ -17,7 +20,9 @@ const FOCUS_AREAS = ['chest', 'back', 'shoulders', 'arms', 'core', 'legs', 'glut
 
 export default function DynamicWorkoutArchitectWizard({
   onClose,
-  onSave
+  onSave,
+  insightContext,
+  markInsightAsAddressed
 }: DynamicWorkoutArchitectWizardProps) {
   const [step, setStep] = useState<WizardStep>('BLUEPRINT');
   const [isLoading, setIsLoading] = useState(false);
