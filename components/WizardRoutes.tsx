@@ -383,6 +383,8 @@ export default function WizardRoutes(props: WizardRoutesProps) {
         <ShadowJournalingWizard
           onClose={() => navigateBack()}
           onComplete={handleSaveShadowSession}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     case 'integral-body-architect':
