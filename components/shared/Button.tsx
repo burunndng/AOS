@@ -5,6 +5,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
+  ariaLabel?: string;
 }
 
 export default function Button({
@@ -13,6 +14,7 @@ export default function Button({
   loading = false,
   disabled = false,
   className = '',
+  ariaLabel,
   children,
   ...props
 }: ButtonProps) {
@@ -28,12 +30,14 @@ export default function Button({
     lg: 'px-6 py-3 text-lg',
   };
 
-  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed`;
+  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400`;
 
   return (
     <button
       className={`${baseClasses} ${className}`}
       disabled={disabled || loading}
+      aria-label={ariaLabel}
+      aria-busy={loading}
       {...props}
     >
       {loading ? '...' : children}

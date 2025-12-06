@@ -1845,7 +1845,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 highlightPracticeId={highlightPracticeId}
                 linkedInsightIdForBrowse={linkedInsightIdForBrowse}
                 markInsightAsAddressedByPractice={markInsightAsAddressedByPractice}
-                attachmentAssessmentHistory={attachmentAssessmentHistory}
+                attachmentAssessmentHistory={historyAttachment}
                 completedToday={completedToday}
                 togglePracticeCompletion={togglePracticeCompletion}
                 dailyNotes={dailyNotes}
@@ -1867,7 +1867,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 aqalReport={aqalReport}
                 generateAqalReport={generateAqalReport}
                 setActiveWizardAndLink={setActiveWizardAndLink}
-                historyAttachment={attachmentAssessmentHistory}
+                historyAttachment={historyAttachment}
                 handleSaveAttachmentAssessment={handleSaveAttachmentAssessment}
                 userId={userId}
                 onStart321={onStart321}
