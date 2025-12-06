@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType } from '../../types.ts';
+import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateSpeechFromText } from '../../services/geminiService.ts';
 import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
@@ -60,6 +60,8 @@ type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW';
 interface SomaticGeneratorWizardProps {
   onClose: () => void;
   onSave: (session: SomaticPracticeSession) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const FOCUS_AREAS = [
@@ -183,7 +185,7 @@ function suggestPracticeType(intention: string): SomaticPracticeType | null {
     return null; // No strong suggestion
 }
 
-export default function SomaticGeneratorWizard({ onClose, onSave }: SomaticGeneratorWizardProps) {
+export default function SomaticGeneratorWizard({ onClose, onSave, insightContext, markInsightAsAddressed }: SomaticGeneratorWizardProps) {
   const [step, setStep] = useState<WizardStep>('DEFINE');
   const [showPresets, setShowPresets] = useState(true);
   
@@ -203,10 +205,18 @@ export default function SomaticGeneratorWizard({ onClose, onSave }: SomaticGener
   const [audioBase64, setAudioBase64] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null); // NEW for validation
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
   // Refs for audio
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioSourceRef = useRef<AudioBufferSourceNode | null>(null);
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   useEffect(() => {
     if (!audioContextRef.current) {
@@ -509,12 +519,19 @@ export default function SomaticGeneratorWizard({ onClose, onSave }: SomaticGener
             </header>
             <main className="p-6 flex-grow overflow-y-auto">
                 {error && <p className="text-red-400 bg-red-900/30 p-2 rounded-md text-sm mb-4">{error}</p>}
+                {insightContext && (
+                  <div className="mb-4 bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+                    <p className="text-sm text-blue-200">
+                      <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+                    </p>
+                  </div>
+                )}
                 {renderContent()}
             </main>
             <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Cancel</button>
                 {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
-                {step === 'REVIEW' && <button onClick={() => { if (practice) onSave(practice); onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium">Save Practice</button>}
+                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium">Save Practice</button>}
             </footer>
         </div>
     </div>
