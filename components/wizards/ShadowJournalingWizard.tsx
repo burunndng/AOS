@@ -8,7 +8,7 @@ import { X, ArrowRight, ArrowLeft, BookOpen, Sparkles, Heart, Download } from 'l
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
-import SafetyBanner from './SafetyBanner';
+import SafetyBanner from '../shared/SafetyBanner';
 import type {
   ShadowSessionResult,
   ShadowExerciseId,

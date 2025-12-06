@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield } from 'lucide-react'; // Removed Activity
-import { SectionDivider } from './SectionDivider.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
-import AttachmentRecommendations from './AttachmentRecommendations.tsx';
-import AttachmentAssessmentWizard from './AttachmentAssessmentWizard.tsx';
-import SpecialistAgentSwitchboard from './SpecialistAgentSwitchboard.tsx';
+import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
+import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
+import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;

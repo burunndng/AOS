@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Activity, CalendarRange, FileText, ChevronDown, ChevronUp, Calendar, Dumbbell, Download, Wind } from 'lucide-react';
-import { SectionDivider } from './SectionDivider.tsx';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
 
