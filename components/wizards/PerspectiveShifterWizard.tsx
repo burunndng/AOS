@@ -1,13 +1,13 @@
 
 import React, { useState, useEffect } from 'react';
-import { PerspectiveShifterSession, Perspective } from '../types.ts';
+import { PerspectiveShifterSession, Perspective } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Download, Check } from 'lucide-react';
 import {
   generatePerspectiveReflection,
   synthesizeAllPerspectives,
   generateActionPlanFromPerspectives
-} from '../services/perspectiveShifterService.ts';
-import * as ragService from '../services/ragService.ts';
+} from '../../services/perspectiveShifterService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface PerspectiveShifterWizardProps {
   onClose: () => void;

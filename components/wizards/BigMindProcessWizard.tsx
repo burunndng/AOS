@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedInsight } from '../types.ts';
+import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedInsight } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Zap } from 'lucide-react';
-import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../services/bigMindService.ts';
-import * as ragService from '../services/ragService.ts';
+import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../../services/bigMindService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface BigMindProcessWizardProps {
   onClose: (draft?: Partial<BigMindSession>) => void;

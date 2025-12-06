@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../types.ts';
+import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Mic, MicOff, Sparkles, Save, Lightbulb } from 'lucide-react';
-import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../services/geminiService.ts';
-import * as ragService from '../services/ragService.ts';
+import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/geminiService.ts';
+import * as ragService from '../../services/ragService.ts';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob, Content } from "@google/genai";
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 

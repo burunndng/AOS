@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, AlertTriangle, Send } from 'lucide-react';
-import { SPECIALIST_GROUPS, SPECIALIST_AGENTS } from '../config/specialistAgents.ts';
+import { SPECIALIST_GROUPS, SPECIALIST_AGENTS } from '../../config/specialistAgents.ts';
 import {
   createSpecialistSession,
   getSpecialistAgentReply,
   detectAlreadyUsed,
   type SpecialistSession,
   type SpecialistSessionMessage,
-} from '../services/crisisToolsService.ts';
-import { detectCrisisLevel, CRISIS_RESOURCES } from '../utils/crisisDetection.ts';
+} from '../../services/crisisToolsService.ts';
+import { detectCrisisLevel, CRISIS_RESOURCES } from '../../utils/crisisDetection.ts';
 
 interface SpecialistAgentSwitchboardProps {
   onClose: () => void;

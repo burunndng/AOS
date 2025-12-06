@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Sparkles, TrendingUp, AlertTriangle, Lightbulb, Target, BookOpen, Zap } from 'lucide-react';
 import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern } from '../types';
-import { detectCrossModalPatterns, findComplementaryPractices } from '../services/crossModalAnalyzer';
+import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer';
 
 interface IntelligenceHubDisplayProps {
   guidance: IntelligentGuidance;

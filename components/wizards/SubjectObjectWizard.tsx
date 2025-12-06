@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { SubjectObjectSession, SubjectObjectStep } from '../types.ts';
+import { SubjectObjectSession, SubjectObjectStep } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
-import * as ragService from '../services/ragService.ts';
+import * as geminiService from '../../services/geminiService.ts';
+import * as ragService from '../../services/ragService.ts';
 
 interface SubjectObjectWizardProps {
   onClose: () => void;

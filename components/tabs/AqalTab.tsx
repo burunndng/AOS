@@ -1,5 +1,5 @@
 import React from 'react';
-import { AqalReportData } from '../types.ts';
+import { AqalReportData } from '../../types.ts';
 import { Target, Sparkles, CheckCircle } from 'lucide-react';
 
 interface AqalTabProps {

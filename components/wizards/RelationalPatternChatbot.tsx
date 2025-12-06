@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext, RelationshipType } from '../types.ts';
+import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext, RelationshipType } from '../../types.ts';
 import { X, Send, Download, Sparkles, Users, RotateCcw } from 'lucide-react';
-import * as geminiService from '../services/geminiService.ts';
-import { attachmentProfiles } from '../data/attachmentMappings.ts';
+import * as geminiService from '../../services/geminiService.ts';
+import { attachmentProfiles } from '../../data/attachmentMappings.ts';
 
 interface RelationalPatternChatbotProps {
   onClose: () => void;

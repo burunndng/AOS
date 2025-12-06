@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { X, Sparkles, Loader, Download } from 'lucide-react';
-import { generateTarotCard, getAvailableTarotStyles, type TarotCardRequest } from '../services/tarotCardService.ts';
+import { generateTarotCard, getAvailableTarotStyles, type TarotCardRequest } from '../../services/tarotCardService.ts';
 
 interface TarotCardGeneratorProps {
   isOpen: boolean;

@@ -5,9 +5,9 @@
 
 import React, { useState } from 'react';
 import { X, ArrowRight, ArrowLeft, BookOpen, Sparkles, Heart, Download } from 'lucide-react';
-import { SHADOW_EXERCISES } from '../services/shadowExercises';
-import { getShadowReflection, normalizeUserEntry } from '../services/shadowGuideService';
-import { detectCrisisLevel } from '../utils/crisisDetection';
+import { SHADOW_EXERCISES } from '../../services/shadowExercises';
+import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from './SafetyBanner';
 import type {
   ShadowSessionResult,

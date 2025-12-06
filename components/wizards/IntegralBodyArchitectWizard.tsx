@@ -11,9 +11,9 @@ import {
   PersonalizationSummary,
   TimeWindow,
   InjuryRestriction
-} from '../types.ts';
-import { generateIntegralWeeklyPlan } from '../services/integralBodyArchitectService.ts';
-import { formatIntegralBodyPlanAsText, downloadAsFile } from '../services/planExportUtils.ts';
+} from '../../types.ts';
+import { generateIntegralWeeklyPlan } from '../../services/integralBodyArchitectService.ts';
+import { formatIntegralBodyPlanAsText, downloadAsFile } from '../../services/planExportUtils.ts';
 
 interface PracticeHandoffPayload {
   name: string;

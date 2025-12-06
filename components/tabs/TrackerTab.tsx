@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { AllPractice, ModuleKey } from '../types.ts';
-import { modules } from '../constants.ts';
+import { AllPractice, ModuleKey } from '../../types.ts';
+import { modules } from '../../constants.ts';
 import { Check, Edit, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface PracticeTrackerItemProps {
