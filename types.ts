@@ -1842,3 +1842,287 @@ export interface GuidanceRecommendation {
   timing: string; // When to act
 }
 
+// ============================================================================
+// Schema Therapy Types (Schema Detective Wizard)
+// ============================================================================
+
+/**
+ * Test IDs for the 4 Schema Detective assessments
+ */
+export type SchemaTestId =
+  | 'core-schema'      // Identify primary Early Maladaptive Schemas (EMS)
+  | 'mode-identification' // Identify active schema modes
+  | 'coping-style'     // Identify primary coping patterns
+  | 'trigger-pattern'; // Identify triggers and emotional responses
+
+/**
+ * Schema domain classifications (based on Young's schema therapy)
+ */
+export type SchemaDomain =
+  | 'disconnection-rejection'
+  | 'impaired-autonomy'
+  | 'impaired-limits'
+  | 'other-directedness'
+  | 'overvigilance-inhibition';
+
+/**
+ * Early Maladaptive Schema (EMS) names
+ */
+export type SchemaName =
+  // Disconnection & Rejection
+  | 'abandonment'
+  | 'mistrust-abuse'
+  | 'emotional-deprivation'
+  | 'defectiveness-shame'
+  | 'social-isolation'
+  // Impaired Autonomy & Performance
+  | 'dependence-incompetence'
+  | 'vulnerability'
+  | 'enmeshment'
+  | 'failure'
+  // Impaired Limits
+  | 'entitlement-grandiosity'
+  | 'insufficient-self-control'
+  // Other-Directedness
+  | 'subjugation'
+  | 'self-sacrifice'
+  | 'approval-seeking'
+  // Overvigilance & Inhibition
+  | 'negativity-pessimism'
+  | 'emotional-inhibition'
+  | 'unrelenting-standards'
+  | 'punitiveness';
+
+/**
+ * Schema modes (functional states)
+ */
+export type SchemaMode =
+  // Child Modes
+  | 'vulnerable-child'
+  | 'angry-child'
+  | 'impulsive-child'
+  | 'undisciplined-child'
+  | 'happy-child'
+  // Maladaptive Coping Modes
+  | 'compliant-surrender'
+  | 'detached-protector'
+  | 'detached-self-soother'
+  | 'self-aggrandizer'
+  | 'bully-attack'
+  // Maladaptive Parent Modes
+  | 'punitive-parent'
+  | 'demanding-parent'
+  // Healthy Modes
+  | 'healthy-adult';
+
+/**
+ * Coping style classifications
+ */
+export type CopingStyle =
+  | 'surrender'        // Give in to the schema
+  | 'avoidance'        // Avoid triggering the schema
+  | 'overcompensation'; // Fight against the schema
+
+/**
+ * Question types for schema tests
+ */
+export interface SchemaTestQuestion {
+  id: string;
+  text: string;
+  category?: string; // Optional grouping (e.g., domain, mode type)
+}
+
+/**
+ * User's response to a schema test question
+ */
+export interface SchemaTestResponse {
+  questionId: string;
+  response: string | number; // Could be Likert scale (1-5) or free text
+  timestamp: number;
+}
+
+/**
+ * Identified schema with confidence and evidence
+ */
+export interface IdentifiedSchema {
+  name: SchemaName;
+  domain: SchemaDomain;
+  confidence: number; // 0-1
+  description: string;
+  triggers: string[];
+  emotionalResponses: string[];
+  behavioralPatterns: string[];
+  evidenceFromAnswers: string[]; // Quotes/paraphrases from user responses
+}
+
+/**
+ * Identified mode with activation context
+ */
+export interface IdentifiedMode {
+  mode: SchemaMode;
+  category: 'child' | 'coping' | 'parent' | 'healthy';
+  confidence: number; // 0-1
+  description: string;
+  activationTriggers: string[];
+  typicalBehaviors: string[];
+  emotionalSignature: string;
+  evidenceFromAnswers: string[];
+}
+
+/**
+ * Identified coping pattern
+ */
+export interface IdentifiedCopingPattern {
+  copingStyle: CopingStyle;
+  confidence: number; // 0-1
+  description: string;
+  manifestations: string[]; // How it shows up in daily life
+  schemasAssociated: SchemaName[];
+  examples: string[];
+}
+
+/**
+ * Trigger pattern analysis
+ */
+export interface TriggerPattern {
+  trigger: string;
+  frequency: 'rare' | 'occasional' | 'frequent' | 'constant';
+  intensity: 'low' | 'medium' | 'high' | 'extreme';
+  typicalResponse: string;
+  associatedSchemas: SchemaName[];
+  associatedModes: SchemaMode[];
+  copingStrategiesUsed: string[];
+}
+
+/**
+ * Result from analyzing a single schema test
+ */
+export interface SchemaTestResult {
+  testId: SchemaTestId;
+  completedAt: string; // ISO timestamp
+  
+  // Results vary by test type
+  identifiedSchemas?: IdentifiedSchema[]; // For core-schema test
+  identifiedModes?: IdentifiedMode[]; // For mode-identification test
+  copingPatterns?: IdentifiedCopingPattern[]; // For coping-style test
+  triggerPatterns?: TriggerPattern[]; // For trigger-pattern test
+  
+  // Common fields
+  keyInsights: string[];
+  narrative: string; // LLM-generated summary of findings
+  confidence: number; // Overall confidence in the analysis (0-1)
+  
+  // Recommendations
+  recommendedPractices: Array<{
+    practiceId: string;
+    practiceName: string;
+    rationale: string;
+  }>;
+  recommendedMindTools: Array<{
+    toolName: string;
+    focus: string;
+    reason: string;
+  }>;
+  
+  // Metadata
+  userId?: string | null;
+  linkedInsightId?: string; // For Intelligence Hub integration
+}
+
+/**
+ * Unified profile synthesized from multiple schema tests
+ */
+export interface SchemaUnifiedProfile {
+  userId?: string | null;
+  generatedAt: string; // ISO timestamp
+  
+  // Synthesis flags
+  insufficientTests?: boolean; // True if < 2 tests completed
+  testsIncluded: SchemaTestId[];
+  
+  // Core findings (cross-test synthesis)
+  dominantSchemas: Array<{
+    schema: SchemaName;
+    domain: SchemaDomain;
+    strength: number; // 0-1, based on consistency across tests
+    description: string;
+    howItManifests: string[];
+  }>;
+  
+  dominantModes: Array<{
+    mode: SchemaMode;
+    category: 'child' | 'coping' | 'parent' | 'healthy';
+    frequency: string; // How often this mode is active
+    description: string;
+  }>;
+  
+  primaryCopingStyles: Array<{
+    style: CopingStyle;
+    prevalence: number; // 0-1
+    whenUsed: string;
+  }>;
+  
+  // Pattern synthesis
+  recurringThemes: string[]; // Themes that appear across multiple tests
+  coreVulnerabilities: string[];
+  strengths: string[]; // Healthy patterns, resources
+  
+  // Trigger map
+  topTriggers: Array<{
+    trigger: string;
+    impact: string;
+    linkedSchemas: SchemaName[];
+  }>;
+  
+  // Recommendations
+  priorityInterventions: Array<{
+    type: 'practice' | 'wizard' | 'technique';
+    name: string;
+    rationale: string;
+    expectedImpact: string;
+  }>;
+  
+  developmentalFocus: string; // Overall guidance on growth direction
+  synthesisNarrative: string; // LLM-generated narrative tying everything together
+  
+  // Metadata
+  confidence: number; // Overall confidence in synthesis (0-1)
+  linkedInsightId?: string; // For Intelligence Hub integration
+}
+
+/**
+ * Complete schema detective session data
+ */
+export interface SchemaSession {
+  sessionId: string;
+  userId?: string | null;
+  createdAt: string;
+  lastUpdatedAt: string;
+  
+  // Test completion tracking
+  completedTests: SchemaTestId[];
+  testResults: Record<SchemaTestId, SchemaTestResult>;
+  
+  // Unified profile (only present if >= 2 tests completed)
+  unifiedProfile?: SchemaUnifiedProfile;
+  
+  // Session metadata
+  userNotes?: string;
+  linkedInsightId?: string; // For Intelligence Hub integration
+}
+
+/**
+ * Static metadata for each schema test
+ */
+export interface SchemaTestDefinition {
+  id: SchemaTestId;
+  label: string;
+  shortDescription: string;
+  longDescription: string;
+  promptFocus: string; // What the LLM should focus on
+  exampleQuestions: string[]; // Sample questions for this test
+  recommendedOrder: number; // Suggested sequence (1-4)
+  estimatedDuration: string; // e.g., "10-15 minutes"
+  prerequisites?: SchemaTestId[]; // Tests that should ideally be done first
+}
+
