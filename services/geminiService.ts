@@ -1572,40 +1572,40 @@ Return a JSON object:
 Be specific and reference actual content from their responses. The probes should have revealed more nuanced understanding of their current structure.`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            confirmedStage: { type: Type.STRING },
-            refinedAnalysis: { type: Type.STRING },
-            edgeOfDevelopment: { type: Type.STRING },
-            bigAssumptions: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING }
-            },
-            subjectStructure: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING }
-            },
-            objectStructure: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING }
-            },
-            recommendations: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING }
-            }
-          },
-          required: ['confirmedStage', 'refinedAnalysis', 'edgeOfDevelopment', 'bigAssumptions', 'subjectStructure', 'objectStructure', 'recommendations']
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        confirmedStage: { type: Type.STRING },
+        refinedAnalysis: { type: Type.STRING },
+        edgeOfDevelopment: { type: Type.STRING },
+        bigAssumptions: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
+        },
+        subjectStructure: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
+        },
+        objectStructure: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
+        },
+        recommendations: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
         }
-      }
-    });
+      },
+      required: ['confirmedStage', 'refinedAnalysis', 'edgeOfDevelopment', 'bigAssumptions', 'subjectStructure', 'objectStructure', 'recommendations']
+    };
 
-    return JSON.parse(response.text);
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    return await callGrokThenGeminiJson(
+      'GenerateProbeIntegratedInsights',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
   } catch (error) {
     console.error('Error generating integrated insights:', error);
     return {
@@ -1675,35 +1675,35 @@ Return JSON:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        message: { type: Type.STRING },
+        extractedRelationship: {
           type: Type.OBJECT,
           properties: {
-            message: { type: Type.STRING },
-            extractedRelationship: {
-              type: Type.OBJECT,
-              properties: {
-                type: { type: Type.STRING },
-                personDescription: { type: Type.STRING },
-                triggerSituation: { type: Type.STRING },
-                yourReaction: { type: Type.STRING },
-                underlyingFear: { type: Type.STRING },
-                pattern: { type: Type.STRING }
-              },
-              nullable: true
-            },
-            shouldOfferAnalysis: { type: Type.BOOLEAN }
+            type: { type: Type.STRING },
+            personDescription: { type: Type.STRING },
+            triggerSituation: { type: Type.STRING },
+            yourReaction: { type: Type.STRING },
+            underlyingFear: { type: Type.STRING },
+            pattern: { type: Type.STRING }
           },
-          required: ['message', 'shouldOfferAnalysis']
-        }
-      }
-    });
+          nullable: true
+        },
+        shouldOfferAnalysis: { type: Type.BOOLEAN }
+      },
+      required: ['message', 'shouldOfferAnalysis']
+    };
 
-    return JSON.parse(response.text);
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    return await callGrokThenGeminiJson(
+      'GetRelationalPatternResponse',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
   } catch (error) {
     console.error('Error getting relational response:', error);
     return {
@@ -1776,30 +1776,30 @@ Return ONLY valid JSON (no markdown, no code blocks):
 }`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        corePatterns: { type: Type.ARRAY, items: { type: Type.STRING } },
+        reactiveSignatures: { type: Type.ARRAY, items: { type: Type.STRING } },
+        relationshipSpecificPatterns: {
           type: Type.OBJECT,
-          properties: {
-            corePatterns: { type: Type.ARRAY, items: { type: Type.STRING } },
-            reactiveSignatures: { type: Type.ARRAY, items: { type: Type.STRING } },
-            relationshipSpecificPatterns: {
-              type: Type.OBJECT,
-              additionalProperties: { type: Type.STRING }
-            },
-            developmentalHypothesis: { type: Type.STRING },
-            shadowWork: { type: Type.STRING },
-            recommendations: { type: Type.ARRAY, items: { type: Type.STRING } }
-          },
-          required: ['corePatterns', 'reactiveSignatures', 'relationshipSpecificPatterns', 'developmentalHypothesis', 'shadowWork', 'recommendations']
-        }
-      }
-    });
+          additionalProperties: { type: Type.STRING }
+        },
+        developmentalHypothesis: { type: Type.STRING },
+        shadowWork: { type: Type.STRING },
+        recommendations: { type: Type.ARRAY, items: { type: Type.STRING } }
+      },
+      required: ['corePatterns', 'reactiveSignatures', 'relationshipSpecificPatterns', 'developmentalHypothesis', 'shadowWork', 'recommendations']
+    };
 
-    const result = JSON.parse(response.text);
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    const result = await callGrokThenGeminiJson(
+      'AnalyzeRelationalPatterns',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
 
     // Validate that we got good data
     if (result.corePatterns?.length > 0 && result.reactiveSignatures?.length > 0) {
@@ -1913,11 +1913,9 @@ Examples of good suggestions:
 Return ONLY the action suggestion as a string.`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt
-    });
-    return response.text.trim();
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API (via generateText)
+    return (await generateText(prompt)).trim();
   } catch (error) {
     console.error('Error generating role action suggestion:', error);
     // Fallback to original template behavior
@@ -1972,22 +1970,23 @@ Return a JSON object:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            insight: { type: Type.STRING },
-            question: { type: Type.STRING }
-          },
-          required: ['insight', 'question']
-        }
-      }
-    });
-    return JSON.parse(response.text);
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        insight: { type: Type.STRING },
+        question: { type: Type.STRING }
+      },
+      required: ['insight', 'question']
+    };
+
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    return await callGrokThenGeminiJson(
+      'AnalyzeRoleAlignment',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
   } catch (error) {
     console.error('Error analyzing role alignment:', error);
     return {
@@ -2026,11 +2025,9 @@ Be gentle but direct. Use curious language ("I wonder if...", "What if...").
 Return ONLY the insight as a string.`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt
-    });
-    return response.text.trim();
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API (via generateText)
+    return (await generateText(prompt)).trim();
   } catch (error) {
     console.error('Error generating shadow work insight:', error);
     return "What might this role be protecting you from? Sometimes misalignment reveals an unconscious need for safety or belonging.";
@@ -2090,26 +2087,27 @@ Return JSON:
 }`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            integralInsight: { type: Type.STRING },
-            quadrantConnections: { type: Type.STRING },
-            recommendations: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING }
-            }
-          },
-          required: ['integralInsight', 'quadrantConnections', 'recommendations']
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        integralInsight: { type: Type.STRING },
+        quadrantConnections: { type: Type.STRING },
+        recommendations: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
         }
-      }
-    });
-    return JSON.parse(response.text);
+      },
+      required: ['integralInsight', 'quadrantConnections', 'recommendations']
+    };
+
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    return await callGrokThenGeminiJson(
+      'GenerateIntegralReflection',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
   } catch (error) {
     console.error('Error generating integral reflection:', error);
     return {
@@ -2152,12 +2150,9 @@ Analysis: Look for:
 Return only one word: secure | anxious | avoidant | fearful`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-    });
-
-    const style = response.text.toLowerCase().trim() as AttachmentStyle;
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API (via generateText)
+    const style = (await generateText(prompt)).toLowerCase().trim() as AttachmentStyle;
     if (['secure', 'anxious', 'avoidant', 'fearful'].includes(style)) {
       return style;
     }
@@ -2197,11 +2192,9 @@ Explain in 2-3 sentences why these specific practices help heal ${attachmentStyl
 Be warm, encouraging, and specific to their attachment style.`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-    });
-    return response.text;
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API (via generateText)
+    return await generateText(prompt);
   } catch (error) {
     console.error('Error explaining attachment practices:', error);
     return `These practices support healing your ${attachmentStyle} attachment patterns by helping you develop a more secure nervous system and healthier relationship skills. Regular practice will help you feel safer in intimacy and more grounded in yourself.`;
