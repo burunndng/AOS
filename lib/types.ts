@@ -131,11 +131,18 @@ export interface GenerationResponse {
 }
 
 export interface PersonalizedRecommendation {
+  id: string;
   practiceId: string;
-  practiceTitle: string;
-  reasoning: string;
-  relevanceScore: number;
+  title: string;
+  practiceTitle?: string; // Backward compatibility alias
+  category: string;
+  reason: string;
+  reasoning?: string; // Backward compatibility alias
+  confidence: number;
+  relevanceScore?: number; // Backward compatibility alias
   personalizationNotes: string[];
+  priority: number;
+  duration: number;
   customSteps?: string[];
 }
 
@@ -183,27 +190,8 @@ export interface RAGContext {
 }
 
 // ============================================
-// RECOMMENDATION TYPES
+// RECOMMENDATION RESPONSE TYPE
 // ============================================
-
-export interface GenerationRequest {
-  userId: string;
-  query?: string;
-  context?: string;
-  preferences?: string[];
-  history?: string[];
-}
-
-export interface PersonalizedRecommendation {
-  id: string;
-  practiceId: string;
-  title: string;
-  category: string;
-  reason: string;
-  confidence: number;
-  priority: number;
-  duration: number;
-}
 
 export interface RecommendationResponse {
   recommendations: PersonalizedRecommendation[];
@@ -216,6 +204,9 @@ export interface RecommendationResponse {
 // ============================================
 // DEPRECATED ALIASES FOR BACKWARD COMPATIBILITY
 // ============================================
+
+/** @deprecated Use UserSessionDocument instead */
+export type UserSession = UserSessionDocument;
 
 /** @deprecated Use Vector instead */
 export type PineconeVector = Vector;

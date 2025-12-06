@@ -5,13 +5,22 @@
  */
 
 import { GoogleGenAI, Type } from '@google/genai';
-import type { ZoneAnalysis } from './types.js';
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY,
 });
 
 const MODEL = 'gemini-2.5-flash-lite';
+
+// ============================================
+// TYPE DEFINITIONS
+// ============================================
+
+export interface ZoneAnalysis {
+  zoneNumber: number;
+  zoneFocus: string;
+  userInput: string;
+}
 
 // ============================================
 // ENHANCE ZONE ANALYSIS ENDPOINT
@@ -207,7 +216,7 @@ Format your response as a JSON object with keys: blindSpots (array of strings), 
           required: ['blindSpots', 'novelInsights', 'recommendations', 'synthesisReport', 'connections'],
         },
       },
-    });
+    } as any);
 
     const parsed = JSON.parse(response.text) as SynthesizeResponse;
 

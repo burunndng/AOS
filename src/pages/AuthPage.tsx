@@ -33,7 +33,7 @@ export default function AuthPage({ onSuccess }: AuthPageProps = {}) {
     }
 
     // 2. In production, use same origin as frontend (Vercel will route /api to backend)
-    if (process.env.NODE_ENV === 'production') {
+    if (import.meta.env.PROD) {
       return `${window.location.origin}/api`;
     }
 
