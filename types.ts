@@ -324,6 +324,7 @@ export interface BiasDetectiveSession {
     scenarios?: BiasScenario[];
     oneThingToRemember: string;
     nextTimeAction: string;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type SubjectObjectStep = 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
