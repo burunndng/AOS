@@ -1172,13 +1172,22 @@ export default function SchemaDetectiveWizard({
 
         {/* Actions */}
         <div className="flex justify-between pt-4 border-t border-slate-700">
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
-          >
-            <Download className="w-4 h-4" />
-            Export Results
-          </button>
+          <div className="flex gap-4">
+            <button
+              onClick={handleExport}
+              className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Export Results
+            </button>
+            <button
+              onClick={() => setShowChat(!showChat)}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center gap-2 transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {showChat ? 'Close Chat' : 'Discuss Results'}
+            </button>
+          </div>
           <button
             onClick={handleReturnToMenu}
             className="btn-luminous px-6 py-2 rounded-lg font-medium"
