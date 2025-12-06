@@ -1862,7 +1862,7 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 handleGenerateIntelligentGuidance={handleGenerateIntelligentGuidance}
                 handleClearGuidanceCache={handleClearGuidanceCache}
                 integratedInsights={integratedInsights}
-                allPractices={allPractices}
+                allPractices={corePractices}
                 personalizationSummary={currentPersonalizationSummary}
                 aqalReport={aqalReport}
                 generateAqalReport={generateAqalReport}
