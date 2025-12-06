@@ -24,6 +24,7 @@ import type {
 } from '../../types';
 import {
   SCHEMA_TESTS,
+  EMSA_90_ITEMS,
   analyzeSchemaTestResponses,
   synthesizeSchemaProfile
 } from '../../services/schemaTherapyService';
@@ -117,14 +118,31 @@ export default function SchemaDetectiveWizard({
 
   // Handle answering a question
   const handleAnswerQuestion = () => {
-    if (!activeTest || !currentAnswer.trim()) return;
+    if (!activeTest || !currentAnswer) return;
 
-    const testDef = SCHEMA_TESTS[activeTest];
-    const questionId = `q${currentQuestionIndex + 1}`;
+    let questionId: string;
+    let response: string | number;
+    let totalQuestions: number;
+
+    // EMSA 90-item test
+    if (activeTest === 'core-schema') {
+      const currentItem = EMSA_90_ITEMS[currentQuestionIndex];
+      questionId = currentItem.id;
+      response = Number(currentAnswer); // Likert value 1-6
+      totalQuestions = EMSA_90_ITEMS.length;
+    } else {
+      // Other tests use narrative
+      const testDef = SCHEMA_TESTS[activeTest];
+      questionId = `q${currentQuestionIndex + 1}`;
+      response = currentAnswer.trim();
+      totalQuestions = testDef.exampleQuestions.length;
+      
+      if (!response) return; // Don't allow empty text responses
+    }
 
     const newAnswer: SchemaTestResponse = {
       questionId,
-      response: currentAnswer.trim(),
+      response,
       timestamp: Date.now()
     };
 
@@ -133,7 +151,7 @@ export default function SchemaDetectiveWizard({
     setCurrentAnswer('');
 
     // Check if there are more questions
-    if (currentQuestionIndex < testDef.exampleQuestions.length - 1) {
+    if (currentQuestionIndex < totalQuestions - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       // All questions answered, analyze
@@ -418,6 +436,134 @@ export default function SchemaDetectiveWizard({
     if (!activeTest) return null;
 
     const testDef = SCHEMA_TESTS[activeTest];
+    
+    // EMSA 90-item test uses Likert scale
+    if (activeTest === 'core-schema') {
+      const currentItem = EMSA_90_ITEMS[currentQuestionIndex];
+      const progress = ((currentQuestionIndex + 1) / EMSA_90_ITEMS.length) * 100;
+      const currentLikertValue = currentAnswer ? Number(currentAnswer) : 0;
+
+      const likertOptions = [
+        { value: 1, label: 'Completely untrue of me' },
+        { value: 2, label: 'Mostly untrue of me' },
+        { value: 3, label: 'Slightly more true than untrue' },
+        { value: 4, label: 'Moderately true of me' },
+        { value: 5, label: 'Mostly true of me' },
+        { value: 6, label: 'Describes me perfectly' }
+      ];
+
+      return (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 bg-gradient-to-br ${TEST_COLORS[activeTest].split(' ')[0]} rounded-lg`}>
+                {TEST_ICONS[activeTest]}
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-100">{testDef.label}</h2>
+                <p className="text-xs text-slate-400">Item {currentQuestionIndex + 1} of {EMSA_90_ITEMS.length}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setActiveTest(null);
+                setPhase('test-selection');
+              }}
+              className="text-slate-400 hover:text-slate-200"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Progress bar */}
+          <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-6">
+            <div>
+              <p className="text-sm text-slate-400 mb-2">Rate this statement:</p>
+              <p className="text-lg text-slate-100 leading-relaxed font-medium">{currentItem.text}</p>
+            </div>
+
+            <div className="space-y-3">
+              {likertOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setCurrentAnswer(String(option.value))}
+                  className={`w-full px-4 py-3 rounded-lg border-2 transition-all text-left flex items-center gap-3 ${
+                    currentLikertValue === option.value
+                      ? 'border-indigo-500 bg-indigo-600/20 text-slate-100'
+                      : 'border-slate-600 bg-slate-900/30 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    currentLikertValue === option.value
+                      ? 'border-indigo-400 bg-indigo-500'
+                      : 'border-slate-500'
+                  }`}>
+                    {currentLikertValue === option.value && (
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <span className="font-medium">{option.value}</span>
+                    <span className="text-sm ml-2">{option.label}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-between items-center pt-4">
+              <button
+                onClick={() => {
+                  if (currentQuestionIndex > 0) {
+                    setCurrentQuestionIndex(currentQuestionIndex - 1);
+                    const prevAnswer = answers[currentQuestionIndex - 1];
+                    setCurrentAnswer(prevAnswer ? String(prevAnswer.response) : '');
+                    setAnswers(answers.slice(0, -1));
+                  }
+                }}
+                disabled={currentQuestionIndex === 0}
+                className="px-4 py-2 text-slate-400 hover:text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+
+              <button
+                onClick={handleAnswerQuestion}
+                disabled={!currentAnswer}
+                className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {currentQuestionIndex < EMSA_90_ITEMS.length - 1 ? 'Next' : 'Analyze'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Optional narrative on last question */}
+          {currentQuestionIndex === EMSA_90_ITEMS.length - 1 && currentAnswer && (
+            <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Additional notes (optional)
+              </label>
+              <textarea
+                value={userNarrative}
+                onChange={(e) => setUserNarrative(e.target.value)}
+                placeholder="Share any additional thoughts about your responses..."
+                className="w-full h-20 px-3 py-2 bg-slate-900/50 border border-slate-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Other tests use narrative questions
     const currentQuestion = testDef.exampleQuestions[currentQuestionIndex];
     const progress = ((currentQuestionIndex + 1) / testDef.exampleQuestions.length) * 100;
 
@@ -567,7 +713,87 @@ export default function SchemaDetectiveWizard({
           </ul>
         </div>
 
-        {/* Identified patterns based on test type */}
+        {/* EMSA Schema Scores */}
+        {result.schemaScores && result.schemaScores.length > 0 && (
+          <div className="bg-blue-900/20 border border-blue-700/40 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-blue-300 mb-3">Schema Scores (EMSA 90-Item)</h3>
+            <p className="text-xs text-slate-400 mb-4">Schemas scoring ≥15 (out of 30) are considered present. Each schema is rated across 5 items on a 6-point scale.</p>
+            <div className="space-y-2">
+              {result.schemaScores.map((schema, i) => {
+                const severityColors = {
+                  'not-present': 'text-slate-500',
+                  'mild': 'text-yellow-400',
+                  'moderate': 'text-orange-400',
+                  'strong': 'text-red-400',
+                  'very-strong': 'text-red-500'
+                };
+                const severityBg = {
+                  'not-present': 'bg-slate-700/30',
+                  'mild': 'bg-yellow-600/20',
+                  'moderate': 'bg-orange-600/20',
+                  'strong': 'bg-red-600/20',
+                  'very-strong': 'bg-red-700/30'
+                };
+
+                return (
+                  <div key={i} className={`${severityBg[schema.severity]} rounded-lg p-3 border ${schema.meetsThreshold ? 'border-indigo-500/50' : 'border-slate-700/50'}`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-slate-200 capitalize">{schema.name.replace(/-/g, ' ')}</span>
+                          {schema.meetsThreshold && (
+                            <span className="px-2 py-0.5 bg-indigo-600/30 border border-indigo-500/50 rounded text-xs text-indigo-300">
+                              ✓ Present
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400 mt-1 capitalize">{schema.domain.replace(/-/g, ' ')}</p>
+                      </div>
+                      <div className="text-right">
+                        <div className={`text-lg font-bold ${severityColors[schema.severity]}`}>
+                          {schema.score}/30
+                        </div>
+                        <div className={`text-xs ${severityColors[schema.severity]} capitalize`}>
+                          {schema.severity.replace(/-/g, ' ')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Domain Analyses */}
+        {result.domainAnalyses && result.domainAnalyses.length > 0 && (
+          <div className="bg-purple-900/20 border border-purple-700/40 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-purple-300 mb-3">Domain Analysis</h3>
+            <p className="text-xs text-slate-400 mb-4">Schema domains show thematic patterns in your early maladaptive schemas.</p>
+            <div className="space-y-3">
+              {result.domainAnalyses.map((domain, i) => (
+                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium text-slate-200">{domain.domainLabel}</span>
+                    <span className="text-sm text-purple-400">Total: {domain.totalScore}</span>
+                  </div>
+                  <p className="text-sm text-slate-400 mb-2">{domain.interpretation}</p>
+                  {domain.dominantSchemas.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {domain.dominantSchemas.map((schemaName, j) => (
+                        <span key={j} className="px-2 py-0.5 bg-purple-600/20 border border-purple-500/40 rounded text-xs text-purple-300 capitalize">
+                          {schemaName.replace(/-/g, ' ')}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Identified patterns based on test type (legacy format for old sessions) */}
         {result.identifiedSchemas && result.identifiedSchemas.length > 0 && (
           <div className="bg-blue-900/20 border border-blue-700/40 rounded-lg p-5">
             <h3 className="text-sm font-semibold text-blue-300 mb-3">Identified Schemas</h3>
