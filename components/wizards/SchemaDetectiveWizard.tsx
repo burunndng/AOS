@@ -1,32 +1,41 @@
 /**
- * Schema Detective Wizard
+ * Schema Detective Wizard (Refactored)
  * 
- * A multi-phase wizard for identifying Early Maladaptive Schemas (EMS) based on
- * Jeffrey Young's Schema Therapy framework. Guides users through 4 assessments:
- * 1. Core Schema Assessment - Identify primary EMS
- * 2. Mode Identification - Discover active schema modes
- * 3. Coping Style Assessment - Understand coping patterns
- * 4. Trigger Pattern Analysis - Map emotional triggers
- * 
- * Integrates with Intelligence Hub for cross-modal insights.
+ * Multi-phase wizard for Schema Therapy assessments using structured Likert scale items.
+ * Features:
+ * - HOME/test menu with status chips (not-started/in-progress/completed)
+ * - Deterministic scoring without LLM dependency
+ * - Likert scale buttons for all assessments
+ * - Progress bars and navigation
+ * - Autosave to localStorage per test
+ * - Resume support from any point
+ * - 424 total items across 4 assessments with batched UI
  */
 
-import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, Home, ChevronRight, AlertCircle, Play, Pause } from 'lucide-react';
 import type {
   SchemaTestId,
   SchemaTestResponse,
   SchemaTestResult,
   SchemaSession,
   SchemaUnifiedProfile,
-  SchemaTestDefinition,
   IntegratedInsight
 } from '../../types';
 import {
   SCHEMA_TESTS,
-  analyzeSchemaTestResponses,
   synthesizeSchemaProfile
 } from '../../services/schemaTherapyService';
+import {
+  getSchemaTestItems,
+  getTotalItemCount,
+  SchemaTestItems
+} from '../../data/schemaItems';
+import {
+  scoreSchemaTest,
+  calculateTestProgress,
+  getTestStatus
+} from '../../services/schemaScoring';
 
 interface SchemaDetectiveWizardProps {
   onClose: () => void;
@@ -38,7 +47,7 @@ interface SchemaDetectiveWizardProps {
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'complete';
+type WizardPhase = 'welcome' | 'test-menu' | 'test-questions' | 'test-results' | 'unified-profile';
 
 const TEST_ICONS: Record<SchemaTestId, React.ReactNode> = {
   'core-schema': <Brain className="w-6 h-6" />,
@@ -54,6 +63,18 @@ const TEST_COLORS: Record<SchemaTestId, string> = {
   'trigger-pattern': 'from-rose-600/30 to-rose-800/30 border-rose-500/40'
 };
 
+const LIKERT_OPTIONS = [
+  { value: 1, label: 'Completely untrue', shortLabel: '1' },
+  { value: 2, label: 'Mostly untrue', shortLabel: '2' },
+  { value: 3, label: 'Slightly true', shortLabel: '3' },
+  { value: 4, label: 'Moderately true', shortLabel: '4' },
+  { value: 5, label: 'Mostly true', shortLabel: '5' },
+  { value: 6, label: 'Perfectly describes me', shortLabel: '6' }
+];
+
+// LocalStorage key prefix
+const STORAGE_PREFIX = 'aura-schema-responses-';
+
 export default function SchemaDetectiveWizard({
   onClose,
   onSave,
@@ -63,6 +84,10 @@ export default function SchemaDetectiveWizard({
   insightContext,
   markInsightAsAddressed
 }: SchemaDetectiveWizardProps) {
+  // ============================================================================
+  // State Management
+  // ============================================================================
+  
   // Session state
   const [sessionId] = useState(() => existingSession?.sessionId || `schema-${Date.now()}`);
   const [phase, setPhase] = useState<WizardPhase>('welcome');
@@ -73,17 +98,46 @@ export default function SchemaDetectiveWizard({
 
   // Current test state
   const [activeTest, setActiveTest] = useState<SchemaTestId | null>(null);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<SchemaTestResponse[]>([]);
-  const [currentAnswer, setCurrentAnswer] = useState('');
-  const [userNarrative, setUserNarrative] = useState('');
+  const [testResponses, setTestResponses] = useState<Record<SchemaTestId, SchemaTestResponse[]>>({});
+  const [currentBatchIndex, setCurrentBatchIndex] = useState(0);
+  const [currentTestItems, setCurrentTestItems] = useState<SchemaTestItems | null>(null);
 
   // UI state
-  const [isLoading, setIsLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Get test definitions
-  const allTests = Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+  // ============================================================================
+  // LocalStorage Persistence
+  // ============================================================================
+
+  // Load responses from localStorage on mount
+  useEffect(() => {
+    const allTests: SchemaTestId[] = ['core-schema', 'mode-identification', 'coping-style', 'trigger-pattern'];
+    const loadedResponses: Record<SchemaTestId, SchemaTestResponse[]> = {} as Record<SchemaTestId, SchemaTestResponse[]>;
+    
+    allTests.forEach(testId => {
+      const key = `${STORAGE_PREFIX}${testId}`;
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        try {
+          loadedResponses[testId] = JSON.parse(stored);
+        } catch (err) {
+          console.error(`[SchemaDetective] Failed to load responses for ${testId}:`, err);
+          loadedResponses[testId] = [];
+        }
+      } else {
+        loadedResponses[testId] = [];
+      }
+    });
+    
+    setTestResponses(loadedResponses);
+  }, []);
+
+  // Autosave responses to localStorage whenever they change
+  const saveResponsesToStorage = useCallback((testId: SchemaTestId, responses: SchemaTestResponse[]) => {
+    const key = `${STORAGE_PREFIX}${testId}`;
+    localStorage.setItem(key, JSON.stringify(responses));
+  }, []);
 
   // Sync linkedInsightId with insightContext changes
   useEffect(() => {
@@ -92,8 +146,11 @@ export default function SchemaDetectiveWizard({
     }
   }, [insightContext, linkedInsightId]);
 
-  // Build current session object
-  const buildSession = (): SchemaSession => ({
+  // ============================================================================
+  // Session Management
+  // ============================================================================
+
+  const buildSession = useCallback((): SchemaSession => ({
     sessionId,
     userId: userId || null,
     createdAt: existingSession?.createdAt || new Date().toISOString(),
@@ -102,68 +159,127 @@ export default function SchemaDetectiveWizard({
     testResults,
     unifiedProfile,
     linkedInsightId
-  });
+  }), [sessionId, userId, existingSession, completedTests, testResults, unifiedProfile, linkedInsightId]);
 
-  // Handle starting a test
+  // Auto-save draft periodically
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (setDraft) {
+        setDraft(buildSession());
+      }
+    }, 30000); // Save every 30 seconds
+
+    return () => clearInterval(interval);
+  }, [buildSession, setDraft]);
+
+  // ============================================================================
+  // Test Navigation
+  // ============================================================================
+
   const handleStartTest = (testId: SchemaTestId) => {
+    const items = getSchemaTestItems(testId);
     setActiveTest(testId);
-    setCurrentQuestionIndex(0);
-    setAnswers([]);
-    setCurrentAnswer('');
-    setUserNarrative('');
+    setCurrentTestItems(items);
     setError(null);
+    
+    // Resume from where user left off
+    const existingResponses = testResponses[testId] || [];
+    const batchSize = items.batchSize || 15;
+    const startBatch = Math.floor(existingResponses.length / batchSize);
+    setCurrentBatchIndex(startBatch);
+    
     setPhase('test-questions');
   };
 
-  // Handle answering a question
-  const handleAnswerQuestion = () => {
-    if (!activeTest || !currentAnswer.trim()) return;
-
-    const testDef = SCHEMA_TESTS[activeTest];
-    const questionId = `q${currentQuestionIndex + 1}`;
-
-    const newAnswer: SchemaTestResponse = {
-      questionId,
-      response: currentAnswer.trim(),
-      timestamp: Date.now()
-    };
-
-    const newAnswers = [...answers, newAnswer];
-    setAnswers(newAnswers);
-    setCurrentAnswer('');
-
-    // Check if there are more questions
-    if (currentQuestionIndex < testDef.exampleQuestions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    } else {
-      // All questions answered, analyze
-      handleAnalyzeTest(newAnswers);
-    }
+  const handleReturnToMenu = () => {
+    setActiveTest(null);
+    setCurrentTestItems(null);
+    setCurrentBatchIndex(0);
+    setPhase('test-menu');
   };
 
-  // Analyze test responses
-  const handleAnalyzeTest = async (testAnswers: SchemaTestResponse[]) => {
+  // ============================================================================
+  // Response Handling
+  // ============================================================================
+
+  const handleLikertResponse = (questionId: string, value: number) => {
     if (!activeTest) return;
 
-    setPhase('analyzing');
-    setIsLoading(true);
+    const existingResponses = testResponses[activeTest] || [];
+    
+    // Check if response already exists for this question
+    const existingIndex = existingResponses.findIndex(r => r.questionId === questionId);
+    
+    let newResponses: SchemaTestResponse[];
+    if (existingIndex >= 0) {
+      // Update existing response
+      newResponses = [...existingResponses];
+      newResponses[existingIndex] = {
+        questionId,
+        response: value,
+        timestamp: Date.now()
+      };
+    } else {
+      // Add new response
+      newResponses = [
+        ...existingResponses,
+        {
+          questionId,
+          response: value,
+          timestamp: Date.now()
+        }
+      ];
+    }
+
+    // Update state
+    setTestResponses(prev => ({
+      ...prev,
+      [activeTest]: newResponses
+    }));
+
+    // Autosave to localStorage
+    saveResponsesToStorage(activeTest, newResponses);
+  };
+
+  const getResponseValue = (questionId: string): number | undefined => {
+    if (!activeTest) return undefined;
+    const responses = testResponses[activeTest] || [];
+    const response = responses.find(r => r.questionId === questionId);
+    return response ? (typeof response.response === 'number' ? response.response : undefined) : undefined;
+  };
+
+  // ============================================================================
+  // Test Completion & Scoring
+  // ============================================================================
+
+  const handleCompleteTest = async () => {
+    if (!activeTest) return;
+
+    const responses = testResponses[activeTest] || [];
+    const items = currentTestItems;
+    
+    if (!items) return;
+
+    // Check if all questions answered
+    if (responses.length < items.items.length) {
+      setError(`Please answer all ${items.items.length} questions before completing the test.`);
+      return;
+    }
+
+    setIsAnalyzing(true);
     setError(null);
 
     try {
-      const result = await analyzeSchemaTestResponses({
-        testId: activeTest,
-        answers: testAnswers,
-        narrative: userNarrative || undefined,
-        priorFindings: unifiedProfile || null,
-        userId
-      });
-
-      // Add linked insight ID
+      // Score the test deterministically
+      const result = scoreSchemaTest(activeTest, responses);
       result.linkedInsightId = linkedInsightId;
+      result.userId = userId;
 
       // Update state
       const newTestResults = { ...testResults, [activeTest]: result };
-      const newCompletedTests = [...completedTests, activeTest];
+      const newCompletedTests = completedTests.includes(activeTest) 
+        ? completedTests 
+        : [...completedTests, activeTest];
 
       setTestResults(newTestResults);
       setCompletedTests(newCompletedTests);
@@ -186,22 +302,67 @@ export default function SchemaDetectiveWizard({
 
       setPhase('test-results');
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'Analysis failed. Please try again.';
+      const errMsg = err instanceof Error ? err.message : 'Scoring failed. Please try again.';
       setError(errMsg);
-      setPhase('test-selection');
     } finally {
-      setIsLoading(false);
+      setIsAnalyzing(false);
     }
   };
 
-  // Handle saving and closing
-  const handleSaveDraft = () => {
-    const session = buildSession();
-    setDraft?.(session);
-    onClose();
+  // ============================================================================
+  // Batch Navigation
+  // ============================================================================
+
+  const getCurrentBatchItems = () => {
+    if (!currentTestItems) return [];
+    const batchSize = currentTestItems.batchSize || 15;
+    const start = currentBatchIndex * batchSize;
+    const end = start + batchSize;
+    return currentTestItems.items.slice(start, end);
   };
 
-  // Handle completing the wizard
+  const getTotalBatches = () => {
+    if (!currentTestItems) return 0;
+    const batchSize = currentTestItems.batchSize || 15;
+    return Math.ceil(currentTestItems.items.length / batchSize);
+  };
+
+  const canGoToNextBatch = () => {
+    if (!activeTest || !currentTestItems) return false;
+    const batchItems = getCurrentBatchItems();
+    const responses = testResponses[activeTest] || [];
+    
+    // Check if all items in current batch are answered
+    return batchItems.every(item => 
+      responses.some(r => r.questionId === item.id)
+    );
+  };
+
+  const handleNextBatch = () => {
+    const totalBatches = getTotalBatches();
+    if (currentBatchIndex < totalBatches - 1 && canGoToNextBatch()) {
+      setCurrentBatchIndex(currentBatchIndex + 1);
+      setError(null);
+    } else if (!canGoToNextBatch()) {
+      setError('Please answer all questions in this section before continuing.');
+    }
+  };
+
+  const handlePreviousBatch = () => {
+    if (currentBatchIndex > 0) {
+      setCurrentBatchIndex(currentBatchIndex - 1);
+      setError(null);
+    }
+  };
+
+  const isLastBatch = () => {
+    return currentBatchIndex === getTotalBatches() - 1;
+  };
+
+  // ============================================================================
+  // Wizard Completion
+  // ============================================================================
+
   const handleComplete = () => {
     const session = buildSession();
     onSave(session);
@@ -211,16 +372,15 @@ export default function SchemaDetectiveWizard({
       markInsightAsAddressed(linkedInsightId, 'Schema Detective', sessionId);
     }
 
-    setPhase('complete');
+    onClose();
   };
 
-  // Export session as text
   const handleExport = () => {
     const session = buildSession();
     let exportText = `Schema Detective Session\n`;
     exportText += `${'='.repeat(50)}\n\n`;
     exportText += `Date: ${new Date(session.createdAt).toLocaleDateString()}\n`;
-    exportText += `Tests Completed: ${session.completedTests.length}\n\n`;
+    exportText += `Tests Completed: ${session.completedTests.length}/4\n\n`;
 
     for (const testId of session.completedTests) {
       const result = session.testResults[testId];
@@ -251,7 +411,10 @@ export default function SchemaDetectiveWizard({
     URL.revokeObjectURL(url);
   };
 
-  // Render welcome phase
+  // ============================================================================
+  // Render Functions
+  // ============================================================================
+
   const renderWelcome = () => (
     <div className="space-y-6">
       <div className="text-center space-y-4">
@@ -266,25 +429,30 @@ export default function SchemaDetectiveWizard({
       </div>
 
       <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-300">What You'll Explore</h3>
+        <h3 className="text-sm font-semibold text-slate-300">What You'll Complete</h3>
         <ul className="text-sm text-slate-400 space-y-2">
           <li className="flex items-start gap-2">
             <Brain className="w-4 h-4 mt-0.5 text-blue-400" />
-            <span><strong>Core Schemas</strong> — Early patterns from childhood that still influence you</span>
+            <span><strong>Core Schema Assessment</strong> — 90 items covering 18 schemas</span>
           </li>
           <li className="flex items-start gap-2">
             <Shield className="w-4 h-4 mt-0.5 text-purple-400" />
-            <span><strong>Schema Modes</strong> — Emotional states you shift between</span>
+            <span><strong>Mode Identification</strong> — 124 items covering 13 modes</span>
           </li>
           <li className="flex items-start gap-2">
             <Zap className="w-4 h-4 mt-0.5 text-amber-400" />
-            <span><strong>Coping Styles</strong> — How you protect yourself when triggered</span>
+            <span><strong>Coping Style Assessment</strong> — 90 items covering 3 coping styles</span>
           </li>
           <li className="flex items-start gap-2">
             <Target className="w-4 h-4 mt-0.5 text-rose-400" />
-            <span><strong>Trigger Patterns</strong> — Situations that activate your schemas</span>
+            <span><strong>Trigger Pattern Analysis</strong> — 120 items covering trigger patterns</span>
           </li>
         </ul>
+        <div className="pt-2 border-t border-slate-700">
+          <p className="text-xs text-slate-500">
+            Total: {getTotalItemCount()} items | Each uses a 6-point scale | Progress auto-saved
+          </p>
+        </div>
       </div>
 
       {insightContext && (
@@ -301,284 +469,359 @@ export default function SchemaDetectiveWizard({
 
       <div className="flex justify-center">
         <button
-          onClick={() => setPhase('test-selection')}
+          onClick={() => setPhase('test-menu')}
           className="btn-luminous px-8 py-3 rounded-lg font-semibold flex items-center gap-2"
         >
-          Begin Exploration
+          Begin Assessments
           <ArrowRight className="w-5 h-5" />
         </button>
       </div>
     </div>
   );
 
-  // Render test selection phase
-  const renderTestSelection = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <h2 className="text-xl font-bold text-slate-100">Choose an Assessment</h2>
-        <p className="text-sm text-slate-400">
-          Complete assessments in order for the most comprehensive profile, or pick what resonates most.
-        </p>
-      </div>
-
-      {error && (
-        <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-400 mt-0.5" />
-          <p className="text-sm text-red-300">{error}</p>
-        </div>
-      )}
-
-      <div className="grid gap-4">
-        {allTests.map((test) => {
-          const isCompleted = completedTests.includes(test.id);
-          const prerequisitesMet = !test.prerequisites || test.prerequisites.every(p => completedTests.includes(p));
-
-          return (
-            <div
-              key={test.id}
-              className={`bg-gradient-to-br ${TEST_COLORS[test.id]} border-2 rounded-lg p-4 transition-all ${
-                isCompleted ? 'opacity-60' : prerequisitesMet ? 'hover:scale-[1.01] cursor-pointer' : 'opacity-50'
-              }`}
-              onClick={() => !isCompleted && prerequisitesMet && handleStartTest(test.id)}
-            >
-              <div className="flex items-start gap-4">
-                <div className="p-2 bg-slate-900/50 rounded-lg">
-                  {TEST_ICONS[test.id]}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-semibold text-slate-100">{test.label}</h3>
-                    {isCompleted && (
-                      <span className="px-2 py-0.5 bg-green-600/30 border border-green-500/50 rounded text-xs text-green-300 flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Done
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-slate-300 mt-1">{test.shortDescription}</p>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
-                    <span>~{test.estimatedDuration}</span>
-                    {test.prerequisites && test.prerequisites.length > 0 && (
-                      <span className={prerequisitesMet ? 'text-green-400' : 'text-amber-400'}>
-                        {prerequisitesMet ? '✓ Prerequisites met' : `Requires: ${test.prerequisites.map(p => SCHEMA_TESTS[p].label).join(', ')}`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {!isCompleted && prerequisitesMet && (
-                  <ChevronRight className="w-5 h-5 text-slate-400" />
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {completedTests.length >= 2 && (
-        <div className="bg-gradient-to-br from-emerald-900/30 to-emerald-800/30 border-2 border-emerald-500/40 rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Sparkles className="w-6 h-6 text-emerald-400" />
-              <div>
-                <h3 className="font-semibold text-slate-100">Unified Profile Available</h3>
-                <p className="text-sm text-slate-400">You've completed {completedTests.length} tests. View your synthesized profile.</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setPhase('unified-profile')}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium transition"
-            >
-              View Profile
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="flex justify-between pt-4 border-t border-slate-700">
-        <button
-          onClick={handleSaveDraft}
-          className="px-4 py-2 text-slate-400 hover:text-slate-200 transition"
-        >
-          Save & Exit
-        </button>
-        {completedTests.length > 0 && (
-          <button
-            onClick={handleComplete}
-            className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
-          >
-            Complete Session
-            <Check className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-
-  // Render test questions phase
-  const renderTestQuestions = () => {
-    if (!activeTest) return null;
-
-    const testDef = SCHEMA_TESTS[activeTest];
-    const currentQuestion = testDef.exampleQuestions[currentQuestionIndex];
-    const progress = ((currentQuestionIndex + 1) / testDef.exampleQuestions.length) * 100;
+  const renderTestMenu = () => {
+    const allTests = Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
 
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+              <Home className="w-5 h-5" />
+              Assessment Menu
+            </h2>
+            <p className="text-sm text-slate-400 mt-1">
+              Complete assessments in any order. Progress is saved automatically.
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-400 mt-0.5" />
+            <p className="text-sm text-red-300">{error}</p>
+          </div>
+        )}
+
+        <div className="grid gap-4">
+          {allTests.map((test) => {
+            const status = getTestStatus(test.id, testResponses[test.id] || []);
+            const progress = calculateTestProgress(test.id, testResponses[test.id] || []);
+            const isCompleted = completedTests.includes(test.id);
+
+            let statusColor = 'bg-slate-600/30 border-slate-500/50 text-slate-400';
+            let statusIcon = <Play className="w-3 h-3" />;
+            let statusText = 'Not Started';
+
+            if (status === 'in-progress') {
+              statusColor = 'bg-amber-600/30 border-amber-500/50 text-amber-300';
+              statusIcon = <Pause className="w-3 h-3" />;
+              statusText = `${progress.answeredItems}/${progress.totalItems} answered`;
+            } else if (status === 'completed') {
+              statusColor = 'bg-green-600/30 border-green-500/50 text-green-300';
+              statusIcon = <Check className="w-3 h-3" />;
+              statusText = 'Completed';
+            }
+
+            return (
+              <div
+                key={test.id}
+                className={`bg-gradient-to-br ${TEST_COLORS[test.id]} border-2 rounded-lg p-4 transition-all hover:scale-[1.01] cursor-pointer`}
+                onClick={() => handleStartTest(test.id)}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="p-2 bg-slate-900/50 rounded-lg">
+                    {TEST_ICONS[test.id]}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-lg font-semibold text-slate-100">{test.label}</h3>
+                      <span className={`px-2 py-0.5 border rounded text-xs flex items-center gap-1 ${statusColor}`}>
+                        {statusIcon} {statusText}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-300 mt-1">{test.shortDescription}</p>
+                    <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
+                      <span>{getSchemaTestItems(test.id).items.length} items</span>
+                      <span>~{test.estimatedDuration}</span>
+                    </div>
+                    {status === 'in-progress' && (
+                      <div className="mt-2">
+                        <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all"
+                            style={{ width: `${progress.percentComplete}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-400" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {completedTests.length >= 2 && (
+          <div className="bg-gradient-to-br from-emerald-900/30 to-emerald-800/30 border-2 border-emerald-500/40 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Sparkles className="w-6 h-6 text-emerald-400" />
+                <div>
+                  <h3 className="font-semibold text-slate-100">Unified Profile Available</h3>
+                  <p className="text-sm text-slate-400">You've completed {completedTests.length} tests. View your synthesized profile.</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setPhase('unified-profile')}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium transition"
+              >
+                View Profile
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-between pt-4 border-t border-slate-700">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-slate-400 hover:text-slate-200 transition"
+          >
+            Save & Exit
+          </button>
+          {completedTests.length > 0 && (
+            <button
+              onClick={handleComplete}
+              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
+            >
+              Complete Session
+              <Check className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderTestQuestions = () => {
+    if (!activeTest || !currentTestItems) return null;
+
+    const batchItems = getCurrentBatchItems();
+    const totalBatches = getTotalBatches();
+    const totalItems = currentTestItems.items.length;
+    const responses = testResponses[activeTest] || [];
+    const answeredCount = responses.length;
+    const overallProgress = (answeredCount / totalItems) * 100;
+
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
+            <button
+              onClick={handleReturnToMenu}
+              className="p-2 text-slate-400 hover:text-slate-200 transition"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
             <div className={`p-2 bg-gradient-to-br ${TEST_COLORS[activeTest].split(' ')[0]} rounded-lg`}>
               {TEST_ICONS[activeTest]}
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-slate-100">{testDef.label}</h2>
-              <p className="text-xs text-slate-400">Question {currentQuestionIndex + 1} of {testDef.exampleQuestions.length}</p>
+              <h2 className="text-lg font-semibold text-slate-100">{currentTestItems.label}</h2>
+              <p className="text-xs text-slate-400">
+                Section {currentBatchIndex + 1} of {totalBatches} | {answeredCount}/{totalItems} items answered
+              </p>
             </div>
           </div>
           <button
-            onClick={() => {
-              setActiveTest(null);
-              setPhase('test-selection');
-            }}
+            onClick={onClose}
             className="text-slate-400 hover:text-slate-200"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Progress bar */}
-        <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
-          <p className="text-lg text-slate-100 leading-relaxed">{currentQuestion}</p>
-
-          <textarea
-            value={currentAnswer}
-            onChange={(e) => setCurrentAnswer(e.target.value)}
-            placeholder="Take your time to reflect and answer honestly..."
-            className="w-full h-32 px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-            autoFocus
-          />
-
-          <div className="flex justify-between items-center">
-            <button
-              onClick={() => {
-                if (currentQuestionIndex > 0) {
-                  setCurrentQuestionIndex(currentQuestionIndex - 1);
-                  // Restore previous answer if available
-                  const prevAnswer = answers[currentQuestionIndex - 1];
-                  setCurrentAnswer(prevAnswer ? String(prevAnswer.response) : '');
-                  setAnswers(answers.slice(0, -1));
-                }
-              }}
-              disabled={currentQuestionIndex === 0}
-              className="px-4 py-2 text-slate-400 hover:text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </button>
-
-            <button
-              onClick={handleAnswerQuestion}
-              disabled={!currentAnswer.trim()}
-              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {currentQuestionIndex < testDef.exampleQuestions.length - 1 ? 'Next' : 'Analyze'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
+        {/* Overall Progress */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs text-slate-400">
+            <span>Overall Progress</span>
+            <span>{Math.round(overallProgress)}%</span>
           </div>
-        </div>
-
-        {/* Optional narrative */}
-        {currentQuestionIndex === testDef.exampleQuestions.length - 1 && (
-          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Additional context (optional)
-            </label>
-            <textarea
-              value={userNarrative}
-              onChange={(e) => setUserNarrative(e.target.value)}
-              placeholder="Share any additional patterns or experiences you've noticed..."
-              className="w-full h-20 px-3 py-2 bg-slate-900/50 border border-slate-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+          <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+              style={{ width: `${overallProgress}%` }}
             />
           </div>
+        </div>
+
+        {/* Instructions */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <p className="text-sm text-slate-300">{currentTestItems.instructions}</p>
+        </div>
+
+        {/* Likert Legend */}
+        <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-3">
+          <h4 className="text-xs font-semibold text-slate-400 mb-2">Rating Scale:</h4>
+          <div className="grid grid-cols-6 gap-1 text-xs text-slate-500">
+            {LIKERT_OPTIONS.map(opt => (
+              <div key={opt.value} className="text-center">
+                <div className="font-semibold text-slate-400">{opt.value}</div>
+                <div className="text-[10px]">{opt.label.split(' ')[0]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Questions */}
+        <div className="space-y-4">
+          {batchItems.map((item, index) => {
+            const currentValue = getResponseValue(item.id);
+            const isAnswered = currentValue !== undefined;
+
+            return (
+              <div
+                key={item.id}
+                className={`bg-slate-800/50 border rounded-lg p-4 transition-all ${
+                  isAnswered ? 'border-indigo-500/40' : 'border-slate-700'
+                }`}
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-300">
+                    {currentBatchIndex * (currentTestItems.batchSize || 15) + index + 1}
+                  </div>
+                  <p className="text-sm text-slate-200 flex-1 leading-relaxed">{item.text}</p>
+                </div>
+
+                <div className="grid grid-cols-6 gap-2">
+                  {LIKERT_OPTIONS.map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => handleLikertResponse(item.id, opt.value)}
+                      className={`p-2 rounded-lg text-sm font-medium transition-all ${
+                        currentValue === opt.value
+                          ? 'bg-indigo-600 text-white border-2 border-indigo-400'
+                          : 'bg-slate-700/50 text-slate-300 border border-slate-600 hover:bg-slate-700 hover:border-slate-500'
+                      }`}
+                    >
+                      <div className="font-bold">{opt.value}</div>
+                      <div className="text-[10px] mt-0.5 opacity-80">{opt.shortLabel}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-400 mt-0.5" />
+            <p className="text-sm text-red-300">{error}</p>
+          </div>
         )}
+
+        {/* Navigation */}
+        <div className="flex justify-between items-center pt-4 border-t border-slate-700">
+          <button
+            onClick={handlePreviousBatch}
+            disabled={currentBatchIndex === 0}
+            className="px-4 py-2 text-slate-400 hover:text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Previous
+          </button>
+
+          {!isLastBatch() ? (
+            <button
+              onClick={handleNextBatch}
+              disabled={!canGoToNextBatch()}
+              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next Section
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              onClick={handleCompleteTest}
+              disabled={isAnalyzing || answeredCount < totalItems}
+              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isAnalyzing ? 'Analyzing...' : 'Complete Test'}
+              <Check className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
     );
   };
 
-  // Render analyzing phase
-  const renderAnalyzing = () => (
-    <div className="flex flex-col items-center justify-center py-16 space-y-6">
-      <div className="relative">
-        <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
-        <Brain className="w-8 h-8 text-indigo-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-      </div>
-      <div className="text-center space-y-2">
-        <h2 className="text-xl font-semibold text-slate-100">Analyzing Your Responses</h2>
-        <p className="text-sm text-slate-400">Using Schema Therapy framework to identify patterns...</p>
-      </div>
-    </div>
-  );
-
-  // Render test results phase
   const renderTestResults = () => {
     if (!activeTest) return null;
 
     const result = testResults[activeTest];
-    const testDef = SCHEMA_TESTS[activeTest];
-
     if (!result) return null;
+
+    const testDef = SCHEMA_TESTS[activeTest];
 
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className={`p-2 bg-gradient-to-br ${TEST_COLORS[activeTest].split(' ')[0]} rounded-lg`}>
-            {TEST_ICONS[activeTest]}
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 bg-gradient-to-br ${TEST_COLORS[activeTest].split(' ')[0]} rounded-lg`}>
+              {TEST_ICONS[activeTest]}
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-100">{testDef.label} Results</h2>
+              <p className="text-xs text-slate-400">Completed {new Date(result.completedAt).toLocaleString()}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-semibold text-slate-100">{testDef.label} Results</h2>
-            <p className="text-sm text-slate-400">Analysis confidence: {Math.round(result.confidence * 100)}%</p>
-          </div>
+          <button
+            onClick={handleReturnToMenu}
+            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition"
+          >
+            Back to Menu
+          </button>
         </div>
 
-        {/* Narrative summary */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
+        {/* Narrative */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Summary</h3>
-          <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{result.narrative}</p>
+          <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{result.narrative}</p>
         </div>
 
-        {/* Key insights */}
-        <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            Key Insights
-          </h3>
+        {/* Key Insights */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <h3 className="text-sm font-semibold text-slate-300 mb-3">Key Insights</h3>
           <ul className="space-y-2">
             {result.keyInsights.map((insight, i) => (
-              <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
-                <span className="text-indigo-400">•</span>
-                {insight}
+              <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                <Check className="w-4 h-4 text-indigo-400 mt-0.5 flex-shrink-0" />
+                <span>{insight}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Identified patterns based on test type */}
+        {/* Detailed Results */}
         {result.identifiedSchemas && result.identifiedSchemas.length > 0 && (
-          <div className="bg-blue-900/20 border border-blue-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-blue-300 mb-3">Identified Schemas</h3>
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-sm font-semibold text-slate-300 mb-4">Identified Schemas ({result.identifiedSchemas.length})</h3>
             <div className="space-y-3">
               {result.identifiedSchemas.map((schema, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-slate-200 capitalize">{schema.name.replace(/-/g, ' ')}</span>
-                    <span className="text-xs text-blue-400">{Math.round(schema.confidence * 100)}% confidence</span>
+                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-semibold text-slate-200 capitalize">
+                      {schema.name.replace(/-/g, ' ')}
+                    </h4>
+                    <span className="text-xs text-slate-400">{Math.round(schema.confidence * 100)}% confidence</span>
                   </div>
-                  <p className="text-sm text-slate-400">{schema.description}</p>
+                  <p className="text-xs text-slate-400 mb-1">Domain: {schema.domain.replace(/-/g, ' ')}</p>
+                  <p className="text-xs text-slate-300">{schema.description}</p>
                 </div>
               ))}
             </div>
@@ -586,16 +829,19 @@ export default function SchemaDetectiveWizard({
         )}
 
         {result.identifiedModes && result.identifiedModes.length > 0 && (
-          <div className="bg-purple-900/20 border border-purple-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-purple-300 mb-3">Active Modes</h3>
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-sm font-semibold text-slate-300 mb-4">Identified Modes ({result.identifiedModes.length})</h3>
             <div className="space-y-3">
               {result.identifiedModes.map((mode, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-slate-200 capitalize">{mode.mode.replace(/-/g, ' ')}</span>
-                    <span className="text-xs text-purple-400 capitalize">{mode.category} mode</span>
+                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-semibold text-slate-200 capitalize">
+                      {mode.mode.replace(/-/g, ' ')}
+                    </h4>
+                    <span className="text-xs text-slate-400">{Math.round(mode.confidence * 100)}% confidence</span>
                   </div>
-                  <p className="text-sm text-slate-400">{mode.description}</p>
+                  <p className="text-xs text-slate-400 mb-1">Category: {mode.category}</p>
+                  <p className="text-xs text-slate-300">{mode.description}</p>
                 </div>
               ))}
             </div>
@@ -603,16 +849,18 @@ export default function SchemaDetectiveWizard({
         )}
 
         {result.copingPatterns && result.copingPatterns.length > 0 && (
-          <div className="bg-amber-900/20 border border-amber-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-amber-300 mb-3">Coping Patterns</h3>
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-sm font-semibold text-slate-300 mb-4">Coping Patterns ({result.copingPatterns.length})</h3>
             <div className="space-y-3">
               {result.copingPatterns.map((pattern, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-slate-200 capitalize">{pattern.copingStyle}</span>
-                    <span className="text-xs text-amber-400">{Math.round(pattern.confidence * 100)}% prevalence</span>
+                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-semibold text-slate-200 capitalize">
+                      {pattern.copingStyle}
+                    </h4>
+                    <span className="text-xs text-slate-400">{Math.round(pattern.confidence * 100)}% confidence</span>
                   </div>
-                  <p className="text-sm text-slate-400">{pattern.description}</p>
+                  <p className="text-xs text-slate-300">{pattern.description}</p>
                 </div>
               ))}
             </div>
@@ -620,89 +868,56 @@ export default function SchemaDetectiveWizard({
         )}
 
         {result.triggerPatterns && result.triggerPatterns.length > 0 && (
-          <div className="bg-rose-900/20 border border-rose-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-rose-300 mb-3">Trigger Patterns</h3>
-            <div className="space-y-3">
-              {result.triggerPatterns.map((trigger, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-slate-200">{trigger.trigger}</span>
-                    <span className="text-xs text-rose-400 capitalize">{trigger.intensity} intensity</span>
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-sm font-semibold text-slate-300 mb-4">Top Triggers ({result.triggerPatterns.slice(0, 10).length})</h3>
+            <div className="space-y-2">
+              {result.triggerPatterns.slice(0, 10).map((trigger, i) => (
+                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3 flex items-start gap-3">
+                  <div className={`px-2 py-1 rounded text-xs font-semibold ${
+                    trigger.intensity === 'extreme' ? 'bg-red-600/30 text-red-300' :
+                    trigger.intensity === 'high' ? 'bg-orange-600/30 text-orange-300' :
+                    trigger.intensity === 'medium' ? 'bg-amber-600/30 text-amber-300' :
+                    'bg-slate-600/30 text-slate-400'
+                  }`}>
+                    {trigger.intensity}
                   </div>
-                  <p className="text-sm text-slate-400">{trigger.typicalResponse}</p>
+                  <p className="text-xs text-slate-300 flex-1">{trigger.trigger}</p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Recommendations */}
-        {(result.recommendedPractices.length > 0 || result.recommendedMindTools.length > 0) && (
-          <div className="bg-emerald-900/20 border border-emerald-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-emerald-300 mb-3">Recommendations</h3>
-            {result.recommendedPractices.length > 0 && (
-              <div className="mb-3">
-                <h4 className="text-xs text-slate-400 uppercase mb-2">Practices</h4>
-                <ul className="space-y-1">
-                  {result.recommendedPractices.map((p, i) => (
-                    <li key={i} className="text-sm text-slate-300">
-                      <span className="font-medium">{p.practiceName}</span>: {p.rationale}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {result.recommendedMindTools.length > 0 && (
-              <div>
-                <h4 className="text-xs text-slate-400 uppercase mb-2">Mind Tools</h4>
-                <ul className="space-y-1">
-                  {result.recommendedMindTools.map((t, i) => (
-                    <li key={i} className="text-sm text-slate-300">
-                      <span className="font-medium">{t.toolName}</span>: {t.reason}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
-
+        {/* Actions */}
         <div className="flex justify-between pt-4 border-t border-slate-700">
           <button
-            onClick={() => {
-              setActiveTest(null);
-              setPhase('test-selection');
-            }}
+            onClick={handleExport}
             className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Tests
+            <Download className="w-4 h-4" />
+            Export Results
           </button>
           <button
-            onClick={() => {
-              setActiveTest(null);
-              setPhase('test-selection');
-            }}
+            onClick={handleReturnToMenu}
             className="btn-luminous px-6 py-2 rounded-lg font-medium"
           >
-            Continue
+            Continue to Menu
           </button>
         </div>
       </div>
     );
   };
 
-  // Render unified profile phase
   const renderUnifiedProfile = () => {
     if (!unifiedProfile || unifiedProfile.insufficientTests) {
       return (
         <div className="text-center py-12">
-          <p className="text-slate-400">Complete at least 2 tests to see your unified profile.</p>
+          <p className="text-slate-400">Complete at least 2 tests to generate a unified profile.</p>
           <button
-            onClick={() => setPhase('test-selection')}
-            className="mt-4 px-4 py-2 text-indigo-400 hover:text-indigo-300"
+            onClick={() => setPhase('test-menu')}
+            className="mt-4 btn-luminous px-6 py-2 rounded-lg"
           >
-            Back to Tests
+            Back to Menu
           </button>
         </div>
       );
@@ -710,83 +925,39 @@ export default function SchemaDetectiveWizard({
 
     return (
       <div className="space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
-            <Sparkles className="w-6 h-6 text-white" />
-          </div>
-          <h2 className="text-xl font-bold text-slate-100">Your Schema Profile</h2>
-          <p className="text-sm text-slate-400">
-            Synthesized from {unifiedProfile.testsIncluded.length} completed assessments
-          </p>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-emerald-400" />
+            Unified Schema Profile
+          </h2>
+          <button
+            onClick={() => setPhase('test-menu')}
+            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition"
+          >
+            Back to Menu
+          </button>
         </div>
 
-        {/* Synthesis narrative */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
-          <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{unifiedProfile.synthesisNarrative}</p>
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <h3 className="text-sm font-semibold text-slate-300 mb-3">Synthesis</h3>
+          <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{unifiedProfile.synthesisNarrative}</p>
         </div>
 
-        {/* Developmental focus */}
-        <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-4">
-          <h3 className="text-sm font-semibold text-indigo-300 mb-2">Developmental Focus</h3>
-          <p className="text-sm text-slate-300">{unifiedProfile.developmentalFocus}</p>
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <h3 className="text-sm font-semibold text-slate-300 mb-3">Developmental Focus</h3>
+          <p className="text-sm text-slate-200 leading-relaxed">{unifiedProfile.developmentalFocus}</p>
         </div>
 
-        {/* Dominant schemas */}
         {unifiedProfile.dominantSchemas.length > 0 && (
-          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-slate-300 mb-3">Dominant Schemas</h3>
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-sm font-semibold text-slate-300 mb-4">Dominant Schemas</h3>
             <div className="space-y-3">
               {unifiedProfile.dominantSchemas.map((schema, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-blue-600/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <span className="text-sm font-bold text-blue-400">{i + 1}</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-slate-200 capitalize">{String(schema.schema).replace(/-/g, ' ')}</span>
-                    <p className="text-sm text-slate-400 mt-0.5">{schema.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Core vulnerabilities & strengths */}
-        <div className="grid grid-cols-2 gap-4">
-          {unifiedProfile.coreVulnerabilities.length > 0 && (
-            <div className="bg-rose-900/20 border border-rose-700/40 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-rose-300 mb-2">Vulnerabilities</h3>
-              <ul className="text-sm text-slate-400 space-y-1">
-                {unifiedProfile.coreVulnerabilities.map((v, i) => (
-                  <li key={i}>• {v}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {unifiedProfile.strengths.length > 0 && (
-            <div className="bg-emerald-900/20 border border-emerald-700/40 rounded-lg p-4">
-              <h3 className="text-sm font-semibold text-emerald-300 mb-2">Strengths</h3>
-              <ul className="text-sm text-slate-400 space-y-1">
-                {unifiedProfile.strengths.map((s, i) => (
-                  <li key={i}>• {s}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        {/* Priority interventions */}
-        {unifiedProfile.priorityInterventions.length > 0 && (
-          <div className="bg-amber-900/20 border border-amber-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-amber-300 mb-3">Priority Interventions</h3>
-            <div className="space-y-3">
-              {unifiedProfile.priorityInterventions.map((intervention, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2 py-0.5 bg-amber-600/30 rounded text-xs text-amber-300 capitalize">{intervention.type}</span>
-                    <span className="font-medium text-slate-200">{intervention.name}</span>
-                  </div>
-                  <p className="text-sm text-slate-400">{intervention.rationale}</p>
+                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                  <h4 className="text-sm font-semibold text-slate-200 capitalize mb-1">
+                    {schema.schema.replace(/-/g, ' ')}
+                  </h4>
+                  <p className="text-xs text-slate-300">{schema.description}</p>
                 </div>
               ))}
             </div>
@@ -795,94 +966,37 @@ export default function SchemaDetectiveWizard({
 
         <div className="flex justify-between pt-4 border-t border-slate-700">
           <button
-            onClick={() => setPhase('test-selection')}
+            onClick={handleExport}
             className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Tests
+            <Download className="w-4 h-4" />
+            Export Profile
           </button>
-          <div className="flex gap-3">
-            <button
-              onClick={handleExport}
-              className="px-4 py-2 border border-slate-600 text-slate-300 hover:bg-slate-700 rounded-lg flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              Export
-            </button>
-            <button
-              onClick={handleComplete}
-              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
-            >
-              Complete
-              <Check className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            onClick={handleComplete}
+            className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
+          >
+            Complete Session
+            <Check className="w-4 h-4" />
+          </button>
         </div>
       </div>
     );
   };
 
-  // Render complete phase
-  const renderComplete = () => (
-    <div className="text-center py-12 space-y-6">
-      <div className="w-16 h-16 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center">
-        <Check className="w-8 h-8 text-white" />
-      </div>
-      <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-slate-100">Session Complete</h2>
-        <p className="text-slate-400">
-          Your schema insights have been saved and will inform your Intelligence Hub recommendations.
-        </p>
-      </div>
-      <div className="flex justify-center gap-4">
-        <button
-          onClick={handleExport}
-          className="px-4 py-2 border border-slate-600 text-slate-300 hover:bg-slate-700 rounded-lg flex items-center gap-2"
-        >
-          <Download className="w-4 h-4" />
-          Export Results
-        </button>
-        <button
-          onClick={onClose}
-          className="btn-luminous px-6 py-2 rounded-lg font-medium"
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  );
+  // ============================================================================
+  // Main Render
+  // ============================================================================
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
-          <div className="flex items-center gap-3">
-            <ClipboardList className="w-5 h-5 text-indigo-400" />
-            <h1 className="text-lg font-semibold text-slate-100">Schema Detective</h1>
-            {completedTests.length > 0 && (
-              <span className="px-2 py-0.5 bg-indigo-600/30 border border-indigo-500/50 rounded text-xs text-indigo-300">
-                {completedTests.length}/4 tests
-              </span>
-            )}
-          </div>
-          <button
-            onClick={handleSaveDraft}
-            className="text-slate-400 hover:text-slate-200 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-4xl bg-slate-900 rounded-xl border border-slate-700 shadow-2xl my-8">
+        <div className="p-6 max-h-[85vh] overflow-y-auto">
           {phase === 'welcome' && renderWelcome()}
-          {phase === 'test-selection' && renderTestSelection()}
+          {phase === 'test-menu' && renderTestMenu()}
           {phase === 'test-questions' && renderTestQuestions()}
-          {phase === 'analyzing' && renderAnalyzing()}
           {phase === 'test-results' && renderTestResults()}
           {phase === 'unified-profile' && renderUnifiedProfile()}
-          {phase === 'complete' && renderComplete()}
         </div>
       </div>
     </div>
