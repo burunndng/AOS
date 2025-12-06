@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { BiasFinderSession, BiasFinderPhase, BiasFinderParameters, BiasHypothesis, BiasFinderMessage, BiasFinderDiagnosticReport } from '../types';
+import { BiasFinderSession, BiasFinderPhase, BiasFinderParameters, BiasHypothesis, BiasFinderMessage, BiasFinderDiagnosticReport, IntegratedInsight } from '../types';
 import { X, ArrowLeft, Download, BrainCircuit, CheckCircle, Circle, BookOpen } from 'lucide-react';
 import {
   generateOnboardingMessage,
@@ -28,6 +28,8 @@ interface BiasFinderWizardProps {
   onSave: (session: BiasFinderSession) => void;
   session: BiasFinderSession | null;
   setDraft: (session: BiasFinderSession | null) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const PHASE_LABELS: Record<BiasFinderPhase, string> = {
@@ -41,7 +43,7 @@ const PHASE_LABELS: Record<BiasFinderPhase, string> = {
 
 const PHASES: BiasFinderPhase[] = ['ONBOARDING', 'PARAMETERS', 'HYPOTHESIS', 'INTERROGATION', 'DIAGNOSTIC', 'REPORT'];
 
-export default function BiasFinderWizard({ onClose, onSave, session: draft, setDraft }: BiasFinderWizardProps) {
+export default function BiasFinderWizard({ onClose, onSave, session: draft, setDraft, insightContext, markInsightAsAddressed }: BiasFinderWizardProps) {
   const [currentPhase, setCurrentPhase] = useState<BiasFinderPhase>(draft?.currentPhase || 'ONBOARDING');
   const [targetDecision, setTargetDecision] = useState(draft?.targetDecision || '');
   const [parameters, setParameters] = useState<BiasFinderParameters | undefined>(draft?.parameters);
@@ -55,6 +57,7 @@ export default function BiasFinderWizard({ onClose, onSave, session: draft, setD
   const [streamingMessage, setStreamingMessage] = useState('');
   const [questionCount, setQuestionCount] = useState(0); // Track questions in interrogation
   const [showPracticeGenerator, setShowPracticeGenerator] = useState(false); // Practice session modal
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -68,6 +71,13 @@ export default function BiasFinderWizard({ onClose, onSave, session: draft, setD
   useEffect(() => {
     inputRef.current?.focus();
   }, [currentPhase]);
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   // Initialize with onboarding message
   useEffect(() => {
@@ -110,6 +120,7 @@ export default function BiasFinderWizard({ onClose, onSave, session: draft, setD
       currentHypothesisIndex,
       messages,
       diagnosticReport,
+      linkedInsightId, // Intelligence Hub integration
     };
     setDraft(session);
   };
@@ -404,9 +415,16 @@ export default function BiasFinderWizard({ onClose, onSave, session: draft, setD
       currentHypothesisIndex,
       messages,
       diagnosticReport,
+      linkedInsightId, // Intelligence Hub integration
       completedAt: new Date().toISOString()
     };
     onSave(session);
+
+    // Mark Intelligence Hub insight as addressed
+    if (linkedInsightId) {
+      markInsightAsAddressed(linkedInsightId, 'Bias Finder', session.id);
+    }
+
     setDraft(null);
     onClose();
   };
@@ -498,6 +516,13 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+          {insightContext && (
+            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 mb-4">
+              <p className="text-sm text-blue-200">
+                <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+              </p>
+            </div>
+          )}
           {messages.map((msg) => (
             <div
               key={msg.id}

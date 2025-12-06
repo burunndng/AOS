@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BioenergeneticsPractice, BioenergeneticsSession } from '../../types.ts';
+import { BioenergeneticsPractice, BioenergeneticsSession, IntegratedInsight } from '../../types.ts';
 import { bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
 import BioenergeneticsMenu from '../shared/BioenergeneticsMenu.tsx';
 import BioenergeneticsSubWizard from './BioenergeneticsSubWizard.tsx';
@@ -8,11 +8,11 @@ import { saveBioenergeneticsSession } from '../../services/bioenergeneticsSessio
 interface BioenergeneticsWizardProps {
   onClose: () => void;
   onSessionSave?: (session: BioenergeneticsSession) => void;
-  linkedInsightId?: string;
-  markInsightAsAddressed?: (insightId: string, wizardName: string, sessionId: string) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-export default function BioenergeneticsWizard({ onClose, onSessionSave, linkedInsightId, markInsightAsAddressed }: BioenergeneticsWizardProps) {
+export default function BioenergeneticsWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: BioenergeneticsWizardProps) {
   const [selectedPractice, setSelectedPractice] = useState<BioenergeneticsPractice | null>(null);
   const [userId] = useState(() => {
     try {

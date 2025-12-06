@@ -3,7 +3,7 @@
  * 3-phase wizard: Welcome → Exercise → Reflection
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ArrowRight, ArrowLeft, BookOpen, Sparkles, Heart, Download } from 'lucide-react';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
@@ -13,31 +13,44 @@ import type {
   ShadowSessionResult,
   ShadowExerciseId,
   ShadowExerciseTemplate,
-  CrisisLevel
-} from '../types';
+  CrisisLevel,
+  IntegratedInsight
+} from '../../types';
 
 interface ShadowJournalingWizardProps {
   onClose: () => void;
   onComplete: (session: ShadowSessionResult) => void;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardPhase = 'welcome' | 'choose-exercise' | 'exercise-form' | 'reflection' | 'closing';
 
 export default function ShadowJournalingWizard({
   onClose,
-  onComplete
+  onComplete,
+  insightContext,
+  markInsightAsAddressed
 }: ShadowJournalingWizardProps) {
   const [phase, setPhase] = useState<WizardPhase>('welcome');
   const [selectedExercise, setSelectedExercise] = useState<ShadowExerciseTemplate | null>(null);
   const [userEntry, setUserEntry] = useState<Record<string, string | number>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
   
   // Reflection phase state
   const [reflection, setReflection] = useState<string>('');
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [wordToCarry, setWordToCarry] = useState<string>('');
   const [selfCompassionStatement, setSelfCompassionStatement] = useState<string>('');
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   const handleExerciseSelect = (exerciseId: ShadowExerciseId) => {
     const exercise = SHADOW_EXERCISES[exerciseId];
@@ -119,10 +132,17 @@ export default function ShadowJournalingWizard({
       guideReflection: reflection,
       crisisLevel,
       wordToCarry: wordToCarry.trim() || undefined,
-      selfCompassionStatement: selfCompassionStatement.trim() || undefined
+      selfCompassionStatement: selfCompassionStatement.trim() || undefined,
+      linkedInsightId
     };
 
     onComplete(session);
+
+    // Mark Intelligence Hub insight as addressed
+    if (linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(linkedInsightId, 'Shadow Journaling', session.id);
+    }
+
     onClose();
   };
 
@@ -185,6 +205,14 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
             <X size={24} />
           </button>
         </div>
+
+        {insightContext && (
+          <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 mx-6 mt-4">
+            <p className="text-sm text-blue-200">
+              <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+            </p>
+          </div>
+        )}
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">

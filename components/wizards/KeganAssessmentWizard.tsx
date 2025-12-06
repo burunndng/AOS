@@ -6,7 +6,8 @@ import {
   KeganPrompt,
   KeganDomain,
   KeganStage,
-  KeganProbeSession
+  KeganProbeSession,
+  IntegratedInsight
 } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Sparkles, Brain, Users, Target, MessageSquare, User, Download } from 'lucide-react';
 import * as geminiService from '../../services/geminiService.ts';
@@ -19,6 +20,8 @@ interface KeganAssessmentWizardProps {
   session: KeganAssessmentSession | null;
   setDraft: (session: KeganAssessmentSession | null) => void;
   userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 // Research-validated prompts based on Kegan & Lahey's work and the Subject-Object Interview
@@ -140,7 +143,7 @@ const domainIcons: Record<KeganDomain, ElementType> = {
   'Identity & Self': User
 };
 
-export default function KeganAssessmentWizard({ onClose, onSave, session: draft, setDraft, userId }: KeganAssessmentWizardProps) {
+export default function KeganAssessmentWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: KeganAssessmentWizardProps) {
   const [session, setSession] = useState<KeganAssessmentSession>(draft || {
     id: `kegan-${Date.now()}`,
     date: new Date().toISOString(),
@@ -156,8 +159,16 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
   const [showProbeDialogue, setShowProbeDialogue] = useState(false);
   const [probeSession, setProbeSession] = useState<KeganProbeSession | null>(null);
   const [ragSyncing, setRagSyncing] = useState(false);
+  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
 
   useEffect(() => { if (draft) setSession(draft); }, [draft]);
+
+  // Sync linkedInsightId with insightContext changes
+  useEffect(() => {
+    if (insightContext && linkedInsightId !== insightContext.id) {
+      setLinkedInsightId(insightContext.id);
+    }
+  }, [insightContext]);
 
   const handleSaveDraftAndClose = () => { setDraft(session); onClose(); };
 
@@ -186,6 +197,11 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
         insights: insights.metadata?.insights || [],
         completedAt: new Date(),
       });
+
+      // Mark Intelligence Hub insight as addressed
+      if (linkedInsightId) {
+        markInsightAsAddressed(linkedInsightId, 'Kegan Assessment', completedSession.id);
+      }
 
       console.log('[KeganAssessmentWizard] Session synced and indexed');
     } catch (err) {
@@ -285,7 +301,7 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
     } else if (currentStep === 'REFLECTION') {
         // Final step - save and close
         setSession(prev => ({ ...prev!, responses: tempResponses })); // Ensure final responses are part of session for onSave
-        const completedSession = { ...session, responses: tempResponses } as KeganAssessmentSession;
+        const completedSession = { ...session, responses: tempResponses, linkedInsightId } as KeganAssessmentSession;
         onSave(completedSession); // Pass the updated session to onSave
         handleCompleteWithRAG(completedSession);
         onClose();
@@ -641,6 +657,13 @@ ${session.selfReflection || 'Not yet completed'}
 
   const renderReflection = () => (
     <div className="space-y-6 animate-fade-in">
+      {insightContext && (
+        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+          <p className="text-sm text-blue-200">
+            <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+          </p>
+        </div>
+      )}
       <div className="text-center">
         <h2 className="text-3xl font-bold text-slate-100 mb-2">Reflection</h2>
         <p className="text-slate-400">What do you make of these results?</p>
