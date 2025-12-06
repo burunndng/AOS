@@ -133,44 +133,7 @@ import { analyzeHistoryAndPersonalize } from './services/integralBodyPersonaliza
 import { generateEnhancedRecommendationsForApp } from './services/enhancedRecommendationHelper.ts';
 import { getIntelligentGuidance, clearGuidanceCache } from './services/intelligenceHub.ts';
 import { aggregateUserContext, buildUserProfile, type UserProfile } from './utils/contextAggregator.ts';
-
-// Custom Hook for Local Storage
-function useLocalStorage<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    try {
-      const item = window.localStorage.getItem(key);
-      if (!item) return initialValue;
-
-      // Try to parse as JSON first
-      try {
-        return JSON.parse(item);
-      } catch {
-        // If JSON.parse fails, handle legacy plain string format
-        // For userId, just return the plain string
-        if (key === 'userId') {
-          return item as unknown as T;
-        }
-        // For other keys, return initial value
-        return initialValue;
-      }
-    } catch (error) {
-      console.error(`[useLocalStorage] Error with key "${key}":`, error);
-      return initialValue;
-    }
-  });
-
-  const setValue = (value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  return [storedValue, setValue];
-}
+import { useStorage as useLocalStorage } from './hooks/useStorage.ts';
 
 export default function App() {
   // Auth is optional - users can use app offline
