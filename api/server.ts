@@ -8,7 +8,7 @@
 import express, { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { initializeDatabase, getDatabase } from './lib/db.js';
+import { initializeDatabase, getDatabase } from '../lib/db.js';
 
 // Import endpoint handlers
 // Note: RAG endpoints (recommendations, insights) use local in-memory vector storage

@@ -249,7 +249,13 @@ export class Database {
       where: { userId },
       orderBy: { createdAt: 'desc' },
     });
-    return embeddings;
+    return embeddings.map((embedding) => ({
+      id: embedding.id,
+      vector: embedding.vector,
+      text: embedding.text,
+      metadata: embedding.metadata as Record<string, any>,
+      createdAt: embedding.createdAt,
+    }));
   }
 
   async getEmbeddingCount(userId: string): Promise<number> {
