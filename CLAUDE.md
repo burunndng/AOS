@@ -581,6 +581,10 @@ This enables:
   - `/modals/` (7) - Practice management and explanation modals
   - `/visualizations/` (6) - D3 graphs, spirals, visual explorers
   - `/shared/` (27) - UI utilities, coaches, generators, sidebars
+- **Import paths updated** for all 78 components:
+  - Root-level imports: `../services/` → `../../services/`, `../types.ts` → `../../types.ts`, etc. (58 files)
+  - Cross-subdirectory imports: Tabs/wizards importing from shared/modals/visualizations now use relative paths (19 files)
+  - Same-directory imports preserved (components within shared/ use `./` for sibling imports)
 - **Benefits**: Faster navigation, clearer mental model, easier code splitting, better scalability
 - **Zero breaking changes**: All imports updated automatically; existing functionality preserved
 - **Maintainability improvement**: 78-file flat directory → organized, logically grouped structure
