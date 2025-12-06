@@ -113,7 +113,6 @@
         transform: translateY(-2px);
       }
     </style>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
     // Define CSS variables for professional dark theme
     const style = document.createElement('style');
@@ -169,45 +168,6 @@
     `;
     document.head.appendChild(style);
 
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-             sans: ['Geist Sans', 'Inter', 'sans-serif'],
-             mono: ['Geist Mono', 'monospace'],
-          },
-          colors: {
-            'module-body': '#a3a3a3',
-            'module-mind': '#a3a3a3',
-            'module-spirit': '#a3a3a3',
-            'module-shadow': '#737373',
-            'accent': 'var(--accent-primary)',
-            'accent-secondary': 'var(--accent-secondary)',
-            'accent-gold': '#ffd700',
-            'success': '#737373',
-            'warning': '#a3a3a3',
-            'error': '#737373',
-            'bg-deep': 'var(--bg-deep)',
-            'bg-elevated': 'var(--bg-elevated)',
-            'bg-card': 'var(--bg-card)',
-          },
-          boxShadow: {
-            'glow-sm': '0 4px 12px rgba(0, 0, 0, 0.4)',
-            'glow': '0 4px 24px rgba(0, 0, 0, 0.6)',
-            'glow-lg': '0 8px 32px rgba(0, 0, 0, 0.8)',
-            'card': '0 4px 24px rgba(0, 0, 0, 0.6)',
-          },
-          borderColor: {
-            'base': 'var(--border-base)',
-            'hover': 'var(--border-hover)',
-          },
-          gridTemplateColumns: {
-            '3.5': 'repeat(3.5, minmax(0, 1fr))',
-          }
-        }
-      }
-    }
-    
     // Add touch target styles for mobile accessibility
     const accessibilityStyle = document.createElement('style');
     accessibilityStyle.innerHTML = `
