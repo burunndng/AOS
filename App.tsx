@@ -301,8 +301,8 @@ export default function App() {
   const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
   const [hasDiscoveredHiddenMode, setHasDiscoveredHiddenMode] = useLocalStorage<boolean>('hasDiscoveredHiddenMode', false);
 
-  // Mobile sidebar toggle
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Mobile sidebar toggle - default to closed on mobile for better UX
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const onSummonFlabbergaster = () => {
     console.log('🌑 onSummonFlabbergaster called! Current state:', isFlabbergasterPortalOpen);
@@ -1784,13 +1784,14 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
         {/* Header with Hamburger and Back Button */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0">
-          {/* Mobile Menu Toggle */}
-          <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px]">
+          {/* Left side: Mobile Menu Toggle + Title OR Desktop Back Button */}
+          <div className="flex items-center gap-2">
+            {/* Mobile Menu Toggle - only visible on mobile */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
-              aria-label="Toggle menu"
+              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
+              aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={sidebarOpen}
             >
               {sidebarOpen ? (
@@ -1799,34 +1800,41 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 <Menu size={24} className="text-slate-400" />
               )}
             </button>
-            <h1 className="text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Mobile Title */}
+            <h1 className="md:hidden text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Desktop Back Button (left side when history exists) */}
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span className="text-sm font-medium">Back</span>
+              </button>
+            )}
           </div>
 
-          {/* Back Button (visible on both mobile and desktop when history exists) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <span className="text-sm font-medium">← Back</span>
-            </button>
-          )}
-
-          {/* Mobile Back Button (right side) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-          )}
+          {/* Right side: Mobile Back Button */}
+          <div className="flex items-center gap-2">
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Scrollable Content Area */}
