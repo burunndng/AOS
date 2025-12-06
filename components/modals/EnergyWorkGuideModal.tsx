@@ -33,7 +33,7 @@ export default function EnergyWorkGuideModal({ isOpen, onClose }: EnergyWorkGuid
         <div className="sticky top-0 bg-slate-800 border-b border-slate-700/80 px-4 py-3 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-100">Energy Work Guide</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Coming soon...</p>
+            <p className="text-xs text-slate-400 mt-0.5">Techniques for vital energy cultivation</p>
           </div>
           <button
             onClick={onClose}
@@ -45,13 +45,37 @@ export default function EnergyWorkGuideModal({ isOpen, onClose }: EnergyWorkGuid
         </div>
 
         {/* Content */}
-        <div className="p-4">
-          <div className="flex items-center justify-center">
-            <img
-              src="https://files.catbox.moe/257yfz.avif"
-              alt="Energy Work Guide - Coming Soon"
-              className="w-full max-w-xs rounded-lg"
-            />
+        <div className="p-6 space-y-6">
+          <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/50">
+            <h3 className="text-purple-300 font-semibold mb-2">Available Practices</h3>
+            <ul className="space-y-2 text-sm text-slate-300">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                Bioenergetic Grounding
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                Microcosmic Orbit
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Chakra Balancing
+              </li>
+            </ul>
+          </div>
+
+          <div className="bg-amber-900/20 rounded-lg p-4 border border-amber-700/30">
+             <h3 className="text-amber-300 font-semibold mb-2">Under Development</h3>
+             <p className="text-sm text-slate-300">
+               Interactive guided sessions for these practices are currently being built. 
+               Check back soon for the full experience.
+             </p>
+          </div>
+          
+          <div className="flex justify-end">
+             <button onClick={onClose} className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm text-white transition-colors">
+               Close
+             </button>
           </div>
         </div>
       </div>
