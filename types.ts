@@ -324,6 +324,7 @@ export interface BiasDetectiveSession {
     scenarios?: BiasScenario[];
     oneThingToRemember: string;
     nextTimeAction: string;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type SubjectObjectStep = 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
@@ -344,6 +345,7 @@ export interface SubjectObjectSession {
     integrationShift: string;
     ongoingPracticePlan: string[];
     smallExperimentChosen?: string;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export interface Perspective {
@@ -362,6 +364,7 @@ export interface PerspectiveShifterSession {
     synthesis: string;
     realityCheckRefinement: string;
     dailyTracking: Record<string, { rating: number; note: string }>;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'COMPLETE';
@@ -381,6 +384,7 @@ export interface PolarityMap {
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
 export interface PolarityMapDraft extends Partial<PolarityMap> {
   currentStep: PolarityMapperStep;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export interface IntegratedInsight {
@@ -934,6 +938,7 @@ export interface BiasFinderSession {
   messages: BiasFinderMessage[];
   diagnosticReport?: BiasFinderDiagnosticReport;
   completedAt?: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 // Integral Body Architect Types
