@@ -92,6 +92,7 @@ export type ActiveTab =
   | 'body-tools'
   | 'spirit-tools'
   | 'library'
+  | 'outro'
   | 'journal'
   | 'quiz'
   | 'journey';
