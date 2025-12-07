@@ -1,6 +1,6 @@
 /**
  * Schema Detective Wizard (Refactored)
- * 
+ *
  * Multi-phase wizard for Schema Therapy assessments using structured Likert scale items.
  * Features:
  * - HOME/test menu with status chips (not-started/in-progress/completed)
@@ -90,7 +90,7 @@ export default function SchemaDetectiveWizard({
   // ============================================================================
   // State Management
   // ============================================================================
-  
+
   // Session state
   const [sessionId] = useState(() => existingSession?.sessionId || `schema-${Date.now()}`);
   const [phase, setPhase] = useState<WizardPhase>('welcome');
@@ -104,6 +104,10 @@ export default function SchemaDetectiveWizard({
   const [testResponses, setTestResponses] = useState<Record<SchemaTestId, SchemaTestResponse[]>>({});
   const [currentBatchIndex, setCurrentBatchIndex] = useState(0);
   const [currentTestItems, setCurrentTestItems] = useState<SchemaTestItems | null>(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentAnswer, setCurrentAnswer] = useState('');
+  const [answers, setAnswers] = useState<SchemaTestResponse[]>([]);
+  const [userNarrative, setUserNarrative] = useState('');
 
   // UI state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -118,7 +122,7 @@ export default function SchemaDetectiveWizard({
   useEffect(() => {
     const allTests: SchemaTestId[] = ['core-schema', 'mode-identification', 'coping-style', 'trigger-pattern'];
     const loadedResponses: Record<SchemaTestId, SchemaTestResponse[]> = {} as Record<SchemaTestId, SchemaTestResponse[]>;
-    
+
     allTests.forEach(testId => {
       const key = `${STORAGE_PREFIX}${testId}`;
       const stored = localStorage.getItem(key);
@@ -133,7 +137,7 @@ export default function SchemaDetectiveWizard({
         loadedResponses[testId] = [];
       }
     });
-    
+
     setTestResponses(loadedResponses);
   }, []);
 
@@ -185,14 +189,26 @@ export default function SchemaDetectiveWizard({
     setActiveTest(testId);
     setCurrentTestItems(items);
     setError(null);
-    
+
     // Resume from where user left off
     const existingResponses = testResponses[testId] || [];
     const batchSize = items.batchSize || 15;
     const startBatch = Math.floor(existingResponses.length / batchSize);
     setCurrentBatchIndex(startBatch);
-    
+
     setPhase('test-questions');
+  };
+
+  const handleReturnToMenu = () => {
+    setActiveTest(null);
+    setCurrentTestItems(null);
+    setCurrentBatchIndex(0);
+    setCurrentQuestionIndex(0);
+    setCurrentAnswer('');
+    setAnswers([]);
+    setUserNarrative('');
+    setError(null);
+    setPhase('test-menu');
   };
 
   // Handle answering a question
@@ -215,7 +231,7 @@ export default function SchemaDetectiveWizard({
       questionId = `q${currentQuestionIndex + 1}`;
       response = currentAnswer.trim();
       totalQuestions = testDef.exampleQuestions.length;
-      
+
       if (!response) return; // Don't allow empty text responses
     }
 
@@ -224,25 +240,43 @@ export default function SchemaDetectiveWizard({
       response,
       timestamp: Date.now()
     };
+
+    const updatedAnswers = [...answers, newAnswer];
+    setAnswers(updatedAnswers);
+
+    // Update test responses
+    setTestResponses(prev => ({
+      ...prev,
+      [activeTest]: updatedAnswers
+    }));
+
+    // Autosave to localStorage
+    saveResponsesToStorage(activeTest, updatedAnswers);
+
+    // Check if there are more questions
+    if (currentQuestionIndex < totalQuestions - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setCurrentAnswer('');
+    } else {
+      // All questions answered, trigger completion
+      handleCompleteTest();
+    }
   };
 
   const handleLikertResponse = (questionId: string, value: number) => {
     if (!activeTest) return;
 
-    // Check if there are more questions
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    } else {
-      // Add new response
-      newResponses = [
-        ...existingResponses,
-        {
-          questionId,
-          response: value,
-          timestamp: Date.now()
-        }
-      ];
-    }
+    const existingResponses = testResponses[activeTest] || [];
+
+    // Add new response
+    const newResponses = [
+      ...existingResponses,
+      {
+        questionId,
+        response: value,
+        timestamp: Date.now()
+      }
+    ];
 
     // Update state
     setTestResponses(prev => ({
@@ -270,7 +304,7 @@ export default function SchemaDetectiveWizard({
 
     const responses = testResponses[activeTest] || [];
     const items = currentTestItems;
-    
+
     if (!items) return;
 
     // Check if all questions answered
@@ -306,7 +340,7 @@ export default function SchemaDetectiveWizard({
           });
           profile.linkedInsightId = linkedInsightId;
           setUnifiedProfile(profile);
-          
+
           // Auto-navigate to synthesis if all 4 tests complete
           if (newCompletedTests.length === 4) {
             console.log('[SchemaDetectiveWizard] All 4 tests complete, synthesis available');
@@ -348,9 +382,9 @@ export default function SchemaDetectiveWizard({
     if (!activeTest || !currentTestItems) return false;
     const batchItems = getCurrentBatchItems();
     const responses = testResponses[activeTest] || [];
-    
+
     // Check if all items in current batch are answered
-    return batchItems.every(item => 
+    return batchItems.every(item =>
       responses.some(r => r.questionId === item.id)
     );
   };
@@ -437,7 +471,7 @@ export default function SchemaDetectiveWizard({
         </div>
         <h2 className="text-2xl font-bold text-slate-100">Schema Detective</h2>
         <p className="text-slate-400 max-w-md mx-auto">
-          Discover the deep emotional patterns—called schemas—that shape your reactions, 
+          Discover the deep emotional patterns—called schemas—that shape your reactions,
           relationships, and life choices. Based on Jeffrey Young's Schema Therapy.
         </p>
       </div>
@@ -636,12 +670,13 @@ export default function SchemaDetectiveWizard({
       </div>
     </div>
   );
+};
 
   const renderTestQuestions = () => {
     if (!activeTest || !currentTestItems) return null;
 
     const testDef = SCHEMA_TESTS[activeTest];
-    
+
     // EMSA 90-item test uses Likert scale
     if (activeTest === 'core-schema') {
       const currentItem = EMSA_90_ITEMS[currentQuestionIndex];
@@ -771,6 +806,13 @@ export default function SchemaDetectiveWizard({
     // Other tests use narrative questions
     const currentQuestion = testDef.exampleQuestions[currentQuestionIndex];
     const progress = ((currentQuestionIndex + 1) / testDef.exampleQuestions.length) * 100;
+
+    // Computed values for batched Likert tests
+    const totalBatches = getTotalBatches();
+    const totalItems = currentTestItems?.items.length || 0;
+    const answeredCount = (testResponses[activeTest] || []).length;
+    const overallProgress = totalItems > 0 ? (answeredCount / totalItems) * 100 : 0;
+    const batchItems = getCurrentBatchItems();
 
     return (
       <div className="space-y-6">
@@ -1250,7 +1292,7 @@ export default function SchemaDetectiveWizard({
     const topSchema = unifiedProfile.dominantSchemas[0];
     const topMode = unifiedProfile.dominantModes[0];
     const flexScore = unifiedProfile.copingFlexibilityScore || 0;
-    
+
     // Determine flex badge color
     const getFlexBadgeColor = (score: number) => {
       if (score >= 75) return 'from-emerald-600 to-green-600';
@@ -1529,4 +1571,4 @@ export default function SchemaDetectiveWizard({
       </div>
     </div>
   );
-}
+};
