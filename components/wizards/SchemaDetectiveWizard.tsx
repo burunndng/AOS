@@ -1127,7 +1127,7 @@ export default function SchemaDetectiveWizard({
 
         {/* Actions */}
         <div className="flex justify-between pt-4 border-t border-slate-700">
-          <div className="flex gap-2">
+          <div className="flex gap-4">
             <button
               onClick={handleExport}
               className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
