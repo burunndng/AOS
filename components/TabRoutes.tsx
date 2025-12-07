@@ -17,6 +17,7 @@ const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
 const SpiritToolsTab = lazy(() => import('./tabs/SpiritToolsTab.tsx'));
 const LibraryTab = lazy(() => import('./tabs/LibraryTab.tsx'));
+const OutroTab = lazy(() => import('./tabs/OutroTab.tsx'));
 const JournalTab = lazy(() => import('./tabs/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./tabs/JourneyTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
@@ -207,6 +208,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <SpiritToolsTab setActiveWizard={setActiveWizardAndLink} historyBigMind={[]} />;
     case 'library':
       return <LibraryTab />;
+    case 'outro':
+      return <OutroTab />;
     case 'journal':
       return <JournalTab integratedInsights={integratedInsights} setActiveWizard={setActiveWizardAndLink} setActiveTab={setActiveTab} setHighlightPracticeId={setHighlightPracticeId} setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse} />;
     case 'quiz':

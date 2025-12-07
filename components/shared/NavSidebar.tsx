@@ -24,6 +24,7 @@ import {
     Book,
     LogOut,
     LogIn,
+    Globe,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 
@@ -56,6 +57,7 @@ const navItems = [
     { id: 'body-tools', label: 'Body Tools', icon: Hand },
     { id: 'spirit-tools', label: 'Spirit Tools', icon: Flame },
     { id: 'library', label: 'Library', icon: Library, group: 'Resources' },
+    { id: 'outro', label: 'Outro', icon: Globe, group: 'Resources' },
 ];
 
 const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => (
