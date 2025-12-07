@@ -5,7 +5,7 @@ import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import * as d3 from "d3"
 import { feature } from "topojson-client"
-import { Button } from "@/components/ui/button"
+import Button from "../shared/Button"
 
 interface GeoFeature {
   type: string
@@ -417,12 +417,12 @@ export function GlobeToMapTransform() {
         onMouseLeave={handleMouseUp}
       />
       <div className="absolute bottom-4 right-4 flex gap-2 z-10">
-        <Button onClick={handleAnimate} disabled={isAnimating} className="cursor-pointer min-w-[120px] rounded">
+        <Button onClick={handleAnimate} disabled={isAnimating} className="cursor-pointer min-w-[120px] rounded" variant="primary">
           {isAnimating ? "Animating..." : progress[0] === 0 ? "Unroll Shape" : "Roll to Shape"}
         </Button>
         <Button
           onClick={handleReset}
-          variant="outline"
+          variant="ghost"
           className="cursor-pointer min-w-[80px] text-white border-white/20 hover:bg-white/10 bg-transparent rounded"
         >
           Reset
