@@ -1869,13 +1869,6 @@ export function getTestItems(testId: SchemaTestId): Array<{ id: string; text: st
 }
 
 /**
- * Get metadata for a specific test
- */
-export function getSchemaTestMetadata(testId: SchemaTestId): SchemaTestDefinition {
-  return SCHEMA_TESTS[testId];
-}
-
-/**
  * Call Grok primary, fall back to Gemini with JSON parsing
  */
 async function callGrokThenGeminiJson<T>(
