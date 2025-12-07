@@ -393,81 +393,34 @@ export default function SchemaDetectiveWizard({
 
   const handleExport = () => {
     const session = buildSession();
-    let exportText = `Schema Detective Session\n`;
-    exportText += `${'='.repeat(50)}\n\n`;
-    exportText += `Date: ${new Date(session.createdAt).toLocaleDateString()}\n`;
-    exportText += `Tests Completed: ${session.completedTests.length}/4\n\n`;
 
-    for (const testId of session.completedTests) {
-      const result = session.testResults[testId];
-      const testDef = SCHEMA_TESTS[testId];
-      exportText += `\n## ${testDef.label}\n`;
-      exportText += `${'─'.repeat(40)}\n`;
-      exportText += `${result.narrative}\n\n`;
-      exportText += `Key Insights:\n`;
-      result.keyInsights.forEach((insight, i) => {
-        exportText += `  ${i + 1}. ${insight}\n`;
-      });
-      exportText += '\n';
-    }
-
-    if (session.unifiedProfile && !session.unifiedProfile.insufficientTests) {
-      exportText += `\n## Unified Profile\n`;
-      exportText += `${'─'.repeat(40)}\n`;
-      exportText += `${session.unifiedProfile.synthesisNarrative}\n\n`;
-      exportText += `Developmental Focus: ${session.unifiedProfile.developmentalFocus}\n\n`;
-      
-      // Add enriched synthesis data if all 4 tests complete
-      if (session.completedTests.length === 4) {
-        exportText += `\n## Comprehensive Synthesis\n`;
-        exportText += `${'─'.repeat(40)}\n`;
-        
-        if (session.unifiedProfile.integratedSentence) {
-          exportText += `\nCore Pattern:\n${session.unifiedProfile.integratedSentence}\n\n`;
-        }
-        
-        if (session.unifiedProfile.copingFlexibilityScore !== undefined) {
-          exportText += `Coping Flexibility Score: ${session.unifiedProfile.copingFlexibilityScore}/100\n`;
-          exportText += `${session.unifiedProfile.copingFlexibilityRationale}\n\n`;
-        }
-        
-        if (session.unifiedProfile.schemaToModeTriggerFlows && session.unifiedProfile.schemaToModeTriggerFlows.length > 0) {
-          exportText += `Pattern Flows:\n`;
-          session.unifiedProfile.schemaToModeTriggerFlows.forEach(flow => {
-            exportText += `  • ${String(flow.schema).replace(/-/g, ' ')} → ${flow.triggeredModes.map(m => String(m).replace(/-/g, ' ')).join(', ')}\n`;
-            exportText += `    Triggers: ${flow.commonTriggers.join(', ')}\n`;
-            exportText += `    Outcome: ${flow.typicalOutcome}\n`;
-          });
-          exportText += '\n';
-        }
-        
-        if (session.unifiedProfile.somaticMap && session.unifiedProfile.somaticMap.length > 0) {
-          exportText += `Body Signature:\n`;
-          session.unifiedProfile.somaticMap.forEach(soma => {
-            exportText += `  • ${soma.bodyRegion}: ${soma.sensation}\n`;
-            exportText += `    Linked schemas: ${soma.linkedSchemas.map(s => String(s).replace(/-/g, ' ')).join(', ')}\n`;
-          });
-          exportText += '\n';
-        }
-        
-        if (session.unifiedProfile.historicalOrigins && session.unifiedProfile.historicalOrigins.length > 0) {
-          exportText += `Developmental Origins:\n`;
-          session.unifiedProfile.historicalOrigins.forEach(origin => {
-            exportText += `  • ${String(origin.schema).replace(/-/g, ' ')}\n`;
-            exportText += `    Origin: ${origin.likelyOrigin}\n`;
-            exportText += `    Evidence: ${origin.evidence}\n`;
-          });
-          exportText += '\n';
-        }
+    // Create JSON export with all session data
+    const jsonExport = {
+      exportDate: new Date().toISOString(),
+      sessionCreatedAt: session.createdAt,
+      completedTests: session.completedTests,
+      testResults: Object.fromEntries(
+        session.completedTests.map(testId => [testId, session.testResults[testId]])
+      ),
+      unifiedProfile: session.unifiedProfile || null,
+      metadata: {
+        version: '1.0',
+        format: 'Schema Detective Session Export'
       }
-    }
+    };
 
-    const blob = new Blob([exportText], { type: 'text/plain' });
+    const jsonString = JSON.stringify(jsonExport, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
+    const filename = `schema-detective-${new Date().toISOString().split('T')[0]}.json`;
+
+    // Mobile-friendly download
     const a = document.createElement('a');
     a.href = url;
-    a.download = `schema-detective-${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = filename;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
