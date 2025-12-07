@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AqalReportData } from '../../types.ts';
-import { Target, Sparkles, CheckCircle } from 'lucide-react';
+import { Target, Sparkles, CheckCircle, Zap } from 'lucide-react';
+import { SpiralDynamicsVisualization } from '../visualizations/SpiralDynamicsVisualization';
 
 interface AqalTabProps {
   report: AqalReportData | null;
@@ -10,6 +11,12 @@ interface AqalTabProps {
 }
 
 export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTabProps) {
+  const [showSpiral, setShowSpiral] = useState(false);
+
+  if (showSpiral) {
+    return <SpiralDynamicsVisualization onClose={() => setShowSpiral(false)} />;
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <header>
@@ -156,6 +163,27 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
           </div>
         </section>
       )}
+
+      {/* Spiral Dynamics Visualization */}
+      <section className="border border-slate-700/80 rounded-lg p-6 bg-slate-800/50">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 flex items-center gap-2 mb-2">
+              <Zap className="w-6 h-6 text-purple-400" />
+              Spiral Dynamics
+            </h2>
+            <p className="text-sm text-slate-400">
+              Explore the nine stages of consciousness evolution, from survival instincts to integral awareness. A map of human developmental potential.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowSpiral(true)}
+            className="px-4 py-2 text-sm font-medium bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 rounded-lg border border-purple-500/30 transition whitespace-nowrap ml-4"
+          >
+            Explore
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

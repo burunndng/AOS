@@ -244,7 +244,7 @@ Currently no test framework is set up. For testing individual features:
 **Entry Points**: `index.tsx` (mounts app) → `App.tsx` (main app component, 93KB)
 
 **Core Directories**:
-- `/components/` - 78 React components (wizards, tabs, modals, graph visualizations)
+- `/components/` - 79 React components (wizards, tabs, modals, graph visualizations)
 - `/src/pages/` - Minimal page structure (AuthPage only - non-functional)
 - `/services/` - 40 service files handling AI integration, recommendations, practice logic
 - `/hooks/` - Custom hooks (useExplanation, useLocalStorage patterns)
@@ -257,7 +257,7 @@ Currently no test framework is set up. For testing individual features:
 - `/components/wizards/` (23) - Shadow, mind, body, spirit, relational wizards
 - `/components/tabs/` (15) - Dashboard, stack, practice, analysis views
 - `/components/modals/` (7) - Practice management and explanation modals
-- `/components/visualizations/` (6) - D3 graphs, spirals, visual explorers
+- `/components/visualizations/` (7) - D3 graphs, spirals, Spiral Dynamics explorer, visual explorers
 - `/components/shared/` (27) - UI utilities, coaches, generators, sidebars
 
 **Tabs** (main navigation views):
@@ -803,8 +803,8 @@ PORT=3001                   # Express server port
 - Audio models remain Gemini-only (TTS and voice dialogue)
 
 **Component Directory Restructuring**
-- Reorganized 78 components into domain-based subdirectories
-- `/wizards/` (23), `/tabs/` (15), `/modals/` (7), `/visualizations/` (6), `/shared/` (27)
+- Reorganized 79 components into domain-based subdirectories
+- `/wizards/` (23), `/tabs/` (15), `/modals/` (7), `/visualizations/` (7), `/shared/` (27)
 - All import paths updated; zero breaking changes
 
 **Intelligence Hub**
@@ -829,6 +829,30 @@ PORT=3001                   # Express server port
 - `/insights/generate` - Generate insights from wizard sessions
 - `/insights/explain` - Explain specific insights
 - `/insights/_wizard-linking.ts` - Link insights across wizards
+
+**Schema Detective Assessment Optimization**
+- Reduced item counts: 424 → 193 items across all tests (55% reduction)
+- Core Schema: 90 → 50 items (3 per schema)
+- Mode Identification: 124 → 43 items (3-4 per mode)
+- Coping Style: 90 → 50 items (~17 per style)
+- Trigger Pattern: 120 → 50 items (10 per category)
+- Verified mean-based scoring thresholds work unchanged with reduced items
+- Added mobile-friendly JSON export with document.body pattern
+
+**Post-Test Grok 4.1 Chat Integration**
+- New TestResultsChat component for immediate post-assessment discussion
+- Grok 4.1-fast (OpenRouter) at temperature 0.4 for focused responses
+- Psychoeducational guidance system: 2-3 concise actionable reflection points
+- Integrated into SchemaDetectiveWizard's test-results phase
+- NOT linked to Intelligence Hub (discussion-only, no tracking)
+
+**Spiral Dynamics Visualization**
+- New interactive THREE.js visualization of 9-stage consciousness evolution
+- Integrated into AQAL tab as pure educational/exploratory tool
+- Features: drag to rotate, mousewheel zoom, click stage orbs for details
+- Stage details modal with worldview, characteristics, tier badges
+- Starfield background (8000 stars), particle effects, animated orbs
+- No data collection or Intelligence Hub integration
 
 ---
 
