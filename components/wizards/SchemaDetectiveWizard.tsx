@@ -613,28 +613,28 @@ export default function SchemaDetectiveWizard({
               </button>
             </div>
           </div>
-        )}
-
-        <div className="flex justify-between pt-4 border-t border-slate-700">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-slate-400 hover:text-slate-200 transition"
-          >
-            Save & Exit
-          </button>
-          {completedTests.length > 0 && (
-            <button
-              onClick={handleComplete}
-              className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
-            >
-              Complete Session
-              <Check className="w-4 h-4" />
-            </button>
-          )}
         </div>
+      )}
+
+      <div className="flex justify-between pt-4 border-t border-slate-700">
+        <button
+          onClick={onClose}
+          className="px-4 py-2 text-slate-400 hover:text-slate-200 transition"
+        >
+          Save & Exit
+        </button>
+        {completedTests.length > 0 && (
+          <button
+            onClick={handleComplete}
+            className="btn-luminous px-6 py-2 rounded-lg font-medium flex items-center gap-2"
+          >
+            Complete Session
+            <Check className="w-4 h-4" />
+          </button>
+        )}
       </div>
-    );
-  };
+    </div>
+  );
 
   const renderTestQuestions = () => {
     if (!activeTest || !currentTestItems) return null;
