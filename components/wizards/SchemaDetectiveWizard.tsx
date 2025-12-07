@@ -13,7 +13,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle } from 'lucide-react';
 import type {
   SchemaTestId,
   SchemaTestResponse,
@@ -38,6 +38,7 @@ import {
   calculateTestProgress,
   getTestStatus
 } from '../../services/schemaScoring';
+import { TestResultsChat } from '../shared/TestResultsChat';
 
 interface SchemaDetectiveWizardProps {
   onClose: () => void;
@@ -107,6 +108,7 @@ export default function SchemaDetectiveWizard({
   // UI state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false);
 
   // ============================================================================
   // LocalStorage Persistence
@@ -1172,13 +1174,22 @@ export default function SchemaDetectiveWizard({
 
         {/* Actions */}
         <div className="flex justify-between pt-4 border-t border-slate-700">
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
-          >
-            <Download className="w-4 h-4" />
-            Export Results
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={handleExport}
+              className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Export Results
+            </button>
+            <button
+              onClick={() => setShowChat(!showChat)}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center gap-2 transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {showChat ? 'Close Chat' : 'Discuss Results'}
+            </button>
+          </div>
           <button
             onClick={handleReturnToMenu}
             className="btn-luminous px-6 py-2 rounded-lg font-medium"
@@ -1543,7 +1554,20 @@ export default function SchemaDetectiveWizard({
           {phase === 'welcome' && renderWelcome()}
           {phase === 'test-menu' && renderTestMenu()}
           {phase === 'test-questions' && renderTestQuestions()}
-          {phase === 'test-results' && renderTestResults()}
+          {phase === 'test-results' && (
+            <>
+              {renderTestResults()}
+              {showChat && activeTest && testResults[activeTest] && (
+                <div className="mt-6 border-t border-slate-700 pt-6">
+                  <TestResultsChat
+                    testResult={testResults[activeTest]}
+                    testLabel={SCHEMA_TESTS[activeTest].label}
+                    onClose={() => setShowChat(false)}
+                  />
+                </div>
+              )}
+            </>
+          )}
           {phase === 'unified-profile' && renderUnifiedProfile()}
           {phase === 'synthesis' && renderSynthesis()}
           {phase === 'complete' && renderComplete()}
