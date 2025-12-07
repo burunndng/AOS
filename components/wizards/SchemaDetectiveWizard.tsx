@@ -12,8 +12,8 @@
  * - 424 total items across 4 assessments with batched UI
  */
 
-import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle, Home, Play, Pause } from 'lucide-react';
 import type {
   SchemaTestId,
   SchemaTestResponse,
@@ -224,6 +224,7 @@ export default function SchemaDetectiveWizard({
       response,
       timestamp: Date.now()
     };
+  };
 
   const handleLikertResponse = (questionId: string, value: number) => {
     if (!activeTest) return;
