@@ -38,6 +38,7 @@ const ShadowToolsTab = lazy(() => import('./components/tabs/ShadowToolsTab.tsx')
 const BodyToolsTab = lazy(() => import('./components/tabs/BodyToolsTab.tsx'));
 const SpiritToolsTab = lazy(() => import('./components/tabs/SpiritToolsTab.tsx'));
 const LibraryTab = lazy(() => import('./components/tabs/LibraryTab.tsx'));
+const OutroTab = lazy(() => import('./components/tabs/OutroTab.tsx'));
 const JournalTab = lazy(() => import('./components/tabs/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./components/tabs/JourneyTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./components/visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
