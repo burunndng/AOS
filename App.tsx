@@ -13,6 +13,7 @@ import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadin
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
+import { StorageManager } from './lib/storageManager';
 
 // Lazy-loaded Core Enhancements
 const Coach = lazy(() => import('./components/shared/Coach.tsx'));
