@@ -334,10 +334,10 @@ All data is stored in the browser's localStorage:
 | Practice scripts | Grok 4.1 Fast | None | `generatePracticeScript()` |
 | IFS analysis | Grok 4.1 Fast | None | `extractPartInfo()` |
 | IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
-| TTS | **DISABLED** | None | `generateSpeechFromText()` |
-| Voice dialogue | **DISABLED** | None | IFSWizard voice mode |
+| TTS (all wizards) | LMNT | None | LMNT WebSocket API |
+| IFS Wizard | Grok 4.1 + LMNT | None | Text chat + optional TTS |
 
-**38+ features** use Grok 4.1 (all features migrated from Gemini). Audio features temporarily disabled.
+**ALL 38+ features** now use Grok 4.1 for LLM. LMNT used for all TTS. Gemini completely optional (fallback only).
 
 ### Model Details
 
@@ -663,8 +663,8 @@ PORT=3001                   # Express server port
 **Required for Production:**
 - `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for ALL features (38+)
 
-**Required for Voice Mode:**
-- `VITE_LMNT_API_KEY` - IFS Wizard voice mode TTS (must have `VITE_` prefix for browser access)
+**Required for TTS Features:**
+- `VITE_LMNT_API_KEY` - All TTS features (IFS Wizard, GuidedPracticeGenerator, SomaticGeneratorWizard)
 
 **Optional:**
 - `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails
