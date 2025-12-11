@@ -451,11 +451,12 @@ export async function getPersonalizedHowTo(practice: Practice, userAnswer: strin
 }
 
 // Function for GuidedPracticeGenerator.tsx (Script)
-// Uses a text-capable Gemini model (gemini-2.5-flash) for generating practice text
+// MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-flash)
+// PRIMARY: Grok 4.1 via OpenRouter
 export async function generatePracticeScript(userPrompt: string): Promise<{ title: string, script: string }> {
-    const fallback = { 
-        title: 'Guided Practice', 
-        script: 'We are unable to generate a script at this moment. Please try again or create your own practice.' 
+    const fallback = {
+        title: 'Guided Practice',
+        script: 'We are unable to generate a script at this moment. Please try again or create your own practice.'
     };
 
     const { data } = await ErrorHandler.wrapAsync(
@@ -472,28 +473,9 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 
     Return ONLY the JSON object.`;
 
-            // Use gemini-2.5-flash for text generation (NOT a TTS model)
-            const response = await ai.models.generateContent({
-                model: 'gemini-2.5-flash',
-                contents: prompt,
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            title: { type: Type.STRING },
-                            script: { type: Type.STRING }
-                        },
-                        required: ['title', 'script']
-                    }
-                }
-            });
-
-            if (!response.text) {
-                throw new Error('API response returned empty text');
-            }
-
-            const parsed = safeJsonParse(response.text, null, 'generatePracticeScript');
+            // Use Grok 4.1 via OpenRouter
+            const responseText = await callOpenRouterGrokPrimary(prompt, 3000);
+            const parsed = safeJsonParse(responseText, null, 'generatePracticeScript');
 
             if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
                 throw new Error('Invalid response structure - missing title or script');
@@ -511,28 +493,10 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 }
 
 // Function for GuidedPracticeGenerator.tsx (Speech)
-// Uses TTS Gemini model (gemini-2.5-flash-preview-tts) to convert text to audio
-// CRITICAL: This function should ONLY be called when user explicitly requests audio playback
+// DISABLED: Gemini API unavailable - TTS requires gemini-2.5-flash-preview-tts
+// No alternative available in Grok 4.1 or other OpenRouter models
 export async function generateSpeechFromText(text: string, voiceName: string = 'Kore'): Promise<string> {
-    // Use gemini-2.5-flash-preview-tts ONLY for audio generation with AUDIO modality
-    const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash-preview-tts',
-        contents: [{ parts: [{ text }] }],
-        generationConfig: {
-            responseModalities: [Modality.AUDIO], // TTS model requires AUDIO modality
-            speechConfig: {
-                voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName },
-                },
-            },
-        },
-    });
-    // Extract base64-encoded audio data from response
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!base64Audio) {
-        throw new Error("Failed to generate audio from the provided text.");
-    }
-    return base64Audio;
+    throw new Error('Audio generation is temporarily unavailable. Gemini API access is required for text-to-speech features.');
 }
 
 
@@ -620,9 +584,11 @@ export async function generateIntegrationInsight(pattern: string, subjectToState
 
 
 // Functions for IFSWizard.tsx
+// MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-flash-lite)
+// PRIMARY: Grok 4.1 via OpenRouter
 export async function extractPartInfo(transcript: string): Promise<{ role: string, fears: string, positiveIntent: string }> {
     const fallback = { role: 'Part', fears: 'Unknown', positiveIntent: 'Positive Intent' };
-    
+
     const { data } = await ErrorHandler.wrapAsync(
         async () => {
             const prompt = `Analyze this IFS session transcript to identify the part's role, fears, and positive intent.
@@ -633,36 +599,25 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
     Return a JSON object with three keys: "role" (e.g., "Protector," "Critic"), "fears" (what it's afraid of), and "positiveIntent" (what it's trying to achieve for the user).
     Be concise.
     Return ONLY the JSON object.`;
-            const response = await ai.models.generateContent({
-                model: 'gemini-2.5-flash-lite',
-                contents: prompt,
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            role: { type: Type.STRING },
-                            fears: { type: Type.STRING },
-                            positiveIntent: { type: Type.STRING },
-                        },
-                        required: ['role', 'fears', 'positiveIntent']
-                    }
-                }
-            });
-            return safeJsonParse(response.text, fallback, 'extractPartInfo');
+
+            // Use Grok 4.1 via OpenRouter
+            const responseText = await callOpenRouterGrokPrimary(prompt, 2000);
+            return safeJsonParse(responseText, fallback, 'extractPartInfo');
         },
         {
             context: 'geminiService.extractPartInfo',
             fallback
         }
     );
-    
+
     return data || fallback;
 }
 
+// MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-pro)
+// PRIMARY: Grok 4.1 via OpenRouter
 export async function summarizeIFSSession(transcript: string, partInfo: { role: string, fears: string, positiveIntent: string }): Promise<{ summary: string, aiIndications: string[] }> {
     const fallback = { summary: 'Session summary unavailable.', aiIndications: [] };
-    
+
     const { data } = await ErrorHandler.wrapAsync(
         async () => {
             const prompt = `Analyze this IFS session transcript and part info.
@@ -678,29 +633,17 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     Provide a 2-3 sentence summary of the session. Then, provide 2-3 "AI Indications" - potential themes, connections to other parts, or areas for future exploration.
     Return a JSON object with keys: "summary" (string) and "aiIndications" (array of strings).
     Return ONLY the JSON object.`;
-            const response = await ai.models.generateContent({
-                model: 'gemini-2.5-pro',
-                contents: prompt,
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            summary: { type: Type.STRING },
-                            aiIndications: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        },
-                        required: ['summary', 'aiIndications']
-                    }
-                }
-            });
-            return safeJsonParse(response.text, fallback, 'summarizeIFSSession');
+
+            // Use Grok 4.1 via OpenRouter
+            const responseText = await callOpenRouterGrokPrimary(prompt, 2500);
+            return safeJsonParse(responseText, fallback, 'summarizeIFSSession');
         },
         {
             context: 'geminiService.summarizeIFSSession',
             fallback
         }
     );
-    
+
     return data || fallback;
 }
 
