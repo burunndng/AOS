@@ -1,8 +1,7 @@
-import { Type } from "@google/genai";
 import { executeWithFallback } from '../utils/modelFallback';
 import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, SomaticPracticeType } from "../types.ts";
 import { PRACTICE_TYPES } from "../constants.ts";
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
