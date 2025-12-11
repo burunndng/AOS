@@ -336,8 +336,8 @@ All data is stored in the browser's localStorage:
 | IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
 | Dynamic Workout | Grok 4.1 Fast | Gemini 2.5 Lite | `generateDynamicWorkout()` |
 | Somatic Practice | Grok 4.1 Fast + reasoning | GPT-OSS-120 | `generateSomaticScript()` |
-| Integral Body Plan | Grok 4.1 Fast + reasoning | Qwen 3 Fast | `generateIntegralWeeklyPlan()` |
-| Bioenergetics Chat | Qwen 3 Next | DeepSeek V3 | `generateBioenergeneticsChatbotResponse()` |
+| Integral Body Plan | Grok 4.1 Fast + reasoning | qwen3-30b-a3b-instruct | `generateIntegralWeeklyPlan()` |
+| Bioenergetics Chat | qwen3-next-80b-a3b-instruct | deepseek-v3.2-exp | `generateBioenergeneticsChatbotResponse()` |
 | TTS (all features) | LMNT | None | LMNT WebSocket API |
 | IFS Wizard | Grok 4.1 + LMNT | None | Text chat + optional TTS |
 | Bias Finder TTS | LMNT | None | `generateAudioForBiasFinder()` |
