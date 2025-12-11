@@ -3,7 +3,7 @@ import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight }
 import { X, Mic, MicOff, Sparkles, Save, Lightbulb } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/geminiService.ts';
 import * as ragService from '../../services/ragService.ts';
-import { GoogleGenAI, LiveServerMessage, Modality, Blob, Content } from "@google/genai";
+import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 
 // --- Audio Helper Functions ---
@@ -296,16 +296,15 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const sessionPromiseRef = useRef<any>(null);
-  const inputAudioContextRef = useRef<AudioContext | null>(null);
+
+  // LMNT + Web Speech API refs (replaces Gemini Live)
+  const lmntSessionRef = useRef<LMNTSession | null>(null);
+  const speechRecognitionRef = useRef<any>(null); // SpeechRecognition instance
   const outputAudioContextRef = useRef<AudioContext | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const scriptProcessorRef = useRef<ScriptProcessorNode | null>(null);
-  const mediaStreamSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const audioSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const nextStartTimeRef = useRef(0);
-  const currentInputTranscriptionRef = useRef('');
-  const currentOutputTranscriptionRef = useRef('');
+  const currentUserTranscriptRef = useRef(''); // Current user speech being recognized
+  const pendingBotResponseRef = useRef(''); // Bot response being synthesized
 
   const handleSaveAndClose = (finalSession: IFSSession) => {
       onSaveSession(finalSession);
@@ -536,231 +535,267 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   };
 
   const startMicrophone = async () => {
-    // DISABLED: Voice mode requires Gemini API which is currently unavailable
-    setError('Voice mode is temporarily unavailable. Gemini API access is required for real-time voice dialogue. Please use text mode instead.');
-    setConnectionState('error');
-    return;
-
-    // Original implementation disabled below
-    /*
     if (connectionState === 'connected') return;
 
     setConnectionState('connecting');
-    // FIX: Use setError hook to update error state
     setError('');
 
     try {
-      inputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
+      // Initialize audio context for playback
       outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaStreamRef.current = stream;
+      // Initialize LMNT WebSocket for TTS
+      const lmntApiKey = process.env.LMNT_API_KEY;
+      if (!lmntApiKey) {
+        throw new Error('LMNT_API_KEY environment variable is not set');
+      }
 
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
-      const sessionPromise = ai.live.connect({
-        model: 'gemini-2.5-flash-native-audio-preview-09-2025',
-        callbacks: {
-          onopen: () => {
-            console.debug('IFS Live session opened');
-            setConnectionState('connected');
-            const source = inputAudioContextRef.current!.createMediaStreamSource(stream);
-            const scriptProcessor = inputAudioContextRef.current!.createScriptProcessor(4096, 1, 1);
-            scriptProcessor.onaudioprocess = (audioProcessingEvent) => {
-              const inputData = audioProcessingEvent.inputBuffer.getChannelData(0);
-              const pcmBlob = createBlob(inputData);
-              sessionPromiseRef.current?.then((session: { sendRealtimeInput: (arg0: { media: Blob; }) => any; }) => {
-                session.sendRealtimeInput({ media: pcmBlob });
-              });
-            };
-            source.connect(scriptProcessor);
-            scriptProcessor.connect(inputAudioContextRef.current!.destination);
-            scriptProcessorRef.current = scriptProcessor;
-            mediaStreamSourceRef.current = source;
-          },
-          // FIX: Refactored onmessage to prevent stale state issues when updating session transcript and handling termination.
-          onmessage: async (message: LiveServerMessage) => {
-            // Use a functional update for `setSession` to ensure it always operates on the latest state
-            // especially important for `session.transcript`
-            setSession(prevSession => {
-              if (!prevSession) return null;
+      lmntSessionRef.current = new LMNTSession(
+        {
+          apiKey: lmntApiKey,
+          voice: 'lily', // Use a calm, therapeutic voice
+          format: 'pcm_s16le',
+          sampleRate: 24000,
+          returnExtras: true,
+        },
+        {
+          onAudio: async (audioData) => {
+            // Play received audio
+            if (outputAudioContextRef.current) {
+              const audioCtx = outputAudioContextRef.current;
+              nextStartTimeRef.current = Math.max(nextStartTimeRef.current, audioCtx.currentTime);
 
-              let updatedSession = { ...prevSession };
-              let newBotTextChunk = '';
-              let newUserTextChunk = '';
-
-              if (message.serverContent?.outputTranscription) {
-                  const text = message.serverContent.outputTranscription.text;
-                  currentOutputTranscriptionRef.current += text;
-                  newBotTextChunk = text;
+              try {
+                const audioBuffer = await decodePCMAudio(audioData, audioCtx, 24000, 'pcm_s16le');
+                const source = audioCtx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(audioCtx.destination);
+                source.addEventListener('ended', () => {
+                  audioSourcesRef.current.delete(source);
+                });
+                source.start(nextStartTimeRef.current);
+                nextStartTimeRef.current = nextStartTimeRef.current + audioBuffer.duration;
+                audioSourcesRef.current.add(source);
+              } catch (audioErr) {
+                console.error('[IFS] Error decoding/playing audio:', audioErr);
               }
-              if (message.serverContent?.inputTranscription) {
-                  const text = message.serverContent.inputTranscription.text;
-                  currentInputTranscriptionRef.current += text;
-                  newUserTextChunk = text;
-              }
-
-              // Handle model audio output
-              const base64EncodedAudioString = message.serverContent?.modelTurn?.parts[0]?.inlineData?.data;
-              if (base64EncodedAudioString && outputAudioContextRef.current) {
-                const audioCtx = outputAudioContextRef.current;
-                nextStartTimeRef.current = Math.max(nextStartTimeRef.current, audioCtx.currentTime);
-                decodeAudioData(
-                  decode(base64EncodedAudioString),
-                  audioCtx,
-                  24000,
-                  1,
-                ).then(audioBuffer => {
-                  const source = audioCtx.createBufferSource();
-                  source.buffer = audioBuffer;
-                  source.connect(audioCtx.destination);
-                  source.addEventListener('ended', () => {
-                    audioSourcesRef.current.delete(source);
-                  });
-                  source.start(nextStartTimeRef.current);
-                  nextStartTimeRef.current = nextStartTimeRef.current + audioBuffer.duration;
-                  audioSourcesRef.current.add(source);
-                }).catch(audioErr => console.error('Error decoding/playing audio:', audioErr));
-              }
-
-              const interrupted = message.serverContent?.interrupted;
-              if (interrupted) {
-                audioSourcesRef.current.forEach(source => source.stop());
-                audioSourcesRef.current.clear();
-                nextStartTimeRef.current = 0;
-              }
-
-              // Update transcript based on turn completion
-              if (message.serverContent?.turnComplete) {
-                  const userFullTurn = currentInputTranscriptionRef.current;
-                  const botFullTurn = currentOutputTranscriptionRef.current;
-
-                  let newTranscript = [...updatedSession.transcript];
-                  let currentPhaseToUse = updatedSession.currentPhase;
-
-                  if (userFullTurn) {
-                      newTranscript.push({ role: 'user', text: userFullTurn, phase: currentPhaseToUse });
-                  }
-                  if (botFullTurn) {
-                      // Parse phase suggestion from bot's response
-                      const suggestion = parsePhaseSuggestion(botFullTurn);
-                      if (suggestion) {
-                        setPhaseSuggestion(suggestion);
-                      }
-
-                      // Strip the phase suggestion tag from the bot text
-                      const cleanBotText = botFullTurn.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
-
-                      // Detect phase progression from the bot's response for automation triggers
-                      const newPhase = detectAndProgressPhase(cleanBotText, currentPhaseToUse);
-
-                      // Trigger part profile analysis when user accepts a phase change to DEEPEN/UNBURDEN
-                      if ((currentPhaseToUse === 'DEEPEN' || currentPhaseToUse === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                        setTimeout(() => getPartInfo(), 500);
-                      }
-
-                      if (currentPhaseToUse === 'CLOSING' && newPhase === 'CLOSING' && !summaryData) {
-                        setTimeout(() => summarizeSession(), 500);
-                      }
-
-                      newTranscript.push({ role: 'bot', text: cleanBotText, phase: currentPhaseToUse });
-                  }
-                  updatedSession.transcript = newTranscript;
-                  updatedSession.currentPhase = currentPhaseToUse;
-
-                  currentInputTranscriptionRef.current = '';
-                  currentOutputTranscriptionRef.current = '';
-                  setUserSpeechInput(''); // Clear user speech input on turn complete
-              } else {
-                  // While turn is not complete, update the last user/bot entry dynamically
-                  // This is a simplified approach; a more robust solution would track partial transcriptions
-                  // FIX: Changed 'at(-1)' to 'array[array.length - 1]' as a safer alternative for the last element.
-                  let lastUserEntry = updatedSession.transcript[updatedSession.transcript.length - 1];
-                  if (lastUserEntry?.role === 'user' && lastUserEntry?.phase === updatedSession.currentPhase) {
-                      // If exists and matches current phase, update
-                      lastUserEntry.text = currentInputTranscriptionRef.current;
-                  } else if (newUserTextChunk) {
-                      // If no existing or not matching phase, create a new one for the current partial input
-                      updatedSession.transcript.push({ role: 'user', text: newUserTextChunk, phase: updatedSession.currentPhase });
-                  }
-                  
-                  // FIX: Changed 'at(-1)' to 'array[array.length - 1]' as a safer alternative for the last element.
-                  let lastBotEntry = updatedSession.transcript[updatedSession.transcript.length - 1];
-                  if (lastBotEntry?.role === 'bot' && lastBotEntry?.phase === updatedSession.currentPhase) {
-                      lastBotEntry.text = currentOutputTranscriptionRef.current;
-                  } else if (newBotTextChunk) {
-                      updatedSession.transcript.push({ role: 'bot', text: newBotTextChunk, phase: updatedSession.currentPhase });
-                  }
-              }
-
-              return updatedSession;
-            });
-            
-          },
-          onerror: (e: ErrorEvent) => {
-            console.error('IFS Live session error:', e);
-            // FIX: Use setError hook to update error state
-            setError(`Connection error: ${e.message}`);
-            setConnectionState('error');
-            stopMicrophone(); // Attempt to clean up
-          },
-          onclose: (e: CloseEvent) => {
-            console.debug('IFS Live session closed', e);
-            if (e.code !== 1000) { // 1000 is normal closure
-                // FIX: Use setError hook to update error state
-                setError(`Session closed unexpectedly: ${e.reason || 'unknown error'}`);
-                setConnectionState('error');
-            } else {
-                setConnectionState('idle');
             }
-            stopMicrophone(); // Ensure cleanup
           },
-        },
-        generationConfig: {
-          responseModalities: [Modality.AUDIO],
-          outputAudioTranscription: {},
-          inputAudioTranscription: {},
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Zephyr' } },
+          onExtras: (extras) => {
+            // Handle extras (durations, buffer_empty, warnings)
+            if (extras.buffer_empty) {
+              console.log('[IFS] LMNT buffer empty');
+            }
+            if (extras.warning) {
+              console.warn('[IFS] LMNT warning:', extras.warning);
+            }
           },
-          systemInstruction: getDynamicSystemInstruction(insightContext),
-        },
-      });
-      sessionPromiseRef.current = sessionPromise;
+          onOpen: () => {
+            console.log('[IFS] LMNT session opened');
+          },
+          onClose: (event) => {
+            console.log('[IFS] LMNT session closed:', event.code, event.reason);
+          },
+          onError: (error) => {
+            console.error('[IFS] LMNT error:', error);
+            setError('LMNT connection error');
+          },
+        }
+      );
+
+      await lmntSessionRef.current.connect();
+
+      // Initialize Web Speech API for STT
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        throw new Error('Speech Recognition not supported in this browser');
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        console.log('[IFS] Speech recognition started');
+        setConnectionState('connected');
+      };
+
+      recognition.onresult = async (event: any) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        // Update UI with interim transcript
+        if (interimTranscript) {
+          setUserSpeechInput(interimTranscript);
+          currentUserTranscriptRef.current = interimTranscript;
+        }
+
+        // Handle final transcript
+        if (finalTranscript) {
+          const userText = finalTranscript.trim();
+          if (!userText) return;
+
+          console.log('[IFS] User said:', userText);
+
+          // Add to session transcript
+          setSession(prev => {
+            if (!prev) return null;
+            const newTranscript = [...prev.transcript, {
+              role: 'user' as const,
+              text: userText,
+              phase: prev.currentPhase,
+            }];
+            return { ...prev, transcript: newTranscript };
+          });
+
+          setUserSpeechInput('');
+          currentUserTranscriptRef.current = '';
+
+          // Get AI response via Grok 4.1
+          try {
+            const systemInstruction = getDynamicSystemInstruction(insightContext);
+            const conversationHistory = session?.transcript.map(entry => ({
+              role: entry.role === 'user' ? 'user' : 'assistant',
+              content: entry.text,
+            })) || [];
+
+            // Add current user message
+            conversationHistory.push({ role: 'user', content: userText });
+
+            const botResponse = await getCoachResponse(
+              systemInstruction,
+              conversationHistory,
+              session?.currentPhase || 'CONNECT'
+            );
+
+            // Parse phase suggestion if present
+            const phaseSuggestion = parsePhaseSuggestion(botResponse);
+            if (phaseSuggestion) {
+              setPhaseSuggestion(phaseSuggestion);
+            }
+
+            // Strip phase suggestion tag from bot response
+            const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
+
+            // Add bot response to transcript
+            setSession(prev => {
+              if (!prev) return null;
+              const newTranscript = [...prev.transcript, {
+                role: 'bot' as const,
+                text: cleanBotText,
+                phase: prev.currentPhase,
+              }];
+
+              // Check for automatic phase progression
+              const currentPhase = prev.currentPhase;
+              const newPhase = detectAndProgressPhase(cleanBotText, currentPhase);
+
+              // Trigger part profile analysis if in DEEPEN/UNBURDEN phase
+              if ((currentPhase === 'DEEPEN' || currentPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+                setTimeout(() => getPartInfo(), 500);
+              }
+
+              // Trigger summary if in CLOSING phase
+              if (currentPhase === 'CLOSING' && newPhase === 'CLOSING' && !summaryData) {
+                setTimeout(() => summarizeSession(), 500);
+              }
+
+              return { ...prev, transcript: newTranscript, currentPhase: newPhase };
+            });
+
+            // Send to LMNT for TTS
+            if (lmntSessionRef.current && lmntSessionRef.current.isConnected()) {
+              lmntSessionRef.current.sendText(cleanBotText);
+              lmntSessionRef.current.flush();
+            }
+          } catch (err) {
+            console.error('[IFS] Error getting AI response:', err);
+            setError('Failed to get AI response');
+          }
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        console.error('[IFS] Speech recognition error:', event.error);
+        if (event.error === 'no-speech') {
+          // Ignore no-speech errors
+          return;
+        }
+        setError(`Speech recognition error: ${event.error}`);
+      };
+
+      recognition.onend = () => {
+        console.log('[IFS] Speech recognition ended');
+        // Auto-restart if still connected
+        if (connectionState === 'connected' && speechRecognitionRef.current) {
+          try {
+            recognition.start();
+          } catch (e) {
+            console.error('[IFS] Error restarting recognition:', e);
+          }
+        }
+      };
+
+      speechRecognitionRef.current = recognition;
+      recognition.start();
 
     } catch (e) {
-      console.error('Failed to start microphone or connect to AI:', e);
-      // FIX: Use setError hook to update error state
+      console.error('[IFS] Failed to start voice mode:', e);
       setError(`Failed to start: ${e instanceof Error ? e.message : 'unknown error'}`);
       setConnectionState('error');
+      stopMicrophone();
     }
-    */
   };
 
   const stopMicrophone = () => {
-    if (sessionPromiseRef.current) {
-        sessionPromiseRef.current.then((s: { close: () => any; }) => s.close());
-        sessionPromiseRef.current = null;
+    // Stop speech recognition
+    if (speechRecognitionRef.current) {
+      try {
+        speechRecognitionRef.current.stop();
+      } catch (e) {
+        console.error('[IFS] Error stopping speech recognition:', e);
+      }
+      speechRecognitionRef.current = null;
     }
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      mediaStreamRef.current = null;
+
+    // Close LMNT session
+    if (lmntSessionRef.current) {
+      try {
+        lmntSessionRef.current.close();
+      } catch (e) {
+        console.error('[IFS] Error closing LMNT session:', e);
+      }
+      lmntSessionRef.current = null;
     }
-    if (scriptProcessorRef.current) {
-      scriptProcessorRef.current.disconnect();
-      scriptProcessorRef.current = null;
-    }
-    if (mediaStreamSourceRef.current) {
-      mediaStreamSourceRef.current.disconnect();
-      mediaStreamSourceRef.current = null;
-    }
-    audioSourcesRef.current.forEach(source => source.stop());
+
+    // Stop all playing audio
+    audioSourcesRef.current.forEach(source => {
+      try {
+        source.stop();
+      } catch (e) {
+        // Ignore errors from already stopped sources
+      }
+    });
     audioSourcesRef.current.clear();
     nextStartTimeRef.current = 0;
-    currentInputTranscriptionRef.current = '';
-    currentOutputTranscriptionRef.current = '';
+
+    // Clear refs
+    currentUserTranscriptRef.current = '';
+    pendingBotResponseRef.current = '';
+
     setConnectionState('idle');
-    // FIX: Use setIsPlaying hook to update isPlaying state
     setIsPlaying(false);
+    setUserSpeechInput('');
   };
 
   const handleClose = (draftSession: IFSSession | null) => {
