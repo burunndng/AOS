@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { JourneyCard } from '../../types.ts';
-import { Check } from 'lucide-react';
+import { Check, CheckCircle2, BookOpen } from 'lucide-react';
 
 interface LearningCardProps {
   card: JourneyCard;
@@ -42,34 +42,36 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto animate-fadeIn">
+    <div className="w-full max-w-4xl mx-auto animate-fade-in">
       <div
-        className={`bg-gradient-to-br from-neutral-800 via-neutral-850 to-neutral-900 rounded-2xl border p-8 shadow-2xl overflow-hidden relative transition-all duration-300 ${
-          justCompleted ? 'border-green-500 scale-[1.02]' : 'border-accent/30'
+        className={`bg-neutral-900/50 backdrop-blur-sm border rounded-xl overflow-hidden relative transition-all duration-300 ${
+          justCompleted ? 'border-green-500/60 scale-[1.01]' : 'border-neutral-800/50'
         }`}
         style={{
           boxShadow: justCompleted
-            ? '0 20px 60px rgba(34, 197, 94, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.1)'
-            : '0 20px 60px rgba(217, 170, 239, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.08)',
-          background: 'linear-gradient(135deg, rgba(23, 23, 28, 1) 0%, rgba(30, 27, 38, 1) 50%, rgba(23, 23, 28, 1) 100%)',
+            ? '0 24px 64px rgba(34, 197, 94, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.1)'
+            : '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255, 255, 255, 0.05)',
         }}
       >
         {/* Glow background effect */}
-        <div className="absolute inset-0 opacity-30" style={{
-          background: 'radial-gradient(circle at 30% 20%, rgba(217, 170, 239, 0.1) 0%, transparent 50%)',
+        <div className="absolute inset-0 opacity-20" style={{
+          background: 'radial-gradient(circle at 30% 15%, rgba(217, 170, 239, 0.08) 0%, transparent 55%)',
         }} />
 
-        <div className="relative z-10">
+        <div className="relative z-10 p-8 md:p-10">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8 pb-6 border-b border-neutral-800/50">
           <div className="flex-1 min-w-0">
-            <h2 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-accent via-purple-400 to-accent bg-clip-text text-transparent mb-2 break-words">{card.title}</h2>
-            <p className="text-slate-300 leading-relaxed break-words">{card.description}</p>
+            <div className="flex items-center gap-3 mb-3">
+              <BookOpen size={24} className="text-slate-400 flex-shrink-0" />
+              <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-100">{card.title}</h2>
+            </div>
+            <p className="text-slate-400 text-base md:text-lg leading-relaxed">{card.description}</p>
           </div>
           {isCompleted && (
-            <div className="ml-2 flex-shrink-0 flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-green-500/20 to-green-500/10 border border-green-500/50 rounded-xl animate-pulse">
-              <Check size={16} className="text-green-400" />
-              <span className="text-sm font-semibold text-green-300 whitespace-nowrap">Completed</span>
+            <div className="md:ml-4 flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500/15 to-green-500/5 border border-green-500/40 rounded-lg whitespace-nowrap">
+              <CheckCircle2 size={18} className="text-green-400 flex-shrink-0" />
+              <span className="text-sm font-semibold text-green-300">Completed</span>
             </div>
           )}
         </div>
@@ -117,22 +119,22 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
         )}
 
         {/* Interaction Based on Type */}
-        <div className="mb-6">
+        <div className="mb-8 space-y-6">
           {card.interactionType === 'text' && (
-            <p className="text-slate-300 leading-relaxed">{card.description}</p>
+            <p className="text-slate-300 text-lg leading-relaxed">{card.description}</p>
           )}
 
           {card.interactionType === 'poll' && card.interactionData?.options && (
-            <div className="space-y-3">
-              <p className="font-semibold text-slate-200 mb-4 break-words">
+            <div className="space-y-4">
+              <p className="font-semibold text-slate-200 text-lg">
                 {card.interactionData.question}
               </p>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {card.interactionData.options.map((option: string, idx: number) => (
                   <button
                     key={idx}
                     onClick={() => handlePoll(option)}
-                    className="w-full text-left px-4 py-3 bg-neutral-700 hover:bg-accent/20 border border-neutral-600 hover:border-accent/40 rounded-lg transition-all break-words"
+                    className="w-full text-left px-5 py-4 bg-neutral-800/50 hover:bg-neutral-800/80 border border-neutral-700/50 hover:border-neutral-600/70 rounded-lg transition-all duration-200 text-slate-200 hover:text-slate-100 font-medium"
                   >
                     {option}
                   </button>
@@ -142,19 +144,19 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
           )}
 
           {card.interactionType === 'quiz' && card.quizQuestion && (
-            <div>
-              <p className="font-semibold text-slate-200 mb-4 break-words">{card.quizQuestion.question}</p>
-              <div className="space-y-2">
+            <div className="space-y-4">
+              <p className="font-semibold text-slate-200 text-lg">{card.quizQuestion.question}</p>
+              <div className="space-y-3">
                 {card.quizQuestion.options.map((option, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleQuizAnswer(idx)}
-                    className={`w-full text-left px-4 py-3 rounded-lg transition-all border break-words ${
+                    className={`w-full text-left px-5 py-4 rounded-lg transition-all duration-200 border font-medium ${
                       selectedAnswer === idx
                         ? idx === card.quizQuestion?.correct
-                          ? 'bg-green-500/20 border-green-500 text-green-300'
-                          : 'bg-red-500/20 border-red-500 text-red-300'
-                        : 'bg-neutral-700 border-neutral-600 hover:border-accent/40'
+                          ? 'bg-green-500/20 border-green-500/60 text-green-300'
+                          : 'bg-red-500/20 border-red-500/60 text-red-300'
+                        : 'bg-neutral-800/50 border-neutral-700/50 text-slate-200 hover:bg-neutral-800/80 hover:border-neutral-600/70'
                     }`}
                   >
                     {option}
@@ -162,28 +164,28 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
                 ))}
               </div>
               {selectedAnswer !== null && selectedAnswer === card.quizQuestion.correct && (
-                <p className="text-green-400 mt-4 flex items-center gap-2">
-                  <Check size={16} /> Correct!
-                </p>
+                <div className="mt-4 flex items-center gap-2 text-green-400 font-semibold bg-green-500/10 border border-green-500/30 rounded-lg p-3">
+                  <CheckCircle2 size={18} /> Correct!
+                </div>
               )}
             </div>
           )}
 
           {card.interactionType === 'reflection' && (
-            <div>
-              <p className="font-semibold text-slate-200 mb-4 break-words">
+            <div className="space-y-4">
+              <p className="font-semibold text-slate-200 text-lg">
                 {card.interactionData?.prompt}
               </p>
               <textarea
                 value={reflectionText}
                 onChange={(e) => setReflectionText(e.target.value)}
                 placeholder="Write your reflection here..."
-                className="w-full px-4 py-3 bg-neutral-700 border border-neutral-600 rounded-lg text-slate-200 placeholder-slate-500 focus:border-accent/40 focus:outline-none resize-none h-32"
+                className="w-full px-5 py-4 bg-neutral-800/50 border border-neutral-700/50 rounded-lg text-slate-200 placeholder-slate-500 focus:border-accent/40 focus:outline-none focus:ring-1 focus:ring-accent/20 resize-none h-40 font-sans"
               />
               <button
                 onClick={handleReflectionSubmit}
                 disabled={!reflectionText.trim()}
-                className="mt-4 px-4 py-2 bg-accent/20 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all disabled:opacity-50 text-accent"
+                className="w-full px-5 py-3 bg-accent/20 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-accent font-semibold"
               >
                 Save Reflection
               </button>
@@ -191,17 +193,17 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
           )}
 
           {card.interactionType === 'drag-drop' && card.interactionData?.pairs && (
-            <div>
-              <p className="font-semibold text-slate-200 mb-4 break-words">
+            <div className="space-y-6">
+              <p className="font-semibold text-slate-200 text-lg">
                 {card.interactionData.question}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {card.interactionData.pairs.map((pair: any, idx: number) => (
-                  <div key={idx} className="text-center min-w-0">
-                    <div className="px-3 py-2 bg-neutral-700 rounded-lg border border-neutral-600 text-sm text-slate-300 mb-2 break-words">
+                  <div key={idx} className="text-center space-y-2">
+                    <div className="px-4 py-3 bg-neutral-800/50 rounded-lg border border-neutral-700/50 text-sm font-medium text-slate-300">
                       {pair.item}
                     </div>
-                    <div className="px-3 py-2 bg-accent/20 rounded-lg border border-accent/40 text-sm text-accent break-words">
+                    <div className="px-4 py-3 bg-accent/15 rounded-lg border border-accent/30 text-sm font-medium text-accent">
                       {pair.practice}
                     </div>
                   </div>
@@ -209,7 +211,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
               </div>
               <button
                 onClick={triggerCompletion}
-                className="mt-4 w-full px-4 py-2 bg-accent/20 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all text-accent"
+                className="w-full px-5 py-3 bg-accent/20 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all text-accent font-semibold"
               >
                 Mark as Understood
               </button>
@@ -221,7 +223,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
         {!isCompleted && card.interactionType === 'text' && (
           <button
             onClick={triggerCompletion}
-            className="w-full px-4 py-3 bg-gradient-to-r from-accent/20 to-accent/10 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all font-semibold text-accent hover:text-accent-light"
+            className="w-full px-5 py-4 bg-accent/20 border border-accent/40 rounded-lg hover:bg-accent/30 transition-all font-semibold text-accent text-base hover:shadow-lg hover:shadow-accent/10"
           >
             Continue Reading
           </button>
