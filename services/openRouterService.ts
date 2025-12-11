@@ -194,3 +194,31 @@ export function buildMessagesWithSystem(
     ...conversationMessages
   ];
 }
+
+/**
+ * Generate a print report using Deepseek-v3.2-speciale
+ */
+export async function callDeepseekReport(dataText: string): Promise<string> {
+  const messages: OpenRouterMessage[] = [
+    {
+      role: 'system',
+      content: 'You are an analysis assistant that generates concise practice reports. Analyze the provided user practice data and generate a brief, actionable report. Focus on patterns, progress, and recommendations.'
+    },
+    {
+      role: 'user',
+      content: `Please analyze this practice data and generate a concise report with insights and recommendations:\n\n${dataText}`
+    }
+  ];
+
+  const response = await generateOpenRouterResponse(messages, undefined, {
+    model: 'deepseek/deepseek-v3.2-speciale',
+    maxTokens: 2000,
+    temperature: 0.7
+  });
+
+  if (!response.success) {
+    throw new Error(`Report generation failed: ${response.error}`);
+  }
+
+  return response.text;
+}
