@@ -41,6 +41,7 @@ const LibraryTab = lazy(() => import('./components/tabs/LibraryTab.tsx'));
 const OutroTab = lazy(() => import('./components/tabs/OutroTab.tsx'));
 const JournalTab = lazy(() => import('./components/tabs/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./components/tabs/JourneyTab.tsx'));
+const PrintReportTab = lazy(() => import('./components/tabs/PrintReportTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./components/visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 // Lazy-loaded Modal Components
