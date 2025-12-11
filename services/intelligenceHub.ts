@@ -87,11 +87,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
         model: 'openai/gpt-oss-120b',
         maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
         temperature: 0.3,
-        reasoning: { enabled: true },
-        provider: {
-          quantizations: ['bf16'],
-          sort: 'throughput'
-        }
+        reasoning: { enabled: true }
       }
     );
 

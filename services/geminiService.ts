@@ -57,10 +57,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
         }
       ],
       temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: {
-        quantizations: ['bf16']
-      }
+      max_tokens: maxTokens
     });
     return response.choices[0]?.message?.content || '';
   } catch (error) {

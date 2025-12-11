@@ -118,11 +118,7 @@ export async function generateInsightFromSession(
           model: 'x-ai/grok-4.1-fast',
           maxTokens: 3000,
           temperature: 0.3,
-          reasoning: { enabled: true },
-          provider: {
-            quantizations: ['bf16'],
-            sort: 'throughput'
-          }
+          reasoning: { enabled: true }
         }
       );
 

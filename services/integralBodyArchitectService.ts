@@ -63,11 +63,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       const response = await generateOpenRouterResponse(messages, undefined, {
         model: QWEN_FAST_MODEL,
         maxTokens: 16000,
-        temperature: 0.7,
-        provider: {
-          quantizations: ['fp8'],
-          sort: 'latency'
-        }
+        temperature: 0.7
       });
 
       if (!response.success) {
