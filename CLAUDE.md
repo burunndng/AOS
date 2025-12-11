@@ -331,13 +331,13 @@ All data is stored in the browser's localStorage:
 | JSON schema calls | Grok 4.1 Fast | Gemini 2.5 | `callGrokThenGeminiJson<T>()` |
 | Text generation | Grok 4.1 Fast | Gemini 2.5 | `generateText()` |
 | Intelligence Hub | GPT-OSS-120 | None | `getIntelligentGuidance()` |
-| TTS | Gemini only | None | `generateSpeechFromText()` |
-| Voice dialogue | Gemini only | None | Native audio model |
-| Practice scripts | Gemini only | None | `generatePracticeScript()` |
-| IFS analysis | Gemini only | None | `extractPartInfo()` |
-| IFS synthesis | Gemini only | None | `summarizeIFSSession()` |
+| Practice scripts | Grok 4.1 Fast | None | `generatePracticeScript()` |
+| IFS analysis | Grok 4.1 Fast | None | `extractPartInfo()` |
+| IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
+| TTS | **DISABLED** | None | `generateSpeechFromText()` |
+| Voice dialogue | **DISABLED** | None | IFSWizard voice mode |
 
-**35+ features** use Grok 4.1 primary with automatic Gemini fallback. See `geminiService.ts` for full list.
+**38+ features** use Grok 4.1 (all features migrated from Gemini). Audio features temporarily disabled.
 
 ### Model Details
 
@@ -351,10 +351,15 @@ All data is stored in the browser's localStorage:
 | Google | `gemini-2.5-flash-preview-tts` | Text-to-speech |
 | Google | `gemini-2.5-flash-native-audio-preview-09-2025` | Voice dialogue |
 
-### 3 Gemini-Primary Functions (no Grok fallback)
-- `generatePracticeScript()` - Guided meditation script generation
-- `extractPartInfo()` - IFS parts analysis
-- `summarizeIFSSession()` - IFS session synthesis
+### DEPRECATED: Former Gemini-Only Functions (Now Migrated to Grok 4.1)
+~~All functions now use Grok 4.1 via OpenRouter as primary provider~~
+- `generatePracticeScript()` - Now uses Grok 4.1 (was gemini-2.5-flash)
+- `extractPartInfo()` - Now uses Grok 4.1 (was gemini-2.5-flash-lite)
+- `summarizeIFSSession()` - Now uses Grok 4.1 (was gemini-2.5-pro)
+
+### Disabled Features (Require Gemini API)
+- `generateSpeechFromText()` - TTS feature (no Grok alternative)
+- IFSWizard voice mode - Real-time voice dialogue (no Grok alternative)
 
 ### Intelligence Hub
 
@@ -649,8 +654,11 @@ PORT=3001                   # Express server port
 ```
 
 **Required for Production:**
-- `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for 35+ features
-- `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails, required for audio models
+- `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for ALL features (38+)
+
+**Optional (with degraded functionality):**
+- `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails, enables audio features (TTS, voice dialogue)
+  - **If unavailable**: Audio features disabled, text-based features work normally
 
 **Not Needed (features non-functional):**
 - `DATABASE_URL` - PostgreSQL not connected
@@ -746,8 +754,9 @@ PORT=3001                   # Express server port
 - **Frontend**: Fully functional, all navigation and UI works
 
 ### Other Notes
-- **Grok 4.1 primary**: 35+ features use Grok 4.1; ensure `OPENROUTER_API_KEY` is set
-- **Audio models Gemini-only**: `generateSpeechFromText()` and voice dialogue require `GEMINI_API_KEY`
+- **Grok 4.1 primary**: ALL 38+ features now use Grok 4.1; ensure `OPENROUTER_API_KEY` is set
+- **Audio features disabled**: TTS and voice dialogue disabled without `GEMINI_API_KEY`
+- **Gemini API optional**: Only needed for audio features; all text-based features work with Grok 4.1 only
 - Some documentation files in root directory may be outdated; prefer reading source code
 - TypeScript strict mode not fully enabled; use `npm run type-check` before committing
 - localStorage has ~5-10MB limit per origin; large session histories may need cleanup
@@ -795,12 +804,24 @@ PORT=3001                   # Express server port
 
 ### December 2025
 
-**Grok 4.1 Primary LLM Migration**
-- 35+ features now use Grok 4.1 Fast (via OpenRouter) as primary LLM
+**Complete Grok 4.1 Migration (December 11, 2025)**
+- ALL 38+ features now use Grok 4.1 Fast exclusively (no Gemini dependencies)
+- Migrated former Gemini-only functions to Grok 4.1:
+  - `generatePracticeScript()` (was gemini-2.5-flash)
+  - `extractPartInfo()` (was gemini-2.5-flash-lite)
+  - `summarizeIFSSession()` (was gemini-2.5-pro)
+- Audio features temporarily disabled (no Grok alternative available):
+  - `generateSpeechFromText()` - TTS feature
+  - IFSWizard voice mode - Real-time voice dialogue
+- `GEMINI_API_KEY` now optional (only needed for audio features)
+- All text-based wizards and features work with `OPENROUTER_API_KEY` only
+
+**Grok 4.1 Primary LLM Migration (Earlier December 2025)**
+- 35+ features migrated to use Grok 4.1 Fast (via OpenRouter) as primary LLM
 - Automatic fallback to Gemini 2.5 (flash, flash-lite, or pro) on errors
 - Helper functions: `callOpenRouterGrokPrimary()`, `callGrokThenGeminiJson<T>()`, `callGeminiFallback()`
-- 3 Gemini-primary exceptions: `generatePracticeScript()`, `extractPartInfo()`, `summarizeIFSSession()`
-- Audio models remain Gemini-only (TTS and voice dialogue)
+- 3 Gemini-primary exceptions existed (now migrated as of Dec 11)
+- Audio models remained Gemini-only (now disabled as of Dec 11)
 
 **Component Directory Restructuring**
 - Reorganized 79 components into domain-based subdirectories

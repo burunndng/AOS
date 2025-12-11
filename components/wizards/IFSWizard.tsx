@@ -536,12 +536,19 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   };
 
   const startMicrophone = async () => {
+    // DISABLED: Voice mode requires Gemini API which is currently unavailable
+    setError('Voice mode is temporarily unavailable. Gemini API access is required for real-time voice dialogue. Please use text mode instead.');
+    setConnectionState('error');
+    return;
+
+    // Original implementation disabled below
+    /*
     if (connectionState === 'connected') return;
 
     setConnectionState('connecting');
     // FIX: Use setError hook to update error state
     setError('');
-    
+
     try {
       inputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
       outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
@@ -719,13 +726,14 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
         },
       });
       sessionPromiseRef.current = sessionPromise;
-      
+
     } catch (e) {
       console.error('Failed to start microphone or connect to AI:', e);
       // FIX: Use setError hook to update error state
       setError(`Failed to start: ${e instanceof Error ? e.message : 'unknown error'}`);
       setConnectionState('error');
     }
+    */
   };
 
   const stopMicrophone = () => {
