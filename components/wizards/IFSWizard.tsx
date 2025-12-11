@@ -964,7 +964,7 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
               </div>
             </div>
           )}
-          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving || connectionState !== 'idle'}>
+          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving}>
             Save Draft & Exit
           </button>
           <div className="flex gap-3">
