@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
-import { generateSpeechFromText } from '../../services/geminiService.ts';
+import { LMNTSession } from '../../services/lmntService.ts';
 import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
 import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../../constants.ts';
 
@@ -298,7 +298,59 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     setError('');
     try {
       const fullScriptText = practice.script.map(s => s.instruction).join('\n\n');
-      const base64 = await generateSpeechFromText(fullScriptText);
+
+      // Generate audio using LMNT TTS
+      const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
+      if (!lmntApiKey) {
+        throw new Error('VITE_LMNT_API_KEY not set. Add it to your environment variables.');
+      }
+
+      // Collect all audio chunks
+      const audioChunks: ArrayBuffer[] = [];
+
+      const lmntSession = new LMNTSession(
+        {
+          apiKey: lmntApiKey,
+          voice: 'lily', // Calm, therapeutic voice
+          format: 'pcm_s16le',
+          sampleRate: 24000,
+          returnExtras: false,
+        },
+        {
+          onAudio: (audioData) => {
+            audioChunks.push(audioData);
+          },
+          onError: (error) => {
+            console.error('[SomaticGenerator] LMNT error:', error);
+          },
+        }
+      );
+
+      await lmntSession.connect();
+      lmntSession.sendText(fullScriptText);
+      lmntSession.finish();
+
+      // Wait for audio to complete
+      await new Promise<void>((resolve) => {
+        const checkInterval = setInterval(() => {
+          if (lmntSession.isConnected() === false) {
+            clearInterval(checkInterval);
+            resolve();
+          }
+        }, 100);
+      });
+
+      // Concatenate all audio chunks
+      const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+      const combined = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const chunk of audioChunks) {
+        combined.set(new Uint8Array(chunk), offset);
+        offset += chunk.byteLength;
+      }
+
+      // Convert to base64
+      const base64 = btoa(String.fromCharCode(...combined));
       setAudioBase64(base64);
     } catch(e) {
       setError(e instanceof Error ? e.message : "Failed to generate audio.");
