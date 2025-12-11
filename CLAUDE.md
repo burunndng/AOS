@@ -653,7 +653,7 @@ throw new Error(`Failed to load practice ${practiceId}: ${error.message}`);
 Copy `.env.example` to `.env.local` and populate:
 ```
 OPENROUTER_API_KEY=...      # REQUIRED: Primary LLM provider (Grok 4.1) + Intelligence Hub
-LMNT_API_KEY=...            # REQUIRED for IFS voice mode: Text-to-speech via LMNT
+VITE_LMNT_API_KEY=...       # REQUIRED for IFS voice mode: Text-to-speech via LMNT (frontend)
 GEMINI_API_KEY=...          # Optional: Fallback LLM provider for Grok failures
 GROQ_API_KEY=...            # Optional: Fast chatbot inference (if using Groq)
 NODE_ENV=development        # or production
@@ -664,7 +664,7 @@ PORT=3001                   # Express server port
 - `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for ALL features (38+)
 
 **Required for Voice Mode:**
-- `LMNT_API_KEY` - IFS Wizard voice mode TTS (Web Speech API for STT is built into browser)
+- `VITE_LMNT_API_KEY` - IFS Wizard voice mode TTS (must have `VITE_` prefix for browser access)
 
 **Optional:**
 - `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails

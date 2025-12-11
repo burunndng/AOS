@@ -545,9 +545,9 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
       outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
 
       // Initialize LMNT WebSocket for TTS
-      const lmntApiKey = process.env.LMNT_API_KEY;
+      const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
       if (!lmntApiKey) {
-        throw new Error('LMNT_API_KEY environment variable is not set');
+        throw new Error('VITE_LMNT_API_KEY environment variable is not set. Add it to your Vercel environment variables.');
       }
 
       lmntSessionRef.current = new LMNTSession(
