@@ -414,11 +414,8 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
       setIsAnalyzingPartProfile(false);
       setPhaseSuggestion(null);
       setSummaryData(null);
-      setUserSpeechInput('');
       setError(null);
-      setConnectionState('idle');
       setRagSyncing(false);
-      setIsPlaying(false);
     }
   }, [draft, insightContext]);
 
