@@ -317,6 +317,7 @@ export interface BiasDetectiveSession {
     date: string;
     currentStep: string;
     decisionText: string;
+    decision?: string; // Alias for sessionSummarizer compatibility
     reasoning: string;
     discoveryAnswers: DiscoveryAnswers;
     identifiedBiases: IdentifiedBias[];
@@ -670,8 +671,10 @@ export interface AttachmentAssessmentSession {
     avoidance: number;
   };
   style: 'secure' | 'anxious' | 'avoidant' | 'fearful';
+  assessedStyle?: 'secure' | 'anxious' | 'avoidant' | 'fearful'; // For sessionSummarizer compatibility
   description: string;
   notes?: string;
+  linkedInsightId?: string; // Links to Intelligence Hub insight
 }
 
 // Relational Pattern Tracking Types
@@ -707,6 +710,7 @@ export interface RelationalPatternSession {
     recommendations: string[];
   };
   notes?: string;
+  linkedInsightId?: string; // Links to Intelligence Hub insight
 }
 
 // Role Alignment Session
