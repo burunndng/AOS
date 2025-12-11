@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as geminiService from '../../services/geminiService.ts';
+import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
 interface GuidedPracticeGeneratorProps {
@@ -419,13 +420,65 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
     try {
       let audioDataToPlay = currentPractice.audioBase64;
   
-      // If audio data is missing, generate it on-the-fly.
+      // If audio data is missing, generate it on-the-fly using LMNT TTS
       if (!audioDataToPlay) {
         setIsLoading(true);
         setError('');
         try {
-          const newAudioBase64 = await geminiService.generateSpeechFromText(currentPractice.script);
+          // Generate audio using LMNT TTS
+          const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
+          if (!lmntApiKey) {
+            throw new Error('VITE_LMNT_API_KEY not set. Add it to your environment variables.');
+          }
+
+          // Collect all audio chunks
+          const audioChunks: ArrayBuffer[] = [];
+
+          const lmntSession = new LMNTSession(
+            {
+              apiKey: lmntApiKey,
+              voice: 'lily', // Calm, therapeutic voice
+              format: 'pcm_s16le',
+              sampleRate: 24000,
+              returnExtras: false,
+            },
+            {
+              onAudio: (audioData) => {
+                audioChunks.push(audioData);
+              },
+              onError: (error) => {
+                console.error('[GuidedPractice] LMNT error:', error);
+              },
+            }
+          );
+
+          await lmntSession.connect();
+          lmntSession.sendText(currentPractice.script);
+          lmntSession.finish();
+
+          // Wait for audio to complete
+          await new Promise<void>((resolve) => {
+            const checkInterval = setInterval(() => {
+              if (lmntSession.isConnected() === false) {
+                clearInterval(checkInterval);
+                resolve();
+              }
+            }, 100);
+          });
+
+          // Concatenate all audio chunks
+          const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+          const combined = new Uint8Array(totalLength);
+          let offset = 0;
+          for (const chunk of audioChunks) {
+            combined.set(new Uint8Array(chunk), offset);
+            offset += chunk.byteLength;
+          }
+
+          // Convert to base64
+          const newAudioBase64 = btoa(String.fromCharCode(...combined));
           audioDataToPlay = newAudioBase64;
+
           const updatedPractice = { ...currentPractice, audioBase64: newAudioBase64 };
           setCurrentPractice(updatedPractice);
           setGeneratedPractices(prev => prev.map(p => p.id === updatedPractice.id ? updatedPractice : p));
