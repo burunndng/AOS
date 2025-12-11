@@ -334,31 +334,39 @@ All data is stored in the browser's localStorage:
 | Practice scripts | Grok 4.1 Fast | None | `generatePracticeScript()` |
 | IFS analysis | Grok 4.1 Fast | None | `extractPartInfo()` |
 | IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
+| Dynamic Workout | Grok 4.1 Fast | Gemini 2.5 Lite | `generateDynamicWorkout()` |
+| Somatic Practice | Grok 4.1 Thinking | GPT-OSS-120 | `generateSomaticScript()` |
+| Integral Body Plan | Grok 4.1 Thinking | Qwen 3 Fast | `generateIntegralWeeklyPlan()` |
+| Bioenergetics Chat | Qwen 3 Next | DeepSeek V3 | `generateBioenergeneticsChatbotResponse()` |
 | TTS (all features) | LMNT | None | LMNT WebSocket API |
 | IFS Wizard | Grok 4.1 + LMNT | None | Text chat + optional TTS |
 | Bias Finder TTS | LMNT | None | `generateAudioForBiasFinder()` |
 | Practice Chatbot | DISABLED | None | Awaiting LMNT migration |
 
-**ALL 38+ features** now use Grok 4.1 for LLM. LMNT used for all TTS. Gemini completely optional (fallback only).
-**NO wizards or components use Gemini models directly** - only as automatic fallback when Grok 4.1 fails.
+**ALL 40+ features** now use Grok 4.1 or other OpenRouter models for LLM. LMNT used for all TTS. Gemini completely optional (fallback only).
+**NO wizards or components use Gemini models directly** - only as automatic fallback when primary models fail.
 
 ### Model Details
 
 | Provider | Model | Use |
 |----------|-------|-----|
-| OpenRouter | `x-ai/grok-4.1-fast` | Primary LLM (35+ features) |
-| OpenRouter | GPT-OSS-120 | Intelligence Hub synthesis |
-| Google | `gemini-2.5-flash` | Fallback, practice scripts |
-| Google | `gemini-2.5-flash-lite` | IFS parts analysis |
-| Google | `gemini-2.5-pro` | IFS session synthesis |
-| Google | `gemini-2.5-flash-preview-tts` | Text-to-speech |
-| Google | `gemini-2.5-flash-native-audio-preview-09-2025` | Voice dialogue |
+| OpenRouter | `x-ai/grok-4.1-fast` | Primary LLM (35+ cognitive/psychological features) |
+| OpenRouter | `x-ai/grok-4.1-thinking` | Somatic/embodiment planning (body wizards) |
+| OpenRouter | GPT-OSS-120 | Intelligence Hub synthesis, fallback |
+| OpenRouter | `qwen/qwen3-30b-a3b-instruct-2507` | Integral Body Architect fallback |
+| OpenRouter | `qwen/qwen3-next-80b-a3b-instruct` | Bioenergetics chatbot primary |
+| OpenRouter | `deepseek/deepseek-v3.2-exp` | Bioenergetics chatbot fallback |
+| Google | `gemini-2.5-flash` | Fallback only (when Grok fails) |
+| Google | `gemini-2.5-flash-lite` | Fallback only (when Grok fails) |
+| Google | `gemini-2.5-pro` | Fallback only (when Grok fails) |
 
-### DEPRECATED: Former Gemini-Only Functions (Now Migrated to Grok 4.1)
-~~All functions now use Grok 4.1 via OpenRouter as primary provider~~
-- `generatePracticeScript()` - Now uses Grok 4.1 (was gemini-2.5-flash)
-- `extractPartInfo()` - Now uses Grok 4.1 (was gemini-2.5-flash-lite)
-- `summarizeIFSSession()` - Now uses Grok 4.1 (was gemini-2.5-pro)
+### DEPRECATED: Former Gemini-Only Functions (Now Migrated)
+~~All functions now use Grok 4.1 or other OpenRouter models as primary provider~~
+- `generatePracticeScript()` - Now uses Grok 4.1 Fast (was gemini-2.5-flash)
+- `extractPartInfo()` - Now uses Grok 4.1 Fast (was gemini-2.5-flash-lite)
+- `summarizeIFSSession()` - Now uses Grok 4.1 Fast (was gemini-2.5-pro)
+- `generateSomaticScript()` - Now uses Grok 4.1 Thinking (was gemini-robotics-er-1.5-preview)
+- `generateIntegralWeeklyPlan()` - Now uses Grok 4.1 Thinking (was gemini-robotics-er-1.5-preview)
 
 ### Text-to-Speech (LMNT Integration)
 - **All TTS features** now use LMNT WebSocket API:

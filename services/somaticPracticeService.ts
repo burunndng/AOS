@@ -144,38 +144,44 @@ export async function generateSomaticScript(
 
     Return ONLY the JSON object.
     `;
-    
-    const response = await getGeminiClient().models.generateContent({
-        model: 'gemini-robotics-er-1.5-preview',
-        contents: prompt,
-        generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                    title: { type: Type.STRING },
-                    total_duration_minutes: { type: Type.NUMBER },
-                    script: {
-                        type: Type.ARRAY,
-                        items: {
-                            type: Type.OBJECT,
-                            properties: {
-                                instruction: { type: Type.STRING },
-                                duration_seconds: { type: Type.NUMBER },
-                            },
-                            required: ['instruction', 'duration_seconds'],
-                        },
-                    },
-                    safety_notes: { // Add safety notes to the schema
-                        type: Type.ARRAY,
-                        items: { type: Type.STRING },
-                        nullable: true,
-                    },
-                },
-                required: ['title', 'total_duration_minutes', 'script'],
-            },
-        },
-    });
 
-    return JSON.parse(response.text);
+    // Use executeWithFallback for automatic fallback handling (Grok 4.1 Thinking -> GPT-OSS-120)
+    const responseText = await executeWithFallback(
+        'SomaticGenerator',
+        'x-ai/grok-4.1-thinking',
+        async (primaryModel) => {
+            try {
+                const apiPromise = getOpenRouterClient().chat.completions.create({
+                    model: primaryModel,
+                    messages: [
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 8000
+                });
+
+                const timeoutPromise = new Promise<never>((_, reject) =>
+                    setTimeout(() => reject(new Error('Somatic script generation timed out after 60 seconds. Please try again.')), 60000)
+                );
+
+                const response = await Promise.race([apiPromise, timeoutPromise]);
+                return response.choices[0]?.message?.content || '';
+            } catch (error) {
+                if (error instanceof Error && error.message.includes('timed out')) {
+                    throw error;
+                }
+                throw new Error(`Grok 4.1 Thinking failed: ${error instanceof Error ? error.message : String(error)}`);
+            }
+        },
+        async (prompt) => {
+            return await callOpenRouterFallback(prompt, 8000);
+        }
+    );
+
+    // Parse and return JSON
+    const cleanedText = responseText.replace(/```json\n?|\n?```/g, '').trim();
+    return JSON.parse(cleanedText);
 }

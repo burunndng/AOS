@@ -7,10 +7,10 @@ import {
   PersonalizationSummary
 } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
-import { getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
-// Gemini Robotics model (primary)
-const GEMINI_ROBOTICS_MODEL = 'models/gemini-robotics-er-1.5-preview';
+// Primary model: Grok 4.1 Thinking
+const PRIMARY_MODEL = 'x-ai/grok-4.1-thinking';
 
 interface GeneratePlanInput {
   goalStatement: string;
@@ -27,25 +27,28 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Gemini Robotics first
+  // Try Grok 4.1 Thinking first
   try {
-    console.log('[IntegralArchitect] Trying Gemini Robotics model:', GEMINI_ROBOTICS_MODEL);
+    console.log('[IntegralArchitect] Trying Grok 4.1 Thinking model:', PRIMARY_MODEL);
 
-    const gemini = getGeminiClient();
-    const response = await gemini.models.generateContent({
-      model: GEMINI_ROBOTICS_MODEL,
-      contents: `You are an expert weekly planner. Return ONLY valid JSON with no markdown.\n\n${prompt}`,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 16000,
-      }
+    const openRouter = getOpenRouterClient();
+    const response = await openRouter.chat.completions.create({
+      model: PRIMARY_MODEL,
+      messages: [
+        {
+          role: 'user',
+          content: `You are an expert weekly planner. Return ONLY valid JSON with no markdown.\n\n${prompt}`
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: 16000
     });
 
-    jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Gemini Robotics response received, length:', jsonText.length);
+    jsonText = response.choices[0]?.message?.content?.trim() || '';
+    console.log('[IntegralArchitect] ✅ Grok 4.1 Thinking response received, length:', jsonText.length);
 
-  } catch (geminiError) {
-    console.warn('[IntegralArchitect] ⚠️ Gemini Robotics failed, falling back to Qwen:', geminiError instanceof Error ? geminiError.message : geminiError);
+  } catch (grokError) {
+    console.warn('[IntegralArchitect] ⚠️ Grok 4.1 Thinking failed, falling back to Qwen:', grokError instanceof Error ? grokError.message : grokError);
 
     // Fallback to Qwen via OpenRouter
     try {
@@ -74,8 +77,8 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
 
     } catch (qwenError) {
-      console.error('[IntegralArchitect] ❌ Both Gemini and Qwen failed');
-      throw new Error(`Failed to generate plan with both models: Gemini error: ${geminiError instanceof Error ? geminiError.message : geminiError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
+      console.error('[IntegralArchitect] ❌ Both Grok 4.1 Thinking and Qwen failed');
+      throw new Error(`Failed to generate plan with both models: Grok error: ${grokError instanceof Error ? grokError.message : grokError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
     }
   }
 
