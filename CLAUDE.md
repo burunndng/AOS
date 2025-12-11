@@ -357,9 +357,15 @@ All data is stored in the browser's localStorage:
 - `extractPartInfo()` - Now uses Grok 4.1 (was gemini-2.5-flash-lite)
 - `summarizeIFSSession()` - Now uses Grok 4.1 (was gemini-2.5-pro)
 
-### Disabled Features (Require Gemini API)
-- `generateSpeechFromText()` - TTS feature (no Grok alternative)
-- IFSWizard voice mode - Real-time voice dialogue (no Grok alternative)
+### Voice Mode (LMNT Integration)
+- IFSWizard voice mode now uses:
+  - **Web Speech API** for speech-to-text (browser built-in)
+  - **Grok 4.1** for conversation/LLM responses
+  - **LMNT WebSocket** for text-to-speech output
+- Requires `LMNT_API_KEY` environment variable
+
+### Disabled Features (No Alternative Available)
+- `generateSpeechFromText()` - Standalone TTS function (use LMNT service directly instead)
 
 ### Intelligence Hub
 
@@ -647,7 +653,8 @@ throw new Error(`Failed to load practice ${practiceId}: ${error.message}`);
 Copy `.env.example` to `.env.local` and populate:
 ```
 OPENROUTER_API_KEY=...      # REQUIRED: Primary LLM provider (Grok 4.1) + Intelligence Hub
-GEMINI_API_KEY=...          # REQUIRED: Fallback LLM provider for Grok failures + audio
+LMNT_API_KEY=...            # REQUIRED for IFS voice mode: Text-to-speech via LMNT
+GEMINI_API_KEY=...          # Optional: Fallback LLM provider for Grok failures
 GROQ_API_KEY=...            # Optional: Fast chatbot inference (if using Groq)
 NODE_ENV=development        # or production
 PORT=3001                   # Express server port
@@ -656,9 +663,13 @@ PORT=3001                   # Express server port
 **Required for Production:**
 - `OPENROUTER_API_KEY` - Grok 4.1 Fast is primary for ALL features (38+)
 
-**Optional (with degraded functionality):**
-- `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails, enables audio features (TTS, voice dialogue)
-  - **If unavailable**: Audio features disabled, text-based features work normally
+**Required for Voice Mode:**
+- `LMNT_API_KEY` - IFS Wizard voice mode TTS (Web Speech API for STT is built into browser)
+
+**Optional:**
+- `GEMINI_API_KEY` - Fallback for when Grok 4.1 fails
+  - **If unavailable**: Fallback disabled, Grok 4.1 errors will fail
+- `GROQ_API_KEY` - For Groq-based chatbots (if used)
 
 **Not Needed (features non-functional):**
 - `DATABASE_URL` - PostgreSQL not connected
@@ -804,16 +815,23 @@ PORT=3001                   # Express server port
 
 ### December 2025
 
+**LMNT Voice Mode Integration (December 11, 2025)**
+- Replaced Gemini Live with modular voice architecture for IFS Wizard:
+  - **Web Speech API** for speech-to-text (browser built-in, no API key needed)
+  - **Grok 4.1** for conversation/LLM responses (via OpenRouter)
+  - **LMNT WebSocket API** for text-to-speech output (ultra-low latency)
+- Created new `lmntService.ts` with LMNTSession class for WebSocket management
+- Voice mode now works independently of Gemini API
+- Requires `LMNT_API_KEY` environment variable for voice mode
+- Better architecture: separate STT, LLM, and TTS components
+
 **Complete Grok 4.1 Migration (December 11, 2025)**
 - ALL 38+ features now use Grok 4.1 Fast exclusively (no Gemini dependencies)
 - Migrated former Gemini-only functions to Grok 4.1:
   - `generatePracticeScript()` (was gemini-2.5-flash)
   - `extractPartInfo()` (was gemini-2.5-flash-lite)
   - `summarizeIFSSession()` (was gemini-2.5-pro)
-- Audio features temporarily disabled (no Grok alternative available):
-  - `generateSpeechFromText()` - TTS feature
-  - IFSWizard voice mode - Real-time voice dialogue
-- `GEMINI_API_KEY` now optional (only needed for audio features)
+- `GEMINI_API_KEY` now optional (only needed as fallback)
 - All text-based wizards and features work with `OPENROUTER_API_KEY` only
 
 **Grok 4.1 Primary LLM Migration (Earlier December 2025)**
