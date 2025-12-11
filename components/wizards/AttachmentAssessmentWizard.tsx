@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AttachmentAssessmentSession } from '../../types.ts';
+import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
 import { X, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
@@ -8,11 +8,13 @@ interface AttachmentAssessmentWizardProps {
   onClose: () => void;
   onComplete: (session: AttachmentAssessmentSession) => void;
   userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'intro' | 'questions' | 'results';
 
-export default function AttachmentAssessmentWizard({ onClose, onComplete, userId }: AttachmentAssessmentWizardProps) {
+export default function AttachmentAssessmentWizard({ onClose, onComplete, userId, insightContext, markInsightAsAddressed }: AttachmentAssessmentWizardProps) {
   const [step, setStep] = useState<WizardStep>('intro');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -53,11 +55,19 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
       answers,
       scores,
       style: result.style,
+      assessedStyle: result.style, // For sessionSummarizer compatibility
       description: result.description,
+      linkedInsightId: insightContext?.id, // Link to Intelligence Hub insight
     };
 
     onComplete(session);
     handleCompleteWithRAG(session);
+
+    // Mark insight as addressed in Intelligence Hub
+    if (session.linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(session.linkedInsightId, 'Attachment Assessment', session.id);
+    }
+
     setStep('results');
   };
 
