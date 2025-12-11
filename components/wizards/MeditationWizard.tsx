@@ -89,7 +89,38 @@ export default function MeditationWizard({ onClose, insightContext, markInsightA
 
     const report = meditationRecommender.generateReport(meditationPractices, userProfile);
     setRecommendations(report);
+
+    // Save minimal session to localStorage (just completion status)
+    saveMinimalSession(report);
+
     setStep('results');
+  };
+
+  const saveMinimalSession = (report: RecommendationReport) => {
+    const sessionId = `meditation-${Date.now()}`;
+    const session = {
+      id: sessionId,
+      date: new Date().toISOString(),
+      completed: true,
+      linkedInsightId: insightContext?.id,
+      selectedMeditation: {
+        name: report.topRecommendation.practice.name,
+      },
+    };
+
+    // Save to localStorage
+    try {
+      const existing = JSON.parse(localStorage.getItem('meditationWizardSessions') || '[]');
+      localStorage.setItem('meditationWizardSessions', JSON.stringify([...existing, session]));
+      console.log('[MeditationWizard] Session saved');
+
+      // Mark insight as addressed in Intelligence Hub
+      if (session.linkedInsightId && markInsightAsAddressed) {
+        markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
+      }
+    } catch (error) {
+      console.error('[MeditationWizard] Failed to save session:', error);
+    }
   };
 
   const renderWelcome = () => (

@@ -128,7 +128,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
           triggerDescription: session.triggerDescription || '',
           dialogue: session.dialogue || '',
           embodiment: session.embodiment || '',
-          integration: session.integration || '',
+          integration: integrationPlan.reowningStatement || '', // Populate from integration plan
           faceItAnalysis: faceItAnalysis as FaceItAnalysis,
           dialogueTranscript,
           embodimentAnalysis: embodimentAnalysis as EmbodimentAnalysis,
@@ -154,7 +154,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
             triggerDescription: session.triggerDescription || '',
             dialogue: session.dialogue || '',
             embodiment: session.embodiment || '',
-            integration: session.integration || '',
+            integration: integrationPlan.reowningStatement || '', // Populate from integration plan
             faceItAnalysis: faceItAnalysis as FaceItAnalysis,
             dialogueTranscript,
             embodimentAnalysis: embodimentAnalysis as EmbodimentAnalysis,
