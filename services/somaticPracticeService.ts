@@ -144,10 +144,10 @@ export async function generateSomaticScript(
     Return ONLY the JSON object.
     `;
 
-    // Use executeWithFallback for automatic fallback handling (Grok 4.1 Thinking -> GPT-OSS-120)
+    // Use executeWithFallback for automatic fallback handling (Grok 4.1 Fast with reasoning -> GPT-OSS-120)
     const responseText = await executeWithFallback(
         'SomaticGenerator',
-        'x-ai/grok-4.1-thinking',
+        'x-ai/grok-4.1-fast',
         async (primaryModel) => {
             try {
                 const apiPromise = getOpenRouterClient().chat.completions.create({
@@ -159,7 +159,8 @@ export async function generateSomaticScript(
                         }
                     ],
                     temperature: 0.7,
-                    max_tokens: 8000
+                    max_tokens: 8000,
+                    reasoning: { enabled: true }
                 });
 
                 const timeoutPromise = new Promise<never>((_, reject) =>
@@ -172,7 +173,7 @@ export async function generateSomaticScript(
                 if (error instanceof Error && error.message.includes('timed out')) {
                     throw error;
                 }
-                throw new Error(`Grok 4.1 Thinking failed: ${error instanceof Error ? error.message : String(error)}`);
+                throw new Error(`Grok 4.1 Fast failed: ${error instanceof Error ? error.message : String(error)}`);
             }
         },
         async (prompt) => {

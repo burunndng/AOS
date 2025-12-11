@@ -9,8 +9,8 @@ import {
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
 import { getOpenRouterClient } from './apiClientFactory';
 
-// Primary model: Grok 4.1 Thinking
-const PRIMARY_MODEL = 'x-ai/grok-4.1-thinking';
+// Primary model: Grok 4.1 Fast with reasoning enabled
+const PRIMARY_MODEL = 'x-ai/grok-4.1-fast';
 
 interface GeneratePlanInput {
   goalStatement: string;
@@ -27,9 +27,9 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Grok 4.1 Thinking first
+  // Try Grok 4.1 Fast with reasoning enabled first
   try {
-    console.log('[IntegralArchitect] Trying Grok 4.1 Thinking model:', PRIMARY_MODEL);
+    console.log('[IntegralArchitect] Trying Grok 4.1 Fast with reasoning:', PRIMARY_MODEL);
 
     const openRouter = getOpenRouterClient();
     const response = await openRouter.chat.completions.create({
@@ -41,14 +41,15 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
         }
       ],
       temperature: 0.7,
-      max_tokens: 16000
+      max_tokens: 16000,
+      reasoning: { enabled: true }
     });
 
     jsonText = response.choices[0]?.message?.content?.trim() || '';
-    console.log('[IntegralArchitect] ✅ Grok 4.1 Thinking response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Grok 4.1 Fast response received, length:', jsonText.length);
 
   } catch (grokError) {
-    console.warn('[IntegralArchitect] ⚠️ Grok 4.1 Thinking failed, falling back to Qwen:', grokError instanceof Error ? grokError.message : grokError);
+    console.warn('[IntegralArchitect] ⚠️ Grok 4.1 Fast failed, falling back to Qwen:', grokError instanceof Error ? grokError.message : grokError);
 
     // Fallback to Qwen via OpenRouter
     try {
@@ -77,7 +78,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
 
     } catch (qwenError) {
-      console.error('[IntegralArchitect] ❌ Both Grok 4.1 Thinking and Qwen failed');
+      console.error('[IntegralArchitect] ❌ Both Grok 4.1 Fast and Qwen failed');
       throw new Error(`Failed to generate plan with both models: Grok error: ${grokError instanceof Error ? grokError.message : grokError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
     }
   }

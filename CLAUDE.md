@@ -335,8 +335,8 @@ All data is stored in the browser's localStorage:
 | IFS analysis | Grok 4.1 Fast | None | `extractPartInfo()` |
 | IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
 | Dynamic Workout | Grok 4.1 Fast | Gemini 2.5 Lite | `generateDynamicWorkout()` |
-| Somatic Practice | Grok 4.1 Thinking | GPT-OSS-120 | `generateSomaticScript()` |
-| Integral Body Plan | Grok 4.1 Thinking | Qwen 3 Fast | `generateIntegralWeeklyPlan()` |
+| Somatic Practice | Grok 4.1 Fast + reasoning | GPT-OSS-120 | `generateSomaticScript()` |
+| Integral Body Plan | Grok 4.1 Fast + reasoning | Qwen 3 Fast | `generateIntegralWeeklyPlan()` |
 | Bioenergetics Chat | Qwen 3 Next | DeepSeek V3 | `generateBioenergeneticsChatbotResponse()` |
 | TTS (all features) | LMNT | None | LMNT WebSocket API |
 | IFS Wizard | Grok 4.1 + LMNT | None | Text chat + optional TTS |
@@ -350,8 +350,8 @@ All data is stored in the browser's localStorage:
 
 | Provider | Model | Use |
 |----------|-------|-----|
-| OpenRouter | `x-ai/grok-4.1-fast` | Primary LLM (35+ cognitive/psychological features) |
-| OpenRouter | `x-ai/grok-4.1-thinking` | Somatic/embodiment planning (body wizards) |
+| OpenRouter | `x-ai/grok-4.1-fast` | Primary LLM (all features) |
+| OpenRouter | `x-ai/grok-4.1-fast` + `reasoning: {enabled: true}` | Somatic/embodiment planning (body wizards) |
 | OpenRouter | GPT-OSS-120 | Intelligence Hub synthesis, fallback |
 | OpenRouter | `qwen/qwen3-30b-a3b-instruct-2507` | Integral Body Architect fallback |
 | OpenRouter | `qwen/qwen3-next-80b-a3b-instruct` | Bioenergetics chatbot primary |
@@ -360,13 +360,15 @@ All data is stored in the browser's localStorage:
 | Google | `gemini-2.5-flash-lite` | Fallback only (when Grok fails) |
 | Google | `gemini-2.5-pro` | Fallback only (when Grok fails) |
 
+**Note on Reasoning Parameter**: Body wizards (Somatic Practice, Integral Body Plan) use Grok 4.1 Fast with `reasoning: { enabled: true }` for enhanced planning capabilities.
+
 ### DEPRECATED: Former Gemini-Only Functions (Now Migrated)
 ~~All functions now use Grok 4.1 or other OpenRouter models as primary provider~~
 - `generatePracticeScript()` - Now uses Grok 4.1 Fast (was gemini-2.5-flash)
 - `extractPartInfo()` - Now uses Grok 4.1 Fast (was gemini-2.5-flash-lite)
 - `summarizeIFSSession()` - Now uses Grok 4.1 Fast (was gemini-2.5-pro)
-- `generateSomaticScript()` - Now uses Grok 4.1 Thinking (was gemini-robotics-er-1.5-preview)
-- `generateIntegralWeeklyPlan()` - Now uses Grok 4.1 Thinking (was gemini-robotics-er-1.5-preview)
+- `generateSomaticScript()` - Now uses Grok 4.1 Fast + reasoning (was gemini-robotics-er-1.5-preview)
+- `generateIntegralWeeklyPlan()` - Now uses Grok 4.1 Fast + reasoning (was gemini-robotics-er-1.5-preview)
 
 ### Text-to-Speech (LMNT Integration)
 - **All TTS features** now use LMNT WebSocket API:
