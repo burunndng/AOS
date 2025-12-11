@@ -334,10 +334,13 @@ All data is stored in the browser's localStorage:
 | Practice scripts | Grok 4.1 Fast | None | `generatePracticeScript()` |
 | IFS analysis | Grok 4.1 Fast | None | `extractPartInfo()` |
 | IFS synthesis | Grok 4.1 Fast | None | `summarizeIFSSession()` |
-| TTS (all wizards) | LMNT | None | LMNT WebSocket API |
+| TTS (all features) | LMNT | None | LMNT WebSocket API |
 | IFS Wizard | Grok 4.1 + LMNT | None | Text chat + optional TTS |
+| Bias Finder TTS | LMNT | None | `generateAudioForBiasFinder()` |
+| Practice Chatbot | DISABLED | None | Awaiting LMNT migration |
 
 **ALL 38+ features** now use Grok 4.1 for LLM. LMNT used for all TTS. Gemini completely optional (fallback only).
+**NO wizards or components use Gemini models directly** - only as automatic fallback when Grok 4.1 fails.
 
 ### Model Details
 
@@ -357,15 +360,18 @@ All data is stored in the browser's localStorage:
 - `extractPartInfo()` - Now uses Grok 4.1 (was gemini-2.5-flash-lite)
 - `summarizeIFSSession()` - Now uses Grok 4.1 (was gemini-2.5-pro)
 
-### Voice Mode (LMNT Integration)
-- IFSWizard voice mode now uses:
-  - **Web Speech API** for speech-to-text (browser built-in)
-  - **Grok 4.1** for conversation/LLM responses
-  - **LMNT WebSocket** for text-to-speech output
-- Requires `LMNT_API_KEY` environment variable
+### Text-to-Speech (LMNT Integration)
+- **All TTS features** now use LMNT WebSocket API:
+  - IFS Wizard (optional TTS toggle)
+  - Guided Practice Generator
+  - Somatic Generator Wizard
+  - Bias Finder Practice Sessions
+- **Text-based interface** with optional AI voice output
+- Requires `VITE_LMNT_API_KEY` environment variable (frontend)
 
 ### Disabled Features (No Alternative Available)
 - `generateSpeechFromText()` - Standalone TTS function (use LMNT service directly instead)
+- `PracticeChatbot` - Voice-based practice coach (temporarily disabled, awaiting LMNT migration)
 
 ### Intelligence Hub
 

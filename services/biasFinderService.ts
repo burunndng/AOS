@@ -748,30 +748,62 @@ Stay analytical but warm. You're a guide, not a robot. Do NOT use markdown forma
 
 /**
  * Generate audio for a text response - used for audio narratives in Bias Finder
- * Integrates with the TTS model to create spoken versions of responses
+ * Uses LMNT WebSocket API for text-to-speech
  */
 export async function generateAudioForBiasFinder(
   text: string,
-  voiceName: string = 'Kore'
+  voiceName: string = 'lily'
 ): Promise<string> {
   try {
-    const response = await (ai.models as any).generateContent({
-      model: 'gemini-2.5-flash-preview-tts',
-      contents: [{ parts: [{ text }] }],
-      generationConfig: {
-        responseModalities: ['audio'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName },
-          },
-        },
+    const apiKey = import.meta.env.VITE_LMNT_API_KEY;
+    if (!apiKey) {
+      throw new Error('LMNT_API_KEY environment variable is not set');
+    }
+
+    const { LMNTSession } = await import('./lmntService');
+    const audioChunks: ArrayBuffer[] = [];
+
+    const lmntSession = new LMNTSession(
+      {
+        apiKey,
+        voice: voiceName,
+        format: 'pcm_s16le',
+        sampleRate: 24000,
       },
+      {
+        onAudio: (audioData) => {
+          audioChunks.push(audioData);
+        },
+        onError: (error) => {
+          console.error('[BiasFinderService] LMNT error:', error);
+        },
+      }
+    );
+
+    await lmntSession.connect();
+    lmntSession.sendText(text);
+    lmntSession.finish();
+
+    // Wait for completion
+    await new Promise<void>((resolve) => {
+      const checkInterval = setInterval(() => {
+        if (lmntSession.isConnected() === false) {
+          clearInterval(checkInterval);
+          resolve();
+        }
+      }, 100);
     });
 
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!base64Audio) {
-      throw new Error('Failed to generate audio - no audio data in response');
+    // Concatenate all audio chunks and convert to base64
+    const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+    const combined = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const chunk of audioChunks) {
+      combined.set(new Uint8Array(chunk), offset);
+      offset += chunk.byteLength;
     }
+
+    const base64Audio = btoa(String.fromCharCode(...combined));
     return base64Audio;
   } catch (error) {
     console.error('Audio generation error:', error);
