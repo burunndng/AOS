@@ -75,11 +75,18 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
   }, [insightContext]);
 
   const handleSaveDraft = () => {
+    // Extract identified biases from diagnosis text for Intelligence Hub
+    const biasPatterns = biasesIdentified.match(/\b\w+\s+bias\b/gi) || [];
+    const extractedBiases = biasPatterns.length > 0
+      ? biasPatterns.map(b => ({ name: b }))
+      : [];
+
     const session: BiasDetectiveSession = {
       id: draft?.id || `bias-${Date.now()}`,
       date: draft?.date || new Date().toISOString(),
       currentStep: step,
       decisionText,
+      decision: decisionText, // For sessionSummarizer compatibility
       reasoning,
       discoveryAnswers,
       diagnosis: biasesIdentified,
@@ -87,8 +94,7 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
       oneThingToRemember: learning,
       nextTimeAction: commitment,
       linkedInsightId, // Intelligence Hub integration
-      // Deprecated fields, kept for type compatibility
-      identifiedBiases: [],
+      identifiedBiases: extractedBiases,
       alternativeFramings: [],
     };
     setDraft(session);
@@ -197,19 +203,26 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
     } else if (step === 'COMMITMENT') {
         setStep('LEARNING');
     } else if (step === 'LEARNING') {
+        // Extract identified biases from diagnosis text for Intelligence Hub
+        const biasPatterns = biasesIdentified.match(/\b\w+\s+bias\b/gi) || [];
+        const extractedBiases = biasPatterns.length > 0
+          ? biasPatterns.map(b => ({ name: b }))
+          : [];
+
         const session: BiasDetectiveSession = {
             id: draft?.id || `bias-${Date.now()}`,
             date: draft?.date || new Date().toISOString(),
             currentStep: 'COMPLETE',
             decisionText,
+            decision: decisionText, // For sessionSummarizer compatibility
             reasoning,
             discoveryAnswers,
             diagnosis: biasesIdentified,
             scenarios: scenarios,
             oneThingToRemember: learning,
             nextTimeAction: commitment,
-            // Deprecated fields
-            identifiedBiases: [],
+            linkedInsightId, // Intelligence Hub integration
+            identifiedBiases: extractedBiases,
             alternativeFramings: [],
         };
         // Use RAG-aware completion handler
