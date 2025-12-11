@@ -117,7 +117,8 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
       { role: 'bot', text: INITIAL_MESSAGE, timestamp: new Date().toISOString() }
     ],
     relationships: [],
-    attachmentStyle: null
+    attachmentStyle: null,
+    linkedInsightId: insightContext?.id, // Link to Intelligence Hub insight
   });
 
   const [inputText, setInputText] = useState('');
@@ -311,6 +312,12 @@ You can download the full report or continue exploring. Type "done" to save this
         if (userId) {
           localStorage.removeItem(`relational-pattern-draft-${userId}`);
         }
+
+        // Mark insight as addressed in Intelligence Hub
+        if (session.linkedInsightId && markInsightAsAddressed) {
+          markInsightAsAddressed(session.linkedInsightId, 'Relational Pattern', session.id);
+        }
+
         onSave(session);
       } else {
         handleSend();
