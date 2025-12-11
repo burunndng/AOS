@@ -282,14 +282,13 @@ interface IFSWizardProps {
 const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
-  const [connectionState, setConnectionState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
   const [isSaving, setIsSaving] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
-  const [userSpeechInput, setUserSpeechInput] = useState(''); // State for user's speech input during live session
+  const [userInput, setUserInput] = useState(''); // Text input for messages
+  const [isSending, setIsSending] = useState(false); // Sending message state
+  const [ttsEnabled, setTtsEnabled] = useState(false); // TTS toggle
   // FIX: Added useState for error state
   const [error, setError] = useState<string | null>(null);
-  // FIX: Added useState for isPlaying state
-  const [isPlaying, setIsPlaying] = useState(false);
   const [ragSyncing, setRagSyncing] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
@@ -297,14 +296,11 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // LMNT + Web Speech API refs (replaces Gemini Live)
+  // LMNT TTS refs
   const lmntSessionRef = useRef<LMNTSession | null>(null);
-  const speechRecognitionRef = useRef<any>(null); // SpeechRecognition instance
   const outputAudioContextRef = useRef<AudioContext | null>(null);
   const audioSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const nextStartTimeRef = useRef(0);
-  const currentUserTranscriptRef = useRef(''); // Current user speech being recognized
-  const pendingBotResponseRef = useRef(''); // Bot response being synthesized
 
   const handleSaveAndClose = (finalSession: IFSSession) => {
       onSaveSession(finalSession);
@@ -534,33 +530,32 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
     });
   };
 
-  const startMicrophone = async () => {
-    if (connectionState === 'connected') return;
-
-    setConnectionState('connecting');
-    setError('');
+  // Initialize LMNT TTS (called when TTS is enabled)
+  const initializeTTS = async () => {
+    if (lmntSessionRef.current?.isConnected()) return;
 
     try {
       // Initialize audio context for playback
-      outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
+      if (!outputAudioContextRef.current) {
+        outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
+      }
 
       // Initialize LMNT WebSocket for TTS
       const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
       if (!lmntApiKey) {
-        throw new Error('VITE_LMNT_API_KEY environment variable is not set. Add it to your Vercel environment variables.');
+        throw new Error('VITE_LMNT_API_KEY not set. Add it to your Vercel environment variables.');
       }
 
       lmntSessionRef.current = new LMNTSession(
         {
           apiKey: lmntApiKey,
-          voice: 'lily', // Use a calm, therapeutic voice
+          voice: 'lily', // Calm, therapeutic voice
           format: 'pcm_s16le',
           sampleRate: 24000,
-          returnExtras: true,
+          returnExtras: false,
         },
         {
           onAudio: async (audioData) => {
-            // Play received audio
             if (outputAudioContextRef.current) {
               const audioCtx = outputAudioContextRef.current;
               nextStartTimeRef.current = Math.max(nextStartTimeRef.current, audioCtx.currentTime);
@@ -581,194 +576,24 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
               }
             }
           },
-          onExtras: (extras) => {
-            // Handle extras (durations, buffer_empty, warnings)
-            if (extras.buffer_empty) {
-              console.log('[IFS] LMNT buffer empty');
-            }
-            if (extras.warning) {
-              console.warn('[IFS] LMNT warning:', extras.warning);
-            }
-          },
-          onOpen: () => {
-            console.log('[IFS] LMNT session opened');
-          },
-          onClose: (event) => {
-            console.log('[IFS] LMNT session closed:', event.code, event.reason);
-          },
           onError: (error) => {
             console.error('[IFS] LMNT error:', error);
-            setError('LMNT connection error');
+            setError('TTS connection error');
           },
         }
       );
 
       await lmntSessionRef.current.connect();
-
-      // Initialize Web Speech API for STT
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        throw new Error('Speech Recognition not supported in this browser');
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => {
-        console.log('[IFS] Speech recognition started');
-        setConnectionState('connected');
-      };
-
-      recognition.onresult = async (event: any) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript;
-          } else {
-            interimTranscript += transcript;
-          }
-        }
-
-        // Update UI with interim transcript
-        if (interimTranscript) {
-          setUserSpeechInput(interimTranscript);
-          currentUserTranscriptRef.current = interimTranscript;
-        }
-
-        // Handle final transcript
-        if (finalTranscript) {
-          const userText = finalTranscript.trim();
-          if (!userText) return;
-
-          console.log('[IFS] User said:', userText);
-
-          // Add to session transcript
-          setSession(prev => {
-            if (!prev) return null;
-            const newTranscript = [...prev.transcript, {
-              role: 'user' as const,
-              text: userText,
-              phase: prev.currentPhase,
-            }];
-            return { ...prev, transcript: newTranscript };
-          });
-
-          setUserSpeechInput('');
-          currentUserTranscriptRef.current = '';
-
-          // Get AI response via Grok 4.1
-          try {
-            const systemInstruction = getDynamicSystemInstruction(insightContext);
-            const conversationHistory = session?.transcript.map(entry => ({
-              role: entry.role === 'user' ? 'user' : 'assistant',
-              content: entry.text,
-            })) || [];
-
-            // Add current user message
-            conversationHistory.push({ role: 'user', content: userText });
-
-            const botResponse = await getCoachResponse(
-              systemInstruction,
-              conversationHistory,
-              session?.currentPhase || 'CONNECT'
-            );
-
-            // Parse phase suggestion if present
-            const phaseSuggestion = parsePhaseSuggestion(botResponse);
-            if (phaseSuggestion) {
-              setPhaseSuggestion(phaseSuggestion);
-            }
-
-            // Strip phase suggestion tag from bot response
-            const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
-
-            // Add bot response to transcript
-            setSession(prev => {
-              if (!prev) return null;
-              const newTranscript = [...prev.transcript, {
-                role: 'bot' as const,
-                text: cleanBotText,
-                phase: prev.currentPhase,
-              }];
-
-              // Check for automatic phase progression
-              const currentPhase = prev.currentPhase;
-              const newPhase = detectAndProgressPhase(cleanBotText, currentPhase);
-
-              // Trigger part profile analysis if in DEEPEN/UNBURDEN phase
-              if ((currentPhase === 'DEEPEN' || currentPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                setTimeout(() => getPartInfo(), 500);
-              }
-
-              // Trigger summary if in CLOSING phase
-              if (currentPhase === 'CLOSING' && newPhase === 'CLOSING' && !summaryData) {
-                setTimeout(() => summarizeSession(), 500);
-              }
-
-              return { ...prev, transcript: newTranscript, currentPhase: newPhase };
-            });
-
-            // Send to LMNT for TTS
-            if (lmntSessionRef.current && lmntSessionRef.current.isConnected()) {
-              lmntSessionRef.current.sendText(cleanBotText);
-              lmntSessionRef.current.flush();
-            }
-          } catch (err) {
-            console.error('[IFS] Error getting AI response:', err);
-            setError('Failed to get AI response');
-          }
-        }
-      };
-
-      recognition.onerror = (event: any) => {
-        console.error('[IFS] Speech recognition error:', event.error);
-        if (event.error === 'no-speech') {
-          // Ignore no-speech errors
-          return;
-        }
-        setError(`Speech recognition error: ${event.error}`);
-      };
-
-      recognition.onend = () => {
-        console.log('[IFS] Speech recognition ended');
-        // Auto-restart if still connected
-        if (connectionState === 'connected' && speechRecognitionRef.current) {
-          try {
-            recognition.start();
-          } catch (e) {
-            console.error('[IFS] Error restarting recognition:', e);
-          }
-        }
-      };
-
-      speechRecognitionRef.current = recognition;
-      recognition.start();
-
+      console.log('[IFS] TTS initialized');
     } catch (e) {
-      console.error('[IFS] Failed to start voice mode:', e);
-      setError(`Failed to start: ${e instanceof Error ? e.message : 'unknown error'}`);
-      setConnectionState('error');
-      stopMicrophone();
+      console.error('[IFS] Failed to initialize TTS:', e);
+      setError(`TTS initialization failed: ${e instanceof Error ? e.message : 'unknown error'}`);
+      setTtsEnabled(false);
     }
   };
 
-  const stopMicrophone = () => {
-    // Stop speech recognition
-    if (speechRecognitionRef.current) {
-      try {
-        speechRecognitionRef.current.stop();
-      } catch (e) {
-        console.error('[IFS] Error stopping speech recognition:', e);
-      }
-      speechRecognitionRef.current = null;
-    }
-
-    // Close LMNT session
+  // Cleanup TTS
+  const cleanupTTS = () => {
     if (lmntSessionRef.current) {
       try {
         lmntSessionRef.current.close();
@@ -788,29 +613,113 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
     });
     audioSourcesRef.current.clear();
     nextStartTimeRef.current = 0;
+  };
 
-    // Clear refs
-    currentUserTranscriptRef.current = '';
-    pendingBotResponseRef.current = '';
+  // Send text message and get AI response
+  const sendMessage = async () => {
+    const trimmedInput = userInput.trim();
+    if (!trimmedInput || isSending) return;
 
-    setConnectionState('idle');
-    setIsPlaying(false);
-    setUserSpeechInput('');
+    setIsSending(true);
+    setUserInput('');
+    setError('');
+
+    try {
+      // Add user message to transcript
+      setSession(prev => {
+        if (!prev) return null;
+        const newTranscript = [...prev.transcript, {
+          role: 'user' as const,
+          text: trimmedInput,
+          phase: prev.currentPhase,
+        }];
+        return { ...prev, transcript: newTranscript };
+      });
+
+      // Get AI response via Grok 4.1
+      const systemInstruction = getDynamicSystemInstruction(insightContext);
+      const conversationHistory = session?.transcript.map(entry => ({
+        role: entry.role === 'user' ? 'user' : 'assistant',
+        content: entry.text,
+      })) || [];
+
+      conversationHistory.push({ role: 'user', content: trimmedInput });
+
+      const botResponse = await getCoachResponse(
+        systemInstruction,
+        conversationHistory,
+        session?.currentPhase || 'CONNECT'
+      );
+
+      // Parse phase suggestion
+      const suggestion = parsePhaseSuggestion(botResponse);
+      if (suggestion) {
+        setPhaseSuggestion(suggestion);
+      }
+
+      // Clean bot response
+      const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
+
+      // Add bot response to transcript
+      setSession(prev => {
+        if (!prev) return null;
+        const newTranscript = [...prev.transcript, {
+          role: 'bot' as const,
+          text: cleanBotText,
+          phase: prev.currentPhase,
+        }];
+
+        const currentPhase = prev.currentPhase;
+        const newPhase = detectAndProgressPhase(cleanBotText, currentPhase);
+
+        // Trigger part profile analysis
+        if ((currentPhase === 'DEEPEN' || currentPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+          setTimeout(() => getPartInfo(), 500);
+        }
+
+        // Trigger summary
+        if (currentPhase === 'CLOSING' && newPhase === 'CLOSING' && !summaryData) {
+          setTimeout(() => summarizeSession(), 500);
+        }
+
+        return { ...prev, transcript: newTranscript, currentPhase: newPhase };
+      });
+
+      // Send to LMNT for TTS if enabled
+      if (ttsEnabled && lmntSessionRef.current?.isConnected()) {
+        lmntSessionRef.current.sendText(cleanBotText);
+        lmntSessionRef.current.flush();
+      }
+    } catch (err) {
+      console.error('[IFS] Error sending message:', err);
+      setError('Failed to get AI response');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Handle TTS toggle
+  const toggleTTS = async () => {
+    if (!ttsEnabled) {
+      // Enabling TTS
+      setTtsEnabled(true);
+      await initializeTTS();
+    } else {
+      // Disabling TTS
+      setTtsEnabled(false);
+      cleanupTTS();
+    }
   };
 
   const handleClose = (draftSession: IFSSession | null) => {
-    // Stop audio first before closing
-    if (connectionState !== 'idle') {
-      stopMicrophone();
-    }
+    // Cleanup TTS before closing
+    cleanupTTS();
     onClose(draftSession);
   };
 
   const handleCloseAndSave = (finalSession: IFSSession) => {
-    // Stop audio first before saving and closing
-    if (connectionState !== 'idle') {
-      stopMicrophone();
-    }
+    // Cleanup TTS before saving and closing
+    cleanupTTS();
     handleSaveAndClose(finalSession);
   };
   
@@ -865,34 +774,64 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   };
 
   const renderChat = () => (
-    <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-900/50">
-      {session?.transcript.length === 0 && (
-        <p className="text-slate-400 text-sm text-center mt-4">
-          {insightContext ? (
-            `Aura: Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Let's begin.`
-          ) : (
-            `Aura: Welcome to your IFS session. What's alive in you today?`
-          )}
-        </p>
-      )}
-      {session?.transcript.map((msg, idx) => (
-        <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-          <p className={`inline-block px-3 py-2 rounded-lg max-w-[85%] text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-slate-700 text-slate-200 rounded-bl-none'}`}>
-            {msg.text}
+    <div className="flex-1 flex flex-col overflow-hidden bg-slate-900/50">
+      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+        {session?.transcript.length === 0 && (
+          <p className="text-slate-400 text-sm text-center mt-4">
+            {insightContext ? (
+              `Aura: Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Let's begin.`
+            ) : (
+              `Aura: Welcome to your IFS session. What's alive in you today?`
+            )}
           </p>
-        </div>
-      ))}
-      {(connectionState === 'connecting' || isSaving) && (
-        <div className="flex justify-start">
-           <div className="bg-slate-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
-            <div className="flex items-center space-x-1">
-              <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-              <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-              <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce"></span>
+        )}
+        {session?.transcript.map((msg, idx) => (
+          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <p className={`inline-block px-3 py-2 rounded-lg max-w-[85%] text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-slate-700 text-slate-200 rounded-bl-none'}`}>
+              {msg.text}
+            </p>
+          </div>
+        ))}
+        {isSending && (
+          <div className="flex justify-start">
+            <div className="bg-slate-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
+              <div className="flex items-center space-x-1">
+                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce"></span>
+              </div>
             </div>
           </div>
+        )}
+      </div>
+
+      {/* Text Input Area */}
+      <div className="border-t border-slate-700 p-3 bg-slate-800/50">
+        <div className="flex gap-2">
+          <textarea
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="Type your message..."
+            className="flex-1 bg-slate-700 text-slate-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            rows={2}
+            disabled={isSending || isSaving}
+          />
+          <button
+            onClick={sendMessage}
+            disabled={!userInput.trim() || isSending || isSaving}
+            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition self-end"
+          >
+            {isSending ? 'Sending...' : 'Send'}
+          </button>
         </div>
-      )}
+        <p className="text-xs text-slate-400 mt-1">Press Enter to send, Shift+Enter for new line</p>
+      </div>
     </div>
   );
 
@@ -925,23 +864,18 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
             )}
 
             <div className="space-y-2">
-              {connectionState === 'idle' && (
-                <button onClick={startMicrophone} disabled={isSaving} className="w-full bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 rounded-md flex items-center justify-center gap-2 transition">
-                  <Mic size={18} /> Start Voice Session
+              <label className="flex items-center justify-between text-sm text-slate-300">
+                <span>AI Voice (TTS)</span>
+                <button
+                  onClick={toggleTTS}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${ttsEnabled ? 'bg-cyan-600' : 'bg-slate-600'}`}
+                  disabled={isSending}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${ttsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
                 </button>
-              )}
-              {connectionState === 'connecting' && (
-                <button disabled className="w-full bg-slate-600 text-white font-medium py-2 rounded-md flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Connecting...
-                </button>
-              )}
-              {connectionState === 'connected' && (
-                <button onClick={stopMicrophone} className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 rounded-md flex items-center justify-center gap-2 transition">
-                  <MicOff size={18} /> End Voice Session
-                </button>
-              )}
-               {userSpeechInput && (
-                  <p className="text-xs text-slate-400 italic text-center">User: "{userSpeechInput}"</p>
+              </label>
+              {ttsEnabled && (
+                <p className="text-xs text-slate-400 italic">AI responses will be read aloud</p>
               )}
             </div>
 
