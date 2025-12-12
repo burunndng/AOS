@@ -15,6 +15,8 @@ import {
 } from '../../data/ilpGraphQuizzes';
 import { generateId } from '../../utils/helpers';
 import { Trophy, Target, TrendingUp, Award, RotateCcw, ChevronRight } from 'lucide-react';
+import { MissionControlHub } from '../../src/components/mastery/MissionControlHub';
+import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
 
 type QuizStep = 'menu' | 'quiz' | 'results' | 'review';
 
@@ -324,157 +326,27 @@ export const ILPGraphQuiz: React.FC = () => {
         </div>
       )}
 
-      <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-neutral-400 to-neutral-400 bg-clip-text text-transparent">
-        ILP Graph Quiz
+      <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+        ILP Mastery Game
       </h1>
-      <p className="text-slate-400 mb-8">Test your knowledge across all ILP dimensions</p>
+      <p className="text-slate-400 mb-8">Build mastery across all dimensions of Integral Life Practice</p>
 
       {step === 'menu' && (
-        <div className="space-y-8 max-w-4xl">
-          {/* Statistics Grid */}
-          {stats && (
-            <div className="grid grid-cols-4 gap-4">
-              <div className="bg-gradient-to-br from-slate-800/80 to-slate-700/50 rounded-lg p-4 border border-neutral-700/30 backdrop-blur">
-                <div className="flex items-center gap-2 mb-2">
-                  <Trophy size={20} className="text-yellow-400" />
-                  <span className="text-sm text-slate-400">Quizzes</span>
-                </div>
-                <div className="text-3xl font-bold">{stats.totalTaken}</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-slate-800/80 to-slate-700/50 rounded-lg p-4 border border-neutral-700/30 backdrop-blur">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp size={20} className="text-neutral-400" />
-                  <span className="text-sm text-slate-400">Average</span>
-                </div>
-                <div className="text-3xl font-bold">{stats.averageScore}%</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-slate-800/80 to-slate-700/50 rounded-lg p-4 border border-green-700/30 backdrop-blur">
-                <div className="flex items-center gap-2 mb-2">
-                  <Award size={20} className="text-green-400" />
-                  <span className="text-sm text-slate-400">Best</span>
-                </div>
-                <div className="text-3xl font-bold">{stats.bestScore}%</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-slate-800/80 to-slate-700/50 rounded-lg p-4 border border-orange-700/30 backdrop-blur">
-                <div className="flex items-center gap-2 mb-2">
-                  <Target size={20} className="text-orange-400" />
-                  <span className="text-sm text-slate-400">Streak</span>
-                </div>
-                <div className="text-3xl font-bold">{stats.streak} days</div>
-              </div>
-            </div>
-          )}
-
-          {/* Quiz Category Info */}
-          <div className="bg-gradient-to-br from-slate-800/80 to-slate-700/50 rounded-xl p-6 border border-neutral-700/30 backdrop-blur">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <span className="text-2xl">📊</span> Question Library
-            </h3>
-            <div className="grid grid-cols-3 gap-3 text-sm">
-              <div className="bg-slate-700/50 rounded p-3 border border-slate-600/30">
-                <div className="font-semibold text-neutral-300">{categoryStats.total}</div>
-                <div className="text-slate-400">Total Questions</div>
-              </div>
-              <div className="bg-slate-700/50 rounded p-3 border border-slate-600/30">
-                <div className="font-semibold text-amber-300">{categoryStats.core} + {categoryStats.body}</div>
-                <div className="text-slate-400">Core + Body</div>
-              </div>
-              <div className="bg-slate-700/50 rounded p-3 border border-slate-600/30">
-                <div className="font-semibold text-neutral-300">{categoryStats.mind + categoryStats.spirit}</div>
-                <div className="text-slate-400">Mind + Spirit</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quiz Configuration */}
-          <div className="space-y-6">
-            {/* Category Selection */}
-            <div>
-              <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-gradient-to-r from-neutral-800 to-neutral-700 flex items-center justify-center text-sm font-bold">1</span>
-                Select Category
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {(['all', 'core', 'body', 'mind', 'spirit', 'shadow', 'integral-theory'] as const).map((key) => (
-                  <button
-                    key={key}
-                    onClick={() => setSelectedCategory(key as ILPGraphCategory)}
-                    className={`p-3 rounded-lg font-medium transition-all duration-300 border-2 ${
-                      selectedCategory === key
-                        ? `bg-gradient-to-r ${key === 'all' ? 'from-slate-600 to-slate-500' : categoryColor[key as ILPGraphCategory]} border-white/50 shadow-lg scale-105`
-                        : 'bg-slate-700/50 border-slate-600 hover:border-neutral-500 hover:bg-slate-600/50'
-                    }`}
-                  >
-                    {key === 'all' ? '🌟 All Categories' : categoryLabel[key as ILPGraphCategory]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Difficulty Selection */}
-            <div>
-              <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-gradient-to-r from-neutral-800 to-neutral-700 flex items-center justify-center text-sm font-bold">2</span>
-                Select Difficulty
-              </h2>
-              <div className="grid grid-cols-3 gap-3">
-                {Object.entries(difficultyLabel).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => setSelectedDifficulty(key as DifficultyLevel)}
-                    className={`p-3 rounded-lg font-medium transition-all duration-300 border-2 ${
-                      selectedDifficulty === key
-                        ? `${difficultyColor[key as DifficultyLevel]} border-white/50 shadow-lg scale-105 bg-opacity-50`
-                        : 'bg-slate-700/50 border-slate-600 hover:border-neutral-500 hover:bg-slate-600/50 text-slate-300'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question Count Selection */}
-            <div>
-              <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-gradient-to-r from-neutral-800 to-neutral-700 flex items-center justify-center text-sm font-bold">3</span>
-                Number of Questions
-              </h2>
-              <div className="grid grid-cols-3 gap-3">
-                {[10, 20, 30].map((num) => (
-                  <button
-                    key={num}
-                    onClick={() => setNumQuestions(num)}
-                    className={`p-3 rounded-lg font-medium transition-all duration-300 border-2 ${
-                      numQuestions === num
-                        ? 'bg-gradient-to-r from-neutral-800 to-neutral-700 border-white/50 shadow-lg scale-105'
-                        : 'bg-slate-700/50 border-slate-600 hover:border-cyan-500 hover:bg-slate-600/50'
-                    }`}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Start Button */}
-          <button
-            onClick={startQuiz}
-            className="w-full bg-gradient-to-r from-neutral-800 to-neutral-700 hover:from-neutral-700 hover:to-neutral-700 text-white font-bold py-4 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl flex items-center justify-center gap-2 text-lg"
-          >
-            Start Quiz
-            <ChevronRight size={24} />
-          </button>
-        </div>
+        <MissionControlHub
+          onStartQuiz={(category, difficulty, numQuestions) => {
+            setSelectedCategory(category);
+            setSelectedDifficulty(difficulty);
+            setNumQuestions(numQuestions);
+            startQuiz();
+          }}
+          stats={stats}
+        />
       )}
 
       {step === 'quiz' && currentQuestion && currentSession && (
-        <div className="space-y-6 max-w-3xl">
-          {/* Progress Section */}
+        <ThemedQuizEnvironment category={currentSession.category}>
+          <div className="space-y-6 max-w-3xl mx-auto p-6">
+            {/* Progress Section */}
           <div className="space-y-3">
             <div className="flex justify-between items-center text-sm">
               <span className="font-semibold">
@@ -580,6 +452,7 @@ export const ILPGraphQuiz: React.FC = () => {
             )}
           </div>
         </div>
+        </ThemedQuizEnvironment>
       )}
 
       {step === 'results' && results && (
