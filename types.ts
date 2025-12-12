@@ -92,9 +92,11 @@ export type ActiveTab =
   | 'body-tools'
   | 'spirit-tools'
   | 'library'
+  | 'outro'
   | 'journal'
   | 'quiz'
-  | 'journey';
+  | 'journey'
+  | 'print-report';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
@@ -316,6 +318,7 @@ export interface BiasDetectiveSession {
     date: string;
     currentStep: string;
     decisionText: string;
+    decision?: string; // Alias for sessionSummarizer compatibility
     reasoning: string;
     discoveryAnswers: DiscoveryAnswers;
     identifiedBiases: IdentifiedBias[];
@@ -324,6 +327,7 @@ export interface BiasDetectiveSession {
     scenarios?: BiasScenario[];
     oneThingToRemember: string;
     nextTimeAction: string;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type SubjectObjectStep = 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
@@ -344,6 +348,7 @@ export interface SubjectObjectSession {
     integrationShift: string;
     ongoingPracticePlan: string[];
     smallExperimentChosen?: string;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export interface Perspective {
@@ -362,7 +367,11 @@ export interface PerspectiveShifterSession {
     synthesis: string;
     realityCheckRefinement: string;
     dailyTracking: Record<string, { rating: number; note: string }>;
+    linkedInsightId?: string; // Intelligence Hub integration
 }
+
+// ---------------------------------------------------------------------------
+// Note: Schema Detective / Schema Therapy types are defined later in the file (around line 2116+)
 
 export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'COMPLETE';
   
@@ -381,6 +390,7 @@ export interface PolarityMap {
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
 export interface PolarityMapDraft extends Partial<PolarityMap> {
   currentStep: PolarityMapperStep;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export interface IntegratedInsight {
@@ -408,7 +418,8 @@ export interface IntegratedInsight {
     | 'Attachment Assessment'
     | 'Integral Body Plan'
     | 'Workout Program'
-    | 'Shadow Journaling';
+    | 'Shadow Journaling'
+    | 'Cross-Modal';
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;
@@ -450,6 +461,49 @@ export interface IntegratedInsight {
   lineageId?: string; // Reference to synthesisLineageService lineage record
   generatedBy?: 'grok' | 'gemini'; // Which AI model generated this insight
   confidenceScore?: number; // 0-1 confidence in the insight
+}
+
+/**
+ * Pattern Cluster - group of semantically similar IntegratedInsights
+ */
+export interface PatternCluster {
+  id: string;
+  insights: IntegratedInsight[];
+  centroid: number[]; // Average embedding of the cluster
+  similarity_scores: Record<string, number>; // insight id -> similarity score
+  metadata: {
+    theme: string; // Identified theme across insights
+    strength: number; // 0-1, based on average similarity
+    representative_insight_id: string; // Most representative insight
+  };
+}
+
+/**
+ * Pattern Family - related clusters grouped by theme
+ */
+export interface PatternFamily {
+  id: string;
+  name: string;
+  clusters: PatternCluster[];
+  evolution_history: PatternEvolution[];
+  timestamp: string;
+  metadata: {
+    total_insights: number;
+    primary_theme: string;
+    related_themes: string[];
+    strength: number; // Overall family strength
+  };
+}
+
+/**
+ * Pattern Evolution - tracks how patterns change over time
+ */
+export interface PatternEvolution {
+  emerged_at: string; // ISO timestamp
+  evolved_at: string; // ISO timestamp
+  strength_trend: 'increasing' | 'stable' | 'decreasing';
+  related_patterns: string[]; // IDs of related pattern families
+  description: string; // How this pattern evolved
 }
 
 export interface SomaticScriptSegment {
@@ -618,8 +672,10 @@ export interface AttachmentAssessmentSession {
     avoidance: number;
   };
   style: 'secure' | 'anxious' | 'avoidant' | 'fearful';
+  assessedStyle?: 'secure' | 'anxious' | 'avoidant' | 'fearful'; // For sessionSummarizer compatibility
   description: string;
   notes?: string;
+  linkedInsightId?: string; // Links to Intelligence Hub insight
 }
 
 // Relational Pattern Tracking Types
@@ -655,6 +711,7 @@ export interface RelationalPatternSession {
     recommendations: string[];
   };
   notes?: string;
+  linkedInsightId?: string; // Links to Intelligence Hub insight
 }
 
 // Role Alignment Session
@@ -757,6 +814,7 @@ export interface QuizQuestion {
   correctExplanation: string;
   relatedNodes: string[]; // IDs of related graph nodes
   points?: number;
+  tags?: string[];
 }
 
 export interface QuizResult {
@@ -890,6 +948,7 @@ export interface BiasFinderSession {
   messages: BiasFinderMessage[];
   diagnosticReport?: BiasFinderDiagnosticReport;
   completedAt?: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 // Integral Body Architect Types
@@ -1512,6 +1571,8 @@ export interface IntelligentGuidance {
     };
 
     stackBalance?: StackBalance;
+
+    predictiveAlerts?: PredictiveAlert[];
   };
 
   reasoning: {
@@ -1586,5 +1647,779 @@ export interface AdaptiveCycleSession {
   };
   // This will be used for the rich report in the insight journal
   fullReport?: string;
+}
+
+// ===== BIOENERGETICS & BREATHING TYPES =====
+
+export interface BioenergeneticsStep {
+  order: number;
+  title: string;
+  instructions: string; // Clear, embodied cues
+  duration?: string; // "30-60 seconds" or "until you feel trembling"
+  cues: string[]; // Body sensation cues, breath coordination
+  safety?: string; // Safety note for this step
+  ifModified?: string; // Modification or what to do if something goes wrong
+}
+
+export interface BioenergeneticsPractice {
+  id: string;
+  name: string;
+  shortDescription: string; // 1-2 lines for menu
+  intention: string; // "Release chest armor," "Build grounding," etc.
+  duration: { min: number; max: number }; // in minutes
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  focusSegments: string[]; // Which segments it targets (ocular, oral, cervical, etc.)
+  safetyNotes: string[];
+  contraindications: string[];
+  evidenceLevel: 'Strong' | 'Moderate' | 'Emerging';
+  primaryMechanism: string; // What's happening physiologically
+
+  // Sub-wizard content
+  explanation: {
+    overview: string; // 2-3 paragraphs
+    mechanism: string; // What's happening physiologically
+    benefits: string[];
+    whenToUse: string;
+  };
+
+  steps: BioenergeneticsStep[];
+
+  // Chatbot knowledge base (curated Q&A, no LLM)
+  commonQuestions: {
+    question: string;
+    answer: string;
+  }[];
+}
+
+export interface BioenergeneticsSession {
+  id: string;
+  userId: string;
+  date: string;
+  practiceId: string;
+  practiceName: string;
+
+  // Session data
+  completedAt?: string;
+  durationMinutes?: number;
+  currentStep?: number;
+
+  // Subjective experience
+  intentionSet?: string;
+  sensationsNoticed?: string[];
+  emotionsArose?: string[]; // "relief", "tears", "anger", etc.
+  vibrationObserved?: boolean;
+  vibrationLocation?: string;
+
+  // Safety data
+  sudsAtStart?: number; // 0-10 distress scale
+  sudsAtEnd?: number;
+  sudsMax?: number;
+  dissociationOccurred?: boolean;
+  overwhelmOccurred?: boolean;
+
+  // Notes & linking
+  userNotes?: string;
+  linkedInsightId?: string; // For Intelligence Hub synthesis
+}
+
+export interface ChatbotMessage {
+  role: 'user' | 'bot';
+  text: string;
+  timestamp: number;
+}
+
+// ============================================================================
+// Phase 4: Cross-Modal Detection & Predictive Guidance Types
+// ============================================================================
+
+/**
+ * Union type for all session types across modalities
+ * Used by cross-modal analyzer to detect patterns across Shadow/Body/Mind/Spirit
+ */
+export type AllSessionTypes =
+  | ThreeTwoOneSession
+  | IFSSession
+  | BiasDetectiveSession
+  | SubjectObjectSession
+  | PerspectiveShifterSession
+  | PolarityMap
+  | KeganAssessmentSession
+  | AttachmentAssessmentSession
+  | RelationalPatternSession
+  | RoleAlignmentSession
+  | BigMindSession
+  | BiasFinderSession
+  | SomaticPracticeSession
+  | JhanaSession
+  | IntegralBodyArchitectSession
+  | MemoryReconsolidationSession
+  | EightZonesSession
+  | AdaptiveCycleSession
+  | ShadowSessionResult
+  | BioenergeneticsSession
+  | SchemaSession;
+
+/**
+ * Cross-modal pattern detected across multiple modalities
+ * Shows how shadow themes manifest in body/mind/spirit sessions
+ */
+export interface CrossModalPattern {
+  id: string;
+  shadowTheme?: string; // e.g., "fear of rejection", "shame"
+  somaticPattern?: string; // e.g., "chronic shoulder tension", "shallow breathing"
+  mindPattern?: string; // e.g., "confirmation bias", "black-and-white thinking"
+  spiritPattern?: string; // e.g., "difficulty with lovingkindness", "disconnection"
+  strength: number; // 0-1, based on consistency across modalities
+  relatedInsights: string[]; // IntegratedInsight IDs
+  relatedSessions: Array<{
+    sessionId: string;
+    sessionType: string;
+    modality: 'shadow' | 'body' | 'mind' | 'spirit';
+    date: string;
+  }>;
+  firstDetected: string; // ISO timestamp
+  lastObserved: string; // ISO timestamp
+}
+
+/**
+ * Specialized IntegratedInsight for cross-modal patterns
+ * Extends IntegratedInsight with cross-modal metadata
+ */
+export interface CrossModalInsight extends IntegratedInsight {
+  mindToolType: 'Cross-Modal';
+  crossModalPattern: CrossModalPattern;
+  modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'>;
+  synthesisNarrative: string; // How the pattern manifests across modalities
+}
+
+/**
+ * Developmental phase classification based on session history
+ */
+export type DevelopmentalPhase =
+  | 'early_stabilization' // Just starting, building basic practices
+  | 'pattern_recognition' // Identifying recurring patterns
+  | 'integration' // Actively integrating insights into life
+  | 'advanced_practice'; // Sophisticated multi-modal work
+
+/**
+ * Predictive alert for upcoming challenges
+ */
+export interface PredictiveAlert {
+  id: string;
+  type: 'risk' | 'opportunity' | 'transition';
+  severity: 'low' | 'medium' | 'high';
+  timeframe: string; // e.g., "next 2-3 weeks", "1-2 months"
+  title: string;
+  description: string;
+  triggerIndicators: string[]; // What signs led to this prediction
+  recommendation: GuidanceRecommendation;
+  confidence: number; // 0-1
+  generatedAt: string;
+  recommendedModality?: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
+  developmentalPhase?: DevelopmentalPhase;
+}
+
+/**
+ * Forecast for next challenge based on pattern trends
+ */
+export interface Forecast {
+  timeframe: string; // e.g., "14-21 days", "1-2 months"
+  likelyChallenge: string; // What challenge is predicted
+  confidence: number; // 0-1
+  triggerIndicators: string[]; // Signs that suggest this forecast
+  recommendedModality: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
+  preparatoryPractices: string[]; // Practice IDs to prepare
+  rationale: string; // Why this forecast was made
+}
+
+/**
+ * Guidance recommendation from predictive engine
+ */
+export interface GuidanceRecommendation {
+  action: string; // What to do
+  priority: 'critical' | 'high' | 'medium' | 'low';
+  practices: Array<{
+    practiceId: string;
+    practiceName: string;
+    rationale: string;
+    frequency: string;
+  }>;
+  wizards: Array<{
+    wizardType: string;
+    wizardName: string;
+    reason: string;
+    focus: string;
+  }>;
+  timing: string; // When to act
+}
+
+// ============================================================================
+// Schema Therapy Types (Schema Detective Wizard)
+// ============================================================================
+
+/**
+ * Test IDs for Schema Detective assessments
+ * Supports both legacy and new structured assessment types
+ */
+export type SchemaTestId =
+  // New structured assessments
+  | 'ems'              // Early Maladaptive Schemas (structured Likert-scale questionnaire)
+  | 'schema-modes'     // Schema modes assessment (structured Likert-scale)
+  | 'coping-style'     // Coping style assessment (structured or conversational)
+  // Legacy conversational assessments (backward compatibility)
+  | 'core-schema'      // Legacy: Identify primary Early Maladaptive Schemas (EMS)
+  | 'mode-identification' // Legacy: Identify active schema modes
+  | 'trigger-pattern'; // Identify triggers and emotional responses
+
+/**
+ * Schema domain classifications (based on Young's schema therapy)
+ */
+export type SchemaDomain =
+  | 'disconnection-rejection'
+  | 'impaired-autonomy'
+  | 'impaired-limits'
+  | 'other-directedness'
+  | 'overvigilance-inhibition';
+
+/**
+ * Early Maladaptive Schema (EMS) names
+ */
+export type SchemaName =
+  // Disconnection & Rejection
+  | 'abandonment'
+  | 'mistrust-abuse'
+  | 'emotional-deprivation'
+  | 'defectiveness-shame'
+  | 'social-isolation'
+  // Impaired Autonomy & Performance
+  | 'dependence-incompetence'
+  | 'vulnerability'
+  | 'enmeshment'
+  | 'failure'
+  // Impaired Limits
+  | 'entitlement-grandiosity'
+  | 'insufficient-self-control'
+  // Other-Directedness
+  | 'subjugation'
+  | 'self-sacrifice'
+  | 'approval-seeking'
+  // Overvigilance & Inhibition
+  | 'negativity-pessimism'
+  | 'emotional-inhibition'
+  | 'unrelenting-standards'
+  | 'punitiveness';
+
+/**
+ * Schema modes (functional states)
+ */
+export type SchemaMode =
+  // Child Modes
+  | 'vulnerable-child'
+  | 'angry-child'
+  | 'impulsive-child'
+  | 'undisciplined-child'
+  | 'happy-child'
+  // Maladaptive Coping Modes
+  | 'compliant-surrender'
+  | 'detached-protector'
+  | 'detached-self-soother'
+  | 'self-aggrandizer'
+  | 'bully-attack'
+  // Maladaptive Parent Modes
+  | 'punitive-parent'
+  | 'demanding-parent'
+  // Healthy Modes
+  | 'healthy-adult';
+
+/**
+ * Coping style classifications
+ */
+export type CopingStyle =
+  | 'surrender'        // Give in to the schema
+  | 'avoidance'        // Avoid triggering the schema
+  | 'overcompensation'; // Fight against the schema
+
+// ============================================================================
+// New Structured Assessment Types
+// ============================================================================
+
+/**
+ * Likert scale configuration for structured questionnaires
+ */
+export interface LikertScaleConfig {
+  min: number;
+  max: number;
+  labels: {
+    min: string;  // e.g., "Completely disagree"
+    max: string;  // e.g., "Completely agree"
+    mid?: string; // Optional middle label
+  };
+  stepLabels?: Record<number, string>; // Optional labels for each step
+}
+
+/**
+ * Severity level classification for schema scores
+ */
+export type SchemaSeverity = 'very-low' | 'low' | 'medium' | 'high' | 'very-high';
+
+/**
+ * Individual schema score from EMS assessment
+ */
+export interface SchemaScore {
+  schemaName: SchemaName;
+  domain: SchemaDomain;
+  rawScore: number;        // Sum of Likert responses for this schema
+  normalizedScore: number; // 0-1 normalized score
+  percentile?: number;     // Optional percentile ranking
+  severity: SchemaSeverity;
+  questionIds: string[];   // Questions that measured this schema
+  responses: Array<{       // Individual responses for this schema
+    questionId: string;
+    questionText: string;
+    response: number;
+  }>;
+  averageScore: number;    // Average response value
+  description: string;     // Clinical description of this schema
+  triggers?: string[];     // Common triggers for this schema
+}
+
+/**
+ * Domain-level analysis aggregating multiple schemas
+ */
+export interface DomainAnalysis {
+  domain: SchemaDomain;
+  schemasInDomain: SchemaScore[];
+  aggregateScore: number;       // Combined score for all schemas in domain
+  normalizedDomainScore: number; // 0-1 normalized
+  dominantSchema: SchemaName;   // Highest-scoring schema in this domain
+  domainSeverity: SchemaSeverity;
+  insights: string[];           // Domain-level insights
+  prevalence: number;           // How many schemas in this domain are elevated (0-1)
+}
+
+/**
+ * Individual mode score from schema modes assessment
+ */
+export interface ModeScore {
+  modeName: SchemaMode;
+  category: 'child' | 'coping' | 'parent' | 'healthy';
+  rawScore: number;          // Sum of Likert responses
+  normalizedScore: number;   // 0-1 normalized score
+  percentile?: number;       // Optional percentile ranking
+  severity: SchemaSeverity;  // How strongly this mode is activated
+  questionIds: string[];     // Questions that measured this mode
+  responses: Array<{
+    questionId: string;
+    questionText: string;
+    response: number;
+  }>;
+  averageScore: number;      // Average response value
+  activationFrequency: 'rare' | 'occasional' | 'frequent' | 'constant';
+  description: string;       // Clinical description of this mode
+  typicalTriggers?: string[]; // Common activation triggers
+  typicalBehaviors?: string[]; // Behavioral manifestations
+}
+
+/**
+ * Complete mode profile from schema modes assessment
+ */
+export interface ModeProfile {
+  modeScores: ModeScore[];
+  dominantModes: Array<{     // Top 3-5 most activated modes
+    modeName: SchemaMode;
+    score: ModeScore;
+    relativeStrength: number; // Compared to other modes (0-1)
+  }>;
+  categoryBreakdown: {       // Scores by mode category
+    child: number;
+    coping: number;
+    parent: number;
+    healthy: number;
+  };
+  modeTransitions?: Array<{  // Common mode transitions
+    from: SchemaMode;
+    to: SchemaMode;
+    trigger: string;
+    frequency: 'rare' | 'occasional' | 'frequent' | 'constant';
+  }>;
+  overallAnalysis: string;   // Narrative synthesis
+  healthyAdultStrength: number; // Specific measure of healthy adult mode (0-1)
+  maladaptiveRatio: number;  // Ratio of maladaptive to healthy modes
+}
+
+/**
+ * Question types for schema tests (updated)
+ */
+export interface SchemaTestQuestion {
+  id: string;
+  text: string;
+  category?: string; // Optional grouping (e.g., domain, mode type)
+  schemaTarget?: SchemaName; // For EMS questions: which schema this measures
+  modeTarget?: SchemaMode;   // For mode questions: which mode this measures
+  reverseCoded?: boolean;    // Whether response should be reverse-scored
+}
+
+/**
+ * User's response to a schema test question
+ */
+export interface SchemaTestResponse {
+  questionId: string;
+  response: string | number; // Could be Likert scale (1-5) or free text
+  timestamp: number;
+}
+
+/**
+ * Identified schema with confidence and evidence
+ */
+export interface IdentifiedSchema {
+  name: SchemaName;
+  domain: SchemaDomain;
+  confidence: number; // 0-1
+  description: string;
+  triggers: string[];
+  emotionalResponses: string[];
+  behavioralPatterns: string[];
+  evidenceFromAnswers: string[]; // Quotes/paraphrases from user responses
+}
+
+/**
+ * Identified mode with activation context
+ */
+export interface IdentifiedMode {
+  mode: SchemaMode;
+  category: 'child' | 'coping' | 'parent' | 'healthy';
+  confidence: number; // 0-1
+  description: string;
+  activationTriggers: string[];
+  typicalBehaviors: string[];
+  emotionalSignature: string;
+  evidenceFromAnswers: string[];
+}
+
+/**
+ * Identified coping pattern
+ */
+export interface IdentifiedCopingPattern {
+  copingStyle: CopingStyle;
+  confidence: number; // 0-1
+  description: string;
+  manifestations: string[]; // How it shows up in daily life
+  schemasAssociated: SchemaName[];
+  examples: string[];
+}
+
+/**
+ * Trigger pattern analysis
+ */
+export interface TriggerPattern {
+  trigger: string;
+  frequency: 'rare' | 'occasional' | 'frequent' | 'constant';
+  intensity: 'low' | 'medium' | 'high' | 'extreme';
+  typicalResponse: string;
+  associatedSchemas: SchemaName[];
+  associatedModes: SchemaMode[];
+  copingStrategiesUsed: string[];
+}
+
+/**
+ * Severity level for schema scores (EMSA 90-item assessment)
+ */
+export type SchemaSeverityLevel =
+   | 'not-present'      // 5-10
+   | 'mild'             // 11-14
+   | 'moderate'         // 15-20
+   | 'strong'           // 21-25
+   | 'very-strong';     // 26-30
+
+export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
+
+/**
+ * Domain-level analysis (aggregated from schemas in domain)
+ */
+export interface DomainAnalysis {
+  domain: SchemaDomain;
+  domainLabel: string; // Human-readable label
+  totalScore: number; // Sum of all schema scores in this domain
+  schemasInDomain: SchemaScore[]; // Reference to schemas in this domain
+  interpretation: string; // Domain-level interpretation
+  dominantSchemas: SchemaName[]; // Schemas that meet threshold (≥15)
+}
+
+/**
+ * Result from analyzing a single schema test
+ */
+export interface SchemaTestResult {
+  testId: SchemaTestId;
+  status: SchemaTestStatus;
+  startedAt?: string;      // ISO timestamp when test started
+  completedAt?: string;    // ISO timestamp when test completed
+  lastUpdatedAt?: string;  // ISO timestamp of last activity
+  
+  // Stored answers (for all test types)
+  responses: SchemaTestResponse[]; // All user responses
+  responseCount: number;           // Total number of responses
+  
+  // Results vary by test type
+  identifiedSchemas?: IdentifiedSchema[]; // For core-schema test (legacy, pre-EMSA)
+  schemaScores?: SchemaScore[]; // For EMSA 90-item core-schema test
+  domainAnalyses?: DomainAnalysis[]; // Domain aggregation for EMSA
+  identifiedModes?: IdentifiedMode[]; // For mode-identification test
+  copingPatterns?: IdentifiedCopingPattern[]; // For coping-style test
+  triggerPatterns?: TriggerPattern[];     // For trigger-pattern test
+  
+  // Common fields
+  keyInsights: string[];
+  narrative: string; // LLM-generated summary of findings
+  confidence: number; // Overall confidence in the analysis (0-1)
+  
+  // Recommendations
+  recommendedPractices: Array<{
+    practiceId: string;
+    practiceName: string;
+    rationale: string;
+  }>;
+  recommendedMindTools: Array<{
+    toolName: string;
+    focus: string;
+    reason: string;
+  }>;
+  
+  // Metadata
+  userId?: string | null;
+  linkedInsightId?: string; // For Intelligence Hub integration
+  rawAnalysisData?: any;    // Optional: store raw LLM output for debugging
+}
+
+/**
+ * Unified profile synthesized from multiple schema tests
+ */
+export interface SchemaUnifiedProfile {
+  userId?: string | null;
+  generatedAt: string; // ISO timestamp
+  
+  // Synthesis flags
+  insufficientTests?: boolean; // True if < 2 tests completed
+  testsIncluded: SchemaTestId[];
+  
+  // Core findings (cross-test synthesis)
+  dominantSchemas: Array<{
+    schema: SchemaName;
+    domain: SchemaDomain;
+    strength: number; // 0-1, based on consistency across tests
+    description: string;
+    howItManifests: string[];
+  }>;
+  
+  dominantModes: Array<{
+    mode: SchemaMode;
+    category: 'child' | 'coping' | 'parent' | 'healthy';
+    frequency: string; // How often this mode is active
+    description: string;
+  }>;
+  
+  primaryCopingStyles: Array<{
+    style: CopingStyle;
+    prevalence: number; // 0-1
+    whenUsed: string;
+  }>;
+  
+  // Pattern synthesis
+  recurringThemes: string[]; // Themes that appear across multiple tests
+  coreVulnerabilities: string[];
+  strengths: string[]; // Healthy patterns, resources
+  
+  // Trigger map
+  topTriggers: Array<{
+    trigger: string;
+    impact: string;
+    linkedSchemas: SchemaName[];
+  }>;
+  
+  // Recommendations
+  priorityInterventions: Array<{
+    type: 'practice' | 'wizard' | 'technique';
+    name: string;
+    rationale: string;
+    expectedImpact: string;
+  }>;
+  
+  developmentalFocus: string; // Overall guidance on growth direction
+  synthesisNarrative: string; // LLM-generated narrative tying everything together
+  
+  // Enriched synthesis data (only when all 4 tests complete)
+  integratedSentence?: string; // Dynamic sentence: "Your [top schema] schema manifests as [dominant mode]..."
+  somaticMap?: Array<{
+    bodyRegion: string; // e.g., "chest", "throat", "stomach", "shoulders"
+    sensation: string; // e.g., "tightness", "heaviness", "constriction"
+    linkedSchemas: SchemaName[];
+  }>;
+  historicalOrigins?: Array<{
+    schema: SchemaName;
+    likelyOrigin: string; // Childhood pattern or experience
+    evidence: string; // Evidence from user responses
+  }>;
+  copingFlexibilityScore?: number; // 0-100, measures ability to adapt coping strategies
+  copingFlexibilityRationale?: string; // Explanation of the score
+  schemaToModeTriggerFlows?: Array<{
+    schema: SchemaName;
+    triggeredModes: SchemaMode[];
+    commonTriggers: string[];
+    typicalOutcome: string;
+  }>;
+  
+  // Metadata
+  confidence: number; // Overall confidence in synthesis (0-1)
+  linkedInsightId?: string; // For Intelligence Hub integration
+}
+
+/**
+ * Progress tracking for individual test within a session
+ */
+export interface SchemaTestProgress {
+  testId: SchemaTestId;
+  status: SchemaTestStatus;
+  currentQuestionIndex?: number;  // For structured tests
+  totalQuestions?: number;        // For structured tests
+  percentComplete: number;        // 0-100
+  startedAt?: string;
+  lastActivityAt?: string;
+}
+
+/**
+ * Complete schema detective session data (updated)
+ */
+export interface SchemaSession {
+  sessionId: string;
+  userId?: string | null;
+  createdAt: string;
+  lastUpdatedAt: string;
+  
+  // Current test state
+  currentTestId?: SchemaTestId;   // Which test is currently active
+  testProgress: Record<SchemaTestId, SchemaTestProgress>; // Progress for each test
+  
+  // Test completion tracking
+  completedTests: SchemaTestId[];
+  testResults: Record<SchemaTestId, SchemaTestResult>;
+  
+  // Unified profile (only present if >= 2 tests completed)
+  unifiedProfile?: SchemaUnifiedProfile;
+  
+  // Session metadata
+  userNotes?: string;
+  linkedInsightId?: string; // For Intelligence Hub integration
+  totalTimeSpent?: number;  // Total time spent in seconds (optional)
+}
+
+/**
+ * Question bank structure for structured assessments
+ */
+export interface SchemaQuestionBank {
+  questions: SchemaTestQuestion[];
+  totalQuestions: number;
+  questionsPerSchema?: number;    // For EMS: questions per schema
+  questionsPerMode?: number;      // For modes: questions per mode
+  randomizeOrder?: boolean;       // Whether to randomize question order
+  allowSkip?: boolean;            // Whether users can skip questions
+}
+
+/**
+ * Scoring methodology configuration
+ */
+export interface SchemaScoringConfig {
+  method: 'sum' | 'average' | 'weighted';
+  normalizationMethod: 'minmax' | 'zscore' | 'percentile';
+  severityThresholds: {
+    veryLow: number;
+    low: number;
+    medium: number;
+    high: number;
+    veryHigh: number;
+  };
+  minimumQuestionsForValidity?: number; // Minimum responses needed
+}
+
+/**
+ * Static metadata for each schema test (updated)
+ */
+export interface SchemaTestDefinition {
+  id: SchemaTestId;
+  label: string;
+  shortDescription: string;
+  longDescription: string;
+  testType: 'structured' | 'conversational' | 'hybrid'; // Assessment format
+  
+  // Structured test configuration (for ems, schema-modes)
+  questionBank?: SchemaQuestionBank;
+  likertConfig?: LikertScaleConfig;
+  scoringConfig?: SchemaScoringConfig;
+  
+  // Conversational test configuration (for legacy tests)
+  promptFocus?: string;           // What the LLM should focus on
+  exampleQuestions?: string[];    // Sample questions for this test
+  conversationMinTurns?: number;  // Minimum conversation exchanges
+  
+  // Common metadata
+  recommendedOrder: number;       // Suggested sequence (1-6)
+  estimatedDuration: string;      // e.g., "10-15 minutes"
+  prerequisites?: SchemaTestId[]; // Tests that should ideally be done first
+  
+  // Analysis metadata
+  outputTypes: Array<'schemas' | 'modes' | 'coping' | 'triggers'>; // What this test measures
+  requiresLLMAnalysis: boolean;   // Whether LLM analysis is needed
+  supportsRealTimeScoring: boolean; // Whether scoring can happen as user answers
+}
+
+// ============================================================================
+// Additional Helper Types for Wizard & Service Integration
+// ============================================================================
+
+/**
+ * Coping style score for coping-style assessment
+ */
+export interface CopingStyleScore {
+  copingStyle: CopingStyle;
+  rawScore: number;
+  normalizedScore: number; // 0-1
+  prevalence: number;      // 0-1 (how dominant this style is)
+  description: string;
+  manifestations: string[];
+  relatedSchemas: SchemaName[];
+  whenUsed: string;        // Situations where this style is typically employed
+}
+
+/**
+ * Complete coping style profile
+ */
+export interface CopingStyleProfile {
+  copingStyleScores: CopingStyleScore[];
+  dominantStyle: CopingStyle;
+  secondaryStyle?: CopingStyle;
+  flexibility: number;     // 0-1: how flexibly user switches between styles
+  overallAnalysis: string;
+  recommendations: string[];
+}
+
+/**
+ * Answer validation result
+ */
+export interface AnswerValidation {
+  isValid: boolean;
+  errors?: string[];
+  warnings?: string[];
+}
+
+/**
+ * Real-time scoring update (for live feedback during structured tests)
+ */
+export interface RealTimeScoreUpdate {
+  questionId: string;
+  currentProgress: number;  // 0-100
+  preliminaryInsights?: string[]; // Early insights based on responses so far
+  flaggedResponses?: Array<{
+    questionId: string;
+    flag: 'extreme' | 'inconsistent' | 'skip';
+    note: string;
+  }>;
 }
 

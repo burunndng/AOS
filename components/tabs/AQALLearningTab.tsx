@@ -1,0 +1,545 @@
+import React, { useState, useEffect, useMemo } from 'react';
+
+const MODULES = ['Body', 'Mind', 'Shadow', 'Spirit'];
+const QUADRANTS = ['UL', 'UR', 'LR', 'LL'];
+
+const moduleData = {
+  Body: {
+    color: '#34d399',
+    colorDark: '#065f46',
+    colorGlow: 'rgba(52, 211, 153, 0.4)',
+    description: 'Somatic development',
+    practices: {
+      UL: { title: 'Felt Sense', examples: ['Interoceptive awareness', 'Body scanning', 'Subtle energy'] },
+      UR: { title: 'Physical Training', examples: ['Strength practice', 'Movement', 'Nutrition'] },
+      LL: { title: 'Embodied Relating', examples: ['Partner yoga', 'Contact improv', 'Somatic attunement'] },
+      LR: { title: 'Body Systems', examples: ['Healthcare access', 'Ergonomic spaces', 'Infrastructure'] },
+    }
+  },
+  Mind: {
+    color: '#60a5fa',
+    colorDark: '#1e3a8a',
+    colorGlow: 'rgba(96, 165, 250, 0.4)',
+    description: 'Cognitive development',
+    practices: {
+      UL: { title: 'Inner Inquiry', examples: ['Contemplative reading', 'Reframing', 'Reflection'] },
+      UR: { title: 'Brain Training', examples: ['Memory work', 'Skill acquisition', 'Cognitive challenge'] },
+      LL: { title: 'Collective Inquiry', examples: ['Dialogue circles', 'Study groups', 'Shared investigation'] },
+      LR: { title: 'Knowledge Systems', examples: ['Libraries', 'Education', 'Information architecture'] },
+    }
+  },
+  Shadow: {
+    color: '#fbbf24',
+    colorDark: '#92400e',
+    colorGlow: 'rgba(251, 191, 36, 0.4)',
+    description: 'Psychological integration',
+    practices: {
+      UL: { title: 'Self-Inquiry', examples: ['Journaling projections', '3-2-1 process', 'Dream work'] },
+      UR: { title: 'Somatic Release', examples: ['TRE', 'Somatic Experiencing', 'EMDR'] },
+      LL: { title: 'Relational Shadow', examples: ['Group therapy', 'Couples shadow work', 'Circles'] },
+      LR: { title: 'Therapeutic Systems', examples: ['Mental health access', 'Cultural healing', 'Support'] },
+    }
+  },
+  Spirit: {
+    color: '#a78bfa',
+    colorDark: '#5b21b6',
+    colorGlow: 'rgba(167, 139, 250, 0.4)',
+    description: 'Contemplative development',
+    practices: {
+      UL: { title: 'Contemplation', examples: ['Silent meditation', 'Centering prayer', 'Nondual inquiry'] },
+      UR: { title: 'State Practice', examples: ['Breathwork', 'Chanting', 'Embodied states'] },
+      LL: { title: 'Collective Practice', examples: ['Sangha', 'Group meditation', 'Ritual'] },
+      LR: { title: 'Sacred Structures', examples: ['Retreat centers', 'Lineages', 'Access to teachers'] },
+    }
+  }
+};
+
+const quadrantData = {
+  UL: { label: 'I', name: 'Interior Individual', desc: 'Subjective' },
+  UR: { label: 'It', name: 'Exterior Individual', desc: 'Objective' },
+  LL: { label: 'We', name: 'Interior Collective', desc: 'Intersubjective' },
+  LR: { label: 'Its', name: 'Exterior Collective', desc: 'Interobjective' },
+};
+
+const quadrantAngles = { UL: 225, UR: 315, LL: 135, LR: 45 };
+
+function IntegralMandala() {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [time, setTime] = useState(0);
+
+  useEffect(() => {
+    let frame: number;
+    const animate = () => {
+      setTime(t => t + 0.012);
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const cx = 320, cy = 320;
+  const breath = Math.sin(time * 0.5) * 0.015 + 1;
+
+  const particles = useMemo(() => {
+    return Array.from({ length: 40 }, (_, i) => ({
+      id: i,
+      angle: Math.random() * Math.PI * 2,
+      radius: 80 + Math.random() * 200,
+      speed: 0.1 + Math.random() * 0.2,
+      size: 1 + Math.random() * 1.5,
+      module: MODULES[i % 4],
+      offset: Math.random() * Math.PI * 2,
+    }));
+  }, []);
+
+  const getNodePos = (quadrant: keyof typeof quadrantAngles, moduleIndex: number) => {
+    const angle = quadrantAngles[quadrant] * (Math.PI / 180);
+    const r = (75 + moduleIndex * 48) * breath;
+    return {
+      x: cx + Math.cos(angle) * r,
+      y: cy + Math.sin(angle) * r
+    };
+  };
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      backgroundColor: '#030304',
+      color: '#e0e0e0',
+      overflow: 'hidden',
+      position: 'relative'
+    }}>
+      {/* Background layers */}
+      <div style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'linear-gradient(135deg, #0a0a12 0%, #030304 50%, #0a0812 100%)',
+        zIndex: 0
+      }} />
+      <div style={{
+        position: 'fixed',
+        inset: 0,
+        background: `
+          radial-gradient(ellipse 80% 50% at 20% 20%, rgba(96, 165, 250, 0.04) 0%, transparent 50%),
+          radial-gradient(ellipse 60% 40% at 80% 80%, rgba(167, 139, 250, 0.04) 0%, transparent 50%),
+          radial-gradient(ellipse 50% 50% at 50% 50%, rgba(52, 211, 153, 0.02) 0%, transparent 40%)
+        `,
+        zIndex: 1
+      }} />
+
+      {/* Main content */}
+      <div style={{
+        position: 'relative',
+        zIndex: 10,
+        display: 'flex',
+        flexDirection: 'row',
+        minHeight: '100vh',
+        flexWrap: 'wrap'
+      }}>
+        {/* Left: Mandala */}
+        <div style={{
+          flex: '1 1 400px',
+          minWidth: '300px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px'
+        }}>
+
+          {/* Instructions */}
+          <div style={{ width: '100%', maxWidth: '560px', marginBottom: '32px' }}>
+            <h1 style={{
+              fontSize: '26px',
+              fontWeight: 200,
+              letterSpacing: '0.02em',
+              color: '#d0d0d0',
+              marginBottom: '12px'
+            }}>
+              Integral Life Practice
+            </h1>
+            <p style={{
+              fontSize: '14px',
+              color: '#666',
+              lineHeight: 1.6
+            }}>
+              Four modules. Four quadrants. Sixteen intersections of practice.
+              <span style={{ color: '#888' }}> Click any node to explore.</span>
+            </p>
+          </div>
+
+          {/* The Mandala */}
+          <svg width="640" height="640" viewBox="0 0 640 640" style={{ maxWidth: '100%', height: 'auto' }}>
+            <defs>
+              {MODULES.map(mod => (
+                <filter key={`glow-${mod}`} id={`glow-${mod}`} x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feFlood floodColor={moduleData[mod as keyof typeof moduleData].color} result="color" />
+                  <feComposite in="color" in2="blur" operator="in" result="glow" />
+                  <feMerge>
+                    <feMergeNode in="glow" />
+                    <feMergeNode in="glow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              ))}
+              <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" />
+              </filter>
+            </defs>
+
+            {/* Ambient particles */}
+            <g>
+              {particles.map(p => {
+                const angle = p.angle + time * p.speed;
+                const wobble = Math.sin(time + p.offset) * 15;
+                const x = cx + Math.cos(angle) * (p.radius + wobble);
+                const y = cy + Math.sin(angle) * (p.radius + wobble);
+                const opacity = 0.25 + Math.sin(time * 0.5 + p.offset) * 0.15;
+                return (
+                  <circle
+                    key={p.id}
+                    cx={x}
+                    cy={y}
+                    r={p.size}
+                    fill={moduleData[p.module as keyof typeof moduleData].color}
+                    opacity={opacity}
+                  />
+                );
+              })}
+            </g>
+
+            {/* Outer rings */}
+            <circle cx={cx} cy={cy} r={290 * breath} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+            <circle cx={cx} cy={cy} r={295 * breath} fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="30" strokeDasharray="2 8" />
+
+            {/* Module rings */}
+            {MODULES.map((mod, i) => {
+              const r = (75 + i * 48) * breath;
+              const pulse = Math.sin(time * 0.6 + i * 0.4) * 0.3 + 0.7;
+              return (
+                <g key={`ring-${mod}`}>
+                  <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="20" opacity={0.04 * pulse} filter="url(#softGlow)" />
+                  <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="1" opacity={0.3 * pulse} />
+                  <circle cx={cx} cy={cy} r={r - 8} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="0.5" opacity={0.12} strokeDasharray="1 6" />
+                </g>
+              );
+            })}
+
+            {/* Quadrant axes */}
+            {QUADRANTS.map(q => {
+              const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
+              return (
+                <line
+                  key={`axis-${q}`}
+                  x1={cx + Math.cos(angle) * 40}
+                  y1={cy + Math.sin(angle) * 40}
+                  x2={cx + Math.cos(angle) * 280 * breath}
+                  y2={cy + Math.sin(angle) * 280 * breath}
+                  stroke="rgba(255,255,255,0.08)"
+                  strokeWidth="1"
+                />
+              );
+            })}
+
+            {/* Quadrant labels */}
+            {QUADRANTS.map(q => {
+              const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
+              const r = 268 * breath;
+              const x = cx + Math.cos(angle) * r;
+              const y = cy + Math.sin(angle) * r;
+              return (
+                <g key={`label-${q}`}>
+                  <text x={x} y={y - 10} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="8" style={{ letterSpacing: '0.15em' }}>
+                    {quadrantData[q as keyof typeof quadrantData].name.toUpperCase()}
+                  </text>
+                  <text x={x} y={y + 14} textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="24" fontWeight="200">
+                    {quadrantData[q as keyof typeof quadrantData].label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Nodes */}
+            {QUADRANTS.map(q =>
+              MODULES.map((mod, mi) => {
+                const pos = getNodePos(q as keyof typeof quadrantAngles, mi);
+                const key = `${q}-${mod}`;
+                const isSelected = selected === key;
+                const isHovered = hovered === key;
+                const data = moduleData[mod as keyof typeof moduleData];
+                const baseR = 14;
+                const r = isSelected ? baseR + 5 : isHovered ? baseR + 2 : baseR;
+
+                return (
+                  <g
+                    key={key}
+                    onClick={() => setSelected(isSelected ? null : key)}
+                    onMouseEnter={() => setHovered(key)}
+                    onMouseLeave={() => setHovered(null)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {isSelected && (
+                      <circle cx={pos.x} cy={pos.y} r={r + 25} fill={data.colorGlow} filter="url(#softGlow)">
+                        <animate attributeName="r" values={`${r + 20};${r + 35};${r + 20}`} dur="3s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.4;0.2;0.4" dur="3s" repeatCount="indefinite" />
+                      </circle>
+                    )}
+                    {isSelected && (
+                      <>
+                        <circle cx={pos.x} cy={pos.y} r={r + 10} fill="none" stroke={data.color} strokeWidth="1" opacity="0.5" />
+                        <circle cx={pos.x} cy={pos.y} r={r + 18} fill="none" stroke={data.color} strokeWidth="0.5" opacity="0.25" />
+                      </>
+                    )}
+                    {isHovered && !isSelected && (
+                      <circle cx={pos.x} cy={pos.y} r={r + 15} fill={data.colorGlow} opacity="0.3" filter="url(#softGlow)" />
+                    )}
+                    <circle
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={r}
+                      fill={isSelected ? data.color : data.colorDark}
+                      stroke={data.color}
+                      strokeWidth={isSelected ? 2 : 1}
+                      filter={isSelected ? `url(#glow-${mod})` : undefined}
+                      style={{ transition: 'all 0.3s ease' }}
+                    />
+                    <text
+                      x={pos.x}
+                      y={pos.y + 1}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill={isSelected ? '#030304' : data.color}
+                      fontSize="11"
+                      fontWeight="600"
+                      style={{ pointerEvents: 'none' }}
+                    >
+                      {mod[0]}
+                    </text>
+                  </g>
+                );
+              })
+            )}
+
+            {/* Center */}
+            <g>
+              <circle cx={cx} cy={cy} r={35} fill="rgba(167, 139, 250, 0.05)" filter="url(#softGlow)" />
+              <circle cx={cx} cy={cy} r={28} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
+              <circle cx={cx} cy={cy} r={20} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.5" />
+              <circle cx={cx} cy={cy} r={12} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+              <circle cx={cx} cy={cy} r={4} fill="rgba(255,255,255,0.3)" />
+              <circle cx={cx} cy={cy} r={2} fill="rgba(255,255,255,0.6)" />
+            </g>
+          </svg>
+
+          {/* Legend */}
+          <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
+            {MODULES.map(mod => (
+              <div key={mod} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '50%',
+                  backgroundColor: moduleData[mod as keyof typeof moduleData].color,
+                  boxShadow: `0 0 10px ${moduleData[mod as keyof typeof moduleData].colorGlow}`
+                }} />
+                <span style={{ fontSize: '12px', color: '#666' }}>{mod}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Panel */}
+        <aside style={{
+          flex: '0 0 320px',
+          width: '100%',
+          maxWidth: '380px',
+          minWidth: '280px',
+          borderLeft: '1px solid rgba(255,255,255,0.05)',
+          backgroundColor: 'rgba(8,8,10,0.9)',
+          backdropFilter: 'blur(20px)',
+          overflowX: 'hidden',
+          overflowY: 'auto'
+        }}>
+          {selected ? (
+            <DetailPanel nodeKey={selected} onClose={() => setSelected(null)} />
+          ) : (
+            <EmptyPanel />
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => void }) {
+  const [quadrant, module] = nodeKey.split('-');
+  const mod = moduleData[module as keyof typeof moduleData];
+  const quad = quadrantData[quadrant as keyof typeof quadrantData];
+  const practice = mod.practices[quadrant as keyof typeof mod.practices];
+
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}>
+      <button
+        onClick={onClose}
+        style={{
+          alignSelf: 'flex-end',
+          marginBottom: '24px',
+          padding: '8px',
+          background: 'none',
+          border: 'none',
+          color: '#555',
+          cursor: 'pointer',
+          flexShrink: 0
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '24px', fontWeight: 200, color: mod.color, wordBreak: 'break-word' }}>{module}</span>
+          <span style={{ fontSize: '18px', color: '#333' }}>/</span>
+          <span style={{ fontSize: '20px', fontWeight: 200, color: '#888' }}>{quad.label}</span>
+        </div>
+
+        <h2 style={{ fontSize: '18px', fontWeight: 300, color: mod.color, marginBottom: '8px', wordBreak: 'break-word' }}>
+          {practice.title}
+        </h2>
+        <p style={{ fontSize: '13px', color: '#555', marginBottom: '24px', wordBreak: 'break-word' }}>
+          {mod.description} through {quad.desc.toLowerCase()} perspective
+        </p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '24px' }}>
+          <div style={{
+            padding: '12px',
+            borderRadius: '12px',
+            backgroundColor: `${mod.colorDark}20`,
+            border: `1px solid ${mod.colorDark}40`,
+            minWidth: 0,
+            overflow: 'hidden'
+          }}>
+            <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Module</div>
+            <div style={{ fontSize: '14px', color: mod.color, wordBreak: 'break-word' }}>{module}</div>
+          </div>
+          <div style={{
+            padding: '12px',
+            borderRadius: '12px',
+            backgroundColor: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.05)',
+            minWidth: 0,
+            overflow: 'hidden'
+          }}>
+            <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Quadrant</div>
+            <div style={{ fontSize: '13px', color: '#aaa', wordBreak: 'break-word' }}>{quad.name}</div>
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px' }}>
+            Practices
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {practice.examples.map((ex, i) => (
+              <div key={i} style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '10px',
+                padding: '10px',
+                borderRadius: '8px',
+                backgroundColor: `${mod.colorDark}15`
+              }}>
+                <div style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: mod.color,
+                  marginTop: '6px',
+                  flexShrink: 0
+                }} />
+                <span style={{ fontSize: '13px', color: '#999', wordBreak: 'break-word', minWidth: 0 }}>{ex}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <p style={{
+        fontSize: '11px',
+        color: '#444',
+        paddingTop: '20px',
+        marginTop: 'auto',
+        borderTop: '1px solid rgba(255,255,255,0.05)',
+        lineHeight: 1.6,
+        flexShrink: 0,
+        wordBreak: 'break-word'
+      }}>
+        Integral practice touches all sixteen nodes — the same module through other perspectives,
+        other modules through this perspective.
+      </p>
+    </div>
+  );
+}
+
+function EmptyPanel() {
+  return (
+    <div style={{
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center',
+      textAlign: 'center',
+      padding: '20px',
+      overflow: 'auto'
+    }}>
+      <div style={{
+        width: '56px',
+        height: '56px',
+        borderRadius: '50%',
+        border: '1px solid rgba(255,255,255,0.08)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: '20px',
+        flexShrink: 0,
+        background: 'radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%)'
+      }}>
+        <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.15)' }} />
+      </div>
+
+      <p style={{ fontSize: '13px', color: '#555', marginBottom: '32px', maxWidth: '260px', lineHeight: 1.6, wordBreak: 'break-word' }}>
+        Each glowing node marks where a module meets a quadrant —
+        a unique territory of practice. Select any to explore.
+      </p>
+
+      <div style={{ width: '100%', textAlign: 'left', fontSize: '12px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ fontSize: '10px', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '12px' }}>
+          The Geometry
+        </div>
+        {[
+          ['Center', 'Unity — source of all'],
+          ['Axes', 'Four quadrants'],
+          ['Rings', 'Four modules'],
+          ['Nodes', 'Sixteen intersections'],
+        ].map(([label, desc]) => (
+          <div key={label} style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+            <span style={{ color: '#555', width: '48px', flexShrink: 0, fontSize: '11px' }}>{label}</span>
+            <span style={{ color: '#666', fontSize: '11px', flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{desc}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function AQALLearningTab() {
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      <IntegralMandala />
+    </div>
+  );
+}

@@ -7,207 +7,366 @@
     <meta name="theme-color" content="#8b5cf6" />
 
     <!-- PWA Support for iOS -->
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Aura ILP" />
     <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+    
+    <!-- Permissions Policy for security and browser compatibility -->
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
 
     <title>Aura ILP</title>
-    <link href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.0.3/index.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.0.3/index.css" rel="stylesheet">
+    <!-- Distinctive Typography: Mystical Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS v3 from production CDN (jsDelivr with SRI) -->
+    <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/tailwind.min.css" integrity="sha384-KfkfqHXguZt2V3zaVICM4BYOA2tUIRZyx7erwKcFtVn08GCsxynIYDOVOcv3nWkJV" rel="stylesheet">
     <style>
+      /* Enhanced Animations - Sophisticated Motion System */
       @keyframes fadeIn {
         from { opacity: 0; }
         to { opacity: 1; }
       }
       @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
       @keyframes slideInRight {
-        from { opacity: 0; transform: translateX(-20px); }
-        to { opacity: 1; transform: translateX(0); }
+        from {
+          opacity: 0;
+          transform: translateX(-24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
       }
       @keyframes popIn {
-        0% { transform: scale(0.95); opacity: 0; }
-        70% { transform: scale(1.02); opacity: 1; }
-        100% { transform: scale(1); opacity: 1; }
+        0% {
+          transform: scale(0.92);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.04);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
       }
-      @keyframes shadow {
-        0%, 100% { box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6); }
-        50% { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8); }
+      @keyframes glowPulse {
+        0%, 100% {
+          box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6),
+                      0 0 32px rgba(255, 255, 255, 0.03);
+        }
+        50% {
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8),
+                      0 0 48px rgba(255, 255, 255, 0.05);
+        }
       }
+      @keyframes shimmer {
+        0% {
+          background-position: -200% center;
+        }
+        100% {
+          background-position: 200% center;
+        }
+      }
+      @keyframes float {
+        0%, 100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      @keyframes gradientShift {
+        0%, 100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      /* Animation Classes */
       .animate-fade-in {
-        animation: fadeIn 0.5s ease-out forwards;
+        animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       }
       .animate-fade-in-up {
-        animation: fadeInUp 0.6s ease-out forwards;
+        animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       }
       .animate-slide-in-right {
-        animation: slideInRight 0.5s ease-out forwards;
+        animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       }
       .animate-pop-in {
-        animation: popIn 0.3s ease-out forwards;
+        animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       }
-      .animate-shadow {
-        animation: shadow 3s ease-in-out infinite;
+      .animate-glow-pulse {
+        animation: glowPulse 4s ease-in-out infinite;
+      }
+      .animate-shimmer {
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        background-size: 200% 100%;
+        animation: shimmer 3s ease-in-out infinite;
+      }
+      .animate-float {
+        animation: float 6s ease-in-out infinite;
+      }
+      .animate-gradient {
+        background-size: 200% 200%;
+        animation: gradientShift 8s ease infinite;
       }
 
-      /* Custom Scrollbar - Professional Dark Theme */
+      /* Custom Scrollbar - Mystical Editorial */
       ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
       }
       ::-webkit-scrollbar-track {
-        background: transparent;
+        background: linear-gradient(180deg, rgba(10, 10, 15, 0.5) 0%, rgba(20, 20, 31, 0.5) 100%);
       }
       ::-webkit-scrollbar-thumb {
-        background: rgba(115, 115, 115, 0.3);
-        border-radius: 4px;
+        background: linear-gradient(180deg, rgba(163, 163, 163, 0.4) 0%, rgba(115, 115, 115, 0.3) 100%);
+        border-radius: 6px;
+        border: 2px solid rgba(0, 0, 0, 0.3);
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: rgba(163, 163, 163, 0.5);
+        background: linear-gradient(180deg, rgba(192, 132, 252, 0.5) 0%, rgba(139, 92, 246, 0.4) 100%);
       }
 
-      /* Typography Rules */
+      /* Typography - Distinctive & Editorial */
+      body {
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+
       h1, h2, h3, h4, h5, h6 {
-        font-family: 'Geist Mono', monospace;
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 600;
         letter-spacing: -0.02em;
+        line-height: 1.2;
       }
 
-      /* Professional Glass-morphism Cards */
+      code, pre, .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      /* Atmospheric Backgrounds */
+      .bg-cosmic {
+        background: linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%);
+        background-attachment: fixed;
+      }
+
+      .bg-noise {
+        position: relative;
+      }
+
+      .bg-noise::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+        opacity: 0.6;
+        pointer-events: none;
+        mix-blend-mode: overlay;
+      }
+
+      /* Enhanced Glass-morphism Cards */
       .card-glass {
-        background: rgba(23, 23, 23, 0.4);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(64, 64, 64, 0.2);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: rgba(23, 23, 23, 0.5);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(64, 64, 64, 0.25);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7),
+                    0 0 24px rgba(255, 255, 255, 0.02);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
       }
+
       .card-glass:hover {
-        background: rgba(38, 38, 38, 0.6);
-        border-color: rgba(115, 115, 115, 0.3);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
-        transform: translateY(-2px);
+        background: rgba(38, 38, 38, 0.65);
+        border-color: rgba(115, 115, 115, 0.4);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
+                    0 0 36px rgba(255, 255, 255, 0.04);
+        transform: translateY(-3px);
       }
 
-      /* Professional Buttons */
+      /* Sophisticated Buttons */
       .btn-luminous {
-        background: rgba(38, 38, 38, 0.6);
-        border: 1px solid rgba(64, 64, 64, 0.4);
+        background: linear-gradient(135deg, rgba(38, 38, 38, 0.7), rgba(26, 26, 26, 0.6));
+        border: 1px solid rgba(64, 64, 64, 0.5);
         color: #e5e5e5;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      .btn-luminous:hover {
-        border-color: rgba(115, 115, 115, 0.6);
-        background: rgba(64, 64, 64, 0.6);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-        color: #fff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(8px);
       }
 
-      /* Card Hover Effects */
-      .card-luminous-hover {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      .btn-luminous:hover {
+        border-color: rgba(115, 115, 115, 0.7);
+        background: linear-gradient(135deg, rgba(64, 64, 64, 0.8), rgba(45, 45, 45, 0.7));
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7),
+                    0 0 16px rgba(255, 255, 255, 0.06),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #fff;
+        transform: translateY(-1px) scale(1.02);
       }
+
+      .btn-luminous:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      /* Card Hover Effects with Module Colors */
+      .card-luminous-hover {
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
       .card-luminous-hover:hover {
-        border-color: rgba(115, 115, 115, 0.3);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
-        transform: translateY(-2px);
+        border-color: rgba(115, 115, 115, 0.4);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8),
+                    0 0 32px rgba(255, 255, 255, 0.03);
+        transform: translateY(-3px);
       }
     </style>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
-    // Define CSS variables for professional dark theme
+    // Define CSS variables for Mystical Editorial theme
     const style = document.createElement('style');
     style.innerHTML = `
       :root {
-        /* Base Neutral Colors */
-        --accent-primary: #a3a3a3;
-        --accent-secondary: #737373;
-        --accent-tertiary: #525252;
-        --bg-deep: #0a0a0a;
-        --bg-elevated: #171717;
-        --bg-card: #1f1f1f;
+        /* Base Cosmic Colors */
+        --bg-deep: #0a0a0f;
+        --bg-elevated: #14141f;
+        --bg-card: #1a1a24;
         --border-base: rgba(64, 64, 64, 0.3);
         --border-hover: rgba(115, 115, 115, 0.5);
 
-        /* Module Colors - Unified Monochrome */
-        --module-primary: #a3a3a3;
-        --module-secondary: #737373;
-        --module-shadow: rgba(0, 0, 0, 0.6);
-        --module-border: rgba(64, 64, 64, 0.3);
-        --module-border-hover: rgba(115, 115, 115, 0.5);
+        /* Mind Module - Cyan/Blue (Clarity) */
+        --mind-primary: #22d3ee;
+        --mind-secondary: #0ea5e9;
+        --mind-glow: rgba(34, 211, 238, 0.25);
+        --mind-border: rgba(34, 211, 238, 0.3);
+        --mind-border-hover: rgba(34, 211, 238, 0.6);
+
+        /* Shadow Module - Purple/Violet (Mystery) */
+        --shadow-primary: #c084fc;
+        --shadow-secondary: #a855f7;
+        --shadow-glow: rgba(192, 132, 252, 0.25);
+        --shadow-border: rgba(192, 132, 252, 0.3);
+        --shadow-border-hover: rgba(192, 132, 252, 0.6);
+
+        /* Body Module - Orange/Amber (Vitality) */
+        --body-primary: #fb923c;
+        --body-secondary: #f97316;
+        --body-glow: rgba(251, 146, 60, 0.25);
+        --body-border: rgba(251, 146, 60, 0.3);
+        --body-border-hover: rgba(251, 146, 60, 0.6);
+
+        /* Spirit Module - Gold/Teal (Transcendence) */
+        --spirit-primary: #facc15;
+        --spirit-secondary: #14b8a6;
+        --spirit-glow: rgba(250, 204, 21, 0.25);
+        --spirit-border: rgba(250, 204, 21, 0.3);
+        --spirit-border-hover: rgba(250, 204, 21, 0.6);
       }
 
-      /* Card with Accent Color Support */
+      /* Card with Module-Specific Accent Colors */
       .card-accent {
         position: relative;
-        background: rgba(23, 23, 23, 0.6);
-        backdrop-filter: blur(8px);
-        border: 1px solid var(--module-border);
+        background: rgba(23, 23, 23, 0.5);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-base);
         border-radius: 0.75rem;
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7),
+                    0 0 24px rgba(255, 255, 255, 0.02);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      /* Unified Accent Styles */
-      .card-accent.accent-neutral,
-      .card-accent.accent-purple,
-      .card-accent.accent-indigo,
-      .card-accent.accent-emerald,
-      .card-accent.accent-blue {
-        border-color: var(--module-border);
+      /* Mind Module Accent */
+      .card-accent.accent-cyan {
+        border-color: var(--mind-border);
+      }
+      .card-accent.accent-cyan:hover {
+        border-color: var(--mind-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
+                    0 0 32px var(--mind-glow);
+        transform: translateY(-3px);
       }
 
-      .card-accent.accent-neutral:hover,
-      .card-accent.accent-purple:hover,
-      .card-accent.accent-indigo:hover,
-      .card-accent.accent-emerald:hover,
+      /* Shadow Module Accent */
+      .card-accent.accent-purple {
+        border-color: var(--shadow-border);
+      }
+      .card-accent.accent-purple:hover {
+        border-color: var(--shadow-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
+                    0 0 32px var(--shadow-glow);
+        transform: translateY(-3px);
+      }
+
+      /* Body Module Accent */
+      .card-accent.accent-orange {
+        border-color: var(--body-border);
+      }
+      .card-accent.accent-orange:hover {
+        border-color: var(--body-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
+                    0 0 32px var(--body-glow);
+        transform: translateY(-3px);
+      }
+
+      /* Spirit Module Accent */
+      .card-accent.accent-yellow {
+        border-color: var(--spirit-border);
+      }
+      .card-accent.accent-yellow:hover {
+        border-color: var(--spirit-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
+                    0 0 32px var(--spirit-glow);
+        transform: translateY(-3px);
+      }
+
+      /* Legacy accent classes (for backwards compatibility) */
+      .card-accent.accent-neutral {
+        border-color: var(--border-base);
+      }
+      .card-accent.accent-neutral:hover {
+        border-color: var(--border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+        transform: translateY(-3px);
+      }
+
+      .card-accent.accent-indigo { border-color: var(--shadow-border); }
+      .card-accent.accent-indigo:hover {
+        border-color: var(--shadow-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9), 0 0 32px var(--shadow-glow);
+        transform: translateY(-3px);
+      }
+
+      .card-accent.accent-emerald { border-color: var(--spirit-border); }
+      .card-accent.accent-emerald:hover {
+        border-color: var(--spirit-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9), 0 0 32px var(--spirit-glow);
+        transform: translateY(-3px);
+      }
+
+      .card-accent.accent-blue { border-color: var(--mind-border); }
       .card-accent.accent-blue:hover {
-        border-color: var(--module-border-hover);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
-        transform: translateY(-2px);
+        border-color: var(--mind-border-hover);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9), 0 0 32px var(--mind-glow);
+        transform: translateY(-3px);
       }
     `;
     document.head.appendChild(style);
 
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-             sans: ['Geist Sans', 'Inter', 'sans-serif'],
-             mono: ['Geist Mono', 'monospace'],
-          },
-          colors: {
-            'module-body': '#a3a3a3',
-            'module-mind': '#a3a3a3',
-            'module-spirit': '#a3a3a3',
-            'module-shadow': '#737373',
-            'accent': 'var(--accent-primary)',
-            'accent-secondary': 'var(--accent-secondary)',
-            'accent-gold': '#ffd700',
-            'success': '#737373',
-            'warning': '#a3a3a3',
-            'error': '#737373',
-            'bg-deep': 'var(--bg-deep)',
-            'bg-elevated': 'var(--bg-elevated)',
-            'bg-card': 'var(--bg-card)',
-          },
-          boxShadow: {
-            'glow-sm': '0 4px 12px rgba(0, 0, 0, 0.4)',
-            'glow': '0 4px 24px rgba(0, 0, 0, 0.6)',
-            'glow-lg': '0 8px 32px rgba(0, 0, 0, 0.8)',
-            'card': '0 4px 24px rgba(0, 0, 0, 0.6)',
-          },
-          borderColor: {
-            'base': 'var(--border-base)',
-            'hover': 'var(--border-hover)',
-          },
-          gridTemplateColumns: {
-            '3.5': 'repeat(3.5, minmax(0, 1fr))',
-          }
-        }
-      }
-    }
-    
     // Add touch target styles for mobile accessibility
     const accessibilityStyle = document.createElement('style');
     accessibilityStyle.innerHTML = `
@@ -242,7 +401,7 @@
 }
 </script>
 </head>
-  <body class="h-full font-sans" style="background: #0a0a0a; background-attachment: fixed;">
+  <body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
     <div id="root" class="h-full"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

@@ -5,68 +5,80 @@ import { Menu, X } from 'lucide-react';
 const AuthPage = lazy(() => import('./src/pages/AuthPage'));
 
 // Core Components (always loaded)
-import NavSidebar from './components/NavSidebar.tsx';
-import FlabbergasterPortal from './components/FlabbergasterPortal.tsx';
-import GeometricResonanceGame from './components/GeometricResonanceGame.tsx';
-import VideoMinigame from './components/VideoMinigame.tsx';
-import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/LoadingFallback.tsx';
-import ErrorBoundary from './components/ErrorBoundary.tsx';
+import NavSidebar from './components/shared/NavSidebar.tsx';
+import FlabbergasterPortal from './components/shared/FlabbergasterPortal.tsx';
+import GeometricResonanceGame from './components/shared/GeometricResonanceGame.tsx';
+import VideoMinigame from './components/shared/VideoMinigame.tsx';
+import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/shared/LoadingFallback.tsx';
+import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
+import { ToastProvider } from './components/shared/ToastContext.tsx';
+import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
+import { StorageManager } from './lib/storageManager';
 
 // Lazy-loaded Core Enhancements
-const Coach = lazy(() => import('./components/Coach.tsx'));
+const Coach = lazy(() => import('./components/shared/Coach.tsx'));
+
+// Routing Components
+import TabRoutes from './components/TabRoutes.tsx';
+import WizardRoutes from './components/WizardRoutes.tsx';
+import ModalRoutes from './components/ModalRoutes.tsx';
 
 // Lazy-loaded Tab Components
-const DashboardTab = lazy(() => import('./components/DashboardTab.tsx'));
-const StackTab = lazy(() => import('./components/StackTab.tsx'));
-const BrowseTab = lazy(() => import('./components/BrowseTab.tsx'));
-const TrackerTab = lazy(() => import('./components/TrackerTab.tsx'));
-const StreaksTab = lazy(() => import('./components/StreaksTab.tsx'));
-const RecommendationsTab = lazy(() => import('./components/RecommendationsTab.tsx'));
-const AqalTab = lazy(() => import('./components/AqalTab.tsx'));
-const AQALLearningTab = lazy(() => import('./components/AQALLearningTab.tsx'));
+const DashboardTab = lazy(() => import('./components/tabs/DashboardTab.tsx'));
+const StackTab = lazy(() => import('./components/tabs/StackTab.tsx'));
+const BrowseTab = lazy(() => import('./components/tabs/BrowseTab.tsx'));
+const TrackerTab = lazy(() => import('./components/tabs/TrackerTab.tsx'));
+const StreaksTab = lazy(() => import('./components/tabs/StreaksTab.tsx'));
+const RecommendationsTab = lazy(() => import('./components/tabs/RecommendationsTab.tsx'));
+const AqalTab = lazy(() => import('./components/tabs/AqalTab.tsx'));
+const AQALLearningTab = lazy(() => import('./components/tabs/AQALLearningTab.tsx'));
 const IntegralTheoryTab = lazy(() => import('./src/components/learning/IntegralTheory.tsx'));
-const MindToolsTab = lazy(() => import('./components/MindToolsTab.tsx'));
-const ShadowToolsTab = lazy(() => import('./components/ShadowToolsTab.tsx'));
-const BodyToolsTab = lazy(() => import('./components/BodyToolsTab.tsx'));
-const SpiritToolsTab = lazy(() => import('./components/SpiritToolsTab.tsx'));
-const LibraryTab = lazy(() => import('./components/LibraryTab.tsx'));
-const JournalTab = lazy(() => import('./components/JournalTab.tsx'));
-const JourneyTab = lazy(() => import('./components/JourneyTab.tsx'));
-const ILPGraphQuiz = lazy(() => import('./components/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
+const MindToolsTab = lazy(() => import('./components/tabs/MindToolsTab.tsx'));
+const ShadowToolsTab = lazy(() => import('./components/tabs/ShadowToolsTab.tsx'));
+const BodyToolsTab = lazy(() => import('./components/tabs/BodyToolsTab.tsx'));
+const SpiritToolsTab = lazy(() => import('./components/tabs/SpiritToolsTab.tsx'));
+const LibraryTab = lazy(() => import('./components/tabs/LibraryTab.tsx'));
+const OutroTab = lazy(() => import('./components/tabs/OutroTab.tsx'));
+const JournalTab = lazy(() => import('./components/tabs/JournalTab.tsx'));
+const JourneyTab = lazy(() => import('./components/tabs/JourneyTab.tsx'));
+const PrintReportTab = lazy(() => import('./components/tabs/PrintReportTab.tsx'));
+const ILPGraphQuiz = lazy(() => import('./components/visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 // Lazy-loaded Modal Components
-const PracticeInfoModal = lazy(() => import('./components/PracticeInfoModal.tsx'));
-const PracticeExplanationModal = lazy(() => import('./components/PracticeExplanationModal.tsx'));
-const PracticeCustomizationModal = lazy(() => import('./components/PracticeCustomizationModal.tsx'));
-const CustomPracticeModal = lazy(() => import('./components/CustomPracticeModal.tsx'));
-const GuidedPracticeGenerator = lazy(() => import('./components/GuidedPracticeGenerator.tsx'));
-const EnergyWorkGuideModal = lazy(() => import('./components/EnergyWorkGuideModal.tsx'));
+const PracticeInfoModal = lazy(() => import('./components/modals/PracticeInfoModal.tsx'));
+const PracticeExplanationModal = lazy(() => import('./components/modals/PracticeExplanationModal.tsx'));
+const PracticeCustomizationModal = lazy(() => import('./components/modals/PracticeCustomizationModal.tsx'));
+const CustomPracticeModal = lazy(() => import('./components/modals/CustomPracticeModal.tsx'));
+const GuidedPracticeGenerator = lazy(() => import('./components/modals/GuidedPracticeGenerator.tsx'));
+const EnergyWorkGuideModal = lazy(() => import('./components/modals/EnergyWorkGuideModal.tsx'));
 
 // Lazy-loaded Wizard Components
-const ThreeTwoOneWizard = lazy(() => import('./components/ThreeTwoOneWizard.tsx'));
-const IFSWizard = lazy(() => import('./components/IFSWizard.tsx'));
-const BiasDetectiveWizard = lazy(() => import('./components/BiasDetectiveWizard.tsx'));
-const BiasFinderWizard = lazy(() => import('./components/BiasFinderWizard.tsx'));
-const SubjectObjectWizard = lazy(() => import('./components/SubjectObjectWizard.tsx'));
-const PerspectiveShifterWizard = lazy(() => import('./components/PerspectiveShifterWizard.tsx'));
-const PolarityMapperWizard = lazy(() => import('./components/PolarityMapperWizard.tsx'));
-const SomaticGeneratorWizard = lazy(() => import('./components/SomaticGeneratorWizard.tsx'));
-const KeganAssessmentWizard = lazy(() => import('./components/KeganAssessmentWizard.tsx'));
-const RelationalPatternChatbot = lazy(() => import('./components/RelationalPatternChatbot.tsx'));
-const JhanaTracker = lazy(() => import('./components/JhanaTracker.tsx'));
-const MeditationWizard = lazy(() => import('./components/MeditationWizard.tsx'));
-const ConsciousnessGraph = lazy(() => import('./components/ConsciousnessGraph.tsx'));
-const SOTADashboard = lazy(() => import('./components/SOTADashboard.tsx'));
-const RoleAlignmentWizard = lazy(() => import('./components/RoleAlignmentWizard.tsx'));
-const EightZonesWizard = lazy(() => import('./components/EightZonesWizard.tsx'));
-const AdaptiveCycleWizard = lazy(() => import('./components/AdaptiveCycleWizard.tsx'));
-const BigMindProcessWizard = lazy(() => import('./components/BigMindProcessWizard.tsx'));
-const IntegralBodyArchitectWizard = lazy(() => import('./components/IntegralBodyArchitectWizard.tsx'));
-const DynamicWorkoutArchitectWizard = lazy(() => import('./components/DynamicWorkoutArchitectWizard.tsx'));
-const InsightOuroborosVisualizer = lazy(() => import('./components/InsightOuroborosVisualizer.tsx'));
-const MemoryReconsolidationWizard = lazy(() => import('./components/MemoryReconsolidationWizard.tsx'));
-const ShadowJournalingWizard = lazy(() => import('./components/ShadowJournalingWizard.tsx'));
-const ShadowSessionViewer = lazy(() => import('./components/ShadowSessionViewer.tsx'));
+const ThreeTwoOneWizard = lazy(() => import('./components/wizards/ThreeTwoOneWizard.tsx'));
+const IFSWizard = lazy(() => import('./components/wizards/IFSWizard.tsx'));
+const BiasDetectiveWizard = lazy(() => import('./components/wizards/BiasDetectiveWizard.tsx'));
+const BiasFinderWizard = lazy(() => import('./components/wizards/BiasFinderWizard.tsx'));
+const SubjectObjectWizard = lazy(() => import('./components/wizards/SubjectObjectWizard.tsx'));
+const PerspectiveShifterWizard = lazy(() => import('./components/wizards/PerspectiveShifterWizard.tsx'));
+const PolarityMapperWizard = lazy(() => import('./components/wizards/PolarityMapperWizard.tsx'));
+const SomaticGeneratorWizard = lazy(() => import('./components/wizards/SomaticGeneratorWizard.tsx'));
+const KeganAssessmentWizard = lazy(() => import('./components/wizards/KeganAssessmentWizard.tsx'));
+const RelationalPatternChatbot = lazy(() => import('./components/wizards/RelationalPatternChatbot.tsx'));
+const JhanaTracker = lazy(() => import('./components/wizards/JhanaTracker.tsx'));
+const MeditationWizard = lazy(() => import('./components/wizards/MeditationWizard.tsx'));
+const ConsciousnessGraph = lazy(() => import('./components/visualizations/ConsciousnessGraph.tsx'));
+const SOTADashboard = lazy(() => import('./components/shared/SOTADashboard.tsx'));
+const RoleAlignmentWizard = lazy(() => import('./components/wizards/RoleAlignmentWizard.tsx'));
+const EightZonesWizard = lazy(() => import('./components/wizards/EightZonesWizard.tsx'));
+const AdaptiveCycleWizard = lazy(() => import('./components/wizards/AdaptiveCycleWizard.tsx'));
+const BigMindProcessWizard = lazy(() => import('./components/wizards/BigMindProcessWizard.tsx'));
+const IntegralBodyArchitectWizard = lazy(() => import('./components/wizards/IntegralBodyArchitectWizard.tsx'));
+const DynamicWorkoutArchitectWizard = lazy(() => import('./components/wizards/DynamicWorkoutArchitectWizard.tsx'));
+const InsightOuroborosVisualizer = lazy(() => import('./components/visualizations/InsightOuroborosVisualizer.tsx'));
+const MemoryReconsolidationWizard = lazy(() => import('./components/wizards/MemoryReconsolidationWizard.tsx'));
+const ShadowJournalingWizard = lazy(() => import('./components/wizards/ShadowJournalingWizard.tsx'));
+const ShadowSessionViewer = lazy(() => import('./components/shared/ShadowSessionViewer.tsx'));
+const BioenergeneticsWizard = lazy(() => import('./components/wizards/BioenergeneticsWizard.tsx'));
+const SchemaDetectiveWizard = lazy(() => import('./components/wizards/SchemaDetectiveWizard.tsx'));
 
 
 // Constants & Types
@@ -87,7 +99,7 @@ import {
   AqalReportData,
   IntegratedInsight,
   SomaticPracticeSession,
-  PolarityMapDraft, // FIX: Imported PolarityMapDraft
+  PolarityMapDraft,
   KeganAssessmentSession,
   RelationalPatternSession,
   JhanaSession,
@@ -108,9 +120,11 @@ import {
   IntelligentGuidance,
   NavigationEntry,
   RoleAlignmentSession,
-  ShadowSessionResult
+  ShadowSessionResult,
+  BioenergeneticsSession,
+  SchemaSession
 } from './types.ts';
-import { practices as corePractices, starterStacks, modules } from './constants.ts'; // FIX: Moved import to prevent re-declaration.
+import { practices as corePractices, starterStacks, modules } from './constants.ts';
 
 
 // Services
@@ -123,48 +137,14 @@ import { analyzeHistoryAndPersonalize } from './services/integralBodyPersonaliza
 import { generateEnhancedRecommendationsForApp } from './services/enhancedRecommendationHelper.ts';
 import { getIntelligentGuidance, clearGuidanceCache } from './services/intelligenceHub.ts';
 import { aggregateUserContext, buildUserProfile, type UserProfile } from './utils/contextAggregator.ts';
-
-// Custom Hook for Local Storage
-function useLocalStorage<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    try {
-      const item = window.localStorage.getItem(key);
-      if (!item) return initialValue;
-
-      // Try to parse as JSON first
-      try {
-        return JSON.parse(item);
-      } catch {
-        // If JSON.parse fails, handle legacy plain string format
-        // For userId, just return the plain string
-        if (key === 'userId') {
-          return item as unknown as T;
-        }
-        // For other keys, return initial value
-        return initialValue;
-      }
-    } catch (error) {
-      console.error(`[useLocalStorage] Error with key "${key}":`, error);
-      return initialValue;
-    }
-  });
-
-  const setValue = (value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  return [storedValue, setValue];
-}
+import { useStorage as useLocalStorage } from './hooks/useStorage.ts';
 
 export default function App() {
   // Auth is optional - users can use app offline
   // Token is stored if login succeeds, but not required
+
+  // Flatten corePractices into a single array for TabRoutes
+  const allPractices = Object.values(corePractices).flat();
 
   const [activeTab, setActiveTab] = useLocalStorage<ActiveTab>('activeTab', 'dashboard');
   const [highlightPracticeId, setHighlightPracticeId] = useState<string | null>(null);
@@ -213,6 +193,7 @@ export default function App() {
   const [draftBigMind, setDraftBigMind] = useLocalStorage<Partial<BigMindSession> | null>('draftBigMind', null);
   const [draftMemoryRecon, setDraftMemoryRecon] = useLocalStorage<MemoryReconsolidationDraft | null>('memoryReconDraft', null);
   const [draftEightZones, setDraftEightZones] = useLocalStorage<EightZonesDraft | null>('draftEightZones', null);
+  const [draftSchemaSession, setDraftSchemaSession] = useLocalStorage<SchemaSession | null>('draftSchemaSession', null);
 
   // Session History
   const [history321, setHistory321] = useLocalStorage<ThreeTwoOneSession[]>('history321', []);
@@ -237,6 +218,7 @@ export default function App() {
   const [shadowSessionHistory, setShadowSessionHistory] = useLocalStorage<ShadowSessionResult[]>('shadowSessions', []);
   const [integralBodyPlans, setIntegralBodyPlans] = useLocalStorage<IntegralBodyPlan[]>('integralBodyPlans', []);
   const [workoutPrograms, setWorkoutPrograms] = useLocalStorage<WorkoutProgram[]>('workoutPrograms', []);
+  const [schemaDetectiveSessions, setSchemaDetectiveSessions] = useLocalStorage<SchemaSession[]>('schemaDetectiveSessions', []);
 
   // Plan History State
   const [integralBodyPlanHistory, setIntegralBodyPlanHistory] = useLocalStorage<PlanHistoryEntry[]>('integralBodyPlanHistory', []);
@@ -291,8 +273,8 @@ export default function App() {
   const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
   const [hasDiscoveredHiddenMode, setHasDiscoveredHiddenMode] = useLocalStorage<boolean>('hasDiscoveredHiddenMode', false);
 
-  // Mobile sidebar toggle
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Mobile sidebar toggle - default to closed on mobile for better UX
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const onSummonFlabbergaster = () => {
     console.log('🌑 onSummonFlabbergaster called! Current state:', isFlabbergasterPortalOpen);
@@ -1591,6 +1573,75 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
     }
   };
 
+  const handleSaveSchemaSession = async (session: SchemaSession) => {
+    // Save to history
+    setSchemaDetectiveSessions(prev => {
+      const filtered = prev.filter(s => s.sessionId !== session.sessionId);
+      const updated = [...filtered, session];
+      return updated.slice(-20); // Keep only last 20 sessions
+    });
+
+    // Clear draft
+    setDraftSchemaSession(null);
+    navigateBack();
+
+    // Build report for Intelligence Hub
+    const testsCompleted = session.completedTests.join(', ');
+    let schemasSummary = '';
+    let modesSummary = '';
+    let copingSummary = '';
+    let focusArea = '';
+
+    if (session.unifiedProfile && !session.unifiedProfile.insufficientTests) {
+      if (session.unifiedProfile.dominantSchemas?.length > 0) {
+        schemasSummary = session.unifiedProfile.dominantSchemas
+          .slice(0, 3)
+          .map(s => `${s.schema} (${s.domain})`)
+          .join(', ');
+      }
+      if (session.unifiedProfile.dominantModes?.length > 0) {
+        modesSummary = session.unifiedProfile.dominantModes
+          .slice(0, 3)
+          .map(m => m.mode)
+          .join(', ');
+      }
+      if (session.unifiedProfile.primaryCopingStyles?.length > 0) {
+        copingSummary = session.unifiedProfile.primaryCopingStyles
+          .map(c => c.style)
+          .join(', ');
+      }
+      focusArea = session.unifiedProfile.developmentalFocus || '';
+    }
+
+    const report = `# Schema Detective Session
+- Tests Completed: ${testsCompleted}
+- Date: ${new Date(session.lastUpdatedAt).toLocaleDateString()}
+
+## Key Findings
+${schemasSummary ? `- Dominant Schemas: ${schemasSummary}\n` : ''}${modesSummary ? `- Active Modes: ${modesSummary}\n` : ''}${copingSummary ? `- Primary Coping Styles: ${copingSummary}\n` : ''}
+${session.unifiedProfile?.synthesisNarrative ? `## Synthesis\n${session.unifiedProfile.synthesisNarrative}\n` : ''}
+${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
+
+    const summary = `Completed ${session.completedTests.length} schema tests${schemasSummary ? `. Dominant: ${schemasSummary}` : ''}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Schema Detective',
+        sessionId: session.sessionId,
+        sessionName: 'Schema Therapy Assessment',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+      });
+      setIntegratedInsights((prev) => [...prev, insight]);
+      console.log('✅ [Schema Detective] Insight generated and saved');
+    } catch (error) {
+      console.error('❌ [Schema Detective] Failed to generate insight:', error);
+    }
+  };
+
   const markInsightAsAddressed = (insightId: string, shadowToolType: string, shadowSessionId: string) => {
     setIntegratedInsights(prev => prev.map(insight => {
         if (insight.id === insightId) {
@@ -1625,23 +1676,9 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
   };
 
   const handleExport = () => {
-    const data = {
-        // Core practice data
-        practiceStack, practiceNotes, dailyNotes, completionHistory,
-
-        // Session histories - all reflection and development tools
-        history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS, historyPM,
-        historyKegan, historyRelational, historyAttachment, historyBigMind, historyJhana,
-
-        // Additional tracking data
-        partsLibrary, somaticPracticeHistory, memoryReconHistory, eightZonesHistory,
-
-        // Insights and reports
-        integratedInsights, aqalReport, journeyProgress,
-
-        // Integral body work
-        integralBodyPlans, workoutPrograms, integralBodyPlanHistory, planProgressByDay
-    };
+    // Use StorageManager to export all localStorage data
+    const data = StorageManager.exportAll();
+    
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1663,44 +1700,12 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 try {
                     const data = JSON.parse(event.target?.result as string);
                     if (window.confirm('This will overwrite all current data. Are you sure?')) {
-                        // Core practice data
-                        setPracticeStack(data.practiceStack || []);
-                        setPracticeNotes(data.practiceNotes || {});
-                        setDailyNotes(data.dailyNotes || {});
-                        setCompletionHistory(data.completionHistory || {});
-
-                        // Session histories - all reflection and development tools
-                        setHistory321(data.history321 || []);
-                        setHistoryIFS(data.historyIFS || []);
-                        setHistoryBias(data.historyBias || []);
-                        setHistoryBiasFinder(data.historyBiasFinder || []);
-                        setHistorySO(data.historySO || []);
-                        setHistoryPS(data.historyPS || []);
-                        setHistoryPM(data.historyPM || []);
-                        setHistoryKegan(data.historyKegan || []);
-                        setHistoryRelational(data.historyRelational || []);
-                        setHistoryAttachment(data.historyAttachment || []);
-                        setHistoryBigMind(data.historyBigMind || []);
-                        setHistoryJhana(data.historyJhana || []);
-
-                        // Additional tracking data
-                        setPartsLibrary(data.partsLibrary || []);
-                        setSomaticPracticeHistory(data.somaticPracticeHistory || []);
-                        setMemoryReconHistory(data.memoryReconHistory || []);
-                        setEightZonesHistory(data.eightZonesHistory || []);
-
-                        // Insights and reports
-                        setIntegratedInsights(data.integratedInsights || []);
-                        setAqalReport(data.aqalReport || null);
-                        setJourneyProgress(data.journeyProgress || { visitedRegions: [], completedCards: [], earnedBadges: [] });
-
-                        // Integral body work
-                        setIntegralBodyPlans(data.integralBodyPlans || []);
-                        setWorkoutPrograms(data.workoutPrograms || []);
-                        setIntegralBodyPlanHistory(data.integralBodyPlanHistory || []);
-                        setPlanProgressByDay(data.planProgressByDay || {});
-
-                        alert('Data imported successfully!');
+                        // Use StorageManager to import all data
+                        StorageManager.importAll(data);
+                        
+                        alert('Data imported successfully! Reloading...');
+                        // Reload to ensure all state is synced
+                        window.location.reload();
                     }
                 } catch (err) {
                     alert('Error importing file. It may be corrupted.');
@@ -1719,316 +1724,6 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
       }
   };
 
-  const renderActiveTab = () => {
-    switch (activeTab) {
-      case 'dashboard': return <DashboardTab openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} setActiveTab={setActiveTab} />;
-      case 'stack': return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={() => setIsCustomPracticeModalOpen(true)} openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} />;
-      case 'browse': return <BrowseTab practiceStack={practiceStack} addToStack={addToStack} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} highlightPracticeId={highlightPracticeId} linkedInsightId={linkedInsightIdForBrowse} markInsightAsAddressedByPractice={markInsightAsAddressedByPractice} attachmentAssessment={historyAttachment[historyAttachment.length - 1]} />;
-      case 'tracker': return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} />;
-      case 'streaks': return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
-      case 'recommendations': return <RecommendationsTab starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={Object.values(corePractices).flat()} addToStack={addToStack} personalizationSummary={currentPersonalizationSummary} />;
-      case 'aqal': return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
-      case 'aqal-learning': return <AQALLearningTab />;
-      case 'integral-theory': return <IntegralTheoryTab onNavigateToBrowse={() => setActiveTab('browse')} />;
-      case 'mind-tools': return <MindToolsTab
-        setActiveWizard={setActiveWizardAndLink}
-        attachmentAssessment={historyAttachment[historyAttachment.length - 1]}
-        onCompleteAttachmentAssessment={handleSaveAttachmentAssessment}
-        addToStack={addToStack}
-        practiceStack={practiceStack}
-        userId={userId}
-      />;
-      // FIX: Changed prop `setDraftIFSSession` to `setDraftIFS` to match the updated ShadowToolsTabProps interface.
-      case 'shadow-tools': return <ShadowToolsTab
-        onStart321={() => { setDraft321(null); setActiveWizardAndLink('321'); }}
-        onResume321={(id) => setActiveWizardAndLink('321', id)}
-        onStartIFS={() => { setDraftIFS(null); setActiveWizardAndLink('ifs'); }}
-        onResumeIFS={(id) => setActiveWizardAndLink('ifs', id)}
-        onStartMemoryRecon={() => { setDraftMemoryRecon(null); setActiveWizardAndLink('memory-reconsolidation'); }}
-        onResumeMemoryRecon={(id) => setActiveWizardAndLink('memory-reconsolidation', id)}
-        onStartShadowJournal={() => setActiveWizardAndLink('shadow-journaling')}
-        onViewShadowSession={(session) => setViewingShadowSession(session)}
-        setActiveWizard={setActiveWizardAndLink}
-        sessionHistory321={history321}
-        sessionHistoryIFS={historyIFS}
-        memoryReconHistory={memoryReconHistory}
-        shadowSessionHistory={shadowSessionHistory}
-        draft321Session={draft321}
-        draftIFSSession={draftIFS}
-        draftMemoryRecon={draftMemoryRecon}
-        setDraft321Session={setDraft321}
-        setDraftIFS={setDraftIFS}
-        partsLibrary={partsLibrary}
-        markInsightAsAddressed={markInsightAsAddressed}
-        onOpenEnergyWorkGuide={() => setIsEnergyWorkGuideOpen(true)}
-      />;
-      case 'body-tools': return <BodyToolsTab
-        setActiveWizard={setActiveWizardAndLink}
-        integralBodyPlans={integralBodyPlans}
-        workoutPrograms={workoutPrograms}
-        planHistory={integralBodyPlanHistory}
-        onLogPlanFeedback={logPlanFeedback}
-        getPlanProgress={getPlanProgress}
-        onUpdatePlanStatus={updatePlanStatus}
-      />;
-      case 'spirit-tools': return <SpiritToolsTab setActiveWizard={setActiveWizardAndLink} historyBigMind={historyBigMind} />;
-      case 'library': return <LibraryTab />;
-      case 'journal': return <JournalTab integratedInsights={integratedInsights} setActiveWizard={setActiveWizardAndLink} setActiveTab={setActiveTab} setHighlightPracticeId={setHighlightPracticeId} setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse} />;
-      case 'quiz': return <ILPGraphQuiz />;
-      case 'journey': return <JourneyTab journeyProgress={journeyProgress} updateJourneyProgress={setJourneyProgress} />;
-      default: return <DashboardTab openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} setActiveTab={setActiveTab} />;
-    }
-  };
-
-  const renderActiveWizard = () => {
-    if (!activeWizard) return null;
-    const insightContext = getActiveInsightContext();
-
-    // Generate wizard sequence context for current wizard
-    let sequenceContext = null;
-    if (activeWizard === '321') {
-      sequenceContext = getWizardSequenceContext(
-        '3-2-1 Reflection',
-        history321,
-        integratedInsights,
-        linkedInsightId
-      );
-    }
-
-    switch (activeWizard) {
-      case '321':
-        return (
-          <ThreeTwoOneWizard
-            onClose={() => navigateBack()}
-            onSave={handleSave321Session}
-            session={draft321}
-            insightContext={insightContext}
-            markInsightAsAddressed={markInsightAsAddressed}
-            sequenceContext={sequenceContext}
-          />
-        );
-      case 'ifs':
-        return (
-          <IFSWizard
-            isOpen={true}
-            onClose={(draft) => { setDraftIFS(draft); navigateBack(); }}
-            onSaveSession={handleSaveIFSSession}
-            draft={draftIFS}
-            partsLibrary={partsLibrary}
-            insightContext={insightContext}
-            markInsightAsAddressed={markInsightAsAddressed}
-            userId={userId}
-          />
-        );
-      case 'bias':
-        return (
-          <BiasDetectiveWizard
-            userId={userId}
-            onClose={() => navigateBack()}
-            onSave={handleSaveBiasSession}
-            session={draftBias}
-            setDraft={setDraftBias}
-          />
-        );
-      case 'biasfinder':
-        return (
-          <BiasFinderWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveBiasFinderSession}
-            session={draftBiasFinder}
-            setDraft={setDraftBiasFinder}
-          />
-        );
-      case 'so':
-        return (
-          <SubjectObjectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveSOSession}
-            session={draftSO}
-            setDraft={setDraftSO}
-          />
-        );
-      case 'ps':
-        return (
-          <PerspectiveShifterWizard
-            onClose={() => navigateBack()}
-            onSave={handleSavePSSession}
-            session={draftPS}
-            setDraft={setDraftPS}
-          />
-        );
-      case 'pm':
-        return (
-          <PolarityMapperWizard
-            onClose={() => navigateBack()}
-            onSave={handleSavePMSession}
-            draft={draftPM}
-            setDraft={setDraftPM}
-          />
-        );
-      case 'kegan':
-        return (
-          <KeganAssessmentWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveKeganSession}
-            session={draftKegan}
-            setDraft={setDraftKegan}
-          />
-        );
-      case 'relational':
-        return (
-          <RelationalPatternChatbot
-            onClose={() => navigateBack()}
-            onSave={handleSaveRelationalSession}
-            session={draftRelational}
-            setDraft={setDraftRelational}
-          />
-        );
-      case 'jhana':
-        return (
-          <JhanaTracker
-            onClose={() => navigateBack()}
-            onSave={handleSaveJhanaSession}
-          />
-        );
-      case 'somatic':
-        return (
-          <SomaticGeneratorWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveSomaticPractice}
-          />
-        );
-      case 'meditation':
-        return (
-          <MeditationWizard
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'consciousness-graph':
-        return (
-          <ConsciousnessGraph
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'sota-dashboard':
-        return (
-          <SOTADashboard
-            onClose={() => navigateBack()}
-          />
-        );
-      case 'role-alignment':
-        return (
-          <RoleAlignmentWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveRoleAlignmentSession}
-            session={draftRoleAlignment}
-            setDraft={setDraftRoleAlignment}
-            userId={userId}
-          />
-        );
-      case 'eight-zones':
-        return (
-          <EightZonesWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveEightZonesSession}
-            session={draftEightZones}
-            setDraft={setDraftEightZones}
-            userId={userId}
-          />
-        );
-      case 'adaptive-cycle':
-        return (
-          <AdaptiveCycleWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveAdaptiveCycleSession}
-          />
-        );
-      case 'big-mind':
-        return (
-          <BigMindProcessWizard
-            onClose={(draft) => { setDraftBigMind(draft); navigateBack(); }}
-            onSave={handleSaveBigMindSession}
-            session={draftBigMind}
-            practiceStack={practiceStack.map(p => p.id)}
-            completionHistory={completionHistory}
-            addPracticeToStack={(practiceId: string) => {
-              const practice = Object.values(corePractices).flat().find(p => p.id === practiceId);
-              if (practice && !practiceStack.some(p => p.id === practiceId)) {
-                addToStack(practice);
-              }
-            }}
-            userId={userId}
-          />
-        );
-      case 'memory-reconsolidation':
-        return (
-          <MemoryReconsolidationWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveMemoryReconSession}
-            session={draftMemoryRecon}
-            setDraft={setDraftMemoryRecon}
-            userId={userId}
-          />
-        );
-      case 'shadow-journaling':
-        return (
-          <ShadowJournalingWizard
-            onClose={() => navigateBack()}
-            onComplete={handleSaveShadowSession}
-          />
-        );
-      case 'integral-body-architect':
-        return (
-          <IntegralBodyArchitectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveIntegralBodyPlan}
-            onLaunchYangPractice={handleLaunchYangPractice}
-            onLaunchYinPractice={handleLaunchYinPractice}
-            personalizationSummary={currentPersonalizationSummary}
-          />
-        );
-      case 'dynamic-workout-architect':
-        return (
-          <DynamicWorkoutArchitectWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveWorkoutProgram}
-          />
-        );
-      case 'insight-practice-map':
-        return (
-          <div className="fixed inset-0 bg-neutral-950 z-50 flex flex-col">
-            {/* Header with close button */}
-            <div className="border-b border-neutral-800/50 px-8 py-4 flex justify-between items-center">
-              <h1 className="text-2xl font-bold text-slate-100">Progress of Insight</h1>
-              <button
-                onClick={() => navigateBack()}
-                className="text-neutral-600 hover:text-neutral-300 transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-            {/* Ouroboros Visualizer */}
-            <div className="flex-1 overflow-hidden p-8">
-              <InsightOuroborosVisualizer />
-            </div>
-          </div>
-        );
-      // DISABLED: Memory Reconsolidation - keeping code for future reference
-      /* case 'memory-reconsolidation':
-        return (
-          <MemoryReconsolidationWizard
-            onClose={() => navigateBack()}
-            onSave={handleSaveMemoryReconSession}
-            session={draftMemoryRecon}
-            setDraft={setDraftMemoryRecon}
-            userId={userId}
-          />
-        ); */
-      default:
-        return null;
-    }
-  };
-
   const getActiveInsightContext = () => {
     if (!linkedInsightId) return null;
     return integratedInsights.find(i => i.id === linkedInsightId) || null;
@@ -2042,8 +1737,25 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
     }
   };
 
+  // Helper functions for TabRoutes component
+  const openGuidedPracticeGenerator = () => setIsGuidedPracticeGeneratorOpen(true);
+  const openCustomPracticeModal = () => setIsCustomPracticeModalOpen(true);
+  const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
+
+  // Shadow Tools handlers
+  const onStart321 = () => { setDraft321(null); setActiveWizardAndLink('321'); };
+  const onResume321 = (id: string) => setActiveWizardAndLink('321', id);
+  const onStartIFS = () => { setDraftIFS(null); setActiveWizardAndLink('ifs'); };
+  const onResumeIFS = (id: string) => setActiveWizardAndLink('ifs', id);
+  const onStartMemoryRecon = () => { setDraftMemoryRecon(null); setActiveWizardAndLink('memory-reconsolidation'); };
+  const onResumeMemoryRecon = (id: string) => setActiveWizardAndLink('memory-reconsolidation', id);
+  const onStartShadowJournal = () => setActiveWizardAndLink('shadow-journaling');
+  const onViewShadowSession = (session: any) => setViewingShadowSession(session);
+
   return (
-    <ErrorBoundary>
+    <ToastProvider>
+      <ErrorBoundary>
+      <StorageQuotaWarning />
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
         {/* Layer 1: Solid dark base */}
       <div className="absolute inset-0 bg-black" />
@@ -2069,13 +1781,14 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
         {/* Header with Hamburger and Back Button */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0">
-          {/* Mobile Menu Toggle */}
-          <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px]">
+          {/* Left side: Mobile Menu Toggle + Title OR Desktop Back Button */}
+          <div className="flex items-center gap-2">
+            {/* Mobile Menu Toggle - only visible on mobile */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
-              aria-label="Toggle menu"
+              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors touch-target"
+              aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={sidebarOpen}
             >
               {sidebarOpen ? (
@@ -2084,41 +1797,118 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
                 <Menu size={24} className="text-slate-400" />
               )}
             </button>
-            <h1 className="text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Mobile Title */}
+            <h1 className="md:hidden text-lg font-bold font-mono tracking-tighter bg-gradient-to-r from-accent to-accent-gold bg-clip-text text-transparent">Aura OS</h1>
+            
+            {/* Desktop Back Button (left side when history exists) */}
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span className="text-sm font-medium">Back</span>
+              </button>
+            )}
           </div>
 
-          {/* Back Button (visible on both mobile and desktop when history exists) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <span className="text-sm font-medium">← Back</span>
-            </button>
-          )}
-
-          {/* Mobile Back Button (right side) */}
-          {navigationStack.length > 0 && (
-            <button
-              onClick={navigateBack}
-              className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent"
-              aria-label="Go back"
-              title="Back to previous view"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-          )}
+          {/* Right side: Mobile Back Button */}
+          <div className="flex items-center gap-2">
+            {navigationStack.length > 0 && (
+              <button
+                onClick={navigateBack}
+                className="md:hidden p-2 hover:bg-slate-800/50 rounded-lg transition-colors text-slate-300 hover:text-accent touch-target"
+                aria-label="Go back"
+                title="Back to previous view"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Scrollable Content Area */}
         <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 relative z-10" style={{background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)'}}>
           <div className="relative z-10">
             <Suspense fallback={<TabLoadingFallback />}>
-              {renderActiveTab()}
+              <TabRoutes
+                activeTab={activeTab}
+                openGuidedPracticeGenerator={openGuidedPracticeGenerator}
+                setActiveTab={setActiveTab}
+                practiceStack={practiceStack}
+                removeFromStack={removeFromStack}
+                practiceNotes={practiceNotes}
+                updatePracticeNote={updatePracticeNote}
+                openCustomPracticeModal={openCustomPracticeModal}
+                addToStack={addToStack}
+                handleExplainPractice={handleExplainPractice}
+                setCustomizationModalPractice={setCustomizationModalPractice}
+                highlightPracticeId={highlightPracticeId}
+                linkedInsightIdForBrowse={linkedInsightIdForBrowse}
+                markInsightAsAddressedByPractice={markInsightAsAddressedByPractice}
+                attachmentAssessmentHistory={historyAttachment}
+                completedToday={completedToday}
+                togglePracticeCompletion={togglePracticeCompletion}
+                dailyNotes={dailyNotes}
+                updateDailyNote={updateDailyNote}
+                findModuleKey={findModuleKey}
+                completionHistory={completionHistory}
+                starterStacks={starterStacks}
+                applyStarterStack={applyStarterStack}
+                aiLoading={aiLoading}
+                aiError={aiError}
+                intelligentGuidance={intelligentGuidance}
+                isGuidanceLoading={isGuidanceLoading}
+                guidanceError={guidanceError}
+                handleGenerateIntelligentGuidance={handleGenerateIntelligentGuidance}
+                handleClearGuidanceCache={handleClearGuidanceCache}
+                integratedInsights={integratedInsights}
+                allPractices={allPractices}
+                personalizationSummary={currentPersonalizationSummary}
+                aqalReport={aqalReport}
+                generateAqalReport={generateAqalReport}
+                setActiveWizardAndLink={setActiveWizardAndLink}
+                historyAttachment={historyAttachment}
+                handleSaveAttachmentAssessment={handleSaveAttachmentAssessment}
+                userId={userId}
+                onStart321={onStart321}
+                onResume321={onResume321}
+                onStartIFS={onStartIFS}
+                onResumeIFS={onResumeIFS}
+                onStartMemoryRecon={onStartMemoryRecon}
+                onResumeMemoryRecon={onResumeMemoryRecon}
+                onStartShadowJournal={onStartShadowJournal}
+                onViewShadowSession={onViewShadowSession}
+                history321={history321}
+                historyIFS={historyIFS}
+                memoryReconHistory={memoryReconHistory}
+                shadowSessionHistory={shadowSessionHistory}
+                draft321={draft321}
+                draftIFS={draftIFS}
+                draftMemoryRecon={draftMemoryRecon}
+                setDraft321={setDraft321}
+                setDraftIFS={setDraftIFS}
+                partsLibrary={partsLibrary}
+                markInsightAsAddressed={markInsightAsAddressed}
+                openEnergyWorkGuide={openEnergyWorkGuide}
+                integralBodyPlans={integralBodyPlans}
+                workoutPrograms={workoutPrograms}
+                planHistory={integralBodyPlanHistory}
+                logPlanFeedback={logPlanFeedback}
+                getPlanProgress={getPlanProgress}
+                updatePlanStatus={updatePlanStatus}
+                journeyProgress={journeyProgress}
+                updateJourneyProgress={setJourneyProgress}
+                setHighlightPracticeId={setHighlightPracticeId}
+                setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse}
+              />
             </Suspense>
           </div>
         </div>
@@ -2138,111 +1928,112 @@ ${session.selfCompassionStatement ? `## Self-Compassion Statement\n${session.sel
             userProfile={userProfile}
         />
       </Suspense>
-      {infoModalPractice && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeInfoModal practice={infoModalPractice} onClose={() => setInfoModalPractice(null)} onAdd={addToStack} isInStack={practiceStack.some(p => p.id === infoModalPractice.id)} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} />
-        </Suspense>
-      )}
-      {explanationModal.isOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeExplanationModal isOpen={explanationModal.isOpen} onClose={() => setExplanationModal({ isOpen: false, title: '', explanation: '' })} title={explanationModal.title} explanation={explanationModal.explanation} />
-        </Suspense>
-      )}
-      {customizationModalPractice && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <PracticeCustomizationModal userId={userId} practice={customizationModalPractice} onClose={() => setCustomizationModalPractice(null)} onSave={handlePersonalizePractice} />
-        </Suspense>
-      )}
-      {isCustomPracticeModalOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <CustomPracticeModal isOpen={isCustomPracticeModalOpen} onClose={() => setIsCustomPracticeModalOpen(false)} onSave={handleSaveCustomPractice} />
-        </Suspense>
-      )}
-      {isGuidedPracticeGeneratorOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <GuidedPracticeGenerator isOpen={isGuidedPracticeGeneratorOpen} onClose={() => setIsGuidedPracticeGeneratorOpen(false)} onLogPractice={() => alert('Practice logged!')} />
-        </Suspense>
-      )}
-      {isEnergyWorkGuideOpen && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <EnergyWorkGuideModal isOpen={isEnergyWorkGuideOpen} onClose={() => setIsEnergyWorkGuideOpen(false)} />
-        </Suspense>
-      )}
+      {/* Wizard Routes - Renders active wizard */}
       <Suspense fallback={<WizardLoadingFallback />}>
-        {renderActiveWizard()}
+        <WizardRoutes
+          activeWizard={activeWizard}
+          linkedInsightId={linkedInsightId}
+          navigateBack={navigateBack}
+          getActiveInsightContext={getActiveInsightContext}
+          getWizardSequenceContext={getWizardSequenceContext}
+          handleSave321Session={handleSave321Session}
+          handleSaveIFSSession={handleSaveIFSSession}
+          handleSaveBiasSession={handleSaveBiasSession}
+          handleSaveBiasFinderSession={handleSaveBiasFinderSession}
+          handleSaveSOSession={handleSaveSOSession}
+          handleSavePSSession={handleSavePSSession}
+          handleSavePMSession={handleSavePMSession}
+          handleSaveKeganSession={handleSaveKeganSession}
+          handleSaveRelationalSession={handleSaveRelationalSession}
+          handleSaveJhanaSession={handleSaveJhanaSession}
+          handleSaveSomaticPractice={handleSaveSomaticPractice}
+          handleSaveRoleAlignmentSession={handleSaveRoleAlignmentSession}
+          handleSaveEightZonesSession={handleSaveEightZonesSession}
+          handleSaveAdaptiveCycleSession={handleSaveAdaptiveCycleSession}
+          handleSaveBigMindSession={handleSaveBigMindSession}
+          handleSaveMemoryReconSession={handleSaveMemoryReconSession}
+          handleSaveShadowSession={handleSaveShadowSession}
+          handleSaveIntegralBodyPlan={handleSaveIntegralBodyPlan}
+          handleSaveWorkoutProgram={handleSaveWorkoutProgram}
+          handleLaunchYangPractice={handleLaunchYangPractice}
+          handleLaunchYinPractice={handleLaunchYinPractice}
+          handleSaveSchemaSession={handleSaveSchemaSession}
+          draft321={draft321}
+          draftIFS={draftIFS}
+          draftBias={draftBias}
+          draftBiasFinder={draftBiasFinder}
+          draftSO={draftSO}
+          draftPS={draftPS}
+          draftPM={draftPM}
+          draftKegan={draftKegan}
+          draftRelational={draftRelational}
+          draftRoleAlignment={draftRoleAlignment}
+          draftEightZones={draftEightZones}
+          draftBigMind={draftBigMind}
+          draftMemoryRecon={draftMemoryRecon}
+          draftSchemaSession={draftSchemaSession}
+          setDraft321={setDraft321}
+          setDraftIFS={setDraftIFS}
+          setDraftBias={setDraftBias}
+          setDraftBiasFinder={setDraftBiasFinder}
+          setDraftSO={setDraftSO}
+          setDraftPS={setDraftPS}
+          setDraftPM={setDraftPM}
+          setDraftKegan={setDraftKegan}
+          setDraftRelational={setDraftRelational}
+          setDraftRoleAlignment={setDraftRoleAlignment}
+          setDraftEightZones={setDraftEightZones}
+          setDraftBigMind={setDraftBigMind}
+          setDraftMemoryRecon={setDraftMemoryRecon}
+          setDraftSchemaSession={setDraftSchemaSession}
+          partsLibrary={partsLibrary}
+          markInsightAsAddressed={markInsightAsAddressed}
+          userId={userId}
+          practiceStack={practiceStack}
+          completionHistory={completionHistory}
+          addToStack={addToStack}
+          integratedInsights={integratedInsights}
+          corePractices={corePractices}
+          currentPersonalizationSummary={currentPersonalizationSummary}
+          history321={history321}
+        />
       </Suspense>
 
-      {viewingShadowSession && (
-        <Suspense fallback={<ModalLoadingFallback />}>
-          <ShadowSessionViewer
-            session={viewingShadowSession}
-            onClose={() => setViewingShadowSession(null)}
-          />
-        </Suspense>
-      )}
-
-      {/* Auth Modal - Sign In/Register */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="relative max-h-[90vh] overflow-y-auto rounded-lg">
-            <Suspense fallback={<TabLoadingFallback />}>
-              <AuthPage onSuccess={() => setShowAuthModal(false)} />
-            </Suspense>
-            <button
-              onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors z-10 bg-slate-800"
-              aria-label="Close auth modal"
-            >
-              <X size={24} className="text-slate-300" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <FlabbergasterPortal
-        isOpen={isFlabbergasterPortalOpen}
-        onClose={() => setIsFlabbergasterPortalOpen(false)}
-        hasUnlocked={hasUnlockedFlabbergaster}
+      {/* Modal Routes - Renders all modals and game components */}
+      <ModalRoutes
+        infoModalPractice={infoModalPractice}
+        setInfoModalPractice={setInfoModalPractice}
+        explanationModal={explanationModal}
+        setExplanationModal={setExplanationModal}
+        customizationModalPractice={customizationModalPractice}
+        setCustomizationModalPractice={setCustomizationModalPractice}
+        isCustomPracticeModalOpen={isCustomPracticeModalOpen}
+        setIsCustomPracticeModalOpen={setIsCustomPracticeModalOpen}
+        isGuidedPracticeGeneratorOpen={isGuidedPracticeGeneratorOpen}
+        setIsGuidedPracticeGeneratorOpen={setIsGuidedPracticeGeneratorOpen}
+        isEnergyWorkGuideOpen={isEnergyWorkGuideOpen}
+        setIsEnergyWorkGuideOpen={setIsEnergyWorkGuideOpen}
+        viewingShadowSession={viewingShadowSession}
+        setViewingShadowSession={setViewingShadowSession}
+        showAuthModal={showAuthModal}
+        setShowAuthModal={setShowAuthModal}
+        isFlabbergasterPortalOpen={isFlabbergasterPortalOpen}
+        setIsFlabbergasterPortalOpen={setIsFlabbergasterPortalOpen}
+        hasUnlockedFlabbergaster={hasUnlockedFlabbergaster}
         onHiddenModeDiscovered={onHiddenModeDiscovered}
-        onStartGeometricGame={() => {
-          setIsFlabbergasterPortalOpen(false);
-          setIsGeometricGameOpen(true);
-        }}
-        onStartVideoGame={() => {
-          setIsFlabbergasterPortalOpen(false);
-          setIsVideoGameOpen(true);
-        }}
-        onGameComplete={(data) => {
-          if (data?.resonanceAchieved) {
-            // Reopen the portal so user can see the Oracle's response
-            setIsFlabbergasterPortalOpen(true);
-          }
-        }}
-      />
-      <GeometricResonanceGame
-        isOpen={isGeometricGameOpen}
-        onClose={(data) => {
-          setIsGeometricGameOpen(false);
-          // Trigger game completion callback in the portal
-          if ((window as any).__handleGameCompletion) {
-            (window as any).__handleGameCompletion(data);
-          }
-        }}
-        onGameEvent={(event, data) => {
-          console.log(`🎮 Game Event: ${event}`, data);
-        }}
-      />
-      <VideoMinigame
-        isOpen={isVideoGameOpen}
-        onClose={() => setIsVideoGameOpen(false)}
-        videoSources={[
-          { src: "https://files.catbox.moe/xl0g67.webp", type: "video/webp" },
-          { src: "https://files.catbox.moe/phesm3.avif", type: "image/avif" },
-          { src: "https://files.catbox.moe/hw4tg3.mp4", type: "video/mp4" }
-        ]}
-        title="Second Minigame (Coming Soon)"
+        isGeometricGameOpen={isGeometricGameOpen}
+        setIsGeometricGameOpen={setIsGeometricGameOpen}
+        isVideoGameOpen={isVideoGameOpen}
+        setIsVideoGameOpen={setIsVideoGameOpen}
+        addToStack={addToStack}
+        handleExplainPractice={handleExplainPractice}
+        handlePersonalizePractice={handlePersonalizePractice}
+        handleSaveCustomPractice={handleSaveCustomPractice}
+        userId={userId}
+        practiceStack={practiceStack}
       />
       </div>
     </ErrorBoundary>
+    </ToastProvider>
   );
 }
