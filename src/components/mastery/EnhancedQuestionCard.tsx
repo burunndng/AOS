@@ -91,18 +91,6 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
           <span className="mr-2">🔥</span>
           {config.label}
         </div>
-        {question.tags && question.tags.length > 0 && (
-          <div className="flex gap-2 flex-wrap">
-            {question.tags.map((tag, idx) => (
-              <span
-                key={idx}
-                className="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/60 text-slate-300 border border-slate-700/50"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Question Card */}
