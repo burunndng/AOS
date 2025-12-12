@@ -177,7 +177,7 @@ export const ILPGraphQuiz: React.FC = () => {
   const continueToNextQuestion = () => {
     if (!currentSession || quizQuestions.length === 0 || !selectedAnswerId) return;
 
-    const updatedSession = {
+    const updatedSession: ILPGraphQuizSession = {
       ...currentSession,
       answers: [
         ...currentSession.answers,
@@ -186,18 +186,20 @@ export const ILPGraphQuiz: React.FC = () => {
           selectedAnswerId: selectedAnswerId,
         },
       ],
+      currentQuestionIndex: currentSession.currentQuestionIndex + 1,
     };
 
     setShowExplanation(false);
     setSelectedAnswerId(null);
 
     if (currentSession.currentQuestionIndex < quizQuestions.length - 1) {
-      setCurrentSession({
-        ...updatedSession,
-        currentQuestionIndex: currentSession.currentQuestionIndex + 1,
-      });
+      setCurrentSession(updatedSession);
     } else {
-      finishQuiz(updatedSession, quizQuestions);
+      const sessionForFinish: ILPGraphQuizSession = {
+        ...updatedSession,
+        currentQuestionIndex: currentSession.currentQuestionIndex,
+      };
+      finishQuiz(sessionForFinish, quizQuestions);
     }
   };
 
