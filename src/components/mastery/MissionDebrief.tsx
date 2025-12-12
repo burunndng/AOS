@@ -516,23 +516,23 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
 
           const typedStats = stats as { correct: number; total: number };
 
-          if (typedStats.total === 0) return null;
+          if (!category || !typedStats || typedStats.total === 0) return null;
 
- 
+
 
           const percentage = Math.round((typedStats.correct / typedStats.total) * 100);
 
           const barColor = percentage >= 80 ? '#10B981' : percentage >= 60 ? moduleColor : '#EF4444';
 
- 
+
 
           return (
 
-            <div key={category} className="space-y-2">
+            <div key={category || 'unknown'} className="space-y-2">
 
               <div className="flex justify-between items-center">
 
-                <span className="font-medium text-slate-200 capitalize">{category.replace('-', ' ')}</span>
+                <span className="font-medium text-slate-200 capitalize">{category?.replace('-', ' ') || 'Unknown'}</span>
 
                 <span className="text-sm text-slate-400">
 
