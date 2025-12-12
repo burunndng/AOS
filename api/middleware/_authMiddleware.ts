@@ -1,42 +1,23 @@
 /**
- * Authentication middleware
- * Verifies JWT token and attaches user to request
+ * Authentication middleware (DISABLED)
+ *
+ * DEPRECATED: Authentication is not functional in this codebase.
+ * This middleware is a no-op pass-through for compatibility with existing routes.
+ *
+ * To implement auth, you would need:
+ * - JWT token generation and verification
+ * - User database/session storage
+ * - Token refresh logic
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { verifyToken } from '../../lib/auth.js';
 
 export interface AuthRequest extends Request {
   user?: { userId: string; email: string };
 }
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
-  try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        error: 'Missing or invalid authorization header',
-      });
-    }
-
-    const token = authHeader.slice(7); // Remove "Bearer "
-    const user = verifyToken(token);
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid or expired token',
-      });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Authentication failed',
-    });
-  }
+  // Auth is disabled - just pass through
+  // In a real implementation, this would verify JWT tokens
+  next();
 }
