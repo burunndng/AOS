@@ -25,7 +25,7 @@ export async function syncUserSession(
     // Store session in MongoDB
     const sessionDoc: UserSessionDocument = {
       userId,
-      sessionId: sessionData.sessionId,
+      sessionId: sessionData.id,
       type: sessionData.type,
       content: sessionData.content,
       insights: sessionData.insights || [],
@@ -41,7 +41,7 @@ export async function syncUserSession(
     const embeddingResult = await generateEmbeddingWithMetadata(sessionSummary, {
       type: 'user_session',
       userId,
-      sessionId: sessionData.sessionId,
+      sessionId: sessionData.id,
       sessionType: sessionData.type,
       completionDate: timestamp.toISOString(),
     } as PineconeVectorMetadata);
@@ -66,8 +66,8 @@ export async function syncUserSession(
 
     const response: SyncResponse = {
       success: true,
-      message: `Successfully synced session ${sessionData.sessionId} for user ${userId}`,
-      indexedSessionId: embeddingId,
+      message: `Successfully synced session ${sessionData.id} for user ${userId}`,
+      indexedSessionId: vector.id,
       updatedUserEmbedding: userEmbedding,
     };
 

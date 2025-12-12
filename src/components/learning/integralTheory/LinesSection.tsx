@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import React from 'react';
+import { Activity } from 'lucide-react';
 
 interface Axis {
   label: string;
   desc: string;
-  example: string;
 }
 
 interface LinesProps {
@@ -18,243 +17,43 @@ interface LinesProps {
 }
 
 export const LinesSection: React.FC<LinesProps> = ({ data }) => {
-  const [hoveredLine, setHoveredLine] = useState<number | null>(null);
-  const [levels, setLevels] = useState<number[]>([70, 40, 60, 45, 80, 50, 65, 35]);
-
-  const numAxes = data.axes.length;
-  const centerX = 200;
-  const centerY = 200;
-  const radius = 150;
-
-  // Calculate polygon points from levels
-  const calculatePoint = (index: number, value: number) => {
-    const angle = (Math.PI * 2 * index) / numAxes - Math.PI / 2;
-    const distance = (value / 100) * radius;
-    return {
-      x: centerX + Math.cos(angle) * distance,
-      y: centerY + Math.sin(angle) * distance
-    };
-  };
-
-  // Calculate axis endpoint
-  const calculateAxisPoint = (index: number) => {
-    const angle = (Math.PI * 2 * index) / numAxes - Math.PI / 2;
-    return {
-      x: centerX + Math.cos(angle) * radius,
-      y: centerY + Math.sin(angle) * radius,
-      labelX: centerX + Math.cos(angle) * (radius + 40),
-      labelY: centerY + Math.sin(angle) * (radius + 40)
-    };
-  };
-
-  // Generate polygon path
-  const polygonPoints = levels
-    .map((level, index) => {
-      const point = calculatePoint(index, level);
-      return `${point.x},${point.y}`;
-    })
-    .join(' ');
-
-  // Generate grid circles
-  const gridLevels = [25, 50, 75, 100];
+  const widths = ["w-[85%]", "w-[40%]", "w-[65%]", "w-[50%]", "w-[90%]"];
+  const colors = ["bg-blue-500", "bg-pink-500", "bg-emerald-500", "bg-amber-500", "bg-purple-500"];
 
   return (
-    <section className="grid lg:grid-cols-2 gap-12 items-center">
-      {/* Left: Text content */}
+    <section className="grid md:grid-cols-2 gap-12 items-center">
       <div className="space-y-6">
         <div className="inline-flex items-center gap-2 text-indigo-400 font-semibold uppercase tracking-wider text-sm">
-          <TrendingUp size={16} />
+          <Activity size={16} />
           {data.concept}
         </div>
-        <h2 className="text-4xl md:text-5xl font-bold text-white">{data.title}</h2>
-        <p className="text-lg text-slate-300 leading-relaxed">
-          {data.description}
-        </p>
-
-        {/* Lines list */}
-        <div className="space-y-3 pt-6">
-          {data.axes.map((axis, idx) => (
-            <div
-              key={idx}
-              className={`group p-4 rounded-xl border transition-all duration-300 cursor-pointer ${
-                hoveredLine === idx
-                  ? 'bg-indigo-500/10 border-indigo-500/50'
-                  : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
-              }`}
-              onMouseEnter={() => setHoveredLine(idx)}
-              onMouseLeave={() => setHoveredLine(null)}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-slate-200">{axis.label}</span>
-                <span className="text-xs text-slate-500">{levels[idx]}%</span>
-              </div>
-              <p className="text-xs text-slate-400 mb-2">{axis.desc}</p>
-              {hoveredLine === idx && (
-                <p className="text-xs text-indigo-300 italic mt-2 pt-2 border-t border-slate-800">
-                  {axis.example}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <p className="text-sm text-slate-500 italic border-l-2 border-indigo-500/30 pl-4 leading-relaxed">
+        <h2 className="text-3xl font-bold text-white">{data.title}</h2>
+        <p className="text-slate-400 leading-relaxed">{data.description}</p>
+        <p className="text-sm text-slate-500 italic border-l-2 border-slate-700 pl-4">
           {data.caption}
         </p>
       </div>
 
-      {/* Right: Interactive radar chart */}
-      <div className="relative">
-        <div className="bg-slate-900 p-8 rounded-3xl border border-slate-800">
-          <svg
-            viewBox="0 0 400 400"
-            className="w-full h-full"
-            onMouseLeave={() => setHoveredLine(null)}
-          >
-            {/* Grid circles */}
-            {gridLevels.map((level) => (
-              <circle
-                key={level}
-                cx={centerX}
-                cy={centerY}
-                r={(level / 100) * radius}
-                fill="none"
-                stroke="#334155"
-                strokeWidth="1"
-                strokeOpacity="0.3"
-              />
-            ))}
-
-            {/* Axis lines */}
-            {data.axes.map((axis, idx) => {
-              const point = calculateAxisPoint(idx);
-              const isHovered = hoveredLine === idx;
-
-              return (
-                <g key={idx}>
-                  <line
-                    x1={centerX}
-                    y1={centerY}
-                    x2={point.x}
-                    y2={point.y}
-                    stroke="#475569"
-                    strokeWidth={isHovered ? "2" : "1"}
-                    strokeOpacity={isHovered ? "0.8" : "0.3"}
-                  />
-                </g>
-              );
-            })}
-
-            {/* Data polygon */}
-            <polygon
-              points={polygonPoints}
-              fill="url(#radarGradient)"
-              fillOpacity="0.3"
-              stroke="#6366f1"
-              strokeWidth="2"
-            />
-
-            {/* Data points */}
-            {levels.map((level, idx) => {
-              const point = calculatePoint(idx, level);
-              const isHovered = hoveredLine === idx;
-
-              return (
-                <g
-                  key={idx}
-                  onMouseEnter={() => setHoveredLine(idx)}
-                  className="cursor-pointer"
-                >
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r={isHovered ? "8" : "5"}
-                    fill="#6366f1"
-                    className="transition-all duration-200"
-                  />
-                  {isHovered && (
-                    <circle
-                      cx={point.x}
-                      cy={point.y}
-                      r="12"
-                      fill="none"
-                      stroke="#6366f1"
-                      strokeWidth="2"
-                      opacity="0.5"
-                    />
-                  )}
-                </g>
-              );
-            })}
-
-            {/* Labels */}
-            {data.axes.map((axis, idx) => {
-              const point = calculateAxisPoint(idx);
-              const isHovered = hoveredLine === idx;
-
-              return (
-                <text
-                  key={idx}
-                  x={point.labelX}
-                  y={point.labelY}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill={isHovered ? "#a5b4fc" : "#94a3b8"}
-                  fontSize="12"
-                  fontWeight={isHovered ? "600" : "400"}
-                  className="transition-all duration-200 cursor-pointer"
-                  onMouseEnter={() => setHoveredLine(idx)}
-                >
-                  {axis.label}
-                </text>
-              );
-            })}
-
-            {/* Gradient definition */}
-            <defs>
-              <radialGradient id="radarGradient" cx="50%" cy="50%">
-                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.2" />
-              </radialGradient>
-            </defs>
-          </svg>
-
-          {/* Interactive hint */}
-          <div className="text-center mt-4 text-xs text-slate-500">
-            Hover over lines to explore • This is a sample pattern
-          </div>
+      <div className="bg-slate-900 p-8 rounded-3xl border border-slate-800">
+        <div className="space-y-6">
+          {data.axes.map((axis, idx) => (
+            <div key={idx} className="group">
+              <div className="flex justify-between text-xs mb-2">
+                <span className="font-medium text-slate-200">{axis.label}</span>
+                <span className="text-slate-500 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity truncate">
+                  {axis.desc}
+                </span>
+              </div>
+              <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div className={`h-full rounded-full ${colors[idx]} ${widths[idx]} opacity-80 group-hover:opacity-100 transition-all`} />
+              </div>
+            </div>
+          ))}
         </div>
-
-        {/* Example profiles */}
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setLevels([80, 35, 70, 30, 85, 40, 75, 25])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
-          >
-            <div className="text-xs font-semibold text-slate-300 mb-1">The Intellectual</div>
-            <div className="text-[10px] text-slate-500">High cognitive, low emotional</div>
-          </button>
-          <button
-            onClick={() => setLevels([45, 85, 40, 80, 50, 75, 55, 70])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
-          >
-            <div className="text-xs font-semibold text-slate-300 mb-1">The Empath</div>
-            <div className="text-[10px] text-slate-500">High emotional, relational focus</div>
-          </button>
-          <button
-            onClick={() => setLevels([65, 60, 55, 50, 70, 40, 45, 30])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
-          >
-            <div className="text-xs font-semibold text-slate-300 mb-1">The Achiever</div>
-            <div className="text-[10px] text-slate-500">Balanced but avoiding shadow</div>
-          </button>
-          <button
-            onClick={() => setLevels([70, 65, 75, 70, 80, 60, 68, 85])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
-          >
-            <div className="text-xs font-semibold text-slate-300 mb-1">The Integrator</div>
-            <div className="text-[10px] text-slate-500">High development across lines</div>
-          </button>
+        <div className="mt-8 flex justify-between text-xs text-slate-600 font-mono uppercase">
+          <span>Low</span>
+          <span>Medium</span>
+          <span>High</span>
         </div>
       </div>
     </section>

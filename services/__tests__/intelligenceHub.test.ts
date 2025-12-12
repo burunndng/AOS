@@ -1,184 +1,122 @@
 /**
- * Intelligence Hub Service Tests
- * Verifies integration between guidance generation and predictive alerts
+ * Intelligence Hub Parser Tests
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { IntelligenceContext, PredictiveAlert } from '../../types';
-import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
+import { describe, it, expect } from '@jest/globals';
+import { __intelligenceHubTestUtils } from '../intelligenceHub';
 
-const analyzeTrajectoriesForRiskMock = vi.fn(() => [] as PredictiveAlert[]);
-const forecastNextChallengeMock = vi.fn(() => null);
-const recommendProactiveActionMock = vi.fn(() => ({
-  action: 'Act now',
-  priority: 'high',
-  practices: [],
-  wizards: [],
-  timing: 'soon',
-}));
-const predictDevelopmentalStageMock = vi.fn(() => 'integration');
-const clusterInsightsMock = vi.fn().mockResolvedValue([]);
-const detectPatternFamiliesMock = vi.fn().mockResolvedValue([]);
+const { parseGuidanceResponse } = __intelligenceHubTestUtils;
 
-// Mock OpenRouter before importing the service
-vi.mock('../openRouterService', () => ({
-  generateOpenRouterResponse: vi.fn().mockResolvedValue(
-    JSON.stringify(mockIntelligenceHubGuidance)
-  ),
-  buildMessagesWithSystem: vi.fn().mockReturnValue([]),
-}));
+describe('parseGuidanceResponse', () => {
+  const baseResponse = {
+    synthesis: 'You have completed 3 wizard sessions focused on inner critic work. Your practice stack emphasizes self-compassion and body awareness.',
+    primaryFocus: 'Integrate your critical parts through IFS dialogue and embodiment practices.',
+    recommendations: {
+      nextWizard: {
+        type: 'IFS',
+        name: 'Internal Family Systems',
+        reason: 'Your recent work shows strong inner critic patterns that are ready for dialogue.',
+        focus: 'Dialogue with the critical part to understand its protective function.',
+        priority: 'high',
+        confidence: 0.87,
+        evidence: ['Session-001', 'Insight-002'],
+        timing: 'this_week',
+      },
+      practiceChanges: {
+        add: [
+          {
+            practiceId: 'test-practice',
+            practiceName: 'Test Practice',
+            reason: 'Builds self-compassion to soften critical parts.',
+            priority: 'high',
+            startTiming: 'now',
+            timeCommitment: '15 min/day',
+            sequenceWeek: 1,
+            sequenceGuidance: 'Start immediately to build foundation.',
+            expectedBenefits: 'Increased self-compassion and reduced self-criticism.',
+            integrationTips: 'Practice after IFS sessions when vulnerable parts are activated.',
+          },
+        ],
+        remove: [],
+        modify: [],
+      },
+      insightWork: {
+        pattern: 'Harsh inner critic driving perfectionism.',
+        approachSuggestion: 'Use IFS to dialogue with the critic and understand its origins.',
+      },
+      stackBalance: {
+        body: '25%',
+        mind: '35%',
+        spirit: '20%',
+        shadow: '20%',
+      },
+    },
+    reasoning: {
+      whatINoticed: [
+        'You completed 3 wizard sessions in the past week.',
+        'Your practice stack emphasizes self-compassion work.',
+        'Recent completions show commitment to emotional work.',
+      ],
+      whyThisMatters: [
+        'High activity level indicates readiness for deeper work.',
+        'Self-compassion practices are aligned with your growth edge.',
+        'Consistency builds the foundation for breakthrough.',
+      ],
+      howItConnects: [
+        'IFS work directly addresses the critical voice.',
+        'Loving-kindness meditation prepares you for vulnerable parts work.',
+        'All practices converge on the same developmental edge.',
+      ],
+    },
+    cautions: [
+      'Inner critic work can be activating; pace yourself.',
+      'Ensure you have support if strong emotions arise.',
+      'Take breaks if you feel overwhelmed.',
+    ],
+  };
 
-vi.mock('../predictiveGuidanceEngine', () => ({
-  analyzeTrajectoriesForRisk: analyzeTrajectoriesForRiskMock,
-  forecastNextChallenge: forecastNextChallengeMock,
-  recommendProactiveAction: recommendProactiveActionMock,
-  predictDevelopmentalStage: predictDevelopmentalStageMock,
-}));
+  it('parses a well-formed JSON response into IntelligentGuidance', () => {
+    const result = parseGuidanceResponse(JSON.stringify(baseResponse, null, 2));
 
-vi.mock('../patternRecognitionEngine', () => ({
-  clusterInsights: clusterInsightsMock,
-  detectPatternFamilies: detectPatternFamiliesMock,
-}));
-
-// Import service under test
-import { getIntelligentGuidance } from '../intelligenceHub';
-
-const buildContext = (overrides: Partial<IntelligenceContext> = {}): IntelligenceContext => ({
-  currentPracticeStack: [],
-  practiceNotes: {},
-  completionHistory: [],
-  wizardSessions: [],
-  integratedInsights: [],
-  pendingPatterns: [],
-  developmentalStage: undefined,
-  attachmentStyle: undefined,
-  primaryChallenges: [],
-  ...overrides,
-});
-
-const createInsight = (id: string): any => ({
-  id,
-  mindToolType: 'IFS Session',
-  mindToolSessionId: `session-${id}`,
-  mindToolName: 'IFS Session',
-  mindToolReport: 'Report',
-  mindToolShortSummary: 'Summary',
-  detectedPattern: 'pattern',
-  suggestedShadowWork: [],
-  suggestedNextSteps: [],
-  suggestedPractices: [],
-  status: 'pending',
-  dateCreated: new Date().toISOString(),
-});
-
-const createWizardSession = (id: number) => ({
-  type: 'ifs_work',
-  date: new Date().toISOString(),
-  keyInsights: [],
-  sessionData: { id },
-});
-
-describe('Intelligence Hub Service', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-
-    analyzeTrajectoriesForRiskMock.mockReturnValue([]);
-    forecastNextChallengeMock.mockReturnValue(null);
-    recommendProactiveActionMock.mockReturnValue({
-      action: 'Act now',
-      priority: 'high',
-      practices: [],
-      wizards: [],
-      timing: 'soon',
-    });
-    predictDevelopmentalStageMock.mockReturnValue('integration');
-    clusterInsightsMock.mockResolvedValue([]);
-    detectPatternFamiliesMock.mockResolvedValue([]);
+    expect(result.synthesis).toBe(baseResponse.synthesis);
+    expect(result.primaryFocus).toBe(baseResponse.primaryFocus);
+    expect(result.recommendations.nextWizard?.type).toBe('IFS');
+    expect(result.recommendations.practiceChanges?.add?.length).toBe(1);
+    expect(result.recommendations.practiceChanges?.add?.[0].practice.name).toBe('Test Practice');
+    expect(result.reasoning.whyThisMatters).toEqual(baseResponse.reasoning.whyThisMatters);
+    expect(result.cautions).toEqual(baseResponse.cautions);
+    expect(typeof result.rawMarkdown).toBe('string');
   });
 
-  describe('getIntelligentGuidance', () => {
-    it('should generate guidance from user context', async () => {
-      const mockContext = buildContext({
-        wizardSessions: [createWizardSession(1)],
-        integratedInsights: [createInsight('insight-1')],
-      });
+  it('parses JSON even when wrapped in ```json code fences', () => {
+    const fenced = `\`\`\`json\n${JSON.stringify(baseResponse, null, 2)}\n\`\`\``;
+    const result = parseGuidanceResponse(fenced);
+    expect(result.recommendations.nextWizard?.name).toBe('Internal Family Systems');
+    expect(result.reasoning.whatINoticed.length).toBe(3);
+  });
 
-      const result = await getIntelligentGuidance(mockContext);
+  it('gracefully degrades when reasoning block is missing', () => {
+    const partialResponse = {
+      synthesis: 'Partial snapshot of your journey.',
+      primaryFocus: 'Focus on foundational consistency.',
+      recommendations: {
+        practiceChanges: { add: [], remove: [], modify: [] },
+        stackBalance: { body: '25%', mind: '25%', spirit: '25%', shadow: '25%' },
+      },
+      cautions: ['Stay consistent with basics while we gather more data.'],
+    };
 
-      expect(result).toBeDefined();
-      expect(result.synthesis).toBeTruthy();
-      expect(result.primaryFocus).toBeTruthy();
-      expect(result.recommendations).toBeDefined();
-    });
+    const result = parseGuidanceResponse(JSON.stringify(partialResponse));
 
-    it('should calculate confidence based on data volume', async () => {
-      const mockContext = buildContext({
-        wizardSessions: Array.from({ length: 10 }, (_, idx) => createWizardSession(idx)),
-        integratedInsights: Array.from({ length: 5 }, (_, idx) => createInsight(`insight-${idx}`)),
-      });
+    expect(result.synthesis).toBe('Partial snapshot of your journey.');
+    expect(result.reasoning.whatINoticed[0]).toBe('Data extracted from partial response');
+    expect(result.cautions.length).toBe(1);
+  });
 
-      const result = await getIntelligentGuidance(mockContext);
-
-      expect(result.recommendations.nextWizard?.confidence).toBeGreaterThan(0.5);
-    });
-
-    it('should cache guidance for 24 hours', async () => {
-      const mockContext = buildContext();
-
-      await getIntelligentGuidance(mockContext);
-      const cachedResult = await getIntelligentGuidance(mockContext);
-
-      expect(cachedResult).toBeDefined();
-    });
-
-    it('should handle empty context gracefully', async () => {
-      const result = await getIntelligentGuidance(buildContext());
-
-      expect(result).toBeDefined();
-      expect(result.synthesis).toBeTruthy();
-    });
-
-    it('should adapt tone based on confidence level', async () => {
-      const lowDataContext = buildContext({ wizardSessions: [createWizardSession(1)] });
-
-      const result = await getIntelligentGuidance(lowDataContext);
-
-      expect(result).toBeDefined();
-    });
-
-    it('should attach predictive alerts from the predictive engine', async () => {
-      const alert: PredictiveAlert = {
-        id: 'alert-1',
-        type: 'risk',
-        severity: 'high',
-        timeframe: 'next 2 weeks',
-        title: 'Test Alert',
-        description: 'Description',
-        triggerIndicators: ['indicator'],
-        recommendation: {
-          action: 'Act now',
-          priority: 'high',
-          practices: [],
-          wizards: [],
-          timing: 'soon',
-        },
-        confidence: 0.85,
-        generatedAt: new Date().toISOString(),
-        recommendedModality: 'shadow',
-      };
-
-      analyzeTrajectoriesForRiskMock.mockReturnValue([alert]);
-
-      const context = buildContext({
-        wizardSessions: [createWizardSession(1)],
-        integratedInsights: [createInsight('insight-99')],
-      });
-
-      const result = await getIntelligentGuidance(context);
-
-      expect(result.recommendations.predictiveAlerts).toBeDefined();
-      expect(result.recommendations.predictiveAlerts?.length).toBeGreaterThan(0);
-    });
+  it('returns minimal fallback guidance when no JSON is present', () => {
+    const result = parseGuidanceResponse('This response is not valid JSON');
+    expect(result.synthesis).toMatch(/Unable to generate comprehensive guidance/);
+    expect(result.reasoning.whatINoticed[0]).toBe('Insufficient data to generate detailed analysis');
+    expect(result.recommendations.practiceChanges?.add?.length).toBe(0);
   });
 });

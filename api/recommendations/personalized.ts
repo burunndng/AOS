@@ -32,11 +32,10 @@ export async function generatePersonalizedRecommendations(
     const recommendations = await generateRecommendationsFromContext(ragPrompt);
 
     const response: RecommendationResponse = {
+      userId,
       recommendations,
-      totalRecommendations: recommendations.length,
-      confidence: 0.85,
-      explanation: 'Recommendations generated based on user context and practice history',
-      generatedAt: new Date().toISOString(),
+      insights: ragPrompt.context.userInsights,
+      generatedAt: new Date(),
     };
 
     console.log(`[Recommendations] Generated ${recommendations.length} recommendations`);
@@ -58,20 +57,12 @@ async function generateRecommendationsFromContext(ragPrompt: any): Promise<Perso
   const { practices } = ragPrompt.context;
 
   // Map practices to personalized recommendations
-  for (let index = 0; index < practices.slice(0, 5).length; index++) {
-    const practice = practices[index];
+  for (const practice of practices.slice(0, 5)) {
     const recommendation: PersonalizedRecommendation = {
-      id: `rec-${practice.id}-${Date.now()}`,
       practiceId: practice.id,
-      title: practice.metadata.practiceTitle || practice.id,
-      practiceTitle: practice.metadata.practiceTitle || practice.id, // Backward compat
-      category: practice.metadata.category || 'General',
-      reason: generateRecommendationReasoning(practice, ragPrompt.context),
-      reasoning: generateRecommendationReasoning(practice, ragPrompt.context), // Backward compat
-      confidence: practice.score || 0.8,
-      relevanceScore: practice.score || 0.8, // Backward compat
-      priority: 5 - index, // Higher priority for earlier recommendations
-      duration: practice.metadata.duration || 30,
+      practiceTitle: practice.metadata.practiceTitle || practice.id,
+      reasoning: generateRecommendationReasoning(practice, ragPrompt.context),
+      relevanceScore: practice.score || 0.8,
       personalizationNotes: generatePersonalizationNotes(practice, ragPrompt.context),
     };
 
