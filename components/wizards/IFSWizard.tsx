@@ -429,15 +429,6 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   // Handle audio cleanup on unmount or wizard close
   useEffect(() => {
     return () => {
-      if (sessionPromiseRef.current) {
-        sessionPromiseRef.current.then((s: { close: () => any; }) => s.close());
-      }
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      }
-      if (inputAudioContextRef.current) {
-        inputAudioContextRef.current.close();
-      }
       if (outputAudioContextRef.current) {
         outputAudioContextRef.current.close();
       }
