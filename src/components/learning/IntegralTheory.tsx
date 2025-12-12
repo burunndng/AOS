@@ -8,79 +8,182 @@ import { SynthesisSection } from './integralTheory/SynthesisSection';
 
 const integralData = {
   hero: {
-    title: "You Are Here. But Where is 'Here'?",
-    subtitle: "The Integral Operating System (IOS)",
-    body: "Most growth systems focus on just one slice of the pie—like just psychology, or just fitness. Integral Theory is a 'Theory of Everything' for self-development. It ensures you cross-train Body, Mind, Spirit, and Shadow so nothing gets left behind."
+    title: "You Can't See the Glasses You're Wearing",
+    subtitle: "The Integral Operating System",
+    body: "You can't fix your relationship problems by doing more push-ups. (Well, you could try.) Integral Theory is the map that shows which territories you've been ignoring—and why that matters.",
+    koan: "What's the shape of the box you don't know you're thinking inside?"
   },
   levels: {
-    title: "Growing Up",
+    title: "Altitude",
     concept: "Levels of Consciousness",
-    description: "Just as an atom becomes a molecule, then a cell, human consciousness grows in stages. We don't lose the previous stages; we add to them.",
+    description: "The you at 7 couldn't imagine the you at 17. The you right now can't imagine who you'll become next. Consciousness doesn't just expand—it restructures.",
     stages: [
-      { color: "bg-red-500", label: "Red", title: "Egocentric", desc: "Power & Vitality. Focus: 'I want it now.'", superpower: "Courage", trap: "Impulsiveness" },
-      { color: "bg-blue-600", label: "Blue", title: "Absolutistic", desc: "Order & Truth. Focus: 'Do the right thing.'", superpower: "Discipline", trap: "Rigidity" },
-      { color: "bg-orange-500", label: "Orange", title: "Rational", desc: "Science & Success. Focus: 'Win the game.'", superpower: "Innovation", trap: "Greed" },
-      { color: "bg-green-500", label: "Green", title: "Pluralistic", desc: "Harmony & Connection. Focus: 'Include everyone.'", superpower: "Compassion", trap: "Indecision" },
-      { color: "bg-yellow-400", label: "Yellow", title: "Integral", desc: "Systemic. Focus: 'Learn to be.'", superpower: "Flow", trap: "Over-complexity" },
-      { color: "bg-teal-400", label: "Turquoise", title: "Holistic", desc: "Global. Focus: 'Heal the whole.'", superpower: "Wholeness", trap: "Dissociation" }
+      {
+        color: "bg-red-500",
+        label: "Red",
+        title: "Power",
+        desc: "I want it. I take it. Now.",
+        superpower: "Raw aliveness. Zero hesitation.",
+        trap: "Burning bridges. Burning out.",
+        realLife: "The founder who bulldozes feedback. The toddler having a meltdown. The part of you that just wants to scream.",
+        shadow: "You might despise 'weak' people—because you've disowned your own vulnerability."
+      },
+      {
+        color: "bg-blue-600",
+        label: "Blue",
+        title: "Order",
+        desc: "There's a right way. Follow it.",
+        superpower: "Discipline. Sacred duty. Clear conscience.",
+        trap: "Rigidity. Dogma. 'My way or hell.'",
+        realLife: "The military officer. The fundamentalist. The part of you that needs rules to feel safe.",
+        shadow: "You might judge 'sinners'—while secretly envying their freedom."
+      },
+      {
+        color: "bg-orange-500",
+        label: "Orange",
+        title: "Achievement",
+        desc: "The game is winnable. I can win it.",
+        superpower: "Innovation. Meritocracy. Scientific truth.",
+        trap: "Greed. Burnout. Contempt for the 'lazy.'",
+        realLife: "The Silicon Valley entrepreneur. The rationalist blogger. The part of you tracking metrics.",
+        shadow: "You might dismiss meditation as 'unproductive'—because you're afraid to stop performing."
+      },
+      {
+        color: "bg-green-500",
+        label: "Green",
+        title: "Belonging",
+        desc: "Everyone's voice matters. Include all.",
+        superpower: "Empathy. Equality. Healing communities.",
+        trap: "Analysis paralysis. Toxic tolerance.",
+        realLife: "The activist. The therapist. The part of you that can't say no.",
+        shadow: "You might rage at 'the system'—while avoiding your own inner hierarchy."
+      },
+      {
+        color: "bg-yellow-400",
+        label: "Yellow",
+        title: "Integration",
+        desc: "Every stage is partial. Let's dance.",
+        superpower: "Systems thinking. Paradox fluency.",
+        trap: "Over-complexity. Detached abstraction.",
+        realLife: "The metamodern theorist. The integral coach. The part of you reading this and nodding.",
+        shadow: "You might feel subtle superiority—forgetting you still have an ego."
+      },
+      {
+        color: "bg-teal-400",
+        label: "Turquoise",
+        title: "Holistic",
+        desc: "Everything arises together. Heal the whole.",
+        superpower: "Global care. Planetary consciousness.",
+        trap: "Dissociation from the messiness of form.",
+        realLife: "The systems mystic. The earth shaman. The part of you that feels everything connected.",
+        shadow: "You might bypass practical needs—calling it 'transcendence.'"
+      }
     ],
     callout: {
-      title: "The Pre/Trans Fallacy",
-      text: "Don't confuse 'Childish' (Pre-Rational) with 'Spiritual' (Trans-Rational). Both disregard rules, but one does it because they can't follow them, the other because they have outgrown them."
+      title: "The Pre/Trans Trap",
+      text: "A toddler and a sage both reject rules. One hasn't learned them. The other has outgrown them. Don't confuse the two—especially in yourself."
     }
   },
   lines: {
-    title: "The Myth of 'The Smart Person'",
+    title: "Your Developmental Fingerprint",
     concept: "Lines of Development",
-    description: "Growth is rarely a straight line. It is normal to be highly advanced in one area while lagging behind in another.",
+    description: "The brilliant quantum physicist who can't process their feelings. The emotionally intelligent therapist who avoids complex ideas. You. Growth is jagged. That's the point.",
     axes: [
-      { label: "Cognitive", desc: "What you know & understand." },
-      { label: "Emotional", desc: "What you feel & how you react." },
-      { label: "Moral", desc: "What you consider 'right'." },
-      { label: "Interpersonal", desc: "How you relate to others." },
-      { label: "Spiritual", desc: "Your ultimate concern." }
+      { label: "Cognitive", desc: "How complex can you think?", example: "From concrete thinking to paradox fluency" },
+      { label: "Emotional", desc: "How do you feel your feelings?", example: "From reactive to responsive to witnessing" },
+      { label: "Moral", desc: "Who counts in your circle of care?", example: "From me to my tribe to all beings" },
+      { label: "Interpersonal", desc: "How do you relate?", example: "From transactional to empathic to integral" },
+      { label: "Spiritual", desc: "What's your ultimate concern?", example: "From mythic belief to direct experience to nondual awareness" },
+      { label: "Somatic", desc: "How embodied are you?", example: "From numb to sensing to flow" },
+      { label: "Creative", desc: "How do you make meaning?", example: "From copying to innovating to channeling" },
+      { label: "Shadow", desc: "What are you avoiding?", example: "From projection to ownership to integration" }
     ],
-    caption: "A jagged shape isn't broken—it's your map. Focus on the dips, not the peaks."
+    caption: "Your jagged shape isn't broken. It's your treasure map. The valleys show where your gold is buried."
   },
   states: {
-    title: "Waking Up",
-    concept: "States of Consciousness",
-    description: "A 'Stage' is where you live; a 'State' is where you visit. The goal is to turn States into Traits.",
+    title: "States vs. Stages",
+    concept: "Waking Up & Growing Up",
+    description: "You access profound peace in meditation—then flip someone off in traffic. States are glimpses. Stages are where you actually live. The practice: turn states into traits.",
     cards: [
-      { title: "Gross", subtitle: "Waking State", text: "Physical reality, logic, doing mode." },
-      { title: "Subtle", subtitle: "Dreaming State", text: "Creativity, visualization, feeling mode." },
-      { title: "Causal", subtitle: "Deep Sleep", text: "Formlessness, pure silence, being mode." },
-      { title: "Witness", subtitle: "Non-Dual", text: "The awareness that watches all three." }
+      {
+        title: "Gross",
+        subtitle: "Waking Reality",
+        text: "Matter. Logic. The world of forms. Right here, right now.",
+        practice: "Feel the chair. Hear the sounds. No story—just sensation."
+      },
+      {
+        title: "Subtle",
+        subtitle: "Dream & Vision",
+        text: "Images. Archetypes. The realm of light and creativity.",
+        practice: "Close your eyes. What shapes appear? What colors?"
+      },
+      {
+        title: "Causal",
+        subtitle: "Formless Depth",
+        text: "The void. Pure awareness. The silence beneath all noise.",
+        practice: "Rest as the space in which everything appears."
+      },
+      {
+        title: "Witness",
+        subtitle: "Ever-Present",
+        text: "The 'you' watching all three. Never born. Never dies.",
+        practice: "Notice you're noticing. Who's reading this?"
+      }
     ]
   },
   typesShadow: {
-    title: "Cleaning Up",
-    concept: "Types & Shadow",
+    title: "The Stuff You Hide From Yourself",
+    concept: "Shadow & Types",
     types: {
-      agency: "I am asserting my freedom to follow my path.",
-      communion: "I am seeking connection to support the whole.",
-      lesson: "Neither is better. They are just different lenses."
+      agency: "Freedom. Autonomy. Assertion. The Ascender.",
+      communion: "Connection. Belonging. Harmony. The Descender.",
+      lesson: "You need both. You probably over-identify with one and disown the other. (That's your shadow.)"
     },
     shadow: {
-      intro: "You cannot grow past what you repress. Shadow work is re-owning the parts of yourself you've pushed away.",
+      intro: "You can't outgrow what you won't own. The parts of yourself you've exiled don't disappear—they run the show from backstage. Shadow work is the practice of taking back your projections.",
       process: [
-        { step: "1. FACE IT", desc: "Describe the problem as 'It' (3rd Person)." },
-        { step: "2. TALK TO IT", desc: "Dialogue with 'You' (2nd Person)." },
-        { step: "3. BE IT", desc: "Re-own it as 'I' (1st Person)." }
-      ]
+        { step: "Face It", desc: "'That person is so arrogant.' (Describe it out there.)" },
+        { step: "Talk To It", desc: "'You think you're better than everyone.' (Speak to it directly.)" },
+        { step: "Be It", desc: "'I am arrogant sometimes.' (Own it as yourself.)" }
+      ],
+      prompt: "What irritates you most in others right now?"
     }
   },
   synthesis: {
-    title: "Putting It All Together",
-    concept: "The 4 Core Modules",
-    intro: "To evolve, we engage in Integral Cross-Training. If you leave one module out, the table wobbles.",
+    title: "The Living Mandala",
+    concept: "Four Quadrants. One You.",
+    intro: "Every practice touches all four territories. But most people camp in one quadrant and wonder why growth feels partial. Balance isn't boring—it's holistic power.",
     grid: [
-      { title: "BODY", subtitle: "Physical", text: "Weights, Yoga, Diet, Sleep.", micro: "Do 10 Squats." },
-      { title: "MIND", subtitle: "Cognitive", text: "Reading, Debate, Perspective-taking.", micro: "Read 1 page." },
-      { title: "SPIRIT", subtitle: "States", text: "Meditation, Prayer, Silence.", micro: "3 conscious breaths." },
-      { title: "SHADOW", subtitle: "Psychological", text: "Therapy, Journaling, 3-2-1.", micro: "Name one irritation." }
+      {
+        title: "I",
+        subtitle: "Interior-Individual",
+        text: "Your consciousness. Your shadows. Your altitude.",
+        micro: "Three conscious breaths.",
+        examples: "Meditation, therapy, journaling, shadow work, developmental assessment"
+      },
+      {
+        title: "WE",
+        subtitle: "Interior-Collective",
+        text: "Shared meaning. Culture. Relationships. How we see together.",
+        micro: "Ask someone how they're really doing.",
+        examples: "Authentic relating, couples work, community ritual, cultural healing"
+      },
+      {
+        title: "IT",
+        subtitle: "Exterior-Individual",
+        text: "Your body. Your brain. Your behaviors. The material you.",
+        micro: "10 squats. Right now.",
+        examples: "Exercise, nutrition, sleep hygiene, neurofeedback, somatic practices"
+      },
+      {
+        title: "ITS",
+        subtitle: "Exterior-Collective",
+        text: "Systems. Structures. Institutions. The world we share.",
+        micro: "Name one system you're part of.",
+        examples: "Organizational development, activism, policy work, ecological restoration"
+      }
     ],
-    cta: "Build My Routine"
+    cta: "Explore Practices"
   }
 };
 
