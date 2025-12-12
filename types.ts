@@ -814,6 +814,7 @@ export interface QuizQuestion {
   correctExplanation: string;
   relatedNodes: string[]; // IDs of related graph nodes
   points?: number;
+  tags?: string[];
 }
 
 export interface QuizResult {
@@ -2124,23 +2125,13 @@ export interface TriggerPattern {
  * Severity level for schema scores (EMSA 90-item assessment)
  */
 export type SchemaSeverityLevel =
-  | 'not-present'      // 5-10
-  | 'mild'             // 11-14
-  | 'moderate'         // 15-20
-  | 'strong'           // 21-25
-  | 'very-strong';     // 26-30
+   | 'not-present'      // 5-10
+   | 'mild'             // 11-14
+   | 'moderate'         // 15-20
+   | 'strong'           // 21-25
+   | 'very-strong';     // 26-30
 
-/**
- * Individual schema score from EMSA (5 items per schema, max 30)
- */
-export interface SchemaScore {
-  name: SchemaName;
-  domain: SchemaDomain;
-  score: number; // Sum of 5 Likert items (range: 5-30)
-  severity: SchemaSeverityLevel;
-  meetsThreshold: boolean; // True if score ≥ 15
-  interpretation: string; // Brief interpretation of this score
-}
+export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
 
 /**
  * Domain-level analysis (aggregated from schemas in domain)
