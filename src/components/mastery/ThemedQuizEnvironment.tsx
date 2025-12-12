@@ -6,8 +6,25 @@ interface ThemedQuizEnvironmentProps {
   children: React.ReactNode;
 }
 
+interface Particle {
+  color: string;
+  x: string;
+  y: string;
+  size: string;
+  opacity: number;
+}
+
+interface ThemeConfig {
+  background: string;
+  particles: Particle[];
+  glow: string;
+  hasNeuralNetwork?: boolean;
+  hasStarfield?: boolean;
+  hasFog?: boolean;
+}
+
 // Module-specific theme configurations
-const moduleThemes = {
+const moduleThemes: Record<ILPGraphCategory, ThemeConfig> = {
   core: {
     background: 'linear-gradient(135deg, #78350F 0%, #1F2937 100%)',
     particles: [
