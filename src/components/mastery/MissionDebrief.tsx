@@ -516,7 +516,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
 
           const typedStats = stats as { correct: number; total: number };
 
-          if (!category || !typedStats || typedStats.total === 0) return null;
+          if (!category || typeof category !== 'string' || !typedStats || typedStats.total === 0) return null;
 
 
 
@@ -532,7 +532,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
 
               <div className="flex justify-between items-center">
 
-                <span className="font-medium text-slate-200 capitalize">{category?.replace('-', ' ') || 'Unknown'}</span>
+                <span className="font-medium text-slate-200 capitalize">{typeof category === 'string' ? category.replace('-', ' ') : 'Unknown'}</span>
 
                 <span className="text-sm text-slate-400">
 
