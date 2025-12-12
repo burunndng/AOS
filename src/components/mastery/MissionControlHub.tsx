@@ -136,10 +136,22 @@ const calculateModuleMastery = (
 };
 
 const difficultyColors = {
-  beginner: 'from-green-500 to-emerald-600',
-  intermediate: 'from-yellow-500 to-amber-600',
-  advanced: 'from-red-500 to-rose-600',
-  ultra: 'from-purple-500 to-fuchsia-600',
+  beginner: {
+    gradient: 'from-green-500 to-emerald-600',
+    hex: { from: '#10B981', to: '#059669' }
+  },
+  intermediate: {
+    gradient: 'from-yellow-500 to-amber-600',
+    hex: { from: '#F59E0B', to: '#D97706' }
+  },
+  advanced: {
+    gradient: 'from-red-500 to-rose-600',
+    hex: { from: '#EF4444', to: '#E11D48' }
+  },
+  ultra: {
+    gradient: 'from-purple-500 to-fuchsia-600',
+    hex: { from: '#8B5CF6', to: '#C026D3' }
+  },
 };
 
 export const MissionControlHub: React.FC<MissionControlHubProps> = ({
@@ -315,7 +327,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               `}
               style={{
                 background: selectedDifficulty === difficulty
-                  ? `linear-gradient(135deg, ${difficultyColors[difficulty].split(' ')[0].replace('from-', '#')}40, ${difficultyColors[difficulty].split(' ')[2].replace('to-', '#')}40)`
+                  ? `linear-gradient(135deg, ${difficultyColors[difficulty].hex.from}40, ${difficultyColors[difficulty].hex.to}40)`
                   : 'rgba(30, 41, 59, 0.6)',
                 borderColor: selectedDifficulty === difficulty ? 'white' : 'rgba(71, 85, 105, 0.5)',
               }}
