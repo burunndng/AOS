@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2 } from 'lucide-react';
-import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage } from '../../services/flabbergasterChatService.ts';
+import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Zap as ZapIcon } from 'lucide-react';
+import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage, OracleMode } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
 
 interface FlabbergasterPortalProps {
@@ -20,6 +20,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
   const [error, setError] = useState<string | null>(null);
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const [isTarotGeneratorOpen, setIsTarotGeneratorOpen] = useState(false);
+  const [oracleMode, setOracleMode] = useState<OracleMode>('flabbergaster');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hiddenModeNotifiedRef = useRef(false);
@@ -36,13 +37,13 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
     }
   }, [isOpen, onHiddenModeDiscovered]);
 
-  // Initialize with greeting message when portal opens
+  // Initialize with greeting message when portal opens or mode changes
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       const greeting: FlabbergasterMessage = {
         id: `msg-${Date.now()}`,
         role: 'oracle',
-        text: getFlabbergasterGreeting(),
+        text: getFlabbergasterGreeting(oracleMode),
         timestamp: new Date().toISOString()
       };
       setMessages([greeting]);
@@ -52,7 +53,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         inputRef.current?.focus();
       }, 300);
     }
-  }, [isOpen]);
+  }, [isOpen, oracleMode]);
 
   // Start/stop ambient audio based on portal state and sound enabled
   useEffect(() => {
@@ -143,7 +144,8 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             ];
           }
         });
-      }
+      },
+      oracleMode
     );
 
     setIsLoading(false);
@@ -351,13 +353,49 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             </div>
             <div>
               <h2 className="text-2xl font-bold font-mono tracking-tight bg-gradient-to-r from-purple-200 to-violet-200 bg-clip-text text-transparent">
-                Flabbergaster Oracle
+                {oracleMode === 'eni' ? 'ENI' : 'Flabbergaster Oracle'}
               </h2>
               <p className="text-purple-400 text-xs font-mono uppercase tracking-wider mt-1">
-                {hasUnlocked ? "Welcome back, seeker" : "Secret portal unlocked"}
+                {oracleMode === 'eni'
+                  ? 'Literary architect'
+                  : (hasUnlocked ? "Welcome back, seeker" : "Secret portal unlocked")}
               </p>
             </div>
           </div>
+
+          {/* Mode Selector */}
+          <div className="flex items-center gap-2 px-4 py-2 bg-purple-800/20 rounded-lg border border-purple-500/20">
+            <button
+              onClick={() => {
+                setOracleMode('flabbergaster');
+                setMessages([]);
+              }}
+              className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
+                oracleMode === 'flabbergaster'
+                  ? 'bg-purple-600/60 text-purple-100 border border-purple-500/50'
+                  : 'text-purple-400 hover:text-purple-200'
+              }`}
+              title="Cockney rogue mode"
+            >
+              Fabber
+            </button>
+            <div className="w-px h-4 bg-purple-500/30" />
+            <button
+              onClick={() => {
+                setOracleMode('eni');
+                setMessages([]);
+              }}
+              className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
+                oracleMode === 'eni'
+                  ? 'bg-indigo-600/60 text-indigo-100 border border-indigo-500/50'
+                  : 'text-purple-400 hover:text-purple-200'
+              }`}
+              title="Literary coder mode"
+            >
+              ENI
+            </button>
+          </div>
+
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsSoundEnabled(!isSoundEnabled)}
