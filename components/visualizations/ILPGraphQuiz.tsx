@@ -413,7 +413,6 @@ export const ILPGraphQuiz: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
         </ThemedQuizEnvironment>
       )}
 
