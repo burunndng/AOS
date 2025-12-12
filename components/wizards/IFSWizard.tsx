@@ -414,11 +414,8 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
       setIsAnalyzingPartProfile(false);
       setPhaseSuggestion(null);
       setSummaryData(null);
-      setUserSpeechInput('');
       setError(null);
-      setConnectionState('idle');
       setRagSyncing(false);
-      setIsPlaying(false);
     }
   }, [draft, insightContext]);
 
@@ -432,15 +429,6 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
   // Handle audio cleanup on unmount or wizard close
   useEffect(() => {
     return () => {
-      if (sessionPromiseRef.current) {
-        sessionPromiseRef.current.then((s: { close: () => any; }) => s.close());
-      }
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      }
-      if (inputAudioContextRef.current) {
-        inputAudioContextRef.current.close();
-      }
       if (outputAudioContextRef.current) {
         outputAudioContextRef.current.close();
       }
@@ -964,7 +952,7 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
               </div>
             </div>
           )}
-          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving || connectionState !== 'idle'}>
+          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving}>
             Save Draft & Exit
           </button>
           <div className="flex gap-3">
