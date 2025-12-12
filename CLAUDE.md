@@ -815,6 +815,32 @@ PORT=3001                   # Express server port
 
 ### December 2025
 
+**Integral Theory Tab Redesign (December 12, 2025)**
+- Complete visual and UX overhaul of `/src/components/learning/IntegralTheory.tsx` and all subsections
+- Transformed from passive educational content to interactive experiential learning
+- **Content rewrite**: Conversational, provocative tone vs. clinical explanations; real-life examples vs. abstractions
+- **HeroSection**: Interactive 4-quadrant AQAL compass with 3D tilt, hover-revealed questions, animated particles
+- **LevelsSection**: Vertical timeline with unique SVG patterns per stage (jagged/geometric/arrows/circles/fractals/waves), click-to-expand real-life examples and shadow aspects
+- **LinesSection**: Custom SVG radar chart showing 8 development lines, hover synchronization, 4 preset personality profiles, celebrates "jagged development"
+- **StatesSection**: Click to "enter" states (Gross/Subtle/Causal/Witness) with visual transformations (blur/contrast/saturation/scale), expandable practice prompts, State→Trait visualization
+- **TypesShadowSection**: Live interactive 3-2-1 shadow exercise (It→You→I), progress indicator, Agency/Communion visual balance, integration completion feedback
+- **SynthesisSection**: Rotating AQAL mandala (click to spin 90°), quadrants expand on click, counter-rotation for readability, "One Practice, All Quadrants" integration message
+- Design philosophy: "From Explanation to Experience" - show don't tell, questions over answers, interaction over passive reading
+
+**ILP Mastery Game Redesign Strategy (December 12, 2025)**
+- Comprehensive redesign plan for ILP Quiz (renamed to "ILP Mastery Game")
+- Strategy document: `/docs/ILP_QUIZ_REDESIGN_STRATEGY.md`
+- **Design philosophy**: "From Testing to Mastery" - transform quiz from boring knowledge test to engaging RPG-like progression system
+- **Mission Control Hub**: Replace dropdown menu with visual command center featuring 6 module pods (Core/Body/Mind/Spirit/Shadow/Theory), each with unique theme and mastery level display
+- **Per-module theming**: Immersive environments (Body=training arena, Shadow=cave, Mind=neural network, Spirit=cosmic, etc.)
+- **Gamification layer**: XP/leveling system, mastery tiers (Bronze/Silver/Gold/Platinum), achievement system, daily challenges, streak tracking
+- **Enhanced question cards**: Difficulty heat indicators, concept tags, confidence meter, optional lifelines (50/50, hints, skips)
+- **Mission Debrief**: Replace boring results with multi-layered achievement celebration, XP gain animations, mastery progress visualization
+- **Learning optimization**: Review queue, spaced repetition, concept graph visualization, adaptive quiz mode, weak spots dashboard
+- **Progression system**: Overall level (1-100), per-module mastery, concept mastery tracking, unlockable content
+- **Vibrant color system**: Module-specific palettes (Core=amber, Body=red, Mind=blue, Spirit=purple, Shadow=slate, Theory=teal)
+- Implementation planned in 4 phases: Core Redesign → Gamification → Learning Optimization → Polish & Advanced features
+
 **LMNT Voice Mode Integration (December 11, 2025)**
 - Replaced Gemini Live with modular voice architecture for IFS Wizard:
   - **Web Speech API** for speech-to-text (browser built-in, no API key needed)
