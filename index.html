@@ -7,31 +7,22 @@
     <meta name="theme-color" content="#8b5cf6" />
 
     <!-- PWA Support for iOS -->
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Aura ILP" />
     <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+    
+    <!-- Permissions Policy for security and browser compatibility -->
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
 
     <title>Aura ILP</title>
     <!-- Distinctive Typography: Mystical Editorial -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      // Configure Tailwind with custom fonts
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              'display': ['Cormorant Garamond', 'serif'],
-              'sans': ['IBM Plex Sans', 'system-ui', 'sans-serif'],
-              'mono': ['JetBrains Mono', 'monospace'],
-            }
-          }
-        }
-      }
-    </script>
+    <!-- Tailwind CSS v3 from production CDN (jsDelivr with SRI) -->
+    <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/tailwind.min.css" integrity="sha384-KfkfqHXguZt2V3zaVICM4BYOA2tUIRZyx7erwKcFtVn08GCsxynIYDOVOcv3nWkJV" rel="stylesheet">
     <style>
       /* Enhanced Animations - Sophisticated Motion System */
       @keyframes fadeIn {

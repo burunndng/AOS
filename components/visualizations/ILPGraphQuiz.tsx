@@ -5,7 +5,7 @@ import {
   ILPGraphCategory,
   DifficultyLevel,
   QuizQuestion,
-} from '../types';
+} from '../../types';
 import {
   ilpGraphQuizzes,
   getQuizQuestions,
@@ -123,14 +123,28 @@ export const ILPGraphQuiz: React.FC = () => {
   const startQuiz = () => {
     const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, numQuestions);
 
+    // Validate questions data
+    if (!availableQuestions || availableQuestions.length === 0) {
+      alert('No questions available for this combination. Please try different options.');
+      return;
+    }
+
     // Validate that we have enough unique questions
     if (availableQuestions.length < numQuestions) {
       alert(`Only ${availableQuestions.length} questions available for this combination. Please select fewer questions or a different difficulty level.`);
       return;
     }
 
+    // Validate question data integrity
+    const invalidQuestions = availableQuestions.filter(q => !q || !q.id || !q.question || !q.answers || q.answers.length === 0);
+    if (invalidQuestions.length > 0) {
+      console.error('[ILPGraphQuiz] Invalid question data detected:', invalidQuestions);
+      alert('Error: Some questions have missing data. Please try again.');
+      return;
+    }
+
     // Ensure no duplicate questions
-    const questionIds = new Set(availableQuestions.map(q => q.id));
+    const questionIds = new Set(availableQuestions.map(q => q?.id).filter(id => id != null));
     if (questionIds.size !== availableQuestions.length) {
       console.warn('Warning: Duplicate questions detected, filtering...');
       return;
@@ -188,6 +202,12 @@ export const ILPGraphQuiz: React.FC = () => {
   };
 
   const finishQuiz = (session: ILPGraphQuizSession, questions: QuizQuestion[]) => {
+    if (!session || !questions || questions.length === 0) {
+      console.error('[ILPGraphQuiz] Invalid session or questions for quiz completion');
+      alert('Error: Quiz data is incomplete. Please try again.');
+      return;
+    }
+
     let correctCount = 0;
     const categoryBreakdown: Record<ILPGraphCategory, { correct: number; total: number }> = {
       core: { correct: 0, total: 0 },
@@ -200,8 +220,12 @@ export const ILPGraphQuiz: React.FC = () => {
 
     const answersWithCorrectness = session.answers.map((answer, idx) => {
       const question = questions[idx];
+      if (!question || !answer || !question.answers) {
+        console.warn(`[ILPGraphQuiz] Missing question or answer data at index ${idx}`);
+        return { ...answer, isCorrect: false };
+      }
       const isCorrect = question.answers.find(
-        (a) => a.id === answer.selectedAnswerId
+        (a) => a?.id === answer.selectedAnswerId
       )?.isCorrect;
 
       if (isCorrect) correctCount++;
