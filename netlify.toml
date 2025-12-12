@@ -1,0 +1,32 @@
+[build]
+  command = "npm run build"
+  functions = "dist/functions"
+  publish = "dist"
+  environment = {}
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production]
+  environment = { NODE_ENV = "production" }
+
+[context.deploy-preview]
+  environment = { NODE_ENV = "development" }
+
+[context.branch-deploy]
+  environment = { NODE_ENV = "development" }
+
+# Site ID for CLI deployment (optional - will be auto-configured)
+# site_id = ""
+# API ID for CLI deployment (optional - will be auto-configured)
+# api_id = ""

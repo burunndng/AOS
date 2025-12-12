@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:api": "npx ts-node api/server.ts",
     "build": "vite build",
+    "start:prod": "NODE_ENV=production ts-node api/server.ts",
     "type-check": "tsc --noEmit",
     "preview": "vite preview",
     "postinstall": "prisma generate",

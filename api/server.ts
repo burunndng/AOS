@@ -75,6 +75,8 @@ const corsOrigins = process.env.CORS_ORIGIN
       // Production domains - add your Vercel URL
       process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
       'https://aura-os.vercel.app', // Replace with your actual domain
+      // Railway domains - automatically configured via RAILWAY_PUBLIC_DOMAIN env var
+      process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : null,
     ].filter(Boolean);
 
 app.use(
@@ -87,6 +89,13 @@ app.use(
 // Body parsing
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Serve static files from dist folder (production build)
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.join(__dirname, '../dist');
+app.use(express.static(distPath));
 
 // Initialize services middleware (runs once on first request)
 let servicesInitialized = false;
@@ -122,6 +131,21 @@ authRouter.post('/login', login);
 authRouter.post('/logout', authMiddleware, logout); // Optional: protect logout endpoint
 
 app.use(`${API_BASE}/auth`, authRouter);
+
+// ============================================
+// SPA FALLBACK - Serve index.html for client-side routing
+// ============================================
+app.get('*', (req: Request, res: Response) => {
+  // Only serve index.html for non-API routes
+  if (!req.path.startsWith(API_BASE)) {
+    res.sendFile(path.join(distPath, 'index.html'), (err) => {
+      if (err) {
+        // If index.html doesn't exist, return 404
+        res.status(404).json({ error: 'Not found' });
+      }
+    });
+  }
+});
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
