@@ -48,10 +48,7 @@ import insightsStubRouter from './insights/_stub-router.js';
 // Import user stub endpoints
 import userStubRouter from './user/_stub-router.js';
 
-// Import auth endpoints
-import { signup } from './auth/signup.js';
-import { login } from './auth/login.js';
-import { logout } from './auth/logout.js';
+// Import auth middleware (note: authentication is disabled)
 import { authMiddleware } from './middleware/_authMiddleware.js';
 
 // ============================================
@@ -113,15 +110,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ============================================
-// AUTH ENDPOINTS
+// AUTH ENDPOINTS - DISABLED
 // ============================================
-
-const authRouter = Router();
-authRouter.post('/signup', signup);
-authRouter.post('/login', login);
-authRouter.post('/logout', authMiddleware, logout); // Optional: protect logout endpoint
-
-app.use(`${API_BASE}/auth`, authRouter);
+// Authentication is not functional in this codebase.
+// All routes that use authMiddleware will pass through without verification.
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
