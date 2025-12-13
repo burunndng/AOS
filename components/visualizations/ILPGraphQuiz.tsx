@@ -15,6 +15,7 @@ import {
 } from '../../data/ilpGraphQuizzes';
 import { generateId } from '../../utils/helpers';
 import { Trophy, Target, TrendingUp, Award, RotateCcw, ChevronRight } from 'lucide-react';
+import { TabShell } from '../shared/TabShell';
 import { MissionControlHub } from '../../src/components/mastery/MissionControlHub';
 import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
 import { EnhancedQuestionCard } from '../../src/components/mastery/EnhancedQuestionCard';
@@ -396,7 +397,11 @@ export const ILPGraphQuiz: React.FC = () => {
   const categoryStats = getCategoryStats();
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-neutral-900 to-slate-900 rounded-xl p-6 text-white">
+    <TabShell 
+      tab="quiz"
+      subtitle="Test and expand your integral mastery"
+    >
+      <div className="w-full">
       {/* Confetti effect */}
       {showConfetti && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
@@ -521,6 +526,7 @@ export const ILPGraphQuiz: React.FC = () => {
           }}
         />
       )}
-    </div>
+      </div>
+    </TabShell>
   );
 };

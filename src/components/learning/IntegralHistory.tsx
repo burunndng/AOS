@@ -1,4 +1,5 @@
 import React from 'react';
+import { TabShell } from '../../../components/shared/TabShell';
 import { HeroSection } from './integralHistory/HeroSection';
 import { WilberSection } from './integralHistory/WilberSection';
 import { InfluencesSection } from './integralHistory/InfluencesSection';
@@ -102,13 +103,14 @@ const integralHistoryData = {
 
 export default function IntegralHistory() {
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/20 to-slate-950">
-      <div className="max-w-7xl mx-auto">
-        <HeroSection data={integralHistoryData.hero} />
-        <WilberSection data={integralHistoryData.wilber} />
-        <InfluencesSection data={integralHistoryData.influences} />
-        <TimelineSection data={integralHistoryData.timeline} />
-      </div>
-    </div>
+    <TabShell 
+      tab="integral-history"
+      subtitle="From Ancient Wisdom to Metamodern Synthesis"
+    >
+      <HeroSection data={integralHistoryData.hero} />
+      <WilberSection data={integralHistoryData.wilber} />
+      <InfluencesSection data={integralHistoryData.influences} />
+      <TimelineSection data={integralHistoryData.timeline} />
+    </TabShell>
   );
 }

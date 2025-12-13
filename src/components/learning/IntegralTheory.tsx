@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Sparkles } from 'lucide-react';
+import { TabShell } from '../../../components/shared/TabShell';
 import { HeroSection } from './integralTheory/HeroSection';
 import { LevelsSection } from './integralTheory/LevelsSection';
 import { LinesSection } from './integralTheory/LinesSection';
@@ -206,6 +207,7 @@ interface CollapsiblePanelProps {
 }
 
 const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
+  id,
   title,
   subtitle,
   icon,
@@ -215,7 +217,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
   children
 }) => {
   return (
-    <div className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
+    <div id={id} className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
       isOpen 
         ? `${color} border-opacity-50` 
         : 'border-slate-800 hover:border-slate-700'
@@ -345,9 +347,44 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
   ];
 
   return (
-    <div className="w-full bg-slate-950 text-slate-100 min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-4">
-        {sections.map((section) => (
+    <TabShell 
+      tab="integral-theory"
+      subtitle="The map that shows which territories you've been ignoring"
+    >
+      <div className="flex gap-8">
+        {/* Left sidebar TOC - only visible on larger screens */}
+        <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
+          <nav className="space-y-2">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">
+              Sections
+            </p>
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                onClick={() => {
+                  togglePanel(section.id);
+                  // Scroll to section
+                  document.getElementById(`section-${section.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all ${
+                  openPanels.has(section.id)
+                    ? 'bg-indigo-500/10 text-indigo-300 border-l-2 border-indigo-500'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {section.icon}
+                  <span className="truncate">{section.title}</span>
+                </div>
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Main content */}
+        <div className="flex-1 min-w-0 space-y-4"
+>
+          {sections.map((section) => (
           <CollapsiblePanel
             key={section.id}
             id={section.id}
@@ -360,8 +397,9 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
           >
             {section.component}
           </CollapsiblePanel>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+    </TabShell>
   );
 }
