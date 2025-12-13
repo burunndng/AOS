@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { journeyRegions, journeyBadges } from '../../data/journeyContent.ts';
 import { JourneyProgress } from '../../types.ts';
 import LearningCard from '../shared/LearningCard.tsx';
+import { TabShell } from '../shared/TabShell';
 import { 
   ChevronLeft, ChevronRight, MapPin, Trophy, Compass, Zap, Brain, Sparkles, Moon, Hexagon,
   Map, Heart, Eye, Sun, Network, ArrowRight, Award, CheckCircle2
@@ -117,24 +118,11 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
     (journeyProgress.completedCards.length / journeyRegions.reduce((sum, r) => sum + r.cards.length, 0)) * 100;
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Header */}
-      <div className="relative">
-        <div className="absolute -inset-8 opacity-15" style={{
-          background: 'radial-gradient(circle at 50% 0%, rgba(217, 170, 239, 0.4) 0%, transparent 70%)',
-        }} />
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-4">
-            <Map size={32} className="text-slate-300" />
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold text-slate-100">
-              The Integral Journey
-            </h1>
-          </div>
-          <p className="text-slate-400 text-lg md:text-xl leading-relaxed max-w-2xl">
-            Explore six dimensions of integral practice—body, mind, spirit, shadow, and their integration—to develop your complete human potential.
-          </p>
-        </div>
-      </div>
+    <TabShell 
+      tab="journey"
+      subtitle="Explore six dimensions of integral practice to develop your complete human potential"
+    >
+      <div className="space-y-8 animate-fade-in">
 
       {/* Overall Progress */}
       <div className="bg-neutral-900/50 backdrop-blur-sm border border-neutral-800/50 rounded-xl p-6 md:p-8" style={{
@@ -420,5 +408,6 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         </div>
       )}
     </div>
+    </TabShell>
   );
 }
