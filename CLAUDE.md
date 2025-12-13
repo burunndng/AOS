@@ -15,6 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Static data | `constants.ts` (50KB+) |
 | Wizard components | `components/wizards/` |
 | API routes | `api/server.ts` + `api/{feature}/` |
+| **Improvement roadmap** | **`IMPROVEMENT_PLAN.md`** |
 
 **Commands**: `npm run dev` (frontend) | `npm run dev:api` (backend) | `npm run type-check`
 
