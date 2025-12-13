@@ -92,7 +92,30 @@ async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 200
 }
 
 /**
- * Helper function for Gemini fallback (as secondary option)
+ * Helper function to call OpenRouter Qwen as FALLBACK model
+ * Used when Grok 4.1 fails
+ */
+async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens,
+    });
+    return response.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Helper function for Gemini fallback (DEPRECATED - use Qwen instead)
  */
 async function callGeminiFallback(
   model: string,
@@ -111,46 +134,33 @@ async function callGeminiFallback(
 }
 
 /**
- * Helper function for JSON schema calls with Grok primary, Gemini fallback
- * Tries Grok 4.1 first, falls back to Gemini with schema validation
+ * Helper function for JSON schema calls with Grok primary, Qwen fallback
+ * Tries Grok 4.1 first, falls back to Qwen for JSON parsing
+ * (Gemini deprecated in favor of Qwen for better reliability)
  */
 async function callGrokThenGeminiJson<T>(
   wizardName: string,
   prompt: string,
-  geminiModel: string = 'gemini-2.5-pro',
+  geminiModel: string = 'gemini-2.5-pro',  // Kept for backward compatibility but unused
   responseSchema?: any
 ): Promise<T> {
   try {
-    // Try Grok first (no schema validation)
+    // Try Grok first (no schema validation needed)
     const grokResponse = await callOpenRouterGrokPrimary(prompt);
     const parsed = safeJsonParse(grokResponse, null, `${wizardName}.Grok`);
     if (!parsed) throw new Error('Grok JSON parsing failed');
     return parsed as T;
   } catch (grokError) {
-    // Fallback to Gemini with schema validation
+    // Fallback to Qwen (more reliable than Gemini)
     try {
-      const generationConfig = responseSchema ? {
-        responseMimeType: 'application/json',
-        responseSchema
-      } : undefined;
-
-      const response = await ai.models.generateContent({
-        model: geminiModel,
-        contents: prompt,
-        generationConfig,
-      });
-
-      if (!response.text) {
-        throw new Error('API response returned empty text');
-      }
-
-      const parsed = safeJsonParse(response.text, null, `${wizardName}.Gemini`);
-      if (!parsed) throw new Error('Gemini JSON parsing failed');
+      const qwenResponse = await callOpenRouterQwenFallback(prompt);
+      const parsed = safeJsonParse(qwenResponse, null, `${wizardName}.Qwen`);
+      if (!parsed) throw new Error('Qwen JSON parsing failed');
       return parsed as T;
-    } catch (geminiError) {
+    } catch (qwenError) {
       throw new Error(
-        `Both Grok (${String(grokError).substring(0, 80)}) and Gemini ` +
-        `(${String(geminiError).substring(0, 80)}) failed`
+        `Both Grok (${String(grokError).substring(0, 80)}) and Qwen ` +
+        `(${String(qwenError).substring(0, 80)}) failed`
       );
     }
   }
