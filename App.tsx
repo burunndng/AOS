@@ -34,6 +34,7 @@ const AqalTab = lazy(() => import('./components/tabs/AqalTab.tsx'));
 const AQALLearningTab = lazy(() => import('./components/tabs/AQALLearningTab.tsx'));
 const IntegralTheoryTab = lazy(() => import('./src/components/learning/IntegralTheory.tsx'));
 const IntegralHistoryTab = lazy(() => import('./src/components/learning/IntegralHistory.tsx'));
+const MetamodernBridgeBuilder = lazy(() => import('./src/components/learning/MetamodernBridgeBuilder.tsx'));
 const MindToolsTab = lazy(() => import('./components/tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./components/tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./components/tabs/BodyToolsTab.tsx'));
