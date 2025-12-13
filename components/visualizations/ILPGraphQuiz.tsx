@@ -175,22 +175,42 @@ export const ILPGraphQuiz: React.FC = () => {
   };
 
   const continueToNextQuestion = () => {
-    if (!currentSession || quizQuestions.length === 0 || !selectedAnswerId) return;
+    // Validate state before proceeding
+    if (!currentSession) {
+      console.error('[ILPGraphQuiz] continueToNextQuestion: currentSession is null');
+      return;
+    }
+    if (quizQuestions.length === 0) {
+      console.error('[ILPGraphQuiz] continueToNextQuestion: quizQuestions is empty');
+      return;
+    }
+    if (!selectedAnswerId) {
+      console.error('[ILPGraphQuiz] continueToNextQuestion: selectedAnswerId is not set');
+      return;
+    }
 
-    const updatedSession = {
+    const currentQuestionId = quizQuestions[currentSession.currentQuestionIndex]?.id;
+    if (!currentQuestionId) {
+      console.error('[ILPGraphQuiz] continueToNextQuestion: current question not found');
+      return;
+    }
+
+    const updatedSession: ILPGraphQuizSession = {
       ...currentSession,
       answers: [
         ...currentSession.answers,
         {
-          questionId: quizQuestions[currentSession.currentQuestionIndex].id,
+          questionId: currentQuestionId,
           selectedAnswerId: selectedAnswerId,
         },
       ],
     };
 
+    // Clear explanation and answer selection first
     setShowExplanation(false);
     setSelectedAnswerId(null);
 
+    // Move to next question or finish quiz
     if (currentSession.currentQuestionIndex < quizQuestions.length - 1) {
       setCurrentSession({
         ...updatedSession,
@@ -392,8 +412,8 @@ export const ILPGraphQuiz: React.FC = () => {
 
             {/* Explanation Modal */}
             {showExplanation && selectedAnswerId && (
-              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-neutral-700/50 max-w-2xl w-full p-8 shadow-2xl space-y-6">
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" style={{ pointerEvents: 'auto' }}>
+                <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-neutral-700/50 max-w-2xl w-full p-8 shadow-2xl space-y-6" style={{ pointerEvents: 'auto' }}>
                   {/* Result Indicator */}
                   <div className="flex items-center gap-3">
                     {(() => {
@@ -425,7 +445,9 @@ export const ILPGraphQuiz: React.FC = () => {
                   {/* Continue Button */}
                   <button
                     onClick={continueToNextQuestion}
-                    className="w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 hover:from-neutral-600 hover:to-neutral-500 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-neutral-500/30 flex items-center justify-center gap-2"
+                    type="button"
+                    className="w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 hover:from-neutral-600 hover:to-neutral-500 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-neutral-500/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    style={{ pointerEvents: 'auto' }}
                   >
                     {currentSession && currentSession.currentQuestionIndex < quizQuestions.length - 1
                       ? 'Next Question'
