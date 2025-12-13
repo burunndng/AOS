@@ -26,6 +26,7 @@ import {
     LogIn,
     Globe,
     FileText,
+    History,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 
@@ -53,6 +54,7 @@ const navItems = [
     { id: 'quiz', label: 'ILP Graph Quiz', icon: HelpCircle, group: 'Learning' },
     { id: 'aqal-learning', label: 'AQAL Explorer', icon: BookOpen, group: 'Learning' },
     { id: 'integral-theory', label: 'Integral Theory', icon: BookOpen, group: 'Learning' },
+    { id: 'integral-history', label: 'Integral History', icon: History, group: 'Learning' },
     { id: 'journey', label: 'The Journey', icon: Map, group: 'Learning' },
     { id: 'mind-tools', label: 'Mind Tools', icon: BrainCircuit, group: 'Toolkits' },
     { id: 'shadow-tools', label: 'Shadow Tools', icon: Shield },
