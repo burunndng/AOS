@@ -816,11 +816,33 @@ PORT=3001                   # Express server port
 
 ### December 2025
 
-**ILP Quiz Crash Fix (December 13, 2025)**
-- Fixed undefined theme crash in `ThemedQuizEnvironment.tsx`
-- Added fallback to 'core' theme when category not found in moduleThemes
-- Added defensive null check to prevent "Cannot read properties of undefined" error
-- ILP Mastery Game now renders gracefully even with unexpected category values
+**ILP Quiz Comprehensive Fix and Data Completion (December 13, 2025)**
+- **Runtime crash fix**: Fixed undefined theme crash in `ThemedQuizEnvironment.tsx` (line 85)
+  - Added fallback: `const theme = moduleThemes[category] || moduleThemes['core'];`
+  - Added defensive null check to prevent "Cannot read properties of undefined" error
+- **UI data-awareness fix**: Completely refactored `MissionControlHub.tsx` question selection logic
+  - Changed default question count from 10 to 5 (data-driven approach)
+  - Added dynamic calculation of available questions based on category/difficulty
+  - Changed question count buttons from hardcoded `[10, 20, 30]` to dynamic `[5, 10, 15, 20]`
+  - Added availability display: shows "X available" for each option
+  - Disabled buttons for options exceeding available questions
+  - Added warning panel when zero questions available
+  - Disabled "Begin Quest" button when no questions available
+- **Data gap completion**: Added 40 ultra-difficulty questions to `/data/ilpGraphQuizzes.ts`
+  - Added 20 ultra-core questions (IDs: ultra-core-1 through ultra-core-20)
+    - Covers ILP meta-principles, practice philosophy, both/and thinking
+    - Includes questions on enlightenment, shadow work, embodiment, authenticity
+  - Added 20 ultra-integral-theory questions (IDs: ultra-integral-theory-1 through ultra-integral-theory-20)
+    - Covers Ken Wilber's four quadrants, three strands, AQAL framework
+    - Includes questions on evolution, stages, states, transcend-and-include principle
+  - All questions include detailed explanations and related node references
+  - All questions worth 25 points for mastery progression
+- **Resolved user-reported issues**:
+  - "Only 5 questions available for...X" - now shows accurate count dynamically
+  - core/ultra had 0 questions → now has 20
+  - integral-theory/ultra had 0 questions → now has 20
+  - Total quiz questions: 177 → 217
+- **Result**: ILP Mastery Game is now fully functional with complete data and responsive UI
 
 **TypeScript Infrastructure Fixes (December 12, 2025)**
 - Installed `@types/node` dependency (resolves 50+ type errors in API code)
