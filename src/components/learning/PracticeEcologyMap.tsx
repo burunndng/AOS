@@ -633,12 +633,12 @@ export default function PracticeEcologyMap() {
   ];
 
   return (
-    <div className="min-h-screen text-white p-4 sm:p-6 lg:p-8 relative overflow-hidden">
-      {/* Ecology-themed page background */}
-      <div className="fixed inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950" />
-      
-      {/* Subtle dot grid pattern */}
-      <svg className="fixed inset-0 w-full h-full opacity-[0.02] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <TabShell 
+      tab="practice-ecology"
+      subtitle="Living systems matrix - visualize interconnected practices across quadrants and time horizons"
+    >
+      {/* Subtle background grid pattern */}
+      <svg className="fixed inset-0 w-full h-full -z-10 opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="page-ecology-grid" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
             <circle cx="16" cy="16" r="1" fill="currentColor" className="text-emerald-400" />
@@ -651,7 +651,7 @@ export default function PracticeEcologyMap() {
       <div className="fixed top-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto space-y-4">
+      <div className="space-y-4">
         {sections.map((section) => (
           <CollapsiblePanel
             key={section.id}
