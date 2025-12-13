@@ -13,6 +13,7 @@ const AqalTab = lazy(() => import('./tabs/AqalTab.tsx'));
 const AQALLearningTab = lazy(() => import('./tabs/AQALLearningTab.tsx'));
 const IntegralTheoryTab = lazy(() => import('../src/components/learning/IntegralTheory.tsx'));
 const IntegralHistoryTab = lazy(() => import('../src/components/learning/IntegralHistory.tsx'));
+const MetamodernBridgeBuilder = lazy(() => import('../src/components/learning/MetamodernBridgeBuilder.tsx'));
 const MindToolsTab = lazy(() => import('./tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
@@ -202,6 +203,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <IntegralTheoryTab onNavigateToBrowse={() => setActiveTab('browse')} />;
     case 'integral-history':
       return <IntegralHistoryTab />;
+    case 'metamodern-bridge':
+      return <MetamodernBridgeBuilder />;
     case 'mind-tools':
       return <MindToolsTab setActiveWizard={setActiveWizardAndLink} attachmentAssessment={historyAttachment[historyAttachment.length - 1]} onCompleteAttachmentAssessment={handleSaveAttachmentAssessment} addToStack={addToStack} practiceStack={practiceStack} userId={userId} />;
     case 'shadow-tools':
