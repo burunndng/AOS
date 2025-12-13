@@ -42,6 +42,7 @@ export const ILPGraphQuiz: React.FC = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Load stats on mount
   useEffect(() => {
@@ -174,26 +175,48 @@ export const ILPGraphQuiz: React.FC = () => {
     setShowExplanation(true);
   };
 
-  const continueToNextQuestion = () => {
+  const continueToNextQuestion = (event?: React.MouseEvent) => {
+    // Prevent event propagation
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    // Prevent multiple rapid clicks
+    if (isProcessing) {
+      console.warn('[ILPGraphQuiz] Already processing, ignoring double click');
+      return;
+    }
+
+    setIsProcessing(true);
+    console.log('[ILPGraphQuiz] continueToNextQuestion called');
+
     // Validate state before proceeding
     if (!currentSession) {
       console.error('[ILPGraphQuiz] continueToNextQuestion: currentSession is null');
+      setIsProcessing(false);
       return;
     }
     if (quizQuestions.length === 0) {
       console.error('[ILPGraphQuiz] continueToNextQuestion: quizQuestions is empty');
+      setIsProcessing(false);
       return;
     }
     if (!selectedAnswerId) {
       console.error('[ILPGraphQuiz] continueToNextQuestion: selectedAnswerId is not set');
+      setIsProcessing(false);
       return;
     }
 
     const currentQuestionId = quizQuestions[currentSession.currentQuestionIndex]?.id;
     if (!currentQuestionId) {
       console.error('[ILPGraphQuiz] continueToNextQuestion: current question not found');
+      setIsProcessing(false);
       return;
     }
+
+    console.log('[ILPGraphQuiz] Processing answer for question:', currentQuestionId);
+    console.log('[ILPGraphQuiz] Current index:', currentSession.currentQuestionIndex, 'Total questions:', quizQuestions.length);
 
     const updatedSession: ILPGraphQuizSession = {
       ...currentSession,
@@ -206,18 +229,29 @@ export const ILPGraphQuiz: React.FC = () => {
       ],
     };
 
+    // Check if moving to next question or finishing
+    const isLastQuestion = currentSession.currentQuestionIndex >= quizQuestions.length - 1;
+    console.log('[ILPGraphQuiz] Is last question?', isLastQuestion);
+
     // Clear explanation and answer selection first
+    console.log('[ILPGraphQuiz] Clearing explanation modal...');
     setShowExplanation(false);
     setSelectedAnswerId(null);
 
     // Move to next question or finish quiz
-    if (currentSession.currentQuestionIndex < quizQuestions.length - 1) {
+    if (!isLastQuestion) {
+      const nextIndex = currentSession.currentQuestionIndex + 1;
+      console.log('[ILPGraphQuiz] Moving to question', nextIndex + 1);
       setCurrentSession({
         ...updatedSession,
-        currentQuestionIndex: currentSession.currentQuestionIndex + 1,
+        currentQuestionIndex: nextIndex,
       });
+      // Allow processing again after state update
+      setTimeout(() => setIsProcessing(false), 100);
     } else {
+      console.log('[ILPGraphQuiz] Quiz complete, finishing...');
       finishQuiz(updatedSession, quizQuestions);
+      setIsProcessing(false);
     }
   };
 
@@ -446,14 +480,28 @@ export const ILPGraphQuiz: React.FC = () => {
                   <button
                     onClick={continueToNextQuestion}
                     type="button"
-                    className="w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 hover:from-neutral-600 hover:to-neutral-500 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-neutral-500/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-                    style={{ pointerEvents: 'auto' }}
+                    disabled={isProcessing}
+                    className={`w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                      isProcessing
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'hover:from-neutral-600 hover:to-neutral-500 cursor-pointer active:scale-95 hover:shadow-lg hover:shadow-neutral-500/30'
+                    }`}
+                    style={{ pointerEvents: isProcessing ? 'none' : 'auto' }}
                   >
-                    {currentSession && currentSession.currentQuestionIndex < quizQuestions.length - 1
-                      ? 'Next Question'
-                      : 'See Results'
-                    }
-                    <ChevronRight size={20} />
+                    {isProcessing ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        {currentSession && currentSession.currentQuestionIndex < quizQuestions.length - 1
+                          ? 'Next Question'
+                          : 'See Results'
+                        }
+                        <ChevronRight size={20} />
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
