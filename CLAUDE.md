@@ -816,6 +816,12 @@ PORT=3001                   # Express server port
 
 ### December 2025
 
+**ILP Quiz Crash Fix (December 13, 2025)**
+- Fixed undefined theme crash in `ThemedQuizEnvironment.tsx`
+- Added fallback to 'core' theme when category not found in moduleThemes
+- Added defensive null check to prevent "Cannot read properties of undefined" error
+- ILP Mastery Game now renders gracefully even with unexpected category values
+
 **TypeScript Infrastructure Fixes (December 12, 2025)**
 - Installed `@types/node` dependency (resolves 50+ type errors in API code)
 - Fixed `/api/tsconfig.json`: Added `"lib": ["ES2022"]` and `"types": ["node"]`
