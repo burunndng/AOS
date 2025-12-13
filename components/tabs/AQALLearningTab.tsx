@@ -324,7 +324,6 @@ function IntegralMandala() {
           )}
         </aside>
       </div>
-    </div>
   );
 }
 
