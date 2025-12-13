@@ -10,6 +10,23 @@ import { SynthesisSection } from './integralTheory/SynthesisSection';
 import { IntegralModelsSection } from './integralTheory/IntegralModelsSection';
 import { PracticeLabSection } from './integralTheory/PracticeLabSection';
 
+/**
+ * INTEGRAL THEORY - Visual Design Document
+ * 
+ * Theme: "Cosmology / Mandala / Prism"
+ * 
+ * This tab uses a distinctive consciousness-mapping visual identity:
+ * 1. Purple/indigo as the dominant color (cosmic, consciousness, depth)
+ * 2. Concentric ring SVG patterns evoking mandala/AQAL symmetry
+ * 3. Radial gradient backgrounds suggesting expansion from center
+ * 4. Prismatic accent highlights on interactive elements
+ * 5. Subtle starfield particles for cosmic feel
+ * 
+ * This distinguishes it from:
+ * - PracticeEcology (emerald/teal, ecology/systems focus, dot-grid pattern)
+ * - MetamodernBridgeBuilder (violet/amber, liminal bridges, horizontal gradients)
+ */
+
 const integralData = {
   hero: {
     title: "You Can't See the Glasses You're Wearing",
@@ -217,28 +234,44 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
   children
 }) => {
   return (
-    <div id={id} className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
-      isOpen 
-        ? `${color} border-opacity-50` 
-        : 'border-slate-800 hover:border-slate-700'
-    }`}>
+    <div 
+      id={id} 
+      className={`relative rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
+        isOpen 
+          ? `${color} border-opacity-40` 
+          : 'border-slate-800/60 hover:border-slate-700/60'
+      }`}
+    >
+      {/* Cosmic/mandala-themed panel background */}
+      <div className="absolute inset-0 bg-slate-950/90" />
+      {isOpen && (
+        <div 
+          className="absolute inset-0 opacity-30"
+          style={{
+            background: 'radial-gradient(ellipse at center, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.08) 40%, transparent 70%)'
+          }}
+        />
+      )}
+      
       {/* Panel Header Button */}
       <button
         onClick={onToggle}
-        className={`w-full px-6 py-5 flex items-center justify-between transition-all duration-300 ${
+        className={`relative w-full px-6 py-5 flex items-center justify-between transition-all duration-300 ${
           isOpen 
-            ? 'bg-gradient-to-r ' + color.replace('border-', 'from-').replace('-500', '-900/40 to-slate-900/40')
-            : 'bg-slate-900/40 hover:bg-slate-800/60'
+            ? 'bg-gradient-to-r from-indigo-900/30 via-purple-900/20 to-slate-900/30'
+            : 'bg-slate-900/30 hover:bg-slate-800/40'
         }`}
       >
         <div className="flex items-center gap-4">
-          <div className={`p-2 rounded-lg ${
-            isOpen ? 'bg-white/10' : 'bg-slate-800/50'
+          <div className={`p-2.5 rounded-xl transition-colors duration-300 ${
+            isOpen 
+              ? 'bg-indigo-500/15 border border-indigo-500/30 shadow-lg shadow-indigo-500/10' 
+              : 'bg-slate-800/50 border border-slate-700/50'
           }`}>
             {icon}
           </div>
           <div className="text-left">
-            <h2 className="text-2xl font-bold text-white">{title}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">{title}</h2>
             <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
           </div>
         </div>
@@ -256,7 +289,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
           ? 'max-h-[5000px] opacity-100' 
           : 'max-h-0 opacity-0 overflow-hidden'
       }`}>
-        <div className="p-8 bg-slate-950/50">
+        <div className="relative p-6 sm:p-8">
           {children}
         </div>
       </div>
@@ -351,11 +384,45 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       tab="integral-theory"
       subtitle="The map that shows which territories you've been ignoring"
     >
+      {/* Concentric ring pattern - mandala/cosmology feel */}
+      <svg className="fixed inset-0 w-full h-full -z-10 opacity-[0.08] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="integral-mandala-rings" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+            <circle cx="100" cy="100" r="20" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-indigo-400" />
+            <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-purple-400" />
+            <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-indigo-400" />
+            <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-violet-400" />
+            <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-purple-400" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#integral-mandala-rings)" />
+      </svg>
+      
+      {/* Ambient radial glows - cosmic depth */}
+      <div 
+        className="fixed top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full pointer-events-none -z-10"
+        style={{
+          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.04) 30%, transparent 60%)'
+        }}
+      />
+      <div 
+        className="fixed bottom-0 right-1/4 w-96 h-96 rounded-full pointer-events-none -z-10"
+        style={{
+          background: 'radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 60%)'
+        }}
+      />
+      <div 
+        className="fixed top-1/2 left-0 w-64 h-64 rounded-full pointer-events-none -z-10"
+        style={{
+          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, transparent 60%)'
+        }}
+      />
+
       <div className="flex gap-8">
         {/* Left sidebar TOC - only visible on larger screens */}
         <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <nav className="space-y-2">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">
+          <nav className="space-y-2 bg-slate-900/40 backdrop-blur-sm rounded-xl p-4 border border-indigo-500/10">
+            <p className="text-xs font-semibold text-indigo-400/70 uppercase tracking-wide mb-4">
               Sections
             </p>
             {sections.map((section) => (
@@ -363,12 +430,11 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
                 key={section.id}
                 onClick={() => {
                   togglePanel(section.id);
-                  // Scroll to section
                   document.getElementById(`section-${section.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all ${
                   openPanels.has(section.id)
-                    ? 'bg-indigo-500/10 text-indigo-300 border-l-2 border-indigo-500'
+                    ? 'bg-indigo-500/15 text-indigo-200 border-l-2 border-indigo-400 shadow-sm shadow-indigo-500/20'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                 }`}
               >
@@ -382,21 +448,20 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
         </aside>
 
         {/* Main content */}
-        <div className="flex-1 min-w-0 space-y-4"
->
+        <div className="flex-1 min-w-0 space-y-4">
           {sections.map((section) => (
-          <CollapsiblePanel
-            key={section.id}
-            id={section.id}
-            title={section.title}
-            subtitle={section.subtitle}
-            icon={section.icon}
-            color={section.color}
-            isOpen={openPanels.has(section.id)}
-            onToggle={() => togglePanel(section.id)}
-          >
-            {section.component}
-          </CollapsiblePanel>
+            <CollapsiblePanel
+              key={section.id}
+              id={section.id}
+              title={section.title}
+              subtitle={section.subtitle}
+              icon={section.icon}
+              color={section.color}
+              isOpen={openPanels.has(section.id)}
+              onToggle={() => togglePanel(section.id)}
+            >
+              {section.component}
+            </CollapsiblePanel>
           ))}
         </div>
       </div>
