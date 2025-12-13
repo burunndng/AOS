@@ -51,28 +51,28 @@ export const ecologyQuadrants: EcologyQuadrant[] = [
     label: 'I',
     name: 'Interior–Individual',
     description: 'Attention, emotions, meaning-making, shadow, inner development.',
-    gradient: 'from-purple-500 to-fuchsia-500',
+    gradient: 'from-emerald-400 to-lime-500',
   },
   {
     id: 'WE',
     label: 'WE',
     name: 'Interior–Collective',
     description: 'Relationships, shared meaning, culture, belonging, trust.',
-    gradient: 'from-pink-500 to-rose-500',
+    gradient: 'from-teal-300 to-cyan-400',
   },
   {
     id: 'IT',
     label: 'IT',
     name: 'Exterior–Individual',
     description: 'Body, habits, nervous system, measurable behaviors, skills.',
-    gradient: 'from-blue-500 to-cyan-500',
+    gradient: 'from-amber-400 to-orange-500',
   },
   {
     id: 'ITS',
     label: 'ITS',
     name: 'Exterior–Collective',
     description: 'Systems, institutions, environments, incentives, ecological context.',
-    gradient: 'from-emerald-500 to-teal-500',
+    gradient: 'from-emerald-600 to-teal-700',
   },
 ];
 

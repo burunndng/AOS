@@ -25,6 +25,7 @@ interface CollapsiblePanelProps {
   subtitle: string;
   icon: React.ReactNode;
   color: string;
+  accentGlow?: string;
   isOpen: boolean;
   onToggle: () => void;
   children: React.ReactNode;
@@ -35,43 +36,59 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
   subtitle,
   icon,
   color,
+  accentGlow,
   isOpen,
   onToggle,
   children,
 }) => {
   return (
-    <div
-      className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
-        isOpen ? `${color} border-opacity-50` : 'border-slate-800 hover:border-slate-700'
-      }`}
-    >
-      <button
-        onClick={onToggle}
-        className={`w-full px-6 py-5 flex items-center justify-between transition-all duration-300 ${
-          isOpen
-            ? 'bg-gradient-to-r from-slate-900/60 to-slate-900/40'
-            : 'bg-slate-900/40 hover:bg-slate-800/60'
-        }`}
-      >
-        <div className="flex items-center gap-4">
-          <div className={`p-2 rounded-lg ${isOpen ? 'bg-white/10' : 'bg-slate-800/50'}`}>{icon}</div>
-          <div className="text-left">
-            <h2 className="text-2xl font-bold text-white">{title}</h2>
-            <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
-          </div>
-        </div>
-        <ChevronDown
-          size={24}
-          className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-
+    <div className="relative group">
       <div
-        className={`transition-all duration-500 ease-in-out ${
-          isOpen ? 'max-h-[5000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
+        className={`pointer-events-none absolute inset-0 rounded-[36px] bg-gradient-to-br ${
+          accentGlow ?? 'from-emerald-500/30 via-transparent to-transparent'
+        } blur-3xl transition-opacity duration-500`}
+        style={{ opacity: isOpen ? 0.75 : 0.35 }}
+        aria-hidden
+      />
+      <div
+        className={`relative rounded-[36px] border-2 transition-all duration-500 backdrop-blur bg-slate-950/60 ${
+          isOpen
+            ? `${color} border-opacity-70 shadow-[0_40px_80px_rgba(2,6,23,0.55)]`
+            : 'border-white/5 hover:border-white/10'
         }`}
       >
-        <div className="p-8 bg-slate-950/50">{children}</div>
+        <button
+          onClick={onToggle}
+          className={`w-full px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-left transition-colors ${
+            isOpen ? 'bg-white/5' : 'bg-transparent hover:bg-white/5'
+          }`}
+        >
+          <div className="flex items-center gap-5">
+            <div
+              className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-inner shadow-black/30 ${
+                isOpen ? 'border-white/15 bg-white/10 text-white' : 'border-white/5 bg-white/5 text-slate-200'
+              }`}
+            >
+              {icon}
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.4em] text-emerald-200/80">{subtitle}</p>
+              <h2 className="text-2xl font-semibold text-white mt-1">{title}</h2>
+            </div>
+          </div>
+          <ChevronDown
+            size={24}
+            className={`text-emerald-100/70 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        <div
+          className={`transition-all duration-500 ease-in-out ${
+            isOpen ? 'max-h-[5000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
+          }`}
+        >
+          <div className="p-8 bg-gradient-to-b from-slate-950/50 to-[#04100b]/80">{children}</div>
+        </div>
       </div>
     </div>
   );
@@ -151,6 +168,17 @@ export default function PracticeEcologyMap() {
   );
 
   const selectedPractice = practiceById[selectedPracticeId] ?? defaultPractice;
+  const selectedQuadrant = ecologyQuadrants.find((q) => q.id === selectedQuadrantId);
+  const horizonMeta =
+    timeHorizon === 'shortTerm'
+      ? {
+          label: 'Short-term weather',
+          note: 'Days to weeks: nervous-system shifts and immediate behaviors.',
+        }
+      : {
+          label: 'Long-term climate',
+          note: 'Months to seasons: trait consolidation and systems impact.',
+        };
 
   const togglePanel = (id: string) => {
     setOpenPanels((prev) => {
@@ -190,53 +218,74 @@ export default function PracticeEcologyMap() {
   const sections = [
     {
       id: 'orientation',
-      title: 'Practice Ecology',
-      subtitle: 'How practices ripple across AQAL quadrants over time',
-      icon: <Sprout size={20} className="text-emerald-400" />,
-      color: 'border-emerald-500',
+      title: 'Practice Ecology Orientation',
+      subtitle: 'Living system overview',
+      icon: <Sprout size={20} className="text-emerald-300" />,
+      color: 'border-emerald-400',
+      accentGlow: 'from-emerald-500/30 via-lime-400/15 to-transparent',
       component: (
         <div className="space-y-8">
-          <div className="prose prose-invert max-w-none">
-            <p className="text-lg text-slate-300 leading-relaxed">
-              A practice is never “just” one thing. Strength training changes your body—but also your confidence, your
-              relationships, and your capacity to show up inside systems. Meditation changes your inner world—but also how
-              you communicate, lead, and recover.
-            </p>
-            <p className="text-slate-400 leading-relaxed">
-              <strong>Practice ecology</strong> treats your stack like an ecosystem: interventions have primary effects,
-              secondary effects, and time-delayed propagation. The goal is not perfection. It’s to reduce blind spots and
-              build a stack whose benefits compound.
-            </p>
+          <div className="relative overflow-hidden rounded-[36px] border border-emerald-900/50 bg-gradient-to-br from-[#041309] via-[#03140d] to-[#06201a] p-8 shadow-[0_25px_60px_rgba(2,10,6,0.65)]">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-50"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 15% 15%, rgba(16,185,129,0.25), transparent 60%), radial-gradient(circle at 80% 0%, rgba(45,212,191,0.2), transparent 55%), linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
+                backgroundSize: 'auto, auto, 160px 160px, 160px 160px',
+              }}
+              aria-hidden
+            />
+            <div className="relative space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-[11px] uppercase tracking-[0.4em] text-emerald-100">
+                Living map briefing
+              </div>
+              <p className="text-3xl font-semibold text-white leading-snug">
+                Practice ecology treats your ILP stack like a watershed—each practice is a species altering the terrain.
+              </p>
+              <p className="text-emerald-100/80 text-base leading-relaxed">
+                Every intervention has a root quadrant, secondary ripples, and propagation delays. The aim is resilience: fewer blind spots and more mutualism between modalities.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-3 text-sm text-emerald-100/80">
+                {[
+                  { label: 'Roots', copy: 'Where change germinates first (primary quadrant + short-term score).' },
+                  { label: 'Canopy', copy: 'Long-term shade/support that alters relationships and systems.' },
+                  { label: 'Mycelium', copy: 'Propagation pathways that transport benefits (or costs) elsewhere.' },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <p className="text-xs uppercase tracking-[0.35em] text-emerald-200/80">{item.label}</p>
+                    <p className="mt-2 leading-relaxed">{item.copy}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
             {ecologyQuadrants.map((q) => (
               <div
                 key={q.id}
-                className="rounded-xl border border-slate-800 bg-slate-900/30 p-5 overflow-hidden relative"
+                className="relative overflow-hidden rounded-[28px] border border-emerald-900/40 bg-slate-950/50 p-5 transition-transform duration-300 hover:-translate-y-1"
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${q.gradient}`} style={{ opacity: 0.12 }} />
-                <div className="relative">
+                <div className={`absolute inset-0 bg-gradient-to-br ${q.gradient} opacity-30`} aria-hidden />
+                <div className="relative space-y-3">
                   <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-2xl font-black text-white">{q.label}</div>
-                      <div className="text-xs text-slate-300 font-semibold">{q.name}</div>
-                    </div>
-                    <div className="text-[11px] text-slate-500">AQAL quadrant</div>
+                    <span className="text-[10px] uppercase tracking-[0.4em] text-emerald-100/70">AQAL quadrant</span>
+                    <span className="text-[11px] font-semibold text-emerald-50">{q.name}</span>
                   </div>
-                  <p className="text-sm text-slate-400 mt-3 leading-relaxed">{q.description}</p>
+                  <div className="text-4xl font-black text-white">{q.label}</div>
+                  <p className="text-sm text-emerald-50/85 leading-relaxed">{q.description}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-indigo-500/30 bg-gradient-to-r from-indigo-900/20 via-slate-900/30 to-fuchsia-900/20 p-6">
-            <h3 className="text-lg font-bold text-slate-200">How to use this map</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-300">
-              <li>• Start with a practice you already do.</li>
-              <li>• Inspect its <strong>cross-quadrant</strong> effects (where it helps, where it doesn’t).</li>
-              <li>• Add complements from the “missing” quadrants until the footprint feels balanced.</li>
-              <li>• Use short-term vs long-term views to predict what will take time to compound.</li>
+          <div className="rounded-[28px] border border-emerald-900/40 bg-emerald-500/5 p-6">
+            <h3 className="text-lg font-semibold text-white">How to read the terrain</h3>
+            <ul className="mt-4 space-y-2 text-sm text-emerald-100/85">
+              <li>• Trace a practice you already tend and notice its dominant quadrant (your root system).</li>
+              <li>• Scan for dry riverbeds—quadrants with low scores—and invite complement practices from there.</li>
+              <li>• Toggle weather vs climate to see what shifts quickly versus what requires seasons of tending.</li>
+              <li>• Follow propagation arrows to anticipate ripple routes before they hit relationships or systems.</li>
             </ul>
           </div>
         </div>
@@ -244,22 +293,23 @@ export default function PracticeEcologyMap() {
     },
     {
       id: 'heatmap',
-      title: 'Practice × Quadrant Heatmap',
-      subtitle: 'Click any cell to explore effects and complements',
-      icon: <Grid3x3 size={20} className="text-cyan-400" />,
-      color: 'border-cyan-500',
+      title: 'Ecology Heat Grid',
+      subtitle: 'Heat grid & ripple tracing',
+      icon: <Grid3x3 size={20} className="text-cyan-300" />,
+      color: 'border-cyan-400',
+      accentGlow: 'from-cyan-400/30 via-emerald-400/15 to-transparent',
       component: (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-white">Choose horizon</h3>
-              <p className="text-sm text-slate-400">
-                Short-term shows immediate subjective/behavioral changes. Long-term shows compounding ripple effects.
+              <h3 className="text-lg font-semibold text-white">Choose horizon</h3>
+              <p className="text-sm text-emerald-100/75">
+                Weather (short-term) shows immediate sensations; climate (long-term) shows structural change.
               </p>
             </div>
 
             <div
-              className="inline-flex rounded-xl border border-slate-800 bg-slate-900/40 p-1"
+              className="inline-flex rounded-2xl border border-emerald-900/40 bg-slate-950/40 p-1"
               role="radiogroup"
               aria-label="Heatmap time horizon"
             >
@@ -277,10 +327,10 @@ export default function PracticeEcologyMap() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setTimeHorizon(opt.id)}
-                    className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/60 ${
+                    className={`px-3 py-2 rounded-xl border text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 ${
                       active
-                        ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40'
-                        : 'text-slate-300 hover:bg-slate-800/60'
+                        ? 'border-emerald-300/40 bg-emerald-500/20 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.35)]'
+                        : 'border-transparent text-emerald-100/70 hover:bg-white/5'
                     }`}
                   >
                     {opt.label}
@@ -290,7 +340,53 @@ export default function PracticeEcologyMap() {
             </div>
           </div>
 
-          <EcologyLegend />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <EcologyLegend />
+            <div className="relative rounded-[28px] border border-emerald-900/40 bg-gradient-to-br from-emerald-950/70 via-emerald-900/20 to-cyan-950/30 p-5 overflow-hidden">
+              <div
+                className="absolute inset-0 opacity-35"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 20% 0%, rgba(6,182,212,0.25), transparent 55%), radial-gradient(circle at 80% 30%, rgba(16,185,129,0.2), transparent 55%)',
+                }}
+                aria-hidden
+              />
+              <div className="relative space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.35em] text-emerald-200/80">Current trace</p>
+                    <h4 className="text-xl font-semibold text-white">{selectedPractice?.name ?? 'Select a practice'}</h4>
+                  </div>
+                  <div className="text-right text-xs text-emerald-100/80">
+                    <p>
+                      Primary root:{' '}
+                      <span className="font-mono text-emerald-50">{selectedPractice?.primaryQuadrant ?? '—'}</span>
+                    </p>
+                    <p>
+                      Focus lane:{' '}
+                      <span className="font-semibold">{selectedQuadrant?.label ?? '—'}</span>
+                    </p>
+                  </div>
+                </div>
+                <p className="text-sm text-emerald-100/80">
+                  {selectedPractice && selectedQuadrant
+                    ? `Watching how ${selectedPractice.name} propagates from ${selectedQuadrant.label} into the rest of the stack.`
+                    : 'Select a practice cell to see how it ripples across the grid.'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-100">
+                    {horizonMeta.label}
+                  </span>
+                  {selectedQuadrant && (
+                    <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-100">
+                      {selectedQuadrant.name}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-emerald-100/70">{horizonMeta.note}</p>
+              </div>
+            </div>
+          </div>
 
           <div className="grid lg:grid-cols-5 gap-6 items-start">
             <div className="lg:col-span-3">
@@ -314,7 +410,7 @@ export default function PracticeEcologyMap() {
                   onSelectPractice={handleSelectPractice}
                 />
               ) : (
-                <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-950/30 p-6 text-center text-slate-400">
+                <div className="rounded-[28px] border border-dashed border-emerald-900/40 bg-slate-950/40 p-6 text-center text-emerald-100/70">
                   Select a practice cell to see details.
                 </div>
               )}
@@ -326,47 +422,49 @@ export default function PracticeEcologyMap() {
     {
       id: 'dynamics',
       title: 'Cross-Quadrant Dynamics',
-      subtitle: 'Direct effects, secondary effects, and propagation pathways',
-      icon: <TrendingUp size={20} className="text-violet-400" />,
-      color: 'border-violet-500',
+      subtitle: 'Propagation patterns & leverage arcs',
+      icon: <TrendingUp size={20} className="text-violet-300" />,
+      color: 'border-violet-400',
+      accentGlow: 'from-violet-500/30 via-teal-500/10 to-transparent',
       component: (
         <div className="space-y-6">
           {selectedPractice ? (
             <>
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-slate-800 bg-slate-900/30 p-6">
-                  <h3 className="text-lg font-bold text-white">Strongest quadrants ({timeHorizon === 'shortTerm' ? 'short' : 'long'}-term)</h3>
-                  <p className="text-sm text-slate-400 mt-1">
-                    For <span className="font-semibold text-slate-200">{selectedPractice.name}</span>, these are the most
-                    noticeable leverage points.
+                <div className="rounded-[28px] border border-emerald-900/40 bg-slate-950/50 p-6">
+                  <h3 className="text-lg font-semibold text-white">
+                    Strongest quadrants ({timeHorizon === 'shortTerm' ? 'short' : 'long'}-term)
+                  </h3>
+                  <p className="text-sm text-emerald-100/75 mt-1">
+                    {selectedPractice.name} expresses most powerfully here. Use it like a keystone species.
                   </p>
 
                   <div className="mt-4 space-y-3">
                     {primary && (
-                      <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-                        <div className="text-xs text-slate-500">Primary</div>
-                        <div className="flex items-center justify-between mt-1">
+                      <div className="rounded-2xl border border-emerald-900/40 bg-slate-950/70 p-4">
+                        <div className="text-xs uppercase tracking-[0.35em] text-emerald-200/70">Primary</div>
+                        <div className="flex items-center justify-between mt-2">
                           <div className="font-bold text-white">
                             {primary.quadrant.label} — {primary.quadrant.name}
                           </div>
-                          <div className="font-mono text-slate-300">{primary.intensity}/5</div>
+                          <div className="font-mono text-emerald-100/80">{primary.intensity}/5</div>
                         </div>
-                        <div className="text-xs text-slate-400 mt-2">
+                        <div className="text-xs text-emerald-100/70 mt-2">
                           {selectedPractice.effects[primary.quadrant.id].summary}
                         </div>
                       </div>
                     )}
 
                     {secondary.length > 0 && (
-                      <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-                        <div className="text-xs text-slate-500">Secondary</div>
-                        <div className="mt-2 space-y-2">
+                      <div className="rounded-2xl border border-emerald-900/40 bg-slate-950/70 p-4">
+                        <div className="text-xs uppercase tracking-[0.35em] text-emerald-200/70">Secondary</div>
+                        <div className="mt-3 space-y-2">
                           {secondary.map((entry) => (
                             <div key={entry.quadrant.id} className="flex items-center justify-between">
-                              <div className="text-sm text-slate-200">
+                              <div className="text-sm text-emerald-100">
                                 {entry.quadrant.label} — {entry.quadrant.name}
                               </div>
-                              <div className="text-xs font-mono text-slate-300">{entry.intensity}/5</div>
+                              <div className="text-xs font-mono text-emerald-200/80">{entry.intensity}/5</div>
                             </div>
                           ))}
                         </div>
@@ -375,10 +473,10 @@ export default function PracticeEcologyMap() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-slate-900/30 p-6">
-                  <h3 className="text-lg font-bold text-white">Propagation pathways</h3>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Typical “how it spreads” patterns. (These are heuristics—your context matters.)
+                <div className="rounded-[28px] border border-emerald-900/40 bg-slate-950/50 p-6">
+                  <h3 className="text-lg font-semibold text-white">Propagation pathways</h3>
+                  <p className="text-sm text-emerald-100/75 mt-1">
+                    Heuristics for how the energy tends to migrate. Follow the arrows to anticipate ripple effects.
                   </p>
 
                   <div className="mt-4 space-y-3">
@@ -388,17 +486,17 @@ export default function PracticeEcologyMap() {
                       return (
                         <div
                           key={`${edge.from}-${edge.to}`}
-                          className="rounded-lg border border-slate-800 bg-slate-950/40 p-4"
+                          className="rounded-2xl border border-emerald-900/40 bg-gradient-to-r from-slate-950/70 to-slate-950/40 p-4"
                         >
                           <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-center gap-2 text-sm text-slate-200">
+                            <div className="flex items-center gap-2 text-sm text-emerald-100">
                               <span className="font-black">{from?.label}</span>
-                              <ArrowRight size={16} className="text-slate-500" />
+                              <ArrowRight size={16} className="text-emerald-200/80" />
                               <span className="font-black">{to?.label}</span>
                             </div>
-                            <div className="text-xs font-mono text-slate-400">Strength {edge.strength}/3</div>
+                            <div className="text-xs font-mono text-emerald-200/70">Strength {edge.strength}/3</div>
                           </div>
-                          <div className="mt-2 text-xs text-slate-400 leading-snug">{edge.note}</div>
+                          <div className="mt-2 text-xs text-emerald-100/70 leading-snug">{edge.note}</div>
                         </div>
                       );
                     })}
@@ -406,17 +504,15 @@ export default function PracticeEcologyMap() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-900/20 via-slate-900/30 to-rose-900/20 p-6">
-                <h3 className="text-lg font-bold text-slate-200">A common ecology pattern</h3>
-                <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                  <strong>IT → I → WE → ITS</strong> is a classic sequence: regulate the body (IT), which stabilizes your
-                  inner world (I), which makes connection and repair easier (WE), which then becomes durable inside teams
-                  and systems (ITS). Other practices reverse the flow (e.g., ITS work can force new IT habits).
+              <div className="rounded-[28px] border border-amber-500/30 bg-gradient-to-r from-amber-900/25 via-[#1b1106] to-rose-900/20 p-6">
+                <h3 className="text-lg font-semibold text-amber-100">Common regeneration arc</h3>
+                <p className="text-sm text-amber-50/80 mt-2 leading-relaxed">
+                  <strong>IT → I → WE → ITS</strong> is a classic succession: regulate the body (IT), which stabilizes the inner world (I), which softens relationships (WE), which then scales into teams and systems (ITS). Some stacks invert it—systems pressure (ITS) can force new IT habits. Use the pattern to plan recovery.
                 </p>
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-700 p-6 text-slate-400">
+            <div className="rounded-[28px] border border-dashed border-emerald-900/40 p-6 text-emerald-100/70">
               Select a practice to see cross-quadrant dynamics.
             </div>
           )}
@@ -426,20 +522,22 @@ export default function PracticeEcologyMap() {
     {
       id: 'recipes',
       title: 'Practice Ecology Recipes',
-      subtitle: 'Example stacks and their “ecology footprints”',
-      icon: <Layers size={20} className="text-amber-400" />,
-      color: 'border-amber-500',
+      subtitle: 'Example stacks & ecology footprints',
+      icon: <Layers size={20} className="text-amber-300" />,
+      color: 'border-amber-400',
+      accentGlow: 'from-amber-400/35 via-emerald-500/15 to-transparent',
       component: (
         <div className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold text-white">Pre-built stacks</h3>
-              <p className="text-sm text-slate-400">
-                Each recipe is a coherent ecology: practices from different quadrants supporting each other.
+              <h3 className="text-lg font-semibold text-white">Pre-built stacks</h3>
+              <p className="text-sm text-emerald-100/80">
+                Each recipe is a tiny ecology: diverse quadrants supporting one intention.
               </p>
             </div>
-            <div className="text-xs text-slate-500">
-              Footprints currently shown as <span className="font-mono">{timeHorizon === 'shortTerm' ? 'shortTerm' : 'longTerm'}</span> averages.
+            <div className="text-xs text-emerald-200/70">
+              Footprints shown as <span className="font-mono">{timeHorizon === 'shortTerm' ? 'shortTerm' : 'longTerm'}</span>{' '}
+              averages.
             </div>
           </div>
 
@@ -451,26 +549,26 @@ export default function PracticeEcologyMap() {
               return (
                 <div
                   key={recipe.id}
-                  className="rounded-2xl border border-slate-800 bg-slate-950/40 p-6 hover:border-slate-700 transition-colors"
+                  className="rounded-[28px] border border-emerald-900/40 bg-slate-950/50 p-6 transition-transform duration-300 hover:-translate-y-1"
                 >
-                  <h4 className="text-lg font-bold text-white">{recipe.name}</h4>
-                  <div className="text-sm text-slate-300 mt-1">{recipe.intention}</div>
-                  <p className="text-xs text-slate-500 mt-3 leading-relaxed">{recipe.description}</p>
+                  <h4 className="text-lg font-semibold text-white">{recipe.name}</h4>
+                  <div className="text-sm text-emerald-100/80 mt-1">{recipe.intention}</div>
+                  <p className="text-xs text-emerald-100/70 mt-3 leading-relaxed">{recipe.description}</p>
 
                   <div className="mt-5">
-                    <div className="text-xs font-semibold text-slate-300 mb-2">Footprint</div>
+                    <div className="text-xs font-semibold text-emerald-100 mb-2">Footprint</div>
                     <FootprintMiniMap footprint={footprint} />
                   </div>
 
                   <div className="mt-5">
-                    <div className="text-xs font-semibold text-slate-300 mb-2">Included practices</div>
+                    <div className="text-xs font-semibold text-emerald-100 mb-2">Included practices</div>
                     <div className="flex flex-wrap gap-2">
                       {practices.map((p) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => handleSelectPractice(p.id, p.primaryQuadrant)}
-                          className="text-[11px] px-2.5 py-1.5 rounded-full bg-slate-800/70 border border-slate-700/60 text-slate-200 hover:bg-slate-700/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+                          className="text-[11px] px-2.5 py-1.5 rounded-full border border-emerald-300/40 bg-emerald-500/10 text-emerald-50 hover:border-emerald-300/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
                         >
                           {p.name}
                         </button>
@@ -484,7 +582,7 @@ export default function PracticeEcologyMap() {
                       const first = practices[0];
                       if (first) handleSelectPractice(first.id, first.primaryQuadrant);
                     }}
-                    className="mt-6 w-full rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 py-2.5 text-sm font-semibold hover:bg-indigo-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+                    className="mt-6 w-full rounded-2xl bg-emerald-500/15 border border-emerald-300/40 text-emerald-100 py-2.5 text-sm font-semibold hover:bg-emerald-500/25 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
                   >
                     Open in heatmap
                   </button>
@@ -498,8 +596,30 @@ export default function PracticeEcologyMap() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-8">
-      <div className="max-w-7xl mx-auto space-y-4">
+    <div className="relative min-h-screen bg-[#030906] text-white px-4 py-10 sm:px-6 lg:px-10 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.15),_transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,_rgba(6,182,212,0.12),_transparent_55%)]" />
+      </div>
+      <div
+        className="pointer-events-none absolute inset-0 opacity-30"
+        aria-hidden
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+          backgroundSize: '140px 140px',
+        }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto space-y-6">
+        <header className="space-y-3 text-center md:text-left">
+          <p className="text-[11px] uppercase tracking-[0.4em] text-emerald-200">Learning • Practice Ecology</p>
+          <h1 className="text-4xl font-semibold text-white">Practice Ecology Lab</h1>
+          <p className="text-base text-emerald-100/80 max-w-3xl">
+            Map the living system behind your stack—trace where each practice roots, how it ripples, and which companions keep the ecosystem resilient.
+          </p>
+        </header>
+
         {sections.map((section) => (
           <CollapsiblePanel
             key={section.id}
@@ -507,6 +627,7 @@ export default function PracticeEcologyMap() {
             subtitle={section.subtitle}
             icon={section.icon}
             color={section.color}
+            accentGlow={section.accentGlow}
             isOpen={openPanels.has(section.id)}
             onToggle={() => togglePanel(section.id)}
           >
