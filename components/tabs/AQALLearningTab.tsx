@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { TabShell } from '../shared/TabShell';
 
 const MODULES = ['Body', 'Mind', 'Shadow', 'Spirit'];
 const QUADRANTS = ['UL', 'UR', 'LR', 'LL'];
@@ -104,39 +105,14 @@ function IntegralMandala() {
 
   return (
     <div style={{
-      minHeight: '100vh',
-      backgroundColor: '#030304',
       color: '#e0e0e0',
       overflow: 'hidden',
-      position: 'relative'
+      position: 'relative',
+      display: 'flex',
+      flexDirection: 'row',
+      minHeight: '70vh',
+      flexWrap: 'wrap'
     }}>
-      {/* Background layers */}
-      <div style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'linear-gradient(135deg, #0a0a12 0%, #030304 50%, #0a0812 100%)',
-        zIndex: 0
-      }} />
-      <div style={{
-        position: 'fixed',
-        inset: 0,
-        background: `
-          radial-gradient(ellipse 80% 50% at 20% 20%, rgba(96, 165, 250, 0.04) 0%, transparent 50%),
-          radial-gradient(ellipse 60% 40% at 80% 80%, rgba(167, 139, 250, 0.04) 0%, transparent 50%),
-          radial-gradient(ellipse 50% 50% at 50% 50%, rgba(52, 211, 153, 0.02) 0%, transparent 40%)
-        `,
-        zIndex: 1
-      }} />
-
-      {/* Main content */}
-      <div style={{
-        position: 'relative',
-        zIndex: 10,
-        display: 'flex',
-        flexDirection: 'row',
-        minHeight: '100vh',
-        flexWrap: 'wrap'
-      }}>
         {/* Left: Mandala */}
         <div style={{
           flex: '1 1 400px',
@@ -147,27 +123,6 @@ function IntegralMandala() {
           justifyContent: 'center',
           padding: '20px'
         }}>
-
-          {/* Instructions */}
-          <div style={{ width: '100%', maxWidth: '560px', marginBottom: '32px' }}>
-            <h1 style={{
-              fontSize: '26px',
-              fontWeight: 200,
-              letterSpacing: '0.02em',
-              color: '#d0d0d0',
-              marginBottom: '12px'
-            }}>
-              Integral Life Practice
-            </h1>
-            <p style={{
-              fontSize: '14px',
-              color: '#666',
-              lineHeight: 1.6
-            }}>
-              Four modules. Four quadrants. Sixteen intersections of practice.
-              <span style={{ color: '#888' }}> Click any node to explore.</span>
-            </p>
-          </div>
 
           {/* The Mandala */}
           <svg width="640" height="640" viewBox="0 0 640 640" style={{ maxWidth: '100%', height: 'auto' }}>
@@ -538,8 +493,11 @@ function EmptyPanel() {
 
 export default function AQALLearningTab() {
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <TabShell 
+      tab="aqal-learning"
+      subtitle="Four modules. Four quadrants. Sixteen intersections of practice."
+    >
       <IntegralMandala />
-    </div>
+    </TabShell>
   );
 }
