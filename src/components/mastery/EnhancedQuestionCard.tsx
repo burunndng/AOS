@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { QuizQuestion, DifficultyLevel } from '../../../types';
 import { ChevronRight } from 'lucide-react';
 
@@ -44,6 +44,12 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
 }) => {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hoveredAnswer, setHoveredAnswer] = useState<string | null>(null);
+
+  // Reset state when question changes
+  useEffect(() => {
+    setSelectedAnswer(null);
+    setHoveredAnswer(null);
+  }, [question.id]);
 
   const config = difficultyConfig[difficulty];
   const progress = (questionNumber / totalQuestions) * 100;
