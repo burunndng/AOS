@@ -207,6 +207,7 @@ interface CollapsiblePanelProps {
 }
 
 const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
+  id,
   title,
   subtitle,
   icon,
