@@ -87,6 +87,7 @@ export type ActiveTab =
   | 'aqal'
   | 'aqal-learning'
   | 'integral-theory'
+  | 'integral-history'
   | 'mind-tools'
   | 'shadow-tools'
   | 'body-tools'
