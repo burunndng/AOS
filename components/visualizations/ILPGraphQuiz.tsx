@@ -15,6 +15,7 @@ import {
 } from '../../data/ilpGraphQuizzes';
 import { generateId } from '../../utils/helpers';
 import { Trophy, Target, TrendingUp, Award, RotateCcw, ChevronRight } from 'lucide-react';
+import { TabShell } from '../shared/TabShell';
 import { MissionControlHub } from '../../src/components/mastery/MissionControlHub';
 import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
 import { EnhancedQuestionCard } from '../../src/components/mastery/EnhancedQuestionCard';
@@ -522,5 +523,6 @@ export const ILPGraphQuiz: React.FC = () => {
         />
       )}
     </div>
+    </TabShell>
   );
 };

@@ -9,6 +9,7 @@ import {
   Sprout,
   TrendingUp,
 } from 'lucide-react';
+import { TabShell } from '../../../components/shared/TabShell';
 
 import {
   ecologyQuadrants,
@@ -665,6 +666,6 @@ export default function PracticeEcologyMap() {
           </CollapsiblePanel>
         ))}
       </div>
-    </div>
+    </TabShell>
   );
 }
