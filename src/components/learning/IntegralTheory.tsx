@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Sparkles } from 'lucide-react';
 import { HeroSection } from './integralTheory/HeroSection';
 import { LevelsSection } from './integralTheory/LevelsSection';
 import { LinesSection } from './integralTheory/LinesSection';
 import { StatesSection } from './integralTheory/StatesSection';
 import { TypesShadowSection } from './integralTheory/TypesShadowSection';
 import { SynthesisSection } from './integralTheory/SynthesisSection';
+import { IntegralModelsSection } from './integralTheory/IntegralModelsSection';
+import { PracticeLabSection } from './integralTheory/PracticeLabSection';
 
 const integralData = {
   hero: {
@@ -191,16 +194,173 @@ interface IntegralTheoryProps {
   onNavigateToBrowse?: () => void;
 }
 
+interface CollapsiblePanelProps {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  color: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}
+
+const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
+  title,
+  subtitle,
+  icon,
+  color,
+  isOpen,
+  onToggle,
+  children
+}) => {
+  return (
+    <div className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
+      isOpen 
+        ? `${color} border-opacity-50` 
+        : 'border-slate-800 hover:border-slate-700'
+    }`}>
+      {/* Panel Header Button */}
+      <button
+        onClick={onToggle}
+        className={`w-full px-6 py-5 flex items-center justify-between transition-all duration-300 ${
+          isOpen 
+            ? 'bg-gradient-to-r ' + color.replace('border-', 'from-').replace('-500', '-900/40 to-slate-900/40')
+            : 'bg-slate-900/40 hover:bg-slate-800/60'
+        }`}
+      >
+        <div className="flex items-center gap-4">
+          <div className={`p-2 rounded-lg ${
+            isOpen ? 'bg-white/10' : 'bg-slate-800/50'
+          }`}>
+            {icon}
+          </div>
+          <div className="text-left">
+            <h2 className="text-2xl font-bold text-white">{title}</h2>
+            <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
+          </div>
+        </div>
+        <ChevronDown 
+          size={24} 
+          className={`text-slate-400 transition-transform duration-300 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {/* Panel Content */}
+      <div className={`transition-all duration-500 ease-in-out ${
+        isOpen 
+          ? 'max-h-[5000px] opacity-100' 
+          : 'max-h-0 opacity-0 overflow-hidden'
+      }`}>
+        <div className="p-8 bg-slate-950/50">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryProps) {
+  const [openPanels, setOpenPanels] = useState<Set<string>>(new Set(['hero']));
+
+  const togglePanel = (id: string) => {
+    setOpenPanels(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const sections = [
+    {
+      id: 'hero',
+      title: "The Integral Operating System",
+      subtitle: "Start here: What are you not seeing?",
+      icon: <Eye size={20} className="text-indigo-400" />,
+      color: "border-indigo-500",
+      component: <HeroSection data={integralData.hero} />
+    },
+    {
+      id: 'levels',
+      title: "Altitude",
+      subtitle: "Levels of consciousness - where you are shapes what you see",
+      icon: <Mountain size={20} className="text-amber-400" />,
+      color: "border-amber-500",
+      component: <LevelsSection data={integralData.levels} />
+    },
+    {
+      id: 'lines',
+      title: "Your Developmental Fingerprint",
+      subtitle: "Lines of development - growth is beautifully jagged",
+      icon: <LineChart size={20} className="text-cyan-400" />,
+      color: "border-cyan-500",
+      component: <LinesSection data={integralData.lines} />
+    },
+    {
+      id: 'states',
+      title: "Waking Up & Growing Up",
+      subtitle: "States vs. Stages - glimpses vs. permanent shifts",
+      icon: <Waves size={20} className="text-violet-400" />,
+      color: "border-violet-500",
+      component: <StatesSection data={integralData.states} />
+    },
+    {
+      id: 'typesShadow',
+      title: "Shadow & Types",
+      subtitle: "The stuff you hide from yourself runs the show",
+      icon: <Palette size={20} className="text-rose-400" />,
+      color: "border-rose-500",
+      component: <TypesShadowSection data={integralData.typesShadow} />
+    },
+    {
+      id: 'synthesis',
+      title: "The Living Mandala",
+      subtitle: "Four quadrants, one you - integral balance",
+      icon: <Grid size={20} className="text-emerald-400" />,
+      color: "border-emerald-500",
+      component: <SynthesisSection data={integralData.synthesis} onBuildRoutine={onNavigateToBrowse} />
+    },
+    {
+      id: 'models',
+      title: "Integral Models & Approaches",
+      subtitle: "Beyond Wilber: the diverse family of integral frameworks",
+      icon: <Loader size={20} className="text-orange-400" />,
+      color: "border-orange-500",
+      component: <IntegralModelsSection />
+    },
+    {
+      id: 'practiceLab',
+      title: "Your Integral Practice Lab",
+      subtitle: "Interactive: Design your custom integral practice",
+      icon: <Sparkles size={20} className="text-fuchsia-400" />,
+      color: "border-fuchsia-500",
+      component: <PracticeLabSection />
+    }
+  ];
+
   return (
     <div className="w-full bg-slate-950 text-slate-100 min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
-        <HeroSection data={integralData.hero} />
-        <LevelsSection data={integralData.levels} />
-        <LinesSection data={integralData.lines} />
-        <StatesSection data={integralData.states} />
-        <TypesShadowSection data={integralData.typesShadow} />
-        <SynthesisSection data={integralData.synthesis} onBuildRoutine={onNavigateToBrowse} />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-4">
+        {sections.map((section) => (
+          <CollapsiblePanel
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            subtitle={section.subtitle}
+            icon={section.icon}
+            color={section.color}
+            isOpen={openPanels.has(section.id)}
+            onToggle={() => togglePanel(section.id)}
+          >
+            {section.component}
+          </CollapsiblePanel>
+        ))}
       </div>
     </div>
   );
