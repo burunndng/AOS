@@ -82,7 +82,11 @@ export const ThemedQuizEnvironment: React.FC<ThemedQuizEnvironmentProps> = ({
   category,
   children,
 }) => {
-  const theme = moduleThemes[category];
+  const theme = moduleThemes[category] || moduleThemes['core'];
+
+  if (!theme) {
+    return <div className="relative min-h-screen w-full bg-slate-900">{children}</div>;
+  }
 
   return (
     <div
