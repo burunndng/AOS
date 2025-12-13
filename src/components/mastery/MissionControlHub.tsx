@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ILPGraphCategory, DifficultyLevel, QuizResult } from '../../../types';
-import { QUIZ_RESULTS_STORAGE_KEY } from '../../../data/ilpGraphQuizzes';
+import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions } from '../../../data/ilpGraphQuizzes';
 
 interface MissionControlHubProps {
   onStartQuiz: (category: ILPGraphCategory, difficulty: DifficultyLevel, numQuestions: number) => void;
@@ -160,7 +160,8 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('core');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel>('beginner');
-  const [numQuestions, setNumQuestions] = useState<number>(10);
+  const [numQuestions, setNumQuestions] = useState<number>(5);
+  const [availableQuestionCount, setAvailableQuestionCount] = useState<number>(5);
   const [moduleMasteries, setModuleMasteries] = useState<Record<ILPGraphCategory, ModuleMastery>>({
     core: { level: 0, tier: 'bronze', questionsAttempted: 0, questionsCorrect: 0 },
     body: { level: 0, tier: 'bronze', questionsAttempted: 0, questionsCorrect: 0 },
@@ -169,6 +170,17 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
     shadow: { level: 0, tier: 'bronze', questionsAttempted: 0, questionsCorrect: 0 },
     'integral-theory': { level: 0, tier: 'bronze', questionsAttempted: 0, questionsCorrect: 0 },
   });
+
+  // Calculate available questions when category/difficulty changes
+  useEffect(() => {
+    const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, 100);
+    const count = availableQuestions.length;
+    setAvailableQuestionCount(count);
+    // Adjust numQuestions if it exceeds available
+    if (numQuestions > count) {
+      setNumQuestions(Math.max(count, 1));
+    }
+  }, [selectedCategory, selectedDifficulty]);
 
   // Calculate mastery levels from localStorage
   useEffect(() => {
@@ -353,47 +365,77 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 
       {/* Question Count */}
       <div>
-        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-          <span className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 flex items-center justify-center text-sm font-bold">
-            3
-          </span>
-          Number of Questions
-        </h2>
-        <div className="grid grid-cols-3 gap-4">
-          {[10, 20, 30].map((num) => (
-            <button
-              key={num}
-              onClick={() => setNumQuestions(num)}
-              className={`
-                p-4 rounded-2xl font-bold text-lg
-                transition-all duration-300
-                border-2
-                ${numQuestions === num
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 border-white scale-105 shadow-2xl'
-                  : 'bg-slate-800/60 border-slate-700 hover:border-slate-600 hover:bg-slate-700/60'
-                }
-              `}
-            >
-              {num}
-            </button>
-          ))}
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            <span className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 flex items-center justify-center text-sm font-bold">
+              3
+            </span>
+            Number of Questions
+          </h2>
+          {availableQuestionCount > 0 && (
+            <span className="text-sm text-slate-400">
+              {availableQuestionCount} available
+            </span>
+          )}
         </div>
+
+        {availableQuestionCount === 0 ? (
+          <div className="p-6 bg-red-900/20 border border-red-700/50 rounded-2xl">
+            <p className="text-red-300 font-semibold mb-2">⚠️ No questions available</p>
+            <p className="text-red-400 text-sm">
+              This category/difficulty combination has no questions yet. Please select a different combination.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-3">
+            {[5, 10, 15, 20].map((num) => {
+              const isDisabled = num > availableQuestionCount;
+              return (
+                <button
+                  key={num}
+                  onClick={() => !isDisabled && setNumQuestions(num)}
+                  disabled={isDisabled}
+                  className={`
+                    p-4 rounded-2xl font-bold text-lg transition-all duration-300 border-2
+                    ${numQuestions === num && !isDisabled
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 border-white scale-105 shadow-2xl'
+                      : isDisabled
+                      ? 'bg-slate-800/30 border-slate-700 text-slate-500 cursor-not-allowed opacity-50'
+                      : 'bg-slate-800/60 border-slate-700 hover:border-slate-600 hover:bg-slate-700/60'
+                    }
+                  `}
+                >
+                  {num}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Start Button */}
       <button
         onClick={handleStartQuiz}
-        className="group w-full relative px-10 py-6 rounded-2xl font-bold text-xl transition-all flex items-center justify-center gap-3 overflow-hidden"
+        disabled={availableQuestionCount === 0}
+        className={`group w-full relative px-10 py-6 rounded-2xl font-bold text-xl transition-all flex items-center justify-center gap-3 overflow-hidden ${
+          availableQuestionCount === 0 ? 'opacity-50 cursor-not-allowed' : ''
+        }`}
       >
         {/* Gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 transition-transform group-hover:scale-110" />
+        <div className={`absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 transition-transform ${
+          availableQuestionCount > 0 ? 'group-hover:scale-110' : ''
+        }`} />
 
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+        <div className={`absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 blur-xl opacity-50 ${
+          availableQuestionCount > 0 ? 'group-hover:opacity-70' : ''
+        } transition-opacity`} />
 
         {/* Content */}
         <span className="relative text-white">Begin Quest</span>
-        <ChevronRight className="relative text-white group-hover:translate-x-1 transition-transform" size={28} />
+        <ChevronRight className={`relative text-white ${
+          availableQuestionCount > 0 ? 'group-hover:translate-x-1' : ''
+        } transition-transform`} size={28} />
       </button>
     </div>
   );
