@@ -4,21 +4,6 @@ import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, Somati
 import { PRACTICE_TYPES } from "../constants.ts";
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
-async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'openai/gpt-oss-120b:exacto',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: { quantizations: ['bf16'] }
-    });
-    return response.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
 interface SomaticScriptSegment {
     instruction: string;
     duration_seconds: number;
@@ -145,37 +130,55 @@ export async function generateSomaticScript(
     Return ONLY the JSON object.
     `;
     
-    const response = await getGeminiClient().models.generateContent({
-        model: 'gemini-robotics-er-1.5-preview',
-        contents: prompt,
-        generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                    title: { type: Type.STRING },
-                    total_duration_minutes: { type: Type.NUMBER },
-                    script: {
-                        type: Type.ARRAY,
-                        items: {
-                            type: Type.OBJECT,
-                            properties: {
-                                instruction: { type: Type.STRING },
-                                duration_seconds: { type: Type.NUMBER },
-                            },
-                            required: ['instruction', 'duration_seconds'],
-                        },
+    const responseSchema = {
+        type: Type.OBJECT,
+        properties: {
+            title: { type: Type.STRING },
+            total_duration_minutes: { type: Type.NUMBER },
+            script: {
+                type: Type.ARRAY,
+                items: {
+                    type: Type.OBJECT,
+                    properties: {
+                        instruction: { type: Type.STRING },
+                        duration_seconds: { type: Type.NUMBER },
                     },
-                    safety_notes: { // Add safety notes to the schema
-                        type: Type.ARRAY,
-                        items: { type: Type.STRING },
-                        nullable: true,
-                    },
+                    required: ['instruction', 'duration_seconds'],
                 },
-                required: ['title', 'total_duration_minutes', 'script'],
+            },
+            safety_notes: { // Add safety notes to the schema
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                nullable: true,
             },
         },
-    });
+        required: ['title', 'total_duration_minutes', 'script'],
+    };
 
-    return JSON.parse(response.text);
+    const responseText = await executeWithFallback(
+        'SomaticPracticeGenerator',
+        'x-ai/grok-4.1-fast',
+        async (primaryModel) => {
+            const response = await getOpenRouterClient().chat.completions.create({
+                model: primaryModel,
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.7,
+                max_tokens: 2000,
+            });
+            return response.choices[0]?.message?.content || '';
+        },
+        async (fallbackModel) => {
+            const response = await getGeminiClient().models.generateContent({
+                model: fallbackModel,
+                contents: prompt,
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema,
+                },
+            });
+            return response.text || '';
+        }
+    );
+
+    return JSON.parse(responseText);
 }
