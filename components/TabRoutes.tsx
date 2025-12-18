@@ -15,6 +15,7 @@ const IntegralTheoryTab = lazy(() => import('../src/components/learning/Integral
 const IntegralHistoryTab = lazy(() => import('../src/components/learning/IntegralHistory.tsx'));
 const MetamodernBridgeBuilder = lazy(() => import('../src/components/learning/MetamodernBridgeBuilder.tsx'));
 const PracticeEcologyMap = lazy(() => import('../src/components/learning/PracticeEcologyMap.tsx'));
+const SensemakingLab = lazy(() => import('../src/components/learning/SensemakingLab.tsx'));
 const MindToolsTab = lazy(() => import('./tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
@@ -208,6 +209,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <MetamodernBridgeBuilder />;
     case 'practice-ecology':
       return <PracticeEcologyMap />;
+    case 'sensemaking-lab':
+      return <SensemakingLab onLaunchEightZonesWizard={() => setActiveWizardAndLink('eight-zones')} />;
     case 'mind-tools':
       return <MindToolsTab setActiveWizard={setActiveWizardAndLink} attachmentAssessment={historyAttachment[historyAttachment.length - 1]} onCompleteAttachmentAssessment={handleSaveAttachmentAssessment} addToStack={addToStack} practiceStack={practiceStack} userId={userId} />;
     case 'shadow-tools':
