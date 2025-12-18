@@ -1,0 +1,5 @@
+Revert placeholder
+
+Requested: revert commit a067f5952647efa529c0ee51c89e96d49ddd92ff on branch feature/sensemaking-lab-mvp.
+
+NOTE: This file is a placeholder because the API interface provided here does not support running `git revert` directly or computing inverse diffs without repository file context. Please perform `git revert a067f5952647efa529c0ee51c89e96d49ddd92ff` locally or provide the changed files so I can apply the inverse edits.
