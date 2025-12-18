@@ -278,7 +278,7 @@ export default function SensemakingLab(props: {
             Sensemaking Lab
           </div>
           <div style={{ fontSize: 14, color: colors.neutral[400], marginTop: 4 }}>
-            Refine questions, generate insights, and explore through multiple lenses
+            Transform confusion into clarity through structured inquiry
           </div>
         </div>
         <div style={{ display: 'flex', gap: spacing.sm }}>
@@ -317,6 +317,77 @@ export default function SensemakingLab(props: {
         </div>
       </div>
 
+      {/* Educational Introduction */}
+      <section style={{ 
+        border: `1px solid ${colors.modules.mind.border}`, 
+        borderRadius: 12, 
+        padding: spacing.lg,
+        backgroundColor: colors.modules.mind.bg,
+      }}>
+        <div style={{ fontWeight: 700, marginBottom: spacing.md, fontSize: 18, color: colors.neutral[100], display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+          <Brain size={20} style={{ color: colors.modules.mind.text }} />
+          What is Sensemaking?
+        </div>
+        <div style={{ fontSize: 14, color: colors.neutral[300], lineHeight: 1.7, marginBottom: spacing.md }}>
+          <strong style={{ color: colors.modules.mind.text }}>Sensemaking</strong> is the deliberate process of turning ambiguity into actionable understanding. Unlike passive thinking, sensemaking is <em>active inquiry</em>—it transforms messy, confusing situations into clear questions and testable insights.
+        </div>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: spacing.md,
+          marginTop: spacing.md,
+        }}>
+          <div style={{ 
+            padding: spacing.md, 
+            backgroundColor: colors.neutral[900],
+            borderRadius: 8,
+            border: `1px solid ${colors.neutral[700]}`,
+          }}>
+            <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 6, fontSize: 13 }}>
+              When to Use It
+            </div>
+            <ul style={{ fontSize: 13, color: colors.neutral[400], margin: 0, paddingLeft: 20, lineHeight: 1.6 }}>
+              <li>Facing a complex decision</li>
+              <li>Feeling stuck or confused</li>
+              <li>Multiple perspectives conflict</li>
+              <li>Need to clarify what matters</li>
+            </ul>
+          </div>
+          <div style={{ 
+            padding: spacing.md, 
+            backgroundColor: colors.neutral[900],
+            borderRadius: 8,
+            border: `1px solid ${colors.neutral[700]}`,
+          }}>
+            <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 6, fontSize: 13 }}>
+              The Process
+            </div>
+            <ol style={{ fontSize: 13, color: colors.neutral[400], margin: 0, paddingLeft: 20, lineHeight: 1.6 }}>
+              <li>Express the messy question</li>
+              <li>Refine to a focal inquiry</li>
+              <li>Explore through multiple lenses</li>
+              <li>Integrate insights into action</li>
+            </ol>
+          </div>
+          <div style={{ 
+            padding: spacing.md, 
+            backgroundColor: colors.neutral[900],
+            borderRadius: 8,
+            border: `1px solid ${colors.neutral[700]}`,
+          }}>
+            <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 6, fontSize: 13 }}>
+              Example Questions
+            </div>
+            <ul style={{ fontSize: 13, color: colors.neutral[400], margin: 0, paddingLeft: 20, lineHeight: 1.6 }}>
+              <li>"Why do I feel resistance?"</li>
+              <li>"What's really at stake here?"</li>
+              <li>"Which perspective am I missing?"</li>
+              <li>"What would disprove this?"</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* Question Refinery */}
       <section style={{ 
         border: `1px solid ${colors.neutral[700]}`, 
@@ -324,8 +395,19 @@ export default function SensemakingLab(props: {
         padding: spacing.lg,
         backgroundColor: colors.neutral[900],
       }}>
-        <div style={{ fontWeight: 700, marginBottom: spacing.md, fontSize: 18, color: colors.neutral[100] }}>
-          Question Refinery
+        <div style={{ fontWeight: 700, marginBottom: spacing.sm, fontSize: 18, color: colors.neutral[100] }}>
+          Step 1: Question Refinery
+        </div>
+        <div style={{ 
+          fontSize: 13, 
+          color: colors.neutral[500], 
+          marginBottom: spacing.md,
+          padding: spacing.sm,
+          backgroundColor: colors.neutral[800],
+          borderRadius: 6,
+          borderLeft: `3px solid ${colors.modules.mind.border}`,
+        }}>
+          <strong>💡 Tip:</strong> Start messy. Your first attempt doesn't need to be perfect—that's what refinement is for. Good questions emerge through iteration.
         </div>
 
         <label style={{ 
@@ -335,12 +417,12 @@ export default function SensemakingLab(props: {
           marginBottom: spacing.sm,
           fontWeight: 500,
         }}>
-          Raw question
+          Raw question <span style={{ color: colors.neutral[600] }}>(the messy version)</span>
         </label>
         <textarea
           value={draft.rawQuestion}
           onChange={(e) => update({ rawQuestion: e.target.value })}
-          placeholder="Type the messy version..."
+          placeholder="Example: 'I feel stuck in my career but don't know if I should stay or leave...'"
           maxLength={500}
           rows={4}
           style={{ 
@@ -365,7 +447,7 @@ export default function SensemakingLab(props: {
           marginBottom: spacing.sm,
           fontWeight: 500,
         }}>
-          Focal question
+          Focal question <span style={{ color: colors.neutral[600] }}>(what you actually want to answer)</span>
         </label>
         <input
           value={draft.focalQuestion}
@@ -373,7 +455,7 @@ export default function SensemakingLab(props: {
             setHasEditedFocal(true);
             update({ focalQuestion: e.target.value });
           }}
-          placeholder="Clarify what you want to answer"
+          placeholder="Example: 'What criteria would help me decide between staying and leaving?'"
           maxLength={200}
           style={{ 
             width: '100%',
@@ -386,8 +468,16 @@ export default function SensemakingLab(props: {
           }}
         />
         {charCount(draft.focalQuestion, 200)}
-        <div style={{ marginTop: spacing.sm, fontSize: 12, color: colors.neutral[500] }}>
-          Defaults to the raw question until you edit it.
+        <div style={{ 
+          marginTop: spacing.sm, 
+          fontSize: 12, 
+          color: colors.neutral[500],
+          padding: spacing.sm,
+          backgroundColor: colors.neutral[800],
+          borderRadius: 6,
+          borderLeft: `3px solid ${colors.modules.mind.border}`,
+        }}>
+          <strong>💡 Refinement Tip:</strong> A good focal question is specific, answerable, and opens inquiry rather than demanding a yes/no. Try asking "What...?" or "How...?" instead of "Should I...?"
         </div>
 
         {/* AI Insight Button */}
@@ -488,16 +578,28 @@ export default function SensemakingLab(props: {
         padding: spacing.lg,
         backgroundColor: colors.neutral[900],
       }}>
-        <div style={{ fontWeight: 700, marginBottom: spacing.md, fontSize: 18, color: colors.neutral[100] }}>
-          Integration Note
+        <div style={{ fontWeight: 700, marginBottom: spacing.sm, fontSize: 18, color: colors.neutral[100] }}>
+          Step 2: Integration Note
+        </div>
+        <div style={{ 
+          fontSize: 13, 
+          color: colors.neutral[500], 
+          marginBottom: spacing.md,
+          padding: spacing.sm,
+          backgroundColor: colors.neutral[800],
+          borderRadius: 6,
+          borderLeft: `3px solid ${colors.modules.mind.border}`,
+        }}>
+          <strong>📝 Purpose:</strong> Sensemaking isn't complete until it changes how you act. These fields help you integrate insights into your life by tracking shifts, next steps, and reality checks.
         </div>
 
         <label style={{ display: 'block', fontSize: 13, color: colors.neutral[400], marginBottom: spacing.sm, fontWeight: 500 }}>
-          What changed?
+          What changed? <span style={{ color: colors.neutral[600] }}>(new perspectives, shifts in understanding)</span>
         </label>
         <textarea
           value={draft.whatChanged}
           onChange={(e) => update({ whatChanged: e.target.value })}
+          placeholder="Example: 'I realized I'm not stuck in my career—I'm stuck in a binary. There are more options than just stay/leave.'"
           maxLength={500}
           rows={3}
           style={{ 
@@ -516,11 +618,12 @@ export default function SensemakingLab(props: {
         <div style={{ height: spacing.md }} />
 
         <label style={{ display: 'block', fontSize: 13, color: colors.neutral[400], marginBottom: spacing.sm, fontWeight: 500 }}>
-          Next action
+          Next action <span style={{ color: colors.neutral[600] }}>(concrete step you can take)</span>
         </label>
         <textarea
           value={draft.nextAction}
           onChange={(e) => update({ nextAction: e.target.value })}
+          placeholder="Example: 'Interview 3 people who changed careers in their 40s to understand what worked for them.'"
           maxLength={300}
           rows={2}
           style={{ 
@@ -539,11 +642,23 @@ export default function SensemakingLab(props: {
         <div style={{ height: spacing.md }} />
 
         <label style={{ display: 'block', fontSize: 13, color: colors.neutral[400], marginBottom: spacing.sm, fontWeight: 500 }}>
-          Falsifier (what would prove this wrong?)
+          Falsifier <span style={{ color: colors.neutral[600] }}>(what would prove this wrong?)</span>
         </label>
+        <div style={{ 
+          fontSize: 12, 
+          color: colors.neutral[500], 
+          marginBottom: spacing.sm,
+          padding: spacing.sm,
+          backgroundColor: colors.neutral[800],
+          borderRadius: 6,
+          borderLeft: `3px solid ${colors.modules.mind.border}`,
+        }}>
+          <strong>🔬 Science Tip:</strong> Karl Popper taught us that the best way to test an idea is to ask: "What evidence would prove me wrong?" This prevents confirmation bias and keeps you honest.
+        </div>
         <textarea
           value={draft.falsifier}
           onChange={(e) => update({ falsifier: e.target.value })}
+          placeholder="Example: 'If I talk to 5 career changers and they all say they regret it, that would challenge my assumption that change is good.'"
           maxLength={300}
           rows={2}
           style={{ 
@@ -567,11 +682,19 @@ export default function SensemakingLab(props: {
         padding: spacing.lg,
         backgroundColor: colors.neutral[900],
       }}>
-        <div style={{ fontWeight: 700, marginBottom: spacing.md, fontSize: 18, color: colors.neutral[100] }}>
-          Lens Picker
+        <div style={{ fontWeight: 700, marginBottom: spacing.sm, fontSize: 18, color: colors.neutral[100] }}>
+          Step 3: Lens Picker
         </div>
-        <div style={{ fontSize: 13, color: colors.neutral[400], marginBottom: spacing.md }}>
-          Explore your question through different developmental perspectives
+        <div style={{ 
+          fontSize: 13, 
+          color: colors.neutral[500], 
+          marginBottom: spacing.md,
+          padding: spacing.sm,
+          backgroundColor: colors.neutral[800],
+          borderRadius: 6,
+          borderLeft: `3px solid ${colors.modules.mind.border}`,
+        }}>
+          <strong>🔍 Why Multiple Lenses?</strong> Complex questions require multiple perspectives. Each lens below reveals different aspects of your situation. Use 2-3 lenses to get a more complete picture—like viewing a sculpture from different angles.
         </div>
         
         <div style={{ 
@@ -605,10 +728,18 @@ export default function SensemakingLab(props: {
             }}
           >
             <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 4 }}>
-              Eight Zones
+              Eight Zones (AQAL)
             </div>
-            <div style={{ fontSize: 12, color: colors.neutral[400] }}>
-              AQAL-informed multi-perspective analysis
+            <div style={{ fontSize: 12, color: colors.neutral[400], lineHeight: 1.5 }}>
+              Multi-perspective analysis across interior/exterior and individual/collective dimensions
+            </div>
+            <div style={{ 
+              fontSize: 11, 
+              color: colors.modules.mind.text, 
+              marginTop: spacing.sm,
+              fontStyle: 'italic',
+            }}>
+              Best for: Seeing blind spots, complex situations
             </div>
           </div>
 
@@ -640,8 +771,16 @@ export default function SensemakingLab(props: {
             <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 4 }}>
               Internal Family Systems
             </div>
-            <div style={{ fontSize: 12, color: colors.neutral[400] }}>
-              Dialogue with internal parts
+            <div style={{ fontSize: 12, color: colors.neutral[400], lineHeight: 1.5 }}>
+              Dialogue with internal parts (the voices in your head aren't enemies—they're protectors)
+            </div>
+            <div style={{ 
+              fontSize: 11, 
+              color: colors.modules.shadow.text, 
+              marginTop: spacing.sm,
+              fontStyle: 'italic',
+            }}>
+              Best for: Inner conflict, self-sabotage
             </div>
           </div>
 
@@ -673,8 +812,16 @@ export default function SensemakingLab(props: {
             <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 4 }}>
               3-2-1 Shadow Process
             </div>
-            <div style={{ fontSize: 12, color: colors.neutral[400] }}>
-              Face, talk to, and become your triggers
+            <div style={{ fontSize: 12, color: colors.neutral[400], lineHeight: 1.5 }}>
+              Face it, talk to it, become it—integrate what you've been avoiding or projecting
+            </div>
+            <div style={{ 
+              fontSize: 11, 
+              color: colors.modules.shadow.text, 
+              marginTop: spacing.sm,
+              fontStyle: 'italic',
+            }}>
+              Best for: Strong reactions, triggers, projections
             </div>
           </div>
 
@@ -706,8 +853,16 @@ export default function SensemakingLab(props: {
             <div style={{ fontWeight: 600, color: colors.neutral[100], marginBottom: 4 }}>
               Perspective Shifter
             </div>
-            <div style={{ fontSize: 12, color: colors.neutral[400] }}>
-              View situations from multiple angles
+            <div style={{ fontSize: 12, color: colors.neutral[400], lineHeight: 1.5 }}>
+              View your situation from multiple angles (stakeholders, time horizons, value systems)
+            </div>
+            <div style={{ 
+              fontSize: 11, 
+              color: colors.modules.mind.text, 
+              marginTop: spacing.sm,
+              fontStyle: 'italic',
+            }}>
+              Best for: Decisions, conflicts, stuck thinking
             </div>
           </div>
         </div>
