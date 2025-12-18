@@ -279,7 +279,7 @@ interface IFSWizardProps {
   userId: string;
 }
 
-const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
+const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
   const [isSaving, setIsSaving] = useState(false);
@@ -971,6 +971,6 @@ const IFSWizard: React.FC<IFSWizardProps> = ({ isOpen, onClose, onSaveSession, d
       </div>
     </div>
   );
-};
+});
 
 export default IFSWizard;

@@ -78,7 +78,7 @@ const LIKERT_OPTIONS = [
 // LocalStorage key prefix
 const STORAGE_PREFIX = 'aura-schema-responses-';
 
-export default function SchemaDetectiveWizard({
+function SchemaDetectiveWizard({
   onClose,
   onSave,
   session: existingSession,
@@ -1571,4 +1571,6 @@ export default function SchemaDetectiveWizard({
       </div>
     </div>
   );
-};
+}
+
+export default React.memo(SchemaDetectiveWizard);
