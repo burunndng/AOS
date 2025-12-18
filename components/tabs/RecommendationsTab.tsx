@@ -48,9 +48,9 @@ export default function RecommendationsTab({
     return text.replace(/\s*\[.*?\]/g, '');
   };
 
-  const pendingInsights = getPendingInsights(integratedInsights);
-  const highImpactPractices = getHighImpactPractices(integratedInsights, allPractices, 2);
-  const predictiveAlerts = intelligentGuidance?.recommendations.predictiveAlerts ?? [];
+  const pendingInsights = useMemo(() => getPendingInsights(integratedInsights), [integratedInsights]);
+  const highImpactPractices = useMemo(() => getHighImpactPractices(integratedInsights, allPractices, 2), [integratedInsights, allPractices]);
+  const predictiveAlerts = useMemo(() => intelligentGuidance?.recommendations.predictiveAlerts ?? [], [intelligentGuidance]);
   const showPredictiveAlerts = Array.isArray(intelligentGuidance?.recommendations.predictiveAlerts);
 
   const getAlertConfidenceLabel = (value?: number) => {

@@ -595,7 +595,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
             <div className="mt-8 bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-lg p-6 space-y-6">
               <button
                 onClick={() => setSelectedLevel(null)}
-                className="absolute top-4 right-4 p-1 hover:bg-slate-700/50 rounded transition-colors"
+                className="absolute top-4 right-4 p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
               >
                 <X size={20} />
               </button>
