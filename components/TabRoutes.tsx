@@ -16,6 +16,7 @@ const IntegralHistoryTab = lazy(() => import('../src/components/learning/Integra
 const MetamodernBridgeBuilder = lazy(() => import('../src/components/learning/MetamodernBridgeBuilder.tsx'));
 const PracticeEcologyMap = lazy(() => import('../src/components/learning/PracticeEcologyMap.tsx'));
 const SensemakingLab = lazy(() => import('../src/components/learning/SensemakingLab.tsx'));
+const FrameworkEncyclopedia = lazy(() => import('../src/components/learning/FrameworkEncyclopedia.tsx'));
 const MindToolsTab = lazy(() => import('./tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
@@ -209,6 +210,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <MetamodernBridgeBuilder />;
     case 'practice-ecology':
       return <PracticeEcologyMap />;
+    case 'framework-encyclopedia':
+      return <FrameworkEncyclopedia />;
     case 'sensemaking-lab':
       return <SensemakingLab onLaunchEightZonesWizard={() => setActiveWizardAndLink('eight-zones')} />;
     case 'mind-tools':
