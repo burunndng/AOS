@@ -99,7 +99,8 @@ export type ActiveTab =
   | 'journal'
   | 'quiz'
   | 'journey'
-  | 'print-report';
+  | 'print-report'
+  | 'sensemaking-lab';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
