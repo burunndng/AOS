@@ -813,7 +813,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
-            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition self-end"
+            className="px-4 py-3 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition self-end touch-target"
           >
             {isSending ? 'Sending...' : 'Send'}
           </button>
@@ -957,12 +957,12 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </button>
           <div className="flex gap-3">
             {currentPhase === 'CLOSING' && !summaryData && (
-                 <button onClick={summarizeSession} className="btn-luminous px-4 py-2 rounded-md font-medium flex items-center gap-2 transition" disabled={isSaving}>
+                 <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
                     <Sparkles size={16} /> Generate Summary
                  </button>
             )}
             {currentPhase === 'CLOSING' && summaryData && (
-                <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium flex items-center gap-2 transition" disabled={isSaving}>
+                <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
                     <Save size={16} /> Finish Session
                 </button>
             )}

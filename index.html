@@ -367,17 +367,157 @@
     `;
     document.head.appendChild(style);
 
-    // Add touch target styles for mobile accessibility
+    // Enhanced mobile accessibility and touch target styles
     const accessibilityStyle = document.createElement('style');
     accessibilityStyle.innerHTML = `
+      /* Touch Target Utilities - WCAG 2.1 AA Compliance */
       .touch-target {
         min-height: 44px;
         min-width: 44px;
+        /* Ensure touch targets have adequate spacing */
+        position: relative;
       }
-      
+
+      /* All interactive elements should meet minimum touch target size */
+      button:not(.no-touch-target),
+      a:not(.no-touch-target),
+      [role="button"]:not(.no-touch-target),
+      [role="tab"]:not(.no-touch-target),
+      input[type="button"]:not(.no-touch-target),
+      input[type="submit"]:not(.no-touch-target),
+      input[type="reset"]:not(.no-touch-target) {
+        min-height: 44px;
+      }
+
+      /* Mobile-specific button padding (ensure proper touch area) */
+      @media (max-width: 767px) {
+        button:not(.no-mobile-padding) {
+          padding: 0.75rem 1rem;
+        }
+
+        /* Ensure adequate spacing between touch targets */
+        .touch-spacing > * + * {
+          margin-top: 0.5rem;
+        }
+      }
+
+      /* Remove tap highlight for custom touch feedback */
+      button, a, [role="button"] {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+      }
+
+      /* iOS safe area support (for notches and home indicators) */
+      @supports (padding: max(0px)) {
+        body {
+          padding-left: max(0px, env(safe-area-inset-left));
+          padding-right: max(0px, env(safe-area-inset-right));
+        }
+
+        .safe-area-bottom {
+          padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+
+        .safe-area-top {
+          padding-top: max(1rem, env(safe-area-inset-top));
+        }
+      }
+
+      /* Responsive grid fix for mobile */
       @media (max-width: 767px) {
         .grid-cols-3\\.5 {
           grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        /* Reduce grid gaps on mobile for better space utilization */
+        .grid-responsive {
+          grid-gap: 0.75rem;
+        }
+
+        /* Single column layouts for complex grids on mobile */
+        .grid-auto-fit {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Tablet breakpoint adjustments */
+      @media (min-width: 768px) and (max-width: 1023px) {
+        .grid-auto-fit {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Desktop breakpoint */
+      @media (min-width: 1024px) {
+        .grid-auto-fit {
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+      }
+
+      /* Focus visible styles for keyboard navigation (a11y) */
+      button:focus-visible,
+      a:focus-visible,
+      [role="button"]:focus-visible {
+        outline: 2px solid rgba(192, 132, 252, 0.8);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+      }
+
+      /* Custom touch feedback (ripple effect alternative) */
+      .touch-feedback {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .touch-feedback::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        transform: translate(-50%, -50%);
+        transition: width 0.3s, height 0.3s;
+      }
+
+      .touch-feedback:active::after {
+        width: 200%;
+        height: 200%;
+      }
+
+      /* Prevent text selection on interactive elements */
+      button, .no-select {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      /* Ensure form inputs are touch-friendly */
+      input:not([type="checkbox"]):not([type="radio"]),
+      textarea,
+      select {
+        min-height: 44px;
+        font-size: 16px; /* Prevents iOS zoom on focus */
+      }
+
+      /* Horizontal scrolling for overflowing content (mobile) */
+      @media (max-width: 767px) {
+        .overflow-x-auto {
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
+        }
+
+        /* Hide scrollbars on mobile for cleaner look */
+        .overflow-x-auto::-webkit-scrollbar {
+          height: 4px;
+        }
+
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+          background: rgba(192, 132, 252, 0.3);
+          border-radius: 2px;
         }
       }
     `;
