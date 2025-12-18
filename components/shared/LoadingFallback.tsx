@@ -13,10 +13,16 @@ export default function LoadingFallback({ text = 'Loading...', size = 'medium' }
   };
 
   return (
-    <div className={`flex items-center justify-center ${sizeClasses[size]}`}>
+    <div
+      className={`flex items-center justify-center ${sizeClasses[size]}`}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
       <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500 mb-4"></div>
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500 mb-4" aria-hidden="true"></div>
         <p className="text-neutral-400 text-sm">{text}</p>
+        <span className="sr-only">{text}</span>
       </div>
     </div>
   );
