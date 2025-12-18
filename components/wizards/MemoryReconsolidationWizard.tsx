@@ -93,7 +93,7 @@ const mapIntegrationTypeToUi = (
   return null;
 };
 
-export default function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: MemoryReconsolidationWizardProps) {
+function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: MemoryReconsolidationWizardProps) {
   const [session, setSession] = useState<MemoryReconsolidationSession>(() => hydrateSession(draft));
 
   const [isLoading, setIsLoading] = useState(false);
@@ -1186,3 +1186,5 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
     </div>
   );
 }
+
+export default React.memo(MemoryReconsolidationWizard);
