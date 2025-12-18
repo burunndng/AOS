@@ -163,7 +163,7 @@ const mandalaShapeSuggestions = [
   { type: 'sphere', name: 'Sphere', description: 'Infinity & wholeness', color: 0xffff00 },
 ];
 
-const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = ({
+const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo(({
   isOpen,
   onClose,
   onGameEvent
@@ -1818,6 +1818,6 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = ({
       </div>
     </div>
   );
-};
+});
 
 export default GeometricResonanceGame;
