@@ -35,6 +35,7 @@ const DRAFT_KEY = 'aura-sensemaking-lab-draft';
 const SESSIONS_KEY = 'aura-sensemaking-lab-sessions';
 const INSIGHTS_KEY = 'aura-sensemaking-lab-insights';
 const INSIGHT_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+const DEFAULT_CONFIDENCE = 0.5; // Medium confidence for question-only context
 
 function safeJsonParse<T>(value: string | null): T | null {
   if (!value) return null;
@@ -189,10 +190,13 @@ export default function SensemakingLab(props: {
 
       const guidance = await getIntelligentGuidance(context);
       
+      // Safely extract guidance text with fallback chain
+      const guidanceText = guidance?.synthesis ?? guidance?.primaryFocus ?? 'No specific guidance available.';
+      
       const insight: SensemakingLabInsight = {
         focalQuestion: draft.focalQuestion,
-        guidance: guidance.synthesis || guidance.primaryFocus || 'No specific guidance available.',
-        confidence: 0.5, // Default medium confidence for question-only context
+        guidance: guidanceText,
+        confidence: DEFAULT_CONFIDENCE,
         cachedAt: Date.now(),
       };
 
