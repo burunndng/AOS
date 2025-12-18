@@ -136,7 +136,7 @@ export default function ExplanationModal({
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-200 transition p-1"
+            className="text-slate-400 hover:text-slate-200 transition p-2 touch-target"
             aria-label="Close"
           >
             <X size={24} />
