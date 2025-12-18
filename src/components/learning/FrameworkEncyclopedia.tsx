@@ -28,6 +28,18 @@ import {
 } from 'lucide-react';
 import { colors, spacing } from '../../../design-tokens';
 
+// Accent colors for additional frameworks
+const accentColors = {
+  cyan: '#06b6d4',
+  purple: '#a855f7',
+  green: '#22c55e',
+  yellow: '#eab308',
+  orange: '#f97316',
+  blue: '#3b82f6',
+  pink: '#ec4899',
+  red: '#ef4444',
+};
+
 type Framework = {
   id: string;
   name: string;
@@ -253,12 +265,12 @@ const frameworks: Framework[] = [
         <text x="180" y="60" textAnchor="middle" fill={colors.modules.shadow.text} fontSize="10">
           Result
         </text>
-        <path d="M 180 70 Q 180 100 60 100 Q 60 80 60 70" stroke={colors.accent.purple} strokeWidth="2" strokeDasharray="4,2" markerEnd="url(#arrowPurple)" />
-        <text x="120" y="115" textAnchor="middle" fill={colors.accent.purple} fontSize="9">
+        <path d="M 180 70 Q 180 100 60 100 Q 60 80 60 70" stroke={accentColors.purple} strokeWidth="2" strokeDasharray="4,2" markerEnd="url(#arrowPurple)" />
+        <text x="120" y="115" textAnchor="middle" fill={accentColors.purple} fontSize="9">
           Single Loop
         </text>
-        <path d="M 220 55 Q 280 55 280 20 Q 280 10 100 10 Q 20 10 20 30" stroke={colors.accent.cyan} strokeWidth="2" strokeDasharray="4,2" markerEnd="url(#arrowCyan)" />
-        <text x="150" y="8" textAnchor="middle" fill={colors.accent.cyan} fontSize="9">
+        <path d="M 220 55 Q 280 55 280 20 Q 280 10 100 10 Q 20 10 20 30" stroke={accentColors.cyan} strokeWidth="2" strokeDasharray="4,2" markerEnd="url(#arrowCyan)" />
+        <text x="150" y="8" textAnchor="middle" fill={accentColors.cyan} fontSize="9">
           Double Loop (Question Goals)
         </text>
         <defs>
@@ -266,10 +278,10 @@ const frameworks: Framework[] = [
             <path d="M0,0 L0,6 L9,3 z" fill={colors.modules.shadow.text} />
           </marker>
           <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.purple} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.purple} />
           </marker>
           <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.cyan} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.cyan} />
           </marker>
         </defs>
       </svg>
@@ -327,15 +339,15 @@ const frameworks: Framework[] = [
         <text x="150" y="100" textAnchor="middle" fill={colors.modules.body.text} fontSize="9">
           (Doing)
         </text>
-        <path d="M 150 30 Q 100 10 50 30" stroke={colors.accent.orange} strokeWidth="2" strokeDasharray="4,2" />
-        <text x="100" y="15" textAnchor="middle" fill={colors.accent.orange} fontSize="9" fontWeight="600">
+        <path d="M 150 30 Q 100 10 50 30" stroke={accentColors.orange} strokeWidth="2" strokeDasharray="4,2" />
+        <text x="100" y="15" textAnchor="middle" fill={accentColors.orange} fontSize="9" fontWeight="600">
           Reflection-ON
         </text>
-        <path d="M 210 90 L 250 90" stroke={colors.accent.green} strokeWidth="2" strokeDasharray="4,2" />
-        <text x="270" y="85" fill={colors.accent.green} fontSize="9" fontWeight="600">
+        <path d="M 210 90 L 250 90" stroke={accentColors.green} strokeWidth="2" strokeDasharray="4,2" />
+        <text x="270" y="85" fill={accentColors.green} fontSize="9" fontWeight="600">
           Reflection-IN
         </text>
-        <text x="270" y="98" fill={colors.accent.green} fontSize="8">
+        <text x="270" y="98" fill={accentColors.green} fontSize="8">
           (real-time)
         </text>
       </svg>
@@ -346,7 +358,7 @@ const frameworks: Framework[] = [
     name: "Kolb's Learning Cycle",
     author: 'David Kolb',
     year: 1984,
-    color: colors.accent.cyan,
+    color: accentColors.cyan,
     colorBg: 'rgba(6, 182, 212, 0.1)',
     colorBorder: 'rgba(6, 182, 212, 0.3)',
     complexity: 'beginner',
@@ -386,30 +398,30 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['schon', 'argyris', 'design-thinking'],
     diagram: () => (
       <svg viewBox="0 0 300 200" style={{ width: '100%', height: 'auto' }}>
-        <circle cx="150" cy="100" r="80" fill="none" stroke={colors.accent.cyan} strokeWidth="2" strokeDasharray="5,3" />
-        <circle cx="150" cy="20" r="15" fill={colors.accent.cyan} opacity="0.2" stroke={colors.accent.cyan} strokeWidth="2" />
-        <text x="150" y="25" textAnchor="middle" fill={colors.accent.cyan} fontSize="9" fontWeight="600">
+        <circle cx="150" cy="100" r="80" fill="none" stroke={accentColors.cyan} strokeWidth="2" strokeDasharray="5,3" />
+        <circle cx="150" cy="20" r="15" fill={accentColors.cyan} opacity="0.2" stroke={accentColors.cyan} strokeWidth="2" />
+        <text x="150" y="25" textAnchor="middle" fill={accentColors.cyan} fontSize="9" fontWeight="600">
           Do
         </text>
-        <circle cx="230" cy="100" r="15" fill={colors.accent.cyan} opacity="0.2" stroke={colors.accent.cyan} strokeWidth="2" />
-        <text x="230" y="105" textAnchor="middle" fill={colors.accent.cyan} fontSize="9" fontWeight="600">
+        <circle cx="230" cy="100" r="15" fill={accentColors.cyan} opacity="0.2" stroke={accentColors.cyan} strokeWidth="2" />
+        <text x="230" y="105" textAnchor="middle" fill={accentColors.cyan} fontSize="9" fontWeight="600">
           Reflect
         </text>
-        <circle cx="150" cy="180" r="15" fill={colors.accent.cyan} opacity="0.2" stroke={colors.accent.cyan} strokeWidth="2" />
-        <text x="150" y="185" textAnchor="middle" fill={colors.accent.cyan} fontSize="9" fontWeight="600">
+        <circle cx="150" cy="180" r="15" fill={accentColors.cyan} opacity="0.2" stroke={accentColors.cyan} strokeWidth="2" />
+        <text x="150" y="185" textAnchor="middle" fill={accentColors.cyan} fontSize="9" fontWeight="600">
           Think
         </text>
-        <circle cx="70" cy="100" r="15" fill={colors.accent.cyan} opacity="0.2" stroke={colors.accent.cyan} strokeWidth="2" />
-        <text x="70" y="105" textAnchor="middle" fill={colors.accent.cyan} fontSize="9" fontWeight="600">
+        <circle cx="70" cy="100" r="15" fill={accentColors.cyan} opacity="0.2" stroke={accentColors.cyan} strokeWidth="2" />
+        <text x="70" y="105" textAnchor="middle" fill={accentColors.cyan} fontSize="9" fontWeight="600">
           Plan
         </text>
-        <path d="M 165 30 L 220 90" stroke={colors.accent.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
-        <path d="M 225 115 L 160 170" stroke={colors.accent.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
-        <path d="M 140 170 L 80 110" stroke={colors.accent.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
-        <path d="M 75 85 L 140 30" stroke={colors.accent.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
+        <path d="M 165 30 L 220 90" stroke={accentColors.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
+        <path d="M 225 115 L 160 170" stroke={accentColors.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
+        <path d="M 140 170 L 80 110" stroke={accentColors.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
+        <path d="M 75 85 L 140 30" stroke={accentColors.cyan} strokeWidth="1.5" markerEnd="url(#arrowCyan2)" />
         <defs>
           <marker id="arrowCyan2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.cyan} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.cyan} />
           </marker>
         </defs>
       </svg>
@@ -420,7 +432,7 @@ const frameworks: Framework[] = [
     name: 'Systems Thinking',
     author: 'Peter Senge',
     year: 1990,
-    color: colors.accent.green,
+    color: accentColors.green,
     colorBg: 'rgba(34, 197, 94, 0.1)',
     colorBorder: 'rgba(34, 197, 94, 0.3)',
     complexity: 'advanced',
@@ -460,27 +472,27 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['cynefin', 'weick', 'ladder-inference'],
     diagram: () => (
       <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
-        <circle cx="100" cy="60" r="25" fill={colors.accent.green} opacity="0.2" stroke={colors.accent.green} strokeWidth="2" />
-        <text x="100" y="65" textAnchor="middle" fill={colors.accent.green} fontSize="10">
+        <circle cx="100" cy="60" r="25" fill={accentColors.green} opacity="0.2" stroke={accentColors.green} strokeWidth="2" />
+        <text x="100" y="65" textAnchor="middle" fill={accentColors.green} fontSize="10">
           A
         </text>
-        <circle cx="200" cy="60" r="25" fill={colors.accent.green} opacity="0.2" stroke={colors.accent.green} strokeWidth="2" />
-        <text x="200" y="65" textAnchor="middle" fill={colors.accent.green} fontSize="10">
+        <circle cx="200" cy="60" r="25" fill={accentColors.green} opacity="0.2" stroke={accentColors.green} strokeWidth="2" />
+        <text x="200" y="65" textAnchor="middle" fill={accentColors.green} fontSize="10">
           B
         </text>
-        <circle cx="150" cy="130" r="25" fill={colors.accent.green} opacity="0.2" stroke={colors.accent.green} strokeWidth="2" />
-        <text x="150" y="135" textAnchor="middle" fill={colors.accent.green} fontSize="10">
+        <circle cx="150" cy="130" r="25" fill={accentColors.green} opacity="0.2" stroke={accentColors.green} strokeWidth="2" />
+        <text x="150" y="135" textAnchor="middle" fill={accentColors.green} fontSize="10">
           C
         </text>
-        <path d="M 120 70 L 175 70" stroke={colors.accent.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
-        <path d="M 190 85 L 160 115" stroke={colors.accent.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
-        <path d="M 135 120 L 110 80" stroke={colors.accent.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
-        <text x="150" y="20" textAnchor="middle" fill={colors.accent.green} fontSize="11" fontWeight="600">
+        <path d="M 120 70 L 175 70" stroke={accentColors.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
+        <path d="M 190 85 L 160 115" stroke={accentColors.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
+        <path d="M 135 120 L 110 80" stroke={accentColors.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
+        <text x="150" y="20" textAnchor="middle" fill={accentColors.green} fontSize="11" fontWeight="600">
           Feedback Loop
         </text>
         <defs>
           <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.green} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.green} />
           </marker>
         </defs>
       </svg>
@@ -491,7 +503,7 @@ const frameworks: Framework[] = [
     name: 'Johari Window',
     author: 'Joseph Luft & Harry Ingham',
     year: 1955,
-    color: colors.accent.purple,
+    color: accentColors.purple,
     colorBg: 'rgba(168, 85, 247, 0.1)',
     colorBorder: 'rgba(168, 85, 247, 0.3)',
     complexity: 'beginner',
@@ -531,8 +543,8 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['argyris', 'schon', 'theory-u'],
     diagram: () => (
       <svg viewBox="0 0 300 200" style={{ width: '100%', height: 'auto' }}>
-        <rect x="50" y="40" width="100" height="70" fill={colors.accent.purple} opacity="0.3" stroke={colors.accent.purple} strokeWidth="2" />
-        <text x="100" y="70" textAnchor="middle" fill={colors.accent.purple} fontSize="11" fontWeight="600">
+        <rect x="50" y="40" width="100" height="70" fill={accentColors.purple} opacity="0.3" stroke={accentColors.purple} strokeWidth="2" />
+        <text x="100" y="70" textAnchor="middle" fill={accentColors.purple} fontSize="11" fontWeight="600">
           Open
         </text>
         <text x="100" y="85" textAnchor="middle" fill={colors.neutral[300]} fontSize="8">
@@ -541,22 +553,22 @@ const frameworks: Framework[] = [
         <text x="100" y="95" textAnchor="middle" fill={colors.neutral[300]} fontSize="8">
           & Others
         </text>
-        <rect x="150" y="40" width="100" height="70" fill={colors.accent.purple} opacity="0.1" stroke={colors.accent.purple} strokeWidth="2" />
-        <text x="200" y="70" textAnchor="middle" fill={colors.accent.purple} fontSize="11" fontWeight="600">
+        <rect x="150" y="40" width="100" height="70" fill={accentColors.purple} opacity="0.1" stroke={accentColors.purple} strokeWidth="2" />
+        <text x="200" y="70" textAnchor="middle" fill={accentColors.purple} fontSize="11" fontWeight="600">
           Blind
         </text>
         <text x="200" y="85" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
           Others See
         </text>
-        <rect x="50" y="110" width="100" height="70" fill={colors.accent.purple} opacity="0.1" stroke={colors.accent.purple} strokeWidth="2" />
-        <text x="100" y="140" textAnchor="middle" fill={colors.accent.purple} fontSize="11" fontWeight="600">
+        <rect x="50" y="110" width="100" height="70" fill={accentColors.purple} opacity="0.1" stroke={accentColors.purple} strokeWidth="2" />
+        <text x="100" y="140" textAnchor="middle" fill={accentColors.purple} fontSize="11" fontWeight="600">
           Hidden
         </text>
         <text x="100" y="155" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
           You Hide
         </text>
-        <rect x="150" y="110" width="100" height="70" fill={colors.accent.purple} opacity="0.05" stroke={colors.accent.purple} strokeWidth="2" strokeDasharray="4,2" />
-        <text x="200" y="140" textAnchor="middle" fill={colors.accent.purple} fontSize="11" fontWeight="600">
+        <rect x="150" y="110" width="100" height="70" fill={accentColors.purple} opacity="0.05" stroke={accentColors.purple} strokeWidth="2" strokeDasharray="4,2" />
+        <text x="200" y="140" textAnchor="middle" fill={accentColors.purple} fontSize="11" fontWeight="600">
           Unknown
         </text>
         <text x="200" y="155" textAnchor="middle" fill={colors.neutral[500]} fontSize="8">
@@ -570,7 +582,7 @@ const frameworks: Framework[] = [
     name: 'OODA Loop',
     author: 'John Boyd',
     year: 1976,
-    color: colors.accent.orange,
+    color: accentColors.orange,
     colorBg: 'rgba(249, 115, 22, 0.1)',
     colorBorder: 'rgba(249, 115, 22, 0.3)',
     complexity: 'intermediate',
@@ -610,30 +622,30 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['cynefin', 'weick', 'design-thinking'],
     diagram: () => (
       <svg viewBox="0 0 300 200" style={{ width: '100%', height: 'auto' }}>
-        <ellipse cx="150" cy="100" rx="120" ry="70" fill="none" stroke={colors.accent.orange} strokeWidth="2" strokeDasharray="6,4" />
-        <circle cx="80" cy="100" r="20" fill={colors.accent.orange} opacity="0.2" stroke={colors.accent.orange} strokeWidth="2" />
-        <text x="80" y="105" textAnchor="middle" fill={colors.accent.orange} fontSize="10" fontWeight="600">
+        <ellipse cx="150" cy="100" rx="120" ry="70" fill="none" stroke={accentColors.orange} strokeWidth="2" strokeDasharray="6,4" />
+        <circle cx="80" cy="100" r="20" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="80" y="105" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
           Observe
         </text>
-        <circle cx="150" cy="50" r="20" fill={colors.accent.orange} opacity="0.2" stroke={colors.accent.orange} strokeWidth="2" />
-        <text x="150" y="55" textAnchor="middle" fill={colors.accent.orange} fontSize="10" fontWeight="600">
+        <circle cx="150" cy="50" r="20" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="150" y="55" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
           Orient
         </text>
-        <circle cx="220" cy="100" r="20" fill={colors.accent.orange} opacity="0.2" stroke={colors.accent.orange} strokeWidth="2" />
-        <text x="220" y="105" textAnchor="middle" fill={colors.accent.orange} fontSize="10" fontWeight="600">
+        <circle cx="220" cy="100" r="20" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="220" y="105" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
           Decide
         </text>
-        <circle cx="150" cy="150" r="20" fill={colors.accent.orange} opacity="0.2" stroke={colors.accent.orange} strokeWidth="2" />
-        <text x="150" y="155" textAnchor="middle" fill={colors.accent.orange} fontSize="10" fontWeight="600">
+        <circle cx="150" cy="150" r="20" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="150" y="155" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
           Act
         </text>
-        <path d="M 95 90 L 135 60" stroke={colors.accent.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
-        <path d="M 165 60 L 205 90" stroke={colors.accent.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
-        <path d="M 210 120 L 160 140" stroke={colors.accent.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
-        <path d="M 140 160 L 90 120" stroke={colors.accent.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 95 90 L 135 60" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 165 60 L 205 90" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 210 120 L 160 140" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 140 160 L 90 120" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
         <defs>
           <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.orange} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.orange} />
           </marker>
         </defs>
       </svg>
@@ -644,7 +656,7 @@ const frameworks: Framework[] = [
     name: 'Ladder of Inference',
     author: 'Chris Argyris',
     year: 1990,
-    color: colors.accent.blue,
+    color: accentColors.blue,
     colorBg: 'rgba(59, 130, 246, 0.1)',
     colorBorder: 'rgba(59, 130, 246, 0.3)',
     complexity: 'intermediate',
@@ -684,29 +696,29 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['argyris', 'weick', 'senge'],
     diagram: () => (
       <svg viewBox="0 0 300 220" style={{ width: '100%', height: 'auto' }}>
-        <line x1="50" y1="200" x2="50" y2="40" stroke={colors.accent.blue} strokeWidth="3" />
-        <line x1="45" y1="200" x2="55" y2="200" stroke={colors.accent.blue} strokeWidth="3" />
-        <line x1="45" y1="160" x2="55" y2="160" stroke={colors.accent.blue} strokeWidth="2" />
-        <line x1="45" y1="130" x2="55" y2="130" stroke={colors.accent.blue} strokeWidth="2" />
-        <line x1="45" y1="100" x2="55" y2="100" stroke={colors.accent.blue} strokeWidth="2" />
-        <line x1="45" y1="70" x2="55" y2="70" stroke={colors.accent.blue} strokeWidth="2" />
-        <line x1="45" y1="40" x2="55" y2="40" stroke={colors.accent.blue} strokeWidth="3" />
-        <text x="70" y="205" fill={colors.accent.blue} fontSize="10" fontWeight="600">
+        <line x1="50" y1="200" x2="50" y2="40" stroke={accentColors.blue} strokeWidth="3" />
+        <line x1="45" y1="200" x2="55" y2="200" stroke={accentColors.blue} strokeWidth="3" />
+        <line x1="45" y1="160" x2="55" y2="160" stroke={accentColors.blue} strokeWidth="2" />
+        <line x1="45" y1="130" x2="55" y2="130" stroke={accentColors.blue} strokeWidth="2" />
+        <line x1="45" y1="100" x2="55" y2="100" stroke={accentColors.blue} strokeWidth="2" />
+        <line x1="45" y1="70" x2="55" y2="70" stroke={accentColors.blue} strokeWidth="2" />
+        <line x1="45" y1="40" x2="55" y2="40" stroke={accentColors.blue} strokeWidth="3" />
+        <text x="70" y="205" fill={accentColors.blue} fontSize="10" fontWeight="600">
           Observable Data
         </text>
-        <text x="70" y="165" fill={colors.accent.blue} fontSize="10">
+        <text x="70" y="165" fill={accentColors.blue} fontSize="10">
           Select Data
         </text>
-        <text x="70" y="135" fill={colors.accent.blue} fontSize="10">
+        <text x="70" y="135" fill={accentColors.blue} fontSize="10">
           Add Meaning
         </text>
-        <text x="70" y="105" fill={colors.accent.blue} fontSize="10">
+        <text x="70" y="105" fill={accentColors.blue} fontSize="10">
           Assumptions
         </text>
-        <text x="70" y="75" fill={colors.accent.blue} fontSize="10">
+        <text x="70" y="75" fill={accentColors.blue} fontSize="10">
           Conclusions
         </text>
-        <text x="70" y="45" fill={colors.accent.blue} fontSize="10" fontWeight="600">
+        <text x="70" y="45" fill={accentColors.blue} fontSize="10" fontWeight="600">
           Take Action
         </text>
         <path d="M 250 40 Q 280 120 50 190" stroke={colors.neutral[500]} strokeWidth="1.5" strokeDasharray="4,2" markerEnd="url(#arrowBlue)" />
@@ -729,7 +741,7 @@ const frameworks: Framework[] = [
     name: 'Theory U',
     author: 'Otto Scharmer',
     year: 2007,
-    color: colors.accent.pink,
+    color: accentColors.pink,
     colorBg: 'rgba(236, 72, 153, 0.1)',
     colorBorder: 'rgba(236, 72, 153, 0.3)',
     complexity: 'advanced',
@@ -769,25 +781,25 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['weick', 'design-thinking', 'appreciative-inquiry'],
     diagram: () => (
       <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
-        <path d="M 30 30 Q 80 60 100 100 Q 120 130 150 150 Q 180 130 200 100 Q 220 60 270 30" fill="none" stroke={colors.accent.pink} strokeWidth="3" />
-        <circle cx="30" cy="30" r="5" fill={colors.accent.pink} />
-        <text x="30" y="20" textAnchor="middle" fill={colors.accent.pink} fontSize="9">
+        <path d="M 30 30 Q 80 60 100 100 Q 120 130 150 150 Q 180 130 200 100 Q 220 60 270 30" fill="none" stroke={accentColors.pink} strokeWidth="3" />
+        <circle cx="30" cy="30" r="5" fill={accentColors.pink} />
+        <text x="30" y="20" textAnchor="middle" fill={accentColors.pink} fontSize="9">
           Download
         </text>
-        <circle cx="100" cy="100" r="5" fill={colors.accent.pink} />
-        <text x="100" y="120" textAnchor="middle" fill={colors.accent.pink} fontSize="9">
+        <circle cx="100" cy="100" r="5" fill={accentColors.pink} />
+        <text x="100" y="120" textAnchor="middle" fill={accentColors.pink} fontSize="9">
           Let Go
         </text>
-        <circle cx="150" cy="150" r="6" fill={colors.accent.pink} />
-        <text x="150" y="170" textAnchor="middle" fill={colors.accent.pink} fontSize="10" fontWeight="600">
+        <circle cx="150" cy="150" r="6" fill={accentColors.pink} />
+        <text x="150" y="170" textAnchor="middle" fill={accentColors.pink} fontSize="10" fontWeight="600">
           Presencing
         </text>
-        <circle cx="200" cy="100" r="5" fill={colors.accent.pink} />
-        <text x="200" y="120" textAnchor="middle" fill={colors.accent.pink} fontSize="9">
+        <circle cx="200" cy="100" r="5" fill={accentColors.pink} />
+        <text x="200" y="120" textAnchor="middle" fill={accentColors.pink} fontSize="9">
           Let Come
         </text>
-        <circle cx="270" cy="30" r="5" fill={colors.accent.pink} />
-        <text x="270" y="20" textAnchor="middle" fill={colors.accent.pink} fontSize="9">
+        <circle cx="270" cy="30" r="5" fill={accentColors.pink} />
+        <text x="270" y="20" textAnchor="middle" fill={accentColors.pink} fontSize="9">
           Perform
         </text>
       </svg>
@@ -798,7 +810,7 @@ const frameworks: Framework[] = [
     name: 'Design Thinking',
     author: 'IDEO / Stanford d.school',
     year: 2005,
-    color: colors.accent.yellow,
+    color: accentColors.yellow,
     colorBg: 'rgba(234, 179, 8, 0.1)',
     colorBorder: 'rgba(234, 179, 8, 0.3)',
     complexity: 'beginner',
@@ -838,35 +850,35 @@ const frameworks: Framework[] = [
     relatedFrameworks: ['kolb', 'ooda', 'theory-u'],
     diagram: () => (
       <svg viewBox="0 0 300 140" style={{ width: '100%', height: 'auto' }}>
-        <circle cx="40" cy="70" r="25" fill={colors.accent.yellow} opacity="0.2" stroke={colors.accent.yellow} strokeWidth="2" />
-        <text x="40" y="75" textAnchor="middle" fill={colors.accent.yellow} fontSize="9" fontWeight="600">
+        <circle cx="40" cy="70" r="25" fill={accentColors.yellow} opacity="0.2" stroke={accentColors.yellow} strokeWidth="2" />
+        <text x="40" y="75" textAnchor="middle" fill={accentColors.yellow} fontSize="9" fontWeight="600">
           Empathize
         </text>
-        <path d="M 65 70 L 95 70" stroke={colors.accent.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
-        <circle cx="120" cy="70" r="25" fill={colors.accent.yellow} opacity="0.2" stroke={colors.accent.yellow} strokeWidth="2" />
-        <text x="120" y="75" textAnchor="middle" fill={colors.accent.yellow} fontSize="9" fontWeight="600">
+        <path d="M 65 70 L 95 70" stroke={accentColors.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
+        <circle cx="120" cy="70" r="25" fill={accentColors.yellow} opacity="0.2" stroke={accentColors.yellow} strokeWidth="2" />
+        <text x="120" y="75" textAnchor="middle" fill={accentColors.yellow} fontSize="9" fontWeight="600">
           Define
         </text>
-        <path d="M 145 70 L 175 70" stroke={colors.accent.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
-        <circle cx="200" cy="70" r="25" fill={colors.accent.yellow} opacity="0.2" stroke={colors.accent.yellow} strokeWidth="2" />
-        <text x="200" y="75" textAnchor="middle" fill={colors.accent.yellow} fontSize="9" fontWeight="600">
+        <path d="M 145 70 L 175 70" stroke={accentColors.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
+        <circle cx="200" cy="70" r="25" fill={accentColors.yellow} opacity="0.2" stroke={accentColors.yellow} strokeWidth="2" />
+        <text x="200" y="75" textAnchor="middle" fill={accentColors.yellow} fontSize="9" fontWeight="600">
           Ideate
         </text>
-        <path d="M 220 80 L 240 100" stroke={colors.accent.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
-        <ellipse cx="260" cy="110" rx="35" ry="20" fill={colors.accent.yellow} opacity="0.2" stroke={colors.accent.yellow} strokeWidth="2" strokeDasharray="4,2" />
-        <text x="260" y="108" textAnchor="middle" fill={colors.accent.yellow} fontSize="8">
+        <path d="M 220 80 L 240 100" stroke={accentColors.yellow} strokeWidth="2" markerEnd="url(#arrowYellow)" />
+        <ellipse cx="260" cy="110" rx="35" ry="20" fill={accentColors.yellow} opacity="0.2" stroke={accentColors.yellow} strokeWidth="2" strokeDasharray="4,2" />
+        <text x="260" y="108" textAnchor="middle" fill={accentColors.yellow} fontSize="8">
           Prototype
         </text>
-        <text x="260" y="118" textAnchor="middle" fill={colors.accent.yellow} fontSize="8">
+        <text x="260" y="118" textAnchor="middle" fill={accentColors.yellow} fontSize="8">
           & Test
         </text>
-        <path d="M 230 105 L 210 85" stroke={colors.accent.yellow} strokeWidth="1.5" strokeDasharray="3,2" markerEnd="url(#arrowYellow)" />
+        <path d="M 230 105 L 210 85" stroke={accentColors.yellow} strokeWidth="1.5" strokeDasharray="3,2" markerEnd="url(#arrowYellow)" />
         <text x="150" y="20" textAnchor="middle" fill={colors.neutral[400]} fontSize="9">
           Iterate
         </text>
         <defs>
           <marker id="arrowYellow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L0,6 L9,3 z" fill={colors.accent.yellow} />
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.yellow} />
           </marker>
         </defs>
       </svg>
@@ -1026,9 +1038,9 @@ export default function FrameworkEncyclopedia() {
   };
 
   const complexityColors = {
-    beginner: colors.accent.green,
-    intermediate: colors.accent.yellow,
-    advanced: colors.accent.orange,
+    beginner: accentColors.green,
+    intermediate: accentColors.yellow,
+    advanced: accentColors.orange,
   };
 
   return (
@@ -1056,13 +1068,13 @@ export default function FrameworkEncyclopedia() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
-            <Book size={36} style={{ color: colors.accent.cyan }} />
+            <Book size={36} style={{ color: accentColors.cyan }} />
             <div>
               <h1
                 style={{
                   fontSize: 32,
                   fontWeight: 800,
-                  background: `linear-gradient(135deg, ${colors.accent.cyan}, ${colors.accent.purple})`,
+                  background: `linear-gradient(135deg, ${accentColors.cyan}, ${accentColors.purple})`,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   margin: 0,
@@ -1090,8 +1102,8 @@ export default function FrameworkEncyclopedia() {
               onClick={() => setCompareMode(!compareMode)}
               style={{
                 padding: `${spacing.sm} ${spacing.md}`,
-                backgroundColor: compareMode ? colors.accent.purple : colors.neutral[800],
-                border: `1px solid ${compareMode ? colors.accent.purple : colors.neutral[600]}`,
+                backgroundColor: compareMode ? accentColors.purple : colors.neutral[800],
+                border: `1px solid ${compareMode ? accentColors.purple : colors.neutral[600]}`,
                 borderRadius: 8,
                 color: compareMode ? colors.neutral[100] : colors.neutral[300],
                 cursor: 'pointer',
@@ -1152,7 +1164,7 @@ export default function FrameworkEncyclopedia() {
                 width: '100%',
                 padding: `${spacing.md} ${spacing.md} ${spacing.md} 48px`,
                 backgroundColor: colors.neutral[800],
-                border: `2px solid ${searchQuery ? colors.accent.cyan : colors.neutral[600]}`,
+                border: `2px solid ${searchQuery ? accentColors.cyan : colors.neutral[600]}`,
                 borderRadius: 12,
                 color: colors.neutral[100],
                 fontSize: 14,
@@ -1180,8 +1192,8 @@ export default function FrameworkEncyclopedia() {
             onClick={() => setShowFilters(!showFilters)}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: showFilters ? colors.accent.purple : colors.neutral[800],
-              border: `2px solid ${showFilters ? colors.accent.purple : colors.neutral[600]}`,
+              backgroundColor: showFilters ? accentColors.purple : colors.neutral[800],
+              border: `2px solid ${showFilters ? accentColors.purple : colors.neutral[600]}`,
               borderRadius: 12,
               color: colors.neutral[100],
               cursor: 'pointer',
@@ -1198,7 +1210,7 @@ export default function FrameworkEncyclopedia() {
             {(categoryFilter.length > 0 || complexityFilter.length > 0) && (
               <span
                 style={{
-                  backgroundColor: colors.accent.cyan,
+                  backgroundColor: accentColors.cyan,
                   color: colors.neutral[900],
                   borderRadius: 12,
                   padding: '2px 8px',
@@ -1243,8 +1255,8 @@ export default function FrameworkEncyclopedia() {
             onClick={() => setShowBookmarksOnly(!showBookmarksOnly)}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: showBookmarksOnly ? colors.accent.yellow : colors.neutral[800],
-              border: `2px solid ${showBookmarksOnly ? colors.accent.yellow : colors.neutral[600]}`,
+              backgroundColor: showBookmarksOnly ? accentColors.yellow : colors.neutral[800],
+              border: `2px solid ${showBookmarksOnly ? accentColors.yellow : colors.neutral[600]}`,
               borderRadius: 12,
               color: colors.neutral[100],
               cursor: 'pointer',
@@ -1256,7 +1268,7 @@ export default function FrameworkEncyclopedia() {
               transition: 'all 0.2s',
             }}
           >
-            <Star size={16} fill={showBookmarksOnly ? colors.accent.yellow : 'none'} />
+            <Star size={16} fill={showBookmarksOnly ? accentColors.yellow : 'none'} />
             Bookmarked ({userData.bookmarks.length})
           </button>
         </div>
@@ -1266,7 +1278,7 @@ export default function FrameworkEncyclopedia() {
           <div
             style={{
               padding: spacing.lg,
-              backgroundColor: colors.neutral[850],
+              backgroundColor: colors.neutral[900],
               border: `1px solid ${colors.neutral[700]}`,
               borderRadius: 12,
               display: 'flex',
@@ -1301,10 +1313,10 @@ export default function FrameworkEncyclopedia() {
                     style={{
                       padding: `${spacing.xs} ${spacing.md}`,
                       backgroundColor: categoryFilter.includes(cat)
-                        ? colors.accent.cyan
+                        ? accentColors.cyan
                         : colors.neutral[800],
                       border: `1px solid ${
-                        categoryFilter.includes(cat) ? colors.accent.cyan : colors.neutral[600]
+                        categoryFilter.includes(cat) ? accentColors.cyan : colors.neutral[600]
                       }`,
                       borderRadius: 20,
                       color: categoryFilter.includes(cat) ? colors.neutral[900] : colors.neutral[300],
@@ -1381,7 +1393,7 @@ export default function FrameworkEncyclopedia() {
                   padding: `${spacing.sm} ${spacing.md}`,
                   backgroundColor: 'transparent',
                   border: 'none',
-                  color: colors.accent.red,
+                  color: accentColors.red,
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
@@ -1449,7 +1461,7 @@ export default function FrameworkEncyclopedia() {
                     top: spacing.md,
                     right: spacing.md,
                     padding: spacing.sm,
-                    backgroundColor: isBookmarked ? colors.accent.yellow : colors.neutral[800],
+                    backgroundColor: isBookmarked ? accentColors.yellow : colors.neutral[800],
                     border: 'none',
                     borderRadius: 8,
                     cursor: 'pointer',
@@ -1470,7 +1482,7 @@ export default function FrameworkEncyclopedia() {
                 >
                   <Star
                     size={16}
-                    fill={isBookmarked ? colors.accent.yellow : 'none'}
+                    fill={isBookmarked ? accentColors.yellow : 'none'}
                     style={{ color: isBookmarked ? colors.neutral[900] : colors.neutral[400] }}
                   />
                 </button>
@@ -1585,7 +1597,7 @@ export default function FrameworkEncyclopedia() {
             textAlign: 'center',
             padding: spacing.xl,
             color: colors.neutral[500],
-            backgroundColor: colors.neutral[850],
+            backgroundColor: colors.neutral[900],
             borderRadius: 16,
             border: `1px solid ${colors.neutral[700]}`,
           }}
@@ -1725,7 +1737,7 @@ export default function FrameworkEncyclopedia() {
                         style={{
                           padding: spacing.md,
                           backgroundColor: userData.bookmarks.includes(selected.id)
-                            ? colors.accent.yellow
+                            ? accentColors.yellow
                             : colors.neutral[800],
                           border: 'none',
                           borderRadius: 12,
@@ -2074,7 +2086,7 @@ export default function FrameworkEncyclopedia() {
                         onClick={() => setNoteEditingId(selected.id)}
                         style={{
                           padding: spacing.md,
-                          backgroundColor: colors.neutral[850],
+                          backgroundColor: colors.neutral[900],
                           border: `1px solid ${colors.neutral[700]}`,
                           borderRadius: 8,
                           minHeight: 80,
