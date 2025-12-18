@@ -231,7 +231,7 @@ export default function Coach({
             <MerkabaIcon size={18} className="text-accent flex-shrink-0" />
             <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
         </div>
-        <button onClick={() => setIsOpen(false)} className="text-slate-300 hover:text-white transition-opacity p-1.5 flex-shrink-0 rounded hover:bg-slate-700/50">
+        <button onClick={() => setIsOpen(false)} className="text-slate-300 hover:text-white transition-opacity p-2 flex-shrink-0 rounded hover:bg-slate-700/50 touch-target">
             <X size={18} />
         </button>
       </div>

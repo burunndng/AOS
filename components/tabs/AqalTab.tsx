@@ -153,7 +153,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
             <div className="bg-slate-800/50 border border-slate-800 rounded-lg p-5 card-luminous-hover">
               <ul className="space-y-3">
                 {report.recommendations.map((rec, index) => (
-                  <li key={index} className="text-slate-300 flex items-start gap-3">
+                  <li key={`rec-${rec.substring(0, 30)}-${index}`} className="text-slate-300 flex items-start gap-3">
                     <CheckCircle size={18} className="text-green-500 mt-1 flex-shrink-0" />
                     <span>{rec}</span>
                   </li>
