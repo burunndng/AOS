@@ -31,6 +31,7 @@ import {
     Sprout,
     Menu,
     X,
+    Lightbulb,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
@@ -63,6 +64,7 @@ const navItems = [
     { id: 'metamodern-bridge', label: 'Metamodern Bridge', icon: Network, group: 'Learning' },
     { id: 'practice-ecology', label: 'Practice Ecology', icon: Sprout, group: 'Learning' },
     { id: 'journey', label: 'The Journey', icon: Map, group: 'Learning' },
+    { id: 'sensemaking-lab', label: 'Sensemaking Lab', icon: Lightbulb, group: 'Learning' },
     { id: 'mind-tools', label: 'Mind Tools', icon: BrainCircuit, group: 'Toolkits' },
     { id: 'shadow-tools', label: 'Shadow Tools', icon: Shield },
     { id: 'body-tools', label: 'Body Tools', icon: Hand },
