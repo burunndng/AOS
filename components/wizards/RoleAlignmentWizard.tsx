@@ -260,7 +260,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
 
       <div className="space-y-6">
         {roles.map((role, index) => (
-          <div key={index} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-4">
+          <div key={`role-input-${index}-${role.name}`} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-4">
             <div>
               <label htmlFor={`role-name-${index}`} className="block text-sm font-medium text-slate-300 mb-2">
                 Role {index + 1} {index === 0 && <span className="text-red-400">*</span>}
@@ -518,7 +518,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
       {/* Role summary cards */}
       <div className="space-y-4">
         {activeRoles.map((role, index) => (
-          <div key={index} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-3">
+          <div key={`role-summary-${role.name}-${role.valueScore}`} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-100">{role.name}</h3>
               <span className={`px-3 py-1 rounded-full text-sm font-semibold ${

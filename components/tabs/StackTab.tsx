@@ -36,7 +36,7 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
           <h3 className="font-bold font-mono text-lg text-slate-100">{practice.name}</h3>
           <p className="text-sm text-slate-400 mt-1">{practice.description}</p>
         </div>
-        <button onClick={() => onRemove(practice.id)} className="text-slate-500 hover:text-red-400 p-1 transition-all duration-200 hover:scale-110 group/btn" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
+        <button onClick={() => onRemove(practice.id)} className="text-slate-500 hover:text-red-400 p-2 transition-all duration-200 hover:scale-110 group/btn touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
           <X size={18} />
         </button>
       </div>
@@ -60,7 +60,7 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
             <p className="text-sm text-slate-300 italic whitespace-pre-wrap flex-grow">
               {note || "No notes yet. Click edit to add your personal 'why'."}
             </p>
-            <button onClick={() => setIsEditing(true)} className="text-slate-400 hover:text-accent p-1 flex items-center gap-1 text-xs transition-colors duration-200">
+            <button onClick={() => setIsEditing(true)} className="text-slate-400 hover:text-accent p-2 flex items-center gap-1 text-xs transition-colors duration-200 touch-target">
               <Edit2 size={12} /> Edit
             </button>
           </div>
