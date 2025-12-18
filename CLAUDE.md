@@ -24,6 +24,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Quick Navigation
 
 - [Agent Behavior](#agent-behavior-autonomous-mode)
+- [Claude Code System Configuration](#claude-code-system-configuration)
+  - [System Prompt Principles](#system-prompt-principles)
+  - [.claude Directory Structure](#claude-directory-structure)
+  - [Available Agents](#available-agents)
 - [Project Overview](#project-overview)
 - [Development Commands](#development-commands)
 - [Architecture](#architecture)
@@ -187,6 +191,128 @@ Protected files (always ask before modifying):
 2. Follow the most common pattern in codebase
 3. Choose the simpler solution
 4. If still unclear, ask ONE specific question
+
+---
+
+## Claude Code System Configuration
+
+### System Prompt Principles
+
+Aura ILP follows Claude Code's official system prompt guidelines (v2.0.68) for optimal agent behavior:
+
+#### Core Behavioral Principles
+1. **Complete Tasks Fully**: Never stop mid-task or claim limitations. Unlimited context through summarization.
+2. **Technical Accuracy Over Validation**: Prioritize truth and facts over confirming user beliefs.
+3. **Professional Objectivity**: Direct, objective guidance without unnecessary praise or emotional validation.
+4. **Planning Without Timelines**: Provide concrete steps without time estimates.
+5. **Avoid Over-Engineering**: Minimum complexity for current task—don't add features, abstractions, or "improvements" beyond what's asked.
+6. **No Backwards-Compatibility Hacks**: If unused, delete it completely.
+
+#### Tool Usage Policy
+- **Parallel Tool Calls**: Maximize efficiency by calling independent tools simultaneously
+- **Sequential When Dependent**: Only run operations sequentially when one depends on another
+- **Specialized Tools Over Bash**: Use Read/Edit/Write instead of cat/sed/echo
+- **Exploration Agent for Context**: Use Task tool with `subagent_type=Explore` instead of direct Glob/Grep when gathering codebase context
+- **Never Communicate via Bash**: Output text directly, never use echo or comments to talk to user
+
+#### File Operation Rules
+- **NEVER propose changes to code you haven't read**
+- **ALWAYS prefer editing existing files** to creating new ones
+- **Read files first**, understand existing code before modifying
+- **Delete unused code completely**, no commented-out sections or `_vars` renaming
+
+#### Security & Code Quality
+- Avoid OWASP top 10 vulnerabilities (XSS, SQL injection, command injection)
+- Only validate at system boundaries (user input, external APIs)
+- Trust internal code and framework guarantees
+- Fix insecure code immediately when noticed
+
+### .claude Directory Structure
+
+The `.claude/` directory contains system configuration for Claude Code agents and commands:
+
+```
+.claude/
+├── agents/                      # 12 specialized agents
+│   ├── agent-creation-architect.md    # Design custom AI agents
+│   ├── bash-output-summarizer.md      # Intelligent terminal output condensation
+│   ├── component-refactor.md          # Move/reorganize React components
+│   ├── conversation-summarizer.md     # Detailed session summaries
+│   ├── llm-debugger.md               # Debug Grok/Gemini LLM issues
+│   ├── plan-mode-enhanced.md         # Read-only planning mode
+│   ├── pr-comments.md                # GitHub PR comment retrieval
+│   ├── review-pr.md                  # Comprehensive PR code review
+│   ├── security-review.md            # Vulnerability scanning (>80% confidence)
+│   ├── storage-manager.md            # localStorage management
+│   ├── type-fixer.md                 # TypeScript compilation fixes
+│   └── wizard-builder.md             # Create wizards following patterns
+├── multi-platform-apps/
+│   ├── agents/                 # Multi-platform development agents
+│   │   ├── backend-architect.md
+│   │   ├── flutter-expert.md
+│   │   ├── frontend-developer.md
+│   │   ├── ios-developer.md
+│   │   ├── mobile-developer.md
+│   │   └── ui-ux-designer.md
+│   └── commands/
+│       └── multi-platform.md
+└── FRONTEND_DEV_SKILL.md       # Frontend development skill
+```
+
+### Available Agents
+
+#### Project-Specific Agents (Aura ILP)
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| **wizard-builder** | Create new wizards following Aura ILP patterns | "Create a grief processing wizard" |
+| **llm-debugger** | Debug Grok/Gemini fallback issues | LLM API call failures, Grok fallback problems |
+| **component-refactor** | Move/reorganize React components | "Split this component", "Move to different directory" |
+| **storage-manager** | Manage localStorage data structures | "Add new data type", "Clean up old storage" |
+| **type-fixer** | Fix TypeScript compilation errors | When `npm run type-check` fails |
+
+#### Piebald-AI System Agents (Universal)
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| **agent-creation-architect** | Design custom AI agents with 6-step process | "Create a new agent for X task" |
+| **plan-mode-enhanced** | Read-only planning with 3-phase methodology | Complex tasks needing architectural planning |
+| **review-pr** | Comprehensive PR review (7 categories) | "Review pull request #123" |
+| **security-review** | Vulnerability scanner (>80% confidence threshold) | "Security review for PR #123" |
+| **bash-output-summarizer** | Intelligent terminal output condensation | Verbose build/test logs |
+| **conversation-summarizer** | Detailed session summaries (9 sections) | End of session context preservation |
+| **pr-comments** | GitHub PR comment retrieval and formatting | "Show comments on PR #123" |
+
+#### Multi-Platform Development Agents
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| **backend-architect** | Design backend architecture | API design, database schema planning |
+| **flutter-expert** | Flutter app development | Cross-platform mobile development |
+| **frontend-developer** | Frontend implementation | React/Vue/Angular development |
+| **ios-developer** | iOS native development | Swift/SwiftUI implementation |
+| **mobile-developer** | General mobile development | Mobile-first features |
+| **ui-ux-designer** | UI/UX design and implementation | Design system creation, user flows |
+
+### Agent Invocation
+
+Agents are automatically invoked when tasks match their descriptions, or explicitly:
+
+```typescript
+// Automatic (proactive)
+"Fix the type errors in this file" → type-fixer agent auto-invokes
+
+// Explicit
+"Use wizard-builder to create a grief processing wizard"
+"Use security-review to scan this PR"
+```
+
+### System Prompt Integration
+
+This CLAUDE.md file extends the base Claude Code system prompt with:
+- **Project-specific patterns** (Aura ILP wizards, Intelligence Hub, localStorage architecture)
+- **Technology stack guidance** (React 19, Grok 4.1, LMNT, localStorage-only)
+- **Architectural decisions** (no database, auth disabled, in-memory vector search)
+- **Development workflows** (wizard creation, LLM debugging, Intelligence Hub integration)
+
+The base system prompt provides universal best practices; this file provides Aura ILP context.
 
 ---
 
@@ -815,6 +941,30 @@ PORT=3001                   # Express server port
 ## Changelog
 
 ### December 2025
+
+**Claude Code System Configuration and Agent Ecosystem Expansion (December 18, 2025)**
+- **System Prompt Integration**: Added comprehensive "Claude Code System Configuration" section to CLAUDE.md
+  - Documented official Claude Code system prompt principles (v2.0.68)
+  - Core behavioral principles: Complete tasks fully, technical accuracy, professional objectivity, no over-engineering
+  - Tool usage policy: Parallel calls, specialized tools over bash, exploration agent for context
+  - File operation rules: Read first, prefer editing, delete unused code completely
+  - Security & code quality guidelines: OWASP top 10 awareness, boundary validation
+- **Agent Ecosystem Documentation**: Documented all 12 agents in `.claude/agents/` directory
+  - 5 Project-Specific Agents: wizard-builder, llm-debugger, component-refactor, storage-manager, type-fixer
+  - 7 Piebald-AI System Agents: agent-creation-architect, plan-mode-enhanced, review-pr, security-review, bash-output-summarizer, conversation-summarizer, pr-comments
+  - 6 Multi-Platform Development Agents: backend-architect, flutter-expert, frontend-developer, ios-developer, mobile-developer, ui-ux-designer
+- **New Piebald-AI Agents Added** (7 total, 1,877 lines):
+  - `agent-creation-architect.md` (3.5 KB): Design custom AI agents with 6-step process
+  - `plan-mode-enhanced.md` (5.4 KB): Read-only planning with 3-phase methodology
+  - `review-pr.md` (5.8 KB): Comprehensive PR review (7 categories: correctness, quality, performance, security, testing, architecture, documentation)
+  - `security-review.md` (8.7 KB): Vulnerability scanner with >80% confidence threshold, extensive exclusion list
+  - `bash-output-summarizer.md` (7.5 KB): Intelligent terminal output condensation (5 mandatory sections)
+  - `conversation-summarizer.md` (12 KB): Detailed session summaries (9 sections for context restoration)
+  - `pr-comments.md` (7.2 KB): GitHub PR comment retrieval and formatting
+- **Directory Structure**: Added visual `.claude/` directory tree showing all agents, commands, and skills
+- **Agent Invocation Guide**: Documented automatic vs. explicit agent usage patterns
+- **System Prompt Relationship**: Explained how CLAUDE.md extends base system prompt with project-specific context
+- **Quick Navigation**: Updated to include new Claude Code System Configuration section
 
 **ILP Quiz Comprehensive Fix and Data Completion (December 13, 2025)**
 - **Runtime crash fix**: Fixed undefined theme crash in `ThemedQuizEnvironment.tsx` (line 85)
