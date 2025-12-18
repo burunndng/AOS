@@ -63,6 +63,7 @@ const navItems = [
     { id: 'integral-history', label: 'Integral History', icon: History, group: 'Learning' },
     { id: 'metamodern-bridge', label: 'Metamodern Bridge', icon: Network, group: 'Learning' },
     { id: 'practice-ecology', label: 'Practice Ecology', icon: Sprout, group: 'Learning' },
+    { id: 'framework-encyclopedia', label: 'Framework Encyclopedia', icon: Book, group: 'Learning' },
     { id: 'journey', label: 'The Journey', icon: Map, group: 'Learning' },
     { id: 'sensemaking-lab', label: 'Sensemaking Lab', icon: Lightbulb, group: 'Learning' },
     { id: 'mind-tools', label: 'Mind Tools', icon: BrainCircuit, group: 'Toolkits' },

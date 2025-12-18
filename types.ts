@@ -90,6 +90,7 @@ export type ActiveTab =
   | 'integral-history'
   | 'metamodern-bridge'
   | 'practice-ecology'
+  | 'framework-encyclopedia'
   | 'mind-tools'
   | 'shadow-tools'
   | 'body-tools'
