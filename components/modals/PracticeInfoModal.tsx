@@ -118,7 +118,7 @@ export default function PracticeInfoModal({ practice, onClose, onAdd, isInStack,
           <div>
             <h3 className="text-base sm:text-lg font-semibold font-mono text-slate-200 mb-2">How to Do It</h3>
             <ul className="list-disc list-inside space-y-2 text-slate-300 text-sm">
-              {practice.how.map((step, index) => <li key={index}>{step}</li>)}
+              {practice.how.map((step, index) => <li key={`step-${practice.id}-${index}`}>{step}</li>)}
             </ul>
           </div>
 
