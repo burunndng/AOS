@@ -29,8 +29,11 @@ import {
     History,
     Network,
     Sprout,
+    Menu,
+    X,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
+import { useIsMobile } from '../../hooks/useResponsive';
 
 interface NavSidebarProps {
   activeTab: ActiveTab;
@@ -112,6 +115,10 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
+    // Mobile responsiveness
+    const isMobile = useIsMobile();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
     const handleSparkClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         const newCount = clickCount + 1;
@@ -144,6 +151,177 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
         };
     }, []);
 
+    // Close mobile menu on route change
+    React.useEffect(() => {
+        setIsMobileMenuOpen(false);
+    }, [activeTab]);
+
+    // Prevent body scroll when mobile menu is open
+    React.useEffect(() => {
+        if (isMobile && isMobileMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [isMobile, isMobileMenuOpen]);
+
+    // Render hamburger button for mobile
+    if (isMobile) {
+        return (
+            <>
+                {/* Mobile Hamburger Button */}
+                <button
+                    onClick={() => setIsMobileMenuOpen(true)}
+                    className="fixed top-4 left-4 z-40 min-h-[44px] min-w-[44px] p-3 rounded-lg touch-target"
+                    style={{
+                        background: 'linear-gradient(135deg, rgba(38, 38, 38, 0.95), rgba(26, 26, 26, 0.9))',
+                        backdropFilter: 'blur(16px)',
+                        border: '1px solid rgba(192, 132, 252, 0.3)',
+                        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(192, 132, 252, 0.2)',
+                    }}
+                    aria-label="Open navigation menu"
+                >
+                    <Menu size={20} className="text-purple-300" />
+                </button>
+
+                {/* Mobile Backdrop */}
+                {isMobileMenuOpen && (
+                    <div
+                        className="fixed inset-0 bg-black/80 z-40 animate-fade-in"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        style={{ backdropFilter: 'blur(4px)' }}
+                        aria-hidden="true"
+                    />
+                )}
+
+                {/* Mobile Drawer */}
+                <aside
+                    className={`fixed top-0 left-0 w-80 max-w-[85vw] h-screen p-4 flex flex-col z-50 transform transition-transform duration-300 ease-out ${
+                        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                    style={{
+                        background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.98) 0%, rgba(20, 20, 31, 0.95) 50%, rgba(15, 10, 20, 0.98) 100%)',
+                        backdropFilter: 'blur(24px)',
+                        borderRight: '1px solid rgba(192, 132, 252, 0.15)',
+                        boxShadow: '8px 0 48px rgba(0, 0, 0, 0.9), -2px 0 20px rgba(192, 132, 252, 0.1)',
+                    }}
+                    aria-label="Mobile navigation"
+                >
+                    {/* Mobile Header with Close Button */}
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3 px-2">
+                            <div className="relative">
+                                <MerkabaIcon
+                                    className="text-purple-400"
+                                    size={28}
+                                    style={{
+                                        filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.4))',
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <h1 className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent">
+                                    Aura OS
+                                </h1>
+                                <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="min-h-[44px] min-w-[44px] p-2 rounded-lg hover:bg-neutral-800/50 transition-colors touch-target"
+                            aria-label="Close navigation menu"
+                        >
+                            <X size={24} className="text-neutral-400" />
+                        </button>
+                    </div>
+
+                    {/* Mobile Navigation Content */}
+                    <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-2 -mr-2">
+                        {navItems.map(item => {
+                            const isGroupStart = item.group && item.group !== lastGroup;
+                            lastGroup = item.group;
+                            return (
+                                <React.Fragment key={item.id}>
+                                    {isGroupStart && (
+                                        <div className="mt-5 mb-2">
+                                            <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase px-3 tracking-widest opacity-80">
+                                                {item.group}
+                                            </h2>
+                                            <div className="h-px bg-gradient-to-r from-purple-500/30 via-purple-400/20 to-transparent mt-2.5"></div>
+                                        </div>
+                                    )}
+                                    <NavButton
+                                        item={item}
+                                        isActive={activeTab === item.id}
+                                        onClick={() => setActiveTab(item.id as ActiveTab)}
+                                    />
+                                </React.Fragment>
+                            );
+                        })}
+                    </nav>
+
+                    {/* Mobile App Settings Section */}
+                    <div className="flex-shrink-0 pt-3 border-t border-purple-500/20">
+                        <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
+                            App Settings
+                        </h2>
+                        <div className="space-y-0.5">
+                            <button
+                                onClick={onExport}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            >
+                                <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <span>Export Data</span>
+                            </button>
+                            <button
+                                onClick={onImport}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            >
+                                <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <span>Import Data</span>
+                            </button>
+                            <button
+                                onClick={onReset}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            >
+                                <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <span>Reset App</span>
+                            </button>
+                            {onSignIn && (
+                                <button
+                                    onClick={onSignIn}
+                                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                    style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                >
+                                    <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                    <span>Sign In</span>
+                                </button>
+                            )}
+                            <button
+                                onClick={() => {
+                                    clearAuthData();
+                                    window.location.href = '/';
+                                }}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            >
+                                <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <span>Sign Out</span>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </>
+        );
+    }
+
+    // Desktop Navigation (unchanged from original)
     return (
         <aside
             className="w-64 p-4 flex flex-col sticky top-0 h-screen"

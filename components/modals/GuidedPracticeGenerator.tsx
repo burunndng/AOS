@@ -667,7 +667,7 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
                     <button
                       key={dur}
                       onClick={() => { setDuration(dur); setCustomDuration(false); }}
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition ${ !customDuration && duration === dur ? 'bg-neutral-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600' }`}
+                      className={`px-3 py-3 rounded-md text-sm font-medium transition touch-target ${ !customDuration && duration === dur ? 'bg-neutral-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600' }`}
                     >
                       {dur}m
                     </button>
@@ -696,7 +696,7 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
                   {TONE_OPTIONS.map((option) => (
                     <button
                       key={option.value} onClick={() => setTone(option.value)}
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition text-center ${ tone === option.value ? 'bg-neutral-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600' }`}
+                      className={`px-3 py-3 rounded-md text-sm font-medium transition text-center touch-target ${ tone === option.value ? 'bg-neutral-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600' }`}
                       title={option.description}
                     >
                       {option.label}
