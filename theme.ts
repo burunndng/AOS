@@ -130,3 +130,64 @@ export const getGradientText = (module: 'mind' | 'shadow' | 'body' | 'spirit') =
   const moduleTheme = theme.modules[module];
   return `bg-gradient-to-r ${moduleTheme.gradient} bg-clip-text text-transparent`;
 };
+
+// Spacing utilities - Systematic scale for consistent spacing
+export const spacing = {
+  // Component spacing
+  card: 'p-6',
+  cardCompact: 'p-4',
+  cardLarge: 'p-8',
+  modal: 'p-4 sm:p-6',
+  modalHeader: 'p-4 sm:p-6',
+  modalFooter: 'p-4 sm:p-6',
+
+  // Layout spacing
+  section: 'space-y-6',
+  sectionCompact: 'space-y-4',
+  sectionLarge: 'space-y-8',
+  stack: 'space-y-4',
+  stackTight: 'space-y-2',
+  stackLoose: 'space-y-6',
+  inline: 'space-x-4',
+  inlineTight: 'space-x-2',
+  inlineLoose: 'space-x-6',
+
+  // Button spacing
+  buttonPadding: 'px-4 py-2.5',
+  buttonPaddingSmall: 'px-3 py-2',
+  buttonPaddingLarge: 'px-6 py-3',
+  buttonGap: 'gap-2',
+
+  // Grid spacing
+  gridGap: 'gap-4',
+  gridGapTight: 'gap-2',
+  gridGapLoose: 'gap-6',
+
+  // Container spacing
+  container: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8',
+  containerNarrow: 'max-w-4xl mx-auto px-4 sm:px-6',
+  containerWide: 'max-w-full mx-auto px-4 sm:px-6 lg:px-8',
+} as const;
+
+// Common shadow and backdrop effects
+export const effects = {
+  // Box shadows
+  shadowSmall: 'shadow-[0_2px_8px_rgba(0,0,0,0.4)]',
+  shadowMedium: 'shadow-[0_8px_32px_rgba(0,0,0,0.7)]',
+  shadowLarge: 'shadow-[0_16px_48px_rgba(0,0,0,0.9)]',
+  shadowGlow: 'shadow-[0_0_24px_rgba(255,255,255,0.03)]',
+
+  // Backdrop effects
+  backdropBlur: 'backdrop-blur-md',
+  backdropBlurLight: 'backdrop-blur-sm',
+  backdropBlurHeavy: 'backdrop-blur-lg',
+
+  // Glass morphism
+  glass: 'bg-neutral-900/30 backdrop-blur-md',
+  glassCard: 'bg-neutral-900/50 backdrop-blur-md border border-neutral-800/50',
+  glassDark: 'bg-neutral-900/60 backdrop-blur-md',
+
+  // Gradient backgrounds
+  gradientCosmic: 'bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950',
+  gradientSubtle: 'bg-gradient-to-b from-neutral-900 to-neutral-950',
+} as const;
