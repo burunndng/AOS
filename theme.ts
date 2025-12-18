@@ -191,3 +191,100 @@ export const effects = {
   gradientCosmic: 'bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950',
   gradientSubtle: 'bg-gradient-to-b from-neutral-900 to-neutral-950',
 } as const;
+
+// Responsive Breakpoints - Mobile-first approach
+export const breakpoints = {
+  xs: 320,  // Extra small phones
+  sm: 640,  // Small tablets/large phones
+  md: 768,  // Tablets
+  lg: 1024, // Laptops/desktops
+  xl: 1280, // Large desktops
+  '2xl': 1536, // Extra large desktops
+} as const;
+
+// Touch Target Utilities - WCAG 2.1 AA compliance (minimum 44x44px)
+export const touchTargets = {
+  // Minimum touch target size
+  minSize: 'min-h-[44px] min-w-[44px]',
+
+  // Button variants with proper touch targets
+  buttonBase: 'min-h-[44px] px-4 py-3 touch-target',
+  buttonSmall: 'min-h-[44px] px-3 py-2.5 touch-target',
+  buttonLarge: 'min-h-[52px] px-6 py-4 touch-target',
+
+  // Icon buttons (square touch targets)
+  iconButton: 'min-h-[44px] min-w-[44px] p-2 touch-target',
+  iconButtonSmall: 'min-h-[44px] min-w-[44px] p-1.5 touch-target',
+  iconButtonLarge: 'min-h-[52px] min-w-[52px] p-3 touch-target',
+
+  // Interactive list items
+  listItem: 'min-h-[44px] py-3 touch-target',
+
+  // Tab buttons
+  tab: 'min-h-[44px] px-4 py-3 touch-target',
+} as const;
+
+// Mobile-specific spacing scale (tighter on mobile, looser on desktop)
+export const mobileSpacing = {
+  // Container padding - responsive
+  containerMobile: 'px-4 py-3',
+  containerTablet: 'sm:px-6 sm:py-4',
+  containerDesktop: 'lg:px-8 lg:py-6',
+
+  // Card padding - responsive
+  cardMobile: 'p-4',
+  cardTablet: 'sm:p-5',
+  cardDesktop: 'lg:p-6',
+
+  // Section spacing - responsive
+  sectionMobile: 'space-y-4',
+  sectionTablet: 'sm:space-y-5',
+  sectionDesktop: 'lg:space-y-6',
+
+  // Stack spacing - responsive
+  stackMobile: 'space-y-3',
+  stackTablet: 'sm:space-y-4',
+  stackDesktop: 'lg:space-y-5',
+} as const;
+
+// Responsive Typography Utilities
+export const typography = {
+  // Headings - scale down on mobile
+  h1: 'text-2xl sm:text-3xl lg:text-4xl font-display font-semibold',
+  h2: 'text-xl sm:text-2xl lg:text-3xl font-display font-semibold',
+  h3: 'text-lg sm:text-xl lg:text-2xl font-display font-semibold',
+  h4: 'text-base sm:text-lg lg:text-xl font-display font-medium',
+  h5: 'text-sm sm:text-base lg:text-lg font-display font-medium',
+  h6: 'text-xs sm:text-sm lg:text-base font-display font-medium',
+
+  // Body text - comfortable reading size
+  body: 'text-sm sm:text-base font-sans',
+  bodySmall: 'text-xs sm:text-sm font-sans',
+  bodyLarge: 'text-base sm:text-lg font-sans',
+
+  // Labels and UI text
+  label: 'text-xs sm:text-sm font-medium font-sans',
+  caption: 'text-xs font-sans',
+
+  // Code and mono
+  code: 'text-xs sm:text-sm font-mono',
+} as const;
+
+// Mobile-friendly button variants
+export const mobileButtons = {
+  // Primary buttons - full touch target
+  primary: `${touchTargets.buttonBase} ${theme.button.primary}`,
+  secondary: `${touchTargets.buttonBase} ${theme.button.secondary}`,
+  ghost: `${touchTargets.buttonBase} ${theme.button.ghost}`,
+
+  // Icon-only buttons
+  icon: `${touchTargets.iconButton} rounded-lg ${theme.button.secondary}`,
+  iconGhost: `${touchTargets.iconButton} rounded-lg ${theme.button.ghost}`,
+
+  // Wizard navigation buttons
+  wizardNext: `${touchTargets.buttonLarge} rounded-xl ${theme.button.primary} font-semibold`,
+  wizardBack: `${touchTargets.buttonBase} rounded-lg ${theme.button.ghost}`,
+
+  // Close/dismiss buttons
+  close: `${touchTargets.iconButton} rounded-full ${theme.button.ghost} hover:bg-red-900/30 hover:border-red-500/40`,
+} as const;

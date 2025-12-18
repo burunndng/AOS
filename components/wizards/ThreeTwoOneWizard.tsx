@@ -545,8 +545,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
             <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Save Draft & Close</button>
                 <div className="flex gap-4">
-                    {step !== 'ONBOARDING' && <button onClick={handleBack} className="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-md font-medium" disabled={isLoading}><ArrowLeft size={16}/></button>}
-                    <button onClick={handleNext} disabled={isLoading} className="btn-luminous px-4 py-2 rounded-md font-medium flex items-center gap-2">
+                    {step !== 'ONBOARDING' && <button onClick={handleBack} className="bg-slate-600 hover:bg-slate-700 text-white px-4 py-3 rounded-md font-medium touch-target" disabled={isLoading}><ArrowLeft size={16}/></button>}
+                    <button onClick={handleNext} disabled={isLoading} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 touch-target">
                          {step === 'INTEGRATE' ? 'Generate Summary' : step === 'SUMMARY' ? 'Finish & Save' : 'Next'} <ArrowRight size={16}/>
                     </button>
                 </div>
