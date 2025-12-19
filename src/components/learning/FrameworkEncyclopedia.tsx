@@ -1046,52 +1046,106 @@ export default function FrameworkEncyclopedia() {
   return (
     <div
       style={{
-        padding: spacing.lg,
+        padding: spacing.xl,
         maxWidth: 1600,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         gap: spacing.xl,
         minHeight: '100vh',
+        position: 'relative',
       }}
     >
+      {/* Ambient Background Effects */}
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+        <div
+          style={{
+            position: 'absolute',
+            top: '10%',
+            left: '20%',
+            width: 400,
+            height: 400,
+            background: `radial-gradient(circle, ${accentColors.cyan}15 0%, transparent 70%)`,
+            filter: 'blur(80px)',
+            animation: 'float 8s ease-in-out infinite',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            top: '40%',
+            right: '10%',
+            width: 350,
+            height: 350,
+            background: `radial-gradient(circle, ${accentColors.purple}12 0%, transparent 70%)`,
+            filter: 'blur(80px)',
+            animation: 'float 10s ease-in-out infinite',
+            animationDelay: '-3s',
+          }}
+        />
+      </div>
+
       {/* Header */}
-      <div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: spacing.md,
-            marginBottom: spacing.sm,
+            gap: spacing.lg,
+            marginBottom: spacing.md,
+            padding: spacing.xl,
+            background: 'rgba(23, 23, 23, 0.6)',
+            backdropFilter: 'blur(16px)',
+            borderRadius: 20,
+            border: `1px solid rgba(64, 64, 64, 0.3)`,
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
-            <Book size={36} style={{ color: accentColors.cyan }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg }}>
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 16,
+                background: `linear-gradient(135deg, ${accentColors.cyan}20, ${accentColors.purple}20)`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: `1px solid ${accentColors.cyan}30`,
+                boxShadow: `0 0 24px ${accentColors.cyan}20`,
+              }}
+            >
+              <Book size={28} style={{ color: accentColors.cyan }} />
+            </div>
             <div>
               <h1
                 style={{
-                  fontSize: 32,
-                  fontWeight: 800,
-                  background: `linear-gradient(135deg, ${accentColors.cyan}, ${accentColors.purple})`,
+                  fontSize: 36,
+                  fontWeight: 700,
+                  fontFamily: "'Cormorant Garamond', serif",
+                  background: `linear-gradient(135deg, ${accentColors.cyan}, ${accentColors.purple}, ${accentColors.pink})`,
+                  backgroundSize: '200% 200%',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   margin: 0,
                   letterSpacing: '-0.02em',
+                  animation: 'gradientShift 8s ease infinite',
                 }}
               >
                 Framework Encyclopedia
               </h1>
               <p
                 style={{
-                  fontSize: 14,
+                  fontSize: 15,
                   color: colors.neutral[400],
                   margin: 0,
-                  marginTop: 4,
+                  marginTop: 6,
+                  letterSpacing: '0.02em',
                 }}
               >
-                {frameworks.length} research-backed frameworks for sensemaking and growth
+                <span style={{ color: accentColors.cyan, fontWeight: 600 }}>{frameworks.length}</span> research-backed frameworks for sensemaking and growth
               </p>
             </div>
           </div>
@@ -1101,10 +1155,12 @@ export default function FrameworkEncyclopedia() {
             <button
               onClick={() => setCompareMode(!compareMode)}
               style={{
-                padding: `${spacing.sm} ${spacing.md}`,
-                backgroundColor: compareMode ? accentColors.purple : colors.neutral[800],
+                padding: `${spacing.md} ${spacing.lg}`,
+                background: compareMode 
+                  ? `linear-gradient(135deg, ${accentColors.purple}, ${accentColors.purple}dd)`
+                  : 'rgba(45, 45, 45, 0.8)',
                 border: `1px solid ${compareMode ? accentColors.purple : colors.neutral[600]}`,
-                borderRadius: 8,
+                borderRadius: 12,
                 color: compareMode ? colors.neutral[100] : colors.neutral[300],
                 cursor: 'pointer',
                 display: 'flex',
@@ -1112,7 +1168,9 @@ export default function FrameworkEncyclopedia() {
                 gap: spacing.sm,
                 fontSize: 13,
                 fontWeight: 600,
-                transition: 'all 0.2s',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                backdropFilter: 'blur(8px)',
+                boxShadow: compareMode ? `0 4px 20px ${accentColors.purple}40` : 'none',
               }}
             >
               <GitCompare size={16} />
@@ -1121,14 +1179,15 @@ export default function FrameworkEncyclopedia() {
             <button
               onClick={() => handleViewChange(viewMode === 'grid' ? 'list' : 'grid')}
               style={{
-                padding: spacing.sm,
-                backgroundColor: colors.neutral[800],
+                padding: spacing.md,
+                background: 'rgba(45, 45, 45, 0.8)',
                 border: `1px solid ${colors.neutral[600]}`,
-                borderRadius: 8,
+                borderRadius: 12,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                transition: 'all 0.2s',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                backdropFilter: 'blur(8px)',
               }}
             >
               {viewMode === 'grid' ? (
@@ -1142,17 +1201,18 @@ export default function FrameworkEncyclopedia() {
       </div>
 
       {/* Search & Filters */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md, position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: 300 }}>
             <Search
               size={18}
               style={{
                 position: 'absolute',
-                left: spacing.md,
+                left: spacing.lg,
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: colors.neutral[500],
+                color: searchQuery ? accentColors.cyan : colors.neutral[500],
+                transition: 'color 0.3s',
               }}
             />
             <input
@@ -1162,14 +1222,16 @@ export default function FrameworkEncyclopedia() {
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
                 width: '100%',
-                padding: `${spacing.md} ${spacing.md} ${spacing.md} 48px`,
-                backgroundColor: colors.neutral[800],
-                border: `2px solid ${searchQuery ? accentColors.cyan : colors.neutral[600]}`,
-                borderRadius: 12,
+                padding: `${spacing.lg} ${spacing.lg} ${spacing.lg} 52px`,
+                background: 'rgba(30, 30, 30, 0.8)',
+                backdropFilter: 'blur(12px)',
+                border: `2px solid ${searchQuery ? accentColors.cyan : 'rgba(64, 64, 64, 0.5)'}`,
+                borderRadius: 16,
                 color: colors.neutral[100],
-                fontSize: 14,
+                fontSize: 15,
                 fontFamily: 'inherit',
-                transition: 'all 0.2s',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                boxShadow: searchQuery ? `0 0 20px ${accentColors.cyan}20` : '0 4px 16px rgba(0, 0, 0, 0.3)',
               }}
             />
             {searchQuery && (
@@ -1178,11 +1240,14 @@ export default function FrameworkEncyclopedia() {
                 onClick={() => setSearchQuery('')}
                 style={{
                   position: 'absolute',
-                  right: spacing.md,
+                  right: spacing.lg,
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: colors.neutral[500],
+                  color: colors.neutral[400],
                   cursor: 'pointer',
+                  padding: 4,
+                  borderRadius: 8,
+                  transition: 'all 0.2s',
                 }}
               />
             )}
@@ -1192,9 +1257,12 @@ export default function FrameworkEncyclopedia() {
             onClick={() => setShowFilters(!showFilters)}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: showFilters ? accentColors.purple : colors.neutral[800],
-              border: `2px solid ${showFilters ? accentColors.purple : colors.neutral[600]}`,
-              borderRadius: 12,
+              background: showFilters 
+                ? `linear-gradient(135deg, ${accentColors.purple}, ${accentColors.purple}dd)`
+                : 'rgba(45, 45, 45, 0.8)',
+              backdropFilter: 'blur(12px)',
+              border: `2px solid ${showFilters ? accentColors.purple : 'rgba(64, 64, 64, 0.5)'}`,
+              borderRadius: 14,
               color: colors.neutral[100],
               cursor: 'pointer',
               display: 'flex',
@@ -1202,7 +1270,8 @@ export default function FrameworkEncyclopedia() {
               gap: spacing.sm,
               fontSize: 14,
               fontWeight: 600,
-              transition: 'all 0.2s',
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              boxShadow: showFilters ? `0 4px 20px ${accentColors.purple}40` : '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
             <Filter size={16} />
@@ -1210,12 +1279,13 @@ export default function FrameworkEncyclopedia() {
             {(categoryFilter.length > 0 || complexityFilter.length > 0) && (
               <span
                 style={{
-                  backgroundColor: accentColors.cyan,
+                  background: `linear-gradient(135deg, ${accentColors.cyan}, ${accentColors.cyan}dd)`,
                   color: colors.neutral[900],
                   borderRadius: 12,
-                  padding: '2px 8px',
+                  padding: '3px 10px',
                   fontSize: 11,
                   fontWeight: 700,
+                  boxShadow: `0 2px 8px ${accentColors.cyan}40`,
                 }}
               >
                 {categoryFilter.length + complexityFilter.length}
@@ -1231,9 +1301,10 @@ export default function FrameworkEncyclopedia() {
             )}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: colors.neutral[800],
-              border: `2px solid ${colors.neutral[600]}`,
-              borderRadius: 12,
+              background: 'rgba(45, 45, 45, 0.8)',
+              backdropFilter: 'blur(12px)',
+              border: `2px solid rgba(64, 64, 64, 0.5)`,
+              borderRadius: 14,
               color: colors.neutral[100],
               cursor: 'pointer',
               display: 'flex',
@@ -1241,7 +1312,8 @@ export default function FrameworkEncyclopedia() {
               gap: spacing.sm,
               fontSize: 14,
               fontWeight: 600,
-              transition: 'all 0.2s',
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
             <ArrowUpDown size={16} />
@@ -1255,20 +1327,24 @@ export default function FrameworkEncyclopedia() {
             onClick={() => setShowBookmarksOnly(!showBookmarksOnly)}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: showBookmarksOnly ? accentColors.yellow : colors.neutral[800],
-              border: `2px solid ${showBookmarksOnly ? accentColors.yellow : colors.neutral[600]}`,
-              borderRadius: 12,
-              color: colors.neutral[100],
+              background: showBookmarksOnly 
+                ? `linear-gradient(135deg, ${accentColors.yellow}, ${accentColors.orange})`
+                : 'rgba(45, 45, 45, 0.8)',
+              backdropFilter: 'blur(12px)',
+              border: `2px solid ${showBookmarksOnly ? accentColors.yellow : 'rgba(64, 64, 64, 0.5)'}`,
+              borderRadius: 14,
+              color: showBookmarksOnly ? colors.neutral[900] : colors.neutral[100],
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: spacing.sm,
               fontSize: 14,
               fontWeight: 600,
-              transition: 'all 0.2s',
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              boxShadow: showBookmarksOnly ? `0 4px 20px ${accentColors.yellow}40` : '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <Star size={16} fill={showBookmarksOnly ? accentColors.yellow : 'none'} />
+            <Star size={16} fill={showBookmarksOnly ? colors.neutral[900] : 'none'} />
             Bookmarked ({userData.bookmarks.length})
           </button>
         </div>
@@ -1277,26 +1353,33 @@ export default function FrameworkEncyclopedia() {
         {showFilters && (
           <div
             style={{
-              padding: spacing.lg,
-              backgroundColor: colors.neutral[900],
-              border: `1px solid ${colors.neutral[700]}`,
-              borderRadius: 12,
+              padding: spacing.xl,
+              background: 'rgba(20, 20, 25, 0.9)',
+              backdropFilter: 'blur(16px)',
+              border: `1px solid rgba(64, 64, 64, 0.4)`,
+              borderRadius: 16,
               display: 'flex',
               flexDirection: 'column',
-              gap: spacing.lg,
+              gap: spacing.xl,
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+              animation: 'fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           >
             <div>
               <div
                 style={{
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: 700,
-                  color: colors.neutral[400],
+                  color: colors.neutral[500],
                   textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  marginBottom: spacing.sm,
+                  letterSpacing: '0.1em',
+                  marginBottom: spacing.md,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: spacing.sm,
                 }}
               >
+                <span style={{ width: 16, height: 1, background: `linear-gradient(90deg, ${accentColors.cyan}, transparent)` }} />
                 Categories
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.sm }}>
@@ -1311,19 +1394,20 @@ export default function FrameworkEncyclopedia() {
                       )
                     }
                     style={{
-                      padding: `${spacing.xs} ${spacing.md}`,
-                      backgroundColor: categoryFilter.includes(cat)
-                        ? accentColors.cyan
-                        : colors.neutral[800],
+                      padding: `${spacing.sm} ${spacing.md}`,
+                      background: categoryFilter.includes(cat)
+                        ? `linear-gradient(135deg, ${accentColors.cyan}, ${accentColors.cyan}dd)`
+                        : 'rgba(45, 45, 45, 0.6)',
                       border: `1px solid ${
-                        categoryFilter.includes(cat) ? accentColors.cyan : colors.neutral[600]
+                        categoryFilter.includes(cat) ? accentColors.cyan : 'rgba(64, 64, 64, 0.5)'
                       }`,
-                      borderRadius: 20,
+                      borderRadius: 24,
                       color: categoryFilter.includes(cat) ? colors.neutral[900] : colors.neutral[300],
                       cursor: 'pointer',
                       fontSize: 12,
                       fontWeight: 600,
-                      transition: 'all 0.2s',
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                      boxShadow: categoryFilter.includes(cat) ? `0 2px 12px ${accentColors.cyan}30` : 'none',
                     }}
                   >
                     {cat}
@@ -1335,14 +1419,18 @@ export default function FrameworkEncyclopedia() {
             <div>
               <div
                 style={{
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: 700,
-                  color: colors.neutral[400],
+                  color: colors.neutral[500],
                   textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  marginBottom: spacing.sm,
+                  letterSpacing: '0.1em',
+                  marginBottom: spacing.md,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: spacing.sm,
                 }}
               >
+                <span style={{ width: 16, height: 1, background: `linear-gradient(90deg, ${accentColors.purple}, transparent)` }} />
                 Complexity
               </div>
               <div style={{ display: 'flex', gap: spacing.sm }}>
@@ -1357,16 +1445,16 @@ export default function FrameworkEncyclopedia() {
                       )
                     }
                     style={{
-                      padding: `${spacing.xs} ${spacing.md}`,
-                      backgroundColor: complexityFilter.includes(level)
+                      padding: `${spacing.sm} ${spacing.lg}`,
+                      background: complexityFilter.includes(level)
                         ? complexityColors[level]
-                        : colors.neutral[800],
+                        : 'rgba(45, 45, 45, 0.6)',
                       border: `1px solid ${
                         complexityFilter.includes(level)
                           ? complexityColors[level]
-                          : colors.neutral[600]
+                          : 'rgba(64, 64, 64, 0.5)'
                       }`,
-                      borderRadius: 20,
+                      borderRadius: 24,
                       color: complexityFilter.includes(level)
                         ? colors.neutral[900]
                         : colors.neutral[300],
@@ -1374,7 +1462,8 @@ export default function FrameworkEncyclopedia() {
                       fontSize: 12,
                       fontWeight: 600,
                       textTransform: 'capitalize',
-                      transition: 'all 0.2s',
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                      boxShadow: complexityFilter.includes(level) ? `0 2px 12px ${complexityColors[level]}40` : 'none',
                     }}
                   >
                     {level}
@@ -1390,14 +1479,16 @@ export default function FrameworkEncyclopedia() {
                   setComplexityFilter([]);
                 }}
                 style={{
-                  padding: `${spacing.sm} ${spacing.md}`,
-                  backgroundColor: 'transparent',
-                  border: 'none',
+                  padding: `${spacing.sm} ${spacing.lg}`,
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: `1px solid ${accentColors.red}40`,
+                  borderRadius: 12,
                   color: accentColors.red,
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
                   alignSelf: 'flex-start',
+                  transition: 'all 0.2s',
                 }}
               >
                 Clear all filters
@@ -1408,8 +1499,25 @@ export default function FrameworkEncyclopedia() {
       </div>
 
       {/* Results count */}
-      <div style={{ fontSize: 14, color: colors.neutral[500] }}>
-        Showing {filteredAndSortedFrameworks.length} of {frameworks.length} frameworks
+      <div 
+        style={{ 
+          fontSize: 14, 
+          color: colors.neutral[500],
+          display: 'flex',
+          alignItems: 'center',
+          gap: spacing.sm,
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        <span style={{ 
+          width: 8, 
+          height: 8, 
+          borderRadius: '50%', 
+          background: filteredAndSortedFrameworks.length > 0 ? accentColors.green : accentColors.red,
+          boxShadow: `0 0 8px ${filteredAndSortedFrameworks.length > 0 ? accentColors.green : accentColors.red}60`,
+        }} />
+        Showing <span style={{ color: colors.neutral[300], fontWeight: 600 }}>{filteredAndSortedFrameworks.length}</span> of {frameworks.length} frameworks
       </div>
 
       {/* Framework Grid/List */}
@@ -1417,12 +1525,14 @@ export default function FrameworkEncyclopedia() {
         <div
           style={{
             display: viewMode === 'grid' ? 'grid' : 'flex',
-            gridTemplateColumns: viewMode === 'grid' ? 'repeat(auto-fill, minmax(340px, 1fr))' : undefined,
+            gridTemplateColumns: viewMode === 'grid' ? 'repeat(auto-fill, minmax(360px, 1fr))' : undefined,
             flexDirection: viewMode === 'list' ? 'column' : undefined,
-            gap: spacing.lg,
+            gap: spacing.xl,
+            position: 'relative',
+            zIndex: 1,
           }}
         >
-          {filteredAndSortedFrameworks.map((framework) => {
+          {filteredAndSortedFrameworks.map((framework, index) => {
             const isBookmarked = userData.bookmarks.includes(framework.id);
             const isViewed = userData.viewedFrameworks.includes(framework.id);
             const isSelected = selectedIds.includes(framework.id);
@@ -1432,24 +1542,46 @@ export default function FrameworkEncyclopedia() {
                 key={framework.id}
                 onClick={() => handleFrameworkClick(framework.id)}
                 style={{
-                  border: `2px solid ${isSelected ? framework.color : framework.colorBorder}`,
-                  borderRadius: 16,
-                  padding: spacing.lg,
-                  backgroundColor: framework.colorBg,
+                  border: `1px solid ${isSelected ? framework.color : 'rgba(64, 64, 64, 0.4)'}`,
+                  borderRadius: 20,
+                  padding: spacing.xl,
+                  background: `linear-gradient(145deg, ${framework.colorBg}, rgba(20, 20, 25, 0.9))`,
+                  backdropFilter: 'blur(12px)',
                   cursor: 'pointer',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                   position: 'relative',
                   overflow: 'hidden',
+                  boxShadow: isSelected 
+                    ? `0 8px 32px ${framework.color}30, inset 0 0 0 1px ${framework.color}40`
+                    : '0 4px 24px rgba(0, 0, 0, 0.4)',
+                  animation: `fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.05}s both`,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-4px)';
-                  e.currentTarget.style.boxShadow = `0 12px 32px ${framework.colorBorder}80`;
+                  e.currentTarget.style.transform = 'translateY(-6px) scale(1.01)';
+                  e.currentTarget.style.boxShadow = `0 20px 40px ${framework.colorBorder}, 0 0 40px ${framework.color}20`;
+                  e.currentTarget.style.borderColor = framework.color;
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                  e.currentTarget.style.boxShadow = isSelected 
+                    ? `0 8px 32px ${framework.color}30, inset 0 0 0 1px ${framework.color}40`
+                    : '0 4px 24px rgba(0, 0, 0, 0.4)';
+                  e.currentTarget.style.borderColor = isSelected ? framework.color : 'rgba(64, 64, 64, 0.4)';
                 }}
               >
+                {/* Subtle gradient overlay */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 100,
+                    background: `linear-gradient(180deg, ${framework.color}08 0%, transparent 100%)`,
+                    pointerEvents: 'none',
+                  }}
+                />
+                
                 {/* Bookmark button */}
                 <button
                   onClick={(e) => {
@@ -1458,45 +1590,52 @@ export default function FrameworkEncyclopedia() {
                   }}
                   style={{
                     position: 'absolute',
-                    top: spacing.md,
-                    right: spacing.md,
+                    top: spacing.lg,
+                    right: spacing.lg,
                     padding: spacing.sm,
-                    backgroundColor: isBookmarked ? accentColors.yellow : colors.neutral[800],
+                    background: isBookmarked 
+                      ? `linear-gradient(135deg, ${accentColors.yellow}, ${accentColors.orange})`
+                      : 'rgba(45, 45, 45, 0.8)',
                     border: 'none',
-                    borderRadius: 8,
+                    borderRadius: 10,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    transition: 'all 0.2s',
-                    opacity: isBookmarked ? 1 : 0.6,
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    opacity: isBookmarked ? 1 : 0.7,
+                    boxShadow: isBookmarked ? `0 4px 12px ${accentColors.yellow}40` : 'none',
+                    backdropFilter: 'blur(8px)',
+                    zIndex: 2,
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.opacity = '1';
-                    e.currentTarget.style.transform = 'scale(1.1)';
+                    e.currentTarget.style.transform = 'scale(1.15)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.opacity = isBookmarked ? '1' : '0.6';
+                    e.currentTarget.style.opacity = isBookmarked ? '1' : '0.7';
                     e.currentTarget.style.transform = 'scale(1)';
                   }}
                 >
                   <Star
                     size={16}
-                    fill={isBookmarked ? accentColors.yellow : 'none'}
+                    fill={isBookmarked ? colors.neutral[900] : 'none'}
                     style={{ color: isBookmarked ? colors.neutral[900] : colors.neutral[400] }}
                   />
                 </button>
 
-                <div style={{ marginTop: spacing.md }}>
+                <div style={{ marginTop: spacing.sm, position: 'relative', zIndex: 1 }}>
                   <div
                     style={{
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: 700,
+                      fontFamily: "'Cormorant Garamond', serif",
                       color: framework.color,
                       marginBottom: spacing.xs,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
+                      letterSpacing: '-0.01em',
                     }}
                   >
                     {framework.name}
@@ -1506,26 +1645,34 @@ export default function FrameworkEncyclopedia() {
                   </div>
                   <div
                     style={{
-                      fontSize: 12,
-                      color: colors.neutral[500],
-                      marginBottom: spacing.sm,
+                      fontSize: 13,
+                      color: colors.neutral[400],
+                      marginBottom: spacing.md,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
+                      flexWrap: 'wrap',
                     }}
                   >
-                    <span>{framework.author}</span>
-                    {framework.year && <span>• {framework.year}</span>}
+                    <span style={{ fontWeight: 500 }}>{framework.author}</span>
+                    {framework.year && (
+                      <>
+                        <span style={{ color: colors.neutral[600] }}>•</span>
+                        <span style={{ color: colors.neutral[500] }}>{framework.year}</span>
+                      </>
+                    )}
                     <span
                       style={{
                         marginLeft: 'auto',
-                        padding: '2px 8px',
-                        backgroundColor: complexityColors[framework.complexity],
+                        padding: '4px 12px',
+                        background: `linear-gradient(135deg, ${complexityColors[framework.complexity]}, ${complexityColors[framework.complexity]}dd)`,
                         color: colors.neutral[900],
-                        borderRadius: 12,
+                        borderRadius: 16,
                         fontSize: 10,
                         fontWeight: 700,
                         textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        boxShadow: `0 2px 8px ${complexityColors[framework.complexity]}30`,
                       }}
                     >
                       {framework.complexity}
@@ -1534,14 +1681,15 @@ export default function FrameworkEncyclopedia() {
 
                   <p
                     style={{
-                      fontSize: 14,
+                      fontSize: 15,
                       color: colors.neutral[300],
-                      lineHeight: 1.6,
+                      lineHeight: 1.7,
                       margin: `${spacing.md} 0`,
-                      fontWeight: 500,
+                      fontWeight: 400,
+                      fontStyle: 'italic',
                     }}
                   >
-                    {framework.tagline}
+                    "{framework.tagline}"
                   </p>
 
                   {/* Categories */}
@@ -1549,20 +1697,22 @@ export default function FrameworkEncyclopedia() {
                     style={{
                       display: 'flex',
                       flexWrap: 'wrap',
-                      gap: spacing.xs,
-                      marginTop: spacing.md,
+                      gap: spacing.sm,
+                      marginTop: spacing.lg,
                     }}
                   >
                     {framework.categories.map((cat) => (
                       <span
                         key={cat}
                         style={{
-                          padding: `4px ${spacing.sm}`,
-                          backgroundColor: colors.neutral[800],
-                          border: `1px solid ${colors.neutral[700]}`,
-                          borderRadius: 6,
+                          padding: `5px ${spacing.md}`,
+                          background: 'rgba(45, 45, 45, 0.6)',
+                          border: `1px solid rgba(64, 64, 64, 0.5)`,
+                          borderRadius: 8,
                           fontSize: 11,
                           color: colors.neutral[400],
+                          fontWeight: 500,
+                          transition: 'all 0.2s',
                         }}
                       >
                         {cat}
@@ -1574,16 +1724,19 @@ export default function FrameworkEncyclopedia() {
                   {framework.relatedFrameworks.length > 0 && (
                     <div
                       style={{
-                        marginTop: spacing.md,
-                        fontSize: 11,
+                        marginTop: spacing.lg,
+                        paddingTop: spacing.md,
+                        borderTop: `1px solid rgba(64, 64, 64, 0.3)`,
+                        fontSize: 12,
                         color: colors.neutral[500],
                         display: 'flex',
                         alignItems: 'center',
-                        gap: spacing.xs,
+                        gap: spacing.sm,
                       }}
                     >
-                      <Network size={12} />
-                      {framework.relatedFrameworks.length} related frameworks
+                      <Network size={14} style={{ color: framework.color, opacity: 0.7 }} />
+                      <span>{framework.relatedFrameworks.length} related frameworks</span>
+                      <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.5 }} />
                     </div>
                   )}
                 </div>
@@ -1595,20 +1748,65 @@ export default function FrameworkEncyclopedia() {
         <div
           style={{
             textAlign: 'center',
-            padding: spacing.xl,
-            color: colors.neutral[500],
-            backgroundColor: colors.neutral[900],
-            borderRadius: 16,
-            border: `1px solid ${colors.neutral[700]}`,
+            padding: `${spacing['2xl']} ${spacing.xl}`,
+            background: 'rgba(20, 20, 25, 0.8)',
+            backdropFilter: 'blur(16px)',
+            borderRadius: 24,
+            border: `1px solid rgba(64, 64, 64, 0.3)`,
+            position: 'relative',
+            zIndex: 1,
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
           }}
         >
-          <Search size={48} style={{ color: colors.neutral[600], marginBottom: spacing.md }} />
-          <div style={{ fontSize: 16, fontWeight: 600, marginBottom: spacing.sm }}>
+          <div
+            style={{
+              width: 80,
+              height: 80,
+              margin: '0 auto',
+              marginBottom: spacing.xl,
+              borderRadius: 20,
+              background: `linear-gradient(135deg, ${accentColors.purple}20, ${accentColors.cyan}20)`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: `1px solid rgba(64, 64, 64, 0.3)`,
+            }}
+          >
+            <Search size={36} style={{ color: colors.neutral[500] }} />
+          </div>
+          <div style={{ 
+            fontSize: 20, 
+            fontWeight: 600, 
+            marginBottom: spacing.sm,
+            fontFamily: "'Cormorant Garamond', serif",
+            color: colors.neutral[300],
+          }}>
             No frameworks found
           </div>
-          <div style={{ fontSize: 14 }}>
+          <div style={{ fontSize: 14, color: colors.neutral[500], marginBottom: spacing.xl }}>
             Try adjusting your search or filters
           </div>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setCategoryFilter([]);
+              setComplexityFilter([]);
+              setShowBookmarksOnly(false);
+            }}
+            style={{
+              padding: `${spacing.md} ${spacing.xl}`,
+              background: `linear-gradient(135deg, ${accentColors.cyan}20, ${accentColors.purple}20)`,
+              border: `1px solid ${accentColors.cyan}40`,
+              borderRadius: 12,
+              color: accentColors.cyan,
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: 600,
+              transition: 'all 0.3s',
+            }}
+          >
+            Clear all filters
+          </button>
         </div>
       )}
 
@@ -1620,13 +1818,14 @@ export default function FrameworkEncyclopedia() {
             top: 0,
             right: 0,
             bottom: 0,
-            width: compareMode ? '100%' : 'min(800px, 90vw)',
-            backgroundColor: colors.neutral[900],
-            borderLeft: `1px solid ${colors.neutral[700]}`,
-            boxShadow: '-4px 0 24px rgba(0, 0, 0, 0.3)',
+            width: compareMode ? '100%' : 'min(850px, 92vw)',
+            background: 'linear-gradient(180deg, rgba(15, 15, 20, 0.98) 0%, rgba(10, 10, 15, 0.99) 100%)',
+            backdropFilter: 'blur(20px)',
+            borderLeft: `1px solid rgba(64, 64, 64, 0.4)`,
+            boxShadow: '-8px 0 40px rgba(0, 0, 0, 0.6)',
             zIndex: 1000,
             overflowY: 'auto',
-            animation: 'slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            animation: 'slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedIds([]);
@@ -1644,6 +1843,28 @@ export default function FrameworkEncyclopedia() {
                   opacity: 1;
                 }
               }
+              @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+              }
+              @keyframes gradientShift {
+                0%, 100% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+              }
+              @keyframes fadeInUp {
+                from {
+                  opacity: 0;
+                  transform: translateY(20px);
+                }
+                to {
+                  opacity: 1;
+                  transform: translateY(0);
+                }
+              }
+              @keyframes pulse {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.5; }
+              }
             `}
           </style>
 
@@ -1652,13 +1873,14 @@ export default function FrameworkEncyclopedia() {
             onClick={() => setSelectedIds([])}
             style={{
               position: 'sticky',
-              top: spacing.lg,
-              left: spacing.lg,
+              top: spacing.xl,
+              left: spacing.xl,
               zIndex: 10,
-              padding: spacing.md,
-              backgroundColor: colors.neutral[800],
-              border: `1px solid ${colors.neutral[600]}`,
-              borderRadius: 12,
+              padding: `${spacing.md} ${spacing.lg}`,
+              background: 'rgba(45, 45, 45, 0.9)',
+              backdropFilter: 'blur(12px)',
+              border: `1px solid rgba(64, 64, 64, 0.5)`,
+              borderRadius: 14,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -1666,15 +1888,20 @@ export default function FrameworkEncyclopedia() {
               fontSize: 14,
               fontWeight: 600,
               color: colors.neutral[300],
-              marginBottom: spacing.lg,
-              marginLeft: spacing.lg,
-              transition: 'all 0.2s',
+              marginBottom: spacing.xl,
+              marginLeft: spacing.xl,
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = colors.neutral[700];
+              e.currentTarget.style.background = 'rgba(60, 60, 60, 0.95)';
+              e.currentTarget.style.borderColor = colors.neutral[500];
+              e.currentTarget.style.transform = 'translateY(-2px)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = colors.neutral[800];
+              e.currentTarget.style.background = 'rgba(45, 45, 45, 0.9)';
+              e.currentTarget.style.borderColor = 'rgba(64, 64, 64, 0.5)';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
             <X size={18} />
@@ -1686,8 +1913,8 @@ export default function FrameworkEncyclopedia() {
             style={{
               display: 'grid',
               gridTemplateColumns: compareMode ? `repeat(${selectedFrameworks.length}, 1fr)` : '1fr',
-              gap: spacing.xl,
-              padding: `0 ${spacing.xl} ${spacing.xl}`,
+              gap: spacing['2xl'],
+              padding: `0 ${spacing['2xl']} ${spacing['2xl']}`,
             }}
           >
             {selectedFrameworks.map((selected) => (
@@ -1695,37 +1922,52 @@ export default function FrameworkEncyclopedia() {
                 {/* Header */}
                 <div
                   style={{
+                    paddingBottom: spacing.xl,
+                    borderBottom: `1px solid ${selected.colorBorder}`,
+                    background: `linear-gradient(180deg, ${selected.color}08 0%, transparent 100%)`,
+                    margin: `-${spacing.lg}`,
                     marginBottom: spacing.xl,
-                    paddingBottom: spacing.lg,
-                    borderBottom: `2px solid ${selected.colorBorder}`,
+                    padding: spacing.xl,
+                    borderRadius: '16px 16px 0 0',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.md }}>
                     <div style={{ flex: 1 }}>
                       <h2
                         style={{
-                          fontSize: compareMode ? 20 : 28,
-                          fontWeight: 700,
+                          fontSize: compareMode ? 24 : 32,
+                          fontWeight: 600,
+                          fontFamily: "'Cormorant Garamond', serif",
                           color: selected.color,
                           margin: 0,
-                          marginBottom: spacing.xs,
+                          marginBottom: spacing.sm,
+                          letterSpacing: '-0.02em',
+                          textShadow: `0 0 40px ${selected.color}30`,
                         }}
                       >
                         {selected.name}
                       </h2>
-                      <div style={{ fontSize: 14, color: colors.neutral[400], marginBottom: spacing.sm }}>
-                        {selected.author} {selected.year && `(${selected.year})`}
+                      <div style={{ fontSize: 15, color: colors.neutral[400], marginBottom: spacing.md, display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                        <span style={{ fontWeight: 500 }}>{selected.author}</span>
+                        {selected.year && (
+                          <>
+                            <span style={{ color: colors.neutral[600] }}>•</span>
+                            <span>{selected.year}</span>
+                          </>
+                        )}
                       </div>
                       <div
                         style={{
                           display: 'inline-block',
-                          padding: '4px 12px',
-                          backgroundColor: complexityColors[selected.complexity],
+                          padding: '6px 16px',
+                          background: `linear-gradient(135deg, ${complexityColors[selected.complexity]}, ${complexityColors[selected.complexity]}dd)`,
                           color: colors.neutral[900],
-                          borderRadius: 16,
+                          borderRadius: 20,
                           fontSize: 11,
                           fontWeight: 700,
                           textTransform: 'uppercase',
+                          letterSpacing: '0.05em',
+                          boxShadow: `0 4px 12px ${complexityColors[selected.complexity]}30`,
                         }}
                       >
                         {selected.complexity}
@@ -1736,13 +1978,16 @@ export default function FrameworkEncyclopedia() {
                         onClick={() => toggleBookmark(selected.id)}
                         style={{
                           padding: spacing.md,
-                          backgroundColor: userData.bookmarks.includes(selected.id)
-                            ? accentColors.yellow
-                            : colors.neutral[800],
+                          background: userData.bookmarks.includes(selected.id)
+                            ? `linear-gradient(135deg, ${accentColors.yellow}, ${accentColors.orange})`
+                            : 'rgba(45, 45, 45, 0.8)',
                           border: 'none',
                           borderRadius: 12,
                           cursor: 'pointer',
-                          transition: 'all 0.2s',
+                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                          boxShadow: userData.bookmarks.includes(selected.id) 
+                            ? `0 4px 16px ${accentColors.yellow}40`
+                            : 'none',
                         }}
                       >
                         <Star
@@ -1760,10 +2005,11 @@ export default function FrameworkEncyclopedia() {
 
                   <p
                     style={{
-                      fontSize: 16,
+                      fontSize: 18,
                       color: colors.neutral[300],
-                      lineHeight: 1.7,
+                      lineHeight: 1.8,
                       fontStyle: 'italic',
+                      fontFamily: "'Cormorant Garamond', serif",
                       margin: 0,
                     }}
                   >
@@ -1773,13 +2019,14 @@ export default function FrameworkEncyclopedia() {
 
                 {/* Diagram */}
                 {selected.diagram && (
-                  <section style={{ marginBottom: spacing.xl }}>
+                  <section style={{ marginBottom: spacing['2xl'] }}>
                     <div
                       style={{
-                        padding: spacing.lg,
-                        backgroundColor: selected.colorBg,
+                        padding: spacing.xl,
+                        background: `linear-gradient(145deg, ${selected.colorBg}, rgba(20, 20, 25, 0.8))`,
                         border: `1px solid ${selected.colorBorder}`,
-                        borderRadius: 12,
+                        borderRadius: 16,
+                        boxShadow: `0 4px 24px rgba(0, 0, 0, 0.3), inset 0 0 40px ${selected.color}05`,
                       }}
                     >
                       {selected.diagram()}
@@ -1788,26 +2035,26 @@ export default function FrameworkEncyclopedia() {
                 )}
 
                 {/* Core Idea */}
-                <section style={{ marginBottom: spacing.xl }}>
+                <section style={{ marginBottom: spacing['2xl'] }}>
                   <h3
                     style={{
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 700,
-                      color: colors.neutral[400],
+                      color: colors.neutral[500],
                       textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
+                      letterSpacing: '0.1em',
                       marginBottom: spacing.md,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
                     }}
                   >
-                    <Lightbulb size={16} />
+                    <Lightbulb size={16} style={{ color: accentColors.yellow }} />
                     Core Idea
                   </h3>
                   <p
                     style={{
-                      fontSize: 15,
+                      fontSize: 16,
                       color: colors.neutral[200],
                       lineHeight: 1.8,
                       margin: 0,
@@ -1818,21 +2065,21 @@ export default function FrameworkEncyclopedia() {
                 </section>
 
                 {/* When to Use */}
-                <section style={{ marginBottom: spacing.xl }}>
+                <section style={{ marginBottom: spacing['2xl'] }}>
                   <h3
                     style={{
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 700,
-                      color: colors.neutral[400],
+                      color: colors.neutral[500],
                       textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      marginBottom: spacing.md,
+                      letterSpacing: '0.1em',
+                      marginBottom: spacing.lg,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
                     }}
                   >
-                    <Target size={16} />
+                    <Target size={16} style={{ color: accentColors.green }} />
                     When to Use
                   </h3>
                   <ul
@@ -1842,22 +2089,27 @@ export default function FrameworkEncyclopedia() {
                       listStyle: 'none',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: spacing.sm,
+                      gap: spacing.md,
                     }}
                   >
                     {selected.whenToUse.map((use, i) => (
                       <li
                         key={i}
                         style={{
-                          fontSize: 14,
+                          fontSize: 15,
                           color: colors.neutral[300],
-                          lineHeight: 1.6,
+                          lineHeight: 1.7,
                           display: 'flex',
                           alignItems: 'flex-start',
-                          gap: spacing.sm,
+                          gap: spacing.md,
+                          padding: spacing.md,
+                          background: 'rgba(30, 30, 35, 0.5)',
+                          borderRadius: 12,
+                          border: '1px solid rgba(64, 64, 64, 0.3)',
+                          transition: 'all 0.2s',
                         }}
                       >
-                        <ChevronRight size={16} style={{ color: selected.color, marginTop: 2, flexShrink: 0 }} />
+                        <ChevronRight size={18} style={{ color: selected.color, marginTop: 2, flexShrink: 0 }} />
                         <span>{use}</span>
                       </li>
                     ))}
@@ -1865,21 +2117,21 @@ export default function FrameworkEncyclopedia() {
                 </section>
 
                 {/* Key Concepts */}
-                <section style={{ marginBottom: spacing.xl }}>
+                <section style={{ marginBottom: spacing['2xl'] }}>
                   <h3
                     style={{
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 700,
-                      color: colors.neutral[400],
+                      color: colors.neutral[500],
                       textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      marginBottom: spacing.md,
+                      letterSpacing: '0.1em',
+                      marginBottom: spacing.lg,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
                     }}
                   >
-                    <Brain size={16} />
+                    <Brain size={16} style={{ color: accentColors.purple }} />
                     Key Concepts
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
@@ -1887,34 +2139,39 @@ export default function FrameworkEncyclopedia() {
                       <div
                         key={i}
                         style={{
-                          padding: spacing.md,
-                          backgroundColor: selected.colorBg,
+                          padding: spacing.lg,
+                          background: `linear-gradient(145deg, ${selected.colorBg}, rgba(20, 20, 25, 0.8))`,
                           border: `1px solid ${selected.colorBorder}`,
-                          borderRadius: 10,
-                          transition: 'all 0.2s',
+                          borderRadius: 14,
+                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                          cursor: 'default',
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.borderColor = selected.color;
+                          e.currentTarget.style.boxShadow = `0 4px 20px ${selected.color}20`;
+                          e.currentTarget.style.transform = 'translateX(4px)';
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.borderColor = selected.colorBorder;
+                          e.currentTarget.style.boxShadow = 'none';
+                          e.currentTarget.style.transform = 'translateX(0)';
                         }}
                       >
                         <div
                           style={{
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: 700,
                             color: selected.color,
-                            marginBottom: spacing.xs,
+                            marginBottom: spacing.sm,
                           }}
                         >
                           {concept.term}
                         </div>
                         <div
                           style={{
-                            fontSize: 13,
+                            fontSize: 14,
                             color: colors.neutral[300],
-                            lineHeight: 1.6,
+                            lineHeight: 1.7,
                           }}
                         >
                           {concept.definition}
@@ -1925,21 +2182,21 @@ export default function FrameworkEncyclopedia() {
                 </section>
 
                 {/* Examples */}
-                <section style={{ marginBottom: spacing.xl }}>
+                <section style={{ marginBottom: spacing['2xl'] }}>
                   <h3
                     style={{
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 700,
-                      color: colors.neutral[400],
+                      color: colors.neutral[500],
                       textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      marginBottom: spacing.md,
+                      letterSpacing: '0.1em',
+                      marginBottom: spacing.lg,
                       display: 'flex',
                       alignItems: 'center',
                       gap: spacing.sm,
                     }}
                   >
-                    <Sparkles size={16} />
+                    <Sparkles size={16} style={{ color: accentColors.cyan }} />
                     Examples in Practice
                   </h3>
                   <ul
@@ -1956,11 +2213,15 @@ export default function FrameworkEncyclopedia() {
                       <li
                         key={i}
                         style={{
-                          fontSize: 14,
+                          fontSize: 15,
                           color: colors.neutral[300],
-                          lineHeight: 1.7,
-                          paddingLeft: spacing.lg,
-                          borderLeft: `3px solid ${selected.colorBorder}`,
+                          lineHeight: 1.8,
+                          paddingLeft: spacing.xl,
+                          borderLeft: `3px solid ${selected.color}40`,
+                          background: `linear-gradient(90deg, ${selected.color}08 0%, transparent 100%)`,
+                          paddingTop: spacing.sm,
+                          paddingBottom: spacing.sm,
+                          borderRadius: '0 8px 8px 0',
                         }}
                       >
                         {example}
@@ -1971,24 +2232,24 @@ export default function FrameworkEncyclopedia() {
 
                 {/* Related Frameworks */}
                 {selected.relatedFrameworks.length > 0 && (
-                  <section style={{ marginBottom: spacing.xl }}>
+                  <section style={{ marginBottom: spacing['2xl'] }}>
                     <h3
                       style={{
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: 700,
-                        color: colors.neutral[400],
+                        color: colors.neutral[500],
                         textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        marginBottom: spacing.md,
+                        letterSpacing: '0.1em',
+                        marginBottom: spacing.lg,
                         display: 'flex',
                         alignItems: 'center',
                         gap: spacing.sm,
                       }}
                     >
-                      <Network size={16} />
+                      <Network size={16} style={{ color: accentColors.orange }} />
                       Related Frameworks
                     </h3>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.sm }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.md }}>
                       {selected.relatedFrameworks.map((relatedId) => {
                         const related = frameworks.find((f) => f.id === relatedId);
                         if (!related) return null;
@@ -2002,26 +2263,32 @@ export default function FrameworkEncyclopedia() {
                               }
                             }}
                             style={{
-                              padding: `${spacing.sm} ${spacing.md}`,
-                              backgroundColor: related.colorBg,
+                              padding: `${spacing.md} ${spacing.lg}`,
+                              background: `linear-gradient(145deg, ${related.colorBg}, rgba(20, 20, 25, 0.8))`,
                               border: `1px solid ${related.colorBorder}`,
-                              borderRadius: 8,
+                              borderRadius: 12,
                               color: related.color,
                               cursor: 'pointer',
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: 600,
-                              transition: 'all 0.2s',
+                              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: spacing.sm,
                             }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.borderColor = related.color;
-                              e.currentTarget.style.transform = 'translateY(-2px)';
+                              e.currentTarget.style.transform = 'translateY(-3px)';
+                              e.currentTarget.style.boxShadow = `0 8px 20px ${related.color}20`;
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.borderColor = related.colorBorder;
                               e.currentTarget.style.transform = 'translateY(0)';
+                              e.currentTarget.style.boxShadow = 'none';
                             }}
                           >
                             {related.name}
+                            <ChevronRight size={14} style={{ opacity: 0.6 }} />
                           </button>
                         );
                       })}
@@ -2031,21 +2298,21 @@ export default function FrameworkEncyclopedia() {
 
                 {/* Notes Section */}
                 {!compareMode && (
-                  <section style={{ marginBottom: spacing.xl }}>
+                  <section style={{ marginBottom: spacing['2xl'] }}>
                     <h3
                       style={{
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: 700,
-                        color: colors.neutral[400],
+                        color: colors.neutral[500],
                         textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        marginBottom: spacing.md,
+                        letterSpacing: '0.1em',
+                        marginBottom: spacing.lg,
                         display: 'flex',
                         alignItems: 'center',
                         gap: spacing.sm,
                       }}
                     >
-                      <StickyNote size={16} />
+                      <StickyNote size={16} style={{ color: accentColors.pink }} />
                       Your Notes
                     </h3>
                     {noteEditingId === selected.id ? (
@@ -2056,16 +2323,17 @@ export default function FrameworkEncyclopedia() {
                           placeholder="Add your thoughts, reflections, or how you might apply this framework..."
                           style={{
                             width: '100%',
-                            minHeight: 120,
-                            padding: spacing.md,
-                            backgroundColor: colors.neutral[800],
-                            border: `2px solid ${selected.colorBorder}`,
-                            borderRadius: 8,
+                            minHeight: 140,
+                            padding: spacing.lg,
+                            background: 'rgba(30, 30, 35, 0.8)',
+                            border: `2px solid ${selected.color}60`,
+                            borderRadius: 14,
                             color: colors.neutral[100],
-                            fontSize: 14,
+                            fontSize: 15,
                             fontFamily: 'inherit',
-                            lineHeight: 1.6,
+                            lineHeight: 1.7,
                             resize: 'vertical',
+                            boxShadow: `0 0 20px ${selected.color}15`,
                           }}
                           onBlur={(e) => {
                             updateNote(selected.id, e.target.value);
@@ -2077,7 +2345,8 @@ export default function FrameworkEncyclopedia() {
                             }
                           }}
                         />
-                        <div style={{ fontSize: 11, color: colors.neutral[500], marginTop: spacing.xs }}>
+                        <div style={{ fontSize: 12, color: colors.neutral[500], marginTop: spacing.sm, display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                          <span style={{ width: 8, height: 8, borderRadius: '50%', background: accentColors.green, animation: 'pulse 2s infinite' }} />
                           Press Escape or click outside to save
                         </div>
                       </div>
@@ -2085,16 +2354,17 @@ export default function FrameworkEncyclopedia() {
                       <div
                         onClick={() => setNoteEditingId(selected.id)}
                         style={{
-                          padding: spacing.md,
-                          backgroundColor: colors.neutral[900],
-                          border: `1px solid ${colors.neutral[700]}`,
-                          borderRadius: 8,
-                          minHeight: 80,
+                          padding: spacing.lg,
+                          background: 'rgba(25, 25, 30, 0.6)',
+                          border: `1px dashed ${userData.notes[selected.id] ? 'rgba(64, 64, 64, 0.5)' : 'rgba(64, 64, 64, 0.3)'}`,
+                          borderRadius: 14,
+                          minHeight: 100,
                           cursor: 'text',
-                          fontSize: 14,
+                          fontSize: 15,
                           color: userData.notes[selected.id] ? colors.neutral[300] : colors.neutral[500],
-                          lineHeight: 1.6,
+                          lineHeight: 1.7,
                           fontStyle: userData.notes[selected.id] ? 'normal' : 'italic',
+                          transition: 'all 0.3s',
                         }}
                       >
                         {userData.notes[selected.id] || 'Click to add notes...'}
