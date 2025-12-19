@@ -178,6 +178,26 @@ This repo includes Claude Code agent prompts as the local source of truth.
 - **CLAUDE.md creation** — generate repo documentation
 - **Status line setup** — configure status display
 
+### Aura ILP Specialists
+| Agent | Purpose |
+|-------|---------|
+| **wizard-builder** | Create new wizard components |
+| **tab-builder** | Create new tab components |
+| **modal-builder** | Create modal dialogs |
+| **visualization-builder** | D3.js charts and graphs |
+| **api-endpoint-builder** | Express API endpoints |
+| **hook-builder** | Custom React hooks |
+| **llm-debugger** | Debug Grok/Gemini LLM issues |
+| **type-fixer** | Fix TypeScript errors |
+| **component-refactor** | Refactor React components |
+| **storage-manager** | localStorage patterns |
+| **state-manager** | React state architecture |
+| **error-handler** | Error handling patterns |
+| **test-generator** | Vitest/RTL tests |
+| **accessibility-auditor** | WCAG 2.1 AA compliance |
+| **performance-profiler** | Performance optimization |
+| **ui-engineer-pro** | Modern frontend mastery |
+
 ### Utilities
 - **Conversation/Bash summarization** — condense output
 - **Session notes** — track work and decisions
