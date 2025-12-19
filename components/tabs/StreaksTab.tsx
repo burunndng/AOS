@@ -1,10 +1,11 @@
 
-
-import React from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { AllPractice, ModuleKey } from '../../types.ts';
 // FIX: Add file extension to import path.
 import { modules } from '../../constants.ts';
-import { Zap } from 'lucide-react';
+import { Zap, Calendar } from 'lucide-react';
+
+const PracticeFrequencyHeatmap = lazy(() => import('../visualizations/PracticeFrequencyHeatmap.tsx'));
 
 interface StreaksTabProps {
   practiceStack: AllPractice[];
@@ -116,11 +117,22 @@ const MilestoneBadge = ({ days }: { days: number }) => {
 };
 
 export default function StreaksTab({ practiceStack, completionHistory, findModuleKey }: StreaksTabProps) {
+  const [showHeatmap, setShowHeatmap] = useState(false);
+
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">Practice Streaks</h1>
-        <p className="text-slate-400 mt-2">Consistency is key. Build streaks, unlock achievements, and celebrate your commitment.</p>
+      <header className="flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">Practice Streaks</h1>
+          <p className="text-slate-400 mt-2">Consistency is key. Build streaks, unlock achievements, and celebrate your commitment.</p>
+        </div>
+        <button
+          onClick={() => setShowHeatmap(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/50 rounded-lg text-purple-300 transition-colors"
+        >
+          <Calendar size={20} />
+          <span className="font-semibold">View Heatmap</span>
+        </button>
       </header>
 
       {practiceStack.length > 0 ? (
@@ -204,6 +216,16 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
           <h2 className="text-xl font-semibold text-slate-300">No Streaks Yet</h2>
           <p className="text-slate-500 mt-2">Add practices to your stack and complete them daily to build streaks.</p>
         </div>
+      )}
+
+      {showHeatmap && (
+        <Suspense fallback={<div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"><div className="text-neutral-400">Loading heatmap...</div></div>}>
+          <PracticeFrequencyHeatmap
+            completionHistory={completionHistory}
+            findModuleKey={findModuleKey}
+            onClose={() => setShowHeatmap(false)}
+          />
+        </Suspense>
       )}
     </div>
   );
