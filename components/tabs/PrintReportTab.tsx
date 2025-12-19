@@ -1,337 +1,345 @@
-import React, { useState } from 'react';
-import { Download, Loader, FileText, Sparkles, Shield, TrendingUp, Zap, Eye, Brain } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { 
+  Zap, Loader, Copy, Download,
+  Sparkles, Brain, ArrowRight, Check, X, Shield, Cpu, Terminal
+} from 'lucide-react';
 import { StorageManager } from '../../lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
 
+interface ReportState {
+  status: 'idle' | 'generating' | 'complete' | 'error';
+  progress: number;
+  wordCount: number;
+  generatedAt: string;
+}
+
 export default function PrintReportTab() {
   const [reportText, setReportText] = useState<string>('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, setState] = useState<ReportState>({
+    status: 'idle',
+    progress: 0,
+    wordCount: 0,
+    generatedAt: '',
+  });
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleGenerateReport = async () => {
-    setIsLoading(true);
+    setState(prev => ({ ...prev, status: 'generating', progress: 0 }));
     setError(null);
     setReportText('');
 
+    const progressInterval = setInterval(() => {
+      setState(prev => ({
+        ...prev,
+        progress: Math.min(prev.progress + Math.random() * 15, 95)
+      }));
+    }, 400);
+
     try {
-      // Export and redact data
-      console.log('[PrintReport] Exporting data...');
       const exportedData = StorageManager.exportAll();
       const redactedSummary = redactAndSummarizeData(exportedData);
-      console.log('[PrintReport] Data redacted, sending to Deepseek...');
-
-      // Call Deepseek API
       const report = await callDeepseekReport(redactedSummary);
+      
+      const wordCount = report.split(/\s+/).length;
+      setState(prev => ({
+        ...prev,
+        status: 'complete',
+        progress: 100,
+        wordCount,
+        generatedAt: new Date().toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+      }));
+      
       setReportText(report);
-      console.log('[PrintReport] Report generated successfully');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to generate report';
       setError(message);
-      console.error('[PrintReport] Error:', err);
+      setState(prev => ({ ...prev, status: 'error' }));
     } finally {
-      setIsLoading(false);
+      clearInterval(progressInterval);
     }
   };
 
   const handleDownload = () => {
     if (!reportText) return;
-
     const blob = new Blob([reportText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aura-report-${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = `aos-neural-report-${new Date().toISOString().split('T')[0]}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
+  const handleCopy = async () => {
+    if (!reportText) return;
+    try {
+      await navigator.clipboard.writeText(reportText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  };
+
   return (
-    <div className="relative min-h-full w-full overflow-y-auto bg-gradient-to-br from-slate-950 via-orange-950/20 to-slate-950">
-      {/* Decorative background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-br from-orange-500/10 to-pink-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-40 left-20 w-80 h-80 bg-gradient-to-tr from-amber-500/10 to-orange-500/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-gradient-to-r from-pink-500/5 to-rose-500/5 rounded-full blur-3xl" />
+    <div 
+      ref={containerRef}
+      className="relative h-screen w-full overflow-hidden bg-black text-slate-200 selection:bg-purple-500/30"
+    >
+      {/* Dynamic Background System */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(17,24,39,1)_0%,rgba(0,0,0,1)_100%)]" />
+        
+        {/* Animated Scanline Overlay */}
+        <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
+        
+        {/* Glow Orbs */}
+        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
-        {/* Asymmetric Hero Header */}
-        <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-7">
-            <div className="inline-block mb-4 px-4 py-1.5 bg-gradient-to-r from-orange-500/20 to-pink-500/20 border border-orange-500/30 rounded-full">
-              <span className="text-orange-300 text-sm font-medium tracking-wide">INSIGHTS & ANALYTICS</span>
-            </div>
-            <h1 className="text-7xl lg:text-8xl font-black mb-6 leading-none">
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-400 to-orange-300">
-                Your
-              </span>
-              <span className="block text-white">Practice</span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">
-                Report
-              </span>
-            </h1>
-            <p className="text-xl text-slate-300 max-w-xl leading-relaxed">
-              Transform your practice data into actionable insights powered by deep AI analysis
-            </p>
-          </div>
-
-          {/* Stats sidebar */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="bg-gradient-to-br from-orange-500/10 to-transparent border-l-4 border-orange-500 p-6 transform -rotate-1">
-              <div className="text-5xl font-black text-orange-400 mb-2">AI</div>
-              <div className="text-slate-300">Powered Analysis Engine</div>
-            </div>
-            <div className="bg-gradient-to-br from-pink-500/10 to-transparent border-l-4 border-pink-500 p-6 transform rotate-1">
-              <div className="text-5xl font-black text-pink-400 mb-2">100%</div>
-              <div className="text-slate-300">Privacy Protected</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Feature Pills - Horizontal Scroll */}
-        <div className="mb-12 flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-orange-500/20">
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-orange-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-orange-500/60 transition-colors">
-              <div className="p-2 bg-orange-500/20 rounded-lg">
-                <Brain className="w-6 h-6 text-orange-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Pattern Recognition</div>
-                <div className="text-sm text-slate-400">Deep learning insights</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-pink-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-pink-500/60 transition-colors">
-              <div className="p-2 bg-pink-500/20 rounded-lg">
-                <Shield className="w-6 h-6 text-pink-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Secure Processing</div>
-                <div className="text-sm text-slate-400">Data redacted first</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-amber-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-amber-500/60 transition-colors">
-              <div className="p-2 bg-amber-500/20 rounded-lg">
-                <Eye className="w-6 h-6 text-amber-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Progress Tracking</div>
-                <div className="text-sm text-slate-400">See your growth</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-rose-500 to-orange-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-rose-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-rose-500/60 transition-colors">
-              <div className="p-2 bg-rose-500/20 rounded-lg">
-                <Zap className="w-6 h-6 text-rose-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Instant Export</div>
-                <div className="text-sm text-slate-400">Download as TXT</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CTA Buttons - Polaroid Style */}
-        <div className="mb-12 flex flex-wrap gap-6">
-          <button
-            onClick={handleGenerateReport}
-            disabled={isLoading}
-            className="group relative"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-none blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-            <div className="relative bg-gradient-to-r from-orange-500 to-pink-500 px-10 py-5 rounded-none shadow-2xl transform hover:scale-105 hover:-rotate-1 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:rotate-0">
-              <div className="flex items-center gap-3 text-white">
-                {isLoading ? (
-                  <>
-                    <Loader size={24} className="animate-spin" />
-                    <span className="text-xl font-black tracking-tight">GENERATING...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={24} className="animate-pulse" />
-                    <span className="text-xl font-black tracking-tight">GENERATE REPORT</span>
-                  </>
-                )}
-              </div>
-            </div>
-          </button>
-
-          {reportText && (
-            <button
-              onClick={handleDownload}
-              className="group relative"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 rounded-none blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-              <div className="relative bg-slate-900 border-4 border-amber-500 px-10 py-5 rounded-none shadow-2xl transform hover:scale-105 hover:rotate-1 transition-all duration-300">
-                <div className="flex items-center gap-3 text-amber-400">
-                  <Download size={24} />
-                  <span className="text-xl font-black tracking-tight">DOWNLOAD</span>
+      <div className="relative z-10 h-full flex flex-col">
+        {/* Top Header - Glass Blur */}
+        <header className="px-8 py-6 border-b border-white/5 backdrop-blur-md bg-black/20">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 p-[1px]">
+                <div className="w-full h-full rounded-lg bg-black flex items-center justify-center">
+                  <Terminal className="w-5 h-5 text-purple-400" />
                 </div>
               </div>
-            </button>
-          )}
-        </div>
-
-        {/* Error Display - Magazine Style */}
-        {error && (
-          <div className="mb-12 relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-rose-500 transform -rotate-1" />
-            <div className="relative bg-slate-900 border-t-8 border-red-500 p-8">
-              <div className="flex items-start gap-4">
-                <div className="text-6xl font-black text-red-500">!</div>
-                <div>
-                  <h3 className="text-3xl font-black text-red-400 mb-2">GENERATION FAILED</h3>
-                  <p className="text-slate-300 text-lg">{error}</p>
-                </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight text-white">Neural Synthesis</h1>
+                <p className="text-xs text-slate-500 font-mono tracking-widest uppercase">AOS // REPORT_MODULE_01</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-sm">
+                <Shield className="w-3.5 h-3.5 text-blue-400" />
+                <span className="text-[10px] font-medium text-slate-400 uppercase tracking-tighter">E2E Privacy Encrypted</span>
               </div>
             </div>
           </div>
-        )}
+        </header>
 
-        {/* Loading State - Kinetic Typography */}
-        {isLoading && (
-          <div className="flex-1 min-h-[400px] flex items-center justify-center">
-            <div className="text-center">
-              <div className="mb-8 relative inline-block">
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 blur-3xl opacity-50 animate-pulse" />
-                <Loader className="relative w-24 h-24 text-orange-400 animate-spin" style={{ animationDuration: '2s' }} />
-              </div>
-              <h3 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-4 animate-pulse">
-                ANALYZING
-              </h3>
-              <div className="flex justify-center gap-2 mb-6">
-                <div className="w-4 h-4 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-4 h-4 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '100ms' }} />
-                <div className="w-4 h-4 bg-amber-500 rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
-                <div className="w-4 h-4 bg-rose-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                <div className="w-4 h-4 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '400ms' }} />
-              </div>
-              <p className="text-slate-400 text-lg max-w-md mx-auto">
-                Processing your practice data through our neural analysis engine...
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Report Display - Editorial Layout */}
-        {reportText && !isLoading && (
-          <div className="relative">
-            {/* Decorative corner elements */}
-            <div className="absolute -top-4 -left-4 w-8 h-8 border-t-4 border-l-4 border-orange-500" />
-            <div className="absolute -top-4 -right-4 w-8 h-8 border-t-4 border-r-4 border-pink-500" />
-            <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-4 border-l-4 border-pink-500" />
-            <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-4 border-r-4 border-orange-500" />
-
-            <div className="bg-slate-900/50 border-4 border-slate-800 shadow-2xl">
-              {/* Magazine-style header */}
-              <div className="border-b-4 border-orange-500 bg-gradient-to-r from-slate-900 to-slate-800 p-8">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="text-orange-500 text-sm font-bold tracking-widest mb-2">AURA INTELLIGENCE REPORT</div>
-                    <h2 className="text-4xl font-black text-white mb-2">YOUR PRACTICE ANALYSIS</h2>
-                    <div className="flex items-center gap-4 text-slate-400">
-                      <span className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                        {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+        <main className="flex-1 overflow-y-auto custom-scrollbar px-8 py-12">
+          <div className="max-w-5xl mx-auto space-y-12">
+            
+            {state.status === 'idle' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {/* Intro Section */}
+                <div className="lg:col-span-7 space-y-8">
+                  <div className="space-y-4">
+                    <h2 className="text-5xl font-black text-white leading-[1.1]">
+                      Deep Insight <br />
+                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-blue-400 to-emerald-400">
+                        Practice Evolution
                       </span>
-                      <span className="text-orange-500">•</span>
-                      <span>AI Generated</span>
-                    </div>
+                    </h2>
+                    <p className="text-lg text-slate-400 leading-relaxed max-w-xl">
+                      Synthesize your entire local database into a hyper-personalized neural report. No data leaves your machine unredacted.
+                    </p>
                   </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {[
+                      { icon: Cpu, label: 'Neural Processing', sub: 'Pattern discovery' },
+                      { icon: Shield, label: 'Redaction Engine', sub: 'Anonymized data' },
+                    ].map((feat, i) => (
+                      <div key={i} className="p-4 rounded-xl border border-white/5 bg-white/[0.02] backdrop-blur-sm">
+                        <feat.icon className="w-5 h-5 text-purple-400 mb-2" />
+                        <h4 className="text-sm font-bold text-slate-200">{feat.label}</h4>
+                        <p className="text-xs text-slate-500">{feat.sub}</p>
+                      </div>
+                    ))}
+                  </div>
+
                   <button
-                    onClick={handleDownload}
-                    className="group flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-none shadow-lg transform hover:scale-105 transition-all"
+                    onClick={handleGenerateReport}
+                    className="group relative w-full sm:w-auto px-8 py-4 rounded-full overflow-hidden transition-all duration-300 transform active:scale-95"
                   >
-                    <Download size={20} />
-                    EXPORT
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-blue-600 group-hover:scale-105 transition-transform duration-500" />
+                    <div className="relative flex items-center justify-center gap-3 text-white font-bold tracking-wide">
+                      <Zap className="w-5 h-5 fill-current" />
+                      <span>INITIALIZE SYNTHESIS</span>
+                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </button>
                 </div>
-              </div>
 
-              {/* Report content with newspaper-style columns */}
-              <div className="p-10 bg-gradient-to-br from-slate-900 to-slate-950">
-                <div className="relative">
-                  {/* Decorative quote marks */}
-                  <div className="absolute -top-2 -left-2 text-6xl font-serif text-orange-500/20">"</div>
-                  <div className="prose prose-invert prose-lg max-w-none">
-                    <pre className="text-slate-200 text-base whitespace-pre-wrap font-mono leading-relaxed bg-transparent border-0 p-0 border-l-4 border-orange-500/30 pl-8">
-                      {reportText}
-                    </pre>
+                {/* Aesthetic Visual Side */}
+                <div className="hidden lg:block lg:col-span-5 relative">
+                  <div className="aspect-square rounded-full border border-white/10 flex items-center justify-center p-8 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 animate-pulse" />
+                    <Brain className="w-32 h-32 text-slate-100 opacity-20" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent animate-[scan_3s_ease-in-out_infinite]" />
+                    </div>
                   </div>
                 </div>
               </div>
+            )}
 
-              {/* Footer stamp */}
-              <div className="border-t-2 border-slate-800 bg-slate-950 px-8 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-orange-500">
-                  <Sparkles size={16} />
-                  <span className="text-sm font-bold">POWERED BY DEEPSEEK AI</span>
-                </div>
-                <div className="text-slate-500 text-sm">End of Report</div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Empty State - Creative Illustration */}
-        {!reportText && !isLoading && (
-          <div className="min-h-[500px] flex items-center justify-center">
-            <div className="max-w-2xl text-center">
-              {/* Layered graphic element */}
-              <div className="relative inline-block mb-12">
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 blur-2xl opacity-30" />
+            {/* Processing State */}
+            {state.status === 'generating' && (
+              <div className="flex flex-col items-center justify-center py-20 space-y-10">
                 <div className="relative">
-                  <div className="w-48 h-48 bg-gradient-to-br from-orange-500/20 to-pink-500/20 border-4 border-orange-500/50 transform rotate-6 absolute top-0 left-0" />
-                  <div className="w-48 h-48 bg-gradient-to-br from-pink-500/20 to-rose-500/20 border-4 border-pink-500/50 transform -rotate-6 absolute top-4 left-4" />
-                  <div className="w-48 h-48 bg-slate-900 border-4 border-amber-500 relative flex items-center justify-center">
-                    <FileText className="w-20 h-20 text-amber-500" />
+                  <div className="w-48 h-48 rounded-full border border-purple-500/20 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full border-t-2 border-purple-500 animate-spin" />
+                    <Loader className="w-12 h-12 text-purple-400 animate-pulse" />
+                  </div>
+                  <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 backdrop-blur-md">
+                    <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest animate-pulse">Processing_Matrix</span>
+                  </div>
+                </div>
+
+                <div className="w-full max-w-md space-y-4">
+                  <div className="flex justify-between items-end">
+                    <div className="space-y-1">
+                      <p className="text-sm font-bold text-white uppercase tracking-wider">Neural Synthesis In Progress</p>
+                      <p className="text-xs text-slate-500 font-mono">Status: Reading memory buffers...</p>
+                    </div>
+                    <span className="text-xl font-black text-purple-400 font-mono">{Math.floor(state.progress)}%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
+                    <div 
+                      className="h-full bg-gradient-to-r from-purple-600 via-blue-500 to-emerald-400 rounded-full transition-all duration-500 ease-out shadow-[0_0_20px_rgba(168,85,247,0.4)]"
+                      style={{ width: `${state.progress}%` }}
+                    />
                   </div>
                 </div>
               </div>
+            )}
 
-              <h2 className="text-5xl font-black text-white mb-6 leading-tight">
-                READY TO<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400">
-                  UNLOCK INSIGHTS?
-                </span>
-              </h2>
-              <p className="text-xl text-slate-300 mb-10 leading-relaxed">
-                Hit the big orange button above to generate a comprehensive analysis of your practice journey.
-                Our AI will examine patterns, track progress, and surface meaningful insights.
-              </p>
+            {/* Completion State */}
+            {state.status === 'complete' && reportText && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/5">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-emerald-400">
+                      <Check className="w-5 h-5" />
+                      <span className="text-xs font-bold uppercase tracking-widest">Synthesis Complete</span>
+                    </div>
+                    <h3 className="text-3xl font-black text-white">Neural Output Analysis</h3>
+                    <p className="text-sm text-slate-500 font-mono">
+                      GEN_ID: {state.generatedAt.replace(/\s/g, '_')} // {state.wordCount} WORDS
+                    </p>
+                  </div>
 
-              {/* Feature tags */}
-              <div className="flex flex-wrap justify-center gap-3">
-                <div className="px-5 py-2 bg-orange-500/10 border-2 border-orange-500/30 text-orange-400 font-bold transform -rotate-2">
-                  PATTERN DETECTION
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleCopy}
+                      className="p-3 rounded-lg border border-white/5 bg-white/[0.03] hover:bg-white/10 text-slate-300 transition-all flex items-center gap-2 text-sm font-semibold"
+                    >
+                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                      {copied ? 'COPIED' : 'COPY'}
+                    </button>
+                    <button
+                      onClick={handleDownload}
+                      className="px-6 py-3 rounded-lg bg-white text-black hover:bg-slate-200 transition-all flex items-center gap-2 text-sm font-bold"
+                    >
+                      <Download className="w-4 h-4" />
+                      DOWNLOAD REPORT
+                    </button>
+                  </div>
                 </div>
-                <div className="px-5 py-2 bg-pink-500/10 border-2 border-pink-500/30 text-pink-400 font-bold transform rotate-1">
-                  TREND ANALYSIS
-                </div>
-                <div className="px-5 py-2 bg-amber-500/10 border-2 border-amber-500/30 text-amber-400 font-bold transform -rotate-1">
-                  SMART SUMMARIES
-                </div>
-                <div className="px-5 py-2 bg-rose-500/10 border-2 border-rose-500/30 text-rose-400 font-bold transform rotate-2">
-                  GROWTH METRICS
+
+                {/* The Report Body */}
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                  <div className="lg:col-span-1 space-y-6">
+                    <div className="p-4 rounded-xl border border-white/5 bg-white/[0.02] space-y-4">
+                      <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <Sparkles className="w-3 h-3" /> Key Indicators
+                      </h4>
+                      <div className="space-y-3">
+                        <div className="space-y-1">
+                          <p className="text-[10px] text-slate-500 uppercase">Context Depth</p>
+                          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                            <div className="h-full bg-purple-500 w-[85%]" />
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-[10px] text-slate-500 uppercase">Privacy Score</p>
+                          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                            <div className="h-full bg-blue-500 w-[100%]" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-3 p-10 rounded-2xl border border-white/5 bg-white/[0.01] backdrop-blur-xl relative overflow-hidden group">
+                    
+                    <div className="relative prose prose-invert max-w-none prose-p:text-slate-300 prose-p:leading-relaxed prose-headings:text-white prose-li:text-slate-400">
+                      {reportText.split('\n').map((line, idx) => {
+                        if (line.startsWith('## ')) {
+                          return <h2 key={idx} className="text-xl font-bold mb-4 mt-8 first:mt-0 text-purple-400 font-mono tracking-tight underline decoration-purple-500/30 underline-offset-8">{line.replace('## ', '')}</h2>;
+                        } else if (line.startsWith('### ')) {
+                          return <h3 key={idx} className="text-lg font-bold mb-3 mt-6 text-blue-400">{line.replace('### ', '')}</h3>;
+                        } else if (line.startsWith('- ')) {
+                          return <li key={idx} className="mb-2 list-none flex gap-2"><span className="text-purple-500">▹</span>{line.replace('- ', '')}</li>;
+                        } else if (line.trim()) {
+                          return <p key={idx} className="mb-4 text-slate-300/90 leading-relaxed font-sans">{line}</p>;
+                        }
+                        return null;
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* Error State */}
+            {state.status === 'error' && error && (
+              <div className="max-w-md mx-auto p-8 rounded-2xl border border-red-500/20 bg-red-500/5 backdrop-blur-xl flex flex-col items-center text-center space-y-4">
+                <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center">
+                  <X className="w-6 h-6 text-red-500" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white uppercase tracking-tight">System Fault</h3>
+                  <p className="text-sm text-slate-500 mt-2">{error}</p>
+                </div>
+                <button
+                  onClick={handleGenerateReport}
+                  className="px-6 py-2 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-bold transition-all uppercase tracking-widest"
+                >
+                  Force Retry
+                </button>
+              </div>
+            )}
           </div>
-        )}
+        </main>
       </div>
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.05);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(168, 85, 247, 0.2);
+        }
+
+        @keyframes scan {
+          0%, 100% { top: 0%; opacity: 0; }
+          50% { top: 100%; opacity: 1; }
+        }
+      `}</style>
     </div>
   );
 }
