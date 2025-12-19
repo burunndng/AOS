@@ -1,5 +1,17 @@
-import React, { useState } from 'react';
-import { Download, Loader, FileText, Sparkles, Shield, TrendingUp, Zap, Eye, Brain } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Download,
+  Loader,
+  FileText,
+  Sparkles,
+  Shield,
+  Eye,
+  Brain,
+  Zap,
+  Copy,
+  Check,
+  Radar,
+} from 'lucide-react';
 import { StorageManager } from '../../lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
@@ -8,20 +20,38 @@ export default function PrintReportTab() {
   const [reportText, setReportText] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [didCopy, setDidCopy] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const todayLabel = useMemo(() => {
+    return new Date().toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }, []);
 
   const handleGenerateReport = async () => {
     setIsLoading(true);
     setError(null);
     setReportText('');
+    setDidCopy(false);
 
     try {
-      // Export and redact data
       console.log('[PrintReport] Exporting data...');
       const exportedData = StorageManager.exportAll();
       const redactedSummary = redactAndSummarizeData(exportedData);
       console.log('[PrintReport] Data redacted, sending to Deepseek...');
 
-      // Call Deepseek API
       const report = await callDeepseekReport(redactedSummary);
       setReportText(report);
       console.log('[PrintReport] Report generated successfully');
@@ -46,286 +76,456 @@ export default function PrintReportTab() {
     URL.revokeObjectURL(url);
   };
 
+  const handleCopy = useCallback(async () => {
+    if (!reportText) return;
+    
+    // Clear any existing timeout
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current);
+    }
+    
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(reportText);
+      } else {
+        // Fallback for browsers without clipboard API
+        const textArea = document.createElement('textarea');
+        textArea.value = reportText;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      setDidCopy(true);
+      copyTimeoutRef.current = setTimeout(() => setDidCopy(false), 1400);
+    } catch (e) {
+      console.warn('[PrintReport] Copy failed:', e);
+    }
+  }, [reportText]);
+
   return (
-    <div className="relative min-h-full w-full overflow-y-auto bg-gradient-to-br from-slate-950 via-orange-950/20 to-slate-950">
-      {/* Decorative background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-br from-orange-500/10 to-pink-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-40 left-20 w-80 h-80 bg-gradient-to-tr from-amber-500/10 to-orange-500/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-gradient-to-r from-pink-500/5 to-rose-500/5 rounded-full blur-3xl" />
+    <div className="relative min-h-full w-full overflow-y-auto bg-[#040611] text-slate-100">
+      {/* Quantum HUD background */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Deep vignette */}
+        <div className="absolute inset-0 bg-[radial-gradient(1200px_circle_at_50%_20%,rgba(99,102,241,0.12),transparent_55%),radial-gradient(900px_circle_at_15%_70%,rgba(34,211,238,0.12),transparent_55%),radial-gradient(900px_circle_at_85%_75%,rgba(236,72,153,0.10),transparent_55%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/55" />
+
+        {/* Holo grid */}
+        <div
+          className="absolute inset-0 opacity-[0.16]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(56,189,248,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(167,139,250,0.10) 1px, transparent 1px)',
+            backgroundSize: '54px 54px',
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.10]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px)',
+            backgroundSize: '12px 12px',
+          }}
+        />
+
+        {/* Scan beam */}
+        <div className="absolute -left-1/3 top-[-30%] h-[60%] w-[80%] rotate-12 bg-gradient-to-r from-transparent via-cyan-300/10 to-transparent blur-[18px] animate-pulse motion-reduce:animate-none" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
-        {/* Asymmetric Hero Header */}
-        <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-7">
-            <div className="inline-block mb-4 px-4 py-1.5 bg-gradient-to-r from-orange-500/20 to-pink-500/20 border border-orange-500/30 rounded-full">
-              <span className="text-orange-300 text-sm font-medium tracking-wide">INSIGHTS & ANALYTICS</span>
+      <div className="relative z-10 mx-auto max-w-7xl px-6 py-10">
+        {/* Header */}
+        <div className="mb-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-100">
+                <Sparkles className="h-4 w-4" />
+                QUANTUM PRINT // HUD
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                {todayLabel}
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-300/20 bg-fuchsia-300/10 px-3 py-1 text-xs font-semibold text-fuchsia-100">
+                <Shield className="h-4 w-4" />
+                Redact-first pipeline
+              </div>
             </div>
-            <h1 className="text-7xl lg:text-8xl font-black mb-6 leading-none">
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-400 to-orange-300">
-                Your
-              </span>
-              <span className="block text-white">Practice</span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">
-                Report
+
+            <h1 className="text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-violet-200 to-fuchsia-200">
+                Print Report
               </span>
             </h1>
-            <p className="text-xl text-slate-300 max-w-xl leading-relaxed">
-              Transform your practice data into actionable insights powered by deep AI analysis
+
+            <p className="mt-4 max-w-2xl text-sm font-medium text-slate-300 sm:text-base">
+              A deliberately different tab: holographic glass panels, spectral accents, and a "report printout"
+              that feels like a sci-fi instrument — not another dashboard card.
             </p>
           </div>
 
-          {/* Stats sidebar */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="bg-gradient-to-br from-orange-500/10 to-transparent border-l-4 border-orange-500 p-6 transform -rotate-1">
-              <div className="text-5xl font-black text-orange-400 mb-2">AI</div>
-              <div className="text-slate-300">Powered Analysis Engine</div>
-            </div>
-            <div className="bg-gradient-to-br from-pink-500/10 to-transparent border-l-4 border-pink-500 p-6 transform rotate-1">
-              <div className="text-5xl font-black text-pink-400 mb-2">100%</div>
-              <div className="text-slate-300">Privacy Protected</div>
+          {/* HUD Panel */}
+          <div className="lg:col-span-4">
+            <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+              <div className="absolute inset-0 bg-[radial-gradient(600px_circle_at_30%_20%,rgba(34,211,238,0.18),transparent_55%),radial-gradient(600px_circle_at_75%_80%,rgba(236,72,153,0.16),transparent_55%)]" />
+              <div className="relative">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-black tracking-[0.22em] text-slate-200">
+                      SYSTEM STATUS
+                    </div>
+                    <div className="mt-2 text-sm font-semibold text-slate-300">
+                      AI composes an analysis from your redacted summary.
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2">
+                    <Radar className="h-5 w-5 text-cyan-200" />
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
+                    <div className="text-[11px] font-bold text-slate-200">Model</div>
+                    <div className="mt-1 text-[11px] font-semibold text-cyan-200">Deepseek</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
+                    <div className="text-[11px] font-bold text-slate-200">Format</div>
+                    <div className="mt-1 text-[11px] font-semibold text-violet-200">TXT</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
+                    <div className="text-[11px] font-bold text-slate-200">Privacy</div>
+                    <div className="mt-1 text-[11px] font-semibold text-fuchsia-200">Redacted</div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-white/10 bg-black/20 p-3">
+                  <Zap className="mt-0.5 h-5 w-5 text-emerald-200" />
+                  <div>
+                    <div className="text-sm font-bold text-slate-100">Fast pass</div>
+                    <div className="text-xs font-medium text-slate-300">
+                      Generate → review → export. No clutter, just signal.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Neon edge */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent" />
             </div>
           </div>
         </div>
 
-        {/* Feature Pills - Horizontal Scroll */}
-        <div className="mb-12 flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-orange-500/20">
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-orange-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-orange-500/60 transition-colors">
-              <div className="p-2 bg-orange-500/20 rounded-lg">
-                <Brain className="w-6 h-6 text-orange-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Pattern Recognition</div>
-                <div className="text-sm text-slate-400">Deep learning insights</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-pink-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-pink-500/60 transition-colors">
-              <div className="p-2 bg-pink-500/20 rounded-lg">
-                <Shield className="w-6 h-6 text-pink-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Secure Processing</div>
-                <div className="text-sm text-slate-400">Data redacted first</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-amber-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-amber-500/60 transition-colors">
-              <div className="p-2 bg-amber-500/20 rounded-lg">
-                <Eye className="w-6 h-6 text-amber-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Progress Tracking</div>
-                <div className="text-sm text-slate-400">See your growth</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 group relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-rose-500 to-orange-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition-opacity" />
-            <div className="relative bg-slate-900/90 border border-rose-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 hover:border-rose-500/60 transition-colors">
-              <div className="p-2 bg-rose-500/20 rounded-lg">
-                <Zap className="w-6 h-6 text-rose-400" />
-              </div>
-              <div>
-                <div className="font-bold text-white">Instant Export</div>
-                <div className="text-sm text-slate-400">Download as TXT</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CTA Buttons - Polaroid Style */}
-        <div className="mb-12 flex flex-wrap gap-6">
+        {/* Actions */}
+        <div className="mb-10 flex flex-wrap items-center gap-4">
           <button
             onClick={handleGenerateReport}
             disabled={isLoading}
-            className="group relative"
+            className={[
+              'group relative overflow-hidden rounded-3xl px-6 py-4',
+              'border border-white/10 bg-white/5 backdrop-blur-xl',
+              'shadow-[0_0_0_1px_rgba(255,255,255,0.06)]',
+              'transition-all duration-300',
+              'hover:border-cyan-300/30 hover:shadow-[0_0_0_1px_rgba(34,211,238,0.25),0_16px_60px_-35px_rgba(34,211,238,0.8)]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040611]',
+              'disabled:opacity-60 disabled:cursor-not-allowed',
+            ].join(' ')}
+            aria-disabled={isLoading}
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-none blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-            <div className="relative bg-gradient-to-r from-orange-500 to-pink-500 px-10 py-5 rounded-none shadow-2xl transform hover:scale-105 hover:-rotate-1 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:rotate-0">
-              <div className="flex items-center gap-3 text-white">
+            {/* Spectral sheen */}
+            <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/15 via-violet-500/10 to-fuchsia-500/15" />
+              <div className="absolute -left-1/3 top-0 h-full w-2/3 bg-gradient-to-r from-transparent via-white/12 to-transparent skew-x-[-18deg]" />
+            </div>
+
+            <div className="relative flex items-center gap-3">
+              <div className="rounded-2xl border border-white/10 bg-black/20 p-2">
                 {isLoading ? (
-                  <>
-                    <Loader size={24} className="animate-spin" />
-                    <span className="text-xl font-black tracking-tight">GENERATING...</span>
-                  </>
+                  <Loader className="h-5 w-5 animate-spin text-cyan-200 motion-reduce:animate-none" />
                 ) : (
-                  <>
-                    <Sparkles size={24} className="animate-pulse" />
-                    <span className="text-xl font-black tracking-tight">GENERATE REPORT</span>
-                  </>
+                  <Brain className="h-5 w-5 text-cyan-200" />
                 )}
               </div>
-            </div>
-          </button>
-
-          {reportText && (
-            <button
-              onClick={handleDownload}
-              className="group relative"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 rounded-none blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-              <div className="relative bg-slate-900 border-4 border-amber-500 px-10 py-5 rounded-none shadow-2xl transform hover:scale-105 hover:rotate-1 transition-all duration-300">
-                <div className="flex items-center gap-3 text-amber-400">
-                  <Download size={24} />
-                  <span className="text-xl font-black tracking-tight">DOWNLOAD</span>
+              <div className="text-left">
+                <div className="text-sm font-black tracking-wide text-white">
+                  {isLoading ? 'Generating…' : 'Generate Report'}
+                </div>
+                <div className="text-xs font-semibold text-slate-300">
+                  {isLoading ? 'Synthesizing output' : 'Redact → analyze → print'}
                 </div>
               </div>
-            </button>
+            </div>
+
+            {/* Neon underline */}
+            <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" />
+          </button>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200">
+              <FileText className="h-4 w-4 text-slate-200" />
+              Output renders below
+            </div>
+
+            {reportText && (
+              <>
+                <button
+                  onClick={handleDownload}
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold',
+                    'border border-emerald-300/25 bg-emerald-300/10 text-emerald-100',
+                    'hover:bg-emerald-300/15 hover:border-emerald-200/45 transition-colors',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040611]',
+                  ].join(' ')}
+                >
+                  <Download className="h-4 w-4" />
+                  Download TXT
+                </button>
+
+                <button
+                  onClick={handleCopy}
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold',
+                    'border border-cyan-300/25 bg-cyan-300/10 text-cyan-100',
+                    'hover:bg-cyan-300/15 hover:border-cyan-200/45 transition-colors',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040611]',
+                  ].join(' ')}
+                  aria-label="Copy report text to clipboard"
+                >
+                  {didCopy ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {didCopy ? 'Copied' : 'Copy'}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Error */}
+        <div aria-live="polite" aria-atomic="true">
+          {error && (
+            <div className="mb-10 rounded-3xl border border-red-400/30 bg-red-500/10 p-6 backdrop-blur-xl">
+              <div className="flex items-start gap-4">
+                <div className="rounded-2xl border border-red-400/25 bg-red-500/10 p-2">
+                  <span className="block text-xl font-black text-red-200">!</span>
+                </div>
+                <div>
+                  <div className="text-lg font-black text-red-100">Generation failed</div>
+                  <div className="mt-1 text-sm font-medium text-red-100/80">{error}</div>
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Error Display - Magazine Style */}
-        {error && (
-          <div className="mb-12 relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-rose-500 transform -rotate-1" />
-            <div className="relative bg-slate-900 border-t-8 border-red-500 p-8">
-              <div className="flex items-start gap-4">
-                <div className="text-6xl font-black text-red-500">!</div>
-                <div>
-                  <h3 className="text-3xl font-black text-red-400 mb-2">GENERATION FAILED</h3>
-                  <p className="text-slate-300 text-lg">{error}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Loading State - Kinetic Typography */}
+        {/* Loading */}
         {isLoading && (
-          <div className="flex-1 min-h-[400px] flex items-center justify-center">
-            <div className="text-center">
-              <div className="mb-8 relative inline-block">
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 blur-3xl opacity-50 animate-pulse" />
-                <Loader className="relative w-24 h-24 text-orange-400 animate-spin" style={{ animationDuration: '2s' }} />
+          <div
+            className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-fuchsia-500/10" />
+            <div className="absolute -left-1/2 top-0 h-full w-1/2 bg-gradient-to-r from-transparent via-white/12 to-transparent skew-x-[-18deg] animate-pulse motion-reduce:animate-none" />
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <Loader className="h-6 w-6 animate-spin text-cyan-200 motion-reduce:animate-none" />
+                <div className="text-xl font-black text-white">Compiling printout</div>
               </div>
-              <h3 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-4 animate-pulse">
-                ANALYZING
-              </h3>
-              <div className="flex justify-center gap-2 mb-6">
-                <div className="w-4 h-4 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-4 h-4 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '100ms' }} />
-                <div className="w-4 h-4 bg-amber-500 rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
-                <div className="w-4 h-4 bg-rose-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                <div className="w-4 h-4 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '400ms' }} />
+              <div className="mt-2 text-sm font-medium text-slate-300">
+                Running signal extraction → narrative synthesis → export formatting.
               </div>
-              <p className="text-slate-400 text-lg max-w-md mx-auto">
-                Processing your practice data through our neural analysis engine...
-              </p>
+
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="h-4 rounded bg-black/25" />
+                <div className="h-4 rounded bg-black/25" />
+                <div className="h-4 rounded bg-black/25 sm:col-span-2" />
+                <div className="h-4 rounded bg-black/25" />
+                <div className="h-4 rounded bg-black/25" />
+              </div>
             </div>
           </div>
         )}
 
-        {/* Report Display - Editorial Layout */}
+        {/* Report */}
         {reportText && !isLoading && (
-          <div className="relative">
-            {/* Decorative corner elements */}
-            <div className="absolute -top-4 -left-4 w-8 h-8 border-t-4 border-l-4 border-orange-500" />
-            <div className="absolute -top-4 -right-4 w-8 h-8 border-t-4 border-r-4 border-pink-500" />
-            <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-4 border-l-4 border-pink-500" />
-            <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-4 border-r-4 border-orange-500" />
+          <div className="relative mt-10">
+            {/* HUD corner brackets */}
+            <div className="pointer-events-none absolute -top-2 -left-2 h-7 w-7 border-l-2 border-t-2 border-cyan-300/70" />
+            <div className="pointer-events-none absolute -top-2 -right-2 h-7 w-7 border-r-2 border-t-2 border-fuchsia-300/70" />
+            <div className="pointer-events-none absolute -bottom-2 -left-2 h-7 w-7 border-l-2 border-b-2 border-violet-300/70" />
+            <div className="pointer-events-none absolute -bottom-2 -right-2 h-7 w-7 border-r-2 border-b-2 border-cyan-300/70" />
 
-            <div className="bg-slate-900/50 border-4 border-slate-800 shadow-2xl">
-              {/* Magazine-style header */}
-              <div className="border-b-4 border-orange-500 bg-gradient-to-r from-slate-900 to-slate-800 p-8">
-                <div className="flex items-start justify-between">
+            <div className="overflow-hidden rounded-[28px] border border-white/10 bg-white/5 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+              {/* Header */}
+              <div className="border-b border-white/10 bg-black/25 px-6 py-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="text-orange-500 text-sm font-bold tracking-widest mb-2">AURA INTELLIGENCE REPORT</div>
-                    <h2 className="text-4xl font-black text-white mb-2">YOUR PRACTICE ANALYSIS</h2>
-                    <div className="flex items-center gap-4 text-slate-400">
-                      <span className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                        {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    <div className="text-xs font-black tracking-[0.28em] text-cyan-200">
+                      AURA // HOLO-PRINTOUT
+                    </div>
+                    <div className="mt-1 text-2xl font-black text-white">Practice Analysis</div>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-300">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-cyan-300" />
+                        {todayLabel}
                       </span>
-                      <span className="text-orange-500">•</span>
-                      <span>AI Generated</span>
+                      <span className="text-slate-500">•</span>
+                      <span className="inline-flex items-center gap-2">
+                        <Shield className="h-4 w-4" />
+                        Redacted source
+                      </span>
+                      <span className="text-slate-500">•</span>
+                      <span className="inline-flex items-center gap-2">
+                        <Sparkles className="h-4 w-4" />
+                        AI generated
+                      </span>
                     </div>
                   </div>
-                  <button
-                    onClick={handleDownload}
-                    className="group flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-none shadow-lg transform hover:scale-105 transition-all"
-                  >
-                    <Download size={20} />
-                    EXPORT
-                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleCopy}
+                      className={[
+                        'inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-bold',
+                        'border border-white/10 bg-white/5 text-slate-100',
+                        'hover:bg-white/10 transition-colors',
+                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040611]',
+                      ].join(' ')}
+                    >
+                      {didCopy ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      {didCopy ? 'Copied' : 'Copy'}
+                    </button>
+
+                    <button
+                      onClick={handleDownload}
+                      className={[
+                        'inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-black',
+                        'border border-emerald-300/25 bg-emerald-300/10 text-emerald-100',
+                        'hover:bg-emerald-300/15 hover:border-emerald-200/45 transition-colors',
+                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040611]',
+                      ].join(' ')}
+                    >
+                      <Download className="h-4 w-4" />
+                      Export TXT
+                    </button>
+                  </div>
+                </div>
+
+                {/* Circuit divider */}
+                <div className="mt-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent" />
+                  <div className="h-2 w-2 rounded-full bg-fuchsia-300/70" />
+                  <div className="h-2 w-2 rounded-full bg-violet-300/70" />
+                  <div className="h-2 w-2 rounded-full bg-cyan-300/70" />
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-fuchsia-300/60 to-transparent" />
                 </div>
               </div>
 
-              {/* Report content with newspaper-style columns */}
-              <div className="p-10 bg-gradient-to-br from-slate-900 to-slate-950">
+              {/* Body */}
+              <div className="bg-gradient-to-b from-white/0 to-white/[0.03] px-6 py-6 sm:px-8 sm:py-8">
                 <div className="relative">
-                  {/* Decorative quote marks */}
-                  <div className="absolute -top-2 -left-2 text-6xl font-serif text-orange-500/20">"</div>
-                  <div className="prose prose-invert prose-lg max-w-none">
-                    <pre className="text-slate-200 text-base whitespace-pre-wrap font-mono leading-relaxed bg-transparent border-0 p-0 border-l-4 border-orange-500/30 pl-8">
+                  {/* scanlines */}
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to bottom, rgba(255,255,255,0.20) 1px, transparent 1px)',
+                      backgroundSize: '100% 10px',
+                    }}
+                  />
+                  {/* glow border */}
+                  <div className="pointer-events-none absolute -inset-[1px] rounded-3xl bg-gradient-to-r from-cyan-400/30 via-violet-400/20 to-fuchsia-400/30 blur-[10px] opacity-40" />
+
+                  <div className="relative rounded-3xl border border-white/10 bg-black/25 p-5 sm:p-6">
+                    <div className="mb-3 flex items-center justify-between">
+                      <div className="text-xs font-black tracking-[0.2em] text-slate-300">REPORT TEXT</div>
+                      <div className="text-xs font-semibold text-slate-400">wrapped monospace</div>
+                    </div>
+
+                    <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-slate-100">
                       {reportText}
                     </pre>
                   </div>
                 </div>
               </div>
 
-              {/* Footer stamp */}
-              <div className="border-t-2 border-slate-800 bg-slate-950 px-8 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-orange-500">
-                  <Sparkles size={16} />
-                  <span className="text-sm font-bold">POWERED BY DEEPSEEK AI</span>
+              {/* Footer */}
+              <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-black/25 px-6 py-4 text-xs">
+                <div className="inline-flex items-center gap-2 text-cyan-200 font-semibold">
+                  <Sparkles className="h-4 w-4" />
+                  Powered by Deepseek AI
                 </div>
-                <div className="text-slate-500 text-sm">End of Report</div>
+                <div className="text-slate-400 font-semibold">End of holo-printout</div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Empty State - Creative Illustration */}
+        {/* Empty */}
         {!reportText && !isLoading && (
-          <div className="min-h-[500px] flex items-center justify-center">
-            <div className="max-w-2xl text-center">
-              {/* Layered graphic element */}
-              <div className="relative inline-block mb-12">
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 blur-2xl opacity-30" />
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-fuchsia-500/10" />
                 <div className="relative">
-                  <div className="w-48 h-48 bg-gradient-to-br from-orange-500/20 to-pink-500/20 border-4 border-orange-500/50 transform rotate-6 absolute top-0 left-0" />
-                  <div className="w-48 h-48 bg-gradient-to-br from-pink-500/20 to-rose-500/20 border-4 border-pink-500/50 transform -rotate-6 absolute top-4 left-4" />
-                  <div className="w-48 h-48 bg-slate-900 border-4 border-amber-500 relative flex items-center justify-center">
-                    <FileText className="w-20 h-20 text-amber-500" />
+                  <div className="flex items-start gap-4">
+                    <div className="rounded-3xl border border-white/10 bg-black/20 p-4">
+                      <FileText className="h-7 w-7 text-cyan-200" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-black text-white">Awaiting signal</div>
+                      <div className="mt-2 text-sm font-medium text-slate-300">
+                        Generate a report to render a holographic printout. It's intentionally a different vibe:
+                        instrument panel, not dashboard tile.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm font-semibold text-slate-200">
+                      <Brain className="h-4 w-4 text-cyan-200" />
+                      Pattern detection
+                    </div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm font-semibold text-slate-200">
+                      <Eye className="h-4 w-4 text-violet-200" />
+                      Trend visibility
+                    </div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm font-semibold text-slate-200">
+                      <Shield className="h-4 w-4 text-fuchsia-200" />
+                      Privacy preserved
+                    </div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm font-semibold text-slate-200">
+                      <Zap className="h-4 w-4 text-emerald-200" />
+                      Instant export
+                    </div>
                   </div>
                 </div>
+
+                <div className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent" />
               </div>
+            </div>
 
-              <h2 className="text-5xl font-black text-white mb-6 leading-tight">
-                READY TO<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400">
-                  UNLOCK INSIGHTS?
-                </span>
-              </h2>
-              <p className="text-xl text-slate-300 mb-10 leading-relaxed">
-                Hit the big orange button above to generate a comprehensive analysis of your practice journey.
-                Our AI will examine patterns, track progress, and surface meaningful insights.
-              </p>
-
-              {/* Feature tags */}
-              <div className="flex flex-wrap justify-center gap-3">
-                <div className="px-5 py-2 bg-orange-500/10 border-2 border-orange-500/30 text-orange-400 font-bold transform -rotate-2">
-                  PATTERN DETECTION
-                </div>
-                <div className="px-5 py-2 bg-pink-500/10 border-2 border-pink-500/30 text-pink-400 font-bold transform rotate-1">
-                  TREND ANALYSIS
-                </div>
-                <div className="px-5 py-2 bg-amber-500/10 border-2 border-amber-500/30 text-amber-400 font-bold transform -rotate-1">
-                  SMART SUMMARIES
-                </div>
-                <div className="px-5 py-2 bg-rose-500/10 border-2 border-rose-500/30 text-rose-400 font-bold transform rotate-2">
-                  GROWTH METRICS
+            <div className="lg:col-span-5">
+              <div className="rounded-[28px] border border-white/10 bg-black/20 p-8">
+                <div className="text-sm font-black tracking-wide text-slate-100">Futuristic cues</div>
+                <ul className="mt-4 space-y-3 text-sm font-medium text-slate-300">
+                  <li className="flex gap-3">
+                    <span className="mt-1 h-2 w-2 rounded-full bg-cyan-300" />
+                    Spectral accents (cyan/violet/fuchsia) with glass + blur layers
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="mt-1 h-2 w-2 rounded-full bg-fuchsia-300" />
+                    HUD corner brackets, circuit dividers, scanlines, and "beam" motion
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="mt-1 h-2 w-2 rounded-full bg-emerald-300" />
+                    Report reads like a device output: high contrast monospace in a holo-sheet
+                  </li>
+                </ul>
+                <div className="mt-6 text-xs font-semibold text-slate-400">
+                  Motion respects <span className="text-slate-300">prefers-reduced-motion</span>.
                 </div>
               </div>
             </div>
