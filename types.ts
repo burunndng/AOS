@@ -236,6 +236,13 @@ export interface AqalReportData {
     generatedAt?: string;
 }
 
+export interface ReportState {
+    status: 'idle' | 'generating' | 'success' | 'error';
+    progress: number;
+    data: any | null;
+    error: string | null;
+}
+
 export interface DiscoveryAnswers {
     alternativesConsidered: string;
     informationSources: string;
