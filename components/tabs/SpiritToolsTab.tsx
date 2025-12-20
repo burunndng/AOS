@@ -8,329 +8,381 @@ interface SpiritToolsTabProps {
   historyBigMind?: any[];
 }
 
-const ToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode, title: string, description: string, onStart: () => void }) => (
-    <div className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 flex flex-col">
-        <div className="flex items-center gap-4 mb-3">
-            {icon}
-            <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
-        </div>
-        <p className="text-slate-400 mb-5 flex-grow">{description}</p>
-        <button onClick={onStart} className="btn-luminous px-4 py-2 rounded-md font-medium transition text-sm self-start">
-            Start New Session
-        </button>
+const SpiritToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode, title: string, description: string, onStart: () => void }) => (
+  <div className="group relative bg-slate-900/60 border border-amber-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-amber-400/60 hover:shadow-lg hover:shadow-amber-500/10">
+    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-orange-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    <div className="relative z-10">
+      <div className="flex items-center gap-4 mb-3">
+        {icon}
+        <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
+      </div>
+      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
+      <button onClick={onStart} className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-amber-500/25">
+        Start New Session
+      </button>
     </div>
+  </div>
+);
+
+const RadialRingsPattern = () => (
+  <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="spirit-radial-glow" cx="50%" cy="30%" r="70%" fx="50%" fy="30%">
+        <stop offset="0%" stopColor="rgba(245, 158, 11, 0.08)" />
+        <stop offset="50%" stopColor="rgba(249, 115, 22, 0.04)" />
+        <stop offset="100%" stopColor="rgba(245, 158, 11, 0)" />
+      </radialGradient>
+      <pattern id="spirit-rings" x="0" y="0" width="300" height="300" patternUnits="userSpaceOnUse">
+        <circle cx="150" cy="150" r="30" fill="none" stroke="rgba(245, 158, 11, 0.06)" strokeWidth="0.5" />
+        <circle cx="150" cy="150" r="60" fill="none" stroke="rgba(249, 115, 22, 0.05)" strokeWidth="0.5" />
+        <circle cx="150" cy="150" r="90" fill="none" stroke="rgba(245, 158, 11, 0.04)" strokeWidth="0.5" />
+        <circle cx="150" cy="150" r="120" fill="none" stroke="rgba(249, 115, 22, 0.03)" strokeWidth="0.5" />
+        <circle cx="150" cy="150" r="150" fill="none" stroke="rgba(245, 158, 11, 0.02)" strokeWidth="0.5" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#spirit-rings)" />
+    <rect width="100%" height="100%" fill="url(#spirit-radial-glow)" />
+  </svg>
 );
 
 export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: SpiritToolsTabProps) {
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <header>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Spirit Tools</h1>
-        <p className="text-sm sm:text-base text-slate-400 mt-2">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
-      </header>
+    <div className="relative min-h-screen">
+      {/* Background Pattern Layer */}
+      <div className="absolute inset-0 overflow-hidden rounded-xl">
+        <RadialRingsPattern />
+      </div>
 
-      <SectionDivider />
+      {/* Ambient Glow Effects */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-radial from-amber-500/8 via-orange-500/4 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Meditation Practice Finder */}
-      <SectionDivider />
+      {/* Content */}
+      <div className="relative z-10 space-y-6 sm:space-y-8 p-1">
+        <header className="relative">
+          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full" />
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-amber-400 via-amber-300 to-orange-400 bg-clip-text text-transparent tracking-tighter pl-4">Spirit Tools</h1>
+          <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
+        </header>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Discover Your Practice</h2>
-          <p className="text-sm text-slate-400">Find the meditation practice that matches your goals and personality</p>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <Sparkles size={32} className="text-amber-400" />
-            <h3 className="text-2xl font-bold tracking-tight text-slate-100">Meditation Practice Finder</h3>
-            <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
-          </div>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            Not sure which meditation practice is right for you? Take our comprehensive assessment to discover
-            personalized recommendations from 12 major meditation traditions. From Samatha to Zen, from MBSR to
-            Self-Inquiry - find your perfect match based on your goals, personality, and lifestyle.
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">12</div>
-              <div className="text-xs text-slate-400 mt-1">Practices</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">5min</div>
-              <div className="text-xs text-slate-400 mt-1">Assessment</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">✓</div>
-              <div className="text-xs text-slate-400 mt-1">Research-Based</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">∞</div>
-              <div className="text-xs text-slate-400 mt-1">Personalized</div>
-            </div>
-          </div>
-          <button
-            onClick={() => setActiveWizard('meditation')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
-          >
-            Find Your Practice
-          </button>
-        </div>
-      </section>
+        <SectionDivider />
 
-      {/* Consciousness Maps & Models */}
-      <SectionDivider />
+        {/* Meditation Practice Finder */}
+        <SectionDivider />
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Consciousness Maps & Models</h2>
-          <p className="text-sm text-slate-400">Explore frameworks for understanding states, stages, and development</p>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <GitCompare size={32} className="text-amber-400" />
-            <h3 className="text-2xl font-bold tracking-tight text-slate-100">Interactive Consciousness Graph</h3>
-            <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Discover Your Practice</h2>
+            <p className="text-sm text-slate-400">Find the meditation practice that matches your goals and personality</p>
           </div>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive,
-            visual exploration. Understand the crucial distinction between <strong>states</strong> (temporary experiences)
-            and <strong>stages</strong> (developmental levels), and learn how different stages interpret the same mystical
-            experiences differently.
-          </p>
-          <div className="bg-neutral-950/50 border border-neutral-500/30 rounded-lg p-4 mb-4">
-            <p className="text-sm text-neutral-200 mb-2">
-              <strong>Key Insight:</strong> You can access advanced states from any stage of development - but your stage
-              determines how you interpret and integrate what you experience.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">8</div>
-              <div className="text-xs text-slate-400 mt-1">Circuits</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">∞</div>
-              <div className="text-xs text-slate-400 mt-1">Stages</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">✓</div>
-              <div className="text-xs text-slate-400 mt-1">Interactive</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">⚡</div>
-              <div className="text-xs text-slate-400 mt-1">Deep Dive</div>
-            </div>
-          </div>
-          <button
-            onClick={() => setActiveWizard('consciousness-graph')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
-          >
-            Explore the Graph
-          </button>
-        </div>
-      </section>
-
-      {/* Big Mind Process */}
-      <SectionDivider />
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Inner Voice Work & Integration</h2>
-          <p className="text-sm text-slate-400">Explore and integrate the diverse voices within your consciousness</p>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <Brain size={32} className="text-amber-400" />
-            <h3 className="text-2xl font-bold tracking-tight text-slate-100">Big Mind Process</h3>
-            <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">NEW</span>
-          </div>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            A transformative dialogue with your inner voices. In this guided process, you'll identify the different perspectives
-            within you—the Protector, the Critic, the Vulnerable Self, and more—and help them speak freely. By shifting to the
-            spacious witness perspective, you'll discover how these voices work together and integrate their wisdom for wholeness.
-          </p>
-          <div className="bg-neutral-950/50 border border-neutral-500/30 rounded-lg p-4 mb-4">
-            <p className="text-sm text-neutral-200">
-              <strong>Core Practice:</strong> Identify voices → Dialogue deeply → Witness compassionately → Integrate wisdom
-            </p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">5</div>
-              <div className="text-xs text-slate-400 mt-1">Stages</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">🎭</div>
-              <div className="text-xs text-slate-400 mt-1">Parts Work</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">↔️</div>
-              <div className="text-xs text-slate-400 mt-1">Dialogue</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">✨</div>
-              <div className="text-xs text-slate-400 mt-1">Integration</div>
-            </div>
-          </div>
-          <button
-            onClick={() => setActiveWizard('big-mind')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
-          >
-            Start Big Mind Process
-          </button>
-        </div>
-
-        {/* Big Mind History */}
-        {historyBigMind && historyBigMind.length > 0 && (
-          <div className="mt-6 pt-6 border-t border-slate-700/50">
-            <h4 className="text-lg font-semibold text-slate-100 mb-4">Recent Sessions</h4>
-            <div className="space-y-3">
-              {historyBigMind.slice().reverse().slice(0, 5).map((session) => (
-                <div
-                  key={session.id}
-                  className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-4 flex justify-between items-start"
-                >
-                  <div className="flex-grow">
-                    <div className="text-sm font-semibold text-slate-200">
-                      {new Date(session.date).toLocaleDateString()} at{' '}
-                      {new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                    {session.summary?.primaryVoices && (
-                      <div className="text-xs text-slate-400 mt-1">
-                        Voices: {session.summary.primaryVoices.join(', ')}
-                      </div>
-                    )}
-                    {session.summary?.witnessPerspective && (
-                      <div className="text-xs text-slate-300 mt-2 italic line-clamp-2">
-                        {session.summary.witnessPerspective}
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => setActiveWizard('big-mind')}
-                    className="text-accent hover:text-accent/80 text-sm font-medium ml-4 whitespace-nowrap"
-                  >
-                    Review
-                  </button>
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <Sparkles size={32} className="text-amber-400" />
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Meditation Practice Finder</h3>
+                <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">NEW</span>
+              </div>
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                Not sure which meditation practice is right for you? Take our comprehensive assessment to discover
+                personalized recommendations from 12 major meditation traditions. From Samatha to Zen, from MBSR to
+                Self-Inquiry - find your perfect match based on your goals, personality, and lifestyle.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">12</div>
+                  <div className="text-xs text-slate-400 mt-1">Practices</div>
                 </div>
-              ))}
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">5min</div>
+                  <div className="text-xs text-slate-400 mt-1">Assessment</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">✓</div>
+                  <div className="text-xs text-slate-400 mt-1">Research-Based</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">∞</div>
+                  <div className="text-xs text-slate-400 mt-1">Personalized</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveWizard('meditation')}
+                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25"
+              >
+                Find Your Practice
+              </button>
             </div>
           </div>
-        )}
-      </section>
+        </section>
 
-      {/* Concentration & Jhana Practice Section */}
-      <SectionDivider />
+        {/* Consciousness Maps & Models */}
+        <SectionDivider />
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Concentration & Absorption States</h2>
-          <p className="text-sm text-slate-400">Deepen your meditation practice with structured guidance on jhana states</p>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <Sparkles size={32} className="text-amber-400" />
-            <h3 className="text-2xl font-bold tracking-tight text-slate-100">Jhana/Samadhi Guide</h3>
-            <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">Instructional</span>
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Consciousness Maps & Models</h2>
+            <p className="text-sm text-slate-400">Explore frameworks for understanding states, stages, and development</p>
           </div>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            An instructional guide to understanding and working with concentration states and jhana practice.
-            Learn about the eight jhanas, the five factors of absorption, nimittas (signs), and how to recognize
-            and deepen these states in your meditation.
-          </p>
-          <p className="text-sm text-slate-400 mb-5 italic">
-            Based on Theravada jhana maps. Provides detailed explanations of all 8 jhanas, access concentration,
-            the five factors, and practical guidance for recognizing and stabilizing these states. Perfect for
-            practitioners working with samatha/jhana practice.
-          </p>
-          <button
-            onClick={() => setActiveWizard('jhana')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
-          >
-            Open Jhana Guide
-          </button>
-        </div>
-      </section>
-
-      {/* Progress of Insight - 3D Ouroboros Visualizer */}
-      <SectionDivider />
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Progress of Insight</h2>
-          <p className="text-sm text-slate-400">Navigate the 16 stages through an interactive 3D sacred cycle</p>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <Moon size={32} className="text-amber-400" />
-            <h3 className="text-2xl font-bold tracking-tight text-slate-100">The Insight Ouroboros</h3>
-            <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold">3D Interactive</span>
-          </div>
-          <p className="text-slate-300 mb-4 leading-relaxed">
-            Visualize the 16 ñanas as an ouroboros—the ancient symbol of a snake eating its tail. This 3D interactive visualization
-            shows the asymmetric narrative arc of insight meditation: the sharp descent into the Dark Night stages and the gradual
-            ascent through High Equanimity. Click any stage node to explore detailed characteristics in the info panel.
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">16</div>
-              <div className="text-xs text-slate-400 mt-1">Ñanas</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">3D</div>
-              <div className="text-xs text-slate-400 mt-1">Interactive</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">🐍</div>
-              <div className="text-xs text-slate-400 mt-1">Sacred Cycle</div>
-            </div>
-            <div className="bg-slate-900/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-accent">✨</div>
-              <div className="text-xs text-slate-400 mt-1">Visual Map</div>
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <GitCompare size={32} className="text-orange-400" />
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Interactive Consciousness Graph</h3>
+                <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full font-semibold border border-orange-500/30">NEW</span>
+              </div>
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive,
+                visual exploration. Understand the crucial distinction between <strong>states</strong> (temporary experiences)
+                and <strong>stages</strong> (developmental levels), and learn how different stages interpret the same mystical
+                experiences differently.
+              </p>
+              <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-4 mb-4">
+                <p className="text-sm text-amber-200 mb-2">
+                  <strong>Key Insight:</strong> You can access advanced states from any stage of development - but your stage
+                  determines how you interpret and integrate what you experience.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">8</div>
+                  <div className="text-xs text-slate-400 mt-1">Circuits</div>
+                </div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">∞</div>
+                  <div className="text-xs text-slate-400 mt-1">Stages</div>
+                </div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">✓</div>
+                  <div className="text-xs text-slate-400 mt-1">Interactive</div>
+                </div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">⚡</div>
+                  <div className="text-xs text-slate-400 mt-1">Deep Dive</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveWizard('consciousness-graph')}
+                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25"
+              >
+                Explore the Graph
+              </button>
             </div>
           </div>
-          <p className="text-sm text-slate-400 mb-5 italic">
-            Based on Mahasi Sayadaw's Progress of Insight framework. A stunning 3D visualization with particle flow,
-            asymmetric narrative arc, and interactive node selection. Side panel displays stage details: name, phase,
-            description, key markers, and duration. Perfect for practitioners exploring the full journey through vipassana meditation.
-          </p>
-          <button
-            onClick={() => setActiveWizard('insight-practice-map')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm"
-          >
-            Open Ouroboros
-          </button>
-        </div>
-      </section>
+        </section>
 
-      {/* Coming Soon Section */}
-      <SectionDivider />
+        {/* Big Mind Process */}
+        <SectionDivider />
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">Coming Soon</h2>
-          <p className="text-sm text-slate-400">Future spiritual tools in development</p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
-          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-6">
-            <div className="flex items-center gap-4 mb-3">
-              <Flame size={28} className="text-amber-400"/>
-              <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
-            </div>
-            <p className="text-slate-400 text-sm">Coming soon...</p>
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Inner Voice Work & Integration</h2>
+            <p className="text-sm text-slate-400">Explore and integrate the diverse voices within your consciousness</p>
           </div>
-        </div>
-      </section>
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <Brain size={32} className="text-amber-400" />
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Big Mind Process</h3>
+                <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">NEW</span>
+              </div>
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                A transformative dialogue with your inner voices. In this guided process, you'll identify the different perspectives
+                within you—the Protector, the Critic, the Vulnerable Self, and more—and help them speak freely. By shifting to the
+                spacious witness perspective, you'll discover how these voices work together and integrate their wisdom for wholeness.
+              </p>
+              <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-4 mb-4">
+                <p className="text-sm text-amber-200">
+                  <strong>Core Practice:</strong> Identify voices → Dialogue deeply → Witness compassionately → Integrate wisdom
+                </p>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">5</div>
+                  <div className="text-xs text-slate-400 mt-1">Stages</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">🎭</div>
+                  <div className="text-xs text-slate-400 mt-1">Parts Work</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">↔️</div>
+                  <div className="text-xs text-slate-400 mt-1">Dialogue</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">✨</div>
+                  <div className="text-xs text-slate-400 mt-1">Integration</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveWizard('big-mind')}
+                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25"
+              >
+                Start Big Mind Process
+              </button>
+            </div>
+          </div>
 
-      <SectionDivider />
+          {/* Big Mind History */}
+          {historyBigMind && historyBigMind.length > 0 && (
+            <div className="mt-6 pt-6 border-t border-amber-500/20">
+              <h4 className="text-lg font-semibold text-slate-100 mb-4">Recent Sessions</h4>
+              <div className="space-y-3">
+                {historyBigMind.slice().reverse().slice(0, 5).map((session) => (
+                  <div
+                    key={session.id}
+                    className="bg-slate-900/50 border border-amber-500/20 rounded-lg p-4 flex justify-between items-start transition-all duration-300 hover:border-amber-400/40"
+                  >
+                    <div className="flex-grow">
+                      <div className="text-sm font-semibold text-slate-200">
+                        {new Date(session.date).toLocaleDateString()} at{' '}
+                        {new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                      {session.summary?.primaryVoices && (
+                        <div className="text-xs text-slate-400 mt-1">
+                          Voices: {session.summary.primaryVoices.join(', ')}
+                        </div>
+                      )}
+                      {session.summary?.witnessPerspective && (
+                        <div className="text-xs text-slate-300 mt-2 italic line-clamp-2">
+                          {session.summary.witnessPerspective}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setActiveWizard('big-mind')}
+                      className="text-amber-400 hover:text-amber-300 text-sm font-medium ml-4 whitespace-nowrap transition-colors"
+                    >
+                      Review
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
 
-      <section className="space-y-4 py-8">
-        <img
-          src="https://files.catbox.moe/jaue90.png"
-          alt="Spirit Integration Map"
-          className="w-full rounded-lg shadow-lg border border-slate-700/50"
-        />
-      </section>
+        {/* Concentration & Jhana Practice Section */}
+        <SectionDivider />
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Concentration & Absorption States</h2>
+            <p className="text-sm text-slate-400">Deepen your meditation practice with structured guidance on jhana states</p>
+          </div>
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <Sparkles size={32} className="text-orange-400" />
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Jhana/Samadhi Guide</h3>
+                <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full font-semibold border border-orange-500/30">Instructional</span>
+              </div>
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                An instructional guide to understanding and working with concentration states and jhana practice.
+                Learn about the eight jhanas, the five factors of absorption, nimittas (signs), and how to recognize
+                and deepen these states in your meditation.
+              </p>
+              <p className="text-sm text-slate-400 mb-5 italic">
+                Based on Theravada jhana maps. Provides detailed explanations of all 8 jhanas, access concentration,
+                the five factors, and practical guidance for recognizing and stabilizing these states. Perfect for
+                practitioners working with samatha/jhana practice.
+              </p>
+              <button
+                onClick={() => setActiveWizard('jhana')}
+                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25"
+              >
+                Open Jhana Guide
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Progress of Insight - 3D Ouroboros Visualizer */}
+        <SectionDivider />
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Progress of Insight</h2>
+            <p className="text-sm text-slate-400">Navigate the 16 stages through an interactive 3D sacred cycle</p>
+          </div>
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <Moon size={32} className="text-amber-400" />
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100">The Insight Ouroboros</h3>
+                <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold border border-cyan-500/30">3D Interactive</span>
+              </div>
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                Visualize the 16 ñanas as an ouroboros—the ancient symbol of a snake eating its tail. This 3D interactive visualization
+                shows the asymmetric narrative arc of insight meditation: the sharp descent into the Dark Night stages and the gradual
+                ascent through High Equanimity. Click any stage node to explore detailed characteristics in the info panel.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">16</div>
+                  <div className="text-xs text-slate-400 mt-1">Ñanas</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">3D</div>
+                  <div className="text-xs text-slate-400 mt-1">Interactive</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">🐍</div>
+                  <div className="text-xs text-slate-400 mt-1">Sacred Cycle</div>
+                </div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">✨</div>
+                  <div className="text-xs text-slate-400 mt-1">Visual Map</div>
+                </div>
+              </div>
+              <p className="text-sm text-slate-400 mb-5 italic">
+                Based on Mahasi Sayadaw's Progress of Insight framework. A stunning 3D visualization with particle flow,
+                asymmetric narrative arc, and interactive node selection. Side panel displays stage details: name, phase,
+                description, key markers, and duration. Perfect for practitioners exploring the full journey through vipassana meditation.
+              </p>
+              <button
+                onClick={() => setActiveWizard('insight-practice-map')}
+                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25"
+              >
+                Open Ouroboros
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Coming Soon Section */}
+        <SectionDivider />
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Coming Soon</h2>
+            <p className="text-sm text-slate-400">Future spiritual tools in development</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
+            <div className="bg-slate-900/40 border border-amber-500/20 rounded-lg p-6">
+              <div className="flex items-center gap-4 mb-3">
+                <Flame size={28} className="text-amber-400"/>
+                <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
+              </div>
+              <p className="text-slate-400 text-sm">Coming soon...</p>
+            </div>
+          </div>
+        </section>
+
+        <SectionDivider />
+
+        <section className="space-y-4 py-8">
+          <img
+            src="https://files.catbox.moe/jaue90.png"
+            alt="Spirit Integration Map"
+            className="w-full rounded-lg shadow-lg border border-amber-500/20"
+          />
+        </section>
+      </div>
     </div>
   );
 }
