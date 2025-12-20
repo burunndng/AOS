@@ -14,7 +14,7 @@ import {
   getCategoryStats,
 } from '../../data/ilpGraphQuizzes';
 import { generateId } from '../../utils/helpers';
-import { Trophy, Target, TrendingUp, Award, RotateCcw, ChevronRight } from 'lucide-react';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { TabShell } from '../shared/TabShell';
 import { MissionControlHub } from '../../src/components/mastery/MissionControlHub';
 import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
@@ -31,6 +31,24 @@ interface QuizStats {
   categoryScores: Record<ILPGraphCategory, { attempts: number; bestScore: number }>;
 }
 
+const moduleColorHex: Record<ILPGraphCategory, string> = {
+  core: '#8B7355',
+  body: '#8B4513',
+  mind: '#2C5F5C',
+  spirit: '#5D4E6D',
+  shadow: '#4A4A4A',
+  'integral-theory': '#2C5F5C',
+};
+
+const categoryLabel: Record<ILPGraphCategory, string> = {
+  core: 'Core Concepts',
+  body: 'Body Module',
+  mind: 'Mind Module',
+  spirit: 'Spirit Module',
+  shadow: 'Shadow Module',
+  'integral-theory': 'Integral Theory',
+};
+
 export const ILPGraphQuiz: React.FC = () => {
   const [step, setStep] = useState<QuizStep>('menu');
   const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('all');
@@ -40,12 +58,11 @@ export const ILPGraphQuiz: React.FC = () => {
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [results, setResults] = useState<QuizResult | null>(null);
   const [stats, setStats] = useState<QuizStats | null>(null);
-  const [showConfetti, setShowConfetti] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(0);
 
-  // Load stats on mount
   useEffect(() => {
     loadStats();
   }, []);
@@ -60,17 +77,15 @@ export const ILPGraphQuiz: React.FC = () => {
           quizResults.reduce((acc, r) => acc + r.score, 0) / totalTaken;
         const bestScore = Math.max(...quizResults.map((r) => r.score));
 
-        // Calculate streak
         const today = new Date().toISOString().split('T')[0];
         const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
         const lastResult = quizResults[quizResults.length - 1];
         const lastResultDate = lastResult.date.split('T')[0];
         const streak =
           lastResultDate === today || lastResultDate === yesterday
-            ? Math.min(quizResults.length, 7) // Max 7-day streak shown
+            ? Math.min(quizResults.length, 7)
             : 0;
 
-        // Calculate per-category stats
         const categoryStats: Record<
           ILPGraphCategory,
           { attempts: number; totalScore: number }
@@ -125,27 +140,20 @@ export const ILPGraphQuiz: React.FC = () => {
   const startQuiz = () => {
     const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, numQuestions);
 
-    // Validate questions data
     if (!availableQuestions || availableQuestions.length === 0) {
-      alert('No questions available for this combination. Please try different options.');
       return;
     }
 
-    // Validate that we have enough unique questions
     if (availableQuestions.length < numQuestions) {
-      alert(`Only ${availableQuestions.length} questions available for this combination. Please select fewer questions or a different difficulty level.`);
       return;
     }
 
-    // Validate question data integrity
     const invalidQuestions = availableQuestions.filter(q => !q || !q.id || !q.question || !q.answers || q.answers.length === 0);
     if (invalidQuestions.length > 0) {
       console.error('[ILPGraphQuiz] Invalid question data detected:', invalidQuestions);
-      alert('Error: Some questions have missing data. Please try again.');
       return;
     }
 
-    // Ensure no duplicate questions
     const questionIds = new Set(availableQuestions.map(q => q?.id).filter(id => id != null));
     if (questionIds.size !== availableQuestions.length) {
       console.warn('Warning: Duplicate questions detected, filtering...');
@@ -162,7 +170,6 @@ export const ILPGraphQuiz: React.FC = () => {
       startTime: Date.now(),
     };
 
-    // Store questions for this quiz session (prevents re-shuffling)
     setQuizQuestions(availableQuestions);
     setCurrentSession(newSession);
     setStep('quiz');
@@ -171,53 +178,40 @@ export const ILPGraphQuiz: React.FC = () => {
   const selectAnswer = (answerId: string) => {
     if (!currentSession || quizQuestions.length === 0) return;
 
-    // Show explanation first
     setSelectedAnswerId(answerId);
     setShowExplanation(true);
   };
 
   const continueToNextQuestion = (event?: React.MouseEvent) => {
-    // Prevent event propagation
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
 
-    // Prevent multiple rapid clicks
     if (isProcessing) {
-      console.warn('[ILPGraphQuiz] Already processing, ignoring double click');
       return;
     }
 
     setIsProcessing(true);
-    console.log('[ILPGraphQuiz] continueToNextQuestion called');
 
-    // Validate state before proceeding
     if (!currentSession) {
-      console.error('[ILPGraphQuiz] continueToNextQuestion: currentSession is null');
       setIsProcessing(false);
       return;
     }
     if (quizQuestions.length === 0) {
-      console.error('[ILPGraphQuiz] continueToNextQuestion: quizQuestions is empty');
       setIsProcessing(false);
       return;
     }
     if (!selectedAnswerId) {
-      console.error('[ILPGraphQuiz] continueToNextQuestion: selectedAnswerId is not set');
       setIsProcessing(false);
       return;
     }
 
     const currentQuestionId = quizQuestions[currentSession.currentQuestionIndex]?.id;
     if (!currentQuestionId) {
-      console.error('[ILPGraphQuiz] continueToNextQuestion: current question not found');
       setIsProcessing(false);
       return;
     }
-
-    console.log('[ILPGraphQuiz] Processing answer for question:', currentQuestionId);
-    console.log('[ILPGraphQuiz] Current index:', currentSession.currentQuestionIndex, 'Total questions:', quizQuestions.length);
 
     const updatedSession: ILPGraphQuizSession = {
       ...currentSession,
@@ -230,27 +224,19 @@ export const ILPGraphQuiz: React.FC = () => {
       ],
     };
 
-    // Check if moving to next question or finishing
     const isLastQuestion = currentSession.currentQuestionIndex >= quizQuestions.length - 1;
-    console.log('[ILPGraphQuiz] Is last question?', isLastQuestion);
 
-    // Clear explanation and answer selection first
-    console.log('[ILPGraphQuiz] Clearing explanation modal...');
     setShowExplanation(false);
     setSelectedAnswerId(null);
 
-    // Move to next question or finish quiz
     if (!isLastQuestion) {
       const nextIndex = currentSession.currentQuestionIndex + 1;
-      console.log('[ILPGraphQuiz] Moving to question', nextIndex + 1);
       setCurrentSession({
         ...updatedSession,
         currentQuestionIndex: nextIndex,
       });
-      // Allow processing again after state update
       setTimeout(() => setIsProcessing(false), 100);
     } else {
-      console.log('[ILPGraphQuiz] Quiz complete, finishing...');
       finishQuiz(updatedSession, quizQuestions);
       setIsProcessing(false);
     }
@@ -258,8 +244,6 @@ export const ILPGraphQuiz: React.FC = () => {
 
   const finishQuiz = (session: ILPGraphQuizSession, questions: QuizQuestion[]) => {
     if (!session || !questions || questions.length === 0) {
-      console.error('[ILPGraphQuiz] Invalid session or questions for quiz completion');
-      alert('Error: Quiz data is incomplete. Please try again.');
       return;
     }
 
@@ -276,7 +260,6 @@ export const ILPGraphQuiz: React.FC = () => {
     const answersWithCorrectness = session.answers.map((answer, idx) => {
       const question = questions[idx];
       if (!question || !answer || !question.answers) {
-        console.warn(`[ILPGraphQuiz] Missing question or answer data at index ${idx}`);
         return { ...answer, isCorrect: false };
       }
       const isCorrect = question.answers.find(
@@ -313,7 +296,6 @@ export const ILPGraphQuiz: React.FC = () => {
       answers: answersWithCorrectness,
     };
 
-    // Save results
     const existingResults = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
     const allResults: QuizResult[] = existingResults ? JSON.parse(existingResults) : [];
     allResults.push(quizResult);
@@ -321,13 +303,6 @@ export const ILPGraphQuiz: React.FC = () => {
 
     setResults(quizResult);
     setCurrentSession(null);
-
-    // Show confetti for good scores
-    if (score >= 80) {
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 3000);
-    }
-
     setStep('results');
     loadStats();
   };
@@ -337,195 +312,224 @@ export const ILPGraphQuiz: React.FC = () => {
     setQuizQuestions([]);
     setResults(null);
     setStep('menu');
-    setShowConfetti(false);
+    setReviewIndex(0);
   };
 
-  // Get current question from stored questions
+  const goToReview = () => {
+    setReviewIndex(0);
+    setStep('review');
+  };
+
   const currentQuestion = currentSession && quizQuestions.length > 0
     ? quizQuestions[currentSession.currentQuestionIndex]
     : null;
 
-  const categoryLabel: Record<ILPGraphCategory, string> = {
-    core: 'Core Concepts',
-    body: 'Body Module',
-    mind: 'Mind Module',
-    spirit: 'Spirit Module',
-    shadow: 'Shadow Module',
-    'integral-theory': 'Integral Theory',
-  };
-
-  const categoryColor: Record<ILPGraphCategory, string> = {
-    core: 'from-amber-500 to-orange-500',
-    body: 'from-red-500 to-pink-500',
-    mind: 'from-neutral-800 to-neutral-700',
-    spirit: 'from-neutral-800 to-neutral-700',
-    shadow: 'from-neutral-800 to-neutral-700',
-    'integral-theory': 'from-neutral-800 to-neutral-700',
-  };
-
-  const moduleColorHex: Record<ILPGraphCategory, string> = {
-    core: '#F59E0B',
-    body: '#EF4444',
-    mind: '#3B82F6',
-    spirit: '#8B5CF6',
-    shadow: '#64748B',
-    'integral-theory': '#14B8A6',
-  };
-
-  const difficultyLabel: Record<DifficultyLevel, string> = {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    advanced: 'Advanced',
-    ultra: 'Ultra',
-  };
-
-  const difficultyColor: Record<DifficultyLevel, string> = {
-    beginner: 'text-green-400 bg-green-900/30 border-green-700/50',
-    intermediate: 'text-yellow-400 bg-yellow-900/30 border-yellow-700/50',
-    advanced: 'text-red-400 bg-red-900/30 border-red-700/50',
-    ultra: 'text-purple-400 bg-purple-900/30 border-purple-700/50',
-  };
-
-  const getScoreBadge = (score: number) => {
-    if (score >= 90) return { label: 'Master', emoji: '🏆', color: 'gold' };
-    if (score >= 80) return { label: 'Expert', emoji: '⭐', color: 'cyan' };
-    if (score >= 70) return { label: 'Proficient', emoji: '✓', color: 'green' };
-    if (score >= 60) return { label: 'Good', emoji: '👍', color: 'blue' };
-    return { label: 'Keep Learning', emoji: '🎓', color: 'purple' };
-  };
-
-  const categoryStats = getCategoryStats();
-
   return (
     <TabShell 
       tab="quiz"
-      subtitle="Test and expand your integral mastery"
+      subtitle="Deepen your integral understanding through contemplative inquiry"
     >
       <div className="w-full">
-      {/* Confetti effect */}
-      {showConfetti && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          {[...Array(30)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-2 h-2 bg-yellow-400 rounded-full animate-bounce"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `-10px`,
-                animation: `fall ${2 + Math.random()}s linear forwards`,
-                animationDelay: `${Math.random() * 0.5}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
+        <h1 className="text-3xl md:text-4xl font-serif font-medium mb-2 text-stone-100">
+          ILP Mastery Path
+        </h1>
+        <p className="text-stone-500 mb-8">Explore and integrate the dimensions of Integral Life Practice</p>
 
-      <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-        ILP Mastery Game
-      </h1>
-      <p className="text-slate-400 mb-8">Build mastery across all dimensions of Integral Life Practice</p>
+        {step === 'menu' && (
+          <MissionControlHub
+            onStartQuiz={(category, difficulty, numQuestions) => {
+              setSelectedCategory(category);
+              setSelectedDifficulty(difficulty);
+              setNumQuestions(numQuestions);
+              startQuiz();
+            }}
+            stats={stats}
+          />
+        )}
 
-      {step === 'menu' && (
-        <MissionControlHub
-          onStartQuiz={(category, difficulty, numQuestions) => {
-            setSelectedCategory(category);
-            setSelectedDifficulty(difficulty);
-            setNumQuestions(numQuestions);
-            startQuiz();
-          }}
-          stats={stats}
-        />
-      )}
+        {step === 'quiz' && currentQuestion && currentSession && (
+          <ThemedQuizEnvironment category={currentSession.category}>
+            <div className="max-w-2xl mx-auto p-6">
+              <EnhancedQuestionCard
+                question={currentQuestion}
+                difficulty={currentSession.difficulty}
+                questionNumber={currentSession.currentQuestionIndex + 1}
+                totalQuestions={quizQuestions.length}
+                moduleColor={moduleColorHex[currentSession.category]}
+                onAnswerSelect={selectAnswer}
+              />
 
-      {step === 'quiz' && currentQuestion && currentSession && (
-        <ThemedQuizEnvironment category={currentSession.category}>
-          <div className="max-w-3xl mx-auto p-6">
-            <EnhancedQuestionCard
-              question={currentQuestion}
-              difficulty={currentSession.difficulty}
-              questionNumber={currentSession.currentQuestionIndex + 1}
-              totalQuestions={quizQuestions.length}
-              moduleColor={moduleColorHex[currentSession.category]}
-              onAnswerSelect={selectAnswer}
-            />
+              {/* Explanation Modal */}
+              {showExplanation && selectedAnswerId && (
+                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                  <div className="bg-stone-900 rounded-xl border border-stone-800 max-w-xl w-full p-8 space-y-6">
+                    {/* Result Indicator */}
+                    <div className="flex items-center gap-3">
+                      {(() => {
+                        const isCorrect = currentQuestion.answers.find(a => a.id === selectedAnswerId)?.isCorrect;
+                        return isCorrect ? (
+                          <>
+                            <div 
+                              className="w-10 h-10 rounded-lg flex items-center justify-center"
+                              style={{ background: `${moduleColorHex[currentSession.category]}30` }}
+                            >
+                              <span className="text-lg" style={{ color: moduleColorHex[currentSession.category] }}>✓</span>
+                            </div>
+                            <span className="text-lg font-medium text-stone-200">Correct</span>
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-10 h-10 rounded-lg bg-stone-800 flex items-center justify-center">
+                              <span className="text-lg text-stone-400">✗</span>
+                            </div>
+                            <span className="text-lg font-medium text-stone-300">Not quite</span>
+                          </>
+                        );
+                      })()}
+                    </div>
 
-            {/* Explanation Modal */}
-            {showExplanation && selectedAnswerId && (
-              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" style={{ pointerEvents: 'auto' }}>
-                <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-neutral-700/50 max-w-2xl w-full p-8 shadow-2xl space-y-6" style={{ pointerEvents: 'auto' }}>
-                  {/* Result Indicator */}
-                  <div className="flex items-center gap-3">
-                    {(() => {
-                      const isCorrect = currentQuestion.answers.find(a => a.id === selectedAnswerId)?.isCorrect;
-                      return isCorrect ? (
+                    {/* Explanation */}
+                    <div>
+                      <h3 className="text-sm font-medium text-stone-500 uppercase tracking-wider mb-3">Understanding</h3>
+                      <p className="text-stone-300 leading-relaxed">{currentQuestion.correctExplanation}</p>
+                    </div>
+
+                    {/* Continue Button */}
+                    <button
+                      onClick={continueToNextQuestion}
+                      type="button"
+                      disabled={isProcessing}
+                      className={`w-full mt-4 px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
+                        isProcessing
+                          ? 'opacity-50 cursor-not-allowed bg-stone-800 text-stone-500'
+                          : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600 cursor-pointer'
+                      }`}
+                    >
+                      {isProcessing ? (
                         <>
-                          <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                            <span className="text-2xl">✓</span>
-                          </div>
-                          <span className="text-xl font-bold text-green-400">Correct!</span>
+                          <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" />
+                          Processing...
                         </>
                       ) : (
                         <>
-                          <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                            <span className="text-2xl">✗</span>
-                          </div>
-                          <span className="text-xl font-bold text-red-400">Incorrect</span>
+                          Continue
+                          <ChevronRight size={18} />
                         </>
-                      );
-                    })()}
+                      )}
+                    </button>
                   </div>
-
-                  {/* Explanation of Correct Answer */}
-                  <div>
-                    <h3 className="text-lg font-semibold mb-3 text-neutral-300">Explanation</h3>
-                    <p className="text-slate-200 leading-relaxed">{currentQuestion.correctExplanation}</p>
-                  </div>
-
-                  {/* Continue Button */}
-                  <button
-                    onClick={continueToNextQuestion}
-                    type="button"
-                    disabled={isProcessing}
-                    className={`w-full mt-6 px-6 py-3 bg-gradient-to-r from-neutral-700 to-neutral-600 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
-                      isProcessing
-                        ? 'opacity-50 cursor-not-allowed'
-                        : 'hover:from-neutral-600 hover:to-neutral-500 cursor-pointer active:scale-95 hover:shadow-lg hover:shadow-neutral-500/30'
-                    }`}
-                    style={{ pointerEvents: isProcessing ? 'none' : 'auto' }}
-                  >
-                    {isProcessing ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Processing...
-                      </>
-                    ) : (
-                      <>
-                        {currentSession && currentSession.currentQuestionIndex < quizQuestions.length - 1
-                          ? 'Next Question'
-                          : 'See Results'
-                        }
-                        <ChevronRight size={20} />
-                      </>
-                    )}
-                  </button>
                 </div>
-              </div>
-            )}
-          </div>
-        </ThemedQuizEnvironment>
-      )}
+              )}
+            </div>
+          </ThemedQuizEnvironment>
+        )}
 
-      {step === 'results' && results && (
-        <MissionDebrief
-          result={results}
-          moduleColor={moduleColorHex[results.category]}
-          onRetry={resetQuiz}
-          onReviewAnswers={() => {
-            const q = getQuizQuestions(results.category, results.difficulty, results.totalQuestions);
-            setStep('review');
-          }}
-        />
-      )}
+        {step === 'results' && results && (
+          <div className="py-8">
+            <MissionDebrief
+              result={results}
+              moduleColor={moduleColorHex[results.category]}
+              onRetry={resetQuiz}
+              onReviewAnswers={goToReview}
+            />
+          </div>
+        )}
+
+        {step === 'review' && results && (
+          <div className="max-w-2xl mx-auto space-y-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-serif text-stone-200">Review Session</h2>
+              <button
+                onClick={resetQuiz}
+                className="text-sm text-stone-500 hover:text-stone-300 transition-colors"
+              >
+                Return to Menu
+              </button>
+            </div>
+
+            {/* Review Navigation */}
+            <div className="flex items-center justify-between text-sm text-stone-500">
+              <button
+                onClick={() => setReviewIndex(Math.max(0, reviewIndex - 1))}
+                disabled={reviewIndex === 0}
+                className="flex items-center gap-1 disabled:opacity-30 hover:text-stone-300 transition-colors"
+              >
+                <ChevronLeft size={16} />
+                Previous
+              </button>
+              <span>Question {reviewIndex + 1} of {results.answers.length}</span>
+              <button
+                onClick={() => setReviewIndex(Math.min(results.answers.length - 1, reviewIndex + 1))}
+                disabled={reviewIndex === results.answers.length - 1}
+                className="flex items-center gap-1 disabled:opacity-30 hover:text-stone-300 transition-colors"
+              >
+                Next
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            {/* Review Content */}
+            {(() => {
+              const answer = results.answers[reviewIndex];
+              const question = ilpGraphQuizzes.find(q => q.id === answer.questionId);
+              if (!question) return null;
+
+              const selectedAnswer = question.answers.find(a => a.id === answer.selectedAnswerId);
+              const correctAnswer = question.answers.find(a => a.isCorrect);
+
+              return (
+                <div className="bg-stone-900/40 rounded-xl p-6 border border-stone-800/50 space-y-6">
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span 
+                        className={`text-xs font-medium px-2 py-1 rounded ${
+                          answer.isCorrect 
+                            ? 'bg-green-900/30 text-green-400' 
+                            : 'bg-stone-800 text-stone-400'
+                        }`}
+                      >
+                        {answer.isCorrect ? 'Correct' : 'Incorrect'}
+                      </span>
+                      <span className="text-xs text-stone-600">{categoryLabel[question.category]}</span>
+                    </div>
+                    <h3 className="text-lg font-serif text-stone-200 leading-relaxed">
+                      {question.question}
+                    </h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <div className="text-xs text-stone-500 mb-1">Your answer</div>
+                      <div className={`p-3 rounded-lg border ${
+                        answer.isCorrect 
+                          ? 'bg-green-900/20 border-green-800/50 text-stone-200' 
+                          : 'bg-stone-800/50 border-stone-700 text-stone-400'
+                      }`}>
+                        {selectedAnswer?.text}
+                      </div>
+                    </div>
+
+                    {!answer.isCorrect && correctAnswer && (
+                      <div>
+                        <div className="text-xs text-stone-500 mb-1">Correct answer</div>
+                        <div className="p-3 rounded-lg bg-green-900/20 border border-green-800/50 text-stone-200">
+                          {correctAnswer.text}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-stone-500 uppercase tracking-wider mb-2">Explanation</div>
+                    <p className="text-stone-400 leading-relaxed text-sm">
+                      {question.correctExplanation}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
       </div>
     </TabShell>
   );
