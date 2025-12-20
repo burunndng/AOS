@@ -15,11 +15,11 @@ import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAt
 
 // Initialize the Google AI client
 // FIX: Initialize GoogleGenAI with apiKey from environment variables as per guidelines.
-const apiKey = process.env.API_KEY;
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
 if (!apiKey) {
-  throw new Error('API_KEY environment variable is not set');
+  console.warn('VITE_GEMINI_API_KEY or VITE_OPENROUTER_API_KEY not set - some features may not work');
 }
-const ai = new GoogleGenAI({ apiKey });
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 // Initialize OpenRouter client for fallback (lazy initialization)
 let openRouter: OpenAI | null = null;
@@ -123,6 +123,9 @@ async function callGeminiFallback(
   maxTokens: number = 2000
 ): Promise<string> {
   try {
+    if (!ai) {
+      throw new Error('Gemini API not initialized - API key not configured');
+    }
     const response = await ai.models.generateContent({
       model,
       contents: prompt,
@@ -180,6 +183,9 @@ async function safeGeminiCall(
     wizardName,
     model,
     async (primaryModel) => {
+      if (!ai) {
+        throw new Error('Gemini API not initialized - API key not configured');
+      }
       const response = await ai.models.generateContent({
         model: primaryModel,
         contents: prompt,
@@ -274,6 +280,9 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
                 },
                 async (fallbackModel) => {
                     try {
+                        if (!ai) {
+                            throw new Error('Gemini API not initialized - API key not configured');
+                        }
                         const response = await ai.models.generateContent({
                             model: 'gemini-2.5-pro',
                             contents: prompt,
