@@ -1,15 +1,9 @@
 import React, { useState } from 'react';
 import { FileText, Download, AlertCircle, CheckCircle } from 'lucide-react';
+import { ReportState } from '../types';
 
 interface PrintReportTabProps {
   userId: string;
-}
-
-interface ReportState {
-  status: 'idle' | 'generating' | 'success' | 'error';
-  progress: number;
-  data: any | null;
-  error: string | null;
 }
 
 /**
@@ -64,12 +58,15 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
   });
 
   /**
-   * BUG: This function has progress tracking issues
-   * - Progress gets stuck at 95% when errors occur
-   * - The finally block clears the interval but doesn't set progress to 100%
-   * - Error state doesn't gracefully recover
+   * FIXED: Generate report with proper progress tracking and error handling
+   * - Progress always reaches 100% regardless of success or failure
+   * - Graceful error recovery with clear user feedback
+   * - Enhanced logging for debugging
+   * - State properly reflects all outcomes
    */
   const handleGenerateReport = async () => {
+    console.log('[PrintReportTab] Starting report generation for userId:', userId);
+    
     setState({
       status: 'generating',
       progress: 0,
@@ -77,7 +74,7 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
       error: null
     });
 
-    // Simulate progress with interval
+    // Simulate progress with interval (stops at 95% to allow final update)
     const progressInterval = setInterval(() => {
       setState(prev => {
         if (prev.progress < 95) {
@@ -89,30 +86,44 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
 
     try {
       // Step 1: Call Deepseek API
+      console.log('[PrintReportTab] Calling Deepseek API...');
       const rawData = await callDeepseekReport(userId);
+      console.log('[PrintReportTab] Deepseek API call successful');
       
       // Step 2: Redact and summarize
+      console.log('[PrintReportTab] Processing data...');
       const processedData = await redactAndSummarizeData(rawData);
+      console.log('[PrintReportTab] Data processing successful');
       
-      // Success path
+      // FIXED: Clear interval before final state update
+      clearInterval(progressInterval);
+      
+      // Success path - progress reaches 100%
       setState({
         status: 'success',
         progress: 100,
         data: processedData,
         error: null
       });
+      
+      console.log('[PrintReportTab] Report generation completed successfully');
     } catch (error) {
-      // BUG: Progress doesn't reach 100% on error
-      // BUG: User flow is halted without clear recovery path
-      setState(prev => ({
-        ...prev,
-        status: 'error',
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
-        // BUG: progress stays at 95% instead of completing
-      }));
-    } finally {
+      // FIXED: Graceful error handling with complete progress
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      console.error('[PrintReportTab] Error during report generation:', errorMessage);
+      
+      // FIXED: Clear interval before error state update
       clearInterval(progressInterval);
-      // BUG: Should set progress to 100% here regardless of success/failure
+      
+      // FIXED: Progress reaches 100% even on error, with proper error state
+      setState({
+        status: 'error',
+        progress: 100,
+        data: null,
+        error: errorMessage
+      });
+      
+      console.log('[PrintReportTab] Report generation failed but progress completed');
     }
   };
 
@@ -154,8 +165,8 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
             )}
           </button>
 
-          {/* Progress Bar */}
-          {state.status === 'generating' && (
+          {/* Progress Bar - Enhanced with better completion feedback */}
+          {(state.status === 'generating' || (state.progress > 0 && state.progress < 100)) && (
             <div className="mt-6 max-w-md mx-auto">
               <div className="w-full bg-slate-700 rounded-full h-2.5">
                 <div
@@ -163,24 +174,38 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
                   style={{ width: `${state.progress}%` }}
                 ></div>
               </div>
-              <p className="text-sm text-slate-400 mt-2">{state.progress}% complete</p>
+              <p className="text-sm text-slate-400 mt-2">
+                {state.progress}% complete
+                {state.progress === 100 && state.status === 'generating' && ' - Finalizing...'}
+              </p>
             </div>
           )}
 
-          {/* Error Message */}
+          {/* Error Message - Enhanced with better recovery UX */}
           {state.status === 'error' && (
             <div className="mt-6 max-w-md mx-auto bg-red-900/30 border border-red-500/50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-red-400 mb-2">
                 <AlertCircle size={20} />
-                <span className="font-semibold">Error</span>
+                <span className="font-semibold">Report Generation Failed</span>
               </div>
-              <p className="text-sm text-red-300">{state.error}</p>
-              <button
-                onClick={handleGenerateReport}
-                className="mt-3 text-sm text-red-400 hover:text-red-300 underline"
-              >
-                Try again
-              </button>
+              <p className="text-sm text-red-300 mb-3">{state.error}</p>
+              <p className="text-xs text-slate-400 mb-3">
+                The operation completed but encountered an issue. You can try again or contact support if the problem persists.
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleGenerateReport}
+                  className="text-sm bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded transition"
+                >
+                  Try Again
+                </button>
+                <button
+                  onClick={() => setState({ status: 'idle', progress: 0, data: null, error: null })}
+                  className="text-sm bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded transition"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           )}
 
