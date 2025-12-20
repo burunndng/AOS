@@ -1,18 +1,16 @@
-
-// FIX: Add file content for components/ShadowToolsTab.tsx
 import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
 import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 
 interface ShadowToolsTabProps {
-  onStart321: () => void; // Start new 321 session
-  onResume321: (linkedInsightId?: string) => void; // Resume 321 draft
-  onStartIFS: () => void; // Start new IFS session
-  onResumeIFS: (linkedInsightId?: string) => void; // Resume IFS draft
-  onStartMemoryRecon: () => void; // Start new Memory Reconsolidation session
-  onResumeMemoryRecon: (linkedInsightId?: string) => void; // Resume Memory Reconsolidation draft
-  onStartShadowJournal: () => void; // Start new Shadow Journaling session
+  onStart321: () => void;
+  onResume321: (linkedInsightId?: string) => void;
+  onStartIFS: () => void;
+  onResumeIFS: (linkedInsightId?: string) => void;
+  onStartMemoryRecon: () => void;
+  onResumeMemoryRecon: (linkedInsightId?: string) => void;
+  onStartShadowJournal: () => void;
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
@@ -23,32 +21,107 @@ interface ShadowToolsTabProps {
   draftIFSSession: IFSSession | null;
   draftMemoryRecon: MemoryReconsolidationDraft | null;
   setDraft321Session: (draft: Partial<ThreeTwoOneSession> | null) => void;
-  // FIX: Renamed prop `setDraftIFSSession` to `setDraftIFS` to match the state setter in `App.tsx`.
   setDraftIFS: (draft: IFSSession | null) => void;
   partsLibrary: IFSPart[];
-  markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void; // NEW
+  markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   draftMemoryRecon?: MemoryReconsolidationSession | null;
   onOpenEnergyWorkGuide: () => void;
 }
 
-const ToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string }) => (
-    <div className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 flex flex-col" role="region" aria-label={ariaLabel}>
-        <div className="flex items-center gap-4 mb-3">
-            {icon}
-            <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
-        </div>
-        <p className="text-slate-400 mb-5 flex-grow">{description}</p>
-        <div className="flex gap-4">
-          <button onClick={() => onStart()} className="btn-luminous px-4 py-2 rounded-md font-medium transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
-            Start New
+const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string }) => (
+  <div className="group relative bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10" role="region" aria-label={ariaLabel}>
+    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    <div className="relative z-10">
+      <div className="flex items-center gap-4 mb-3">
+        {icon}
+        <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
+      </div>
+      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
+      <div className="flex gap-4">
+        <button onClick={() => onStart()} className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
+          Start New
+        </button>
+        {hasDraft && (
+          <button onClick={() => onResume(draftLinkedInsightId)} className="bg-slate-800 hover:bg-slate-700 border border-purple-500/30 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
+            Resume Draft
           </button>
-          {hasDraft && (
-            <button onClick={() => onResume(draftLinkedInsightId)} className="bg-slate-600/80 hover:bg-slate-700 text-white px-4 py-2 rounded-md font-medium transition text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
-              Resume Draft
-            </button>
-          )}
-        </div>
+        )}
+      </div>
     </div>
+  </div>
+);
+
+const SpiralWebPattern = () => (
+  <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="shadow-spiral" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(168, 85, 247, 0.06)"
+          strokeWidth="0.5"
+          transform="rotate(0, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(99, 102, 241, 0.05)"
+          strokeWidth="0.5"
+          transform="rotate(45, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(168, 85, 247, 0.04)"
+          strokeWidth="0.5"
+          transform="rotate(90, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(99, 102, 241, 0.03)"
+          strokeWidth="0.5"
+          transform="rotate(135, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(168, 85, 247, 0.04)"
+          strokeWidth="0.5"
+          transform="rotate(180, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(99, 102, 241, 0.03)"
+          strokeWidth="0.5"
+          transform="rotate(225, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(168, 85, 247, 0.04)"
+          strokeWidth="0.5"
+          transform="rotate(270, 100, 100)"
+        />
+        <path
+          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
+          fill="none"
+          stroke="rgba(99, 102, 241, 0.03)"
+          strokeWidth="0.5"
+          transform="rotate(315, 100, 100)"
+        />
+        <circle cx="100" cy="100" r="3" fill="rgba(168, 85, 247, 0.08)" />
+      </pattern>
+      <radialGradient id="shadow-glow" cx="50%" cy="0%" r="80%" fx="50%" fy="0%">
+        <stop offset="0%" stopColor="rgba(168, 85, 247, 0.06)" />
+        <stop offset="50%" stopColor="rgba(99, 102, 241, 0.03)" />
+        <stop offset="100%" stopColor="rgba(168, 85, 247, 0)" />
+      </radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#shadow-spiral)" />
+    <rect width="100%" height="100%" fill="url(#shadow-glow)" />
+  </svg>
 );
 
 export default function ShadowToolsTab({
@@ -71,197 +144,223 @@ export default function ShadowToolsTab({
   onOpenEnergyWorkGuide,
 }: ShadowToolsTabProps) {
   return (
-    <div className="space-y-6 sm:space-y-8">
-       <header>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Shadow Tools</h1>
-        <p className="text-sm sm:text-base text-slate-400 mt-2">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
-      </header>
-
-      <SectionDivider />
-
-      <div className="flex justify-center my-6">
-        <img src="https://files.catbox.moe/sjd9bx.gif" alt="Shadow Tools" className="w-full max-w-2xl rounded-lg" />
+    <div className="relative min-h-screen">
+      {/* Background Pattern Layer */}
+      <div className="absolute inset-0 overflow-hidden rounded-xl">
+        <SpiralWebPattern />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <ToolCard
-          icon={<GitMerge size={28} className="text-purple-400"/>}
-          title="3-2-1 Process"
-          description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
-          onStart={() => onStart321()}
-          onResume={(linkedInsightId) => onResume321(linkedInsightId)}
-          hasDraft={!!draft321Session}
-          draftLinkedInsightId={draft321Session?.linkedInsightId}
-          ariaLabel="3-2-1 Shadow Process tool"
-        />
-        <ToolCard
-          icon={<Users size={28} className="text-purple-400"/>}
-          title="Internal Family Systems"
-          description="Connect with your internal 'parts' with curiosity and compassion to understand their positive intent."
-          onStart={() => onStartIFS()}
-          onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
-          hasDraft={!!draftIFSSession}
-          draftLinkedInsightId={draftIFSSession?.linkedInsightId}
-          ariaLabel="Internal Family Systems (IFS) tool"
-        />
-        <ToolCard
-          icon={<Brain size={28} className="text-purple-400"/>}
-          title="Memory Reconsolidation"
-          description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions, then anchor the shift."
-          onStart={() => onStartMemoryRecon()}
-          onResume={(linkedInsightId) => onResumeMemoryRecon(linkedInsightId)}
-          hasDraft={!!draftMemoryRecon}
-          draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
-          ariaLabel="Memory Reconsolidation tool"
-        />
-        <div className="bg-gradient-to-br from-purple-900/30 to-indigo-900/30 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
-          <div className="flex items-center gap-4 mb-3">
-            <BookOpen size={32} className="text-purple-400"/>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
-            <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold">Structured Exercises + AI Reflection</span>
-          </div>
-          <p className="text-slate-300 mb-5 flex-grow">
-            Work with 6 structured shadow journaling exercises (Projection Inventory, Golden Shadow, Trigger Tracking, Shame Archaeology, Letter to Shadow, Integration Statement).
-            Complete guided prompts and receive an AI reflection that acknowledges, mirrors, inquires, and returns agency.
-          </p>
-          <button
-            onClick={() => onStartShadowJournal()}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
-            aria-label="Start new Shadow Journaling session"
-          >
-            Start Shadow Journaling
-          </button>
-        </div>
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-lg p-6 flex flex-col lg:col-span-3">
-          <div className="flex items-center gap-4 mb-3">
-            <MessageCircle size={32} className="text-neutral-400"/>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
-            <span className="text-xs bg-neutral-500/20 text-neutral-300 px-2 py-1 rounded-full font-semibold">AI Chatbot</span>
-          </div>
-          <p className="text-slate-300 mb-5 flex-grow">
-            Explore how you show up in different relationships through an interactive conversation.
-            Identify reactive patterns across romantic, family, work, and social contexts. Uncover the unconscious
-            fears and needs driving your automatic behaviors.
-          </p>
-          <button
-            onClick={() => setActiveWizard('relational')}
-            className="btn-luminous px-6 py-2 rounded-md font-semibold transition text-sm self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
-            aria-label="Start Relational Pattern Tracker conversation"
-          >
-            Start Conversation
-          </button>
-        </div>
-      </div>
+      {/* Ambient Glow Effects */}
+      <div className="absolute top-0 left-1/3 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-            <Eye size={20} className="text-purple-300" /> Recent Shadow Sessions
-          </h3>
-          <span className="text-xs bg-purple-500/20 text-purple-200 px-2 py-1 rounded-full font-semibold">
-            Local Only
-          </span>
+      {/* Content */}
+      <div className="relative z-10 space-y-6 sm:space-y-8 p-1">
+        <header className="relative">
+          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-indigo-600 rounded-full" />
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-purple-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent tracking-tighter pl-4">Shadow Tools</h1>
+          <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
+        </header>
+
+        <SectionDivider />
+
+        <div className="flex justify-center my-6">
+          <img src="https://files.catbox.moe/sjd9bx.gif" alt="Shadow Tools" className="w-full max-w-2xl rounded-lg border border-purple-500/20" />
         </div>
-        {shadowSessionHistory.length === 0 ? (
-          <p className="text-slate-400 text-sm">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
-        ) : (
-          <div className="space-y-3">
-            {shadowSessionHistory.slice(-5).reverse().map(session => (
-              <div
-                key={session.id}
-                className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-4 flex flex-col gap-1"
-              >
-                <div className="flex items-center justify-between text-sm text-slate-400">
-                  <span>{new Date(session.createdAt).toLocaleDateString()}</span>
-                  <span className="capitalize bg-slate-700/60 text-slate-200 px-2 py-0.5 rounded-full text-xs">{session.exercisePhase}</span>
-                </div>
-                <div className="text-slate-100 font-semibold">{session.exerciseName}</div>
-                {session.crisisLevel !== 'none' && (
-                  <div className="text-amber-300 text-xs flex items-center gap-1 mt-1">
-                    <span>⚠️</span> Support resources shown
-                  </div>
-                )}
-                <div className="flex items-center justify-between mt-3 text-sm">
-                  <span className="text-slate-400">
-                    {session.wordToCarry ? `Word: ${session.wordToCarry}` : 'View entry & reflection'}
-                  </span>
-                  <button
-                    onClick={() => onViewShadowSession(session)}
-                    className="text-purple-300 hover:text-purple-200 font-semibold text-xs focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-purple-300"
-                    aria-label={`View ${session.exerciseName} session from ${new Date(session.createdAt).toLocaleDateString()}`}
-                  >
-                    Open
-                  </button>
-                </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <ShadowToolCard
+            icon={<GitMerge size={28} className="text-purple-400"/>}
+            title="3-2-1 Process"
+            description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
+            onStart={() => onStart321()}
+            onResume={(linkedInsightId) => onResume321(linkedInsightId)}
+            hasDraft={!!draft321Session}
+            draftLinkedInsightId={draft321Session?.linkedInsightId}
+            ariaLabel="3-2-1 Shadow Process tool"
+          />
+          <ShadowToolCard
+            icon={<Users size={28} className="text-indigo-400"/>}
+            title="Internal Family Systems"
+            description="Connect with your internal 'parts' with curiosity and compassion to understand their positive intent."
+            onStart={() => onStartIFS()}
+            onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
+            hasDraft={!!draftIFSSession}
+            draftLinkedInsightId={draftIFSSession?.linkedInsightId}
+            ariaLabel="Internal Family Systems (IFS) tool"
+          />
+          <ShadowToolCard
+            icon={<Brain size={28} className="text-purple-400"/>}
+            title="Memory Reconsolidation"
+            description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions, then anchor the shift."
+            onStart={() => onStartMemoryRecon()}
+            onResume={(linkedInsightId) => onResumeMemoryRecon(linkedInsightId)}
+            hasDraft={!!draftMemoryRecon}
+            draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
+            ariaLabel="Memory Reconsolidation tool"
+          />
+          
+          {/* Shadow Journaling - Full Width Card */}
+          <div className="relative bg-gradient-to-br from-purple-950/40 to-indigo-950/40 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-indigo-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <BookOpen size={32} className="text-purple-400"/>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
+                <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">Structured Exercises + AI Reflection</span>
               </div>
-            ))}
+              <p className="text-slate-300 mb-5 flex-grow">
+                Work with 6 structured shadow journaling exercises (Projection Inventory, Golden Shadow, Trigger Tracking, Shame Archaeology, Letter to Shadow, Integration Statement).
+                Complete guided prompts and receive an AI reflection that acknowledges, mirrors, inquires, and returns agency.
+              </p>
+              <button
+                onClick={() => onStartShadowJournal()}
+                className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                aria-label="Start new Shadow Journaling session"
+              >
+                Start Shadow Journaling
+              </button>
+            </div>
           </div>
-        )}
-      </div>
+          
+          {/* Relational Pattern Tracker - Full Width Card */}
+          <div className="relative bg-gradient-to-br from-indigo-950/40 to-purple-950/40 border-2 border-indigo-500/40 rounded-lg p-6 flex flex-col lg:col-span-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-purple-500/5" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <MessageCircle size={32} className="text-indigo-400"/>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
+                <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full font-semibold border border-indigo-500/30">AI Chatbot</span>
+              </div>
+              <p className="text-slate-300 mb-5 flex-grow">
+                Explore how you show up in different relationships through an interactive conversation.
+                Identify reactive patterns across romantic, family, work, and social contexts. Uncover the unconscious
+                fears and needs driving your automatic behaviors.
+              </p>
+              <button
+                onClick={() => setActiveWizard('relational')}
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm self-start shadow-md hover:shadow-indigo-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                aria-label="Start Relational Pattern Tracker conversation"
+              >
+                Start Conversation
+              </button>
+            </div>
+          </div>
+        </div>
 
-      {memoryReconHistory.length > 0 && (
-        <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        {/* Recent Shadow Sessions */}
+        <div className="bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-semibold text-slate-100">Recent Memory Reconsolidation Sessions</h3>
-            <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded-full font-semibold">Shift Metrics</span>
+            <h3 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
+              <Eye size={20} className="text-purple-400" /> Recent Shadow Sessions
+            </h3>
+            <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
+              Local Only
+            </span>
           </div>
-          <div className="grid gap-3">
-            {memoryReconHistory.slice(-3).reverse().map(session => {
-              const belief = session.implicitBeliefs?.[0]?.belief || 'Unnamed belief';
-              const baseline = session.baselineIntensity || 1;
-              const shiftRaw = session.completionSummary?.intensityShift ?? 0;
-              const shiftPercent = baseline ? Math.round((shiftRaw / baseline) * 100) : 0;
-              const completion = session.completedAt ? new Date(session.completedAt).toLocaleDateString() : new Date(session.date).toLocaleDateString();
-              return (
-                <div key={session.id} className="bg-slate-800/40 border border-slate-700/70 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <div className="text-sm text-slate-400 uppercase tracking-wide">{completion}</div>
-                    <div className="text-lg font-semibold text-slate-100">{belief}</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      Integration: {session.completionSummary?.selectedPractices.map(p => p.practiceName).join(', ') || '—'}
-                    </div>
+          {shadowSessionHistory.length === 0 ? (
+            <p className="text-slate-400 text-sm">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
+          ) : (
+            <div className="space-y-3">
+              {shadowSessionHistory.slice(-5).reverse().map(session => (
+                <div
+                  key={session.id}
+                  className="bg-slate-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col gap-1 transition-all duration-300 hover:border-purple-400/40"
+                >
+                  <div className="flex items-center justify-between text-sm text-slate-400">
+                    <span>{new Date(session.createdAt).toLocaleDateString()}</span>
+                    <span className="capitalize bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full text-xs border border-purple-500/30">{session.exercisePhase}</span>
                   </div>
-                  <div className="flex items-center gap-6">
-                    <div>
-                      <div className="text-xs text-slate-400">Baseline</div>
-                      <div className="text-lg font-semibold text-amber-300">{baseline}/10</div>
+                  <div className="text-slate-100 font-semibold">{session.exerciseName}</div>
+                  {session.crisisLevel !== 'none' && (
+                    <div className="text-amber-300 text-xs flex items-center gap-1 mt-1">
+                      <span>⚠️</span> Support resources shown
                     </div>
+                  )}
+                  <div className="flex items-center justify-between mt-3 text-sm">
+                    <span className="text-slate-400">
+                      {session.wordToCarry ? `Word: ${session.wordToCarry}` : 'View entry & reflection'}
+                    </span>
+                    <button
+                      onClick={() => onViewShadowSession(session)}
+                      className="text-purple-400 hover:text-purple-300 font-semibold text-xs transition-colors focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-purple-300"
+                      aria-label={`View ${session.exerciseName} session from ${new Date(session.createdAt).toLocaleDateString()}`}
+                    >
+                      Open
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Memory Reconsolidation History */}
+        {memoryReconHistory.length > 0 && (
+          <div className="bg-slate-900/60 border border-indigo-500/30 rounded-lg p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-slate-100">Recent Memory Reconsolidation Sessions</h3>
+              <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded-full font-semibold border border-emerald-500/30">Shift Metrics</span>
+            </div>
+            <div className="grid gap-3">
+              {memoryReconHistory.slice(-3).reverse().map(session => {
+                const belief = session.implicitBeliefs?.[0]?.belief || 'Unnamed belief';
+                const baseline = session.baselineIntensity || 1;
+                const shiftRaw = session.completionSummary?.intensityShift ?? 0;
+                const shiftPercent = baseline ? Math.round((shiftRaw / baseline) * 100) : 0;
+                const completion = session.completedAt ? new Date(session.completedAt).toLocaleDateString() : new Date(session.date).toLocaleDateString();
+                return (
+                  <div key={session.id} className="bg-slate-900/50 border border-indigo-500/20 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 hover:border-indigo-400/40">
                     <div>
-                      <div className="text-xs text-slate-400">Shift</div>
-                      <div className={`text-lg font-semibold ${shiftPercent >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
-                        {shiftPercent >= 0 ? `-${shiftPercent}%` : `+${Math.abs(shiftPercent)}%`}
+                      <div className="text-sm text-slate-400 uppercase tracking-wide">{completion}</div>
+                      <div className="text-lg font-semibold text-slate-100">{belief}</div>
+                      <div className="text-xs text-slate-400 mt-1">
+                        Integration: {session.completionSummary?.selectedPractices.map(p => p.practiceName).join(', ') || '—'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div>
+                        <div className="text-xs text-slate-400">Baseline</div>
+                        <div className="text-lg font-semibold text-amber-400">{baseline}/10</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-400">Shift</div>
+                        <div className={`text-lg font-semibold ${shiftPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {shiftPercent >= 0 ? `-${shiftPercent}%` : `+${Math.abs(shiftPercent)}%`}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
+        )}
+
+        {/* Easter Egg: Energy Work Guide */}
+        <div className="border-t border-purple-500/20 pt-6 mt-6">
+          <button
+            onClick={onOpenEnergyWorkGuide}
+            className="w-full group"
+          >
+            <div className="bg-gradient-to-br from-purple-950/30 to-indigo-950/30 border border-purple-500/30 hover:border-purple-400/60 rounded-lg p-4 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10">
+              <p className="text-purple-400 font-semibold group-hover:text-purple-300 transition text-left text-sm">Energy Work Guide</p>
+              <p className="text-slate-400 text-xs text-left">Coming soon...</p>
+            </div>
+          </button>
         </div>
-      )}
 
-      {/* Easter Egg: Energy Work Guide */}
-      <div className="border-t border-slate-700 pt-6 mt-6">
-        <button
-          onClick={onOpenEnergyWorkGuide}
-          className="w-full group"
-        >
-          <div className="bg-gradient-to-br from-purple-900/20 to-indigo-900/20 border border-purple-500/30 hover:border-purple-500/60 rounded-lg p-4 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20">
-            <p className="text-purple-300 font-semibold group-hover:text-purple-200 transition text-left text-sm">Energy Work Guide</p>
-            <p className="text-slate-400 text-xs text-left">Coming soon...</p>
-          </div>
-        </button>
+        <SectionDivider />
+
+        <section className="space-y-4 py-8">
+          <img
+            src="https://files.catbox.moe/xxid3e.png"
+            alt="Shadow Integration Map"
+            className="w-full rounded-lg shadow-lg border border-purple-500/20"
+          />
+        </section>
       </div>
-
-      <SectionDivider />
-
-      <section className="space-y-4 py-8">
-        <img
-          src="https://files.catbox.moe/xxid3e.png"
-          alt="Shadow Integration Map"
-          className="w-full rounded-lg shadow-lg border border-slate-700/50"
-        />
-      </section>
     </div>
   );
 }
