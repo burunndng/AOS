@@ -808,6 +808,8 @@ export interface QuizAnswer {
   isCorrect: boolean;
 }
 
+export type ConceptualPath = 'foundation' | 'structural' | 'operational' | 'integration';
+
 export interface QuizQuestion {
   id: string;
   type: QuizQuestionType;
@@ -820,6 +822,10 @@ export interface QuizQuestion {
   relatedNodes: string[]; // IDs of related graph nodes
   points?: number;
   tags?: string[];
+  conceptualPath?: ConceptualPath; // Learning progression layer
+  learningObjective?: string; // What concept this question illuminates
+  prerequisiteConcepts?: string[]; // Concepts to understand first
+  relatedConcepts?: string[]; // Related concepts for deeper exploration
 }
 
 export interface QuizResult {
@@ -838,6 +844,9 @@ export interface QuizResult {
     selectedAnswerId: string;
     isCorrect: boolean;
   }[];
+  conceptsMastered?: string[]; // Concepts demonstrated understanding of
+  conceptsToDeepen?: string[]; // Concepts needing more exploration
+  reflectionPrompt?: string; // Generated prompt for post-session reflection
 }
 
 export interface ILPGraphQuizSession {
