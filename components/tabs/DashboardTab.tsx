@@ -3,6 +3,7 @@ import { Sparkles, Search } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import VideoMinigame from '../shared/VideoMinigame.tsx';
+import { AQALQuadrantsVisualization } from '../visualizations/AQALQuadrantsVisualization.tsx';
 
 interface DashboardTabProps {
   openGuidedPracticeGenerator: () => void;
@@ -133,8 +134,29 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </p>
         </div>
 
-        {/* Spacer for scrolling to PDF */}
+        {/* Spacer for scrolling to visualization */}
         <div className="h-screen"></div>
+
+        {/* AQAL Quadrants Visualization Section */}
+        <div className="mt-32 max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
+            <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
+          </div>
+
+          <div className="bg-slate-900 border-2 border-slate-700 rounded-lg overflow-hidden" style={{ height: '80vh' }}>
+            <AQALQuadrantsVisualization />
+          </div>
+
+          <div className="mt-6 text-center">
+            <p className="text-slate-400 text-sm">
+              Explore the four quadrants of AQAL: Interior-Individual (I), Exterior-Individual (IT), Interior-Collective (WE), and Exterior-Collective (ITS)
+            </p>
+          </div>
+        </div>
+
+        {/* Spacer between visualization and PDF */}
+        <div className="h-32"></div>
 
         {/* The Integral Map PDF Section */}
         <div className="mt-32 max-w-4xl mx-auto">
