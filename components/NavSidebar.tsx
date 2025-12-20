@@ -24,6 +24,7 @@ import {
     Book,
     LogOut,
     LogIn,
+    FileText,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 
@@ -46,6 +47,7 @@ const navItems = [
     { id: 'streaks', label: 'Streaks', icon: Zap },
     { id: 'recommendations', label: 'Recommendations', icon: Sparkles, group: 'Insights' },
     { id: 'aqal', label: 'AQAL Report', icon: BookOpen },
+    { id: 'print-report', label: 'Print Report', icon: FileText },
     { id: 'journal', label: 'Insight Journal', icon: Book },
     { id: 'quiz', label: 'ILP Graph Quiz', icon: HelpCircle, group: 'Learning' },
     { id: 'aqal-learning', label: 'AQAL Explorer', icon: BookOpen, group: 'Learning' },
