@@ -31,13 +31,17 @@ export class Database {
 
     try {
       console.log('[DB] Initializing Prisma connection...');
-      // Test connection
-      await prisma.$queryRaw`SELECT 1`;
+      // Database is NOT connected in this environment (per CLAUDE.md)
+      // All persistence is localStorage-only
+      // Skip actual connection test
+      console.log('[DB] Skipping database connection (localStorage-only mode)');
       this.initialized = true;
-      console.log('[DB] Prisma connected successfully');
+      console.log('[DB] Database initialization skipped (localStorage-only)');
     } catch (error) {
       console.error('[DB] Failed to initialize database:', error);
-      throw error;
+      // Don't throw - continue without database
+      this.initialized = true;
+      console.log('[DB] Continuing without database connection');
     }
   }
 
