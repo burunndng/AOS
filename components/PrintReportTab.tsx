@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileText, Download, AlertCircle, CheckCircle } from 'lucide-react';
-import { ReportState } from '../types';
+import { ReportState, ReportData } from '../types';
 
 interface PrintReportTabProps {
   userId: string;
@@ -10,7 +10,7 @@ interface PrintReportTabProps {
  * Mock function to simulate API call to Deepseek
  * This function may throw an error to simulate API failures
  */
-async function callDeepseekReport(userId: string): Promise<any> {
+async function callDeepseekReport(userId: string): Promise<ReportData> {
   await new Promise(resolve => setTimeout(resolve, 1000));
   
   // Simulate random failures (30% chance)
@@ -33,7 +33,7 @@ async function callDeepseekReport(userId: string): Promise<any> {
  * Mock function to redact and summarize data
  * This function may throw an error to simulate processing failures
  */
-async function redactAndSummarizeData(rawData: any): Promise<any> {
+async function redactAndSummarizeData(rawData: ReportData): Promise<ReportData> {
   await new Promise(resolve => setTimeout(resolve, 800));
   
   // Simulate random failures (20% chance)
@@ -166,7 +166,7 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
           </button>
 
           {/* Progress Bar - Enhanced with better completion feedback */}
-          {(state.status === 'generating' || (state.progress > 0 && state.progress < 100)) && (
+          {state.status === 'generating' && (
             <div className="mt-6 max-w-md mx-auto">
               <div className="w-full bg-slate-700 rounded-full h-2.5">
                 <div
@@ -176,7 +176,6 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
               </div>
               <p className="text-sm text-slate-400 mt-2">
                 {state.progress}% complete
-                {state.progress === 100 && state.status === 'generating' && ' - Finalizing...'}
               </p>
             </div>
           )}
