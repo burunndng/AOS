@@ -94,7 +94,8 @@ export type ActiveTab =
   | 'library'
   | 'journal'
   | 'quiz'
-  | 'journey';
+  | 'journey'
+  | 'print-report';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
