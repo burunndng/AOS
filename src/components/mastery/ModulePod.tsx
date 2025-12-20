@@ -1,10 +1,9 @@
 import React from 'react';
-import { MasteryRing } from './MasteryRing';
 import { LucideIcon } from 'lucide-react';
 
 export interface ModuleMastery {
-  level: number; // 0-100
-  tier: 'bronze' | 'silver' | 'gold' | 'platinum';
+  level: number;
+  tier: 'novice' | 'practitioner' | 'adept' | 'contemplative';
   questionsAttempted: number;
   questionsCorrect: number;
   conceptsMastered?: number;
@@ -14,6 +13,7 @@ export interface ModuleMastery {
 interface ModulePodProps {
   id: string;
   name: string;
+  description?: string;
   icon: LucideIcon;
   mastery: ModuleMastery;
   color: {
@@ -26,19 +26,19 @@ interface ModulePodProps {
   onSelect: () => void;
 }
 
-const getTierLabel = (tier: 'bronze' | 'silver' | 'gold' | 'platinum') => {
+const getTierLabel = (tier: ModuleMastery['tier']) => {
   const labels = {
-    bronze: 'Bronze',
-    silver: 'Silver',
-    gold: 'Gold',
-    platinum: 'Platinum',
+    novice: 'Novice',
+    practitioner: 'Practitioner',
+    adept: 'Adept',
+    contemplative: 'Contemplative',
   };
   return labels[tier];
 };
 
 export const ModulePod: React.FC<ModulePodProps> = ({
-  id,
   name,
+  description,
   icon: Icon,
   mastery,
   color,
@@ -53,144 +53,76 @@ export const ModulePod: React.FC<ModulePodProps> = ({
     <button
       onClick={onSelect}
       className={`
-        relative group cursor-pointer
-        aspect-square rounded-3xl overflow-hidden
-        transition-all duration-500 ease-out
-        ${isSelected
-          ? 'scale-105 z-10'
-          : 'hover:scale-[1.02] hover:-translate-y-2'
-        }
+        relative group cursor-pointer text-left
+        rounded-lg overflow-hidden
+        transition-all duration-200
+        ${isSelected ? '' : 'hover:bg-stone-800/30'}
       `}
       style={{
-        background: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(20px)',
-        border: `2px solid ${isSelected ? color.primary : 'rgba(255, 255, 255, 0.1)'}`,
-        boxShadow: isSelected
-          ? `0 20px 60px ${color.glow}, 0 0 40px ${color.glow}`
-          : '0 4px 20px rgba(0, 0, 0, 0.4)',
+        background: isSelected ? 'rgba(41, 37, 36, 0.6)' : 'rgba(28, 25, 23, 0.4)',
+        border: `1px solid ${isSelected ? color.primary : 'rgba(68, 64, 60, 0.5)'}`,
+        boxShadow: isSelected ? `0 0 0 1px ${color.primary}` : undefined,
       }}
     >
-      {/* Mastery Ring */}
-      <MasteryRing
-        progress={mastery.level}
-        tier={mastery.tier}
-        size="md"
-        moduleColor={color.primary}
-      />
-
-      {/* Background gradient */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500"
-        style={{
-          background: `linear-gradient(135deg, ${color.primary}, ${color.dark})`,
-        }}
-      />
-
-      {/* Animated particles (subtle background effect) */}
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage: `radial-gradient(circle at 20% 30%, ${color.primary} 0%, transparent 50%),
-                           radial-gradient(circle at 80% 70%, ${color.light} 0%, transparent 50%)`,
-        }}
-      />
-
-      {/* Content */}
-      <div className="relative h-full flex flex-col items-center justify-center p-6 text-center">
-        {/* Icon */}
-        <div
-          className={`
-            mb-4 p-4 rounded-2xl
-            transition-all duration-500
-            ${isSelected ? 'scale-110' : 'group-hover:scale-105'}
-          `}
-          style={{
-            background: `linear-gradient(135deg, ${color.primary}, ${color.dark})`,
-            boxShadow: `0 8px 24px ${color.glow}`,
-          }}
-        >
-          <Icon size={32} className="text-white" strokeWidth={2} />
+      <div className="p-4 space-y-3">
+        {/* Icon and Name */}
+        <div className="flex items-start gap-3">
+          <div
+            className="p-2 rounded-md"
+            style={{
+              background: `${color.primary}20`,
+            }}
+          >
+            <Icon size={18} style={{ color: color.primary }} strokeWidth={1.5} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-sm font-medium text-stone-200 leading-tight">
+              {name}
+            </h3>
+            {description && (
+              <p className="text-xs text-stone-500 mt-0.5 leading-relaxed line-clamp-2">
+                {description}
+              </p>
+            )}
+          </div>
         </div>
 
-        {/* Module Name */}
-        <h3
-          className="text-lg font-bold mb-2 bg-clip-text text-transparent"
-          style={{
-            backgroundImage: `linear-gradient(135deg, ${color.light}, ${color.primary})`,
-          }}
-        >
-          {name}
-        </h3>
-
-        {/* Tier Badge */}
-        <div
-          className="px-3 py-1 rounded-full text-xs font-semibold mb-3"
-          style={{
-            background: `${color.primary}20`,
-            color: color.light,
-            border: `1px solid ${color.primary}40`,
-          }}
-        >
-          {getTierLabel(mastery.tier)} Tier
-        </div>
-
-        {/* Stats */}
-        <div className="space-y-1 text-xs text-slate-400">
-          <div className="flex items-center justify-center gap-2">
-            <div className="w-16 h-1 bg-slate-700 rounded-full overflow-hidden">
+        {/* Progress */}
+        {mastery.questionsAttempted > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-stone-500">{getTierLabel(mastery.tier)}</span>
+              <span style={{ color: color.primary }}>{mastery.level}%</span>
+            </div>
+            <div className="h-1 bg-stone-800 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-700"
+                className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${mastery.level}%`,
-                  background: `linear-gradient(to right, ${color.primary}, ${color.light})`,
+                  background: color.primary,
                 }}
               />
             </div>
-            <span className="font-mono font-semibold" style={{ color: color.primary }}>
-              {mastery.level}%
-            </span>
-          </div>
-
-          <div className="text-[10px] text-slate-500">
-            {mastery.questionsAttempted > 0
-              ? `${accuracy}% accuracy • ${mastery.questionsAttempted} questions`
-              : 'Not started'
-            }
-          </div>
-        </div>
-
-        {/* Hover state indicator */}
-        {!isSelected && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="text-[9px] uppercase tracking-wider text-slate-500 font-semibold">
-              Click to select
+            <div className="text-[10px] text-stone-600">
+              {accuracy}% accuracy · {mastery.questionsAttempted} questions
             </div>
           </div>
         )}
 
-        {/* Selected indicator */}
-        {isSelected && (
-          <div className="absolute top-3 right-3">
-            <div
-              className="w-6 h-6 rounded-full flex items-center justify-center text-white text-sm"
-              style={{
-                background: `linear-gradient(135deg, ${color.primary}, ${color.dark})`,
-                boxShadow: `0 4px 12px ${color.glow}`,
-              }}
-            >
-              ✓
-            </div>
+        {mastery.questionsAttempted === 0 && (
+          <div className="text-xs text-stone-600">
+            Begin your exploration
           </div>
         )}
       </div>
 
-      {/* Glow effect on hover */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{
-          background: `radial-gradient(circle at center, ${color.glow} 0%, transparent 70%)`,
-        }}
-      />
+      {/* Selected indicator */}
+      {isSelected && (
+        <div 
+          className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full"
+          style={{ background: color.primary }}
+        />
+      )}
     </button>
   );
 };
