@@ -7,7 +7,7 @@
  * 3. User flow was halted without clear recovery
  */
 
-import { ReportState } from '../types';
+import { ReportState } from '../../types';
 
 // Mock functions to simulate the behavior of callDeepseekReport and redactAndSummarizeData
 async function mockCallDeepseekReportSuccess(userId: string): Promise<any> {

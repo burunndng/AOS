@@ -236,10 +236,23 @@ export interface AqalReportData {
     generatedAt?: string;
 }
 
+export interface ReportData {
+    userId: string;
+    reportType: string;
+    timestamp: string;
+    data: {
+        summary: string;
+        insights: string[];
+    };
+    redacted?: boolean;
+    summarized?: boolean;
+    processedAt?: string;
+}
+
 export interface ReportState {
     status: 'idle' | 'generating' | 'success' | 'error';
     progress: number;
-    data: any | null;
+    data: ReportData | null;
     error: string | null;
 }
 
