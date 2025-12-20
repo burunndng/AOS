@@ -533,6 +533,259 @@ When >75% capacity (150K+ tokens):
 
 ---
 
+## 🛠️ Complete Agent & Tool Reference for AOS (Claude Code)
+
+### AGENTS IN .claude/agents/
+
+#### 🎯 Specialized Coding Agents (Domain Experts)
+
+| Agent | Domain | When to Use | Model | Tools |
+|-------|--------|-----------|-------|-------|
+| wizard-builder | New wizard components | Creating any new wizard from scratch | sonnet | Read, Write, Glob, Grep, Bash |
+| tab-builder | Tab/view components | Building new tab views for navigation | sonnet | Read, Write, Glob, Grep, Bash |
+| visualization-builder | D3.js charts & graphs | Creating line, bar, scatter, pie charts, heatmaps | sonnet | Read, Write, Glob, Grep, Bash |
+| viz-god | Advanced D3 (spirals, force graphs) | Complex visualizations, "Spiral of Insight", force simulations | sonnet | Read, Write, Edit, Glob, Grep, Bash |
+| ui-engineer-pro | Frontend UI/UX overhaul | Complete UI redesigns, visual identity, responsive design | sonnet | Read, Write, Glob, Grep, Bash |
+| component-refactor | Component reorganization | Moving, splitting, refactoring components without breaking functionality | sonnet | Read, Write, Glob, Grep, Bash |
+| hook-builder | Custom React hooks | Creating reusable hooks (especially with localStorage persistence) | sonnet | Read, Write, Glob, Grep, Bash |
+| api-endpoint-builder | Express API routes | Creating new backend endpoints and services | sonnet | Read, Write, Glob, Grep, Bash |
+| type-fixer | TypeScript errors | Fixing type-check failures, improving type safety | haiku | Read, Write, Grep, Glob, Bash |
+| llm-debugger | Grok/Gemini issues | Debugging LLM call chains, API integration problems | sonnet | Read, Write, Glob, Grep, Bash |
+| storage-manager | localStorage patterns | Ensuring consistent localStorage key structure (aura-* prefix) | sonnet | Read, Write, Glob, Grep, Bash |
+| state-manager | React state architecture | Complex state management, Context API, Zustand patterns | sonnet | Read, Write, Glob, Grep, Bash |
+| error-handler | Error handling | Consistent error boundaries, fallback patterns | sonnet | Read, Write, Glob, Grep, Bash |
+| performance-profiler | Performance optimization | Bundle size reduction, lazy loading, Core Web Vitals | sonnet | Read, Write, Glob, Grep, Bash |
+| accessibility-auditor | WCAG 2.1 AA compliance | A11y validation, keyboard navigation, screen reader testing | sonnet | Read, Write, Glob, Grep, Bash |
+
+#### ⚡ Parallel Execution Workers
+
+| Agent | Purpose | When to Use |
+|-------|---------|-----------|
+| worker-1 | Parallel execution (UI focus) | Large tasks requiring parallel UI work across multiple files |
+| worker-2 | Parallel execution (Logic focus) | Parallel business logic / service implementation |
+| worker-3 | Parallel execution (Types focus) | Parallel type definitions / data model work |
+
+**Example Use:**
+
+```
+Task: "Build new BodyMetrics wizard"
+→ worker-1: Create UI components
+→ worker-2: Implement LLM integration logic
+→ worker-3: Define types and validation
+(All run in parallel, then integrate results)
+```
+
+#### 📚 Reference & Documentation Agents (Informational)
+
+| Agent | Purpose |
+|-------|---------|
+| Explore | Codebase reconnaissance ("understand X") |
+| agent-creation-architect | Design custom agents for new domains |
+| claudemd-creation | Generate repo documentation |
+| status-line-setup | Configure status display |
+| claude-guide | Claude Code/SDK/API help |
+
+### AVAILABLE TOOLS IN CLAUDE CODE
+
+#### File Operations
+
+| Tool | Purpose | When to Use | Avoid |
+|------|---------|-----------|-------|
+| Read | Read file contents | Exploring code, understanding structure | cat, head, tail (bash) |
+| Write | Create new files | Creating new components, services, types | echo, heredocs (bash) |
+| Edit | Modify existing files | Updating code, fixing bugs, refactoring | sed, awk (bash) |
+| TodoWrite | Create todo lists / steps | Planning complex tasks before executing | - |
+
+#### Code Exploration
+
+| Tool | Purpose | When to Use |
+|------|---------|-----------|
+| Glob | Find files by pattern | Finding all *.tsx, *.test.ts, etc. |
+| Grep | Search file contents | Finding where functions/classes are used |
+| Bash | Run shell commands | Running npm run type-check, npm run build, git commands |
+
+#### External Research
+
+| Tool | Purpose | When to Use |
+|------|---------|-----------|
+| WebFetch | Scrape websites | Getting exact API signatures, documentation |
+| WebSearch | Search the web | Finding latest D3 patterns, React docs, library features |
+
+#### Information Gathering
+
+| Tool | Purpose |
+|------|---------|
+| Skill | Access specialized skills/knowledge packages |
+| MCPSearch | Search MCP (Model Context Protocol) tools |
+| SlashCommand | Execute slash commands |
+| NotebookEdit | Edit notebooks |
+| TaskList | View/manage task lists |
+
+### DECISION AUTHORITY LEVELS
+
+#### 🟢 GREEN - Just Do It (No permission needed)
+- Fix typos, formatting, linting
+- Add missing TypeScript types
+- Improve error messages
+- Refactor for readability (same behavior)
+- Add loading/error states
+- Improve accessibility
+- Fix broken imports/references
+- Add comments for complex logic
+- Remove dead code
+
+#### 🟡 YELLOW - Inform First (Tell user what you're doing)
+- Create new utility functions
+- Add new dependencies
+- Modify component behavior
+- Add new API endpoints
+- Update routing
+- Add new localStorage keys
+- Modify service fallback logic
+
+#### 🔴 RED - Ask First (Requires explicit approval)
+- Delete files or features
+- Change core architecture
+- Modify authentication/authorization
+- Alter payment logic
+- Remove functionality
+- Change LLM provider priority
+- Modify Intelligence Hub core
+- Break API contracts
+
+### ORCHESTRATION PATTERNS
+
+#### [ATOMIC_DEV] - Single Focus
+```
+One feature = one ticket = one PR
+Don't touch unrelated files
+Surgical precision over shotgun refactors
+```
+
+#### [PARALLEL_THINK] - Parallel Tool Calls
+```
+# BAD: Sequential
+Read App.tsx → Wait → Read wizards/index.ts → Wait
+
+# GOOD: Parallel
+Read App.tsx + wizards/index.ts + types.ts simultaneously
+```
+
+#### [SWARM_LOGIC] - Multi-Worker Execution
+```
+For complex tasks:
+1. Plan and get approval
+2. Spawn 3 workers simultaneously:
+   - worker-1: UI components
+   - worker-2: Business logic
+   - worker-3: Types
+3. Integrate results
+4. Single validation pass
+```
+
+#### [DELEGATE_ALWAYS] - Use Specialists
+```
+TypeScript errors? → type-fixer (not you)
+D3 visualization? → viz-god (not you)
+New wizard? → wizard-builder (not you)
+Component refactoring? → component-refactor (not you)
+UI redesign? → ui-engineer-pro (not you)
+```
+
+### LLM PROVIDERS (Weaponized Toolset)
+
+#### Primary & Fallback Strategy
+
+| Use Case | Primary | Fallback | Helper Function |
+|----------|---------|----------|-----------------|
+| JSON schema calls | Grok 4.1 Fast | Gemini 2.5 | callGrokThenGeminiJson<T>() |
+| Text generation | Grok 4.1 Fast | Gemini 2.5 | generateText() |
+| Intelligence Hub synthesis | GPT-OSS-120 | None | getIntelligentGuidance() |
+| Practice scripts | Grok 4.1 Fast | None | generatePracticeScript() |
+| IFS analysis | Grok 4.1 Fast | None | extractPartInfo() |
+| TTS (all wizards) | LMNT WebSocket | None | LMNT Service |
+
+#### Models
+- **Grok 4.1 Fast** (OpenRouter) - Primary for 35+ features
+- **Gemini 2.5 Flash** - Fallback for text-based features
+- **GPT-OSS-120** (OpenRouter) - Intelligence Hub synthesis
+- **LMNT** - Text-to-speech for voice modes
+
+### KEY SERVICES & PATTERNS
+
+#### Storage Pattern
+```typescript
+// All persistence uses localStorage with aura- prefix
+const [value, setValue] = useLocalStorage<MyType>('aura-key', defaultValue);
+localStorage.setItem('aura-sessions', JSON.stringify(sessions));
+```
+
+#### Component Loading Pattern
+```typescript
+// Lazy load components >50KB
+const NewWizard = React.lazy(() => import('./components/wizards/NewWizard'));
+```
+
+#### Error Handling Pattern
+```tsx
+<ErrorBoundary fallback={<WizardErrorFallback />}>
+  <MyWizard />
+</ErrorBoundary>
+```
+
+#### LLM Call Pattern
+```typescript
+// For JSON responses
+const result = await callGrokThenGeminiJson<ResponseType>(
+  'WizardName',
+  prompt,
+  'gemini-2.5-flash',
+  responseSchema
+);
+
+// For text responses
+const text = await generateText(prompt);
+```
+
+### QUICK REFERENCE: WHICH AGENT FOR WHAT?
+
+| Task | Agent | Time |
+|------|-------|------|
+| Create new wizard | wizard-builder | Medium |
+| Create new tab | tab-builder | Medium |
+| Fix TypeScript errors | type-fixer | Quick |
+| Redesign UI | ui-engineer-pro | Large |
+| Create D3 chart | visualization-builder | Medium |
+| Build advanced D3 viz | viz-god | Large |
+| Refactor component | component-refactor | Medium |
+| Create API endpoint | api-endpoint-builder | Medium |
+| Fix Grok/Gemini issues | llm-debugger | Medium |
+| Check accessibility | accessibility-auditor | Quick |
+| Optimize performance | performance-profiler | Medium |
+| Complex multi-file task | worker-1, worker-2, worker-3 | Large |
+
+### PROTECTED FILES (Always ask before modifying)
+- `/api/server.ts` (main server)
+- `/services/intelligenceHub.ts` (core AI)
+- `/lib/auth.ts` (authentication)
+- `vercel.json` (deployment config)
+- `package.json` (dependencies)
+- `tsconfig.json` (TypeScript config)
+- `vite.config.ts` (build config)
+
+### USEFUL COMMANDS
+```bash
+npm run dev                # Frontend dev server (:3000)
+npm run dev:api            # Backend dev server (:3001)
+npm run type-check         # TypeScript validation
+npm run build              # Production build
+npm run preview            # Preview production build
+```
+
+**This is your complete toolkit for developing in AOS! Bookmark this reference and use it to pick the right agent/tool for every task. 🚀**
+
+---
+
 *Last updated: December 2025 - v3.0 SWARM EDITION*  
 *Status: localStorage-only, auth disabled, LLM features functional, Multi-agent orchestration enabled*  
 *Aura ILP Neural Nexus: Lethal Efficiency Through Delegation*
