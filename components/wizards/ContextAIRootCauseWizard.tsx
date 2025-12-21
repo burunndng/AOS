@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, Download, Edit2, Plus, Trash2, Check } from 'lucide-react';
+// Note: callGrokThenGeminiJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenGeminiJson } from '../../services/geminiService.ts';
 import { IntegratedInsight } from '../../types.ts';
 
