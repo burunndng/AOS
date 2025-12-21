@@ -884,6 +884,478 @@ const frameworks: Framework[] = [
       </svg>
     ),
   },
+  {
+    id: 'jtbd',
+    name: 'Jobs to Be Done',
+    author: 'Clayton Christensen',
+    year: 2016,
+    color: accentColors.blue,
+    colorBg: 'rgba(59, 130, 246, 0.1)',
+    colorBorder: 'rgba(59, 130, 246, 0.3)',
+    complexity: 'intermediate',
+    categories: ['Innovation', 'Problem-Solving', 'Strategy'],
+    tagline: 'Understanding what people are trying to accomplish',
+    coreIdea:
+      'People don\'t buy products, they "hire" them to do a job. Understanding the job—the progress someone is trying to make in a particular circumstance—reveals why people choose solutions and how to innovate effectively.',
+    whenToUse: [
+      'Designing new products or services',
+      'Understanding why customers choose (or don\'t choose) your solution',
+      'Finding opportunities for innovation',
+      'Reframing problems from customer perspective',
+    ],
+    keyConcepts: [
+      {
+        term: 'Job',
+        definition: 'The progress a person is trying to make in a particular circumstance',
+      },
+      {
+        term: 'Circumstances',
+        definition: 'The context and constraints that shape what job needs to be done',
+      },
+      {
+        term: 'Functional, Emotional, Social',
+        definition: 'Jobs have functional (task), emotional (feeling), and social (perception) dimensions',
+      },
+      {
+        term: 'Hire/Fire',
+        definition: 'People hire solutions to do jobs and fire them when they don\'t perform',
+      },
+    ],
+    examples: [
+      'People hire milkshakes for a "make my commute less boring" job (not nutrition)',
+      'Hiring a mattress for the job of "feel like a responsible adult" not just "sleep better"',
+      'Students hire lectures, highlighting, and coffee to do the job of "pass the exam"',
+    ],
+    relatedFrameworks: ['design-thinking', 'cynefin', 'theory-u'],
+    diagram: () => (
+      <svg viewBox="0 0 300 160" style={{ width: '100%', height: 'auto' }}>
+        <rect x="30" y="40" width="80" height="40" rx="4" fill={accentColors.blue} opacity="0.2" stroke={accentColors.blue} strokeWidth="2" />
+        <text x="70" y="55" textAnchor="middle" fill={accentColors.blue} fontSize="9" fontWeight="600">
+          Job to
+        </text>
+        <text x="70" y="68" textAnchor="middle" fill={accentColors.blue} fontSize="9" fontWeight="600">
+          Be Done
+        </text>
+        <path d="M 110 60 L 160 60" stroke={accentColors.blue} strokeWidth="2" markerEnd="url(#arrowBlue)" />
+        <rect x="160" y="40" width="100" height="40" rx="4" fill={accentColors.blue} opacity="0.3" stroke={accentColors.blue} strokeWidth="2" />
+        <text x="210" y="55" textAnchor="middle" fill={accentColors.blue} fontSize="9" fontWeight="600">
+          Solution
+        </text>
+        <text x="210" y="68" textAnchor="middle" fill={accentColors.blue} fontSize="9" fontWeight="600">
+          (Hired)
+        </text>
+        <text x="70" y="110" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
+          Circumstances
+        </text>
+        <text x="70" y="125" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
+          Functional
+        </text>
+        <text x="70" y="138" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
+          Emotional
+        </text>
+        <text x="70" y="151" textAnchor="middle" fill={colors.neutral[400]} fontSize="8">
+          Social
+        </text>
+        <defs>
+          <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.blue} />
+          </marker>
+        </defs>
+      </svg>
+    ),
+  },
+  {
+    id: 'kegan',
+    name: 'Constructive-Developmental Theory',
+    author: 'Robert Kegan',
+    year: 1982,
+    color: accentColors.pink,
+    colorBg: 'rgba(236, 72, 153, 0.1)',
+    colorBorder: 'rgba(236, 72, 153, 0.3)',
+    complexity: 'advanced',
+    categories: ['Growth', 'Development', 'Self-Awareness'],
+    tagline: 'How we make meaning evolves through life stages',
+    coreIdea:
+      'We develop through qualitatively different stages of meaning-making, each more complex than the last. What we were "subject to" (couldn\'t see) becomes "object" (we can observe and choose). Most adults operate at stages 2-4, with stage 5 being rare.',
+    whenToUse: [
+      'Understanding why people struggle with certain challenges',
+      'Designing developmental experiences and education',
+      'Navigating personal growth plateaus',
+      'Building self-authorship and autonomy',
+    ],
+    keyConcepts: [
+      {
+        term: 'Subject-Object Shift',
+        definition: 'Growth means making what was implicit (subject) explicit (object) so we can reflect on it',
+      },
+      {
+        term: 'Stage 2: Instrumental',
+        definition: 'Needs and interests drive decisions (concrete, transactional)',
+      },
+      {
+        term: 'Stage 3: Socialized',
+        definition: 'Relationships and others\' expectations shape identity (seeks approval)',
+      },
+      {
+        term: 'Stage 4: Self-Authoring',
+        definition: 'Internal values and principles guide decisions (self-directed)',
+      },
+      {
+        term: 'Stage 5: Self-Transforming',
+        definition: 'Hold multiple perspectives, see the limits of all systems (rare)',
+      },
+    ],
+    examples: [
+      'Stage 3→4 transition: Moving from "what should I do?" to "what do I believe is right?"',
+      'Recognizing you\'ve been living by others\' values (subject) and choosing your own (object)',
+      'A leader moving from needing approval to standing by unpopular decisions',
+    ],
+    relatedFrameworks: ['argyris', 'theory-u', 'johari'],
+    diagram: () => (
+      <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
+        <path d="M 40 140 Q 80 120 120 100 Q 160 80 200 70 Q 240 65 280 65" stroke={accentColors.pink} strokeWidth="3" fill="none" />
+        <circle cx="40" cy="140" r="8" fill={accentColors.pink} opacity="0.3" />
+        <text x="40" y="160" textAnchor="middle" fill={accentColors.pink} fontSize="8">
+          S2
+        </text>
+        <circle cx="120" cy="100" r="8" fill={accentColors.pink} opacity="0.5" />
+        <text x="120" y="120" textAnchor="middle" fill={accentColors.pink} fontSize="8">
+          S3
+        </text>
+        <circle cx="200" cy="70" r="8" fill={accentColors.pink} opacity="0.7" />
+        <text x="200" y="90" textAnchor="middle" fill={accentColors.pink} fontSize="8">
+          S4
+        </text>
+        <circle cx="280" cy="65" r="8" fill={accentColors.pink} />
+        <text x="280" y="85" textAnchor="middle" fill={accentColors.pink} fontSize="8">
+          S5
+        </text>
+        <text x="150" y="30" textAnchor="middle" fill={colors.neutral[400]} fontSize="10" fontWeight="600">
+          Subject → Object
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'appreciative-inquiry',
+    name: 'Appreciative Inquiry',
+    author: 'David Cooperrider',
+    year: 1987,
+    color: accentColors.orange,
+    colorBg: 'rgba(249, 115, 22, 0.1)',
+    colorBorder: 'rgba(249, 115, 22, 0.3)',
+    complexity: 'intermediate',
+    categories: ['Organizational', 'Change', 'Positive Psychology'],
+    tagline: 'Change by focusing on what works, not what\'s broken',
+    coreIdea:
+      'Organizations change in the direction of what they study. Appreciative Inquiry shifts focus from problem-solving to appreciating and amplifying existing strengths. The 4-D cycle: Discover (what works), Dream (what could be), Design (what should be), Destiny (what will be).',
+    whenToUse: [
+      'Organizational change and transformation',
+      'Team building and culture development',
+      'When problem-focused approaches create fatigue',
+      'Amplifying existing successes',
+    ],
+    keyConcepts: [
+      {
+        term: 'Discover',
+        definition: 'Identify and appreciate the best of what is (success stories, strengths)',
+      },
+      {
+        term: 'Dream',
+        definition: 'Envision what might be (aspirational future grounded in strengths)',
+      },
+      {
+        term: 'Design',
+        definition: 'Co-construct how things should be (systems, structures, strategies)',
+      },
+      {
+        term: 'Destiny',
+        definition: 'Sustain and evolve what will be (implementation and adaptation)',
+      },
+    ],
+    examples: [
+      'Instead of "why do teams fail?" ask "when do teams excel and how can we do more of that?"',
+      'Retrospective focused on "what gave us energy?" rather than "what went wrong?"',
+      'Career development by exploring peak experiences rather than fixing weaknesses',
+    ],
+    relatedFrameworks: ['design-thinking', 'senge', 'theory-u'],
+    diagram: () => (
+      <svg viewBox="0 0 300 200" style={{ width: '100%', height: 'auto' }}>
+        <circle cx="150" cy="100" r="80" fill="none" stroke={accentColors.orange} strokeWidth="2" />
+        <circle cx="150" cy="40" r="25" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="150" y="45" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
+          Discover
+        </text>
+        <circle cx="230" cy="100" r="25" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="230" y="105" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
+          Dream
+        </text>
+        <circle cx="150" cy="160" r="25" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="150" y="165" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
+          Design
+        </text>
+        <circle cx="70" cy="100" r="25" fill={accentColors.orange} opacity="0.2" stroke={accentColors.orange} strokeWidth="2" />
+        <text x="70" y="105" textAnchor="middle" fill={accentColors.orange} fontSize="10" fontWeight="600">
+          Destiny
+        </text>
+        <path d="M 165 55 L 215 90" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 220 115 L 165 150" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 135 150 L 85 115" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <path d="M 80 85 L 135 55" stroke={accentColors.orange} strokeWidth="2" markerEnd="url(#arrowOrange)" />
+        <defs>
+          <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill={accentColors.orange} />
+          </marker>
+        </defs>
+      </svg>
+    ),
+  },
+  {
+    id: 'wardley-mapping',
+    name: 'Wardley Mapping',
+    author: 'Simon Wardley',
+    year: 2005,
+    color: accentColors.red,
+    colorBg: 'rgba(239, 68, 68, 0.1)',
+    colorBorder: 'rgba(239, 68, 68, 0.3)',
+    complexity: 'advanced',
+    categories: ['Strategy', 'Systems', 'Decision-Making'],
+    tagline: 'Strategic mapping through value chain evolution',
+    coreIdea:
+      'Wardley Maps visualize the components needed to serve user needs, positioned by visibility (value chain) and evolution (genesis→custom→product→commodity). This reveals strategic opportunities, competitive landscape, and where to invest or outsource.',
+    whenToUse: [
+      'Strategic planning and decision-making',
+      'Understanding competitive dynamics',
+      'Deciding build vs buy decisions',
+      'Identifying areas for innovation or commoditization',
+    ],
+    keyConcepts: [
+      {
+        term: 'Value Chain',
+        definition: 'Components arranged by visibility to user (user needs at top, infrastructure below)',
+      },
+      {
+        term: 'Evolution Axis',
+        definition: 'Components evolve from Genesis → Custom → Product → Commodity over time',
+      },
+      {
+        term: 'Climatic Patterns',
+        definition: 'Universal patterns that shape evolution (e.g., commoditization, componentization)',
+      },
+      {
+        term: 'Doctrine & Gameplay',
+        definition: 'Universal principles (doctrine) and context-specific moves (gameplay)',
+      },
+    ],
+    examples: [
+      'Mapping a startup to identify which components to build vs buy (e.g., build unique value, buy commodity infrastructure)',
+      'Understanding why competitors made certain strategic choices',
+      'Identifying opportunities for disruption where custom solutions are becoming products',
+    ],
+    relatedFrameworks: ['cynefin', 'senge', 'ooda'],
+    diagram: () => (
+      <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
+        <line x1="40" y1="40" x2="40" y2="160" stroke={colors.neutral[400]} strokeWidth="1" />
+        <line x1="40" y1="160" x2="280" y2="160" stroke={colors.neutral[400]} strokeWidth="1" />
+        <text x="15" y="100" textAnchor="middle" fill={colors.neutral[400]} fontSize="9" transform="rotate(-90 15 100)">
+          Value Chain
+        </text>
+        <text x="160" y="175" textAnchor="middle" fill={colors.neutral[400]} fontSize="9">
+          Evolution →
+        </text>
+        <circle cx="80" cy="70" r="12" fill={accentColors.red} opacity="0.3" stroke={accentColors.red} strokeWidth="2" />
+        <text x="80" y="74" textAnchor="middle" fill={accentColors.red} fontSize="8">
+          A
+        </text>
+        <circle cx="150" cy="100" r="12" fill={accentColors.red} opacity="0.5" stroke={accentColors.red} strokeWidth="2" />
+        <text x="150" y="104" textAnchor="middle" fill={accentColors.red} fontSize="8">
+          B
+        </text>
+        <circle cx="240" cy="130" r="12" fill={accentColors.red} opacity="0.7" stroke={accentColors.red} strokeWidth="2" />
+        <text x="240" y="134" textAnchor="middle" fill={accentColors.red} fontSize="8">
+          C
+        </text>
+        <line x1="80" y1="82" x2="150" y2="88" stroke={accentColors.red} strokeWidth="1.5" strokeDasharray="3,2" />
+        <line x1="150" y1="112" x2="240" y2="118" stroke={accentColors.red} strokeWidth="1.5" strokeDasharray="3,2" />
+        <text x="80" y="25" textAnchor="middle" fill={colors.neutral[500]} fontSize="8">
+          Genesis
+        </text>
+        <text x="240" y="25" textAnchor="middle" fill={colors.neutral[500]} fontSize="8">
+          Commodity
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'immunity-to-change',
+    name: 'Immunity to Change',
+    author: 'Robert Kegan & Lisa Lahey',
+    year: 2009,
+    color: '#14b8a6', // teal
+    colorBg: 'rgba(20, 184, 166, 0.1)',
+    colorBorder: 'rgba(20, 184, 166, 0.3)',
+    complexity: 'intermediate',
+    categories: ['Growth', 'Change', 'Self-Awareness'],
+    tagline: 'Uncovering hidden commitments that block change',
+    coreIdea:
+      'We often fail to change not due to lack of willpower but because we have an "immunity" - a hidden competing commitment that protects us from a big assumption we hold. The four-column process reveals this immune system and enables genuine transformation.',
+    whenToUse: [
+      'Stuck despite genuine effort to change',
+      'Personal development plateaus',
+      'Understanding resistance to change',
+      'Facilitating deep behavioral shifts',
+    ],
+    keyConcepts: [
+      {
+        term: 'Improvement Goal',
+        definition: 'The change you genuinely want to make',
+      },
+      {
+        term: 'Doing/Not Doing Instead',
+        definition: 'Behaviors that work against your goal (observing your immunity)',
+      },
+      {
+        term: 'Hidden Competing Commitment',
+        definition: 'What you\'re unconsciously committed to that blocks change',
+      },
+      {
+        term: 'Big Assumption',
+        definition: 'The belief that makes the competing commitment feel necessary',
+      },
+    ],
+    examples: [
+      'Goal: Delegate more. Hidden commitment: Maintaining control. Big assumption: "If I don\'t do it, it won\'t be done right"',
+      'Goal: Speak up in meetings. Hidden commitment: Avoiding conflict. Big assumption: "Disagreement damages relationships"',
+      'Goal: Exercise regularly. Hidden commitment: Avoiding discomfort. Big assumption: "I can\'t handle feeling uncomfortable"',
+    ],
+    relatedFrameworks: ['argyris', 'kegan', 'ladder-inference'],
+    diagram: () => (
+      <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
+        <rect x="20" y="30" width="60" height="35" rx="4" fill="#14b8a6" opacity="0.2" stroke="#14b8a6" strokeWidth="2" />
+        <text x="50" y="43" textAnchor="middle" fill="#14b8a6" fontSize="8" fontWeight="600">
+          Goal
+        </text>
+        <text x="50" y="55" textAnchor="middle" fill="#14b8a6" fontSize="7">
+          What I want
+        </text>
+        <path d="M 80 47 L 105 47" stroke="#14b8a6" strokeWidth="2" markerEnd="url(#arrowTeal)" />
+        <rect x="105" y="30" width="60" height="35" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="2" />
+        <text x="135" y="43" textAnchor="middle" fill="#ef4444" fontSize="8" fontWeight="600">
+          Behaviors
+        </text>
+        <text x="135" y="55" textAnchor="middle" fill="#ef4444" fontSize="7">
+          What I do
+        </text>
+        <path d="M 135 65 L 135 90" stroke="#14b8a6" strokeWidth="2" markerEnd="url(#arrowTeal)" />
+        <rect x="105" y="90" width="60" height="35" rx="4" fill="#f97316" opacity="0.2" stroke="#f97316" strokeWidth="2" />
+        <text x="135" y="103" textAnchor="middle" fill="#f97316" fontSize="8" fontWeight="600">
+          Hidden
+        </text>
+        <text x="135" y="113" textAnchor="middle" fill="#f97316" fontSize="8" fontWeight="600">
+          Commitment
+        </text>
+        <path d="M 165 107 L 195 107" stroke="#14b8a6" strokeWidth="2" markerEnd="url(#arrowTeal)" />
+        <rect x="195" y="90" width="70" height="35" rx="4" fill="#a855f7" opacity="0.15" stroke="#a855f7" strokeWidth="2" />
+        <text x="230" y="103" textAnchor="middle" fill="#a855f7" fontSize="8" fontWeight="600">
+          Big
+        </text>
+        <text x="230" y="113" textAnchor="middle" fill="#a855f7" fontSize="8" fontWeight="600">
+          Assumption
+        </text>
+        <defs>
+          <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="#14b8a6" />
+          </marker>
+        </defs>
+      </svg>
+    ),
+  },
+  {
+    id: 'polyvagal',
+    name: 'Polyvagal Theory',
+    author: 'Stephen Porges',
+    year: 1994,
+    color: '#8b5cf6', // violet
+    colorBg: 'rgba(139, 92, 246, 0.1)',
+    colorBorder: 'rgba(139, 92, 246, 0.3)',
+    complexity: 'intermediate',
+    categories: ['Neuroscience', 'Self-Awareness', 'Body'],
+    tagline: 'How the nervous system shapes safety and connection',
+    coreIdea:
+      'The autonomic nervous system has three hierarchical states: Ventral Vagal (safe & social), Sympathetic (fight/flight), Dorsal Vagal (shutdown/freeze). Understanding these states and their neuroception (unconscious safety detection) helps regulate emotions and relationships.',
+    whenToUse: [
+      'Understanding emotional regulation and dysregulation',
+      'Trauma-informed practice and healing',
+      'Improving interpersonal connection and safety',
+      'Managing stress and nervous system health',
+    ],
+    keyConcepts: [
+      {
+        term: 'Ventral Vagal State',
+        definition: 'Safe & social: calm, connected, curious, able to engage (optimal zone)',
+      },
+      {
+        term: 'Sympathetic State',
+        definition: 'Mobilization: fight or flight response to threat (activated, anxious)',
+      },
+      {
+        term: 'Dorsal Vagal State',
+        definition: 'Shutdown: freeze, collapse, dissociation when threat is overwhelming',
+      },
+      {
+        term: 'Neuroception',
+        definition: 'Unconscious detection of safety or danger (below conscious awareness)',
+      },
+      {
+        term: 'Co-regulation',
+        definition: 'Nervous systems regulate each other through safe connection',
+      },
+    ],
+    examples: [
+      'Recognizing you\'re in sympathetic activation (tight chest, racing thoughts) and using breathwork to shift to ventral',
+      'Understanding why you shut down (dorsal) in certain conflicts',
+      'Creating ventral vagal cues (warm tone, eye contact) to help others feel safe',
+    ],
+    relatedFrameworks: ['johari', 'schon', 'kegan'],
+    diagram: () => (
+      <svg viewBox="0 0 300 180" style={{ width: '100%', height: 'auto' }}>
+        <rect x="60" y="20" width="180" height="35" rx="4" fill="#8b5cf6" opacity="0.3" stroke="#8b5cf6" strokeWidth="2" />
+        <text x="150" y="35" textAnchor="middle" fill="#8b5cf6" fontSize="10" fontWeight="600">
+          Ventral Vagal
+        </text>
+        <text x="150" y="48" textAnchor="middle" fill="#8b5cf6" fontSize="8">
+          Safe & Social
+        </text>
+        <path d="M 150 55 L 120 75" stroke={colors.neutral[400]} strokeWidth="2" />
+        <path d="M 150 55 L 180 75" stroke={colors.neutral[400]} strokeWidth="2" />
+        <rect x="40" y="75" width="120" height="35" rx="4" fill="#f97316" opacity="0.2" stroke="#f97316" strokeWidth="2" />
+        <text x="100" y="90" textAnchor="middle" fill="#f97316" fontSize="10" fontWeight="600">
+          Sympathetic
+        </text>
+        <text x="100" y="103" textAnchor="middle" fill="#f97316" fontSize="8">
+          Fight / Flight
+        </text>
+        <rect x="140" y="75" width="120" height="35" rx="4" fill="#6366f1" opacity="0.2" stroke="#6366f1" strokeWidth="2" />
+        <text x="200" y="90" textAnchor="middle" fill="#6366f1" fontSize="10" fontWeight="600">
+          Dorsal Vagal
+        </text>
+        <text x="200" y="103" textAnchor="middle" fill="#6366f1" fontSize="8">
+          Shutdown / Freeze
+        </text>
+        <path d="M 100 110 L 100 135" stroke={colors.neutral[400]} strokeWidth="2" markerEnd="url(#arrowViolet)" />
+        <path d="M 200 110 L 200 135" stroke={colors.neutral[400]} strokeWidth="2" markerEnd="url(#arrowViolet)" />
+        <rect x="60" y="135" width="180" height="25" rx="4" fill={colors.neutral[800]} opacity="0.3" stroke={colors.neutral[600]} strokeWidth="1" strokeDasharray="3,2" />
+        <text x="150" y="150" textAnchor="middle" fill={colors.neutral[400]} fontSize="9">
+          Threat / Overwhelm
+        </text>
+        <defs>
+          <marker id="arrowViolet" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill={colors.neutral[400]} />
+          </marker>
+        </defs>
+      </svg>
+    ),
+  },
 ];
 
 const STORAGE_KEY = 'aura-framework-encyclopedia';
