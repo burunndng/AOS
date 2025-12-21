@@ -10,6 +10,9 @@ import FlabbergasterPortal from './components/shared/FlabbergasterPortal.tsx';
 import GeometricResonanceGame from './components/shared/GeometricResonanceGame.tsx';
 import VideoMinigame from './components/shared/VideoMinigame.tsx';
 import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/shared/LoadingFallback.tsx';
+import { OfflineIndicator } from './components/shared/OfflineIndicator';
+import { useVirtualKeyboard } from './hooks/useVirtualKeyboard';
+
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
@@ -143,6 +146,8 @@ import { aggregateUserContext, buildUserProfile, type UserProfile } from './util
 import { useStorage as useLocalStorage } from './hooks/useStorage.ts';
 
 export default function App() {
+  useVirtualKeyboard(); // Handle iOS virtual keyboard
+
   // Auth is optional - users can use app offline
   // Token is stored if login succeeds, but not required
 
@@ -1760,6 +1765,7 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
       <ErrorBoundary>
       <StorageQuotaWarning />
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
+      <OfflineIndicator />
         {/* Layer 1: Solid dark base */}
       <div className="absolute inset-0 bg-black" />
 
