@@ -137,11 +137,10 @@ This makes parsing significantly more reliable because:
 
 ## AI Model Configuration
 
-- **Model**: `deepseek/deepseek-v3.2-speciale` via OpenRouter
-- **Temperature**: 0.7 (balanced creativity and accuracy)
-- **Reasoning**: enabled (high priority for deep analysis)
+- **Model**: `x-ai/grok-4.1-fast` via OpenRouter
+- **Temperature**: 0.5 (balanced creativity and accuracy)
 - **Max tokens**: 3000
-- **Provider preferences**: bf16 quantization, sort by throughput
+- **Notes**: Grok 4.1 Fast does not support `reasoning` or `provider` configuration parameters
 
 ## Type Definition
 
