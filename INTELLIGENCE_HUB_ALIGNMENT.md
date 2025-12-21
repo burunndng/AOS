@@ -137,11 +137,14 @@ This makes parsing significantly more reliable because:
 
 ## AI Model Configuration
 
-- **Model**: `deepseek/deepseek-v3.2-speciale` via OpenRouter
+- **Model**: `x-ai/grok-4.1-fast` via OpenRouter
 - **Temperature**: 0.7 (balanced creativity and accuracy)
-- **Reasoning**: enabled (high priority for deep analysis)
 - **Max tokens**: 3000
-- **Provider preferences**: bf16 quantization, sort by throughput
+- **Fallback**: Automatic fallback to Gemini via `generateOpenRouterResponse`
+
+**Change History**:
+- 2024-11-30: Initial implementation with DeepSeek V3.2 Special
+- 2024-12-21: Switched to Grok 4.1 Fast to resolve "Failed to generate guidance" errors
 
 ## Type Definition
 
