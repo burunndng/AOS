@@ -139,9 +139,8 @@ This makes parsing significantly more reliable because:
 
 - **Model**: `x-ai/grok-4.1-fast` via OpenRouter
 - **Temperature**: 0.5 (balanced creativity and accuracy)
-- **Reasoning**: enabled (high priority for deep analysis)
 - **Max tokens**: 3000
-- **Provider preferences**: bf16 quantization, sort by throughput
+- **Notes**: Grok 4.1 Fast does not support `reasoning` or `provider` configuration parameters
 
 ## Type Definition
 
