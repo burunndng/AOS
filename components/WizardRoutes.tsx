@@ -27,6 +27,7 @@ const DynamicWorkoutArchitectWizard = lazy(() => import('./wizards/DynamicWorkou
 const InsightOuroborosVisualizer = lazy(() => import('./visualizations/InsightOuroborosVisualizer.tsx'));
 const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard.tsx'));
 const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCauseWizard.tsx'));
+const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -469,6 +470,15 @@ export default function WizardRoutes(props: WizardRoutesProps) {
     case 'context-ai':
       return (
         <ContextAIRootCauseWizard
+          onClose={() => navigateBack()}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
+        />
+      );
+    case 'immunity-to-change':
+      return (
+        <ImmunityToChangeWizard
           onClose={() => navigateBack()}
           userId={userId}
           insightContext={insightContext}
