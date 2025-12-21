@@ -265,7 +265,7 @@ If context window hits >75% (check via `statusLine`), trigger **Conversation Sum
 |----------|----------|--------|
 | JSON calls | Grok 4.1 → Gemini fallback | `callGrokThenGeminiJson<T>()` |
 | Text gen | Grok 4.1 | `generateText()` |
-| Intelligence Hub | DeepSeek V3.2 Special | `getIntelligentGuidance()` |
+| Intelligence Hub | Grok 4.1 Fast | `getIntelligentGuidance()` |
 | TTS | LMNT WebSocket | `lmntService.ts` |
 
 **Intelligence Hub** (`services/intelligenceHub.ts`): Pure JSON output, 24h localStorage cache, confidence-based tone. Link wizards via `linkedInsightId`.
@@ -700,15 +700,14 @@ UI redesign? → ui-engineer-pro (not you)
 |----------|---------|----------|-----------------|
 | JSON schema calls | Grok 4.1 Fast | Gemini 2.5 | callGrokThenGeminiJson<T>() |
 | Text generation | Grok 4.1 Fast | Gemini 2.5 | generateText() |
-| Intelligence Hub synthesis | DeepSeek V3.2 Special | None | getIntelligentGuidance() |
+| Intelligence Hub synthesis | Grok 4.1 Fast | None | getIntelligentGuidance() |
 | Practice scripts | Grok 4.1 Fast | None | generatePracticeScript() |
 | IFS analysis | Grok 4.1 Fast | None | extractPartInfo() |
 | TTS (all wizards) | LMNT WebSocket | None | LMNT Service |
 
 #### Models
-- **Grok 4.1 Fast** (OpenRouter) - Primary for 35+ features
+- **Grok 4.1 Fast** (OpenRouter) - Primary for 35+ features including Intelligence Hub
 - **Gemini 2.5 Flash** - Fallback for text-based features
-- **DeepSeek V3.2 Special** (OpenRouter) - Intelligence Hub synthesis
 - **LMNT** - Text-to-speech for voice modes
 
 ### KEY SERVICES & PATTERNS
