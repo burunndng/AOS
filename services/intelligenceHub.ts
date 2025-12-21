@@ -1,6 +1,6 @@
 /**
  * Intelligence Hub - Unified AI Guidance System
- * Uses GPT-OSS-120 via OpenRouter to synthesize all user data
+ * Uses DeepSeek V3.2 Special via OpenRouter to synthesize all user data
  * Includes confidence validation and tonal shifts
  */
 
@@ -46,7 +46,7 @@ export async function getIntelligentGuidance(
   }
 
   // Generate new guidance
-  console.log('[IntelligenceHub] Generating new guidance with GPT-OSS-120');
+  console.log('[IntelligenceHub] Generating new guidance with DeepSeek V3.2 Special');
   const guidance = await generateGuidance(context, userProfile);
 
   // Cache the result
@@ -56,7 +56,7 @@ export async function getIntelligentGuidance(
 }
 
 /**
- * Generate guidance using GPT-OSS-120
+ * Generate guidance using DeepSeek V3.2 Special
  */
 async function generateGuidance(context: IntelligenceContext, userProfile?: UserProfile): Promise<IntelligentGuidance> {
   // Calculate actual confidence from data volume
@@ -84,9 +84,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       messages,
       undefined, // no streaming
       {
-        model: 'openai/gpt-oss-120b',
+        model: 'deepseek/deepseek-v3.2-speciale',
         maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
-        temperature: 0.3,
+        temperature: 0.7,
         reasoning: { enabled: true },
         provider: {
           quantizations: ['bf16'],
