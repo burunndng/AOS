@@ -26,6 +26,7 @@ const IntegralBodyArchitectWizard = lazy(() => import('./wizards/IntegralBodyArc
 const DynamicWorkoutArchitectWizard = lazy(() => import('./wizards/DynamicWorkoutArchitectWizard.tsx'));
 const InsightOuroborosVisualizer = lazy(() => import('./visualizations/InsightOuroborosVisualizer.tsx'));
 const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard.tsx'));
+const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCauseWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -460,6 +461,15 @@ export default function WizardRoutes(props: WizardRoutesProps) {
           onSave={handleSaveSchemaSession}
           session={draftSchemaSession}
           setDraft={setDraftSchemaSession}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
+        />
+      );
+    case 'context-ai':
+      return (
+        <ContextAIRootCauseWizard
+          onClose={() => navigateBack()}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}

@@ -319,6 +319,12 @@ export default function MindToolsTab({
               description="Generate a living map of your system across growth, conservation, release, and renewal to reveal the dynamics shaping your next move."
               onStart={() => setActiveWizard('adaptive-cycle')}
             />
+            <MindToolCard
+              icon={<Sparkles size={28} className="text-orange-400"/>}
+              title="Context AI Root Cause Analysis"
+              description="2×2 quadrant framework mapping root causes across Individual/Collective and Internal/External axes. AI-powered systemic analysis with actionable insights."
+              onStart={() => setActiveWizard('context-ai')}
+            />
           </div>
         </section>
 
