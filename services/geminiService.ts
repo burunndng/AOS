@@ -140,8 +140,9 @@ async function callGeminiFallback(
  * Helper function for JSON schema calls with Grok primary, Qwen fallback
  * Tries Grok 4.1 first, falls back to Qwen for JSON parsing
  * (Gemini deprecated in favor of Qwen for better reliability)
+ * @exported for use by wizards requiring structured JSON responses
  */
-async function callGrokThenGeminiJson<T>(
+export async function callGrokThenGeminiJson<T>(
   wizardName: string,
   prompt: string,
   geminiModel: string = 'gemini-2.5-pro',  // Kept for backward compatibility but unused
