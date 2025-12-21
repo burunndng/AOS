@@ -86,12 +86,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       {
         model: 'x-ai/grok-4.1-fast',
         maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
-        temperature: 0.5,
-        reasoning: { enabled: true },
-        provider: {
-          quantizations: ['bf16'],
-          sort: 'throughput'
-        }
+        temperature: 0.5
       }
     );
 
