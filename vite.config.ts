@@ -71,6 +71,68 @@ export default defineConfig(({ mode }) => {
           workbox: {
             globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
             runtimeCaching: [
+              // App shell caching (HTML + critical JS)
+              {
+                urlPattern: /\/(index\.html)?$/,
+                handler: 'NetworkFirst',
+                options: {
+                  cacheName: 'app-shell',
+                  networkTimeoutSeconds: 3,
+                  expiration: { maxEntries: 1 },
+                  cacheableResponse: { statuses: [0, 200] }
+                }
+              },
+              // JS chunks (all .js files)
+              {
+                urlPattern: /\.js$/,
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'js-chunks',
+                  maxEntries: 50,
+                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 } // 30 days
+                }
+              },
+              // CSS files
+              {
+                urlPattern: /\.css$/,
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'css-chunks',
+                  maxEntries: 20,
+                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 }
+                }
+              },
+              // App shell caching (HTML + critical JS)
+              {
+                urlPattern: /\/(index\.html)?$/,
+                handler: 'NetworkFirst',
+                options: {
+                  cacheName: 'app-shell',
+                  networkTimeoutSeconds: 3,
+                  expiration: { maxEntries: 1 },
+                  cacheableResponse: { statuses: [0, 200] }
+                }
+              },
+              // JS chunks (all .js files)
+              {
+                urlPattern: /\.js$/,
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'js-chunks',
+                  maxEntries: 50,
+                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 } // 30 days
+                }
+              },
+              // CSS files
+              {
+                urlPattern: /\.css$/,
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'css-chunks',
+                  maxEntries: 20,
+                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 }
+                }
+              },
               {
                 urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
                 handler: 'CacheFirst',
