@@ -449,8 +449,53 @@ Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
     return '';
 }
 
-// Function used in Coach.tsx and ThreeTwoOneWizard.tsx
-export const getCoachResponse = generateText;
+// Function used in IFSWizard.tsx for conversational coaching
+// Uses Grok 4.1 Fast via OpenRouter with proper message formatting
+// PRIMARY: Grok 4.1 via OpenRouter
+export async function getCoachResponse(
+  systemInstruction: Content,
+  conversationHistory: Array<{ role: string; content: string }>,
+  currentPhase: string
+): Promise<string> {
+  const { data, error } = await ErrorHandler.wrapAsync(
+    async () => {
+      // Extract the system instruction text from the Content object
+      const systemText = systemInstruction.parts.map(part => part.text).join('\n');
+      
+      // Build messages array for OpenRouter
+      const messages = [
+        {
+          role: 'system' as const,
+          content: `${systemText}
+
+## CURRENT PHASE: ${currentPhase}
+
+As an IFS facilitator, respond to the user's latest message with compassion, curiosity, and skill. Follow all gates and protocols in your system instructions. Keep your response conversational and natural.`
+        },
+        ...conversationHistory.map(msg => ({
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content
+        }))
+      ];
+      
+      // Call Grok 4.1 via OpenRouter with proper message format
+      const response = await getOpenRouterClient().chat.completions.create({
+        model: 'x-ai/grok-4.1-fast',
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 2000,
+      });
+      
+      return response.choices[0]?.message?.content || '';
+    },
+    {
+      context: 'geminiService.getCoachResponse',
+      fallback: ''
+    }
+  );
+
+  return data || '';
+}
 
 // Function for PracticeCustomizationModal.tsx
 export async function getPersonalizedHowTo(practice: Practice, userAnswer: string): Promise<string[]> {
