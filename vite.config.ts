@@ -43,6 +43,8 @@ export default defineConfig(({ mode }) => {
             orientation: 'portrait-primary',
             scope: base,
             start_url: base,
+            categories: ['health', 'lifestyle', 'productivity'],
+            prefer_related_applications: false,
             icons: [
               {
                 src: `${base}pwa-64x64.svg`,
