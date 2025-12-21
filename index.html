@@ -2,15 +2,20 @@
 <html lang="en" class="h-full bg-black">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
     <meta name="description" content="An integral life practice platform for personal development and consciousness exploration" />
     <meta name="theme-color" content="#8b5cf6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
 
     <!-- PWA Support for iOS -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Aura ILP" />
     <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+    
+    <!-- Additional Mobile Optimization -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
 
     <title>Aura ILP</title>
     <link href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.0.3/index.css" rel="stylesheet">
@@ -220,6 +225,40 @@
         .grid-cols-3\\.5 {
           grid-template-columns: repeat(3, minmax(0, 1fr));
         }
+      }
+      
+      /* Safe area insets for mobile devices with notches */
+      @supports (padding: max(0px)) {
+        body {
+          padding-left: max(0px, env(safe-area-inset-left));
+          padding-right: max(0px, env(safe-area-inset-right));
+        }
+        
+        /* Adjust header for safe areas */
+        header {
+          padding-top: max(12px, env(safe-area-inset-top));
+        }
+        
+        /* Adjust bottom areas for home indicator */
+        .bottom-safe {
+          padding-bottom: max(16px, env(safe-area-inset-bottom));
+        }
+      }
+      
+      /* Improve tap highlighting */
+      * {
+        -webkit-tap-highlight-color: rgba(163, 163, 163, 0.2);
+      }
+      
+      /* Prevent text selection on buttons */
+      button {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      
+      /* Smooth scrolling on mobile */
+      html {
+        -webkit-overflow-scrolling: touch;
       }
     `;
     document.head.appendChild(accessibilityStyle);

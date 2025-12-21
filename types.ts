@@ -94,7 +94,8 @@ export type ActiveTab =
   | 'library'
   | 'journal'
   | 'quiz'
-  | 'journey';
+  | 'journey'
+  | 'print-report';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
@@ -233,6 +234,26 @@ export interface AqalReportData {
     };
     recommendations: string[];
     generatedAt?: string;
+}
+
+export interface ReportData {
+    userId: string;
+    reportType: string;
+    timestamp: string;
+    data: {
+        summary: string;
+        insights: string[];
+    };
+    redacted?: boolean;
+    summarized?: boolean;
+    processedAt?: string;
+}
+
+export interface ReportState {
+    status: 'idle' | 'generating' | 'success' | 'error';
+    progress: number;
+    data: ReportData | null;
+    error: string | null;
 }
 
 export interface DiscoveryAnswers {

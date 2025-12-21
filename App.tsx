@@ -32,6 +32,7 @@ const SpiritToolsTab = lazy(() => import('./components/SpiritToolsTab.tsx'));
 const LibraryTab = lazy(() => import('./components/LibraryTab.tsx'));
 const JournalTab = lazy(() => import('./components/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./components/JourneyTab.tsx'));
+const PrintReportTab = lazy(() => import('./components/PrintReportTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./components/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 // Lazy-loaded Modal Components
@@ -1720,6 +1721,7 @@ ${program.personalizationNotes || 'Standard customization applied'}`;
       case 'journal': return <JournalTab integratedInsights={integratedInsights} setActiveWizard={setActiveWizardAndLink} setActiveTab={setActiveTab} setHighlightPracticeId={setHighlightPracticeId} setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse} />;
       case 'quiz': return <ILPGraphQuiz />;
       case 'journey': return <JourneyTab journeyProgress={journeyProgress} updateJourneyProgress={setJourneyProgress} />;
+      case 'print-report': return <PrintReportTab userId={userId} />;
       default: return <DashboardTab openGuidedPracticeGenerator={() => setIsGuidedPracticeGeneratorOpen(true)} setActiveTab={setActiveTab} />;
     }
   };
