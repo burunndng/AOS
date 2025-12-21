@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain } from 'lucide-react';
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -95,26 +95,50 @@ export default function MindToolsTab({
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Developmental Assessment</h2>
             <p className="text-sm text-slate-400">Understand your center of gravity across Kegan's stages of adult development</p>
           </div>
-          <div className="relative bg-gradient-to-br from-blue-950/40 to-indigo-950/40 border-2 border-blue-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-transparent to-indigo-500/5" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                <TrendingUp size={32} className="text-blue-400" />
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Kegan Stage Assessment</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="relative bg-gradient-to-br from-blue-950/40 to-indigo-950/40 border-2 border-blue-500/40 rounded-lg p-6 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-transparent to-indigo-500/5" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-3">
+                  <TrendingUp size={32} className="text-blue-400" />
+                  <h3 className="text-2xl font-bold tracking-tight text-slate-100">Kegan Stage Assessment</h3>
+                </div>
+                <p className="text-slate-300 mb-4 leading-relaxed">
+                  Explore your developmental stage across the Socialized Mind, Self-Authoring Mind, and Self-Transforming Mind.
+                  This research-validated assessment examines your meaning-making structure across relationships, values, identity, and more.
+                </p>
+                <p className="text-sm text-slate-400 mb-5 italic">
+                  Based on Robert Kegan's constructive-developmental theory. Takes 15-20 minutes. Retake every 6-12 months to track growth.
+                </p>
+                <button
+                  onClick={() => setActiveWizard('kegan')}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-blue-500/25"
+                >
+                  Start Assessment
+                </button>
               </div>
-              <p className="text-slate-300 mb-4 leading-relaxed">
-                Explore your developmental stage across the Socialized Mind, Self-Authoring Mind, and Self-Transforming Mind.
-                This research-validated assessment examines your meaning-making structure across relationships, values, identity, and more.
-              </p>
-              <p className="text-sm text-slate-400 mb-5 italic">
-                Based on Robert Kegan's constructive-developmental theory. Takes 15-20 minutes. Retake every 6-12 months to track growth.
-              </p>
-              <button
-                onClick={() => setActiveWizard('kegan')}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-blue-500/25"
-              >
-                Start Assessment
-              </button>
+            </div>
+
+            <div className="relative bg-gradient-to-br from-cyan-950/40 to-teal-950/40 border-2 border-cyan-500/40 rounded-lg p-6 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-teal-500/5" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-3">
+                  <Unlock size={32} className="text-cyan-400" />
+                  <h3 className="text-2xl font-bold tracking-tight text-slate-100">Immunity to Change Map</h3>
+                </div>
+                <p className="text-slate-300 mb-4 leading-relaxed">
+                  Uncover hidden competing commitments that block your change efforts. AI reveals the unconscious "immune system" protecting you from transformation through Kegan & Lahey's 4-column framework.
+                </p>
+                <p className="text-sm text-slate-400 mb-5 italic">
+                  Based on "Immunity to Change" by Robert Kegan & Lisa Lahey. Reveals hidden dynamics in 10-15 minutes.
+                </p>
+                <button
+                  onClick={() => setActiveWizard('immunity-to-change')}
+                  className="bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-cyan-500/25"
+                >
+                  Reveal Immunity
+                </button>
+              </div>
             </div>
           </div>
         </section>

@@ -1,0 +1,617 @@
+import React, { useState } from 'react';
+import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check } from 'lucide-react';
+// Note: callGrokThenGeminiJson uses Grok 4.1 → Qwen fallback (not Gemini)
+import { callGrokThenGeminiJson } from '../../services/geminiService.ts';
+import { IntegratedInsight } from '../../types.ts';
+
+interface ImmunityToChangeWizardProps {
+  onClose: () => void;
+  userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
+}
+
+type WizardStep = 'INTRODUCTION' | 'GOAL' | 'BEHAVIORS' | 'REVELATION' | 'COMPLETE';
+
+interface ImmunityToChangeSession {
+  id: string;
+  date: string;
+  improvementGoal: string;
+  behaviors: string[];
+  hiddenCommitments: string[];
+  bigAssumptions: string[];
+  linkedInsightId?: string;
+}
+
+interface AIRevealedData {
+  hiddenCommitments: string[];
+  bigAssumptions: string[];
+}
+
+const STORAGE_KEY = 'aura-immunity-to-change-sessions';
+
+const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
+  const steps: { label: string; value: WizardStep }[] = [
+    { label: 'Intro', value: 'INTRODUCTION' },
+    { label: 'Goal', value: 'GOAL' },
+    { label: 'Behaviors', value: 'BEHAVIORS' },
+    { label: 'Reveal', value: 'REVELATION' },
+    { label: 'Complete', value: 'COMPLETE' },
+  ];
+
+  const currentIndex = steps.findIndex(s => s.value === currentStep);
+
+  return (
+    <div className="flex items-center justify-between mt-4 mb-6">
+      {steps.map((step, index) => (
+        <React.Fragment key={step.value}>
+          <div className="flex flex-col items-center flex-1">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
+              index < currentIndex ? 'bg-cyan-500 text-white' : 
+              index === currentIndex ? 'bg-cyan-600 text-white ring-4 ring-cyan-500/30' : 
+              'bg-slate-700 text-slate-400'
+            }`}>
+              {index < currentIndex ? '✓' : index + 1}
+            </div>
+            <p className={`mt-2 text-xs text-center max-w-[80px] ${
+              index === currentIndex ? 'text-cyan-300 font-bold' : 'text-slate-400'
+            }`}>
+              {step.label}
+            </p>
+          </div>
+          {index < steps.length - 1 && (
+            <div className={`flex-auto h-0.5 transition-all duration-300 ${
+              index < currentIndex ? 'bg-cyan-500' : 'bg-slate-700'
+            }`} />
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+export default function ImmunityToChangeWizard({
+  onClose,
+  userId,
+  insightContext,
+  markInsightAsAddressed
+}: ImmunityToChangeWizardProps) {
+  const [currentStep, setCurrentStep] = useState<WizardStep>('INTRODUCTION');
+  const [improvementGoal, setImprovementGoal] = useState('');
+  const [behaviors, setBehaviors] = useState<string[]>(['', '', '']);
+  const [hiddenCommitments, setHiddenCommitments] = useState<string[]>([]);
+  const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
+
+  const addBehavior = () => {
+    setBehaviors([...behaviors, '']);
+  };
+
+  const updateBehavior = (index: number, value: string) => {
+    const newBehaviors = [...behaviors];
+    newBehaviors[index] = value;
+    setBehaviors(newBehaviors);
+  };
+
+  const removeBehavior = (index: number) => {
+    if (behaviors.length > 1) {
+      setBehaviors(behaviors.filter((_, i) => i !== index));
+    }
+  };
+
+  const revealHiddenCommitmentsAndAssumptions = async () => {
+    setIsGenerating(true);
+    setError('');
+
+    try {
+      const validBehaviors = behaviors.filter(b => b.trim());
+      
+      const prompt = `You are an expert in Robert Kegan & Lisa Lahey's "Immunity to Change" framework. Based on the user's improvement goal and observed behaviors, reveal their hidden competing commitments and big assumptions.
+
+**Framework Context:**
+- Column 1: Improvement Goal (what they want)
+- Column 2: Behaviors (what they're doing/not doing instead)
+- Column 3: Hidden Competing Commitments (what they're unconsciously committed to that blocks change)
+- Column 4: Big Assumptions (the beliefs that make the competing commitment feel necessary)
+
+**User's Input:**
+Improvement Goal: "${improvementGoal}"
+
+Behaviors (what I'm doing/not doing instead):
+${validBehaviors.map((b, i) => `${i + 1}. ${b}`).join('\n')}
+
+**Your Task:**
+Generate 2-3 hidden competing commitments and 2-3 big assumptions that reveal why this person's immunity to change persists.
+
+Hidden commitments should:
+- Be unconscious commitments that protect the person
+- Directly conflict with the stated improvement goal
+- Feel emotionally resonant and "true" when revealed
+
+Big assumptions should:
+- Be deep beliefs that make the competing commitments feel necessary
+- Start with "If..." or "I can't..." or similar framing
+- Challenge fundamental beliefs about self, others, or the world
+
+Return JSON:
+{
+  "hiddenCommitments": ["commitment 1", "commitment 2", ...],
+  "bigAssumptions": ["assumption 1", "assumption 2", ...]
+}
+
+Be specific, insightful, and compassionate. The goal is breakthrough awareness, not judgment.`;
+
+      const result = await callGrokThenGeminiJson<AIRevealedData>(
+        'ImmunityToChangeWizard',
+        prompt
+      );
+
+      if (result && result.hiddenCommitments && result.bigAssumptions) {
+        setHiddenCommitments(result.hiddenCommitments);
+        setBigAssumptions(result.bigAssumptions);
+      } else {
+        throw new Error('Invalid response format from AI');
+      }
+    } catch (err) {
+      console.error('Error revealing immunity:', err);
+      setError('Failed to reveal hidden commitments and assumptions. Please try again or adjust your inputs.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const saveSession = () => {
+    const session: ImmunityToChangeSession = {
+      id: `immunity-${Date.now()}`,
+      date: new Date().toISOString(),
+      improvementGoal,
+      behaviors: behaviors.filter(b => b.trim()),
+      hiddenCommitments,
+      bigAssumptions,
+      linkedInsightId
+    };
+
+    const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    existingSessions.push(session);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
+
+    if (linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(linkedInsightId, 'immunity-to-change', session.id);
+    }
+
+    return session;
+  };
+
+  const exportToMarkdown = () => {
+    const markdown = `# Immunity to Change Map
+
+**Date**: ${new Date().toLocaleDateString()}
+
+## Column 1: Improvement Goal
+${improvementGoal}
+
+## Column 2: What I'm Doing/Not Doing Instead (Behaviors)
+${behaviors.filter(b => b.trim()).map((b, i) => `${i + 1}. ${b}`).join('\n')}
+
+## Column 3: Hidden Competing Commitments
+${hiddenCommitments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+## Column 4: Big Assumptions
+${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+
+---
+
+*Based on Robert Kegan & Lisa Lahey's "Immunity to Change" framework*
+`;
+
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `immunity-to-change-map-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleNext = async () => {
+    setError('');
+
+    switch (currentStep) {
+      case 'INTRODUCTION':
+        setCurrentStep('GOAL');
+        break;
+
+      case 'GOAL':
+        if (!improvementGoal.trim()) {
+          setError('Please describe your improvement goal.');
+          return;
+        }
+        setCurrentStep('BEHAVIORS');
+        break;
+
+      case 'BEHAVIORS':
+        const validBehaviors = behaviors.filter(b => b.trim());
+        if (validBehaviors.length === 0) {
+          setError('Please list at least one behavior.');
+          return;
+        }
+        await revealHiddenCommitmentsAndAssumptions();
+        setCurrentStep('REVELATION');
+        break;
+
+      case 'REVELATION':
+        saveSession();
+        setCurrentStep('COMPLETE');
+        break;
+
+      case 'COMPLETE':
+        onClose();
+        break;
+    }
+  };
+
+  const handleBack = () => {
+    setError('');
+    switch (currentStep) {
+      case 'GOAL':
+        setCurrentStep('INTRODUCTION');
+        break;
+      case 'BEHAVIORS':
+        setCurrentStep('GOAL');
+        break;
+      case 'REVELATION':
+        setCurrentStep('BEHAVIORS');
+        break;
+      case 'COMPLETE':
+        setCurrentStep('REVELATION');
+        break;
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div className="relative w-full max-w-6xl max-h-[90vh] bg-neutral-950 rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-cyan-500/20">
+        {/* Header with Cyan Gradient */}
+        <div className="relative bg-gradient-to-r from-cyan-900/40 to-cyan-800/40 text-white p-6 border-b border-cyan-500/30">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors"
+            aria-label="Close wizard"
+          >
+            <X size={24} />
+          </button>
+          <h1 className="text-3xl font-bold tracking-tight font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+            Immunity to Change Map
+          </h1>
+          <p className="text-sm text-cyan-100/70 mt-2 font-sans">
+            Uncover hidden commitments that block your change efforts
+          </p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="px-6 pt-4 bg-neutral-950">
+          <ProgressBar currentStep={currentStep} />
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6 bg-neutral-950">
+          {/* Introduction */}
+          {currentStep === 'INTRODUCTION' && (
+            <div className="space-y-6 max-w-4xl mx-auto">
+              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border border-cyan-500/30 rounded-xl p-8">
+                <h2 className="text-2xl font-bold text-cyan-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                  Why We Resist Change
+                </h2>
+                <p className="text-slate-300 leading-relaxed mb-4">
+                  Most change efforts fail not from lack of motivation, but from hidden competing commitments. Your "immune system" protects you from change that feels threatening.
+                </p>
+                <p className="text-slate-300 leading-relaxed mb-6">
+                  This four-column process reveals what's actually blocking your progress and enables genuine transformation.
+                </p>
+
+                <div className="grid grid-cols-4 gap-4 mb-6">
+                  <div className="bg-neutral-900/60 border border-cyan-500/20 rounded-lg p-4 text-center">
+                    <div className="text-cyan-400 font-bold text-sm mb-2">Column 1</div>
+                    <div className="text-slate-300 text-xs">Improvement Goal</div>
+                    <div className="text-slate-400 text-xs mt-1">What you want</div>
+                  </div>
+                  <div className="bg-neutral-900/60 border border-orange-500/20 rounded-lg p-4 text-center">
+                    <div className="text-orange-400 font-bold text-sm mb-2">Column 2</div>
+                    <div className="text-slate-300 text-xs">Behaviors</div>
+                    <div className="text-slate-400 text-xs mt-1">What you do instead</div>
+                  </div>
+                  <div className="bg-neutral-900/60 border border-purple-500/20 rounded-lg p-4 text-center relative">
+                    <Lock size={16} className="absolute top-2 right-2 text-purple-400 opacity-50" />
+                    <div className="text-purple-400 font-bold text-sm mb-2">Column 3</div>
+                    <div className="text-slate-300 text-xs">Hidden Commitments</div>
+                    <div className="text-slate-400 text-xs mt-1">AI reveals these</div>
+                  </div>
+                  <div className="bg-neutral-900/60 border border-pink-500/20 rounded-lg p-4 text-center relative">
+                    <Lock size={16} className="absolute top-2 right-2 text-pink-400 opacity-50" />
+                    <div className="text-pink-400 font-bold text-sm mb-2">Column 4</div>
+                    <div className="text-slate-300 text-xs">Big Assumptions</div>
+                    <div className="text-slate-400 text-xs mt-1">AI challenges these</div>
+                  </div>
+                </div>
+
+                <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <Lightbulb size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
+                    <div className="text-sm text-slate-300">
+                      <strong className="text-cyan-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control" → Big Assumption: "If I don't do it, it won't be done right"
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Column 1: Goal */}
+          {currentStep === 'GOAL' && (
+            <div className="space-y-6 max-w-3xl mx-auto">
+              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border-2 border-cyan-500/40 rounded-xl p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 bg-cyan-500/20 rounded-full flex items-center justify-center">
+                    <span className="text-cyan-300 font-bold">1</span>
+                  </div>
+                  <h2 className="text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                    Improvement Goal
+                  </h2>
+                </div>
+                <p className="text-slate-400 mb-6 text-sm">
+                  What change do you genuinely want to make? Be specific and honest.
+                </p>
+                <textarea
+                  value={improvementGoal}
+                  onChange={(e) => setImprovementGoal(e.target.value)}
+                  placeholder="e.g., I want to delegate more responsibilities to my team members..."
+                  rows={5}
+                  className="w-full px-4 py-3 bg-neutral-900 border-2 border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-slate-200 placeholder:text-slate-500"
+                />
+                <p className="text-xs text-slate-500 mt-2">
+                  Examples: "Speak up more in meetings", "Exercise 3x per week", "Set better boundaries"
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Column 2: Behaviors */}
+          {currentStep === 'BEHAVIORS' && (
+            <div className="space-y-6 max-w-3xl mx-auto">
+              <div className="bg-gradient-to-br from-orange-900/20 to-orange-800/10 border-2 border-orange-500/40 rounded-xl p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center">
+                    <span className="text-orange-300 font-bold">2</span>
+                  </div>
+                  <h2 className="text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                    What You're Doing/Not Doing Instead
+                  </h2>
+                </div>
+                <p className="text-slate-400 mb-6 text-sm">
+                  List the behaviors that work against your goal. What are you actually doing (or not doing) instead?
+                </p>
+
+                <div className="space-y-3">
+                  {behaviors.map((behavior, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                      <span className="text-orange-400 font-bold text-sm">{index + 1}.</span>
+                      <input
+                        type="text"
+                        value={behavior}
+                        onChange={(e) => updateBehavior(index, e.target.value)}
+                        placeholder={`Behavior ${index + 1}...`}
+                        className="flex-1 px-4 py-2 bg-neutral-900 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-slate-200 placeholder:text-slate-500"
+                      />
+                      {behaviors.length > 1 && (
+                        <button
+                          onClick={() => removeBehavior(index)}
+                          className="p-2 hover:bg-red-500/20 rounded-lg transition-colors"
+                        >
+                          <X size={16} className="text-red-400" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  onClick={addBehavior}
+                  className="mt-4 px-4 py-2 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 rounded-lg transition-colors text-sm"
+                >
+                  + Add Another Behavior
+                </button>
+
+                <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-4 mt-6">
+                  <div className="flex items-start gap-3">
+                    <Lightbulb size={20} className="text-orange-400 flex-shrink-0 mt-1" />
+                    <div className="text-sm text-slate-300">
+                      <strong className="text-orange-300">Tip:</strong> Be honest and specific. These are the observable actions (or inactions) that contradict your stated goal.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Column 3 & 4: Revelation */}
+          {currentStep === 'REVELATION' && (
+            <div className="space-y-6 max-w-5xl mx-auto">
+              {isGenerating ? (
+                <div className="text-center py-16">
+                  <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-cyan-500 border-t-transparent mb-4"></div>
+                  <p className="text-slate-300 text-lg">Revealing your immunity to change...</p>
+                  <p className="text-slate-500 text-sm mt-2">Analyzing patterns with AI</p>
+                </div>
+              ) : (
+                <>
+                  {/* Review Columns 1 & 2 */}
+                  <div className="grid grid-cols-2 gap-4 mb-8">
+                    <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 bg-cyan-500/20 rounded-full flex items-center justify-center">
+                          <span className="text-cyan-300 font-bold text-sm">1</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-cyan-100">Improvement Goal</h3>
+                      </div>
+                      <p className="text-slate-300 text-sm">{improvementGoal}</p>
+                    </div>
+
+                    <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg p-6">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
+                          <span className="text-orange-300 font-bold text-sm">2</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-orange-100">Behaviors</h3>
+                      </div>
+                      <ul className="text-slate-300 text-sm space-y-1">
+                        {behaviors.filter(b => b.trim()).map((b, i) => (
+                          <li key={i}>• {b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Chain visual separator */}
+                  <div className="flex items-center justify-center py-4">
+                    <div className="flex items-center gap-2">
+                      <ChevronRight size={24} className="text-cyan-500" />
+                      <Unlock size={24} className="text-purple-400 animate-pulse" />
+                      <ChevronRight size={24} className="text-cyan-500" />
+                    </div>
+                  </div>
+
+                  {/* Revealed Columns 3 & 4 */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-purple-900/20 border-2 border-purple-500/40 rounded-lg p-6 animate-slide-in-right">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center">
+                          <span className="text-purple-300 font-bold text-sm">3</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-purple-100">Hidden Competing Commitments</h3>
+                      </div>
+                      <p className="text-slate-400 text-xs mb-4">What you're unconsciously committed to that blocks change:</p>
+                      <ul className="text-slate-300 text-sm space-y-3">
+                        {hiddenCommitments.map((c, i) => (
+                          <li key={i} className="bg-purple-500/10 border border-purple-500/30 rounded p-3">
+                            <strong className="text-purple-300">#{i + 1}</strong> {c}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="bg-pink-900/20 border-2 border-pink-500/40 rounded-lg p-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 bg-pink-500/20 rounded-full flex items-center justify-center">
+                          <span className="text-pink-300 font-bold text-sm">4</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-pink-100">Big Assumptions</h3>
+                      </div>
+                      <p className="text-slate-400 text-xs mb-4">The beliefs that make the competing commitments feel necessary:</p>
+                      <ul className="text-slate-300 text-sm space-y-3">
+                        {bigAssumptions.map((a, i) => (
+                          <li key={i} className="bg-pink-500/10 border border-pink-500/30 rounded p-3">
+                            <strong className="text-pink-300">#{i + 1}</strong> {a}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-6 mt-6">
+                    <div className="flex items-start gap-3">
+                      <Lightbulb size={24} className="text-cyan-400 flex-shrink-0 mt-1" />
+                      <div className="text-sm text-slate-300 space-y-2">
+                        <p>
+                          <strong className="text-cyan-300">Next Steps:</strong> Test these assumptions through small experiments. Ask yourself: "What would happen if this assumption weren't true?"
+                        </p>
+                        <p className="text-slate-400 text-xs">
+                          Recommended reading: "Immunity to Change" by Robert Kegan & Lisa Lahey
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={exportToMarkdown}
+                      className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg transition-colors flex items-center gap-2"
+                    >
+                      <Download size={16} />
+                      Export Map
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Complete */}
+          {currentStep === 'COMPLETE' && (
+            <div className="text-center space-y-6 max-w-2xl mx-auto py-12">
+              <div className="w-20 h-20 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-cyan-400">
+                <Check size={40} className="text-cyan-400" />
+              </div>
+              <h2 className="text-3xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                Immunity Revealed!
+              </h2>
+              <p className="text-slate-300 leading-relaxed">
+                Your Immunity to Change map has been saved. You now have visibility into the hidden dynamics that have been blocking your progress.
+              </p>
+              <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
+                <p className="text-slate-300 text-sm">
+                  <strong className="text-cyan-300">Remember:</strong> The goal isn't to eliminate your competing commitments—they're protecting something important. The goal is to test your big assumptions and find ways to honor both commitments.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Error Display */}
+          {error && (
+            <div className="mt-4 p-4 bg-red-900/20 border-2 border-red-500/40 rounded-lg">
+              <p className="text-red-300 text-sm">{error}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Navigation */}
+        <div className="bg-neutral-900 border-t border-cyan-500/20 p-6 flex items-center justify-between">
+          <button
+            onClick={handleBack}
+            disabled={currentStep === 'INTRODUCTION' || isGenerating}
+            className="px-6 py-2 border-2 border-cyan-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+          >
+            <ArrowLeft size={16} />
+            Back
+          </button>
+
+          <button
+            onClick={handleNext}
+            disabled={isGenerating}
+            className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+          >
+            {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes slide-in-right {
+          from {
+            opacity: 0;
+            transform: translateX(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+        .animate-slide-in-right {
+          animation: slide-in-right 0.5s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+}
