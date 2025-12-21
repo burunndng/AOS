@@ -308,7 +308,7 @@ function OverviewSection() {
         <FeatureCard
           icon={<BookOpen size={24} style={{ color: '#10b981' }} />}
           title="Learn Frameworks"
-          description="Explore 11 research-backed frameworks from Weick, Cynefin, Systems Thinking, and more"
+          description="Explore 17 research-backed frameworks from Weick, Cynefin, Systems Thinking, and more"
           color="#10b981"
         />
         <FeatureCard
