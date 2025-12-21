@@ -138,20 +138,20 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
         </p>
       </header>
 
-      <section className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6">
+      <section className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-4 sm:p-6">
         <div className="text-center">
           <FileText size={48} className="mx-auto text-accent mb-4" />
-          <h2 className="text-2xl font-bold text-slate-100 mb-3">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mb-3">
             Generate Your Practice Report
           </h2>
-          <p className="text-slate-400 mb-6 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-400 mb-6 max-w-2xl mx-auto px-2">
             Create a detailed report including your practice history, insights, and progress analysis
           </p>
 
           <button
             onClick={handleGenerateReport}
             disabled={state.status === 'generating'}
-            className="btn-luminous font-bold py-2 px-5 rounded-lg flex items-center gap-2 transition disabled:cursor-not-allowed disabled:opacity-50 mx-auto"
+            className="btn-luminous font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition disabled:cursor-not-allowed disabled:opacity-50 mx-auto touch-target w-full sm:w-auto"
           >
             {state.status === 'generating' ? (
               <>
@@ -167,14 +167,14 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
 
           {/* Progress Bar - Enhanced with better completion feedback */}
           {state.status === 'generating' && (
-            <div className="mt-6 max-w-md mx-auto">
-              <div className="w-full bg-slate-700 rounded-full h-2.5">
+            <div className="mt-6 max-w-md mx-auto px-4 sm:px-0">
+              <div className="w-full bg-slate-700 rounded-full h-3">
                 <div
-                  className="bg-accent h-2.5 rounded-full transition-all duration-300"
+                  className="bg-accent h-3 rounded-full transition-all duration-300"
                   style={{ width: `${state.progress}%` }}
                 ></div>
               </div>
-              <p className="text-sm text-slate-400 mt-2">
+              <p className="text-sm sm:text-base text-slate-400 mt-2">
                 {state.progress}% complete
               </p>
             </div>
@@ -184,23 +184,23 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
           {state.status === 'error' && (
             <div className="mt-6 max-w-md mx-auto bg-red-900/30 border border-red-500/50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-red-400 mb-2">
-                <AlertCircle size={20} />
-                <span className="font-semibold">Report Generation Failed</span>
+                <AlertCircle size={20} className="flex-shrink-0" />
+                <span className="font-semibold text-sm sm:text-base">Report Generation Failed</span>
               </div>
               <p className="text-sm text-red-300 mb-3">{state.error}</p>
-              <p className="text-xs text-slate-400 mb-3">
+              <p className="text-xs sm:text-sm text-slate-400 mb-3">
                 The operation completed but encountered an issue. You can try again or contact support if the problem persists.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <button
                   onClick={handleGenerateReport}
-                  className="text-sm bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded transition"
+                  className="text-sm bg-red-600 hover:bg-red-500 text-white px-4 py-3 rounded transition touch-target w-full sm:w-auto"
                 >
                   Try Again
                 </button>
                 <button
                   onClick={() => setState({ status: 'idle', progress: 0, data: null, error: null })}
-                  className="text-sm bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded transition"
+                  className="text-sm bg-slate-700 hover:bg-slate-600 text-white px-4 py-3 rounded transition touch-target w-full sm:w-auto"
                 >
                   Reset
                 </button>
@@ -212,18 +212,19 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
           {state.status === 'success' && state.data && (
             <div className="mt-6 max-w-md mx-auto bg-green-900/30 border border-green-500/50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-green-400 mb-2">
-                <CheckCircle size={20} />
-                <span className="font-semibold">Success</span>
+                <CheckCircle size={20} className="flex-shrink-0" />
+                <span className="font-semibold text-sm sm:text-base">Success</span>
               </div>
               <p className="text-sm text-green-300">Report generated successfully!</p>
               <button
-                className="mt-3 text-sm text-green-400 hover:text-green-300 underline"
+                className="mt-3 w-full sm:w-auto bg-green-600 hover:bg-green-500 text-white px-4 py-3 rounded transition touch-target text-sm font-semibold"
                 onClick={() => {
                   // Download functionality would go here
                   console.log('Downloading report...', state.data);
                   alert('Report download started');
                 }}
               >
+                <Download size={16} className="inline mr-2" />
                 Download Report
               </button>
             </div>
@@ -233,18 +234,27 @@ export default function PrintReportTab({ userId }: PrintReportTabProps) {
 
       {/* Report Preview */}
       {state.data && (
-        <section className="bg-slate-800/50 border border-slate-800 rounded-lg p-5">
-          <h3 className="text-xl font-bold text-slate-100 mb-3">Report Preview</h3>
-          <div className="text-slate-300 space-y-2">
-            <p><strong>User ID:</strong> {state.data.userId}</p>
-            <p><strong>Generated:</strong> {new Date(state.data.timestamp).toLocaleString()}</p>
-            <p><strong>Summary:</strong> {state.data.data?.summary}</p>
+        <section className="bg-slate-800/50 border border-slate-800 rounded-lg p-4 sm:p-5">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-3">Report Preview</h3>
+          <div className="text-slate-300 space-y-3 text-sm sm:text-base">
+            <div className="break-words">
+              <strong className="block sm:inline">User ID:</strong> 
+              <span className="block sm:inline sm:ml-2">{state.data.userId}</span>
+            </div>
+            <div className="break-words">
+              <strong className="block sm:inline">Generated:</strong> 
+              <span className="block sm:inline sm:ml-2">{new Date(state.data.timestamp).toLocaleString()}</span>
+            </div>
+            <div className="break-words">
+              <strong className="block mb-1">Summary:</strong> 
+              <p className="text-slate-400">{state.data.data?.summary}</p>
+            </div>
             {state.data.data?.insights && (
-              <div>
-                <strong>Insights:</strong>
-                <ul className="list-disc list-inside ml-4 mt-1">
+              <div className="break-words">
+                <strong className="block mb-1">Insights:</strong>
+                <ul className="list-disc list-inside ml-2 sm:ml-4 mt-1 space-y-1">
                   {state.data.data.insights.map((insight: string, index: number) => (
-                    <li key={index}>{insight}</li>
+                    <li key={index} className="text-slate-400">{insight}</li>
                   ))}
                 </ul>
               </div>
