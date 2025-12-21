@@ -37,7 +37,7 @@ SensemakingLab (New - Main Container)
 │   ├── Pattern cards (3)
 │   └── Framework recommendations
 ├── Framework Encyclopedia (Existing - Integrated)
-│   └── 11 research-backed frameworks
+│   └── 17 research-backed frameworks
 ├── Practice Lab (Legacy - Wrapped)
 │   └── Original functionality preserved
 └── Progress Dashboard (Placeholder)
@@ -176,7 +176,7 @@ Three custom keyframe animations:
    - Launch recommended frameworks
 
 3. **Learn Frameworks**
-   - Browse 11 research-backed approaches
+   - Browse 17 research-backed approaches
    - Read detailed explanations
    - See diagrams and key concepts
    - Compare frameworks side-by-side
@@ -247,7 +247,7 @@ The Sensemaking Lab has been **radically transformed** from a basic functional c
 - 🎯 Clear information hierarchy with tab-based navigation
 - 🚀 Performance-optimized with lazy loading and code splitting
 - 🎨 Beautiful, modern UI with smooth interactions
-- 📚 Integration with 11 research-backed frameworks
+- 📚 Integration with 17 research-backed frameworks
 - 🔍 New pattern recognition system
 - 🛠️ Preserved all original functionality
 
