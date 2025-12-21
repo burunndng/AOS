@@ -1,6 +1,6 @@
 /**
  * Intelligence Hub - Unified AI Guidance System
- * Uses DeepSeek V3.2 Special via OpenRouter to synthesize all user data
+ * Uses Grok 4.1 Fast via OpenRouter to synthesize all user data
  * Includes confidence validation and tonal shifts
  */
 
@@ -46,7 +46,7 @@ export async function getIntelligentGuidance(
   }
 
   // Generate new guidance
-  console.log('[IntelligenceHub] Generating new guidance with DeepSeek V3.2 Special');
+  console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
 
   // Cache the result
@@ -56,7 +56,7 @@ export async function getIntelligentGuidance(
 }
 
 /**
- * Generate guidance using DeepSeek V3.2 Special
+ * Generate guidance using Grok 4.1 Fast
  */
 async function generateGuidance(context: IntelligenceContext, userProfile?: UserProfile): Promise<IntelligentGuidance> {
   // Calculate actual confidence from data volume
@@ -84,14 +84,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       messages,
       undefined, // no streaming
       {
-        model: 'deepseek/deepseek-v3.2-speciale',
+        model: 'x-ai/grok-4.1-fast',
         maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
-        temperature: 0.7,
-        reasoning: { enabled: true },
-        provider: {
-          quantizations: ['bf16'],
-          sort: 'throughput'
-        }
+        temperature: 0.5
       }
     );
 
