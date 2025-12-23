@@ -128,17 +128,17 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Bottom text - signature */}
-        <div className="mt-8 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+        <div className="mt-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
           <p className="text-xs text-slate-500 tracking-widest uppercase opacity-50 hover:opacity-70 transition-opacity cursor-default">
             Body • Mind • Spirit • Shadow
           </p>
         </div>
 
         {/* Spacer for scrolling to visualization */}
-        <div className="h-12"></div>
+        <div className="h-4"></div>
 
         {/* AQAL Quadrants Visualization Section */}
-        <div className="mt-8 max-w-6xl mx-auto">
+        <div className="mt-4 max-w-6xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
             <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
