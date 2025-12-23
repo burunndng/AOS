@@ -2437,3 +2437,12 @@ export interface RealTimeScoreUpdate {
   }>;
 }
 
+/**
+ * Language settings for UI translation
+ */
+export type Language = 'en' | 'es';
+
+export interface UIPreferences {
+  language: Language;
+}
+

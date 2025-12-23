@@ -32,9 +32,11 @@ import {
     Menu,
     X,
     Lightbulb,
+    Languages,
 } from 'lucide-react';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
+import { useLanguage } from '../../lib/LanguageContext';
 
 interface NavSidebarProps {
   activeTab: ActiveTab;
@@ -117,6 +119,9 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
     let lastGroup: string | undefined = undefined;
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+    
+    // Language context
+    const { language, setLanguage } = useLanguage();
 
     // Mobile responsiveness
     const isMobile = useIsMobile();
@@ -273,6 +278,14 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                         </h2>
                         <div className="space-y-0.5">
                             <button
+                                onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            >
+                                <Languages size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <span>{language === 'en' ? 'Español' : 'English'}</span>
+                            </button>
+                            <button
                                 onClick={onExport}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                                 style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
@@ -401,6 +414,14 @@ export default function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport
                     App Settings
                 </h2>
                 <div className="space-y-0.5">
+                    <button
+                        onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                    >
+                        <Languages size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <span>{language === 'en' ? 'Español' : 'English'}</span>
+                    </button>
                     <button
                         onClick={onExport}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
