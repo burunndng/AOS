@@ -407,3 +407,171 @@ Closing notes
 Treat AI agents as developer-assistants, not autonomous operators. They accelerate tasks but require human oversight. Use the patterns in this onboarding sheet to build safe, testable, auditable integrations.
 
 If you'd like this doc expanded with concrete repo-specific examples (actual file paths, exact npm scripts, or tailored agent recipes), tell me which area to augment and I'll update the file.
+
+---
+
+## 8. Agent Invocation Mechanics (How to spawn and run agents)
+
+Purpose: describe the precise mechanics the Developer AI and human maintainers should use to "spawn" an agent and integrate its output.
+
+1. Agent concept
+   - Agents are prompt templates in `.claude/agents/*.md`. They are not separate services by default — they are a standardized prompt + toolset that the Developer AI or humans use to execute domain tasks.
+2. When to spawn
+   - Use agents for structured, repeatable tasks (create wizard, type-fix errors, validate schema).
+3. How to spawn (manual / programmatic)
+   - Manual:
+     1. Open the agent file, e.g. `.claude/agents/wizard-builder.md`.
+     2. Copy the "system" instructions and append a short task section containing:
+        - repository path
+        - target files (or search patterns)
+        - high-level acceptance criteria
+        - any constraints (no changes to protected files)
+     3. Send the prompt to the AI model (Claude / local agent runner).
+   - Programmatic (recommended for repeatable swarms):
+     1. Construct a JSON job payload:
+        {
+          "agent": "wizard-builder",
+          "task": "Create a new SomaticWizard with local storage and tests",
+          "files": ["components/wizards/SomaticWizard.tsx"],
+          "constraints": { "noProtectedFiles": true }
+        }
+     2. Call your orchestration entrypoint (e.g., intelligenceHub.agentRun(payload)) which:
+        - loads the agent prompt
+        - attaches repo context (file contents or diffs)
+        - runs the agent with structured output schema (prefer JSON)
+4. Output format and validation
+   - Always ask agents to return structured JSON for any file patches:
+     {
+       "files": [{ "path": "components/...", "contents": "..." }],
+       "tests": [{ "path": "tests/...", "contents": "..." }],
+       "errors": []
+     }
+   - Validate the agent output with Zod schemas before applying patches.
+5. Escalation rules
+   - If an agent returns ambiguous instructions or fails schema validation, escalate to `llm-debugger` (human-in-loop).
+6. Example "spawn" snippet (pseudo)
+   - see `tools/agent-runner.sample.ts` in repo (or use intelligenceHub.runAgent(agentId, task, options)).
+
+## 9. Minimal Wizard Template (copyable starter)
+
+Purpose: provide a standard, testable wizard skeleton the AI or human can use as a starter.
+
+- File: components/wizards/MinimalWizard.tsx
+- Behavior: lazy-loads, persists state to aura- prefixed key, calls intelligenceHub for guidance.
+
+```tsx
+// components/wizards/MinimalWizard.tsx
+import React, { useEffect, useState } from 'react';
+import { callGrokThenGeminiJson } from '@/services/intelligenceHub';
+import { writePersisted, readPersisted } from '@/lib/auraStorage';
+
+type WizardState = {
+  step: number;
+  answers: Record<string, any>;
+  startedAt?: string;
+};
+
+const STORAGE_KEY = 'aura-minimal-wizard';
+
+export function MinimalWizard() {
+  const [state, setState] = useState<WizardState>(() => {
+    const saved = readPersisted<WizardState>(STORAGE_KEY);
+    return saved ?? { step: 0, answers: {}, startedAt: new Date().toISOString() };
+  });
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Debounced save for autosave flows:
+    writePersisted(STORAGE_KEY, state);
+  }, [state]);
+
+  async function next(answer: any) {
+    setState((s) => ({ ...s, step: s.step + 1, answers: { ...s.answers, [s.step]: answer } }));
+    // Example AI call to provide guidance for step
+    setLoading(true);
+    try {
+      const prompt = `Wizard step ${state.step} context: ${JSON.stringify({ ...state.answers, answer })}`;
+      const response = await callGrokThenGeminiJson('MinimalWizard', prompt, 'gemini-2.5-flash', /* zod schema omitted */ null);
+      // Merge suggested guidance into state or UI as needed
+      console.debug('AI guidance:', response);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) return <div>Loading guidance…</div>;
+
+  return (
+    <div role="region" aria-labelledby="minimal-wizard-title">
+      <h2 id="minimal-wizard-title">Minimal Wizard</h2>
+      <p>Step: {state.step}</p>
+      <button onClick={() => next({ value: 'example' })}>Next</button>
+    </div>
+  );
+}
+
+export default MinimalWizard;
+```
+
+Notes:
+- Use `writePersisted` for autosave; `writePersistedImmediate` for explicit final save.
+- Wrap AI calls with Zod-based schema validation so UI never consumes invalid JSON.
+
+## 10. Schema Migration Pattern (localStorage)
+
+Goal: explicit versioning, safe migrations, and safe rollbacks.
+
+1. Versioned wrapper (recommended)
+```ts
+type Persisted<T> = {
+  v: number;         // schema version
+  ts: number;        // timestamp (ms)
+  d: T;              // payload
+};
+```
+
+2. Write helper (example snippet)
+```ts
+function writeVersioned<T>(key: string, payload: T, version = 1) {
+  const wrapper: Persisted<T> = { v: version, ts: Date.now(), d: payload };
+  writePersistedImmediate(key, wrapper);
+}
+```
+
+3. Read + migrate pattern
+```ts
+function readVersioned<T>(key: string, currentVersion: number, migrate?: (old: any, oldV: number) => T): T | null {
+  const raw = readPersisted<any>(key);
+  if (!raw) return null;
+
+  if (raw.v === currentVersion) return raw.d as T;
+
+  if (migrate) {
+    try {
+      const migrated = migrate(raw.d, raw.v);
+      writeVersioned(key, migrated, currentVersion);
+      return migrated;
+    } catch (e) {
+      console.error('Migration failed for', key, e);
+      // fallback to null or safe default
+      return null;
+    }
+  }
+
+  // No migration available — do not attempt unsafe conversions
+  return null;
+}
+```
+
+4. Migration principles
+   - Always backup the previous value before migration (export to a `.backup.json` or an `aura-backup-<timestamp>` key).
+   - Add a unit test for each migration step.
+   - Make migrations idempotent.
+
+## 11. Error Recovery &amp; Rollback Playbook
+
+When something breaks (deploys or agent-created change):
+
+1. Immediate mitigation (minutes)
+   - Revert the PR on GitHub: `gh pr revert <pr-number>` or `git revert <commit>` on main and push.
+   - If localStorage migration caused data loss risk: restore from backup key (e.g., `aura-backup-<timestamp>`).
