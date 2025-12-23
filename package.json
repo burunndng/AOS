@@ -45,6 +45,7 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -56,11 +57,14 @@
     "@vercel/node": "^3.0.11",
     "@vitejs/plugin-react": "^5.0.0",
     "@vitest/ui": "^4.0.15",
+    "autoprefixer": "^10.4.23",
     "happy-dom": "^20.0.11",
     "jsdom": "^27.2.0",
     "msw": "^2.12.4",
+    "postcss": "^8.5.6",
     "prisma": "^5.8.0",
     "supertest": "^7.1.4",
+    "tailwindcss": "^4.1.18",
     "ts-node": "^10.9.2",
     "tsx": "^4.20.6",
     "typescript": "~5.8.2",
