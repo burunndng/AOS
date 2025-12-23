@@ -692,6 +692,18 @@ export interface JhanaSession {
   questions?: string;
 }
 
+// Bioenergetics Session
+export interface BioenergeneticsSession {
+  id: string;
+  userId: string;
+  date: string;
+  practiceId?: string;
+  durationMinutes?: number;
+  sudsReduction?: number; // Subjective Units of Distress Scale reduction
+  notes?: string;
+  createdAt?: Date;
+}
+
 // ILP Graph Quiz Types
 export type ILPGraphCategory = 'core' | 'body' | 'mind' | 'spirit' | 'shadow' | 'integral-theory';
 export type QuizQuestionType = 'multiple-choice' | 'true-false' | 'matching' | 'ranking' | 'scenario';
