@@ -42,7 +42,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       <div className="flex">
         {/* Sidebar: visible at md+, slide-in on mobile */}
         <div id="main-sidebar" className="hidden md:block md:flex-shrink-0">
-          <Sidebar open={true} onClose={() => {}} />
+          <Sidebar open={true} />
         </div>
 
         {/* Mobile Sidebar instance (controlled) */}
