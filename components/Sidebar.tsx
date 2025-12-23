@@ -2,11 +2,11 @@ import React from 'react';
 
 type SidebarProps = {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   className?: string;
 };
 
-const Sidebar: React.FC<SidebarProps> = ({ open, onClose, className = '' }) => {
+const Sidebar: React.FC<SidebarProps> = ({ open, onClose = () => {}, className = '' }) => {
   return (
     <>
       {/* Mobile overlay */}
@@ -31,15 +31,17 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose, className = '' }) => {
               className="p-2 rounded hover:bg-slate-800"
               onClick={onClose}
             >
-              ✕
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
           {/* Navigation — replace with your nav */}
           <nav className="space-y-2">
-            <a href="#" className="block rounded px-3 py-2 hover:bg-slate-800">Dashboard</a>
-            <a href="#" className="block rounded px-3 py-2 hover:bg-slate-800">Visualizations</a>
-            <a href="#" className="block rounded px-3 py-2 hover:bg-slate-800">Settings</a>
+            <button className="block rounded px-3 py-2 hover:bg-slate-800 w-full text-left">Dashboard</button>
+            <button className="block rounded px-3 py-2 hover:bg-slate-800 w-full text-left">Visualizations</button>
+            <button className="block rounded px-3 py-2 hover:bg-slate-800 w-full text-left">Settings</button>
             {/* ... */}
           </nav>
 
