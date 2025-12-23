@@ -16,6 +16,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           <div className="flex items-center gap-4">
             {/* Hamburger (mobile only) */}
             <button
+              type="button"
               className="inline-flex items-center justify-center p-2 rounded-md hover:bg-slate-800 md:hidden"
               aria-controls="main-sidebar"
               aria-expanded={sidebarOpen}
