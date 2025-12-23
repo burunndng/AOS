@@ -23,7 +23,7 @@ export function writePersisted<T = unknown>(key: string, value: T, debounceMs: n
   const k = prefixedKey(key);
 
   // If debounceMs <= 0, write immediately
-  if (!debounceMs) {
+  if (debounceMs <= 0) {
     try {
       StorageManager.setUntyped(k, value);
     } catch (e) {
