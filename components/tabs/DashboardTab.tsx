@@ -4,6 +4,7 @@ import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import VideoMinigame from '../shared/VideoMinigame.tsx';
 import { AQALQuadrantsVisualization } from '../visualizations/AQALQuadrantsVisualization.tsx';
+import { TranslatedText } from '../shared/TranslatedText.tsx';
 
 interface DashboardTabProps {
   openGuidedPracticeGenerator: () => void;
@@ -71,9 +72,11 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </h1>
 
           {/* Subtitle with better spacing and hierarchy */}
-          <p className="text-lg text-slate-400 mt-6 max-w-2xl mx-auto leading-relaxed font-light">
-            Your operating system for conscious development. Choose from evidence-based practices, or generate a custom journey tailored to your goals.
-          </p>
+          <TranslatedText
+            text="Your operating system for conscious development. Choose from evidence-based practices, or generate a custom journey tailored to your goals."
+            as="p"
+            className="text-lg text-slate-400 mt-6 max-w-2xl mx-auto leading-relaxed font-light"
+          />
         </header>
 
         {/* Central icon with subtle glow */}
