@@ -5,7 +5,7 @@ const STORAGE_KEY = 'bioenergeneticsSessions';
 
 export async function saveBioenergeneticsSession(session: BioenergeneticsSession): Promise<void> {
   try {
-    const existing = (readPersisted<BioenergeneticsSession[]>(STORAGE_KEY) || []) as BioenergeneticsSession[];
+    const existing = readPersisted<BioenergeneticsSession[]>(STORAGE_KEY) || [];
     existing.push(session);
     // Persist immediately for session saves
     writePersistedImmediate(STORAGE_KEY, existing);
