@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 
 type SidebarProps = {
   open: boolean;
@@ -31,7 +32,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose, className = '' }) => {
               className="p-2 rounded hover:bg-slate-800"
               onClick={onClose}
             >
-              ✕
+              <X size={20} />
             </button>
           </div>
 
