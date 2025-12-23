@@ -20,7 +20,6 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose, className = '' }) => {
       {/* Sidebar container */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-900 text-slate-100 shadow-lg transition-transform duration-200 md:static md:translate-x-0 md:shadow-none ${open ? 'translate-x-0' : '-translate-x-full'} ${className}`}
-        aria-hidden={false}
         aria-label="Main navigation"
       >
         <div className="h-full overflow-y-auto py-6 px-4">
