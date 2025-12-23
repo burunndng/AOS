@@ -1,0 +1,13 @@
+# Prevent subdirectories from being treated as serverless functions
+# Only api/server.ts should be a function
+auth/**
+coach/**
+insights/**
+lib/**
+middleware/**
+mind/**
+practices/**
+rag/**
+recommendations/**
+shadow/**
+user/**

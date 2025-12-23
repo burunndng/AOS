@@ -5,12 +5,10 @@
 # Unused image generation files (don't deploy these at all)
 api/generate-image.ts
 
-# Note: We do NOT block api/auth/, api/lib/, etc. because api/server.ts
-# imports from them. Vercel's default behavior is that only files at
-# api/*.ts (root level) become HTTP endpoints. Files in subdirectories
-# like api/auth/*.ts are deployed but don't become endpoints unless
-# explicitly listed in vercel.json "functions" config.
-
-# REMINDER: Keep all api/ subdirectories available. Their modules are
-# bundled by api/server.ts (Express) and removing them causes build
-# failures on Vercel.
+# Note: To prevent subdirectories from being treated as serverless functions
+# while still allowing them to be imported by api/server.ts, we use
+# api/.funcignore instead of .vercelignore
+# 
+# Vercel's default behavior: ALL .ts/.js files in api/ become functions
+# Solution: api/.funcignore excludes subdirectories from function detection
+# Result: Only api/server.ts becomes a function (1/12 limit)
