@@ -63,7 +63,7 @@ export function getBioenergeneticsStats(userId: string) {
     return {
       totalSessions: 0,
       totalMinutes: 0,
-      favoritepractices: [],
+      favoritePractices: [],
       averageSudsReduction: 0
     };
   }
@@ -76,14 +76,14 @@ export function getBioenergeneticsStats(userId: string) {
     practiceCount[key] = (practiceCount[key] || 0) + 1;
   });
 
-  const favoritepractices = Object.entries(practiceCount)
+  const favoritePractices = Object.entries(practiceCount)
     .sort((a, b) => b[1] - a[1])
     .map((p) => p[0]);
 
   return {
     totalSessions: sessions.length,
     totalMinutes,
-    favoritepractices,
+    favoritePractices,
     averageSudsReduction: sessions.reduce((sum, s) => sum + (s.sudsReduction || 0), 0) / sessions.length
   };
 }
