@@ -88,8 +88,10 @@ export default defineConfig(({ mode }) => {
                 handler: 'CacheFirst',
                 options: {
                   cacheName: 'js-chunks',
-                  maxEntries: 50,
-                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 } // 30 days
+                  expiration: {
+                    maxEntries: 50,
+                    maxAgeSeconds: 30 * 24 * 60 * 60 // 30 days
+                  }
                 }
               },
               // CSS files
@@ -98,8 +100,10 @@ export default defineConfig(({ mode }) => {
                 handler: 'CacheFirst',
                 options: {
                   cacheName: 'css-chunks',
-                  maxEntries: 20,
-                  expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 }
+                  expiration: {
+                    maxEntries: 20,
+                    maxAgeSeconds: 30 * 24 * 60 * 60
+                  }
                 }
               },
               {
@@ -133,10 +137,6 @@ export default defineConfig(({ mode }) => {
             ],
             skipWaiting: true,
             clientsClaim: true
-          },
-          devOptions: {
-            enabled: true,
-            type: 'module'
           }
         })
       ],
