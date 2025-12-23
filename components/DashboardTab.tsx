@@ -145,7 +145,11 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Placeholder for the AQAL visualization component */}
-        <div className="w-full h-[480px] bg-slate-800 rounded-lg shadow-inner">
+        <div 
+          className="w-full h-[480px] bg-slate-800 rounded-lg shadow-inner"
+          role="img"
+          aria-label="AQAL Quadrants visualization placeholder - interactive 3D visualization will be implemented here"
+        >
           {/* AQAL visualization canvas or component goes here */}
         </div>
       </div>
