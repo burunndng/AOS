@@ -45,7 +45,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-full text-center overflow-y-auto pb-20">
+    <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-20">
       {/* Subtle background effect - background icon */}
       <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5" style={{ transform: 'scale(2.5)' }}/>
 
@@ -57,7 +57,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
       {/* Content container */}
       <div className="relative z-10 max-w-4xl px-6">
         {/* Header Section */}
-        <header className="mb-12 animate-fade-in">
+        <header className="mb-8 animate-fade-in">
           {/* Subtle accent line above title */}
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent/50"></div>
@@ -77,7 +77,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </header>
 
         {/* Central icon with subtle glow */}
-        <div className="animate-fade-in-up relative py-8 mb-8" style={{ animationDelay: '100ms' }}>
+        <div className="animate-fade-in-up relative py-4 mb-4" style={{ animationDelay: '100ms' }}>
           {/* Subtle icon halo */}
           <div className="absolute inset-0 flex items-center justify-center -z-10">
             <div className="w-48 h-48 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '6s' }}></div>
@@ -85,14 +85,14 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
           {/* Icon */}
           <div className="relative">
-            <MerkabaIcon size={180} className="text-accent mx-auto opacity-90" style={{
+            <MerkabaIcon size={160} className="text-accent mx-auto opacity-90" style={{
               filter: 'drop-shadow(0 0 20px rgba(34, 197, 233, 0.3))'
             }} />
           </div>
         </div>
 
         {/* Action buttons - refined styling */}
-        <div className="mt-12 flex flex-col sm:flex-row gap-4 animate-fade-in-up justify-center" style={{ animationDelay: '200ms' }}>
+        <div className="mt-8 flex flex-col sm:flex-row gap-4 animate-fade-in-up justify-center" style={{ animationDelay: '200ms' }}>
           {/* Primary action button */}
           <button
             onClick={openGuidedPracticeGenerator}
@@ -128,17 +128,17 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Bottom text - signature */}
-        <div className="mt-16 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+        <div className="mt-8 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
           <p className="text-xs text-slate-500 tracking-widest uppercase opacity-50 hover:opacity-70 transition-opacity cursor-default">
             Body • Mind • Spirit • Shadow
           </p>
         </div>
 
         {/* Spacer for scrolling to visualization */}
-        <div className="h-screen"></div>
+        <div className="h-12"></div>
 
         {/* AQAL Quadrants Visualization Section */}
-        <div className="mt-32 max-w-6xl mx-auto">
+        <div className="mt-8 max-w-6xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
             <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
@@ -156,10 +156,10 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Spacer between visualization and PDF */}
-        <div className="h-32"></div>
+        <div className="h-16"></div>
 
         {/* The Integral Map PDF Section */}
-        <div className="mt-32 max-w-4xl mx-auto">
+        <div className="mt-16 max-w-4xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold text-slate-100 mb-4">The Integral Map</h2>
             <p className="text-lg text-slate-400 mb-8">A Guide to Wholeness</p>
@@ -195,7 +195,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* More spacer after PDF */}
-        <div className="h-32"></div>
+        <div className="h-16"></div>
       </div>
 
       {/* Background Audio - starts on first interaction */}
