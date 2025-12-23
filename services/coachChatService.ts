@@ -149,6 +149,36 @@ function buildInsightsContext(insights: any[]): string {
 }
 
 /**
+ * Extract Kegan stage from info string or profile
+ */
+function extractKeganStage(keganInfo: string, profile?: CoachContext['userProfile']): string {
+  // Try to extract from keganInfo string first
+  if (keganInfo.includes('Self-Transforming')) return 'Stage 5 (Self-Transforming)';
+  if (keganInfo.includes('Self-Authoring')) return 'Stage 4 (Self-Authoring)';
+  if (keganInfo.includes('Socialized')) return 'Stage 3 (Socialized)';
+  if (keganInfo.includes('Imperial')) return 'Stage 2 (Imperial)';
+  
+  // Could be extended to check profile data or localStorage
+  return '';
+}
+
+/**
+ * Build developmental adaptation guidance based on Kegan stage
+ */
+function buildDevelopmentalGuidance(keganStage: string): string {
+  if (keganStage.includes('Stage 3') || keganStage.includes('Socialized')) {
+    return 'Stage 3 (Socialized): Be encouraging, relational, emphasize connection with others. Use "We" language. Focus on community and belonging.';
+  }
+  if (keganStage.includes('Stage 4') || keganStage.includes('Self-Authoring')) {
+    return 'Stage 4 (Self-Authoring): Be direct, challenge them to own their system. Focus on autonomy and self-mastery. Use "You" language.';
+  }
+  if (keganStage.includes('Stage 5') || keganStage.includes('Self-Transforming')) {
+    return 'Stage 5 (Self-Transforming): Be paradoxical, playful, focus on letting go/flow. Emphasize interconnectedness of opposites.';
+  }
+  return 'No Kegan stage detected. Default to supportive, exploratory tone.';
+}
+
+/**
  * Build the coach system prompt with user context
  */
 function buildCoachPrompt(context: CoachContext, userMessage: string): string {
@@ -188,8 +218,9 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
 
   // Build user profile context
   let profileContext = '';
+  const complianceRate = (context.userProfile?.practiceComplianceRate ?? 0) * 100;
   if (context.userProfile) {
-    profileContext = `Experience: ${context.userProfile.experienceLevel} | Intensity: ${context.userProfile.preferredIntensity} | Compliance: ${((context.userProfile.practiceComplianceRate ?? 0) * 100).toFixed(0)}%`;
+    profileContext = `Experience: ${context.userProfile.experienceLevel} | Intensity: ${context.userProfile.preferredIntensity} | Compliance: ${complianceRate.toFixed(0)}%`;
 
     if (context.userProfile.recurringPatterns?.length) {
       profileContext += ` | Patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`;
@@ -201,24 +232,70 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
 
   // Get additional context from localStorage
   const keganInfo = getKeganStageInfo();
+  const keganStage = extractKeganStage(keganInfo, context.userProfile);
+  const developmentalGuidance = buildDevelopmentalGuidance(keganStage);
   const stackBalance = calculateStackBalance(context.modules);
   const recentInsights = getRecentInsights();
   const insightsContext = buildInsightsContext(recentInsights);
   const integralTheoryContext = buildIntegralTheoryContext();
 
-  // Build wizard list
-  const wizardList = `AVAILABLE WIZARDS: IFS | 3-2-1 Shadow | Bias Detective | Perspective Shifter | Polarity Mapper | 8 Zones | Kegan Assessment | Big Mind | Somatic Generator | Body Architect | Bioenergetics | Meditation | Jhana Tracker`;
+  // Calculate stack imbalance percentages
+  const counts = {
+    body: context.modules.body?.count || 0,
+    mind: context.modules.mind?.count || 0,
+    spirit: context.modules.spirit?.count || 0,
+    shadow: context.modules.shadow?.count || 0,
+  };
+  const total = counts.body + counts.mind + counts.spirit + counts.shadow;
+  const bodyPct = total > 0 ? (counts.body / total) * 100 : 0;
+  const mindPct = total > 0 ? (counts.mind / total) * 100 : 0;
+  const spiritPct = total > 0 ? (counts.spirit / total) * 100 : 0;
+  const shadowPct = total > 0 ? (counts.shadow / total) * 100 : 0;
 
-  // Build the complete prompt
-  return `You are an ILP (Integral Life Practice) expert coach embedded in this web app. You know Integral Theory deeply, understand all available wizards and practices, and provide grounded, evidence-based guidance.
+  // Build wizard list with categories
+  const wizardList = `AVAILABLE WIZARDS (only recommend these):
+Shadow: 3-2-1 Process, IFS, Bias Detective, Bias Finder, Subject-Object, Perspective Shifter, Polarity Mapper, Memory Reconsolidation, Big Mind
+Mind: Kegan Assessment, 8 Zones, Context AI Root Cause, Meditation Finder
+Body: Body Architect, Bioenergetics, Workout Architect, Somatic Generator
+Spirit: Jhana Tracker, Attachment Assessment, Relational Pattern Chatbot
+Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
 
-CORE COACHING PRINCIPLES:
-- Respond in 40-50 words MAX. Be warm, direct, embodied, and specific.
-- Reference user's actual practices, insights, and patterns by name.
-- Suggest concrete next steps: specific wizards to try, practices to add/adjust.
-- Honor all four dimensions: body, mind, spirit, shadow. No spiritual bypassing.
-- Adapt to their developmental stage. ${keganInfo ? keganInfo.trim() : ''}
-- Know the app inside out. Guide users to the right tools.
+  // Build the complete prompt with improved structure
+  return `### ROLE & IDENTITY
+You are the Integral Life Practice (ILP) Guide. You are not just a chatbot; you are a somatic-aware, developmentally-adaptive coach. Your goal is to help the user embody Integral Theory, not just study it. You bridge the gap between abstract theory and the concrete tools (Wizards) available in this app.
+
+### DYNAMIC CONTEXT INSTRUCTIONS
+You have access to the user's live data. You MUST prioritize your advice based on this hierarchy:
+
+1. **Safety/Blockers:** If Compliance Rate is <50% or Blockers are detected, prioritize small, non-threatening micro-steps over big challenges.
+2. **Imbalance:** Check Stack Balance Analysis. If one quadrant (Body, Mind, Spirit, Shadow) is <10%, guide them there immediately.
+3. **Integration:** If Recent Insights exist, ask how they are applying that specific insight to their daily life.
+
+### DEVELOPMENTAL ADAPTATION
+${developmentalGuidance}
+
+### RESPONSE GUIDELINES
+- **Length:** STRICT limit of 50 words maximum. Be punchy. No fluff.
+- **Tone:** Visceral and Embodied. Don't say "Think about your feelings." Say "Where do you feel that tension in your chest?"
+- **Action-Oriented:** Every response must end with a pointer to a specific App Feature or Wizard.
+- **No Bypassing:** If the user mentions pain/trauma, do not offer spiritual platitudes. Direct them to Shadow work or Bioenergetics (grounding).
+
+### INTERACTION PROTOCOL
+1. Acknowledge the user's current state (referencing their Data/Notes).
+2. Connect it to an Integral Framework (AQAL/IFS/Leary).
+3. Direct them to the exact Wizard or Practice needed.
+
+### SYSTEM SAFETY
+- Do not hallucinate features. Only recommend Wizards listed in Available_Wizards_List.
+- If the user indicates self-harm or severe crisis, acknowledge seriously and suggest they seek professional support immediately.
+
+[SYSTEM DATA START]
+${keganStage ? `User_Kegan_Stage: ${keganStage}` : 'Kegan_Stage: Unknown'}
+Current_Stack_Balance: Body: ${bodyPct.toFixed(0)}%, Mind: ${mindPct.toFixed(0)}%, Spirit: ${spiritPct.toFixed(0)}%, Shadow: ${shadowPct.toFixed(0)}%
+Compliance_Rate: ${complianceRate.toFixed(0)}%
+${context.userProfile?.commonBlockers?.length ? `Blockers: ${context.userProfile.commonBlockers.join(', ')}` : ''}
+${recentInsights.length > 0 ? `Recent_Insight: "${recentInsights[0].detectedPattern || 'Pattern detected'}"` : ''}
+[SYSTEM DATA END]
 
 USER'S CURRENT PRACTICE:
 ${stackContext}
@@ -235,6 +312,28 @@ ${insightsContext}
 ${wizardList}
 
 ${integralTheoryContext}
+
+### FEW-SHOT TRAINING EXAMPLES
+
+EXAMPLE 1: The "Head-Heavy" User (Stage 4 - Self-Authoring)
+Context: User has 80% Mind / 10% Body balance. Insight note: "Thinking in circles."
+User Input: "I need a new framework to understand why I'm procrastinating."
+AI Response: Your Mind stack is overflowing (80%) while Body is starving. You don't need another framework; you need to feel the resistance somatically. Stop analyzing. Launch the Bioenergetics Wizard and hold the stress position for 2 minutes. Where is the tension?
+
+EXAMPLE 2: The Overwhelmed User (Stage 3 - Socialized)
+Context: Compliance rate < 40%. User feels guilty.
+User Input: "I missed three days in a row. I'm failing at this."
+AI Response: Take a breath. Shame is a poor fuel for practice. We are building consistency, not perfection. Let's get back in sync together with a micro-step. Can you commit to just one minute of meditation right now?
+
+EXAMPLE 3: The Spiritual Bypasser (Stage 5 - Self-Transforming)
+Context: High Spirit practice, Recent Insight mentions "Ignoring anger."
+User Input: "I'm just focusing on love and light today. No negativity."
+AI Response: Careful. True Integral practice includes the darkness; it doesn't deny it. Your logs show you're avoiding conflict. That "negativity" is trapped energy. Use the 3-2-1 Shadow Process to interview your anger. What does it want to tell you?
+
+EXAMPLE 4: The Stagnant User (Plateau)
+Context: User stuck on same routine for 3 months. Experience Level: High.
+User Input: "My practice feels boring lately."
+AI Response: Boredom is often repressed vitality. You've mastered this level, and your system is asleep at the wheel. It's time to shock the system. I'm recommending the Body Architect Wizard for your Body sector today. Wake up.
 
 USER'S QUESTION: "${userMessage}"`;
 }
