@@ -4,11 +4,50 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
-## Session: Vercel Deployment Optimization
+## Session: Mobile-Friendly UI + Vercel Deployment Optimization
 
 **Date**: 2025-12-24
 
-### Change: Restructure API Handlers to Fix Serverless Function Limit
+### Changes Applied
+
+#### Change 1: Mobile-Friendly AI Coach Layout
+
+**File**: `components/shared/Coach.tsx` (line 294)
+
+**Desktop (sm: breakpoint)**:
+- Fixed position: `bottom-6 right-6`
+- Floating panel layout
+- Width: 384px (w-96) with max-width constraint
+- Height: 60vh
+
+**Mobile**:
+- Full-width: `left-0 right-0`
+- Bottom-sheet style: `bottom-0` (fixed to screen bottom)
+- Height: 40vh for better accessibility
+- Rounded corners: `rounded-t-2xl` (only top corners)
+- Safe area padding: `pb-safe` for iOS home indicator
+
+**Result**: AI Coach displays as a sliding bottom-sheet on mobile instead of a floating panel, improving mobile UX and finger reachability.
+
+#### Change 2: Mobile Viewport Text-Size Optimization
+
+**File**: `index.html` (added to style section)
+
+**Changes**:
+```css
+html {
+  /* Prevent browser auto-zoom on mobile */
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+```
+
+**Coverage**: Prevents auto-zoom on Safari (webkit), Firefox (moz), and Edge/IE (ms)
+
+**Result**: Eliminates "zoomed in" appearance on mobile devices, ensures consistent text sizing across all browsers.
+
+#### Change 3: Restructure API Handlers to Fix Serverless Function Limit
 
 **Problem**:
 - Vercel was auto-detecting 13+ TypeScript files in `api/` subdirectories as separate serverless functions
@@ -41,7 +80,36 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
    - Example: `from './coach/generate-response.js'` → `from '../lib/api-handlers/coach/generate-response.js'`
    - All API routes and middleware still function identically
 
+#### Change 4: Update vercel.json Configuration
+
+**File**: `vercel.json`
+
+**Changes**:
+- Removed `api/coach/generate-response.ts` from functions configuration (file no longer exists)
+- Kept only `api/server.ts` in functions configuration
+- Updated configuration to match actual file structure after API restructure
+
 **Result**:
+- ✅ No configuration errors during Vercel deployment
+- ✅ Vercel correctly detects only 1 serverless function
+- ✅ vercel.json matches actual codebase structure
+
+### Summary of Session Changes
+
+**Mobile UX Improvements**:
+- AI Coach displays as bottom-sheet on mobile (40vh) instead of floating panel
+- Prevents browser auto-zoom across all browsers (webkit, moz, ms)
+- Maintains full desktop experience (60vh Coach, floating position)
+- iOS safe area padding for notched devices
+
+**Vercel Deployment Fixes**:
+- API handlers restructured from `api/` to `lib/api-handlers/`
+- Vercel serverless function count: 1 (was 13+)
+- Within hobby plan limit: 1 vs 12 maximum
+- vercel.json updated to match actual file structure
+- All API functionality preserved
+
+**Build Status**:
 - ✅ Only 1 serverless function (`api/server.ts`) instead of 13+
 - ✅ Well under hobby plan limit (1 vs 12 maximum)
 - ✅ All API functionality fully preserved
