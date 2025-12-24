@@ -197,6 +197,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
   const [score, setScore] = useState(0);
   const [resonanceLevel, setResonanceLevel] = useState(0);
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(true);
   const [gameTime, setGameTime] = useState(60);
   const [gameActive, setGameActive] = useState(false);
   const [oracleScore, setOracleScore] = useState(0);
@@ -242,6 +243,16 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
       return () => clearTimeout(timer);
     }
   }, [hasCrystallineCavern]);
+
+  // Monitor tab visibility to pause animation when tab is hidden (reduces 60fps CPU drain)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsTabVisible(!document.hidden);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
 
   // Helper: Create sacred geometry shapes with enhanced visuals
   const createGeometricShape = (type: string, color: number): THREE.Group => {
@@ -600,6 +611,12 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
     const animate = () => {
       animationId = requestAnimationFrame(animate);
 
+      // Skip calculations if tab is hidden (eliminates 60fps CPU drain in background)
+      if (!isTabVisible) {
+        rendererRef.current?.render(sceneRef.current!, cameraRef.current as THREE.Camera);
+        return;
+      }
+
       // Calculate time scale based on resonance level (time dilation effect)
       timeScaleRef.current = resonanceLevel > 0.9
         ? 0.3 + (1 - resonanceLevel) * 7  // Slows to 30% at 98% resonance
@@ -890,7 +907,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
       cancelAnimationFrame(animationId);
       renderer.dispose();
     };
-  }, [isOpen, gameMode, gameActive, resonanceLevel]);
+  }, [isOpen, gameMode, gameActive, resonanceLevel, isTabVisible]);
 
   // Game timer
   useEffect(() => {
