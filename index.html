@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-black">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, minimal-ui" />
+    <meta name="description" content="An integral life practice platform for personal development and consciousness exploration" />
+    <meta name="theme-color" content="#8b5cf6" />
+
+    <!-- PWA Support for iOS -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Aura ILP" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+    
+    <!-- Permissions Policy for security and browser compatibility -->
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+
+        <!-- Resource Hints for Performance -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    
+    <!-- PWA Styles for Mobile -->
+    <style>
+      /* Prevent iOS rubber-band overscroll on body */
+      body {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      #root {
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      html {
+        /* Prevent browser auto-zoom on mobile */
+        -webkit-text-size-adjust: 100%;
+        -moz-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+      }
+
+      /* Ensure modals/forms don't hide behind keyboard */
+      input:not([type="checkbox"]):not([type="radio"]),
+      textarea,
+      select {
+        min-height: 44px;
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      /* Safe area for iOS notches */
+      @supports (padding: max(0px)) {
+        .safe-area-inset-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+        .safe-area-inset-top { padding-top: max(1rem, env(safe-area-inset-top)); }
+      }
+    </style>
+
+    <title>Aura ILP</title>
+    <!-- Distinctive Typography: Mystical Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.552.0",
+    "d3": "https://aistudiocdn.com/d3@^7.9.0",
+    "d3-force": "https://aistudiocdn.com/d3-force@^3.0.0",
+    "d3-drag": "https://aistudiocdn.com/d3-drag@^3.0.0",
+    "d3-selection": "https://aistudiocdn.com/d3-selection@^3.0.0",
+    "d3-zoom": "https://aistudiocdn.com/d3-zoom@^3.0.0",
+    "d3-transition": "https://aistudiocdn.com/d3-transition@^3.0.1"
+  }
+}
+</script>
+</head>
+  <body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

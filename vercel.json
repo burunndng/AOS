@@ -1,0 +1,92 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "env": {
+    "NODE_ENV": "production"
+  },
+  "functions": {
+    "api/server.ts": {
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  },
+  "headers": [
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/:path*.(svg|woff|woff2)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/practices/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/user/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/insights/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/shadow/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/mind/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/coach/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/images/:path*",
+      "destination": "/api/server.ts"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/server.ts"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Workflow Documentation
+
+This file describes the workflow structure for our project...
