@@ -176,22 +176,22 @@ html {
 
 ---
 
-## Session: Architectural Refactor & UI Finalization
+## Session: Performance Optimization
 
 **Date**: 2025-12-24
 
-### Change 8: Major Refactor of App.tsx
-- **Goal**: Resolve "God Component" anti-pattern by extracting state and logic into custom hooks.
-- **New Hooks Created**:
-  - `usePracticeManager.ts`: Practice stack and completion tracking.
-  - `useNavigation.ts`: Tab and wizard navigation stack.
-  - `useWizardSessions.ts`: Handlers and persistence for 20+ wizards.
-  - `useAIServices.ts`: Gemini/Grok integration and Intelligence Hub triggers.
-  - `useUserSession.ts`: User profile and auth state.
-  - `useModalManager.ts`: Modal states and easter egg logic.
-- **App.tsx Modification**: Reduced from 2000+ lines to ~300 lines by orchestrating the new hooks.
+### Change 10: Optimize BrowseTab Rendering
+- **Problem**: Inefficient re-rendering of the practice list on every state change.
+- **Solution**:
+  - Extracted `PracticeCard` into a memoized component (`components/shared/PracticeCard.tsx`).
+  - Wrapped practice filtering logic in `useMemo`.
+  - Memoized `handlePracticeSelect` callback.
+- **Result**: Significantly reduced re-renders when interacting with the Browse tab, improving scrolling performance and responsiveness.
 
-### Change 9: AI Coach Bubble - Layout Fix (Final)
-- **Problem**: Component was being squashed by the main flex container.
-- **Change**: Wrapped the Coach in a `fixed` container with `z-50` and `pointer-events-none` (inner content `pointer-events-auto`) at the root of `App.tsx`.
-- **Result**: AI Coach is now perfectly circular and correctly positioned on all screen sizes, regardless of main content overflow.
+### Change 11: DashboardTab Lazy Loading & Audio Deferral
+- **Problem**: Heavy initial load due to 3D visualization, PDF iframe, and immediate audio resource loading.
+- **Solution**:
+  - Implemented lazy loading for `AQALQuadrantsVisualization`.
+  - Extracted and lazy-loaded the PDF section into `IntegralMapPDF.tsx`.
+  - Refactored audio handling to only set the source URL upon first user interaction.
+- **Result**: Faster initial dashboard load time and reduced data usage by deferring heavy assets until needed.
