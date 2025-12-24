@@ -1,0 +1,68 @@
+import { useState, useEffect } from 'react';
+import { useStorage as useLocalStorage } from './useStorage';
+import { buildUserProfile, UserProfile } from '../utils/contextAggregator';
+import { IntegratedInsight, PlanHistoryEntry, AllPractice } from '../types';
+
+export function useUserSession(
+  integratedInsights: IntegratedInsight[],
+  integralBodyPlanHistory: PlanHistoryEntry[],
+  practiceStack: AllPractice[],
+  historyKegan: any[],
+  historyAttachment: any[],
+  dailyNotes: Record<string, string>,
+  completionHistory: Record<string, string[]>
+) {
+  const [userId] = useLocalStorage<string>('userId', (() => {
+    const newId = `user-${Math.random().toString(36).substr(2, 9)}`;
+    return newId;
+  })());
+
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  useEffect(() => {
+    const buildProfile = async () => {
+      try {
+        setIsProfileLoading(true);
+        const today = new Date().toISOString().split('T')[0];
+        const completionRecords = Object.entries(completionHistory)
+          .filter(([_, dates]) => dates.includes(today))
+          .map(([practiceId, _]) => ({
+            practiceId,
+            date: today,
+            completed: true,
+          }));
+
+        const wizardSessions = [];
+        if (historyKegan.length > 0) wizardSessions.push({ type: 'keganAssessment', sessionData: historyKegan[0] });
+        if (historyAttachment.length > 0) wizardSessions.push({ type: 'attachmentAssessment', sessionData: historyAttachment[0] });
+
+        const profile = await buildUserProfile(
+          completionRecords,
+          integratedInsights,
+          integralBodyPlanHistory,
+          practiceStack,
+          wizardSessions,
+          dailyNotes
+        );
+        setUserProfile(profile);
+      } catch (error) {
+        console.error('[App] Error building user profile:', error);
+      } finally {
+        setIsProfileLoading(false);
+      }
+    };
+
+    buildProfile();
+  }, [completionHistory, integratedInsights, integralBodyPlanHistory, practiceStack, historyKegan, historyAttachment, dailyNotes]);
+
+  return {
+    userId,
+    userProfile,
+    setUserProfile,
+    isProfileLoading,
+    showAuthModal,
+    setShowAuthModal
+  };
+}

@@ -282,7 +282,8 @@ export default function Coach({
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 bg-slate-800/60 backdrop-blur-md btn-luminous text-accent rounded-full w-14 h-14 flex items-center justify-center shadow-2xl z-50 animate-fade-in-up hover:scale-110 transition-all active:scale-95 no-mobile-padding touch-target"
+        className="fixed bottom-6 right-6 bg-slate-800/60 backdrop-blur-md btn-luminous text-accent rounded-full flex items-center justify-center shadow-2xl z-50 animate-fade-in-up hover:scale-110 transition-all active:scale-95 no-mobile-padding touch-target"
+        style={{ width: '56px', height: '56px', minWidth: '56px', minHeight: '56px', padding: 0 }}
         aria-label="Open AI Coach"
       >
         <MessageCircle size={28} />

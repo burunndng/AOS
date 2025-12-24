@@ -176,21 +176,22 @@ html {
 
 ---
 
-## Session: UI Polishing
+## Session: Architectural Refactor & UI Finalization
 
 **Date**: 2025-12-24
 
-### Change 7: Fix AI Coach Trigger Button Styling
+### Change 8: Major Refactor of App.tsx
+- **Goal**: Resolve "God Component" anti-pattern by extracting state and logic into custom hooks.
+- **New Hooks Created**:
+  - `usePracticeManager.ts`: Practice stack and completion tracking.
+  - `useNavigation.ts`: Tab and wizard navigation stack.
+  - `useWizardSessions.ts`: Handlers and persistence for 20+ wizards.
+  - `useAIServices.ts`: Gemini/Grok integration and Intelligence Hub triggers.
+  - `useUserSession.ts`: User profile and auth state.
+  - `useModalManager.ts`: Modal states and easter egg logic.
+- **App.tsx Modification**: Reduced from 2000+ lines to ~300 lines by orchestrating the new hooks.
 
-**Problem**: The AI Coach trigger button appeared as a vertical bar on some devices due to global mobile padding and missing explicit dimensions.
-
-**File Modified**: `components/shared/Coach.tsx`
-
-**Changes**:
-- Added explicit `w-14 h-14` dimensions to the bubble button
-- Added `flex items-center justify-center` for perfect icon alignment
-- Added `no-mobile-padding` class to opt-out of global mobile button padding overrides
-- Increased icon size to `size={28}` for better visibility
-- Updated position to `bottom-6 right-6` to match the loading fallback
-
-**Result**: AI Coach trigger is now a consistent, perfectly circular bubble on all screen sizes.
+### Change 9: AI Coach Bubble - Layout Fix (Final)
+- **Problem**: Component was being squashed by the main flex container.
+- **Change**: Wrapped the Coach in a `fixed` container with `z-50` and `pointer-events-none` (inner content `pointer-events-auto`) at the root of `App.tsx`.
+- **Result**: AI Coach is now perfectly circular and correctly positioned on all screen sizes, regardless of main content overflow.
