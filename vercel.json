@@ -10,6 +10,7 @@
       "maxDuration": 60
     }
   },
+  "skipAutoDetect": true,
   "headers": [
     {
       "source": "/manifest.webmanifest",
