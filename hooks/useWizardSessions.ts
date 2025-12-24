@@ -120,7 +120,7 @@ export function useWizardSessions(
     setDraftBiasFinder(null);
     navigateBack();
     const biasesSummary = session.hypotheses.filter(h => h.confidence).map(h => `${h.biasName} (${h.confidence}%)`).join(', ');
-    const report = `# Bias Finder: ${session.decisionText}\n- Biases Identified: ${biasesSummary}\n- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'N/A'}`;
+    const report = `# Bias Finder: ${session.targetDecision}\n- Biases Identified: ${biasesSummary}\n- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'N/A'}`;
     const summary = `Found ${session.hypotheses.filter(h => h.confidence).length} biases in decision`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
@@ -281,7 +281,6 @@ export function useWizardSessions(
     setHistoryRoleAlignment(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftRoleAlignment(null);
     navigateBack();
-    // Simplified report generation for brevity - logic preserved in essence
     const avgScore = session.roles.filter(r => r.name.trim()).reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, session.roles.filter(r => r.name.trim()).length);
     const report = `# Role Alignment\n- Roles: ${session.roles.length}\n- Avg Score: ${avgScore.toFixed(1)}`;
     const summary = `Assessed role alignment across ${session.roles.filter(r => r.name.trim()).length} life roles`;
@@ -359,4 +358,284 @@ export function useWizardSessions(
       });
     }
     const report = `# IFS Session: ${session.partName}`;
-    const summary = `Worked with part "${session.partName}"
+    const summary = `Worked with part "${session.partName}"`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'IFS Session',
+        sessionId: session.id,
+        sessionName: 'IFS Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[IFS Session] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights]);
+
+  const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
+    setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    const report = `# Somatic Generator: ${session.title}`;
+    const summary = `Generated somatic practice: ${session.title}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Somatic Practice',
+        sessionId: session.id,
+        sessionName: session.title,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Somatic Generator] Failed to generate insight:', err);
+    }
+    alert(`Practice "${session.title}" saved!`);
+    setActiveTab('library');
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, setActiveTab, setSomaticPracticeHistory, setIntegratedInsights]);
+
+  const handleSaveIntegralBodyPlan = useCallback(async (plan: coreTypes.IntegralBodyPlan) => {
+    setIntegralBodyPlans(prev => [...prev.filter(p => p.id !== plan.id), plan]);
+    setIntegralBodyPlanHistory(prev => {
+      const existingEntry = prev.find(entry => entry.planId === plan.id);
+      if (existingEntry) return prev;
+      return [...prev, { planId: plan.id, planDate: plan.date, weekStartDate: plan.weekStartDate, goalStatement: plan.goalStatement, startedAt: new Date().toISOString(), status: 'active', dailyFeedback: [] }];
+    });
+    setPlanProgressByDay(prev => ({ ...prev, [plan.id]: prev[plan.id] || {} }));
+    const report = `# Integral Body Plan: ${plan.goalStatement}`;
+    const summary = `Created embodied development plan`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Integral Body Plan',
+        sessionId: plan.id,
+        sessionName: plan.goalStatement,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Integral Body Architect] Failed to generate insight:', err);
+    }
+    alert(`Your Integral Week has been saved!`);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, setIntegralBodyPlans, setIntegralBodyPlanHistory, setPlanProgressByDay, setIntegratedInsights]);
+
+  const handleSaveBigMindSession = useCallback(async (session: coreTypes.BigMindSession) => {
+    setHistoryBigMind(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftBigMind(null);
+    navigateBack();
+    const report = `# Big Mind Process Session`;
+    const summary = `Explored voices through Big Mind process`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Big Mind Process',
+        sessionId: session.id,
+        sessionName: 'Big Mind Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Big Mind Process] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBigMind, setDraftBigMind, setIntegratedInsights]);
+
+  const handleSaveEightZonesSession = useCallback(async (session: coreTypes.EightZonesSession) => {
+    setEightZonesHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftEightZones(null);
+    navigateBack();
+    const report = `# Eight Zones Analysis`;
+    const summary = `Analyzed 8 zones of consciousness`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Eight Zones',
+        sessionId: session.id,
+        sessionName: session.focalQuestion,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('Failed to generate insight for Eight Zones session:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setEightZonesHistory, setDraftEightZones, setIntegratedInsights]);
+
+  const handleSaveAdaptiveCycleSession = useCallback(async (session: coreTypes.AdaptiveCycleSession) => {
+    setAdaptiveCycleHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftAdaptiveCycle(null);
+    navigateBack();
+    const report = `# Adaptive Cycle Map`;
+    const summary = `Mapped system to adaptive cycle`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Adaptive Cycle Lens',
+        sessionId: session.id,
+        sessionName: session.systemToAnalyze,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Adaptive Cycle] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setAdaptiveCycleHistory, setDraftAdaptiveCycle, setIntegratedInsights]);
+
+  const handleSaveWorkoutProgram = useCallback(async (program: coreTypes.WorkoutProgram) => {
+    setWorkoutPrograms(prev => [...prev.filter(p => p.id !== program.id), program]);
+    navigateBack();
+    const report = `# Workout Program: ${program.title}`;
+    const summary = `Created personalized workout program`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Workout Program',
+        sessionId: program.id,
+        sessionName: program.title,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Dynamic Workout Architect] Failed to generate insight:', err);
+    }
+    alert(`Your personalized workout program has been saved!`);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setWorkoutPrograms, setIntegratedInsights]);
+
+  const handleSaveMemoryReconSession = useCallback(async (session: coreTypes.MemoryReconsolidationSession) => {
+    setMemoryReconHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftMemoryRecon(null);
+    navigateBack();
+    const report = `# Memory Reconsolidation`;
+    const summary = `Reconsolidated belief`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Memory Reconsolidation',
+        sessionId: session.id,
+        sessionName: 'Memory Reconsolidation Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Memory Reconsolidation] Failed to generate insight:', err);
+    }
+    alert('Memory Reconsolidation session saved!');
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMemoryReconHistory, setDraftMemoryRecon, setIntegratedInsights]);
+
+  const handleSaveShadowSession = useCallback(async (session: coreTypes.ShadowSessionResult) => {
+    setShadowSessionHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    navigateBack();
+    const report = `# Shadow Journaling: ${session.exerciseName}`;
+    const summary = `Completed ${session.exerciseName}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Shadow Journaling',
+        sessionId: session.id,
+        sessionName: session.exerciseName,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Shadow Journaling] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setShadowSessionHistory, setIntegratedInsights]);
+
+  const handleSaveSchemaSession = useCallback(async (session: coreTypes.SchemaSession) => {
+    setSchemaDetectiveSessions(prev => [...prev.filter(s => s.sessionId !== session.sessionId), session]);
+    setDraftSchemaSession(null);
+    navigateBack();
+    const report = `# Schema Detective Session`;
+    const summary = `Completed schema tests`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Schema Detective',
+        sessionId: session.sessionId,
+        sessionName: 'Schema Therapy Assessment',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Schema Detective] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setSchemaDetectiveSessions, setDraftSchemaSession, setIntegratedInsights]);
+
+  return {
+    drafts: {
+      draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
+      draftBiasFinder, setDraftBiasFinder, draftSO, setDraftSO, draftPS, setDraftPS,
+      draftPM, setDraftPM, draftKegan, setDraftKegan, draftRelational, setDraftRelational,
+      draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
+      draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
+      draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
+      setDraftAdaptiveCycle
+    },
+    history: {
+      history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
+      historyPM, historyKegan, historyRelational, historyRoleAlignment, historyJhana,
+      memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
+      historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
+      workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
+      planProgressByDay
+    },
+    setters: {
+      setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
+      setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRelational, setHistoryRoleAlignment,
+      setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
+      setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
+      setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
+      setIntegralBodyPlanHistory, setPlanProgressByDay
+    },
+    handlers: {
+      handleSaveBiasSession,
+      handleSaveBiasFinderSession,
+      handleSaveSOSession,
+      handleSavePSSession,
+      handleSavePMSession,
+      handleSaveKeganSession,
+      handleSaveAttachmentAssessment,
+      handleSaveRelationalSession,
+      handleSaveRoleAlignmentSession,
+      handleSaveJhanaSession,
+      handleSave321Session,
+      handleSaveIFSSession,
+      handleSaveSomaticPractice,
+      handleSaveIntegralBodyPlan,
+      handleSaveBigMindSession,
+      handleSaveEightZonesSession,
+      handleSaveAdaptiveCycleSession,
+      handleSaveWorkoutProgram,
+      handleSaveMemoryReconSession,
+      handleSaveShadowSession,
+      handleSaveSchemaSession
+    }
+  };
+}
