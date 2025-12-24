@@ -1,12 +1,13 @@
 # IMPORTANT: .vercelignore excludes files from deployment ENTIRELY
+# Only exclude files that are NOT imported by other files
 
-# Unused/unnecessary directories - not needed for deployment
+# Unused/unnecessary directories
 api/auth/**
 api/generate-image.ts
 
-# Type definition and config files (not serverless functions)
-*.d.ts
-types.ts
-theme.ts
-constants.ts
-vite.config.ts
+# Note: Do NOT exclude:
+# - types.ts (imported by App.tsx)
+# - constants.ts (imported by App.tsx)
+# - theme.ts (may be imported)
+# - vite.config.ts (needed for build)
+# - *.d.ts (type definitions needed for build)
