@@ -43,5 +43,8 @@ export {
   generateBiasEducationRecommendations,
   generateMeditationRecommendation,
   generateBioenergeneticsRecommendation,
-  generatePracticeRecommendation
+  generatePracticeRecommendation,
+  summarizeThreeTwoOneSession,
+  generateSocraticProbe,
+  generateReflectiveProbe
 } from './geminiService.original';
