@@ -11,9 +11,6 @@ import GeometricResonanceGame from './components/GeometricResonanceGame.tsx';
 import VideoMinigame from './components/VideoMinigame.tsx';
 import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/LoadingFallback.tsx';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
-import { ToastProvider } from './components/ToastContext.tsx';
-import { StorageQuotaWarning } from './components/StorageQuotaWarning.tsx';
-import { StorageManager } from './lib/storageManager';
 
 // Lazy-loaded Core Enhancements
 const Coach = lazy(() => import('./components/Coach.tsx'));
@@ -1758,11 +1755,8 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
   const onViewShadowSession = (session: any) => setViewingShadowSession(session);
 
   return (
-    <ToastProvider>
-      <ErrorBoundary>
-      <StorageQuotaWarning />
+    <ErrorBoundary>
       <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
-      <OfflineIndicator />
         {/* Layer 1: Solid dark base */}
       <div className="absolute inset-0 bg-black" />
 
@@ -2040,6 +2034,5 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
       />
       </div>
     </ErrorBoundary>
-    </ToastProvider>
   );
 }
