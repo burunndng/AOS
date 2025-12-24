@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Sparkles, Search } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
-import VideoMinigame from '../shared/VideoMinigame.tsx';
-import { AQALQuadrantsVisualization } from '../visualizations/AQALQuadrantsVisualization.tsx';
+import LoadingFallback from '../shared/LoadingFallback.tsx';
+
+// Lazy load heavy components
+const AQALQuadrantsVisualization = lazy(() => import('../visualizations/AQALQuadrantsVisualization.tsx').then(module => ({ default: module.AQALQuadrantsVisualization })));
+const IntegralMapPDF = lazy(() => import('../shared/IntegralMapPDF.tsx'));
 
 interface DashboardTabProps {
   openGuidedPracticeGenerator: () => void;
@@ -13,34 +16,32 @@ interface DashboardTabProps {
 export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab }: DashboardTabProps) {
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
+  const [audioSource, setAudioSource] = useState<string | null>(null);
 
-  // Start playing on first interaction
-  React.useEffect(() => {
-    const handleFirstInteraction = () => {
-      if (!hasStarted && audioRef.current) {
-        audioRef.current.play().catch(() => {
-          // Autoplay blocked, will try again on next interaction
-        });
-        setIsPlaying(true);
-        setHasStarted(true);
-        document.removeEventListener('click', handleFirstInteraction);
-      }
-    };
-
-    document.addEventListener('click', handleFirstInteraction);
-    return () => document.removeEventListener('click', handleFirstInteraction);
-  }, [hasStarted]);
-
-  const togglePlayPause = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        audioRef.current.play();
-        setIsPlaying(true);
-      }
+  // Initialize audio on first interaction
+  const initAudio = () => {
+    if (!audioSource) {
+      setAudioSource("https://files.catbox.moe/kbn0ap.mp3");
+      // Use a timeout to ensure source is set before playing
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.play().catch(() => {
+            // Autoplay might still be blocked, but at least we tried after interaction
+          });
+          setIsPlaying(true);
+        }
+      }, 50);
+    } else {
+        // Toggle play/pause if already initialized
+        if (audioRef.current) {
+            if (isPlaying) {
+                audioRef.current.pause();
+                setIsPlaying(false);
+            } else {
+                audioRef.current.play();
+                setIsPlaying(true);
+            }
+        }
     }
   };
 
@@ -77,17 +78,20 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </header>
 
         {/* Central icon with subtle glow */}
-        <div className="animate-fade-in-up relative py-4 mb-4" style={{ animationDelay: '100ms' }}>
+        <div 
+          className="animate-fade-in-up relative py-4 mb-4 cursor-pointer" 
+          style={{ animationDelay: '100ms' }}
+          onClick={initAudio}
+          title={isPlaying ? "Pause Ambient Audio" : "Play Ambient Audio"}
+        >
           {/* Subtle icon halo */}
           <div className="absolute inset-0 flex items-center justify-center -z-10">
-            <div className="w-48 h-48 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '6s' }}></div>
+            <div className={`w-48 h-48 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 rounded-full blur-2xl transition-all duration-1000 ${isPlaying ? 'animate-pulse scale-110' : ''}`} style={{ animationDuration: '6s' }}></div>
           </div>
 
           {/* Icon */}
           <div className="relative">
-            <MerkabaIcon size={160} className="text-accent mx-auto opacity-90" style={{
-              filter: 'drop-shadow(0 0 20px rgba(34, 197, 233, 0.3))'
-            }} />
+            <MerkabaIcon size={160} className={`text-accent mx-auto opacity-90 transition-all duration-700 ${isPlaying ? 'drop-shadow-[0_0_30px_rgba(34,197,233,0.5)]' : 'drop-shadow-[0_0_20px_rgba(34,197,233,0.3)]'}`} />
           </div>
         </div>
 
@@ -135,14 +139,16 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* AQAL Quadrants Visualization Section */}
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-6xl mx-auto mt-16">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
             <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
           <div className="bg-slate-900 border-2 border-slate-700 rounded-lg overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]">
-            <AQALQuadrantsVisualization />
+            <Suspense fallback={<LoadingFallback text="Loading visualization..." />}>
+              <AQALQuadrantsVisualization />
+            </Suspense>
           </div>
 
           <div className="mt-6 text-center">
@@ -152,77 +158,29 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </div>
         </div>
 
-        {/* Spacer between visualization and PDF */}
-        <div className="h-16"></div>
-
         {/* The Integral Map PDF Section */}
-        <div className="mt-16 max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-slate-100 mb-4">The Integral Map</h2>
-            <p className="text-lg text-slate-400 mb-8">A Guide to Wholeness</p>
-          </div>
-
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-8 space-y-6">
-            {/* Mobile: Show download prompt */}
-            <div className="sm:hidden mb-4 p-4 bg-accent/10 rounded-lg border border-accent/20 text-center space-y-4">
-              <p className="text-sm text-slate-300">PDFs work best when downloaded on mobile</p>
-              <a
-                href="https://files.catbox.moe/6cmv57.pdf"
-                download="The_Integral_Map.pdf"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
-              >
-                <span>Download PDF</span>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </a>
-            </div>
-
-            {/* Desktop: Show iframe */}
-            <div className="hidden sm:block aspect-[8.5/11] relative rounded-lg overflow-hidden border-2 border-slate-700/50 bg-slate-900">
-              <iframe
-                src="https://files.catbox.moe/6cmv57.pdf"
-                className="w-full h-full"
-                title="The Integral Map: A Guide to Wholeness"
-              />
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-slate-300 text-center">
-                Explore the comprehensive framework for integral life practice
-              </p>
-              <div className="flex justify-center">
-                <a
-                  href="https://files.catbox.moe/6cmv57.pdf"
-                  download
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
-                >
-                  <span>Download PDF</span>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Suspense fallback={<div className="h-96 flex items-center justify-center"><LoadingFallback text="Loading resources..." size="small" /></div>}>
+          <IntegralMapPDF />
+        </Suspense>
 
         {/* More spacer after PDF */}
         <div className="h-16"></div>
       </div>
 
-      {/* Background Audio - starts on first interaction */}
+      {/* Background Audio - starts on interaction */}
       <audio ref={audioRef} loop>
-        <source src="https://files.catbox.moe/kbn0ap.mp3" type="audio/mpeg" />
+        {audioSource && <source src={audioSource} type="audio/mpeg" />}
       </audio>
 
       {/* Pause Control Line - thin horizontal line at bottom */}
-      <button
-        onClick={togglePlayPause}
-        className="fixed bottom-0 left-0 right-0 h-1 bg-black hover:bg-gray-800 transition-colors cursor-pointer z-40"
-        title={isPlaying ? "Click to pause" : "Click to play"}
-        aria-label={isPlaying ? "Pause audio" : "Play audio"}
-      />
+      {audioSource && (
+        <button
+          onClick={initAudio}
+          className={`fixed bottom-0 left-0 right-0 h-1 transition-colors cursor-pointer z-40 ${isPlaying ? 'bg-accent/50' : 'bg-transparent hover:bg-white/10'}`}
+          title={isPlaying ? "Click to pause" : "Click to play"}
+          aria-label={isPlaying ? "Pause audio" : "Play audio"}
+        />
+      )}
     </div>
   );
 }
