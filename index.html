@@ -259,6 +259,10 @@
       /* Smooth scrolling on mobile */
       html {
         -webkit-overflow-scrolling: touch;
+        /* Prevent browser auto-zoom on mobile */
+        -webkit-text-size-adjust: 100%;
+        -moz-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
       }
     `;
     document.head.appendChild(accessibilityStyle);

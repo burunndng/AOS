@@ -225,7 +225,7 @@ export default function Coach({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 left-4 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 w-full h-[50vh] sm:h-[60vh] bg-slate-900/70 backdrop-blur-md rounded-lg border border-accent/20 overflow-hidden flex flex-col z-50 shadow-2xl shadow-accent/10 animate-fade-in-up">
+    <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 w-full h-[40vh] sm:h-[60vh] bg-slate-900/70 backdrop-blur-md rounded-t-2xl sm:rounded-lg border border-accent/20 overflow-hidden flex flex-col z-50 shadow-2xl shadow-accent/10 animate-fade-in-up max-h-[500px]" style={{paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'}}>
       <div className="bg-slate-900/50 p-3 sm:p-4 flex items-center justify-between gap-3 shadow-md border-b border-accent/20">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <MerkabaIcon size={18} className="text-accent flex-shrink-0" />
