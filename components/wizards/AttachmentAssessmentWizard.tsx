@@ -148,7 +148,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             </button>
             <button
               onClick={() => setStep('questions')}
-              className="flex-1 px-4 py-2 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition"
+              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
             >
               Start Assessment
             </button>
@@ -200,8 +200,8 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                     onClick={() => handleAnswer(score)}
                     className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${
                       answers[question.id] === score
-                        ? 'bg-accent text-slate-900 shadow-lg'
-                        : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-accent/50'
+                        ? 'bg-purple-600 text-white shadow-lg'
+                        : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-purple-500/50'
                     }`}
                   >
                     {score}
@@ -226,7 +226,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             {answers[question.id] && (
               <button
                 onClick={() => handleAnswer(answers[question.id])}
-                className="px-6 py-2 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition flex items-center gap-2"
+                className="px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition flex items-center gap-2 shadow-lg"
               >
                 {currentQuestion === totalQuestions - 1 ? 'Complete' : 'Next'} <ChevronRight size={18} />
               </button>
@@ -321,7 +321,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           {/* Action Button */}
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition"
+            className="w-full px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
           >
             View My Recommended Practices
           </button>
