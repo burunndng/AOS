@@ -1,4 +1,4 @@
 # IMPORTANT: .vercelignore excludes files from deployment ENTIRELY
 
-# Unused files
+# Unused files only
 api/generate-image.ts
