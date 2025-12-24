@@ -298,8 +298,10 @@ export const ILPKnowledgeGraph: React.FC = () => {
   const nodeRef = useRef<Selection<SVGGElement, Node, SVGGElement, unknown> | null>(null);
   const simulationRef = useRef<d3.Simulation<Node, Link> | null>(null);
   const zoomBehaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const [activeNode, setActiveNode] = useState<Node | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
   // Deep copy nodes and links to ensure they are mutable within D3
   const nodes: Node[] = useRef(JSON.parse(JSON.stringify(graphData.nodes))).current;
@@ -336,6 +338,20 @@ export const ILPKnowledgeGraph: React.FC = () => {
     return { connectedNodes, connectedLinks };
   }, [links]);
 
+  // IntersectionObserver to pause simulation when off-screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const width = 800;
     const height = 600;
@@ -345,8 +361,14 @@ export const ILPKnowledgeGraph: React.FC = () => {
       .force('charge', forceManyBody().strength(-150))
       .force('center', forceCenter(width / 2, height / 2))
       .force('collide', forceCollide().radius((d: any) => d.importance * 2.5 + 5));
-    
+
     simulationRef.current = simulation;
+
+    // Pause simulation when not visible
+    if (!isVisible) {
+      simulation.stop();
+      return;
+    }
 
     const svg: Selection<SVGSVGElement, unknown, BaseType, undefined> = select(svgRef.current!)
       .attr('viewBox', `0 0 ${width} ${height}`)
@@ -465,7 +487,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
         select(svgRef.current!.parentElement!).select('.graph-controls').remove();
       }
     };
-  }, []); // Run only once on mount
+  }, [isVisible]); // Re-run when visibility changes
 
   // Effect for handling active node highlighting
   useEffect(() => {
@@ -537,7 +559,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
 
 
   return (
-    <div className="w-full bg-slate-900/50 rounded-lg border border-slate-700 shadow-lg relative">
+    <div ref={containerRef} className="w-full bg-slate-900/50 rounded-lg border border-slate-700 shadow-lg relative">
         <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: '600px' }}></svg>
         {activeNode && (
             <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-4 rounded-lg max-w-sm w-full animate-fade-in shadow-xl">
