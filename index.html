@@ -42,6 +42,13 @@
         -webkit-overflow-scrolling: touch;
       }
 
+      html {
+        /* Prevent browser auto-zoom on mobile */
+        -webkit-text-size-adjust: 100%;
+        -moz-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+      }
+
       /* Ensure modals/forms don't hide behind keyboard */
       input:not([type="checkbox"]):not([type="radio"]),
       textarea,
