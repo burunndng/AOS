@@ -1,16 +1,12 @@
 # IMPORTANT: .vercelignore excludes files from deployment ENTIRELY
-# This means they can't be imported by other files
-# We should ONLY block files that are truly unused
 
-# Unused image generation files (don't deploy these at all)
+# Unused/unnecessary directories - not needed for deployment
+api/auth/**
 api/generate-image.ts
 
-# Note: We do NOT block api/auth/, api/lib/, etc. because api/server.ts
-# imports from them. Vercel's default behavior is that only files at
-# api/*.ts (root level) become HTTP endpoints. Files in subdirectories
-# like api/auth/*.ts are deployed but don't become endpoints unless
-# explicitly listed in vercel.json "functions" config.
-
-# REMINDER: Keep all api/ subdirectories available. Their modules are
-# bundled by api/server.ts (Express) and removing them causes build
-# failures on Vercel.
+# Type definition and config files (not serverless functions)
+*.d.ts
+types.ts
+theme.ts
+constants.ts
+vite.config.ts
