@@ -18,38 +18,38 @@ import {
   getSuggestedCustomizations,
   saveCustomizedPractice,
   healthCheck as practicesHealth,
-} from './practices/personalize.js';
+} from '../lib/api-handlers/practices/personalize.js';
 
 import {
   getUserSyncStatus,
   healthCheck as syncHealth,
-} from './user/sync.js';
+} from '../lib/api-handlers/user/sync.js';
 
 import {
   extractBeliefsFromMemory,
   mineContradictions,
   completeSession,
   healthCheck as shadowHealth,
-} from './shadow/memory-reconsolidation.js';
+} from '../lib/api-handlers/shadow/memory-reconsolidation.js';
 
 import {
   enhanceZoneAnalysis,
   synthesizeZones,
   submitSessionCompletion,
-} from './mind/eight-zones.js';
+} from '../lib/api-handlers/mind/eight-zones.js';
 
 // Coach API handler (imported from serverless function)
-import coachHandler from './coach/generate-response.js';
+import coachHandler from '../lib/api-handlers/coach/generate-response.js';
 
 // Import insights endpoints
-import explainRouter from './insights/explain.js';
-import insightsStubRouter from './insights/_stub-router.js';
+import explainRouter from '../lib/api-handlers/insights/explain.js';
+import insightsStubRouter from '../lib/api-handlers/insights/_stub-router.js';
 
 // Import user stub endpoints
-import userStubRouter from './user/_stub-router.js';
+import userStubRouter from '../lib/api-handlers/user/_stub-router.js';
 
 // Import auth middleware (note: authentication is disabled)
-import { authMiddleware } from './middleware/_authMiddleware.js';
+import { authMiddleware } from '../lib/api-handlers/middleware/_authMiddleware.js';
 
 // ============================================
 // SERVER SETUP
