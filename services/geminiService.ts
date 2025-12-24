@@ -21,8 +21,8 @@ export {
   callGeminiFallback
 } from './gemini/geminiCore';
 
-// Re-export remaining functions from the original service
-// (These will be split in future phases)
+// Re-export ALL remaining functions from the original service
+// (These will be split in future phases into modular files)
 export {
   generateMindToolInsight,
   generateWizardIntroduction,
@@ -46,5 +46,41 @@ export {
   generatePracticeRecommendation,
   summarizeThreeTwoOneSession,
   generateSocraticProbe,
-  generateReflectiveProbe
+  generateReflectiveProbe,
+  generateAqalReport,
+  explainPractice,
+  explainAttachmentPractices,
+  getCoachResponse,
+  analyzeKeganStage,
+  analyzeProbeResponse,
+  analyzeRelationalPatterns,
+  analyzeRoleAlignment,
+  articulateSubjectTo,
+  detectAttachmentStyle,
+  detectPatternsAndSuggestShadowWork,
+  exploreOrigin,
+  extractPartInfo,
+  generateAssumptionBoundaryProbe,
+  generateContradictionProbe,
+  generateIntegralReflection,
+  generateIntegrationInsight,
+  generatePracticeResearch,
+  generatePracticeScript,
+  generatePracticeStructure,
+  generateProbeIntegratedInsights,
+  generateRoleActionSuggestion,
+  generateShadowPatternInsights,
+  generateShadowWorkInsight,
+  generateShadowWorkStructure,
+  generateSpeechFromText,
+  generateSpiritualContext,
+  generateSpiritualPracticeStructure,
+  generateSubjectByObjectProbe,
+  getDailyReflection,
+  getPersonalizedHowTo,
+  getRelationalPatternResponse,
+  populateCustomPractice,
+  refinePractice,
+  suggestSubjectObjectExperiments,
+  summarizeIFSSession
 } from './geminiService.original';
