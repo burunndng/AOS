@@ -36,6 +36,16 @@ export const healingAudios: HealingAudio[] = [
     symbol: '🜈', // Alchemical air/wind symbol
   },
   {
+    id: 'physiological-sigh-breathing',
+    title: 'Physiological Sigh and Grounded Breathing',
+    description: 'A guided practice combining the physiological sigh technique with grounding breathing to rapidly reduce stress and restore calm to your nervous system.',
+    url: 'https://files.catbox.moe/70d2oo.mp3',
+    category: 'breathing',
+    symbol: '🜨', // Alchemical breath/spirit symbol
+    goal: 'Rapidly reduce stress and restore nervous system calm',
+    mechanism: '(B) Physiological Sigh - Evidence-based stress relief',
+  },
+  {
     id: 'self-hypnosis-esteem',
     title: 'Self-hypnosis: Self-Esteem & Natural Confidence',
     description: 'A hypnotic journey to strengthen your sense of worth and activate natural confidence from within.',

@@ -42,3 +42,25 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 **Result**: Mobile UX significantly improved - less "zoomed in" appearance, AI Coach as sliding bottom sheet, dashboard accessible without excessive scrolling.
 
 ---
+
+## Session: Library Expansion
+
+**Date**: 2025-12-24
+
+### Change 6: Add Physiological Sigh and Grounded Breathing Exercise
+
+**File Modified**: `data/healingAudios.ts`
+
+**New Exercise Added**:
+- **ID**: `physiological-sigh-breathing`
+- **Title**: Physiological Sigh and Grounded Breathing
+- **Category**: Breathing Techniques
+- **Audio URL**: `https://files.catbox.moe/70d2oo.mp3`
+- **Symbol**: 🜨 (Alchemical breath/spirit symbol)
+- **Goal**: Rapidly reduce stress and restore nervous system calm
+- **Mechanism**: (B) Physiological Sigh - Evidence-based stress relief
+- **Description**: A guided practice combining the physiological sigh technique with grounding breathing to rapidly reduce stress and restore calm to your nervous system.
+
+**Result**: Breathing Techniques library expanded to 3 practices (Coherent Breathing, Physiological Sigh & Grounded Breathing, and others). Exercise automatically available in Library tab via HealingAudios data structure.
+
+---
