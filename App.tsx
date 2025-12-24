@@ -283,12 +283,12 @@ export default function App() {
           setDraftPS={wizards.drafts.setDraftPS}
           setDraftPM={wizards.drafts.setDraftPM}
           setDraftKegan={wizards.drafts.setDraftKegan}
-          setDraftRelational={setDraftRelational}
-          setDraftRoleAlignment={setDraftRoleAlignment}
-          setDraftEightZones={setDraftEightZones}
-          setDraftBigMind={setDraftBigMind}
-          setDraftMemoryRecon={setDraftMemoryRecon}
-          setDraftSchemaSession={setDraftSchemaSession}
+          setDraftRelational={wizards.drafts.setDraftRelational}
+          setDraftRoleAlignment={wizards.drafts.setDraftRoleAlignment}
+          setDraftEightZones={wizards.drafts.setDraftEightZones}
+          setDraftBigMind={wizards.drafts.setDraftBigMind}
+          setDraftMemoryRecon={wizards.drafts.setDraftMemoryRecon}
+          setDraftSchemaSession={wizards.drafts.setDraftSchemaSession}
           partsLibrary={wizards.history.partsLibrary}
           markInsightAsAddressed={() => {}}
           userId={user.userId}
