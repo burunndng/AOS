@@ -4,6 +4,51 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Vercel Deployment Optimization
+
+**Date**: 2025-12-24
+
+### Change: Restructure API Handlers to Fix Serverless Function Limit
+
+**Problem**:
+- Vercel was auto-detecting 13+ TypeScript files in `api/` subdirectories as separate serverless functions
+- Exceeded hobby plan limit of 12 functions
+- Error: "No more than 12 Serverless Functions can be added to a Deployment on Hobby plan"
+
+**Root Cause**:
+- Vercel's auto-detection creates serverless functions for ANY .ts/.js files in the `api/` directory structure
+- Files meant as imports/dependencies were being treated as standalone functions
+
+**Solution**:
+- Moved all API handler modules from `api/[module]/` to `lib/api-handlers/[module]/`
+- Now only `api/server.ts` exists in the `api/` directory
+- Helper modules are imported dependencies, not detected as separate functions
+
+**Files Restructured** (13 files moved):
+- `api/coach/` → `lib/api-handlers/coach/` (1 file)
+- `api/insights/` → `lib/api-handlers/insights/` (4 files)
+- `api/middleware/` → `lib/api-handlers/middleware/` (1 file)
+- `api/mind/` → `lib/api-handlers/mind/` (1 file)
+- `api/practices/` → `lib/api-handlers/practices/` (1 file)
+- `api/rag/` → `lib/api-handlers/rag/` (1 file)
+- `api/recommendations/` → `lib/api-handlers/recommendations/` (1 file)
+- `api/shadow/` → `lib/api-handlers/shadow/` (1 file)
+- `api/user/` → `lib/api-handlers/user/` (2 files)
+
+**Files Updated**:
+1. **api/server.ts**
+   - Updated all imports from `./[module]/` to `../lib/api-handlers/[module]/`
+   - Example: `from './coach/generate-response.js'` → `from '../lib/api-handlers/coach/generate-response.js'`
+   - All API routes and middleware still function identically
+
+**Result**:
+- ✅ Only 1 serverless function (`api/server.ts`) instead of 13+
+- ✅ Well under hobby plan limit (1 vs 12 maximum)
+- ✅ All API functionality fully preserved
+- ✅ Build verified: compiles with no errors
+
+---
+
 ## Session: Initial Setup
 
 **Date**: 2025-12-24
