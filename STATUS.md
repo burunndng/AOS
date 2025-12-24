@@ -174,6 +174,23 @@ html {
 - **Mechanism**: (B) Physiological Sigh - Evidence-based stress relief
 - **Description**: A guided practice combining the physiological sigh technique with grounding breathing to rapidly reduce stress and restore calm to your nervous system.
 
-**Result**: Breathing Techniques library expanded to 3 practices (Coherent Breathing, Physiological Sigh & Grounded Breathing, and others). Exercise automatically available in Library tab via HealingAudios data structure.
-
 ---
+
+## Session: UI Polishing
+
+**Date**: 2025-12-24
+
+### Change 7: Fix AI Coach Trigger Button Styling
+
+**Problem**: The AI Coach trigger button appeared as a vertical bar on some devices due to global mobile padding and missing explicit dimensions.
+
+**File Modified**: `components/shared/Coach.tsx`
+
+**Changes**:
+- Added explicit `w-14 h-14` dimensions to the bubble button
+- Added `flex items-center justify-center` for perfect icon alignment
+- Added `no-mobile-padding` class to opt-out of global mobile button padding overrides
+- Increased icon size to `size={28}` for better visibility
+- Updated position to `bottom-6 right-6` to match the loading fallback
+
+**Result**: AI Coach trigger is now a consistent, perfectly circular bubble on all screen sizes.
