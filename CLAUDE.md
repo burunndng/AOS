@@ -159,6 +159,7 @@ Before completing any task:
 
 | Document | Purpose |
 |----------|---------|
+| `STATUS.md` | **Change log** - Track all modifications |
 | `AOS_HANDBOOK.md` | Complete operational details |
 | `ARCHITECTURE_ANALYSIS.md` | Architecture deep-dive |
 | `DESIGN_SYSTEM.md` | Design tokens and patterns |
