@@ -5,21 +5,18 @@ import { Menu, X } from 'lucide-react';
 const AuthPage = lazy(() => import('./src/pages/AuthPage'));
 
 // Core Components (always loaded)
-import NavSidebar from './components/shared/NavSidebar.tsx';
-import FlabbergasterPortal from './components/shared/FlabbergasterPortal.tsx';
-import GeometricResonanceGame from './components/shared/GeometricResonanceGame.tsx';
-import VideoMinigame from './components/shared/VideoMinigame.tsx';
-import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/shared/LoadingFallback.tsx';
-import { OfflineIndicator } from './components/shared/OfflineIndicator';
-import { useVirtualKeyboard } from './hooks/useVirtualKeyboard';
-
-import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
-import { ToastProvider } from './components/shared/ToastContext.tsx';
-import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
+import NavSidebar from './components/NavSidebar.tsx';
+import FlabbergasterPortal from './components/FlabbergasterPortal.tsx';
+import GeometricResonanceGame from './components/GeometricResonanceGame.tsx';
+import VideoMinigame from './components/VideoMinigame.tsx';
+import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback, ModalLoadingFallback } from './components/LoadingFallback.tsx';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
+import { ToastProvider } from './components/ToastContext.tsx';
+import { StorageQuotaWarning } from './components/StorageQuotaWarning.tsx';
 import { StorageManager } from './lib/storageManager';
 
 // Lazy-loaded Core Enhancements
-const Coach = lazy(() => import('./components/shared/Coach.tsx'));
+const Coach = lazy(() => import('./components/Coach.tsx'));
 
 // Routing Components
 import TabRoutes from './components/TabRoutes.tsx';
@@ -27,64 +24,64 @@ import WizardRoutes from './components/WizardRoutes.tsx';
 import ModalRoutes from './components/ModalRoutes.tsx';
 
 // Lazy-loaded Tab Components
-const DashboardTab = lazy(() => import('./components/tabs/DashboardTab.tsx'));
-const StackTab = lazy(() => import('./components/tabs/StackTab.tsx'));
-const BrowseTab = lazy(() => import('./components/tabs/BrowseTab.tsx'));
-const TrackerTab = lazy(() => import('./components/tabs/TrackerTab.tsx'));
-const StreaksTab = lazy(() => import('./components/tabs/StreaksTab.tsx'));
-const RecommendationsTab = lazy(() => import('./components/tabs/RecommendationsTab.tsx'));
-const AqalTab = lazy(() => import('./components/tabs/AqalTab.tsx'));
-const AQALLearningTab = lazy(() => import('./components/tabs/AQALLearningTab.tsx'));
+const DashboardTab = lazy(() => import('./components/DashboardTab.tsx'));
+const StackTab = lazy(() => import('./components/StackTab.tsx'));
+const BrowseTab = lazy(() => import('./components/BrowseTab.tsx'));
+const TrackerTab = lazy(() => import('./components/TrackerTab.tsx'));
+const StreaksTab = lazy(() => import('./components/StreaksTab.tsx'));
+const RecommendationsTab = lazy(() => import('./components/RecommendationsTab.tsx'));
+const AqalTab = lazy(() => import('./components/AqalTab.tsx'));
+const AQALLearningTab = lazy(() => import('./components/AQALLearningTab.tsx'));
 const IntegralTheoryTab = lazy(() => import('./src/components/learning/IntegralTheory.tsx'));
 const IntegralHistoryTab = lazy(() => import('./src/components/learning/IntegralHistory.tsx'));
 const MetamodernBridgeBuilder = lazy(() => import('./src/components/learning/MetamodernBridgeBuilder.tsx'));
 const PracticeEcologyMap = lazy(() => import('./src/components/learning/PracticeEcologyMap.tsx'));
-const MindToolsTab = lazy(() => import('./components/tabs/MindToolsTab.tsx'));
-const ShadowToolsTab = lazy(() => import('./components/tabs/ShadowToolsTab.tsx'));
-const BodyToolsTab = lazy(() => import('./components/tabs/BodyToolsTab.tsx'));
-const SpiritToolsTab = lazy(() => import('./components/tabs/SpiritToolsTab.tsx'));
-const LibraryTab = lazy(() => import('./components/tabs/LibraryTab.tsx'));
-const OutroTab = lazy(() => import('./components/tabs/OutroTab.tsx'));
-const JournalTab = lazy(() => import('./components/tabs/JournalTab.tsx'));
-const JourneyTab = lazy(() => import('./components/tabs/JourneyTab.tsx'));
-const PrintReportTab = lazy(() => import('./components/tabs/PrintReportTab.tsx'));
+const MindToolsTab = lazy(() => import('./components/MindToolsTab.tsx'));
+const ShadowToolsTab = lazy(() => import('./components/ShadowToolsTab.tsx'));
+const BodyToolsTab = lazy(() => import('./components/BodyToolsTab.tsx'));
+const SpiritToolsTab = lazy(() => import('./components/SpiritToolsTab.tsx'));
+const LibraryTab = lazy(() => import('./components/LibraryTab.tsx'));
+const OutroTab = lazy(() => import('./components/OutroTab.tsx'));
+const JournalTab = lazy(() => import('./components/JournalTab.tsx'));
+const JourneyTab = lazy(() => import('./components/JourneyTab.tsx'));
+const PrintReportTab = lazy(() => import('./components/PrintReportTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./components/visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 // Lazy-loaded Modal Components
-const PracticeInfoModal = lazy(() => import('./components/modals/PracticeInfoModal.tsx'));
-const PracticeExplanationModal = lazy(() => import('./components/modals/PracticeExplanationModal.tsx'));
-const PracticeCustomizationModal = lazy(() => import('./components/modals/PracticeCustomizationModal.tsx'));
-const CustomPracticeModal = lazy(() => import('./components/modals/CustomPracticeModal.tsx'));
-const GuidedPracticeGenerator = lazy(() => import('./components/modals/GuidedPracticeGenerator.tsx'));
-const EnergyWorkGuideModal = lazy(() => import('./components/modals/EnergyWorkGuideModal.tsx'));
+const PracticeInfoModal = lazy(() => import('./components/PracticeInfoModal.tsx'));
+const PracticeExplanationModal = lazy(() => import('./components/PracticeExplanationModal.tsx'));
+const PracticeCustomizationModal = lazy(() => import('./components/PracticeCustomizationModal.tsx'));
+const CustomPracticeModal = lazy(() => import('./components/CustomPracticeModal.tsx'));
+const GuidedPracticeGenerator = lazy(() => import('./components/GuidedPracticeGenerator.tsx'));
+const EnergyWorkGuideModal = lazy(() => import('./components/EnergyWorkGuideModal.tsx'));
 
 // Lazy-loaded Wizard Components
-const ThreeTwoOneWizard = lazy(() => import('./components/wizards/ThreeTwoOneWizard.tsx'));
-const IFSWizard = lazy(() => import('./components/wizards/IFSWizard.tsx'));
-const BiasDetectiveWizard = lazy(() => import('./components/wizards/BiasDetectiveWizard.tsx'));
-const BiasFinderWizard = lazy(() => import('./components/wizards/BiasFinderWizard.tsx'));
-const SubjectObjectWizard = lazy(() => import('./components/wizards/SubjectObjectWizard.tsx'));
-const PerspectiveShifterWizard = lazy(() => import('./components/wizards/PerspectiveShifterWizard.tsx'));
-const PolarityMapperWizard = lazy(() => import('./components/wizards/PolarityMapperWizard.tsx'));
-const SomaticGeneratorWizard = lazy(() => import('./components/wizards/SomaticGeneratorWizard.tsx'));
-const KeganAssessmentWizard = lazy(() => import('./components/wizards/KeganAssessmentWizard.tsx'));
-const RelationalPatternChatbot = lazy(() => import('./components/wizards/RelationalPatternChatbot.tsx'));
-const JhanaTracker = lazy(() => import('./components/wizards/JhanaTracker.tsx'));
-const MeditationWizard = lazy(() => import('./components/wizards/MeditationWizard.tsx'));
+const ThreeTwoOneWizard = lazy(() => import('./components/ThreeTwoOneWizard.tsx'));
+const IFSWizard = lazy(() => import('./components/IFSWizard.tsx'));
+const BiasDetectiveWizard = lazy(() => import('./components/BiasDetectiveWizard.tsx'));
+const BiasFinderWizard = lazy(() => import('./components/BiasFinderWizard.tsx'));
+const SubjectObjectWizard = lazy(() => import('./components/SubjectObjectWizard.tsx'));
+const PerspectiveShifterWizard = lazy(() => import('./components/PerspectiveShifterWizard.tsx'));
+const PolarityMapperWizard = lazy(() => import('./components/PolarityMapperWizard.tsx'));
+const SomaticGeneratorWizard = lazy(() => import('./components/SomaticGeneratorWizard.tsx'));
+const KeganAssessmentWizard = lazy(() => import('./components/KeganAssessmentWizard.tsx'));
+const RelationalPatternChatbot = lazy(() => import('./components/RelationalPatternChatbot.tsx'));
+const JhanaTracker = lazy(() => import('./components/JhanaTracker.tsx'));
+const MeditationWizard = lazy(() => import('./components/MeditationWizard.tsx'));
 const ConsciousnessGraph = lazy(() => import('./components/visualizations/ConsciousnessGraph.tsx'));
-const SOTADashboard = lazy(() => import('./components/shared/SOTADashboard.tsx'));
-const RoleAlignmentWizard = lazy(() => import('./components/wizards/RoleAlignmentWizard.tsx'));
-const EightZonesWizard = lazy(() => import('./components/wizards/EightZonesWizard.tsx'));
-const AdaptiveCycleWizard = lazy(() => import('./components/wizards/AdaptiveCycleWizard.tsx'));
-const BigMindProcessWizard = lazy(() => import('./components/wizards/BigMindProcessWizard.tsx'));
-const IntegralBodyArchitectWizard = lazy(() => import('./components/wizards/IntegralBodyArchitectWizard.tsx'));
-const DynamicWorkoutArchitectWizard = lazy(() => import('./components/wizards/DynamicWorkoutArchitectWizard.tsx'));
+const SOTADashboard = lazy(() => import('./components/SOTADashboard.tsx'));
+const RoleAlignmentWizard = lazy(() => import('./components/RoleAlignmentWizard.tsx'));
+const EightZonesWizard = lazy(() => import('./components/EightZonesWizard.tsx'));
+const AdaptiveCycleWizard = lazy(() => import('./components/AdaptiveCycleWizard.tsx'));
+const BigMindProcessWizard = lazy(() => import('./components/BigMindProcessWizard.tsx'));
+const IntegralBodyArchitectWizard = lazy(() => import('./components/IntegralBodyArchitectWizard.tsx'));
+const DynamicWorkoutArchitectWizard = lazy(() => import('./components/DynamicWorkoutArchitectWizard.tsx'));
 const InsightOuroborosVisualizer = lazy(() => import('./components/visualizations/InsightOuroborosVisualizer.tsx'));
-const MemoryReconsolidationWizard = lazy(() => import('./components/wizards/MemoryReconsolidationWizard.tsx'));
-const ShadowJournalingWizard = lazy(() => import('./components/wizards/ShadowJournalingWizard.tsx'));
-const ShadowSessionViewer = lazy(() => import('./components/shared/ShadowSessionViewer.tsx'));
-const BioenergeneticsWizard = lazy(() => import('./components/wizards/BioenergeneticsWizard.tsx'));
-const SchemaDetectiveWizard = lazy(() => import('./components/wizards/SchemaDetectiveWizard.tsx'));
+const MemoryReconsolidationWizard = lazy(() => import('./components/MemoryReconsolidationWizard.tsx'));
+const ShadowJournalingWizard = lazy(() => import('./components/ShadowJournalingWizard.tsx'));
+const ShadowSessionViewer = lazy(() => import('./components/ShadowSessionViewer.tsx'));
+const BioenergeneticsWizard = lazy(() => import('./components/BioenergeneticsWizard.tsx'));
+const SchemaDetectiveWizard = lazy(() => import('./components/SchemaDetectiveWizard.tsx'));
 
 
 // Constants & Types
