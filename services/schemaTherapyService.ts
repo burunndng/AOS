@@ -23,6 +23,11 @@ export {
   getActiveSchemaTests
 } from './schema/schemaTestData';
 
+// Additional exports from original service (for functions/data not yet split)
+export {
+  EMSA_90_ITEMS
+} from './schemaTherapyService.original';
+
 // Scoring functions
 export {
   calculateSchemaScore,
