@@ -5,7 +5,7 @@
 
 import type {
   UserSessionDocument,
-} from '../../lib/types';
+} from '../lib/types';
 
 // ============================================
 // RE-EXPORTS FROM LIB/TYPES
@@ -26,7 +26,7 @@ export type {
   EmbeddingMetadata,
   EmbeddingResult,
   SyncResponse,
-} from '../../lib/types';
+} from '../lib/types';
 
 // ============================================
 // API-SPECIFIC TYPES

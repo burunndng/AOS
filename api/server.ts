@@ -8,7 +8,7 @@
 import express, { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { initializeDatabase, getDatabase } from './lib/db.js';
+import { initializeDatabase, getDatabase } from '../lib/api-handlers/lib/db.js';
 
 // Import endpoint handlers
 // Note: RAG endpoints (recommendations, insights) have been disabled as they depend on
@@ -18,40 +18,40 @@ import {
   getSuggestedCustomizations,
   saveCustomizedPractice,
   healthCheck as practicesHealth,
-} from './practices/personalize.js';
+} from '../lib/api-handlers/practices/personalize.js';
 
 import {
   getUserSyncStatus,
   healthCheck as syncHealth,
-} from './user/sync.js';
+} from '../lib/api-handlers/user/sync.js';
 
 import {
   extractBeliefsFromMemory,
   mineContradictions,
   completeSession,
   healthCheck as shadowHealth,
-} from './shadow/memory-reconsolidation.js';
+} from '../lib/api-handlers/shadow/memory-reconsolidation.js';
 
 import {
   enhanceZoneAnalysis,
   synthesizeZones,
   submitSessionCompletion,
-} from './mind/eight-zones.js';
+} from '../lib/api-handlers/mind/eight-zones.js';
 
 // Coach API handler (imported from serverless function)
-import coachHandler from './coach/generate-response.js';
+import coachHandler from '../lib/api-handlers/coach/generate-response.js';
 
 // Import insights endpoints
-import explainRouter from './insights/explain.js';
+import explainRouter from '../lib/api-handlers/insights/explain.js';
 
 // Import consolidated stub router
-import stubRouter from './lib/stub-router.js';
+import stubRouter from '../lib/api-handlers/lib/stub-router.js';
 
 // Import auth endpoints
-import { signup } from './auth/signup.js';
-import { login } from './auth/login.js';
-import { logout } from './auth/logout.js';
-import { authMiddleware } from './middleware/authMiddleware.js';
+import { signup } from '../lib/api-handlers/auth/signup.js';
+import { login } from '../lib/api-handlers/auth/login.js';
+import { logout } from '../lib/api-handlers/auth/logout.js';
+import { authMiddleware } from '../lib/api-handlers/middleware/authMiddleware.js';
 
 // ============================================
 // SERVER SETUP
