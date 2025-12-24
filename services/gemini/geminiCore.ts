@@ -1,0 +1,193 @@
+// services/gemini/geminiCore.ts
+// Core LLM functions extracted from geminiService.ts
+// Primary: Grok 4.1 via OpenRouter
+// Fallback: Qwen 2.5 72B Instruct
+import { GoogleGenAI } from "@google/genai";
+import OpenAI from 'openai';
+import { ErrorHandler } from '../../lib/errorHandler';
+import { safeJsonParse } from '../../lib/safeJson';
+import { executeWithFallback } from '../../utils/modelFallback';
+
+// Initialize the Google AI client
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
+if (!apiKey) {
+  console.warn('VITE_GEMINI_API_KEY or VITE_OPENROUTER_API_KEY not set - some features may not work');
+}
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+
+// Initialize OpenRouter client for fallback (lazy initialization)
+let openRouter: OpenAI | null = null;
+
+function getOpenRouterClient(): OpenAI {
+  if (!openRouter) {
+    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    if (!openRouterKey) {
+      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
+    }
+    openRouter = new OpenAI({
+      apiKey: openRouterKey,
+      baseURL: 'https://openrouter.ai/api/v1',
+      dangerouslyAllowBrowser: true,
+      defaultHeaders: {
+        "HTTP-Referer": process.env.SITE_URL || "https://auraos.app",
+        "X-Title": "Aura OS - Integral Life Practice"
+      }
+    });
+  }
+  return openRouter;
+}
+
+/**
+ * Helper function to call OpenRouter API for fallback from Gemini
+ */
+async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'openai/gpt-oss-120b:exacto',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens,
+      provider: {
+        quantizations: ['bf16']
+      }
+    });
+    return response.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Helper function to call OpenRouter Grok 4.1 as PRIMARY model
+ * Used for most text generation tasks where Grok is preferred
+ */
+async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'x-ai/grok-4.1-fast',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens,
+    });
+    return response.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter Grok 4.1 call failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Helper function to call OpenRouter Qwen as FALLBACK model
+ * Used when Grok 4.1 fails
+ */
+async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens,
+    });
+    return response.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Helper function for Gemini fallback (DEPRECATED - use Qwen instead)
+ */
+async function callGeminiFallback(
+  model: string,
+  prompt: string,
+  maxTokens: number = 2000
+): Promise<string> {
+  try {
+    if (!ai) {
+      throw new Error('Gemini API not initialized - API key not configured');
+    }
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+    });
+    return response.text || '';
+  } catch (error) {
+    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Helper function for JSON schema calls with Grok primary, Qwen fallback
+ * Tries Grok 4.1 first, falls back to Qwen for JSON parsing
+ * (Gemini deprecated in favor of Qwen for better reliability)
+ * @exported for use by wizards requiring structured JSON responses
+ */
+export async function callGrokThenGeminiJson<T>(
+  wizardName: string,
+  prompt: string,
+  geminiModel: string = 'gemini-2.5-pro',  // Kept for backward compatibility but unused
+  responseSchema?: any
+): Promise<T> {
+  try {
+    // Try Grok first (no schema validation needed)
+    const grokResponse = await callOpenRouterGrokPrimary(prompt);
+    const parsed = safeJsonParse(grokResponse, null, `${wizardName}.Grok`);
+    if (!parsed) throw new Error('Grok JSON parsing failed');
+    return parsed as T;
+  } catch (grokError) {
+    // Fallback to Qwen (more reliable than Gemini)
+    try {
+      const qwenResponse = await callOpenRouterQwenFallback(prompt);
+      const parsed = safeJsonParse(qwenResponse, null, `${wizardName}.Qwen`);
+      if (!parsed) throw new Error('Qwen JSON parsing failed');
+      return parsed as T;
+    } catch (qwenError) {
+      throw new Error(
+        `Both Grok (${String(grokError).substring(0, 80)}) and Qwen ` +
+        `(${String(qwenError).substring(0, 80)}) failed`
+      );
+    }
+  }
+}
+
+// Helper function to generate text
+// PRIMARY: Grok 4.1 via OpenRouter
+// FALLBACK: Gemini 2.5-flash-lite via Google API
+export async function generateText(prompt: string): Promise<string> {
+  const { data, error } = await ErrorHandler.wrapAsync(
+    async () => {
+      return await executeWithFallback(
+        'GeminiService',
+        'x-ai/grok-4.1-fast',
+        async (primaryModel) => {
+          // Call Grok 4.1 as primary
+          return await callOpenRouterGrokPrimary(prompt);
+        },
+        async (fallbackModel) => {
+          // Fallback to Gemini
+          return await callGeminiFallback('gemini-2.5-flash-lite', prompt);
+        }
+      );
+    },
+    {
+      context: 'geminiService.generateText',
+      fallback: ''
+    }
+  );
+
+  return data || '';
+}
