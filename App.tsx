@@ -1844,7 +1844,7 @@ ${focusArea ? `## Developmental Focus\n${focusArea}` : ''}`;
         </div>
 
         {/* Scrollable Content Area */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 relative z-10" style={{background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)'}}>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-6 md:p-8 relative z-10" style={{background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)'}}>
           <div className="relative z-10">
             <Suspense fallback={<TabLoadingFallback />}>
               <TabRoutes

@@ -6,6 +6,13 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
+/* Viewport & Text Sizing - Mobile Optimization */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+
 /* Enhanced Animations - Sophisticated Motion System */
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -205,6 +212,11 @@ code, pre, .font-mono {
 
 .btn-luminous:active {
   transform: translateY(0) scale(0.98);
+}
+
+/* Mobile Safe Area Padding - iOS Home Indicator */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 /* Card Hover Effects with Module Colors */
