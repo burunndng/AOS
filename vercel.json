@@ -10,6 +10,18 @@
       "maxDuration": 60
     }
   },
+  "ignore": [
+    "api/auth/**",
+    "api/user/**",
+    "api/insights/**",
+    "api/shadow/**",
+    "api/practices/**",
+    "api/mind/**",
+    "api/recommendations/**",
+    "api/rag/**",
+    "api/lib/**",
+    "api/middleware/**"
+  ],
   "headers": [
     {
       "source": "/manifest.webmanifest",
