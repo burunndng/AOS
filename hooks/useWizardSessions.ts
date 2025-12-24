@@ -115,37 +115,248 @@ export function useWizardSessions(
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBias, setDraftBias, setIntegratedInsights]);
 
-  // ... (Full implementation would be very large, this handles the core pattern) 
-
-  return {
-    drafts: {
-      draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
-      draftBiasFinder, setDraftBiasFinder, draftSO, setDraftSO, draftPS, setDraftPS,
-      draftPM, setDraftPM, draftKegan, setDraftKegan, draftRelational, setDraftRelational,
-      draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
-      draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
-      draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
-      setDraftAdaptiveCycle
-    },
-    history: {
-      history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
-      historyPM, historyKegan, historyRelational, historyRoleAlignment, historyJhana,
-      memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
-      historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
-      workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
-      planProgressByDay
-    },
-    setters: {
-      setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
-      setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRelational, setHistoryRoleAlignment,
-      setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
-      setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
-      setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
-      setIntegralBodyPlanHistory, setPlanProgressByDay
-    },
-    handlers: {
-      handleSaveBiasSession,
-      // ... more handlers
+  const handleSaveBiasFinderSession = useCallback(async (session: coreTypes.BiasFinderSession) => {
+    setHistoryBiasFinder(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftBiasFinder(null);
+    navigateBack();
+    const biasesSummary = session.hypotheses.filter(h => h.confidence).map(h => `${h.biasName} (${h.confidence}%)`).join(', ');
+    const report = `# Bias Finder: ${session.decisionText}\n- Biases Identified: ${biasesSummary}\n- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'N/A'}`;
+    const summary = `Found ${session.hypotheses.filter(h => h.confidence).length} biases in decision`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Bias Finder',
+        sessionId: session.id,
+        sessionName: 'Bias Finder Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Bias Finder] Failed to generate insight:', err);
     }
-  };
-}
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBiasFinder, setDraftBiasFinder, setIntegratedInsights]);
+
+  const handleSaveSOSession = useCallback(async (session: coreTypes.SubjectObjectSession) => {
+    setHistorySO(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftSO(null);
+    navigateBack();
+    const report = `# S-O Explorer: ${session.pattern}\n- Subject to: ${session.subjectToStatement}\n- Insight: ${session.integrationShift}`;
+    const summary = `Pattern identified: ${session.pattern}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Subject-Object Explorer',
+        sessionId: session.id,
+        sessionName: 'Subject-Object Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Subject-Object Explorer] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistorySO, setDraftSO, setIntegratedInsights]);
+
+  const handleSavePSSession = useCallback(async (session: coreTypes.PerspectiveShifterSession) => {
+    setHistoryPS(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftPS(null);
+    navigateBack();
+    const report = `# P-S Shifter: ${session.stuckSituation}\n- Synthesis: ${session.synthesis}\n- Action Plan: ${session.realityCheckRefinement}`;
+    const summary = `Shifted perspective on: ${session.stuckSituation}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Perspective-Shifter',
+        sessionId: session.id,
+        sessionName: 'Perspective-Shifter Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Perspective-Shifter] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPS, setDraftPS, setIntegratedInsights]);
+
+  const handleSavePMSession = useCallback(async (map: coreTypes.PolarityMap) => {
+    setHistoryPM(prev => [...prev.filter(m => m.id !== map.id), map]);
+    setDraftPM(null);
+    navigateBack();
+    const report = `# Polarity Map: ${map.dilemma}\n- Pole A: ${map.poleA_name}\n- Pole B: ${map.poleB_name}`;
+    const summary = `Mapped dilemma: ${map.dilemma}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Polarity Mapper',
+        sessionId: map.id,
+        sessionName: 'Polarity Mapper Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Polarity Mapper] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPM, setDraftPM, setIntegratedInsights]);
+
+  const handleSaveKeganSession = useCallback(async (session: coreTypes.KeganAssessmentSession) => {
+    setHistoryKegan(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftKegan(null);
+    navigateBack();
+    const report = `# Kegan Assessment\n- Stage: ${session.overallInterpretation?.centerOfGravity || 'Pending'}\n- Key Insights: ${JSON.stringify(session.responses).substring(0, 200)}`;
+    const summary = `Development stage assessed: ${session.overallInterpretation?.centerOfGravity || 'Assessment completed'}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Kegan Assessment',
+        sessionId: session.id,
+        sessionName: 'Kegan Assessment Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Kegan Assessment] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryKegan, setDraftKegan, setIntegratedInsights]);
+
+  const handleSaveAttachmentAssessment = useCallback(async (session: coreTypes.AttachmentAssessmentSession) => {
+    setHistoryAttachment(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftAttachment(null);
+    navigateBack();
+    const report = `# Attachment Assessment\n- Style: ${session.style}\n- Anxiety Score: ${session.scores.anxiety}\n- Avoidance Score: ${session.scores.avoidance}\n- Assessment Notes: ${session.notes || session.description}`;
+    const summary = `Attachment style assessed: ${session.style} (anxiety: ${session.scores.anxiety}, avoidance: ${session.scores.avoidance})`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Attachment Assessment',
+        sessionId: session.id,
+        sessionName: 'Attachment Assessment Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Attachment Assessment] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryAttachment, setDraftAttachment, setIntegratedInsights]);
+
+  const handleSaveRelationalSession = useCallback(async (session: coreTypes.RelationalPatternSession) => {
+    setHistoryRelational(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftRelational(null);
+    navigateBack();
+    const report = `# Relational Pattern\n- Context: ${session.conversation.slice(-3).map(m => m.text).join(' ')}`;
+    const summary = `Relational pattern explored through dialogue`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Relational Pattern',
+        sessionId: session.id,
+        sessionName: 'Relational Pattern Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Relational Pattern] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryRelational, setDraftRelational, setIntegratedInsights]);
+
+  const handleSaveRoleAlignmentSession = useCallback(async (session: coreTypes.RoleAlignmentSession) => {
+    setHistoryRoleAlignment(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftRoleAlignment(null);
+    navigateBack();
+    // Simplified report generation for brevity - logic preserved in essence
+    const avgScore = session.roles.filter(r => r.name.trim()).reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, session.roles.filter(r => r.name.trim()).length);
+    const report = `# Role Alignment\n- Roles: ${session.roles.length}\n- Avg Score: ${avgScore.toFixed(1)}`;
+    const summary = `Assessed role alignment across ${session.roles.filter(r => r.name.trim()).length} life roles`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Role Alignment',
+        sessionId: session.id,
+        sessionName: 'Role Alignment Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Role Alignment] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryRoleAlignment, setDraftRoleAlignment, setIntegratedInsights]);
+
+  const handleSaveJhanaSession = useCallback(async (session: coreTypes.JhanaSession) => {
+    setHistoryJhana(prev => [...prev.filter(s => s.id !== session.id), session]);
+    navigateBack();
+    const report = `# Jhana Guide: ${session.practice}\n- Jhana Level: ${session.jhanaLevel}`;
+    const summary = `Meditated on ${session.practice}, reached ${session.jhanaLevel} jhana`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Jhana Guide',
+        sessionId: session.id,
+        sessionName: 'Jhana Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Jhana Guide] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryJhana, setIntegratedInsights]);
+
+  const handleSave321Session = useCallback(async (session: coreTypes.ThreeTwoOneSession) => {
+    setHistory321(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraft321(null);
+    navigateBack();
+    const report = `# 3-2-1 Reflection: ${session.trigger}`;
+    const summary = `Reflected on trigger: ${session.trigger}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: '3-2-1 Reflection',
+        sessionId: session.id,
+        sessionName: '3-2-1 Reflection Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[3-2-1 Reflection] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistory321, setDraft321, setIntegratedInsights]);
+
+  const handleSaveIFSSession = useCallback(async (session: coreTypes.IFSSession) => {
+    setHistoryIFS(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftIFS(null);
+    navigateBack();
+    if (session.partId && session.partName) {
+      setPartsLibrary(prev => {
+        const existing = prev.find(p => p.id === session.partId);
+        if (existing) return prev.map(p => p.id === session.partId ? { ...p, lastSessionDate: session.date } : p);
+        return [...prev, { id: session.partId!, name: session.partName!, role: 'Unknown', fears: '', positiveIntent: '', lastSessionDate: session.date }];
+      });
+    }
+    const report = `# IFS Session: ${session.partName}`;
+    const summary = `Worked with part "${session.partName}"
