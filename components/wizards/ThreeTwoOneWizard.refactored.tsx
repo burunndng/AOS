@@ -19,6 +19,19 @@ import { WizardLoadingOverlay } from '../shared/WizardLoadingOverlay';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { buildNormalizedSession } from '../../utils/sessionNormalizer';
 
+// Validation helper to ensure analysis data is complete
+const validateAnalysisData = (
+  faceIt: Partial<FaceItAnalysis>,
+  embodiment: Partial<EmbodimentAnalysis>,
+  integration: Partial<IntegrationPlan>
+) => {
+  const errors: string[] = [];
+  if (!faceIt.objectiveDescription) errors.push('Face It analysis incomplete');
+  if (!embodiment.embodimentStatement) errors.push('Embodiment analysis incomplete');
+  if (!integration.reowningStatement) errors.push('Integration plan incomplete');
+  return { isValid: errors.length === 0, errors };
+};
+
 type Step = 'ONBOARDING' | 'TRIGGER' | 'FACE_IT' | 'TALK_TO_IT' | 'BE_IT' | 'INTEGRATE' | 'SUMMARY';
 
 interface ThreeTwoOneWizardProps {
@@ -95,6 +108,15 @@ export default function ThreeTwoOneWizard({
       // Generate summary before moving to next step
       setIsLoading(true);
       try {
+        // Validate analysis data before creating session
+        const validation = validateAnalysisData(faceItAnalysis, embodimentAnalysis, integrationPlan);
+        if (!validation.isValid) {
+          console.error('Validation errors:', validation.errors);
+          alert(`Cannot complete: ${validation.errors.join(', ')}`);
+          setIsLoading(false);
+          return;
+        }
+
         const finalSessionData: ThreeTwoOneSession = {
           id: draft?.id || `321-${Date.now()}`,
           date: draft?.date || new Date().toISOString(),
