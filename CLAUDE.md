@@ -160,6 +160,9 @@ Before completing any task:
 | Document | Purpose |
 |----------|---------|
 | `STATUS.md` | **Change log** - Track all modifications |
+| `LESSONS_LEARNED.md` | **Why mistakes happened + prevention** - Reference for future sessions |
+| `PRE_COMMIT_CHECKLIST.md` | **5-minute verification** - Quick checks before committing |
+| `WIZARD_IMPROVEMENTS.md` | Wizard refactoring strategy and infrastructure |
 | `AOS_HANDBOOK.md` | Complete operational details |
 | `ARCHITECTURE_ANALYSIS.md` | Architecture deep-dive |
 | `DESIGN_SYSTEM.md` | Design tokens and patterns |
