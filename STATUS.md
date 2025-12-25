@@ -4,6 +4,69 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Phase 2 Wizard Refactoring - Learnings & Next Steps (2025-12-25 continued)
+
+**Outcome**: Phase 2 attempted but reverted. Key learnings captured.
+
+### Phase 2 Attempt Summary
+
+**Goal**: Refactor SubjectObjectWizard (364 lines) and PolarityMapperWizard (497 lines) using WizardFrame + useWizardDraft
+
+**What Happened**:
+1. Refactored SubjectObjectWizard to use useWizardDraft
+2. Changed all `setSession` calls to `updateSession` from hook
+3. Replaced modal markup with `<WizardFrame>` component
+4. Result: Runtime error "s is not a function" in production
+
+**Root Cause**:
+- `useWizardDraft` uses asynchronous `useState` internally
+- Wizards with AI service calls do: `updateField() → await AI call → read updated session state`
+- State updates weren't reflected synchronously, breaking step navigation
+- Example: `const nextStep = STEPS[currentIndex + 1]` would use stale `session.currentStep`
+
+**Why Phase 1 Wizards (AdaptiveCycle, AttachmentAssessment) Work**:
+- They were built specifically with async state in mind
+- They don't rely on immediately-updated session state in async functions
+- They were designed to work with useWizardDraft from the start
+
+### Decision: Pause Phase 2 Expansion
+
+**Instead of**:
+- Refactoring all 24 remaining wizards (high risk of state management bugs)
+
+**Now**:
+- Keep Phase 1 infrastructure + 2 working examples
+- Document the pattern for future developers
+- Create migration guide for safe refactoring
+- Focus on quality over quantity
+
+### Phase 2 Requirements for Safe Refactoring
+
+For a wizard to be safely refactored to useWizardDraft:
+1. Must NOT have async functions that read updated state after calling updateSession
+2. Must use callback-based state updates instead: `updateField(field, value)` then `await service()` then `updateField(nextField, result)`
+3. Must properly handle state closures in useCallback dependencies
+4. Needs thorough testing of state transitions
+
+### Files Reverted
+- `components/wizards/SubjectObjectWizard.tsx` (reverted to original)
+- `components/wizards/PolarityMapperWizard.tsx` (reverted to original)
+
+### What Stays
+- ✅ Phase 1 refactored wizards (AdaptiveCycleWizard, AttachmentAssessmentWizard)
+- ✅ WizardFrame infrastructure (proven working)
+- ✅ useWizardDraft hook (functional for compatible wizards)
+- ✅ sessionNormalizer and types
+
+### Next Phase Planning
+For Phase 2 continuation, need:
+1. Refactored handleNext/handleBack to avoid reading stale state
+2. Use refs for current state values in async operations
+3. Or: convert to fully callback-based state management
+4. Comprehensive testing per wizard type
+
+---
+
 ## Session: Wizard Refactoring + Code Review Fixes (2025-12-25)
 
 **Focus**: Systematic wizard improvements and infrastructure
