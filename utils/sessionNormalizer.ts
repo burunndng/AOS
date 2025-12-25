@@ -50,6 +50,14 @@ export function buildNormalizedSession<T extends Record<string, any>>(
 ): BaseWizardSession {
   const mapping = customMapping || COMMON_FIELD_MAPPINGS[wizardType] || {};
 
+  // Warn if no mapping found for this wizard type
+  if (!customMapping && !COMMON_FIELD_MAPPINGS[wizardType]) {
+    console.warn(
+      `[sessionNormalizer] No field mapping found for wizard type "${wizardType}". ` +
+      `Fields will be exported as-is. Consider adding a mapping in COMMON_FIELD_MAPPINGS.`
+    );
+  }
+
   // Apply field mapping
   const normalized: Record<string, any> = {
     id: state.id || `${wizardType}-${Date.now()}`,
