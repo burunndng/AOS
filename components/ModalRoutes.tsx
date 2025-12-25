@@ -75,7 +75,7 @@ interface ModalRoutesProps {
   practiceStack: any[];
 }
 
-export default function ModalRoutes(props: ModalRoutesProps) {
+export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
   const {
     infoModalPractice,
     setInfoModalPractice,
@@ -257,4 +257,4 @@ export default function ModalRoutes(props: ModalRoutesProps) {
       />
     </>
   );
-}
+});

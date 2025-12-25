@@ -112,7 +112,7 @@ interface TabRoutesProps {
   setLinkedInsightIdForBrowse: (id: string | undefined) => void;
 }
 
-export default function TabRoutes(props: TabRoutesProps) {
+export default React.memo(function TabRoutes(props: TabRoutesProps) {
   const {
     activeTab,
     openGuidedPracticeGenerator,
@@ -237,4 +237,4 @@ export default function TabRoutes(props: TabRoutesProps) {
     default:
       return <DashboardTab openGuidedPracticeGenerator={openGuidedPracticeGenerator} setActiveTab={setActiveTab} />;
   }
-}
+});

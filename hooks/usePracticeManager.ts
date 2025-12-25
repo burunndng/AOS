@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useStorage as useLocalStorage } from './useStorage';
 import { AllPractice, Practice, CustomPractice, ModuleKey } from '../types';
 import { practices as corePractices } from '../constants';
@@ -78,10 +78,12 @@ export function usePracticeManager() {
     return streak;
   }, [completionHistory]);
 
-  const today = new Date().toISOString().split('T')[0];
-  const completedToday = Object.entries(completionHistory)
-    .filter(([_, dates]) => dates.includes(today))
-    .reduce((acc, [id, _]) => ({ ...acc, [id]: true }), {} as Record<string, boolean>);
+  const completedToday = useMemo(() => {
+    const today = new Date().toISOString().split('T')[0];
+    return Object.entries(completionHistory)
+      .filter(([_, dates]) => dates.includes(today))
+      .reduce((acc, [id, _]) => ({ ...acc, [id]: true }), {} as Record<string, boolean>);
+  }, [completionHistory]);
 
   return {
     practiceStack,
