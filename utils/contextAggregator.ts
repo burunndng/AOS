@@ -423,8 +423,10 @@ export async function buildUserProfile(
     primaryFocusArea = pendingInsights[0].detectedPattern;
   }
 
-  // Analyze daily notes for sentiment and mood trends
-  const sentimentAnalysis = await analyzeDailyNotesSentiment(dailyNotes || {});
+  // SKIPPED on initial load to prevent freeze - can be computed later
+  // Sentiment analysis requires sequential API calls that block page load
+  // TODO: Implement deferred sentiment analysis after initial render
+  const sentimentAnalysis = null; // await analyzeDailyNotesSentiment(dailyNotes || {});
 
   return {
     preferredModalities,
