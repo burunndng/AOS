@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
  * useWizardDraft - Auto-save wizard state to localStorage
  *
  * Usage:
- * const [draft, saveDraft, clearDraft, isDirty] = useWizardDraft('wizardName', initialData);
+ * const [draft, updateDraft, saveDraft, clearDraft, isDirty] = useWizardDraft('wizardName', initialData);
  *
  * Features:
  * - Auto-saves to localStorage every 30 seconds (configurable)
@@ -23,7 +23,7 @@ export function useWizardDraft<T>(
   wizardId: string,
   initialData: T | null = null,
   options: UseWizardDraftOptions = {}
-): [T | null, (data: T) => void, () => void, boolean] {
+): [T | null, (data: T) => void, (data: T) => void, () => void, boolean] {
   const { autoSaveInterval = 30000, storageKeyPrefix = 'aura-wizard-draft' } = options;
 
   const storageKey = `${storageKeyPrefix}-${wizardId}`;
