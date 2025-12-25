@@ -144,9 +144,14 @@ export const ILPGraphQuiz: React.FC = () => {
   };
 
   const startQuiz = () => {
+    // Prevent starting quiz if data is still loading
+    if (isQuizDataLoading) {
+      return;
+    }
+
     const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, numQuestions);
 
-    if (!availableQuestions || availableQuestions.length === 0) {
+    if (!availableQuestions || !Array.isArray(availableQuestions) || availableQuestions.length === 0) {
       return;
     }
 
@@ -367,12 +372,14 @@ export const ILPGraphQuiz: React.FC = () => {
         {step === 'menu' && (
           <MissionControlHub
             onStartQuiz={(category, difficulty, numQuestions) => {
+              if (isQuizDataLoading) return; // Don't start if data is loading
               setSelectedCategory(category);
               setSelectedDifficulty(difficulty);
               setNumQuestions(numQuestions);
               startQuiz();
             }}
             stats={stats}
+            isLoading={isQuizDataLoading}
           />
         )}
 
