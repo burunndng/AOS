@@ -27,8 +27,17 @@ export default function AttachmentRecommendations({
   const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
 
   const profile = attachmentProfiles[attachmentStyle];
-  const phases = attachmentPracticeSequences[attachmentStyle];
+  const phases = attachmentPracticeSequences[attachmentStyle] || [];
   const stackIds = new Set(practiceStack.map(p => p.id));
+
+  // Guard against undefined phases or profile
+  if (!profile || !phases || phases.length === 0) {
+    return (
+      <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg p-6">
+        <p className="text-slate-400">Loading attachment profile data...</p>
+      </div>
+    );
+  }
 
   // Get all practices as a key-value map
   const allPractices = [
