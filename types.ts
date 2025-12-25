@@ -2437,3 +2437,45 @@ export interface RealTimeScoreUpdate {
   }>;
 }
 
+/**
+ * WizardStep Configuration - Standardized step management across all wizards
+ * Replaces repetitive switch/case step navigation with declarative config
+ */
+export interface WizardStepConfig {
+  id: string;
+  label: string;
+  title: string;
+  description?: string;
+  order: number;
+  isOptional?: boolean;
+  canSkip?: boolean;
+  validation?: (data: any) => { isValid: boolean; errors?: string[] };
+  nextStep?: (data: any) => string | null; // Can conditionally route to different step
+  previousStep?: (data: any) => string | null;
+  disableNext?: (data: any) => boolean;
+}
+
+/**
+ * Wizard Navigation State - Used by useWizardNavigation hook
+ */
+export interface WizardNavigationState {
+  currentStepId: string;
+  previousSteps: string[];
+  completedSteps: string[];
+  isValid: boolean;
+  validationErrors: string[];
+}
+
+/**
+ * Base type for all wizard sessions
+ * All wizard-specific session types should extend this
+ */
+export interface BaseWizardSession {
+  id: string;
+  wizardType: string;
+  date: string;
+  linkedInsightId?: string;
+  aiSummary?: string;
+  [key: string]: any; // Allow wizard-specific fields
+}
+
