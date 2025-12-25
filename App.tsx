@@ -21,6 +21,7 @@ import ModalRoutes from './components/ModalRoutes.tsx';
 
 // Types & Constants
 import { practices as corePractices, starterStacks, modules } from './constants.ts';
+import { ActiveTab } from './types.ts';
 
 // Services
 import * as geminiService from './services/geminiService.ts';
@@ -108,7 +109,7 @@ export default function App() {
   const allPractices = Object.values(corePractices).flat();
 
   // Close mobile sidebar when tab is selected
-  const handleMobileTabChange = useCallback((tab: any) => {
+  const handleMobileTabChange = useCallback((tab: ActiveTab) => {
     handleTabChange(tab);
     setSidebarOpen(false);
   }, [handleTabChange, setSidebarOpen]);
@@ -143,7 +144,7 @@ export default function App() {
 
       {/* Mobile Sidebar */}
       <div className="md:hidden fixed top-0 left-0 h-screen w-64 z-40 transform transition-transform duration-300 ease-out" style={{transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)'}}>
-        <NavSidebar activeTab={activeTab} setActiveTab={handleMobileTabChange} onSignIn={() => user.setShowAuthModal(true)} onExport={() => {}} onImport={() => {}} onReset={() => {}} onSummonFlabbergaster={modals.onSummonFlabbergaster} hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster} />
+        <NavSidebar activeTab={activeTab} setActiveTab={handleMobileTabChange} onSignIn={() => user.setShowAuthModal(true)} onExport={StorageManager.exportAll} onImport={StorageManager.importAll} onReset={() => { if(window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }} onSummonFlabbergaster={modals.onSummonFlabbergaster} hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster} />
       </div>
 
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
