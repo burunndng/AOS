@@ -2440,8 +2440,9 @@ export interface RealTimeScoreUpdate {
 /**
  * WizardStep Configuration - Standardized step management across all wizards
  * Replaces repetitive switch/case step navigation with declarative config
+ * Generic type T ensures type-safe validation and routing logic
  */
-export interface WizardStepConfig {
+export interface WizardStepConfig<T = any> {
   id: string;
   label: string;
   title: string;
@@ -2449,10 +2450,10 @@ export interface WizardStepConfig {
   order: number;
   isOptional?: boolean;
   canSkip?: boolean;
-  validation?: (data: any) => { isValid: boolean; errors?: string[] };
-  nextStep?: (data: any) => string | null; // Can conditionally route to different step
-  previousStep?: (data: any) => string | null;
-  disableNext?: (data: any) => boolean;
+  validation?: (data: T) => { isValid: boolean; errors?: string[] };
+  nextStep?: (data: T) => string | null; // Can conditionally route to different step
+  previousStep?: (data: T) => string | null;
+  disableNext?: (data: T) => boolean;
 }
 
 /**
