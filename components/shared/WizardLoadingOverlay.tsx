@@ -84,5 +84,3 @@ export const WizardLoadingOverlay: React.FC<WizardLoadingOverlayProps> = ({
     </div>
   );
 };
-
-export default WizardLoadingOverlay;
