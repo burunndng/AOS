@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
 import { IntegratedInsight } from '../../types.ts';
-import meditationPractices, { MeditationPractice } from '../../data/meditationPractices.ts';
+import { MeditationPractice } from '../../data/meditationPractices.ts';
 import {
   assessmentQuestions,
   sectionOrder,
@@ -28,6 +28,19 @@ export default function MeditationWizard({ onClose, insightContext, markInsightA
   const [recommendations, setRecommendations] = useState<RecommendationReport | null>(null);
   const [selectedPractice, setSelectedPractice] = useState<MeditationPractice | null>(null);
   const [showIntroScreens, setShowIntroScreens] = useState(false);
+  const [meditationPractices, setMeditationPractices] = useState<any[]>([]);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+
+  useEffect(() => {
+    // Dynamically import meditation practices to reduce main bundle
+    import('../../data/meditationPractices.ts').then(module => {
+      setMeditationPractices(module.default || []);
+      setIsDataLoading(false);
+    }).catch(err => {
+      console.error('[MeditationWizard] Failed to load meditation data:', err);
+      setIsDataLoading(false);
+    });
+  }, []);
 
   const questionsBySection = getQuestionsBySection();
   const currentSection = sectionOrder[currentSectionIndex];
@@ -58,6 +71,11 @@ export default function MeditationWizard({ onClose, insightContext, markInsightA
   };
 
   const generateRecommendations = () => {
+    // Prevent generating recommendations if data is still loading
+    if (isDataLoading || meditationPractices.length === 0) {
+      return;
+    }
+
     // Build user profile from answers
     const userProfile: UserProfile = {
       background: {
@@ -352,9 +370,9 @@ export default function MeditationWizard({ onClose, insightContext, markInsightA
 
         <button
           onClick={handleNext}
-          disabled={!isSectionComplete()}
+          disabled={!isSectionComplete() || isDataLoading}
           className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
-            isSectionComplete()
+            isSectionComplete() && !isDataLoading
               ? 'btn-luminous'
               : 'bg-slate-800 text-slate-500 cursor-not-allowed'
           }`}

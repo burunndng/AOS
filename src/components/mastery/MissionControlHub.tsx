@@ -21,6 +21,7 @@ interface MissionControlHubProps {
     streak: number;
     categoryScores: Record<ILPGraphCategory, { attempts: number; bestScore: number }>;
   } | null;
+  isLoading?: boolean;
 }
 
 const moduleConfigs = {
@@ -158,6 +159,7 @@ const depthLabels = {
 export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   onStartQuiz,
   stats,
+  isLoading,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('core');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel>('beginner');
@@ -360,18 +362,18 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
       {/* Begin Button */}
       <button
         onClick={handleStartQuiz}
-        disabled={availableQuestionCount === 0}
+        disabled={availableQuestionCount === 0 || isLoading}
         className={`
           w-full px-8 py-4 rounded-lg font-medium text-base
           transition-all duration-200 flex items-center justify-center gap-3
-          ${availableQuestionCount === 0
+          ${availableQuestionCount === 0 || isLoading
             ? 'bg-stone-900/30 border border-stone-800/50 text-stone-600 cursor-not-allowed'
             : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600'
           }
         `}
       >
-        Begin Practice Session
-        <ChevronRight size={18} />
+        {isLoading ? 'Loading quiz data...' : 'Begin Practice Session'}
+        {!isLoading && <ChevronRight size={18} />}
       </button>
 
       {/* Contemplative Note */}
