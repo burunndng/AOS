@@ -7,7 +7,6 @@ import {
   QuizQuestion,
 } from '../../types';
 import {
-  ilpGraphQuizzes,
   getQuizQuestions,
   QUIZ_SESSIONS_STORAGE_KEY,
   QUIZ_RESULTS_STORAGE_KEY,
@@ -62,9 +61,16 @@ export const ILPGraphQuiz: React.FC = () => {
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
+  const [isQuizDataLoading, setIsQuizDataLoading] = useState(true);
 
   useEffect(() => {
     loadStats();
+    // Dynamically import quiz data to reduce main bundle size
+    import('../../data/ilpGraphQuizzes').catch(err => {
+      console.error('[ILPGraphQuiz] Failed to load quiz data:', err);
+    }).finally(() => {
+      setIsQuizDataLoading(false);
+    });
   }, []);
 
   const loadStats = () => {
@@ -138,9 +144,14 @@ export const ILPGraphQuiz: React.FC = () => {
   };
 
   const startQuiz = () => {
+    // Prevent starting quiz if data is still loading
+    if (isQuizDataLoading) {
+      return;
+    }
+
     const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, numQuestions);
 
-    if (!availableQuestions || availableQuestions.length === 0) {
+    if (!availableQuestions || !Array.isArray(availableQuestions) || availableQuestions.length === 0) {
       return;
     }
 
@@ -324,8 +335,31 @@ export const ILPGraphQuiz: React.FC = () => {
     ? quizQuestions[currentSession.currentQuestionIndex]
     : null;
 
+  // Show loading state while quiz data is being loaded dynamically
+  if (isQuizDataLoading && step === 'menu') {
+    return (
+      <TabShell
+        tab="quiz"
+        subtitle="Deepen your integral understanding through contemplative inquiry"
+      >
+        <div className="w-full">
+          <h1 className="text-3xl md:text-4xl font-serif font-medium mb-2 text-stone-100">
+            ILP Mastery Path
+          </h1>
+          <p className="text-stone-500 mb-8">Explore and integrate the dimensions of Integral Life Practice</p>
+          <div className="flex items-center justify-center py-12">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+              <p className="text-stone-400">Loading quiz data...</p>
+            </div>
+          </div>
+        </div>
+      </TabShell>
+    );
+  }
+
   return (
-    <TabShell 
+    <TabShell
       tab="quiz"
       subtitle="Deepen your integral understanding through contemplative inquiry"
     >
@@ -338,12 +372,14 @@ export const ILPGraphQuiz: React.FC = () => {
         {step === 'menu' && (
           <MissionControlHub
             onStartQuiz={(category, difficulty, numQuestions) => {
+              if (isQuizDataLoading) return; // Don't start if data is loading
               setSelectedCategory(category);
               setSelectedDifficulty(difficulty);
               setNumQuestions(numQuestions);
               startQuiz();
             }}
             stats={stats}
+            isLoading={isQuizDataLoading}
           />
         )}
 
