@@ -1,15 +1,8 @@
-/**
- * REFACTORED - AttachmentAssessmentWizard using WizardFrame
- * Original: 334 lines → Refactored: ~240 lines (28% reduction)
- */
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
-import { Heart } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
-import { WizardFrame } from '../shared/WizardFrame';
-import { useWizardDraft } from '../../hooks/useWizardDraft';
 
 interface AttachmentAssessmentWizardProps {
   onClose: () => void;
@@ -21,38 +14,33 @@ interface AttachmentAssessmentWizardProps {
 
 type WizardStep = 'intro' | 'questions' | 'results';
 
-const STEPS: WizardStep[] = ['intro', 'questions', 'results'];
-
-export default function AttachmentAssessmentWizard({
-  onClose,
-  onComplete,
-  userId,
-  insightContext,
-  markInsightAsAddressed,
-}: AttachmentAssessmentWizardProps) {
+export default function AttachmentAssessmentWizard({ onClose, onComplete, userId, insightContext, markInsightAsAddressed }: AttachmentAssessmentWizardProps) {
   const [step, setStep] = useState<WizardStep>('intro');
   const [currentQuestion, setCurrentQuestion] = useState(0);
-
-  // Auto-save draft with answers
-  const [draft, updateDraft] = useWizardDraft<{ answers: Record<string, number> }>(
-    'attachment-assessment',
-    { answers: {} }
-  );
-  const [answers, setAnswers] = useState<Record<string, number>>(draft?.answers || {});
+  const [answers, setAnswers] = useState<Record<string, number>>({});
   const [ragSyncing, setRagSyncing] = useState(false);
 
-  const totalQuestions = attachmentQuestions.length;
-  const question = attachmentQuestions[currentQuestion];
+  useEffect(() => {
+    // Scroll to top when modal opens to ensure it's visible
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Prevent body scroll while modal is open
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [step]);
 
-  // Update answers and auto-save
+  const totalQuestions = attachmentQuestions.length;
+  const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+
   const handleAnswer = (score: number) => {
-    const newAnswers = { ...answers, [question.id]: score };
-    setAnswers(newAnswers);
-    updateDraft({ answers: newAnswers });
+    const questionId = attachmentQuestions[currentQuestion].id;
+    setAnswers(prev => ({ ...prev, [questionId]: score }));
 
     if (currentQuestion < totalQuestions - 1) {
       setCurrentQuestion(prev => prev + 1);
     } else {
+      // Complete assessment
       completeAssessment();
     }
   };
@@ -67,14 +55,15 @@ export default function AttachmentAssessmentWizard({
       answers,
       scores,
       style: result.style,
-      assessedStyle: result.style,
+      assessedStyle: result.style, // For sessionSummarizer compatibility
       description: result.description,
-      linkedInsightId: insightContext?.id,
+      linkedInsightId: insightContext?.id, // Link to Intelligence Hub insight
     };
 
     onComplete(session);
     handleCompleteWithRAG(session);
 
+    // Mark insight as addressed in Intelligence Hub
     if (session.linkedInsightId && markInsightAsAddressed) {
       markInsightAsAddressed(session.linkedInsightId, 'Attachment Assessment', session.id);
     }
@@ -85,223 +74,261 @@ export default function AttachmentAssessmentWizard({
   const handleCompleteWithRAG = async (session: AttachmentAssessmentSession) => {
     setRagSyncing(true);
     try {
-      await ragService.generateSessionInsights(userId, {
+      // Generate RAG insights
+      const insights = await ragService.generateSessionInsights(userId, {
         attachmentStyle: session.style,
         scores: session.scores,
         answerCount: Object.keys(session.answers).length,
       }, 'attachment_assessment');
 
+      // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
         id: session.id,
-        userId,
+        userId: userId,
         type: 'attachment_assessment',
         content: {
           attachmentStyle: session.style,
           scores: session.scores,
           description: session.description,
         },
-        insights: [],
+        insights: insights.metadata?.insights || [],
         completedAt: new Date(),
       });
+
+      console.log('[AttachmentAssessmentWizard] Session synced and indexed');
     } catch (err) {
-      console.error('RAG sync error:', err);
+      console.error('[AttachmentAssessmentWizard] RAG sync error:', err);
+      // Don't block completion if RAG fails
     } finally {
       setRagSyncing(false);
     }
   };
 
-  const handleBack = () => {
-    if (step === 'intro') return;
-    if (step === 'questions' && currentQuestion > 0) {
-      setCurrentQuestion(prev => prev - 1);
-    } else if (step === 'questions') {
-      setStep('intro');
-    } else if (step === 'results') {
-      setStep('questions');
-    }
-  };
-
-  const handleNext = () => {
-    if (step === 'intro') {
-      setStep('questions');
-    }
-    // questions auto-complete, results auto-close
-  };
-
-  // Render content based on step
-  const renderContent = () => {
-    if (step === 'intro') {
-      return (
-        <div className="space-y-4">
-          <p className="text-slate-300">
-            This 30-question assessment helps you understand your attachment patterns in relationships.
-          </p>
-          <div className="space-y-3 text-sm text-slate-400">
-            <p><strong className="text-slate-200">Attachment styles</strong> describe how we relate to others emotionally.</p>
-            <p><strong className="text-slate-200">You'll learn:</strong></p>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Your primary attachment style</li>
-              <li>How anxiety and avoidance show up in your relationships</li>
-              <li>Personalized practices to support secure attachment</li>
-            </ul>
+  if (step === 'intro') {
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
+          <div className="flex justify-between items-start">
+            <div className="flex items-center gap-3">
+              <Heart className="text-red-500" size={32} />
+              <h1 className="text-3xl font-bold text-slate-100">Attachment Assessment</h1>
+            </div>
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+              <X size={24} />
+            </button>
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 text-sm text-slate-300">
-            This takes about 5-10 minutes. Answer honestly—there are no "right" answers.
+
+          <div className="space-y-4 text-slate-300">
+            <p>
+              This 30-question assessment helps you understand your attachment patterns in relationships.
+              Attachment theory describes how we connect, seek support, and manage emotions with romantic partners.
+            </p>
+
+            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+              <h3 className="font-semibold text-slate-100">What you'll discover:</h3>
+              <ul className="space-y-2 text-sm">
+                <li>✓ Your primary attachment style (Secure, Anxious, Avoidant, or Fearful)</li>
+                <li>✓ Your anxiety and avoidance scores</li>
+                <li>✓ Personalized practices to support your attachment healing</li>
+                <li>✓ Insights into your relational patterns</li>
+              </ul>
+            </div>
+
+            <p className="text-sm text-slate-400">
+              Takes about 5-7 minutes. Answer based on how you typically feel in romantic relationships.
+            </p>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              onClick={onClose}
+              className="flex-1 px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 hover:border-slate-600 transition"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => setStep('questions')}
+              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
+            >
+              Start Assessment
+            </button>
           </div>
         </div>
-      );
-    }
+      </div>
+    );
+  }
 
-    if (step === 'questions') {
-      const isAnswered = answers[question.id] !== undefined;
+  if (step === 'questions') {
+    const question = attachmentQuestions[currentQuestion];
 
-      return (
-        <div className="space-y-6">
-          <div>
-            <p className="text-sm text-slate-500 mb-2">Question {currentQuestion + 1} of {totalQuestions}</p>
-            <h3 className="text-lg font-semibold text-slate-100">{question.text}</h3>
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
+          {/* Header */}
+          <div className="flex justify-between items-start">
+            <div className="text-sm text-slate-400">
+              Question {currentQuestion + 1} of {totalQuestions}
+            </div>
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+              <X size={24} />
+            </button>
           </div>
 
           {/* Progress Bar */}
-          <div className="bg-slate-700 rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-red-400 to-purple-400 h-full transition-all"
-              style={{ width: `${((currentQuestion + 1) / totalQuestions) * 100}%` }}
-            />
+          <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div className="bg-accent h-full transition-all" style={{ width: `${progress}%` }} />
           </div>
 
-          {/* Score Buttons (1-7 scale) */}
-          <div className="grid grid-cols-7 gap-2">
-            {[1, 2, 3, 4, 5, 6, 7].map(score => (
-              <button
-                key={score}
-                onClick={() => handleAnswer(score)}
-                className={`py-2 px-1 rounded-lg font-semibold text-xs transition-all ${
-                  answers[question.id] === score
-                    ? 'bg-purple-600 text-white shadow-lg'
-                    : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-purple-500/50'
-                }`}
-              >
-                {score}
-              </button>
-            ))}
-          </div>
+          {/* Question */}
+          <div className="space-y-6">
+            <h2 className="text-xl font-semibold text-slate-100 leading-relaxed">
+              {question.question}
+            </h2>
 
-          {/* Labels */}
-          <div className="flex justify-between text-xs text-slate-500">
-            <span>Disagree</span>
-            <span>Agree</span>
-          </div>
+            {/* Response Scale */}
+            <div className="space-y-3">
+              <div className="flex justify-between text-xs text-slate-400 px-1">
+                <span>Strongly Disagree</span>
+                <span className="hidden sm:inline">Neutral</span>
+                <span>Strongly Agree</span>
+              </div>
 
-          {/* Current answer indicator */}
-          {isAnswered && (
-            <div className="p-2 bg-green-900/20 border border-green-700/50 rounded-lg text-xs text-green-300 text-center">
-              ✓ Answer saved. Move to next question.
+              <div className="grid grid-cols-7 sm:grid-cols-7 gap-1 sm:gap-2">
+                {[1, 2, 3, 4, 5, 6, 7].map(score => (
+                  <button
+                    key={score}
+                    onClick={() => handleAnswer(score)}
+                    className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${
+                      answers[question.id] === score
+                        ? 'bg-purple-600 text-white shadow-lg'
+                        : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-purple-500/50'
+                    }`}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
+          </div>
+
+          {/* Navigation */}
+          <div className="flex gap-3">
+            <button
+              onClick={() => setCurrentQuestion(Math.max(0, currentQuestion - 1))}
+              disabled={currentQuestion === 0}
+              className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 hover:border-slate-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              <ChevronLeft size={18} /> Back
+            </button>
+
+            <div className="flex-1" />
+
+            {answers[question.id] && (
+              <button
+                onClick={() => handleAnswer(answers[question.id])}
+                className="px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition flex items-center gap-2 shadow-lg"
+              >
+                {currentQuestion === totalQuestions - 1 ? 'Complete' : 'Next'} <ChevronRight size={18} />
+              </button>
+            )}
+          </div>
         </div>
-      );
-    }
+      </div>
+    );
+  }
 
-    if (step === 'results') {
-      const scores = calculateAttachmentScores(answers);
-      const result = determineAttachmentStyle(scores);
+  if (step === 'results') {
+    const scores = calculateAttachmentScores(answers);
+    const result = determineAttachmentStyle(scores);
 
-      const styleColors = {
-        secure: 'from-green-900 to-emerald-900',
-        anxious: 'from-orange-900 to-yellow-900',
-        avoidant: 'from-blue-900 to-cyan-900',
-        fearful: 'from-red-900 to-pink-900',
-      };
+    const styleColors = {
+      secure: 'from-green-900 to-emerald-900',
+      anxious: 'from-orange-900 to-yellow-900',
+      avoidant: 'from-blue-900 to-cyan-900',
+      fearful: 'from-red-900 to-pink-900',
+    };
 
-      const styleEmojis = {
-        secure: '🌱',
-        anxious: '🌊',
-        avoidant: '🏔️',
-        fearful: '⛈️',
-      };
+    const styleEmojis = {
+      secure: '🌱',
+      anxious: '🌊',
+      avoidant: '🏔️',
+      fearful: '⛈️',
+    };
 
-      const styleTitles = {
-        secure: 'Secure Attachment',
-        anxious: 'Anxious-Preoccupied',
-        avoidant: 'Dismissive-Avoidant',
-        fearful: 'Fearful-Avoidant',
-      };
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 max-h-[90vh] overflow-y-auto my-auto">
+          {/* Close Button */}
+          <div className="flex justify-end">
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+              <X size={24} />
+            </button>
+          </div>
 
-      return (
-        <div className="space-y-4">
           {/* Results Header */}
           <div className={`bg-gradient-to-br ${styleColors[result.style]} rounded-lg p-6 text-center space-y-3`}>
             <div className="text-5xl">{styleEmojis[result.style]}</div>
-            <h2 className="text-2xl font-bold text-slate-100">{styleTitles[result.style]}</h2>
-            <div className="space-y-1 text-sm">
-              <p className="text-slate-200 font-semibold">
-                Anxiety: {result.anxiety.toFixed(1)} ({getScoreLabel(result.anxiety)})
-              </p>
-              <p className="text-slate-200 font-semibold">
-                Avoidance: {result.avoidance.toFixed(1)} ({getScoreLabel(result.avoidance)})
-              </p>
-            </div>
+            <h2 className="text-3xl font-bold text-slate-100">
+              {result.style === 'secure' && 'Secure Attachment'}
+              {result.style === 'anxious' && 'Anxious-Preoccupied'}
+              {result.style === 'avoidant' && 'Dismissive-Avoidant'}
+              {result.style === 'fearful' && 'Fearful-Avoidant'}
+            </h2>
+            <p className="text-slate-200 text-sm font-semibold">
+              Anxiety: {result.anxiety.toFixed(1)} ({getScoreLabel(result.anxiety)})
+            </p>
+            <p className="text-slate-200 text-sm font-semibold">
+              Avoidance: {result.avoidance.toFixed(1)} ({getScoreLabel(result.avoidance)})
+            </p>
           </div>
 
           {/* Description */}
           <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-            <p className="text-slate-300 text-sm leading-relaxed">{result.description}</p>
+            <p className="text-slate-300 leading-relaxed">{result.description}</p>
           </div>
 
           {/* Score Breakdown */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-1">
-              <p className="text-xs font-semibold text-orange-300 uppercase">Anxiety</p>
-              <p className="text-xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+              <p className="text-xs font-semibold text-orange-300 uppercase tracking-wide">Attachment Anxiety</p>
+              <p className="text-2xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {result.anxiety < 3.5 ? 'Relatively secure' : 'Worry about closeness'}
+                {result.anxiety < 3.5
+                  ? 'You feel relatively secure in relationships'
+                  : 'You tend to worry about relationships'}
               </p>
             </div>
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-1">
-              <p className="text-xs font-semibold text-blue-300 uppercase">Avoidance</p>
-              <p className="text-xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
+
+            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+              <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Attachment Avoidance</p>
+              <p className="text-2xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {result.avoidance < 3.5 ? 'Comfortable close' : 'Prefer distance'}
+                {result.avoidance < 3.5
+                  ? 'You\'re comfortable with closeness'
+                  : 'You prefer distance and independence'}
               </p>
             </div>
           </div>
 
           {/* Next Steps */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
-            <p className="text-xs text-slate-300">
-              Explore practices designed for your attachment style in the section below.
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+            <p className="text-sm font-semibold text-slate-100">Next Steps:</p>
+            <p className="text-sm text-slate-300">
+              Your assessment is complete! Scroll down to explore practices designed for your attachment style in the "Attachment-Aware Practices" section below.
             </p>
           </div>
 
-          {ragSyncing && (
-            <div className="p-2 bg-blue-900/20 border border-blue-700/50 rounded-lg text-xs text-blue-300 text-center">
-              Syncing to your knowledge base...
-            </div>
-          )}
+          {/* Action Button */}
+          <button
+            onClick={onClose}
+            className="w-full px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
+          >
+            View My Recommended Practices
+          </button>
         </div>
-      );
-    }
-  };
+      </div>
+    );
+  }
 
-  const currentStepIndex = STEPS.indexOf(step);
-  const nextButtonText = step === 'intro' ? 'Begin Assessment' : step === 'questions' ? 'Next' : 'Close';
-  const showBackButton = !(step === 'intro' && currentQuestion === 0) && step !== 'results';
-  const nextDisabled = step === 'questions' && answers[question?.id] === undefined;
-
-  return (
-    <WizardFrame
-      title="Attachment Assessment"
-      currentStep={currentStepIndex + 1}
-      totalSteps={STEPS.length}
-      isLoading={ragSyncing && step === 'results'}
-      showBackButton={showBackButton}
-      nextButtonText={nextButtonText}
-      onClose={onClose}
-      onBack={handleBack}
-      onNext={handleNext}
-      accentColor="rose"
-      children={renderContent()}
-    />
-  );
+  return null;
 }
