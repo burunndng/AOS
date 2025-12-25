@@ -2,6 +2,31 @@
 
 > Configuration for Claude Code working on AOS (Aura Integrated Liminality Platform)
 
+## 30-Second Onboarding
+
+1. **Setup**: `npm install && cp .env.example .env` (add API keys to `.env`)
+2. **Run**: `npm run dev` + `npm run dev:api` in separate terminals
+3. **Understand**: Read "Core Rules" + "Decision Authority" below
+4. **Find your task**: Check `.claude/agents/` for specialized agents
+5. **Before commit**: Run `npm run type-check` + PRE_COMMIT_CHECKLIST.md
+
+---
+
+## Project Metadata
+
+| Aspect | Details |
+|--------|---------|
+| **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
+| **Persistence** | localStorage only (no database) |
+| **AI** | Grok (primary) + Gemini 2.5 (fallback) |
+| **Wizards** | 27 specialized practice tools |
+| **Tabs** | 17 navigation sections |
+| **Agents** | 82 specialized Claude agents in `.claude/agents/` |
+| **Last Updated** | 2025-12-25 (wizard refactoring + code review fixes) |
+| **Status** | Production-ready with auto-save infrastructure |
+
+---
+
 ## Project Summary
 
 React 19 + TypeScript + Vite personal development platform. Uses localStorage for all persistence, Grok/Gemini for AI features. No active database or auth.
@@ -39,7 +64,8 @@ npm run test         # Run tests
 | localStorage keys use `aura-` prefix | `aura-sessions`, `aura-preferences` |
 | Types go in `types.ts` | Single source of truth |
 | LLM calls use `callGrokThenGeminiJson<T>()` | Always with Zod schema |
-| Components > 50KB are lazy loaded | `React.lazy()` + manual chunks |
+| Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
+| localStorage quota errors MUST be handled | Catch `QuotaExceededError` gracefully |
 
 ### Output Style
 
@@ -100,6 +126,94 @@ For complex multi-concern tasks, spawn parallel workers:
 
 ---
 
+## Error Recovery Procedures
+
+When things break, follow these steps:
+
+### TypeScript Compilation Errors (`npm run type-check` fails)
+
+```bash
+# 1. Identify the error
+npm run type-check 2>&1 | head -20
+
+# 2. Common issues:
+# - Return type mismatch: See LESSONS_LEARNED.md section on custom hooks
+# - Missing field in interface: Check types.ts for updated BaseSession
+# - any type used: Use generics instead (WizardStepConfig<T>)
+
+# 3. Reference:
+# - PRE_COMMIT_CHECKLIST.md for type safety
+# - LESSONS_LEARNED.md for prevention patterns
+```
+
+### localStorage Quota Exceeded
+
+```typescript
+// ALWAYS wrap localStorage writes in try-catch
+try {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+} catch (e) {
+  if (e.name === 'QuotaExceededError') {
+    // User's localStorage is full - graceful fallback
+    console.warn('Storage quota exceeded. Data not persisted.');
+    // Offer user: clear old sessions, disable auto-save, etc.
+    return false;
+  }
+  throw e; // Re-throw unexpected errors
+}
+```
+
+### LLM Call Failures (Grok/Gemini timeout)
+
+```typescript
+// callGrokThenGeminiJson already has retry logic
+// If it still fails:
+// 1. Check .env: VITE_OPENROUTER_API_KEY and VITE_GEMINI_API_KEY set?
+// 2. Check network: API endpoints reachable?
+// 3. Check quota: Have you exceeded rate limits?
+// 4. Fall back: Return cached/default response
+
+const fallback = { data: defaultValue, cached: true };
+try {
+  return await callGrokThenGeminiJson<T>(wizard, prompt, schema);
+} catch (e) {
+  console.error('LLM call failed, using fallback', e);
+  return fallback;
+}
+```
+
+### Component Render Errors
+
+```typescript
+// Use error boundaries for wizard components
+<ErrorBoundary fallback={<WizardError />}>
+  <YourWizardComponent />
+</ErrorBoundary>
+
+// Log the error for debugging
+componentDidCatch(error, errorInfo) {
+  console.error('[YourWizard] Error:', error);
+  console.error('[YourWizard] Stack:', errorInfo.componentStack);
+}
+```
+
+### Build/Deployment Failures
+
+```bash
+# Before pushing:
+npm run type-check    # Catch TypeScript errors
+npm run lint          # Catch style errors
+npm run build         # Catch bundling errors
+npm test              # Catch logic errors
+
+# If build fails:
+# 1. Check bundle size: vite-plugin-visualizer
+# 2. Check imports: Tree-shaking working?
+# 3. Check lazy loading: Components > 50KB lazy loaded?
+```
+
+---
+
 ## Patterns
 
 ### LLM Integration
@@ -129,6 +243,28 @@ useEffect(() => {
   return () => clearTimeout(timeout);
 }, [state]);
 ```
+
+---
+
+## Anti-Patterns (Never Do This)
+
+| Pattern | Why Bad | Instead |
+|---------|---------|---------|
+| `any` types | Defeats TypeScript type safety | Use `unknown` + type guard, or generics |
+| `as` assertions for data | Bypasses validation, causes runtime errors | Validate first, then assert safely |
+| Direct `localStorage` calls | No error handling for quota exceeded | Use `lib/storageManager.ts` wrapper |
+| Raw `fetch` for LLM | No retry logic, no schema validation | Use `callGrokThenGeminiJson<T>(schema)` |
+| `setTimeout` for polling | Memory leaks, can't cancel | Use `useEffect` with proper cleanup |
+| Both named + default exports | Inconsistent import styles | Pick one style per module |
+| Inline event handlers | New function on every render | Use `useCallback` or extract method |
+| Mutation of state directly | React won't detect changes | Always use setter functions |
+| Nested ternaries in JSX | Hard to read, unmaintainable | Extract into variables or components |
+| Comments explaining bad code | The code should explain itself | Refactor the code instead |
+| localStorage without `aura-` prefix | Conflicts with other apps | ALWAYS use `aura-` prefix |
+| LLM call without schema | Data structure unpredictable | Use Zod schema for validation |
+| Synchronous setState loops | Can cause infinite renders | Use dependency arrays correctly |
+| Hardcoded API URLs | Breaks on env changes | Use `.env` variables |
+| No error boundaries around wizards | App crashes on wizard error | Wrap in `<ErrorBoundary>` |
 
 ---
 
@@ -179,3 +315,16 @@ Before completing any task:
 - Over-engineer one-time operations
 - Leave commented-out code
 - Commit secrets or API keys
+
+---
+
+## See Also
+
+- [**STATUS.md**](STATUS.md) — Change log of all modifications today
+- [**LESSONS_LEARNED.md**](LESSONS_LEARNED.md) — Why mistakes happened + prevention
+- [**PRE_COMMIT_CHECKLIST.md**](PRE_COMMIT_CHECKLIST.md) — 5-minute verification before commit
+- [**WIZARD_IMPROVEMENTS.md**](WIZARD_IMPROVEMENTS.md) — Refactoring strategy + infrastructure
+- [**AOS_HANDBOOK.md**](AOS_HANDBOOK.md) — Complete operational details
+- [**ARCHITECTURE_ANALYSIS.md**](ARCHITECTURE_ANALYSIS.md) — Architecture deep-dive
+- [**DESIGN_SYSTEM.md**](DESIGN_SYSTEM.md) — Design tokens and UI patterns
+- [**.claude/agents/**](.claude/agents/) — 82 specialized agent prompts
