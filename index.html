@@ -23,22 +23,16 @@
     
     <!-- PWA Styles for Mobile -->
     <style>
-      /* Prevent iOS rubber-band overscroll on body */
-      body {
-        position: fixed;
-        width: 100%;
+      /* Mobile-optimized layout without fixed positioning (prevents freeze) */
+      html, body {
         height: 100%;
-        overflow: hidden;
+        margin: 0;
+        padding: 0;
       }
 
       #root {
-        overflow-y: auto;
-        overflow-x: hidden;
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        height: 100%;
+        overflow: hidden;
         -webkit-overflow-scrolling: touch;
       }
 
