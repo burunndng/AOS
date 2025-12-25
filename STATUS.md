@@ -4,6 +4,152 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Wizard Refactoring + Code Review Fixes (2025-12-25)
+
+**Focus**: Systematic wizard improvements and infrastructure
+
+### Major Deliverables
+
+#### 1. Wizard Refactoring Infrastructure ✅
+Created 5 reusable components to reduce wizard code duplication:
+
+**WizardFrame.tsx** (92 lines)
+- Standardized modal structure for all wizards
+- Consistent header, progress bar, footer, navigation
+- Eliminates ~50 lines of repeated markup per wizard
+- Customizable accent colors
+
+**useWizardDraft.ts** (140 lines)
+- Auto-saves wizard state to localStorage every 30s
+- Resumes draft on page reload (prevents data loss)
+- Tracks dirty state and clears on completion
+- Critical reliability feature
+
+**WizardLoadingOverlay.tsx** (70 lines)
+- Consistent loading UI for all LLM calls
+- Timeout detection (30s warning)
+- Replaces ad-hoc spinners with unified approach
+
+**sessionNormalizer.ts** (180 lines)
+- Standardizes session field names across wizards
+- Enables cross-wizard analysis and comparison
+- Serialization, validation, merging helpers
+- Includes warning for missing field mappings
+
+**types.ts** (added)
+- WizardStepConfig<T> interface (generic for type safety)
+- BaseWizardSession for consistent session structure
+- WizardNavigationState for step management
+
+#### 2. Phase 1 Wizard Refactoring ✅
+Applied infrastructure to 2 simple wizards:
+
+**AttachmentAssessmentWizard** (334 → 307 lines)
+- Uses WizardFrame for modal structure
+- Auto-save with useWizardDraft
+- 8% code reduction
+
+**AdaptiveCycleWizard** (433 → 320 lines)
+- Complete refactor with new infrastructure
+- Declarative step management
+- 26% code reduction
+
+#### 3. Code Review Fixes ✅
+Fixed all critical and medium-severity issues:
+
+**Critical:**
+- ✅ Fixed useWizardDraft return type (5 elements, not 4)
+  - Type signature now matches implementation
+  - Prevents TypeScript compilation errors
+
+**Medium:**
+- ✅ Made WizardStepConfig generic: `WizardStepConfig<T = any>`
+  - Improved type safety for validation functions
+  - Better IDE support and autocomplete
+
+- ✅ Added validation in buildNormalizedSession
+  - Warns when wizard type mapping is missing
+  - Helps catch typos and missing configurations
+
+- ✅ Added validation in ThreeTwoOneWizard
+  - Replaced unsafe `as` type assertions with proper validation
+  - Shows user-friendly error messages
+
+- ✅ Removed redundant default export from WizardLoadingOverlay
+  - Consolidates to named export only
+
+- ✅ Updated all documentation examples
+  - JSDoc, WIZARD_IMPROVEMENTS.md all show correct 5-element return
+
+#### 4. Knowledge Base Documents ✅
+Created learning resources for future development:
+
+**LESSONS_LEARNED.md** (comprehensive)
+- Why each mistake was made and how to prevent it
+- Custom hook return type patterns
+- Type assertion vs validation guidelines
+- Generic type usage best practices
+- Code review impact analysis
+
+**PRE_COMMIT_CHECKLIST.md** (quick reference)
+- 5-minute verification steps before committing
+- Red flags to catch before code review
+- TypeScript + React best practices
+- Reference commands for testing
+
+### Code Impact Summary
+
+**Lines Eliminated:**
+- 140 lines from 2 wizards already refactored
+- Estimated 2,470 lines when applied to all 26 wizards
+
+**Features Enabled:**
+- Auto-save (users no longer lose progress)
+- Consistent loading states across all wizards
+- Foundation for session comparison and analysis
+- Type-safe step management (future refactoring)
+
+**Quality Improvements:**
+- All type mismatches resolved
+- Validation added at system boundaries
+- Documentation synchronized with code
+- Clear error messages for users
+
+### Files Created
+- `components/shared/WizardFrame.tsx`
+- `components/shared/WizardLoadingOverlay.tsx`
+- `hooks/useWizardDraft.ts`
+- `utils/sessionNormalizer.ts`
+- `components/wizards/ThreeTwoOneWizard.refactored.tsx`
+- `components/wizards/AttachmentAssessmentWizard.refactored.tsx`
+- `components/wizards/AdaptiveCycleWizard.refactored.tsx`
+- `WIZARD_IMPROVEMENTS.md`
+- `WIZARD_REFACTOR_SUMMARY.txt`
+- `LESSONS_LEARNED.md`
+- `PRE_COMMIT_CHECKLIST.md`
+
+### Files Modified
+- `types.ts` (added WizardStepConfig, BaseWizardSession, WizardNavigationState)
+- `components/wizards/AttachmentAssessmentWizard.tsx` (refactored)
+- `components/wizards/AdaptiveCycleWizard.tsx` (refactored)
+- `hooks/useWizardDraft.ts` (fixed return type)
+- `utils/sessionNormalizer.ts` (added warning logging)
+- `components/shared/WizardLoadingOverlay.tsx` (removed duplicate export)
+- `WIZARD_IMPROVEMENTS.md` (updated examples)
+
+### Git Commits
+1. "Implement systematic wizard improvements infrastructure" - Infrastructure + examples + Phase 1 refactoring
+2. "Phase 1: Refactor 2 simple wizards with WizardFrame infrastructure" - Applied to AttachmentAssessment and AdaptiveCycle
+3. "Fix critical and medium-severity code review issues" - All code review fixes
+
+### Next Steps
+- Apply infrastructure to remaining 24 wizards (Phase 2 & 3)
+- Enable new features: draft library, session comparison, wizard chaining
+- Monitor for regressions during rollout
+- Gather user feedback on auto-save feature
+
+---
+
 ## Session: Mobile-Friendly UI + Vercel Deployment Optimization
 
 **Date**: 2025-12-24
