@@ -99,7 +99,7 @@ interface WizardRoutesProps {
   history321: any[];
 }
 
-export default function WizardRoutes(props: WizardRoutesProps) {
+export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
   const {
     activeWizard,
     linkedInsightId,
@@ -488,4 +488,4 @@ export default function WizardRoutes(props: WizardRoutesProps) {
     default:
       return null;
   }
-}
+});
