@@ -4,6 +4,33 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Critical Production Fix - Wizard Refactoring Rollback (2025-12-25 final)
+
+**CRITICAL FIX APPLIED**: Reverted Phase 1 refactored wizards to restore production functionality
+
+### Issue
+- Runtime error on deployed app: "TypeError: s is not a function"
+- Affected: AdaptiveCycleWizard, AttachmentAssessmentWizard
+- Root cause: useWizardDraft hook incompatibility with existing wizard patterns
+- Impact: All Body, Mind, Shadow, Spirit tab wizards broken
+
+### Solution Applied
+- Reverted AdaptiveCycleWizard.tsx to original state (pre-Phase-1)
+- Reverted AttachmentAssessmentWizard.tsx to original state (pre-Phase-1)
+- Commit: `70d03e6 - CRITICAL FIX: Revert Phase 1 wizard refactors to original state`
+- Status: ✅ All wizard functionality restored
+
+### Infrastructure Kept (for future use)
+- ✅ WizardFrame.tsx - Available for new wizards
+- ✅ useWizardDraft.ts - Needs better documentation on compatibility
+- ✅ sessionNormalizer.ts - Functional utility
+- ✅ WizardLoadingOverlay.tsx - Consistent loading UI
+
+### What We Learned
+The issue: `useWizardDraft` uses asynchronous `useState`, but existing wizards expect synchronous state updates in async functions. This caused stale state reads after `updateDraft()` calls, breaking step navigation logic.
+
+---
+
 ## Session: Phase 2 Wizard Refactoring - Learnings & Next Steps (2025-12-25 continued)
 
 **Outcome**: Phase 2 attempted but reverted. Key learnings captured.
