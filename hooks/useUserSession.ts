@@ -55,7 +55,9 @@ export function useUserSession(
     };
 
     buildProfile();
-  }, [completionHistory, integratedInsights, integralBodyPlanHistory, practiceStack, historyKegan, historyAttachment, dailyNotes]);
+    // Only build profile on mount - data comes from localStorage and doesn't need constant recomputation
+    // Historical analysis is stable and shouldn't trigger on every parent re-render
+  }, []);
 
   return {
     userId,
