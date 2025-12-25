@@ -84,7 +84,7 @@ const [session, setSession] = useState<Partial<ThreeTwoOneSession>>({});
 
 **After:**
 ```tsx
-const [draft, updateDraft, saveDraft, clearDraft] = useWizardDraft(
+const [draft, updateDraft, saveDraft, clearDraft, isDirty] = useWizardDraft(
   'three-two-one',
   initialSession
 );
