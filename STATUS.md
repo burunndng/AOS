@@ -6,35 +6,62 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ## Session: Body Tool Wizards Crash Fix (2025-12-26)
 
-**STATUS**: ✅ Body tool wizards fixed and deployed
+**STATUS**: ✅ Critical runtime errors fixed and deployed
 
-### Issue Diagnosed & Resolved
+### Root Cause Analysis
 
-**Problem**: Body tool wizards (IntegralBodyArchitectWizard, DynamicWorkoutArchitectWizard, BioenergeneticsWizard, SomaticGeneratorWizard) were crashing with "TypeError: s is not a function" error.
+**Problem**: Body tool wizards crashing with "TypeError: s is not a function" error on production.
 
-**Root Cause**: `IntegralBodyArchitectWizard.tsx` was using an inconsistent export pattern:
-- Used: `export default React.memo(IntegralBodyArchitectWizard)` (wrapping the component)
-- All other wizards: `export default function ComponentName(...) { ... }`
-- This inconsistency caused runtime resolution issues in minified code
+Using the Explore agent, identified **3 critical issues** in services used by body tool wizards:
 
-**Solution**:
-- Changed IntegralBodyArchitectWizard to match standard export pattern
-- Moved `export default` to function declaration
-- Removed React.memo() wrapper
-- Maintained all type annotations and functionality
+1. **somaticPracticeService.ts** - Non-null assertion on undefined value
+   - Line 62: `PRACTICE_TYPES.find(...)!` could return undefined
+   - Lines 71-76: Accessing properties on undefined crashes the app
+
+2. **planExportUtils.ts** - Unsafe html2pdf library loading
+   - Line 364-370: Assuming html2pdf is a function without validation
+   - Could call undefined as function: "s is not a function"
+
+3. **bioenergeneticsSessionService.ts** - localStorage access without checks
+   - Direct localStorage calls in all 5 functions
+   - Crashes in non-browser environments (SSR, Node.js)
+
+### Solutions Implemented
+
+**Fix 1: somaticPracticeService.ts**
+- Removed dangerous non-null assertion
+- Added validation check: `if (!typeInfo) throw new Error(...)`
+- Returns meaningful error if practice type doesn't exist
+
+**Fix 2: planExportUtils.ts**
+- Added typeof check: `typeof html2pdfLib !== 'function'`
+- Wrapped html2pdf() call in try-catch block
+- Added improved error handling with fallback to text download
+
+**Fix 3: bioenergeneticsSessionService.ts**
+- Added `isLocalStorageAvailable()` helper function
+- Added localStorage availability check at start of all 5 functions:
+  - saveBioenergeneticsSession()
+  - getBioenergeneticsSessionsByUser()
+  - getAllBioenergeneticsSessions()
+  - getBioenergeneticsSessionById()
+  - deleteBioenergeneticsSession()
+- Gracefully returns/handles when localStorage unavailable
 
 ### Changes Made
-- `components/wizards/IntegralBodyArchitectWizard.tsx` (line 88, 502)
-  - Line 88: Added `export default` to function declaration
-  - Line 502: Removed `export default React.memo(IntegralBodyArchitectWizard);`
+- `services/somaticPracticeService.ts` (lines 62-65)
+- `services/planExportUtils.ts` (lines 364-397)
+- `services/bioenergeneticsSessionService.ts` (lines 4-15, 21-24, 48-50, 68-70, 87-89, 107-110)
 
 ### Build Verification
 - ✅ Build succeeds with no errors
-- ✅ Consistent export pattern across all 26 wizards
-- ✅ All type annotations preserved
+- ✅ All critical service errors resolved
+- ✅ Graceful error handling in place
 
-### Commit
-- **ddb1a70**: "Fix body tool wizards crash: Remove React.memo wrapper from IntegralBodyArchitectWizard"
+### Commits
+- **ff01375**: "Fix critical runtime errors in body tool wizard services"
+- **fd0a6ec**: "Update STATUS.md: Document body tool wizards crash fix"
+- **ddb1a70**: "Fix body tool wizards crash: Remove React.memo wrapper"
 
 ---
 
