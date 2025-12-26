@@ -59,7 +59,10 @@ export async function generateSomaticScript(
     focusArea: string, // e.g., "shoulders and neck", "lower back", "whole body"
     pacing: SomaticPacing // e.g., "slow", "moderate", "dynamic", "fluid"
 ): Promise<SomaticScript> {
-    const typeInfo = PRACTICE_TYPES.find(pt => pt.name === practiceType)!;
+    const typeInfo = PRACTICE_TYPES.find(pt => pt.name === practiceType);
+    if (!typeInfo) {
+        throw new Error(`Unknown somatic practice type: "${practiceType}". Valid types are: ${PRACTICE_TYPES.map(pt => pt.name).join(', ')}`);
+    }
 
     const prompt = `
     You are an AI expert in embodied practices, human biomechanics, and AI robotics. Your role is to actively guide a user through a somatic practice.
