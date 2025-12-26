@@ -4,6 +4,40 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Body Tool Wizards Crash Fix (2025-12-26)
+
+**STATUS**: ✅ Body tool wizards fixed and deployed
+
+### Issue Diagnosed & Resolved
+
+**Problem**: Body tool wizards (IntegralBodyArchitectWizard, DynamicWorkoutArchitectWizard, BioenergeneticsWizard, SomaticGeneratorWizard) were crashing with "TypeError: s is not a function" error.
+
+**Root Cause**: `IntegralBodyArchitectWizard.tsx` was using an inconsistent export pattern:
+- Used: `export default React.memo(IntegralBodyArchitectWizard)` (wrapping the component)
+- All other wizards: `export default function ComponentName(...) { ... }`
+- This inconsistency caused runtime resolution issues in minified code
+
+**Solution**:
+- Changed IntegralBodyArchitectWizard to match standard export pattern
+- Moved `export default` to function declaration
+- Removed React.memo() wrapper
+- Maintained all type annotations and functionality
+
+### Changes Made
+- `components/wizards/IntegralBodyArchitectWizard.tsx` (line 88, 502)
+  - Line 88: Added `export default` to function declaration
+  - Line 502: Removed `export default React.memo(IntegralBodyArchitectWizard);`
+
+### Build Verification
+- ✅ Build succeeds with no errors
+- ✅ Consistent export pattern across all 26 wizards
+- ✅ All type annotations preserved
+
+### Commit
+- **ddb1a70**: "Fix body tool wizards crash: Remove React.memo wrapper from IntegralBodyArchitectWizard"
+
+---
+
 ## Session: Complete Production Recovery - Infrastructure Removal (2025-12-25 final)
 
 **STATUS**: ✅ Production fully restored - All wizards working
