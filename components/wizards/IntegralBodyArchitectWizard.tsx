@@ -85,7 +85,7 @@ const timeSlotCache = new Map<string | undefined, { hour: number; minute: number
 const DEFAULT_WORKOUT_SLOT: TimeSlotKey = 'morning';
 const DEFAULT_PRACTICE_SLOT: TimeSlotKey = 'evening';
 
-function IntegralBodyArchitectWizard({
+export default function IntegralBodyArchitectWizard({
   onClose,
   onSave,
   onLaunchYinPractice,
@@ -498,8 +498,6 @@ function IntegralBodyArchitectWizard({
     </div>
   );
 }
-
-export default React.memo(IntegralBodyArchitectWizard);
 
 interface BlueprintStepProps {
   goalStatement: string;
