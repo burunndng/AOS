@@ -362,19 +362,22 @@ const downloadAsPDF = (content: string, filename: string) => {
 
         // Generate PDF
         const html2pdfLib = (window as any).html2pdf;
-        if (!html2pdfLib) {
-          throw new Error('html2pdf library not properly loaded');
+        if (!html2pdfLib || typeof html2pdfLib !== 'function') {
+          throw new Error('html2pdf library not properly loaded or is not a function');
         }
 
         // Execute html2pdf with proper error handling
-        html2pdfLib()
+        try {
+          html2pdfLib()
           .set(options)
           .from(element)
           .save()
           .catch((error: any) => {
             console.error('Error generating PDF:', error);
             // Fall back to text download
-            document.body.removeChild(container);
+            if (document.body.contains(container)) {
+              document.body.removeChild(container);
+            }
             downloadAsText(content, filename);
           })
           .finally(() => {
@@ -385,6 +388,13 @@ const downloadAsPDF = (content: string, filename: string) => {
               }
             }, 1000);
           });
+        } catch (htmlError) {
+          console.error('Error calling html2pdf:', htmlError);
+          if (document.body.contains(container)) {
+            document.body.removeChild(container);
+          }
+          downloadAsText(content, filename);
+        }
       })
       .catch((error) => {
         console.warn('PDF library not available, downloading as TXT instead:', error);

@@ -1,9 +1,28 @@
 import { BioenergeneticsSession } from '../types.ts';
 
 /**
+ * Check if localStorage is available
+ */
+function isLocalStorageAvailable(): boolean {
+  try {
+    const test = '__test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Save a bioenergetics session to localStorage
  */
 export async function saveBioenergeneticsSession(session: BioenergeneticsSession): Promise<void> {
+  if (!isLocalStorageAvailable()) {
+    console.warn('localStorage is not available, session not saved');
+    return;
+  }
+
   try {
     // Get existing sessions
     const existing = localStorage.getItem('bioenergeneticsSessions');
@@ -26,6 +45,10 @@ export async function saveBioenergeneticsSession(session: BioenergeneticsSession
  * Get all bioenergetics sessions for a user
  */
 export function getBioenergeneticsSessionsByUser(userId: string): BioenergeneticsSession[] {
+  if (!isLocalStorageAvailable()) {
+    return [];
+  }
+
   try {
     const existing = localStorage.getItem('bioenergeneticsSessions');
     if (!existing) return [];
@@ -42,6 +65,10 @@ export function getBioenergeneticsSessionsByUser(userId: string): Bioenergenetic
  * Get all bioenergetics sessions
  */
 export function getAllBioenergeneticsSessions(): BioenergeneticsSession[] {
+  if (!isLocalStorageAvailable()) {
+    return [];
+  }
+
   try {
     const existing = localStorage.getItem('bioenergeneticsSessions');
     if (!existing) return [];
@@ -57,6 +84,10 @@ export function getAllBioenergeneticsSessions(): BioenergeneticsSession[] {
  * Get a specific session by ID
  */
 export function getBioenergeneticsSessionById(id: string): BioenergeneticsSession | null {
+  if (!isLocalStorageAvailable()) {
+    return null;
+  }
+
   try {
     const existing = localStorage.getItem('bioenergeneticsSessions');
     if (!existing) return null;
@@ -73,6 +104,11 @@ export function getBioenergeneticsSessionById(id: string): BioenergeneticsSessio
  * Delete a bioenergetics session
  */
 export function deleteBioenergeneticsSession(id: string): void {
+  if (!isLocalStorageAvailable()) {
+    console.warn('localStorage is not available, session not deleted');
+    return;
+  }
+
   try {
     const existing = localStorage.getItem('bioenergeneticsSessions');
     if (!existing) return;
