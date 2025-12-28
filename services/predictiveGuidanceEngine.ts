@@ -109,7 +109,7 @@ export function forecastNextChallenge(
 
   // Find strongest pattern with increasing trend
   const increasingPatterns = patterns.filter((p) => {
-    const latestEvolution = p.evolution_history[p.evolution_history.length - 1];
+    const latestEvolution = p.evolution_history?.[p.evolution_history.length - 1];
     return latestEvolution?.strength_trend === 'increasing';
   });
 
@@ -399,6 +399,7 @@ function detectEscalationPattern(
         intervals.push(timestamps[i] - timestamps[i - 1]);
       }
 
+      if (intervals.length === 0) return null;
       const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
       const recentInterval = intervals[intervals.length - 1];
 

@@ -2418,8 +2418,11 @@ It's worth noting that schemas can become activated during periods of stress, re
     narrative += `High-severity schemas (${severityGroups['High'].map(s => s.schema).join(', ')}) also play a notable role in your emotional life. `;
   }
 
-  const mostActive = [...activeSchemas].sort((a, b) => b.rawScore - a.rawScore)[0];
-  narrative += `\n\nYour strongest schema is ${mostActive.schema} (score: ${mostActive.rawScore}/30). ${mostActive.interpretation} `;
+  const sortedActive = [...activeSchemas].sort((a, b) => b.rawScore - a.rawScore);
+  if (sortedActive.length > 0) {
+    const mostActive = sortedActive[0];
+    narrative += `\n\nYour strongest schema is ${mostActive.schema} (score: ${mostActive.rawScore}/30). ${mostActive.interpretation} `;
+  }
 
   const topDomain = [...domainAnalyses]
     .filter(d => d.activeSchemas.length > 0)
