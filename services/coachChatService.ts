@@ -95,6 +95,7 @@ function getKeganStageInfo(): string {
     const stored = localStorage.getItem('historyKegan');
     if (!stored) return '';
     const history = JSON.parse(stored);
+    if (!Array.isArray(history) || history.length === 0) return '';
     const latest = history[history.length - 1];
     if (!latest?.report?.centerOfGravity) return '';
     return `Developmental stage: ${latest.report.centerOfGravity}. `;
