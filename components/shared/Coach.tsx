@@ -224,6 +224,12 @@ export default function Coach({
           streamedText += chunk;
           // Update the UI with streaming chunks
           setCoachResponses(prev => {
+            if (prev.length === 0) {
+              // Create a new coach message if list is empty
+              return [
+                { role: 'coach', text: streamedText }
+              ];
+            }
             const lastMessage = prev[prev.length - 1];
 
             if (lastMessage?.role === 'coach') {
@@ -249,6 +255,11 @@ export default function Coach({
 
       // Ensure final message is set
       setCoachResponses(prev => {
+        if (prev.length === 0) {
+          return [
+            { role: 'coach', text: result.text }
+          ];
+        }
         const lastMessage = prev[prev.length - 1];
         if (lastMessage?.role === 'coach') {
           return [
