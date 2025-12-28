@@ -316,7 +316,7 @@ export default function ShadowToolsTab({
                       <div className="text-sm text-slate-400 uppercase tracking-wide">{completion}</div>
                       <div className="text-lg font-semibold text-slate-100">{belief}</div>
                       <div className="text-xs text-slate-400 mt-1">
-                        Integration: {session.completionSummary?.selectedPractices.map(p => p.practiceName).join(', ') || '—'}
+                        Integration: {session.completionSummary?.selectedPractices?.map(p => p.practiceName).join(', ') || '—'}
                       </div>
                     </div>
                     <div className="flex items-center gap-6">

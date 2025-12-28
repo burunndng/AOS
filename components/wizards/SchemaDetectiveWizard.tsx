@@ -1289,8 +1289,8 @@ function SchemaDetectiveWizard({
       );
     }
 
-    const topSchema = unifiedProfile.dominantSchemas[0];
-    const topMode = unifiedProfile.dominantModes[0];
+    const topSchema = unifiedProfile.dominantSchemas?.[0];
+    const topMode = unifiedProfile.dominantModes?.[0];
     const flexScore = unifiedProfile.copingFlexibilityScore || 0;
 
     // Determine flex badge color
