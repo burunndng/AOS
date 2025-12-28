@@ -308,12 +308,14 @@ function analyzePatterns(sessions: any[]): Record<string, any> {
     }
   }
 
+  const sortedSessionTypes = Array.from(sessionTypes.entries()).sort((a, b) => b[1] - a[1]);
+
   return {
     sessionCount: sessions.length,
     focusAreas: Array.from(sessionTypes.keys()),
     biasesEncountered: Array.from(biasesEncountered),
     practicesUsed: Array.from(practicesUsed),
-    mostActiveFocus: Array.from(sessionTypes.entries()).sort((a, b) => b[1] - a[1])[0]?.[0],
+    mostActiveFocus: sortedSessionTypes.length > 0 ? sortedSessionTypes[0]?.[0] : null,
     observations: [
       `You've engaged in ${sessions.length} sessions`,
       `Primary focus on ${Array.from(sessionTypes.keys()).join(', ')}`,
