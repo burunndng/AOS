@@ -411,6 +411,20 @@ function performClustering(
     }
 
     // Identify most representative insight (closest to centroid)
+    if (cluster.insights.length === 0) {
+      return {
+        id: `cluster-${index}-${Date.now()}`,
+        insights: cluster.insights,
+        centroid: cluster.centroid,
+        similarity_scores,
+        metadata: {
+          theme: 'Unknown',
+          strength: 0,
+          representative_insight_id: '',
+        },
+      };
+    }
+
     let representative = cluster.insights[0].id;
     let maxSimilarity = 0;
     for (const insight of cluster.insights) {
