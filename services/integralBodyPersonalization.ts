@@ -396,7 +396,7 @@ export function analyzeHistoryAndPersonalize(
   const recommendedYinDuration = recommendYinDuration(timeWeightedAvg);
 
   // Calculate analysis period in days
-  const oldestPlan = recentHistory[recentHistory.length - 1];
+  const oldestPlan = recentHistory.length > 0 ? recentHistory[recentHistory.length - 1] : null;
   const analysisPeriodDays = oldestPlan
     ? Math.ceil(
         (currentDate.getTime() - new Date(oldestPlan.planDate).getTime()) /
