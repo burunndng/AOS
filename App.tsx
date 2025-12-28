@@ -189,6 +189,8 @@ export default function App() {
               generateAqalReport={ai.generateAqalReport}
               setActiveWizardAndLink={setActiveWizardAndLink}
               userId={user.userId}
+              attachmentAssessmentHistory={wizards.history.historyAttachment}
+              historyAttachment={wizards.history.historyAttachment}
               history321={wizards.history.history321}
               historyIFS={wizards.history.historyIFS}
               memoryReconHistory={wizards.history.memoryReconHistory}
