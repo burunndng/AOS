@@ -174,7 +174,7 @@ export default function AttachmentRecommendations({
         <div className="bg-slate-900/50 rounded-lg p-3 space-y-2">
           <div className="flex justify-between items-center text-xs text-slate-400">
             <span className="font-semibold">Overall Progress</span>
-            <span>{Math.round((Array.from(stackIds).filter(id => phases.some(p => p.practiceIds.includes(id))).length / phases.flatMap(p => p.practiceIds).length) * 100)}%</span>
+            <span>{phases && phases.length > 0 ? Math.round((Array.from(stackIds).filter(id => phases.some(p => p.practiceIds && p.practiceIds.includes(id))).length / (phases.flatMap(p => p.practiceIds || []).length || 1)) * 100) : 0}%</span>
           </div>
           <p className="text-xs text-slate-400">
             {stackIds.size === 0 ? 'Click a practice to begin your guided session!' : 'Keep building your practice foundation!'}
