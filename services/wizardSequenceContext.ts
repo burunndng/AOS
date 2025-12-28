@@ -80,7 +80,7 @@ export function getWizardSequenceContext(
     previousSessions: previousSessions.slice(-5), // Last 5 sessions
     sessionCount: previousSessions.length,
     firstSessionDate: previousSessions[0]?.date || null,
-    lastSessionDate: previousSessions[previousSessions.length - 1]?.date || null,
+    lastSessionDate: previousSessions.length > 0 ? previousSessions[previousSessions.length - 1]?.date || null : null,
     buildingOn,
     patternEvolution,
     suggestedFocus,

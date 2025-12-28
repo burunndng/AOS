@@ -21,9 +21,10 @@ export async function generateEnhancedRecommendationsForApp(
 ): Promise<EnhancedRecommendationSet> {
   try {
     // Determine primary wizard type and context from recent insights
-    const recentInsight = integratedInsights
-      .filter(i => i.status === 'pending')
-      .sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())[0];
+    const filteredInsights = integratedInsights.filter(i => i.status === 'pending');
+    const recentInsight = filteredInsights.length > 0
+      ? filteredInsights.sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())[0]
+      : undefined;
 
     const wizardType = recentInsight?.mindToolType || 'bias_detective';
     const detectedPattern = recentInsight?.detectedPattern || 'General pattern development';
