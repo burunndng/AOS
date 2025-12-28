@@ -208,11 +208,11 @@ function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft
       
       const response = await extractImplicitBeliefs(payload);
       
-      updateSession({ 
+      updateSession({
         implicitBeliefs: response.beliefs,
-        baselineIntensity: response.beliefs[0]?.emotionalCharge || session.baselineIntensity
+        baselineIntensity: response.beliefs && response.beliefs.length > 0 ? response.beliefs[0]?.emotionalCharge || session.baselineIntensity : session.baselineIntensity
       });
-      setSelectedBeliefId(response.beliefs[0]?.id ?? null);
+      setSelectedBeliefId(response.beliefs && response.beliefs.length > 0 ? response.beliefs[0]?.id ?? null : null);
     } catch (err) {
       console.error('[MemoryRecon] Error extracting beliefs:', err);
       setError(err instanceof Error ? err.message : 'Failed to extract beliefs. Please try again.');
@@ -250,9 +250,9 @@ function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft
           // Create up to 3 cycles total across all insights
           return newTruths.slice(0, 3).map((newTruth, truthIdx) => {
             const cycleNumber = insightIdx * 3 + truthIdx + 1;
-            const correspondingAnchor = Array.isArray(insight.anchors) && insight.anchors[truthIdx]
+            const correspondingAnchor = Array.isArray(insight.anchors) && insight.anchors.length > truthIdx
               ? insight.anchors[truthIdx]
-              : Array.isArray(insight.anchors) && insight.anchors[0]
+              : Array.isArray(insight.anchors) && insight.anchors.length > 0
               ? insight.anchors[0]
               : 'Lived evidence that contradicts the old belief';
 
@@ -263,7 +263,7 @@ function MemoryReconsolidationWizard({ onClose, onSave, session: draft, setDraft
               steps: [
                 {
                   stepNumber: 1,
-                  prompt: `Hold the old belief: "${session.implicitBeliefs.find(b => b.id === insight.beliefId)?.belief || ''}"`,
+                  prompt: `Hold the old belief: "${session.implicitBeliefs && Array.isArray(session.implicitBeliefs) ? session.implicitBeliefs.find(b => b.id === insight.beliefId)?.belief || '' : ''}"`,
                   timestamp: new Date().toISOString()
                 },
                 {
