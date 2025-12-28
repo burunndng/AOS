@@ -123,6 +123,18 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         streamedText += chunk;
         // Update the UI with streaming chunks
         setMessages(prev => {
+          if (prev.length === 0) {
+            // Create a new streaming message if list is empty
+            return [
+              {
+                id: `msg-${Date.now() + 1}`,
+                role: 'oracle',
+                text: streamedText,
+                timestamp: new Date().toISOString(),
+                isStreaming: true
+              }
+            ];
+          }
           const lastMessage = prev[prev.length - 1];
 
           if (lastMessage?.role === 'oracle' && lastMessage?.isStreaming) {
