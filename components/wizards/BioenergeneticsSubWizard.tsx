@@ -101,6 +101,15 @@ export default function BioenergeneticsSubWizard({
         (chunk) => {  // onStreamChunk callback
           streamedText += chunk;
           setChatMessages((prev) => {
+            if (prev.length === 0) {
+              return [
+                {
+                  role: 'bot',
+                  text: streamedText,
+                  timestamp: Date.now()
+                }
+              ];
+            }
             const lastMsg = prev[prev.length - 1];
             if (lastMsg?.role === 'bot') {
               return [
@@ -128,6 +137,7 @@ export default function BioenergeneticsSubWizard({
 
       // Ensure final state is consistent
       setChatMessages((prev) => {
+        if (prev.length === 0) return prev;
         const lastMsg = prev[prev.length - 1];
         if (lastMsg?.role === 'bot') {
             // If the streamed text is incomplete or slightly different, use final result
