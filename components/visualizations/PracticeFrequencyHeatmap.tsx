@@ -239,6 +239,7 @@ export default function PracticeFrequencyHeatmap({
     });
 
     // Add month labels at top
+    if (data.length === 0) return;
     const firstDayOfWeek = new Date(data[0].dateObj);
     const months: string[] = [];
     weeks.forEach((week, weekIndex) => {

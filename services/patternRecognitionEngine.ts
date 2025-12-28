@@ -170,7 +170,7 @@ export async function detectPatternFamilies(clusters: PatternCluster[]): Promise
   const families: PatternFamily[] = familyClusters.map((familyClusters, index) => {
     const totalInsights = familyClusters.reduce((sum, c) => sum + c.insights.length, 0);
     const themes = familyClusters.map((c) => c.metadata.theme);
-    const primaryTheme = themes[0];
+    const primaryTheme = themes[0] || 'Unknown Theme';
     const relatedThemes = themes.slice(1);
     const avgStrength = familyClusters.reduce((sum, c) => sum + c.metadata.strength, 0) / familyClusters.length;
 
