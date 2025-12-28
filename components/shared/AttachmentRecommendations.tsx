@@ -27,7 +27,8 @@ export default function AttachmentRecommendations({
   const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
 
   const profile = attachmentProfiles[attachmentStyle];
-  const phases = attachmentPracticeSequences[attachmentStyle] || [];
+  const phasesRaw = attachmentPracticeSequences[attachmentStyle];
+  const phases = Array.isArray(phasesRaw) ? phasesRaw : [];
   const stackIds = new Set(practiceStack.map(p => p.id));
 
   // Guard against undefined phases or profile
@@ -41,10 +42,10 @@ export default function AttachmentRecommendations({
 
   // Get all practices as a key-value map
   const allPractices = [
-    ...practices.body,
-    ...practices.mind,
-    ...practices.spirit,
-    ...practices.shadow
+    ...(practices.body || []),
+    ...(practices.mind || []),
+    ...(practices.spirit || []),
+    ...(practices.shadow || [])
   ].reduce((acc, practice) => {
     acc[practice.id] = practice;
     return acc;
@@ -53,7 +54,7 @@ export default function AttachmentRecommendations({
   useEffect(() => {
     const generateExplanation = async () => {
       setLoading(true);
-      const allRecommendedIds = phases.flatMap(p => p.practiceIds);
+      const allRecommendedIds = Array.isArray(phases) ? phases.flatMap(p => p?.practiceIds || []) : [];
       const exp = await geminiService.explainAttachmentPractices(attachmentStyle, allRecommendedIds);
       setExplanation(exp);
       setLoading(false);
@@ -92,8 +93,9 @@ export default function AttachmentRecommendations({
 
         <div className="space-y-3">
           {phases.map((phase) => {
-            const phaseCompletion = calculatePhaseCompletion(phase.practiceIds, stackIds);
-            const phasePractices = phase.practiceIds
+            const practiceIds = phase?.practiceIds || [];
+            const phaseCompletion = calculatePhaseCompletion(practiceIds, stackIds);
+            const phasePractices = practiceIds
               .map(id => allPractices[id as keyof typeof allPractices])
               .filter(Boolean);
 
