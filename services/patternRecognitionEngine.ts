@@ -170,7 +170,7 @@ export async function detectPatternFamilies(clusters: PatternCluster[]): Promise
   const families: PatternFamily[] = familyClusters.map((familyClusters, index) => {
     const totalInsights = familyClusters.reduce((sum, c) => sum + c.insights.length, 0);
     const themes = familyClusters.map((c) => c.metadata.theme);
-    const primaryTheme = themes[0];
+    const primaryTheme = themes[0] || 'Unknown Theme';
     const relatedThemes = themes.slice(1);
     const avgStrength = familyClusters.reduce((sum, c) => sum + c.metadata.strength, 0) / familyClusters.length;
 
@@ -411,6 +411,20 @@ function performClustering(
     }
 
     // Identify most representative insight (closest to centroid)
+    if (cluster.insights.length === 0) {
+      return {
+        id: `cluster-${index}-${Date.now()}`,
+        insights: cluster.insights,
+        centroid: cluster.centroid,
+        similarity_scores,
+        metadata: {
+          theme: 'Unknown',
+          strength: 0,
+          representative_insight_id: '',
+        },
+      };
+    }
+
     let representative = cluster.insights[0].id;
     let maxSimilarity = 0;
     for (const insight of cluster.insights) {
