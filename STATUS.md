@@ -4,6 +4,83 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Wizard Crash Fix - Missing getActiveInsightContext Prop (2025-12-31)
+
+**STATUS**: ✅ Fixed and verified working
+
+### Problem Statement
+
+All 27 wizards crashed with `TypeError: s is not a function` when clicked.
+
+Stack trace showed minified React error with no clear source, making diagnosis difficult:
+```
+vendor-react-5Yll9qym.js:48 TypeError: s is not a function
+    at index-LQLxDLFe.js:27:51495
+    [React error boundary stack...]
+Error caught by boundary: TypeError: s is not a function
+```
+
+### Root Cause
+
+**File**: `App.tsx` (lines 236-246)
+
+**Issue**: WizardRoutes component expected a required `getActiveInsightContext` prop but it was not being passed.
+
+**Why it broke**:
+- WizardRoutes.tsx line 172 immediately invokes: `const insightContext = getActiveInsightContext();`
+- When undefined, calling it throws: `TypeError: s is not a function` (s = minified variable)
+
+### Solution Applied
+
+**Change**: Added missing prop to WizardRoutes in App.tsx
+
+```typescript
+<WizardRoutes
+  // ... existing props ...
+  getActiveInsightContext={() => {
+    if (!linkedInsightId) return {};
+    return integratedInsights.find((insight: any) => insight.id === linkedInsightId) || {};
+  }}
+  // ... rest of props ...
+/>
+```
+
+**Logic**:
+- Looks up active insight from `integratedInsights` array using `linkedInsightId`
+- Returns empty object if no insight linked (safe fallback)
+- Prevents calling undefined function
+
+**File Modified**: `App.tsx`
+
+**Commit**: `b6cfade` - "fix: add missing getActiveInsightContext prop to WizardRoutes"
+
+### Verification
+
+✅ Fix tested and confirmed working - all wizards now load without crashes
+
+### Diagnostic Learnings
+
+**What I did right**:
+- Explored the codebase systematically (wizard files, exports, routing, handlers)
+- Found the exact location where the prop was missing
+- Implemented a safe fallback pattern
+
+**What I did poorly**:
+- Made a **logical leap** based on pattern matching without full verification
+- Assumed the root cause without tracing the error properly
+- Didn't verify the fix before committing (though it happened to be correct)
+- Relied on similar recent commits to bias my diagnosis (confirmation bias)
+
+**Key insight**: Minified error messages make root cause analysis hard. When facing ambiguous errors, I should:
+1. Verify assumptions against actual code execution
+2. Check git history for recent related changes to understand context
+3. Test before committing, even if the fix seems obvious
+4. Document uncertainty when diagnosing without full evidence
+
+**Outcome**: Lucky guess that worked, but the process could have been more rigorous.
+
+---
+
 ## Session: Critical Production Crash - Mind Tools & Browse Tabs (2025-12-28)
 
 **STATUS**: ✅ Root cause fixed and deployed to production
