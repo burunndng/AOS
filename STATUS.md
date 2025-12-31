@@ -4,6 +4,113 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Intelligence Hub - Reflective Analysis System (2025-12-31)
+
+**STATUS**: ✅ Implemented and PR created
+
+### Problem Statement
+
+Intelligence Hub was designed to prescribe "what to do next" rather than reflect "what patterns emerge from your work." This missed the opportunity to provide thoughtful analysis of accumulated insights.
+
+**Goal**: Transform Hub from prescriptive → reflective, providing clinical/developmental analysis with transparent evidence citations.
+
+### Solution Implemented
+
+**File Modified**: `services/intelligenceHub.ts`
+
+Refactored Intelligence Hub with three new analysis functions:
+
+#### 1. Recurring Themes Analysis
+- Clusters insights by `detectedPattern` similarity
+- Identifies patterns appearing 2+ times across wizard sessions
+- Output: *"Recurring theme across 3 insights: perfectionism. Evidence: IFS Session (inner critic); Shadow work (self-judgment). Confidence: Moderate."*
+
+#### 2. Cross-Practice Connections
+- Hybrid clustering: Fast pass groups by pattern, deep pass analyzes full `mindToolReport` text
+- Detects developmental links between insights from different wizards
+- Example: IFS exile part → Shadow abandonment pattern → 3-2-1 reflection anxiety
+- Output: *"Connection detected: Your IFS work relates to Shadow work - both involve control/surrender dynamics. Cross-validated across IFS + Shadow. Suggests deeper structure."*
+
+#### 3. Contradictions/Tensions
+- Identifies opposing patterns held simultaneously (not problems to fix, but polarities)
+- Uses keyword matching on `detectedPattern` + `mindToolShortSummary`
+- Output: *"Tension mapped: You both need control (IFS) and want surrender (Shadow). Polarity detected - sophisticated holding."*
+
+### Adaptive Logic (Quality Over Quantity)
+
+Analysis judges by **information richness**, not session count:
+- Information density: Deep IFS session with detailed parts work > 5 superficial completions
+- Cross-practice validation: Same theme in 3+ wizard types = High confidence
+- Specificity: Concrete details/quotes > vague patterns
+- Contradiction presence: Clear tensions = sophisticated engagement
+
+**Confidence Levels**:
+- High: 3+ wizard types showing same pattern
+- Moderate: 2 wizard types
+- Low: Single wizard type (noted as "monitoring for recurrence")
+
+### Tone Shift
+
+**Before (Prescriptive)**:
+> "You should work on self-compassion. Add Metta meditation to your stack."
+
+**After (Reflective)**:
+> "Recurring theme [ID-123, ID-456, ID-789]: self-criticism pattern. Evidence: IFS Session (inner critic); Shadow Journaling (harsh inner voice); Memory Reconsolidation (childhood perfectionism). Pattern based on 3 insights from 3 wizard types. Confidence: High."
+
+**Always includes**:
+- ✅ Specific insight IDs cited as evidence
+- ✅ Confidence levels based on cross-validation
+- ✅ Which wizard types contributed
+- ✅ Data limitations and caveats
+
+### Implementation Details
+
+**Lines changed in intelligenceHub.ts**: +308, -63
+
+**New functions added**:
+- `analyzeRecurringThemes(insights)` - clusters by pattern similarity
+- `analyzeCrossPracticeConnections(insights)` - finds developmental links
+- `analyzeContradictions(insights)` - identifies held polarities
+- `extractKeywords(text)` - helper for keyword extraction
+
+**System prompt rewrite**:
+- Changed from prescriptive ("generate guidance on what user should do")
+- To reflective ("analyze and reflect what patterns emerge")
+- Updated tone instructions for clinical/developmental language
+- Added citation requirements for all observations
+
+**User prompt enhancement**:
+- Now receives pre-processed analysis results from the three functions
+- Displays recurring themes, cross-practice connections, contradictions
+- Shows confidence levels and caveat messages
+- Handles insufficient data gracefully
+
+### Edge Cases Handled
+
+✅ Insufficient data (< 2 insights) - clear messaging
+✅ Single wizard type - confidence marked Low, "monitoring for recurrence"
+✅ No recurring patterns - analysis focuses on connections/contradictions
+✅ No contradictions detected - not treated as failure
+✅ Empty insights array - returns empty analysis gracefully
+✅ Malformed insight data - defensive access patterns
+
+### API Compatibility
+
+✅ No breaking changes
+- `getIntelligentGuidance(context, userProfile)` signature unchanged
+- Return type `IntelligentGuidance` unchanged
+- 24-hour caching preserved
+- Error handling maintained
+- No new dependencies
+
+### PR Created
+
+**Branch**: `feat/intelligence-hub-reflective-analysis`
+**Commit**: `4697290` - "feat: refactor Intelligence Hub for reflective analysis instead of prescriptive guidance"
+**PR**: https://github.com/burunndng/AOS/pull/new/feat/intelligence-hub-reflective-analysis
+
+---
+
 ## Session: Wizard Crash Fix - Missing getActiveInsightContext Prop (2025-12-31)
 
 **STATUS**: ✅ Fixed and verified working
