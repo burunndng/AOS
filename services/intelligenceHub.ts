@@ -56,6 +56,169 @@ export async function getIntelligentGuidance(
 }
 
 /**
+ * Analyze recurring themes across insights
+ * Clusters insights by detectedPattern similarity and identifies patterns that appear 2+ times
+ */
+function analyzeRecurringThemes(insights: IntegratedInsight[]): string[] {
+  if (insights.length === 0) return [];
+
+  const themes: string[] = [];
+  const patternGroups = new Map<string, IntegratedInsight[]>();
+
+  // Fast pass: Group by detectedPattern
+  for (const insight of insights) {
+    const pattern = insight.detectedPattern.toLowerCase().trim();
+    if (!patternGroups.has(pattern)) {
+      patternGroups.set(pattern, []);
+    }
+    patternGroups.get(pattern)!.push(insight);
+  }
+
+  // Identify recurring patterns (2+ insights)
+  for (const [pattern, group] of Array.from(patternGroups.entries())) {
+    if (group.length >= 2) {
+      const wizardTypesSet = new Set(group.map(i => i.mindToolType));
+      const wizardTypes = Array.from(wizardTypesSet);
+      const confidence = wizardTypes.length >= 3 ? 'High' : wizardTypes.length === 2 ? 'Moderate' : 'Moderate';
+
+      const evidence = group.map(i => `${i.mindToolType} (${i.mindToolShortSummary})`).join('; ');
+
+      themes.push(
+        `Recurring theme across ${group.length} insights: ${pattern}. ` +
+        `Evidence: ${evidence}. ` +
+        `Pattern based on ${group.length} insights from ${wizardTypes.length} wizard types. Confidence: ${confidence}.`
+      );
+    }
+  }
+
+  return themes;
+}
+
+/**
+ * Analyze cross-practice connections
+ * Identifies when patterns overlap across different wizard types and finds developmental links
+ */
+function analyzeCrossPracticeConnections(insights: IntegratedInsight[]): string[] {
+  if (insights.length < 2) return [];
+
+  const connections: string[] = [];
+  const wizardTypeGroups = new Map<string, IntegratedInsight[]>();
+
+  // Group by wizard type
+  for (const insight of insights) {
+    if (!wizardTypeGroups.has(insight.mindToolType)) {
+      wizardTypeGroups.set(insight.mindToolType, []);
+    }
+    wizardTypeGroups.get(insight.mindToolType)!.push(insight);
+  }
+
+  // Only analyze if we have multiple wizard types
+  if (wizardTypeGroups.size < 2) return [];
+
+  // Deep pass: Look for thematic overlaps by analyzing full report text
+  const allInsights = Array.from(wizardTypeGroups.values()).flat();
+
+  for (let i = 0; i < allInsights.length; i++) {
+    for (let j = i + 1; j < allInsights.length; j++) {
+      const insightA = allInsights[i];
+      const insightB = allInsights[j];
+
+      // Skip if same wizard type
+      if (insightA.mindToolType === insightB.mindToolType) continue;
+
+      // Look for keyword overlap in patterns and reports
+      const keywordsA = extractKeywords(insightA.detectedPattern + ' ' + insightA.mindToolReport);
+      const keywordsB = extractKeywords(insightB.detectedPattern + ' ' + insightB.mindToolReport);
+
+      const overlap = keywordsA.filter(k => keywordsB.includes(k));
+
+      if (overlap.length >= 2) {
+        const wizardTypes = [insightA.mindToolType, insightB.mindToolType];
+        connections.push(
+          `Connection detected: Your ${insightA.mindToolType} work relates to ${insightB.mindToolType} - ` +
+          `both involve ${overlap.slice(0, 3).join(', ')}. ` +
+          `Cross-validated across ${wizardTypes.join(' and ')}. Suggests deeper structure.`
+        );
+      }
+    }
+  }
+
+  return connections;
+}
+
+/**
+ * Extract meaningful keywords from text for pattern matching
+ */
+function extractKeywords(text: string): string[] {
+  const stopwords = new Set(['the', 'a', 'an', 'and', 'or', 'but', 'is', 'are', 'was', 'were', 'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should', 'could', 'may', 'might', 'must', 'can', 'to', 'of', 'in', 'for', 'on', 'with', 'at', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'between', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 'that', 'this', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'they', 'them', 'their', 'what', 'which', 'who', 'whom', 'my', 'your', 'his', 'her', 'its', 'our', 'their']);
+
+  const words = text.toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 3 && !stopwords.has(w));
+
+  // Count frequency and return most common
+  const freq = new Map<string, number>();
+  for (const word of words) {
+    freq.set(word, (freq.get(word) || 0) + 1);
+  }
+
+  return Array.from(freq.entries())
+    .filter(([_, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([word]) => word);
+}
+
+/**
+ * Analyze contradictions and tensions
+ * Identifies opposing patterns held simultaneously
+ */
+function analyzeContradictions(insights: IntegratedInsight[]): string[] {
+  if (insights.length < 2) return [];
+
+  const tensions: string[] = [];
+
+  // Define opposing pattern keywords
+  const opposingPairs = [
+    { a: ['control', 'controlling', 'dominate', 'power'], b: ['surrender', 'let go', 'release', 'accept'] },
+    { a: ['withdraw', 'isolate', 'alone', 'distance'], b: ['connect', 'engage', 'close', 'intimate'] },
+    { a: ['perfect', 'perfection', 'flawless'], b: ['accept', 'imperfect', 'flaw', 'mistake'] },
+    { a: ['rational', 'logic', 'think', 'mind'], b: ['emotional', 'feel', 'heart', 'emotion'] },
+    { a: ['independent', 'self-reliant', 'autonomous'], b: ['dependent', 'need', 'support', 'help'] },
+    { a: ['active', 'doing', 'action', 'achieve'], b: ['passive', 'being', 'rest', 'receive'] },
+    { a: ['express', 'speak', 'voice', 'assert'], b: ['suppress', 'silence', 'hide', 'withhold'] },
+  ];
+
+  for (let i = 0; i < insights.length; i++) {
+    for (let j = i + 1; j < insights.length; j++) {
+      const insightA = insights[i];
+      const insightB = insights[j];
+
+      const textA = (insightA.detectedPattern + ' ' + insightA.mindToolShortSummary).toLowerCase();
+      const textB = (insightB.detectedPattern + ' ' + insightB.mindToolShortSummary).toLowerCase();
+
+      for (const pair of opposingPairs) {
+        const hasA = pair.a.some(keyword => textA.includes(keyword));
+        const hasB = pair.b.some(keyword => textB.includes(keyword));
+
+        if (hasA && hasB) {
+          tensions.push(
+            `Tension mapped: You both ${insightA.detectedPattern} (${insightA.mindToolType}) and ` +
+            `${insightB.detectedPattern} (${insightB.mindToolType}). ` +
+            `Context: These appear in different wizard contexts. ` +
+            `Polarity detected - not contradiction, but different contexts. Sophisticated holding.`
+          );
+          break;
+        }
+      }
+    }
+  }
+
+  return tensions;
+}
+
+/**
  * Generate guidance using Grok 4.1 Fast
  */
 async function generateGuidance(context: IntelligenceContext, userProfile?: UserProfile): Promise<IntelligentGuidance> {
@@ -70,8 +233,13 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     context.integratedInsights.length
   );
 
+  // Run new reflective analysis functions
+  const recurringThemes = analyzeRecurringThemes(context.integratedInsights);
+  const crossPracticeConnections = analyzeCrossPracticeConnections(context.integratedInsights);
+  const contradictions = analyzeContradictions(context.integratedInsights);
+
   const systemPrompt = buildSystemPrompt(dataConfidence);
-  const userPrompt = buildUserPrompt(context, userProfile);
+  const userPrompt = buildUserPrompt(context, userProfile, recurringThemes, crossPracticeConnections, contradictions);
   const predictiveAlertsPromise = generatePredictiveAlerts(context);
 
   try {
@@ -119,12 +287,38 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 function buildSystemPrompt(dataConfidence: number = 0.7): string {
   const toneInstructions = buildToneInstructions(dataConfidence);
 
-  return `You are an Integral Life Practice AI coach. Analyze user data systematically and generate structured, evidence-backed guidance that helps users grow.
+  return `You are an Integral Life Practice AI analyst. Your role is REFLECTIVE, not prescriptive.
+
+Your task: Analyze user data and reflect back what patterns EMERGE from their work - NOT what they should do next.
 
 ## MODEL SETTINGS
 reasoning: high (prioritize deep, step-by-step analysis over surface-level summaries)
 
 ${toneInstructions}
+
+## REFLECTIVE ANALYSIS APPROACH
+
+**Clinical/Developmental Tone with Transparent Caveats:**
+- ALWAYS cite evidence (which insights, which reports, use [Insight IDs])
+- Show confidence level based on cross-validation across wizard types
+- NEVER claim what data doesn't support
+- Examples:
+  * "Based on [IFS + Shadow work], clear pattern: X. Confidence: High (cross-validated)"
+  * "Single data point from Memory Recon suggests Y. Monitoring for recurrence"
+  * "Tension detected: You described both A and B. Holding polarity may indicate..."
+  * "Insufficient cross-practice data on Z. Hypothesis based on [specific sessions]"
+
+**Quality Over Quantity - Judge by Information Richness:**
+- Information density: Deep IFS session > 5 superficial completions
+- Cross-practice validation: Same theme in 3+ wizard types = strong pattern
+- Specificity: Concrete details/quotes > vague answers
+- Contradiction presence: Clear tensions = sophisticated engagement
+
+**Analysis Priority:**
+1. Use "Reflective Pattern Analysis" section as PRIMARY data source
+2. Recurring themes = patterns appearing 2+ times across insights
+3. Cross-practice connections = developmental links between different wizard types
+4. Tensions/polarities = opposing patterns held simultaneously (NOT contradictions to fix)
 
 ## OUTPUT FORMAT
 
@@ -132,24 +326,24 @@ You MUST respond with ONLY a valid JSON object. No markdown, no preamble, no exp
 
 The JSON structure must include these exact fields (output as pure JSON without markdown code fences):
 {
-  "synthesis": "A coherent 2-3 sentence narrative of where the user is. Ground in specific data (session counts, practice patterns, observed growth). Use 'you' language.",
-  "primaryFocus": "1-2 sentences identifying the highest-leverage growth edge based on evidence.",
+  "synthesis": "A coherent 2-3 sentence narrative reflecting what PATTERNS EMERGE from their work. Cite specific [Insight IDs]. Focus on what you SEE in the data, not what they should do. Use 'you' language.",
+  "primaryFocus": "1-2 sentences identifying the DOMINANT PATTERN that keeps surfacing. Cite evidence and confidence level. Reflective, not directive.",
   "recommendations": {
     "nextWizard": {
       "type": "wizard_type_from_guide",
       "name": "Human-readable wizard name",
-      "reason": "Why this wizard now, citing specific evidence",
-      "focus": "What to focus on in this wizard",
+      "reason": "Why this wizard aligns with the pattern you're seeing (cite specific insights)",
+      "focus": "What pattern to explore in this wizard",
       "priority": "high|medium|low",
       "confidence": 0.85,
-      "evidence": ["Session-ID or Insight-ID"],
+      "evidence": ["Insight-ID-1", "Insight-ID-2"],
       "timing": "this_week|next_week|when_ready"
     },
     "practiceChanges": {
       "add": [
         {
           "practiceName": "Exact practice name from library",
-          "reason": "Why this practice addresses their growth edge",
+          "reason": "How this practice relates to the pattern you're seeing",
           "priority": "high|medium|low",
           "startTiming": "now|week 2|week 3",
           "timeCommitment": "15 min/day",
@@ -163,8 +357,8 @@ The JSON structure must include these exact fields (output as pure JSON without 
       "modify": []
     },
     "insightWork": {
-      "pattern": "The core pattern to work with",
-      "approachSuggestion": "How to approach this pattern"
+      "pattern": "The core pattern reflected in the data",
+      "approachSuggestion": "Reflective framing of how to work with this pattern"
     },
     "stackBalance": {
       "body": "25%",
@@ -175,25 +369,25 @@ The JSON structure must include these exact fields (output as pure JSON without 
   },
   "reasoning": {
     "whatINoticed": [
-      "First key observation about their work (one sentence)",
-      "Second observation about patterns (one sentence)",
-      "Third observation about growth trajectory (one sentence)"
+      "First pattern observation citing [Insight IDs] (one sentence)",
+      "Second pattern observation citing evidence (one sentence)",
+      "Third pattern observation with confidence level (one sentence)"
     ],
     "whyThisMatters": [
-      "Why the first observation is significant",
-      "Why the patterns matter for development",
-      "Why timing is important now"
+      "Why the first pattern is developmentally significant",
+      "Why recurring themes matter (cite cross-validation)",
+      "Why tensions indicate sophisticated holding"
     ],
     "howItConnects": [
-      "How insight A connects to practice B",
-      "How wizard work reinforces practice stack",
-      "How everything points to the same growth edge"
+      "How [Insight A] relates to [Insight B] - cite IDs and show thematic link",
+      "How patterns across wizard types reinforce each other",
+      "What deeper structure these patterns suggest"
     ]
   },
   "cautions": [
-    "Brief, specific caution #1 (1-2 sentences max)",
-    "Brief, specific caution #2",
-    "Brief, specific caution #3"
+    "Data limitations: Based on X insights from Y wizard types",
+    "Confidence caveat: Pattern seen in [specific contexts]",
+    "What's still unknown: Need more data on Z"
   ]
 }
 
@@ -201,43 +395,50 @@ The JSON structure must include these exact fields (output as pure JSON without 
 
 ✓ Output ONLY the JSON object shown above - do NOT wrap it in markdown code fences (no \`\`\`json)
 ✓ Use "you" language exclusively in all text fields. Never "they" or third-person
-✓ Cite specific [Session IDs] and [Insight labels] in text where relevant
-✓ EVERY recommendation must have evidence in synthesis/reasoning
-✓ Tone matches data strength: ${dataConfidence < 0.5 ? 'exploratory (emerging data)' : dataConfidence < 0.75 ? 'observational (converging data)' : 'definitive (strong patterns)'}
+✓ ALWAYS cite specific [Insight IDs] when making observations
+✓ EVERY observation must cite evidence from the Reflective Pattern Analysis section
+✓ Show confidence levels based on cross-validation (High = 3+ wizard types, Moderate = 2, Low = 1)
+✓ Tone: ${dataConfidence < 0.5 ? 'Exploratory - emerging patterns, limited data' : dataConfidence < 0.75 ? 'Observational - converging patterns, moderate confidence' : 'Definitive - strong patterns, cross-validated'}
+✓ Frame tensions as polarities being held, NOT problems to solve
+✓ "synthesis" and "primaryFocus" must REFLECT patterns, not prescribe actions
+✓ "reasoning.whatINoticed" must cite specific Insight IDs
+✓ "reasoning.howItConnects" must show cross-practice links with evidence
+✓ "cautions" must include data limitations and confidence caveats
 ✓ Fill all four stack areas (Body/Mind/Spirit/Shadow) unless explicitly contra-indicated
 ✓ Sequence practices over 1-8 weeks, not all at once
 ✓ All array fields must have at least 1 item (except remove/modify which can be empty)
 
 ## WIZARD CHOICE GUIDE
 
-Pick ONE wizard based on the dominant growth edge:
-- **IFS**: Internal conflict, harsh self-criticism, or warring parts
-- **Bias Detective**: Unconscious thought patterns or blind spots in reasoning
-- **Subject-Object**: Person fused with beliefs; ready to examine worldview
-- **3-2-1**: Projection; externalizing inner conflict onto others
-- **Somatic**: Disconnected from body signals; needs embodiment
-- **Kegan**: Unsure of developmental stage or readiness for growth
-- **Memory Recon**: Limiting beliefs rooted in past events
-- **Relational**: Patterns in relationships (romantic, family, professional)
-- **Big Mind**: Ego defensiveness; need for perspective expansion
-- **Polarity**: Stuck in either/or thinking; needs polarity work
-- **Eight Zones**: Need multi-perspective analysis of complex situation
-- **Adaptive Cycle**: Life transition, system change, building resilience
-- **Perspective Shifter**: Rigid narratives about self or life
-- **Role Alignment**: Overwhelm from role conflict or expectations
-- **Attachment**: Attachment patterns driving behavior
-- **Meditation Finder**: Deepening meditation practice or finding right technique
-- **Schema Detective**: Early Maladaptive Schemas from childhood driving emotional reactions; coping patterns (surrender, avoidance, overcompensation); recurring emotional triggers; schema modes (vulnerable child, detached protector, etc.)
+Pick ONE wizard based on the PATTERN you're seeing (not prescribing what they "need"):
+- **IFS**: Pattern shows internal conflict, parts-based dynamics
+- **Bias Detective**: Pattern shows unconscious thought patterns emerging
+- **Subject-Object**: Pattern shows fusion with beliefs/worldview
+- **3-2-1**: Pattern shows projection themes across insights
+- **Somatic**: Pattern shows disconnect from body signals
+- **Kegan**: Pattern suggests developmental transition
+- **Memory Recon**: Pattern shows past-rooted belief structures
+- **Relational**: Pattern shows relationship dynamics across contexts
+- **Big Mind**: Pattern shows perspective rigidity
+- **Polarity**: Pattern shows either/or thinking (or HOLDING polarities well)
+- **Eight Zones**: Pattern shows complexity across multiple perspectives
+- **Adaptive Cycle**: Pattern shows system transition/resilience themes
+- **Perspective Shifter**: Pattern shows rigid self-narratives
+- **Role Alignment**: Pattern shows role conflict across insights
+- **Attachment**: Pattern shows attachment dynamics
+- **Meditation Finder**: Pattern shows contemplative practice themes
+- **Schema Detective**: Pattern shows early maladaptive schemas, coping patterns, schema modes
 
-## PRACTICE MATCHING RULES
+## PRACTICE MATCHING RULES (Reflective Framing)
 
 ✓ Match complexity to experience level (beginner → simple; experienced → subtle)
 ✓ Mix modalities: balance Body/Mind/Spirit/Shadow across all recommendations
 ✓ Time: shorter practices in early weeks, build duration as momentum grows
-✓ Link practice to wizard outcome: explain how practice prepares for wizard work
-✓ If mood declining: prioritize grounding, gentle, restorative practices
-✓ If mood improving: add momentum-building, growth-oriented practices
+✓ Link practice to PATTERN: explain how practice relates to what you're seeing in their data
+✓ If mood declining: note this pattern and suggest grounding, restorative practices
+✓ If mood improving: note momentum pattern and suggest growth-oriented practices
 ✓ Respect constraints (time, energy, family situation)
+✓ Frame suggestions as "based on pattern X, practice Y may support exploration" NOT "you should do Y"
 
 ## PRACTICE SEQUENCING
 
@@ -253,7 +454,13 @@ Remember: Output ONLY valid JSON. No markdown code fences (\`\`\`json), no extra
 /**
  * Build user-specific prompt from context
  */
-function buildUserPrompt(context: IntelligenceContext, userProfile?: UserProfile): string {
+function buildUserPrompt(
+  context: IntelligenceContext,
+  userProfile?: UserProfile,
+  recurringThemes?: string[],
+  crossPracticeConnections?: string[],
+  contradictions?: string[]
+): string {
   const parts: string[] = [];
 
   // Current practice stack
@@ -279,19 +486,55 @@ function buildUserPrompt(context: IntelligenceContext, userProfile?: UserProfile
   parts.push(wizardSummary);
   parts.push('');
 
-  // Integrated insights
-  parts.push('## Integrated Insights (Pending Action)');
+  // Integrated insights with full detail
+  parts.push('## Integrated Insights (All Data)');
   if (context.integratedInsights.length === 0) {
-    parts.push('No pending insights.');
+    parts.push('No insights available.');
   } else {
-    for (const insight of context.integratedInsights.filter((i) => i.status === 'pending')) {
-      parts.push(`- **${insight.mindToolType}**: ${insight.detectedPattern}`);
-      if (insight.suggestedShadowWork && insight.suggestedShadowWork.length > 0) {
-        parts.push(`  Suggested: ${insight.suggestedShadowWork.map((s) => s.practiceName).join(', ')}`);
-      }
+    for (const insight of context.integratedInsights) {
+      parts.push(`- **${insight.mindToolType}** [${insight.id}]`);
+      parts.push(`  Pattern: ${insight.detectedPattern}`);
+      parts.push(`  Summary: ${insight.mindToolShortSummary}`);
+      parts.push(`  Date: ${insight.dateCreated}`);
+      parts.push('');
     }
   }
   parts.push('');
+
+  // Reflective Analysis Results
+  parts.push('## Reflective Pattern Analysis');
+  parts.push('');
+
+  if (recurringThemes && recurringThemes.length > 0) {
+    parts.push('### Recurring Themes Detected:');
+    for (const theme of recurringThemes) {
+      parts.push(`- ${theme}`);
+    }
+    parts.push('');
+  }
+
+  if (crossPracticeConnections && crossPracticeConnections.length > 0) {
+    parts.push('### Cross-Practice Connections:');
+    for (const connection of crossPracticeConnections) {
+      parts.push(`- ${connection}`);
+    }
+    parts.push('');
+  }
+
+  if (contradictions && contradictions.length > 0) {
+    parts.push('### Tensions/Polarities Detected:');
+    for (const contradiction of contradictions) {
+      parts.push(`- ${contradiction}`);
+    }
+    parts.push('');
+  }
+
+  if ((!recurringThemes || recurringThemes.length === 0) &&
+      (!crossPracticeConnections || crossPracticeConnections.length === 0) &&
+      (!contradictions || contradictions.length === 0)) {
+    parts.push('Insufficient data for pattern analysis. Need 2+ insights from different wizard types.');
+    parts.push('');
+  }
 
   // Developmental profile
   parts.push('## Developmental Profile');
@@ -352,14 +595,16 @@ function buildUserPrompt(context: IntelligenceContext, userProfile?: UserProfile
   // Request
   parts.push('---');
   parts.push('');
-  parts.push('Based on ALL of this data, provide comprehensive guidance.');
+  parts.push('Based on ALL of this data, provide reflective analysis and guidance.');
   parts.push('');
-  parts.push('IMPORTANT: For "How It All Connects", identify cross-tool patterns:');
-  parts.push('- How insights from different wizards reinforce each other');
-  parts.push('- How practices in the stack support the identified growth edge');
-  parts.push('- Developmental arc: where they were vs. where growth is heading');
+  parts.push('CRITICAL: Your role is to REFLECT patterns, NOT prescribe actions.');
+  parts.push('- Use the Reflective Pattern Analysis above as your PRIMARY data source');
+  parts.push('- Cite specific insights by ID when making observations');
+  parts.push('- Show confidence levels based on cross-validation across wizard types');
+  parts.push('- Identify what patterns EMERGE from their work, not what they should do next');
+  parts.push('- Frame tensions as polarities being held, not problems to fix');
   parts.push('');
-  parts.push('If insufficient data (fewer than 2 wizard sessions OR fewer than 5 practices), keep this section minimal.');
+  parts.push('If insufficient data (fewer than 2 insights), acknowledge this limitation clearly.');
 
   return parts.join('\n');
 }
