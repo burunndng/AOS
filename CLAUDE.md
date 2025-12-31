@@ -226,6 +226,36 @@ const result = await callGrokThenGeminiJson<ResponseType>(
 );
 ```
 
+### Intelligence Hub (Reflective Analysis)
+
+The Intelligence Hub provides **reflective analysis** of accumulated insights (not prescriptive guidance).
+
+**How it works**:
+1. Analyzes `integratedInsights[]` array from wizard sessions
+2. Runs three analysis functions:
+   - `analyzeRecurringThemes()` - Clusters insights by pattern similarity
+   - `analyzeCrossPracticeConnections()` - Finds developmental links between wizards
+   - `analyzeContradictions()` - Identifies polarities held simultaneously
+3. Uses hybrid clustering:
+   - Fast pass: Group by `detectedPattern` (O(n))
+   - Deep pass: Analyze `mindToolReport` text for keyword overlap when patterns overlap
+4. Passes results to LLM with clinical tone instructions
+
+**Quality over quantity**:
+- Deep IFS session with rich parts work > 5 superficial completions
+- Same theme in 3+ wizard types = High confidence
+- Single wizard type = Low confidence ("monitoring for recurrence")
+
+**Example output**:
+```
+Recurring theme across 3 insights [ID-123, ID-456, ID-789]: self-criticism pattern.
+Evidence: IFS Session (inner critic); Shadow Journaling (harsh voice);
+Memory Reconsolidation (childhood perfectionism).
+Pattern based on 3 insights from 3 wizard types. Confidence: High.
+```
+
+**API**: `getIntelligentGuidance(context, userProfile)` - unchanged, backward compatible
+
 ### localStorage
 ```typescript
 // Always use aura- prefix
