@@ -318,6 +318,50 @@ Before completing any task:
 
 ---
 
+## Diagnostic Best Practices
+
+When debugging errors (especially minified stack traces), follow this process:
+
+### The Risky Approach (What I Did)
+1. See error → pattern match to similar recent fixes
+2. Assume root cause based on code inspection alone
+3. Implement fix without testing
+4. Hope it works
+
+**Risk**: Lucky guesses work, but you don't learn why, and the next similar-looking error will mislead you.
+
+### The Rigorous Approach
+1. **Verify assumptions** - Don't assume undefined without proof
+2. **Check git history** - What changed recently? When did this break?
+3. **Test before committing** - Run the app, confirm the fix works
+4. **Document uncertainty** - If you're not 100% sure, say so
+5. **Learn from success** - Understand WHY it worked, not just THAT it worked
+
+### Real Example: Wizard Crash (2025-12-31)
+
+**Situation**: All wizards crash with `TypeError: s is not a function` (minified, unhelpful)
+
+**What I did right**:
+- Explored codebase systematically
+- Found `getActiveInsightContext` was called but not passed
+- Implemented safe fallback pattern
+
+**What I should have done**:
+- Checked when `getActiveInsightContext` prop was added (was it always required?)
+- Confirmed the assumption by running the app first
+- Tested the fix before pushing
+- Acknowledged my uncertainty in commit message
+
+**Outcome**: Fix worked, but only by luck. Better to be methodical.
+
+### Key Rules
+- **Don't assume** - Verify with code execution or git history
+- **Test first** - Especially for required props or breaking API changes
+- **Document why** - Not just what you changed
+- **Accept luck gracefully** - When a guess works, trace WHY it worked for next time
+
+---
+
 ## See Also
 
 - [**STATUS.md**](STATUS.md) — Change log of all modifications today
