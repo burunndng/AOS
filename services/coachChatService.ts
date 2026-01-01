@@ -10,6 +10,7 @@ import {
   buildMessagesWithSystem,
 } from './openRouterService';
 import { getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import { validatePromptSafety } from '../lib/promptSafetyValidator';
 
 export interface CoachMessage {
   role: 'user' | 'coach';
@@ -391,6 +392,20 @@ export async function generateCoachResponse(
           temperature: 0.5,
         }
       );
+
+      // Check response for glitch tokens and add awareness note if found
+      if (response.success && response.text) {
+        const validation = validatePromptSafety(response.text, { strictMode: false });
+        if (validation.detections.length > 0) {
+          console.log('[Coach] Glitch tokens detected in response:', validation.detections.map(d => d.token).join(', '));
+          if (validation.riskLevel === 'danger') {
+            console.warn('[Coach] ⚠️ Response contains severe tokenization anomalies');
+            // Optionally prepend a note (disabled to avoid disrupting user experience)
+            // response.text = `[⚠️ Response may contain tokenization artifacts]\n\n${response.text}`;
+          }
+        }
+      }
+
       return response;
     } catch (primaryError) {
       // Check if we should attempt fallback
