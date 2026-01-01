@@ -905,7 +905,48 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationId);
+
+      // Dispose all objects in scene
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line || obj instanceof THREE.LineSegments || obj instanceof THREE.InstancedMesh) {
+          obj.geometry?.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => {
+                m.map?.dispose();
+                m.dispose();
+              });
+            } else {
+              obj.material.map?.dispose();
+              obj.material.dispose();
+            }
+          }
+        } else if (obj instanceof THREE.Light) {
+          obj.dispose?.();
+        }
+      });
+
       renderer.dispose();
+      renderer.forceContextLoss();
+
+      // Null refs
+      sceneRef.current = null;
+      rendererRef.current = null;
+      cameraRef.current = null;
+      playerShapeRef.current = null;
+      oracleShapeRef.current = null;
+      symmetryLinesRef.current = null;
+      particleSystemRef.current = null;
+      sceneGroupRef.current = null;
+      backgroundRef.current = null;
+      bloomMaterialRef.current = null;
+      chromaticMaterialRef.current = null;
+      nebulaShaderRef.current = null;
+      instancedMeshRef.current = null;
+      trailMeshRef.current = null;
+      gravityWellSphereRef.current = null;
+      gravityWellLightRef.current = null;
+      mandalaGroupRef.current = null;
     };
   }, [isOpen, gameMode, gameActive, resonanceLevel, isTabVisible]);
 

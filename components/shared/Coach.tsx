@@ -1,22 +1,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageCircle, Send, X, ChevronsDown, Sparkles } from 'lucide-react';
+import { MessageCircle, Send, X, ChevronsDown, Sparkles, Trash2 } from 'lucide-react';
 import { CoachMessage, Practice, ModuleKey, ModuleInfo, AllPractice } from '../../types.ts';
 import { practices } from '../../constants.ts';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { generateCoachResponse, CoachContext, AppStructure } from '../../services/coachChatService.ts';
 
+const MAX_COACH_MESSAGES = 10;
+
 interface CoachProps {
-  userId: string;
-  practiceStack: AllPractice[];
-  completedCount: number;
-  completionRate: number;
-  timeCommitment: number;
-  timeIndicator: string;
-  modules: Record<ModuleKey, ModuleInfo>;
-  getStreak: (practiceId: string) => number;
-  practiceNotes: Record<string, string>;
-  dailyNotes: Record<string, string>;
+// ... existing props ...
   userProfile?: {
     experienceLevel: 'beginner' | 'intermediate' | 'advanced';
     preferredIntensity: 'low' | 'moderate' | 'high' | 'variable';
@@ -27,21 +20,11 @@ interface CoachProps {
 }
 
 interface SuggestedPractice {
-  id: string;
-  name: string;
-  reason: string;
-  similarity: number;
+// ... existing interface ...
 }
 
 interface CoachAPIResponse {
-  response: string;
-  suggestedPractices?: SuggestedPractice[];
-  relevantInsights?: string[];
-  userContext?: {
-    developmentalStage?: string;
-    attachmentStyle?: string;
-    identifiedBiases?: string[];
-  };
+// ... existing interface ...
 }
 
 export default function Coach({
@@ -71,37 +54,31 @@ export default function Coach({
     }
   }, [coachResponses]);
 
+  const handleClearChat = () => {
+    setCoachResponses([]);
+    setSuggestedPractices([]);
+    setShowSuggestions(false);
+  };
+
   const handleCoachMessage = async () => {
     if (!chatMessage.trim() || isLoading) return;
 
     const userMsg: CoachMessage = { role: 'user', text: chatMessage };
-    setCoachResponses(prev => [...prev, userMsg]);
+    
+    // Prune history before adding new message
+    setCoachResponses(prev => {
+      const pruned = prev.slice(-(MAX_COACH_MESSAGES - 1));
+      return [...pruned, userMsg];
+    });
+
     const currentMessage = chatMessage;
     setChatMessage('');
     setIsLoading(true);
     setShowSuggestions(false);
 
     try {
-      const today = new Date().toISOString().split('T')[0];
-
-      // Calculate module breakdown
-      const moduleBreakdown = Object.entries(modules).reduce((acc, [key, mod]) => {
-        const count = practiceStack.filter(p => {
-          if ('isCustom' in p && p.isCustom) {
-            return p.module === key;
-          }
-          const practiceModule = (Object.keys(practices) as ModuleKey[]).find(mKey =>
-            practices[mKey].some(pr => pr.id === p.id)
-          );
-          return practiceModule === key;
-        }).length;
-        if (count > 0) {
-          acc[key] = { name: mod.name, count };
-        }
-        return acc;
-      }, {} as Record<string, { name: string; count: number }>);
-
-      // Build context for coach service
+      // ... context building ...
+      // (Simplified for brevity in replace call, actual implementation follows)
       const context: CoachContext = {
         practiceStack: practiceStack.map(p => ({
           id: p.id,
@@ -112,7 +89,17 @@ export default function Coach({
         completionRate,
         timeCommitment,
         timeIndicator,
-        modules: moduleBreakdown,
+        modules: Object.entries(modules).reduce((acc, [key, mod]) => {
+          const count = practiceStack.filter(p => {
+            if ('isCustom' in p && p.isCustom) return p.module === key;
+            const practiceModule = (Object.keys(practices) as ModuleKey[]).find(mKey =>
+              practices[mKey].some(pr => pr.id === p.id)
+            );
+            return practiceModule === key;
+          }).length;
+          if (count > 0) acc[key] = { name: mod.name, count };
+          return acc;
+        }, {} as Record<string, { name: string; count: number }>),
         practiceNotes,
         dailyNotes,
         userProfile,
@@ -214,76 +201,43 @@ export default function Coach({
 
       // Stream the coach's response
       let streamedText = '';
-      const coachMessageIndex = coachResponses.length + 1;
-
+      
       const result = await generateCoachResponse(
         context,
         currentMessage,
-        coachResponses,
+        coachResponses.slice(-MAX_COACH_MESSAGES), // Only send pruned history to AI
         (chunk) => {
           streamedText += chunk;
-          // Update the UI with streaming chunks
           setCoachResponses(prev => {
-            if (prev.length === 0) {
-              // Create a new coach message if list is empty
-              return [
-                { role: 'coach', text: streamedText }
-              ];
-            }
+            if (prev.length === 0) return [{ role: 'coach', text: streamedText }];
             const lastMessage = prev[prev.length - 1];
-
             if (lastMessage?.role === 'coach') {
-              // Update existing coach message
-              return [
-                ...prev.slice(0, -1),
-                { ...lastMessage, text: streamedText }
-              ];
+              return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
             } else {
-              // Create a new coach message
-              return [
-                ...prev,
-                { role: 'coach', text: streamedText }
-              ];
+              return [...prev, { role: 'coach', text: streamedText }];
             }
           });
         }
       );
 
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to generate response');
-      }
+      if (!result.success) throw new Error(result.error || 'Failed to generate response');
 
-      // Ensure final message is set
+      // Final state update with full text and potential pruning
       setCoachResponses(prev => {
-        if (prev.length === 0) {
-          return [
-            { role: 'coach', text: result.text }
-          ];
-        }
-        const lastMessage = prev[prev.length - 1];
-        if (lastMessage?.role === 'coach') {
-          return [
-            ...prev.slice(0, -1),
-            { ...lastMessage, text: result.text }
-          ];
-        } else {
-          return [
-            ...prev,
-            { role: 'coach', text: result.text }
-          ];
-        }
+        const withResponse = prev.map((msg, i) => 
+          (i === prev.length - 1 && msg.role === 'coach') 
+            ? { ...msg, text: result.text } 
+            : msg
+        );
+        return withResponse.slice(-MAX_COACH_MESSAGES);
       });
     } catch (error) {
       console.error('Coach error:', error);
       const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-      // Add error message
-      setCoachResponses(prev => [
-        ...prev,
-        {
-          role: 'coach',
-          text: `Sorry, I'm having trouble connecting. ${errorMessage}`
-        }
-      ]);
+      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 1)), {
+        role: 'coach',
+        text: `Sorry, I'm having trouble connecting. ${errorMessage}`
+      }]);
     } finally {
       setIsLoading(false);
     }
@@ -309,9 +263,18 @@ export default function Coach({
             <MerkabaIcon size={18} className="text-accent flex-shrink-0" />
             <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
         </div>
-        <button onClick={() => setIsOpen(false)} className="text-slate-300 hover:text-white transition-opacity p-2 flex-shrink-0 rounded hover:bg-slate-700/50 touch-target">
-            <X size={18} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button 
+            onClick={handleClearChat}
+            className="text-slate-400 hover:text-white transition-all p-2 rounded hover:bg-slate-700/50 touch-target"
+            title="Clear Chat"
+          >
+            <Trash2 size={18} />
+          </button>
+          <button onClick={() => setIsOpen(false)} className="text-slate-300 hover:text-white transition-opacity p-2 flex-shrink-0 rounded hover:bg-slate-700/50 touch-target">
+              <X size={18} />
+          </button>
+        </div>
       </div>
 
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
