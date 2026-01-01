@@ -4,6 +4,33 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: UX Refinement - Navigation Reorganization (2026-01-01)
+
+**STATUS**: ✅ Implemented
+
+### Problem Statement
+
+The navigation sidebar was cluttered and poorly ordered, burying core features like Toolkits and Onboarding under a massive "Learning" section.
+
+### Solutions Implemented
+
+**File Modified**: `components/shared/NavSidebar.tsx`
+
+**New Navigation Flow**:
+1.  **Start Here**: 'The Journey', 'ILP Graph Quiz' (Promoted to top)
+2.  **Practice**: 'My Stack', 'Tracker', 'Streaks', 'Browse'
+3.  **Toolkits**: 'Mind', 'Body', 'Spirit', 'Shadow', 'Sensemaking' (Grouped & promoted)
+4.  **Insights & Analysis**: 'AQAL', 'Journal', 'Recommendations', 'Print Report' (Consolidated)
+5.  **Theory & Knowledge**: Encyclopedia, Theory, History, etc. (Moved to reference section)
+
+### Impact
+
+- **Better Onboarding**: New users immediately see where to start.
+- **Faster Access**: Core toolkits are now "above the fold" (or close to it).
+- **Logical Grouping**: Clear separation between "Doing" (Practice/Toolkits) and "Learning/Analyzing".
+
+---
+
 ## Session: P1 Critical Bug Fixes (2026-01-01)
 
 **STATUS**: ✅ Implemented and verified
