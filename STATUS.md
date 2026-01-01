@@ -4,6 +4,62 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Design System Hotfix - Theme Architecture Repair (2026-01-01)
+
+**STATUS**: ✅ Fixed
+
+### Problem Statement
+
+Consolidation of `theme.ts` introduced three critical issues:
+1. **Naming Collision**: `spacing` was exported twice (once as REM values, once as Tailwind classes), causing runtime errors for consumers.
+2. **Redundancy**: `shadows` and `spacing` were duplicated inside the `theme` object.
+3. **Syntax Error**: The `lg` shadow definition contained invalid CSS syntax (`_` instead of spaces).
+
+### Solutions Implemented
+
+**File Modified**: `theme.ts`
+
+- **Renamed** the Tailwind-class spacing object to `spacingClasses` to resolve collision.
+- **Exported** the REM-based `spacing` object at the top level for inline style consumers.
+- **Removed** redundant `shadows` and `spacing` blocks from the `theme` object.
+- **Fixed** the invalid CSS syntax in `shadows.lg`.
+
+---
+
+## Session: Design System Hotfix - Missing Module Keys (2026-01-01)
+
+## Session: UI/UX Modernization & Design System Consolidation (2026-01-01)
+
+**STATUS**: ✅ Implemented
+
+### Problem Statement
+
+The design system was fragmented across `theme.ts` and `design-tokens.ts`, leading to visual inconsistencies. Glassmorphism was applied inconsistently, and the module colors in `constants.ts` were hardcoded Tailwind strings.
+
+### Solutions Implemented
+
+#### 1. Design System Consolidation
+**File Modified**: `theme.ts`, `design-tokens.ts` (deleted)
+
+- Merged all color hexes, spacing, and shadow tokens into a single source of truth: `theme.ts`.
+- Added top-level exports for `colors`, `shadows`, and `spacing` to maintain backward compatibility.
+- Updated 5 core components to reference the new unified theme.
+
+#### 2. Enhanced Glassmorphism Utility
+**File Modified**: `index.css`
+
+- Refined the `.card-glass` class with higher fidelity (16px blur, 180% saturation, subtle inner border).
+- Added `.card-glass-interactive` for tactile hover states (lift, scale, and increased brightness).
+- Upgraded `.btn-luminous` with enhanced blurs and smoother transitions.
+
+#### 3. Maintenance: Semantic Color Refactor
+**File Modified**: `constants.ts`, `components/shared/PracticeCard.tsx`
+
+- Refactored the `modules` object to use theme-consistent colors (Emerald, Cyan, Yellow, Purple).
+- Upgraded `PracticeCard` to use the new `.card-glass-interactive` system.
+
+---
+
 ## Session: UX Refinement - Navigation Reorganization (2026-01-01)
 
 **STATUS**: ✅ Implemented
@@ -23,11 +79,23 @@ The navigation sidebar was cluttered and poorly ordered, burying core features l
 4.  **Insights & Analysis**: 'AQAL', 'Journal', 'Recommendations', 'Print Report' (Consolidated)
 5.  **Theory & Knowledge**: Encyclopedia, Theory, History, etc. (Moved to reference section)
 
-### Impact
+---
 
-- **Better Onboarding**: New users immediately see where to start.
-- **Faster Access**: Core toolkits are now "above the fold" (or close to it).
-- **Logical Grouping**: Clear separation between "Doing" (Practice/Toolkits) and "Learning/Analyzing".
+## Session: Architectural Cleanup - WizardRoutes Refactor (2026-01-01)
+
+**STATUS**: ✅ Implemented
+
+### Problem Statement
+
+`WizardRoutes` received over 70 individual props, leading to severe prop-drilling and a "Duplicate attribute" build error in `App.tsx`.
+
+### Solutions Implemented
+
+**Files Modified**: `components/WizardRoutes.tsx`, `App.tsx`
+
+- **Prop Grouping**: Grouped related props into `handlers`, `drafts`, and `history` objects.
+- **Interface Update**: Standardized the `WizardRoutesProps` interface.
+- **De-duplication**: Removed duplicate and erroneous prop assignments in `App.tsx`.
 
 ---
 
@@ -37,42 +105,21 @@ The navigation sidebar was cluttered and poorly ordered, burying core features l
 
 ### Problem Statement
 
-1. **Attachment Assessment Data Loss**: Users lost progress if they navigated away from the assessment because draft state wasn't persisted.
-2. **Memory Reconsolidation Disconnect**: The wizard was passed an empty save handler in `App.tsx`, causing sessions to be lost and no insights to be generated.
-3. **Handler Disconnects**: Multiple other wizards (IFS, Jhana, etc.) also had empty handlers wired up.
+1. **Attachment Assessment Data Loss**: Users lost progress because draft state wasn't persisted.
+2. **Memory Reconsolidation Disconnect**: The wizard was passed an empty save handler in `App.tsx`.
 
 ### Solutions Implemented
 
 #### 1. Attachment Assessment Draft Persistence
 **File Modified**: `components/wizards/AttachmentAssessmentWizard.tsx`
 
-- Added `useLocalStorage` logic (via direct `localStorage.getItem/setItem`) to persist:
-  - Current step ('intro', 'questions', 'results')
-  - Current question index
-  - Answers object
-- Added auto-resume on mount
-- Added draft clearing on completion
+- Added `localStorage` logic to persist step, question index, and answers.
+- Added auto-resume on mount and draft clearing on completion.
 
 #### 2. Handler Wiring Repair
 **File Modified**: `App.tsx`
 
-- Replaced empty `() => {}` arrow functions with real handlers from `wizards.handlers` for:
-  - `handleSaveMemoryReconSession` (Fixes Bug #2)
-  - `handleSaveIFSSession`
-  - `handleSaveJhanaSession`
-  - `handleSaveSomaticPractice`
-  - `handleSaveEightZonesSession`
-  - ...and 15 others
-- Ensures all completed sessions now:
-  1. Save to localStorage history
-  2. Generate AI insights
-  3. Update Intelligence Hub
-
-### Impact
-
-- ✅ **Zero Data Loss**: Assessment progress is safe across reloads.
-- ✅ **System Integrity**: All wizards now properly feed data into the Intelligence Hub.
-- ✅ **Code Hygiene**: Removed "zombie" empty functions from the main entry point.
+- Replaced 20+ empty `() => {}` arrow functions with real handlers from `wizards.handlers`.
 
 ---
 
@@ -82,97 +129,15 @@ The navigation sidebar was cluttered and poorly ordered, burying core features l
 
 ### Problem Statement
 
-1. **Streaming Memory Bloat**: `Coach.tsx` and `FlabbergasterPortal.tsx` accumulated chat history and streaming buffers indefinitely, leading to massive state objects and browser sluggishness during long sessions.
-2. **Three.js Resource Leaks**: Visualization components failed to properly dispose of WebGL resources (geometries, materials, textures, lights) on unmount, causing significant memory pressure (~100-200MB leaked over time).
+1. **Streaming Memory Bloat**: `Coach.tsx` and `FlabbergasterPortal.tsx` accumulated chat history indefinitely.
+2. **Three.js Resource Leaks**: Visualization components failed to dispose of WebGL resources on unmount (~100-200MB leaked).
 
 ### Solutions Implemented
 
 #### 1. Streaming Buffer & History Cleanup
-**Files Modified**: `components/shared/Coach.tsx`, `components/shared/FlabbergasterPortal.tsx`
-
-- **History Truncation**: Capped message history at 10 most recent messages (`MAX_COACH_MESSAGES` / `MAX_ORACLE_MESSAGES`).
-- **Buffer Management**: Optimized state updates to ensure character-by-character streaming doesn't build up unbounded arrays.
-- **Manual Control**: Added "Clear Chat" / "Clear History" buttons with `Trash2` icons for user-initiated memory clearing.
+- **History Truncation**: Capped message history at 10 most recent messages.
+- **Manual Control**: Added "Clear Chat" / "Clear History" buttons.
 
 #### 2. Three.js Systematic Resource Disposal
-**Files Modified**: 
-- `components/visualizations/ConsciousnessGraph.tsx`
-- `components/visualizations/JhanaSpiralVisualizer3D.tsx`
-- `components/visualizations/SpiralDynamicsVisualization.tsx`
-- `components/visualizations/InsightOuroborosVisualizer.tsx`
-- `components/shared/SOTADashboard.tsx`
-- `components/shared/GeometricResonanceGame.tsx`
-
 - **Comprehensive Cleanup**: Implemented `scene.traverse` patterns to find and `dispose()` all geometries, materials, and textures.
-- **Light Disposal**: Explicitly disposed of all light sources (Directional, Point, Ambient).
-- **Renderer Optimization**: Added `renderer.forceContextLoss()` and `renderer.dispose()` to fully release WebGL contexts.
-- **GC Assistance**: Nulled out all Three.js-related refs (`sceneRef`, `rendererRef`, `particlesRef`, etc.) on component unmount.
-
----
-
-## Session: Intelligence Hub Deep Integration - Missing Wizards #1-3 (2026-01-01)
-
-**STATUS**: ✅ Complete - Connected 2 advanced wizards + enhanced Somatic data
-
-### Summary
-
-Integrated the 2 previously disconnected high-value wizards into Intelligence Hub, plus enriched Somatic Practice data capture for cross-modal pattern validation.
-
-### What Was Built
-
-#### 1. Immunity to Change → Intelligence Hub
-- **Files**: `services/insightGenerator.ts`, `hooks/useWizardSessions.ts`, `components/WizardRoutes.tsx`, `components/wizards/ImmunityToChangeWizard.tsx`
-- **New Handler**: `handleSaveImmunityToChange()` in useWizardSessions
-- **Integration**: Wizard now calls handler via `onSave` prop, generates insight automatically.
-
-#### 2. Context AI Root Cause → Intelligence Hub
-- **Files**: `services/insightGenerator.ts`, `hooks/useWizardSessions.ts`, `components/WizardRoutes.tsx`, `components/wizards/ContextAIRootCauseWizard.tsx`
-- **New Handler**: `handleSaveContextAIRootCause()` in useWizardSessions
-- **Integration**: Wizard calls handler via `onSave` prop, generates insight automatically.
-
-#### 3. Somatic Practice Data Enrichment
-- **File**: `types.ts` (SomaticPracticeSession), `hooks/useWizardSessions.ts` (handler)
-- **New Field**: `somaticFindings` object for storing somatic observations (body locations, qualities, emotions).
-
----
-
-## Session: Glitch Token Research Integration (2026-01-01)
-
-**STATUS**: ✅ Complete - MIRAGE oracle + Coach transparency + AIMomentsLog
-
-### Summary
-
-Integrated educational AI transparency features focused on human development (knowing your tools, honest relationships with AI limitations).
-
-#### 1. MIRAGE Oracle (Phase 1)
-- **New OracleMode**: `'glitch_oracle'` → MIRAGE personality.
-- **Integration**: Third button in Flabbergaster Portal (cyan theme).
-
-#### 2. Glitch Token Catalog
-- **File**: `lib/glitchTokenCatalog.ts` (40+ tokens across 9 categories).
-- **Public Reference**: `public/glitch-token-catalog.json`.
-
-#### 3. AI Moments Log (AIMomentsLog)
-- **File**: `components/shared/AnomaliesLog.tsx` (renamed → AIMomentsLog).
-- **Display**: Last 3 moments when AI acted unexpectedly.
-
----
-
-## Session: Intelligence Hub - Reflective Analysis System (2025-12-31)
-
-**STATUS**: ✅ Implemented and PR created
-
-### Problem Statement
-
-Intelligence Hub was designed to prescribe "what to do next" rather than reflect "what patterns emerge from your work."
-
-**Goal**: Transform Hub from prescriptive → reflective, providing clinical/developmental analysis with transparent evidence citations.
-
-### Solution Implemented
-
-**File Modified**: `services/intelligenceHub.ts`
-
-Refactored Intelligence Hub with three new analysis functions:
-1. `analyzeRecurringThemes(insights)`
-2. `analyzeCrossPracticeConnections(insights)`
-3. `analyzeContradictions(insights)`
+- **Renderer Optimization**: Added `renderer.forceContextLoss()` and `renderer.dispose()`.

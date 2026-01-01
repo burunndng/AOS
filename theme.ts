@@ -34,10 +34,12 @@ export const colors = {
     sky: { 500: '#0ea5e9', 400: '#38bdf8' },
   },
   modules: {
+    core: { primary: '#8B7355', bg: 'rgba(139, 115, 85, 0.2)', border: 'rgba(139, 115, 85, 0.3)', text: '#8B7355' },
     mind: { primary: '#22d3ee', bg: 'rgba(34, 211, 238, 0.2)', border: 'rgba(34, 211, 238, 0.3)', text: '#22d3ee' },
     shadow: { primary: '#c084fc', bg: 'rgba(192, 132, 252, 0.2)', border: 'rgba(192, 132, 252, 0.3)', text: '#c084fc' },
     body: { primary: '#fb923c', bg: 'rgba(251, 146, 60, 0.2)', border: 'rgba(251, 146, 60, 0.3)', text: '#fb923c' },
     spirit: { primary: '#facc15', bg: 'rgba(250, 204, 21, 0.2)', border: 'rgba(250, 204, 21, 0.3)', text: '#facc15' },
+    'integral-theory': { primary: '#2C5F5C', bg: 'rgba(44, 95, 92, 0.2)', border: 'rgba(44, 95, 92, 0.3)', text: '#2C5F5C' },
   }
 };
 
@@ -46,6 +48,16 @@ export const shadows = {
   md: '0 8px 32px rgba(0, 0, 0, 0.7)',
   lg: '0 16px 48px rgba(0, 0, 0, 0.9)',
   glow: '0 0 24px rgba(255, 255, 255, 0.03)',
+};
+
+// Spacing tokens (REM values) for inline styles
+export const spacing = {
+  xs: '0.25rem', // 4px
+  sm: '0.5rem',  // 8px
+  md: '0.75rem', // 12px
+  lg: '1rem',    // 16px
+  xl: '1.5rem',  // 24px
+  '2xl': '2rem', // 32px
 };
 
 export const theme = {
@@ -59,6 +71,19 @@ export const theme = {
 
   // Module-specific color system
   modules: {
+    core: {
+      primary: 'stone-400',
+      primaryHex: '#8B7355',
+      secondary: '#A69076',
+      glow: 'rgba(139, 115, 85, 0.25)',
+      gradient: 'from-stone-500/20 via-stone-600/15 to-stone-700/20',
+      gradientBg: 'from-stone-900/40 to-stone-950/30',
+      borderColor: 'border-stone-500/30',
+      borderColorHover: 'hover:border-stone-400/60',
+      accentClass: 'accent-stone',
+      shadowColor: '0 8px 32px rgba(139, 115, 85, 0.2)',
+      label: 'Core',
+    },
     mind: {
       primary: 'cyan-400',
       primaryHex: '#22d3ee',
@@ -111,6 +136,19 @@ export const theme = {
       shadowColor: '0 8px 32px rgba(250, 204, 21, 0.2)',
       label: 'Spirit',
     },
+    'integral-theory': {
+      primary: 'teal-400',
+      primaryHex: '#2C5F5C',
+      secondary: '#3D7A76',
+      glow: 'rgba(44, 95, 92, 0.25)',
+      gradient: 'from-teal-500/20 via-emerald-500/15 to-teal-600/20',
+      gradientBg: 'from-teal-950/40 to-emerald-950/30',
+      borderColor: 'border-teal-500/30',
+      borderColorHover: 'hover:border-teal-400/60',
+      accentClass: 'accent-teal',
+      shadowColor: '0 8px 32px rgba(44, 95, 92, 0.2)',
+      label: 'Integral Theory',
+    },
   },
 
   // Additional accent colors (merged from design-tokens.ts)
@@ -120,24 +158,6 @@ export const theme = {
     fuchsia: { primary: '#d946ef', border: 'rgba(217, 70, 239, 0.3)', bg: 'rgba(112, 26, 117, 0.2)' },
     sky: { primary: '#0ea5e9', border: 'rgba(14, 165, 233, 0.3)', bg: 'rgba(12, 74, 110, 0.2)' },
     emerald: { primary: '#10b981', border: 'rgba(16, 185, 129, 0.3)', bg: 'rgba(5, 46, 22, 0.2)' },
-  },
-
-  // Shadows (merged from design-tokens.ts)
-  shadows: {
-    sm: '0 4px 12px rgba(0, 0, 0, 0.4)',
-    md: '0 8px 32px rgba(0, 0, 0, 0.7)',
-    lg: '0 16px_48px_rgba(0,0,0,0.9)',
-    glow: '0 0 24px rgba(255,255,255,0.03)',
-  },
-
-  // Spacing (merged from design-tokens.ts)
-  spacing: {
-    xs: '0.25rem', // 4px
-    sm: '0.5rem',  // 8px
-    md: '0.75rem', // 12px
-    lg: '1rem',    // 16px
-    xl: '1.5rem',   // 24px
-    '2xl': '2rem',  // 32px
   },
 
   // Animation classes - Enhanced with sophistication
@@ -171,8 +191,8 @@ export const getGradientText = (module: 'mind' | 'shadow' | 'body' | 'spirit') =
   return `bg-gradient-to-r ${moduleTheme.gradient} bg-clip-text text-transparent`;
 };
 
-// Spacing utilities - Systematic scale for consistent spacing
-export const spacing = {
+// Spacing utilities - Systematic scale for consistent spacing (Tailwind Classes)
+export const spacingClasses = {
   // Component spacing
   card: 'p-6',
   cardCompact: 'p-4',
