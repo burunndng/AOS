@@ -421,12 +421,51 @@ export default function JhanaSpiralVisualizer3D({ selectedJhana, onSelectJhana }
       if (controlsRef.current) {
         controlsRef.current.dispose();
       }
+
+      // Dispose jhana points (spheres and auras)
+      jhanaPointsRef.current.forEach(point => {
+        point.mesh.geometry.dispose();
+        if (Array.isArray(point.mesh.material)) {
+          point.mesh.material.forEach(m => m.dispose());
+        } else {
+          point.mesh.material.dispose();
+        }
+      });
+
+      // Traverse spiral group for comprehensive disposal
+      if (spiralGroupRef.current) {
+        spiralGroupRef.current.traverse((obj) => {
+          if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
+            obj.geometry.dispose();
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => m.dispose());
+            } else {
+              obj.material.dispose();
+            }
+          }
+        });
+      }
+
+      // Dispose lights
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Light) {
+          obj.dispose?.();
+        }
+      });
+
       containerRef.current?.removeChild(renderer.domElement);
       renderer.dispose();
-      spiralTubeGeometry.dispose();
-      spiralMaterial.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
+      renderer.forceContextLoss();
+
+      // Null refs
+      sceneRef.current = null;
+      cameraRef.current = null;
+      rendererRef.current = null;
+      jhanaPointsRef.current = [];
+      spiralGroupRef.current = null;
+      particlesRef.current = null;
+      spiralMeshRef.current = null;
+      controlsRef.current = null;
     };
   }, [selectedJhana, onSelectJhana]);
 
