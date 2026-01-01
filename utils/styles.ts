@@ -47,6 +47,15 @@ export const getModuleClasses = (module: 'mind' | 'shadow' | 'body' | 'spirit') 
  */
 export const getModuleStyles = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
   const moduleColor = colors.modules[module];
+  if (!moduleColor) {
+    console.warn(`[Styles] Invalid module key: "${module}". Falling back to "mind".`);
+    const fallback = colors.modules.mind;
+    return {
+      color: fallback.text,
+      borderColor: fallback.border,
+      backgroundColor: fallback.bg,
+    };
+  }
   return {
     color: moduleColor.text,
     borderColor: moduleColor.border,
