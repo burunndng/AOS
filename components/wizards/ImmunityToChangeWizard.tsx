@@ -9,6 +9,7 @@ interface ImmunityToChangeWizardProps {
   userId: string;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
+  onSave?: (session: ImmunityToChangeSession) => void;
 }
 
 type WizardStep = 'INTRODUCTION' | 'GOAL' | 'BEHAVIORS' | 'REVELATION' | 'COMPLETE';
@@ -74,7 +75,8 @@ export default function ImmunityToChangeWizard({
   onClose,
   userId,
   insightContext,
-  markInsightAsAddressed
+  markInsightAsAddressed,
+  onSave
 }: ImmunityToChangeWizardProps) {
   const [currentStep, setCurrentStep] = useState<WizardStep>('INTRODUCTION');
   const [improvementGoal, setImprovementGoal] = useState('');
@@ -173,12 +175,18 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       linkedInsightId
     };
 
-    const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    existingSessions.push(session);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
+    // Use the onSave callback if provided (from useWizardSessions hook)
+    if (onSave) {
+      onSave(session);
+    } else {
+      // Fallback to direct localStorage for standalone usage
+      const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      existingSessions.push(session);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
 
-    if (linkedInsightId && markInsightAsAddressed) {
-      markInsightAsAddressed(linkedInsightId, 'immunity-to-change', session.id);
+      if (linkedInsightId && markInsightAsAddressed) {
+        markInsightAsAddressed(linkedInsightId, 'immunity-to-change', session.id);
+      }
     }
 
     return session;
