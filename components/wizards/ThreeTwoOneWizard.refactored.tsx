@@ -197,7 +197,7 @@ export default function ThreeTwoOneWizard({
         </p>
 
         {sequenceContext.buildingOn && (
-          <div className="bg-slate-800/60 border-l-2 border-purple-500 p-3 mb-3">
+          <div className="bg-neutral-800/60 border-l-2 border-purple-500 p-3 mb-3">
             <p className="text-sm text-purple-200">
               <strong className="text-purple-300">Building on:</strong> {sequenceContext.buildingOn}
             </p>
@@ -205,7 +205,7 @@ export default function ThreeTwoOneWizard({
         )}
 
         {sequenceContext.suggestedFocus && (
-          <div className="bg-slate-800/60 border-l-2 border-blue-500 p-3 mb-3">
+          <div className="bg-neutral-800/60 border-l-2 border-blue-500 p-3 mb-3">
             <p className="text-sm text-blue-200">
               <strong className="text-blue-300">Suggested focus:</strong> {sequenceContext.suggestedFocus}
             </p>
@@ -269,7 +269,7 @@ export default function ThreeTwoOneWizard({
               value={draft?.trigger || ''}
               onChange={(e) => updateDraft({ ...draft, trigger: e.target.value })}
               placeholder="e.g., arrogance, neediness, control"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
             />
           </>
         );

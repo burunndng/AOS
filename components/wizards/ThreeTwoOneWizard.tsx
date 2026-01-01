@@ -230,7 +230,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                     <p><strong className="text-blue-300">Detected Pattern:</strong> "{insightContext.detectedPattern}"</p>
                     <div className="mt-2">
                       <p className="text-xs text-blue-400 mb-1">Full context from your {insightContext.mindToolType} session:</p>
-                      <div className="bg-slate-900/50 p-3 rounded-md max-h-48 overflow-y-auto text-xs whitespace-pre-wrap font-mono">
+                      <div className="bg-neutral-900/50 p-3 rounded-md max-h-48 overflow-y-auto text-xs whitespace-pre-wrap font-mono">
                         {insightContext.mindToolReport}
                       </div>
                     </div>
@@ -243,7 +243,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
               value={session.trigger || ''}
               onChange={(e) => updateSession('trigger', e.target.value)}
               placeholder="e.g., arrogance, neediness, control"
-              className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </>
         );
@@ -262,7 +262,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={faceItAnalysis.objectiveDescription || ''}
                   onChange={(e) => setFaceItAnalysis(prev => ({ ...prev, objectiveDescription: e.target.value }))}
                   placeholder="e.g., Interrupts others, takes charge in meetings, dismisses different viewpoints"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
@@ -272,7 +272,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={faceItAnalysis.specificActions?.join(', ') || ''}
                   onChange={(e) => setFaceItAnalysis(prev => ({ ...prev, specificActions: e.target.value.split(',').map(s => s.trim()) }))}
                   placeholder="e.g., Speaks first in meetings, doesn't ask others' opinions, makes decisions alone"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
@@ -282,7 +282,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={faceItAnalysis.triggeredEmotions?.join(', ') || ''}
                   onChange={(e) => setFaceItAnalysis(prev => ({ ...prev, triggeredEmotions: e.target.value.split(',').map(s => s.trim()) }))}
                   placeholder="e.g., Frustration, powerlessness, resentment"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
@@ -312,7 +312,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
               Step 3: Talk To It (2nd Person) <MessageCircle className="text-blue-400" size={20} />
             </h3>
             <p className="text-slate-400 text-sm mb-4">Have a dialogue with this quality. Ask it about its gift or positive intention.</p>
-            <div className="space-y-3 max-h-96 overflow-y-auto mb-4 bg-slate-900/20 rounded-lg p-4">
+            <div className="space-y-3 max-h-96 overflow-y-auto mb-4 bg-neutral-900/20 rounded-lg p-4">
               {dialogueTranscript.map((entry, idx) => (
                 <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-xs rounded-lg p-3 ${
@@ -346,7 +346,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                 }
               }}
               disabled={isLoadingProbe}
-              className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+              className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
             />
             {isLoadingProbe && <p className="text-xs text-purple-400 mt-2 flex items-center gap-2"><Loader size={12} className="animate-spin" /> Listening...</p>}
             {!isLoadingProbe && <p className="text-xs text-slate-500 mt-2">Press Enter to continue the dialogue</p>}
@@ -367,7 +367,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={embodimentAnalysis.embodimentStatement || ''}
                   onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, embodimentStatement: e.target.value }))}
                   placeholder='e.g., "I am confidence. I take charge because I believe in myself and want to lead."'
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
@@ -395,7 +395,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={embodimentAnalysis.somaticLocation || ''}
                   onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, somaticLocation: e.target.value }))}
                   placeholder="e.g., My chest expands, my shoulders back, my jaw tightens"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
@@ -405,7 +405,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={embodimentAnalysis.coreMessage || ''}
                   onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, coreMessage: e.target.value }))}
                   placeholder="e.g., I bring clarity and decisive action. I help you stand up for yourself."
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
@@ -426,7 +426,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={integrationPlan.reowningStatement || ''}
                   onChange={(e) => setIntegrationPlan(prev => ({ ...prev, reowningStatement: e.target.value }))}
                   placeholder='e.g., "I can be confident and decisive while still listening to others."'
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
@@ -436,7 +436,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={integrationPlan.actionableStep || ''}
                   onChange={(e) => setIntegrationPlan(prev => ({ ...prev, actionableStep: e.target.value }))}
                   placeholder="e.g., In the next meeting, speak first AND ask for one other person's opinion before deciding"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
@@ -446,7 +446,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   value={integrationPlan.relatedPracticeId || ''}
                   onChange={(e) => setIntegrationPlan(prev => ({ ...prev, relatedPracticeId: e.target.value }))}
                   placeholder="e.g., Reflective journaling, IFS practice, or meditation"
-                  className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
@@ -457,7 +457,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
             <>
                 <h3 className="text-lg font-semibold font-mono text-slate-100">Session Summary</h3>
                 <p className="text-slate-400 mb-4">Here's Aura's summary of your session. Reflect on it before saving.</p>
-                <div className="bg-slate-700/50 p-4 rounded-md">
+                <div className="bg-neutral-700/50 p-4 rounded-md">
                     <p className="text-slate-300 italic">{session.aiSummary}</p>
                 </div>
             </>
@@ -467,8 +467,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-        <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-            <header className="p-4 border-b border-slate-700 flex justify-between items-center">
+        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+            <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
                 <h2 className="text-2xl font-bold font-mono tracking-tight text-amber-300">3-2-1 Process Wizard</h2>
                 <button onClick={onClose} className="text-slate-500 hover:text-slate-300"><X size={24} /></button>
             </header>
@@ -491,7 +491,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
 
                     {/* Building on narrative */}
                     {sequenceContext.buildingOn && (
-                      <div className="bg-slate-800/60 border-l-2 border-purple-500 p-3 mb-3">
+                      <div className="bg-neutral-800/60 border-l-2 border-purple-500 p-3 mb-3">
                         <p className="text-sm text-purple-200">
                           <strong className="text-purple-300">Building on:</strong> {sequenceContext.buildingOn}
                         </p>
@@ -500,7 +500,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
 
                     {/* Suggested focus */}
                     {sequenceContext.suggestedFocus && (
-                      <div className="bg-slate-800/60 border-l-2 border-blue-500 p-3 mb-3">
+                      <div className="bg-neutral-800/60 border-l-2 border-blue-500 p-3 mb-3">
                         <p className="text-sm text-blue-200">
                           <strong className="text-blue-300">Suggested focus:</strong> {sequenceContext.suggestedFocus}
                         </p>
@@ -542,10 +542,10 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                 {renderStep()}
                 {isLoading && <p className="text-slate-400 animate-pulse">Aura is generating your summary...</p>}
             </main>
-            <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
+            <footer className="p-4 border-t border-neutral-700 flex justify-between items-center">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Save Draft & Close</button>
                 <div className="flex gap-4">
-                    {step !== 'ONBOARDING' && <button onClick={handleBack} className="bg-slate-600 hover:bg-slate-700 text-white px-4 py-3 rounded-md font-medium touch-target" disabled={isLoading}><ArrowLeft size={16}/></button>}
+                    {step !== 'ONBOARDING' && <button onClick={handleBack} className="bg-neutral-600 hover:bg-neutral-700 text-white px-4 py-3 rounded-md font-medium touch-target" disabled={isLoading}><ArrowLeft size={16}/></button>}
                     <button onClick={handleNext} disabled={isLoading} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 touch-target">
                          {step === 'INTEGRATE' ? 'Generate Summary' : step === 'SUMMARY' ? 'Finish & Save' : 'Next'} <ArrowRight size={16}/>
                     </button>

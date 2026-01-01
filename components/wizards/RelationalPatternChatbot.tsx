@@ -17,8 +17,8 @@ interface RelationalPatternChatbotProps {
 // Pattern Overview Panel Component
 function PatternOverviewPanel({ relationships, onScrollToRelationship }: { relationships: RelationshipContext[]; onScrollToRelationship: (type: string) => void }) {
   return (
-    <div className="hidden md:flex w-80 border-l border-slate-700 bg-slate-800/30 p-4 space-y-3 overflow-y-auto flex-col">
-      <h3 className="text-sm font-semibold text-slate-200 sticky top-0 bg-slate-800/50 py-2">📋 Patterns Explored ({relationships.length})</h3>
+    <div className="hidden md:flex w-80 border-l border-neutral-700 bg-neutral-800/30 p-4 space-y-3 overflow-y-auto flex-col">
+      <h3 className="text-sm font-semibold text-slate-200 sticky top-0 bg-neutral-800/50 py-2">📋 Patterns Explored ({relationships.length})</h3>
       {relationships.length === 0 ? (
         <p className="text-xs text-slate-500 italic">Start exploring relationships to see them here...</p>
       ) : (
@@ -67,7 +67,7 @@ function ReactiveSignatureHeatmap({ analysis }: { analysis: any }) {
   });
 
   return (
-    <div className="my-4 p-4 bg-slate-800/50 border border-slate-700 rounded-lg overflow-x-auto">
+    <div className="my-4 p-4 bg-neutral-800/50 border border-neutral-700 rounded-lg overflow-x-auto">
       <h3 className="text-sm font-semibold text-slate-200 mb-3">🔥 Reactive Signature Distribution</h3>
       <table className="text-xs min-w-full">
         <thead>
@@ -80,11 +80,11 @@ function ReactiveSignatureHeatmap({ analysis }: { analysis: any }) {
         </thead>
         <tbody>
           {signatures.slice(0, 5).map(sig => (
-            <tr key={sig} className="border-t border-slate-700">
+            <tr key={sig} className="border-t border-neutral-700">
               <td className="text-slate-300 py-2 pr-4 text-left">{sig}</td>
               {relationshipTypes.slice(0, 5).map(rt => {
                 const intensity = heatmapData[sig]?.[rt] || 0;
-                const opacityClass = intensity === 0 ? 'bg-slate-700/10' : intensity === 1 ? 'bg-amber-500/30' : intensity === 2 ? 'bg-amber-500/60' : 'bg-amber-500/90';
+                const opacityClass = intensity === 0 ? 'bg-neutral-700/10' : intensity === 1 ? 'bg-amber-500/30' : intensity === 2 ? 'bg-amber-500/60' : 'bg-amber-500/90';
                 return (
                   <td key={`${sig}-${rt}`} className="py-2 px-2 text-center">
                     <div className={`w-8 h-8 rounded ${opacityClass} flex items-center justify-center text-xs font-bold text-slate-200`}>
@@ -412,7 +412,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
   if (showRecoveryPrompt && recoverySession) {
     return (
       <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-md p-6 shadow-2xl">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-xl max-w-md p-6 shadow-2xl">
           <h2 className="text-xl font-bold text-slate-100 mb-2">Continue Previous Session?</h2>
           <p className="text-sm text-slate-400 mb-4">
             We found an incomplete relational pattern session from {new Date(recoverySession.date).toLocaleDateString()}.
@@ -435,7 +435,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
                   localStorage.removeItem(`relational-pattern-draft-${userId}`);
                 }
               }}
-              className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2 rounded-lg transition"
+              className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-slate-100 px-4 py-2 rounded-lg transition"
             >
               Start Fresh
             </button>
@@ -447,9 +447,9 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 md:p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-2xl md:max-w-6xl h-[85vh] flex flex-col shadow-2xl">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-2xl md:max-w-6xl h-[85vh] flex flex-col shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-700">
+        <div className="flex items-center justify-between p-6 border-b border-neutral-700">
           <div className="flex items-center gap-3">
             <Users size={28} className="text-accent" />
             <div>
@@ -461,20 +461,20 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
           </div>
           <div className="flex items-center gap-3">
             {session.attachmentStyle && (
-              <div className={`flex items-center gap-2 px-3 py-1 bg-slate-800/50 border border-slate-700 rounded-lg ${getAttachmentColor(session.attachmentStyle)}`} title={attachmentProfiles[session.attachmentStyle]?.description}>
+              <div className={`flex items-center gap-2 px-3 py-1 bg-neutral-800/50 border border-neutral-700 rounded-lg ${getAttachmentColor(session.attachmentStyle)}`} title={attachmentProfiles[session.attachmentStyle]?.description}>
                 <span className="text-xs font-semibold">{attachmentProfiles[session.attachmentStyle]?.label}</span>
               </div>
             )}
             <button
               onClick={handleDownload}
-              className="p-2 hover:bg-slate-800 rounded-lg transition"
+              className="p-2 hover:bg-neutral-800 rounded-lg transition"
               title="Download Report"
             >
               <Download size={20} className="text-slate-400" />
             </button>
             <button
               onClick={handleSaveDraftAndClose}
-              className="p-2 hover:bg-slate-800 rounded-lg transition"
+              className="p-2 hover:bg-neutral-800 rounded-lg transition"
               title="Save Draft & Close"
             >
               <X size={24} className="text-slate-400" />
@@ -496,7 +496,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
                   className={`max-w-[70%] rounded-lg p-4 ${
                     msg.role === 'user'
                       ? 'bg-accent/20 border border-accent/30 text-slate-100'
-                      : 'bg-slate-800/50 border border-slate-700 text-slate-300'
+                      : 'bg-neutral-800/50 border border-neutral-700 text-slate-300'
                   }`}
                 >
                   <div className="text-sm whitespace-pre-wrap leading-relaxed">
@@ -533,7 +533,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
 
             {isThinking && (
               <div className="flex justify-start">
-                <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-slate-400">
                     <Sparkles size={16} className="animate-pulse" />
                     <span className="text-sm">Thinking...</span>
@@ -544,7 +544,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
 
             {isAnalyzing && (
               <div className="flex justify-start">
-                <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-accent">
                     <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
                     <span className="text-sm">Analyzing patterns across relationships...</span>
@@ -564,7 +564,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
         </div>
 
         {/* Input */}
-        <div className="border-t border-slate-700 p-4">
+        <div className="border-t border-neutral-700 p-4">
           <div className="flex gap-2">
             <input
               type="text"
@@ -572,7 +572,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
               onChange={(e) => setInputText(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Type your response... (or 'analyze' to see patterns, 'done' to finish)"
-              className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
               disabled={isThinking || isAnalyzing}
             />
             <button
