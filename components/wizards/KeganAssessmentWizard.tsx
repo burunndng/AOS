@@ -396,7 +396,7 @@ ${session.selfReflection || 'Not yet completed'}
         </p>
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+      <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
         <h3 className="text-xl font-bold text-slate-100">The Three Stages</h3>
 
         <div className="space-y-4">
@@ -481,7 +481,7 @@ ${session.selfReflection || 'Not yet completed'}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-slate-100 mb-2">{currentPrompt.prompt}</h3>
             <p className="text-sm text-slate-400 italic">{currentPrompt.instruction}</p>
@@ -490,7 +490,7 @@ ${session.selfReflection || 'Not yet completed'}
           <textarea
             value={currentResponse}
             onChange={(e) => setCurrentResponse(e.target.value)}
-            className="w-full h-48 bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+            className="w-full h-48 bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
             placeholder="Take your time. Write at least a few sentences about your actual experience..."
           />
 
@@ -600,12 +600,12 @@ ${session.selfReflection || 'Not yet completed'}
           <p className="text-sm text-slate-400">Confidence: {confidence}</p>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
           <h3 className="text-xl font-bold text-slate-100">Full Analysis</h3>
           <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{fullAnalysis}</p>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
           <h3 className="text-xl font-bold text-slate-100">Domain Variation</h3>
           <p className="text-sm text-slate-400 mb-4">
             You may show different stages in different life areas. This is normal.
@@ -615,7 +615,7 @@ ${session.selfReflection || 'Not yet completed'}
               const Icon = domainIcons[domain as KeganDomain];
               const typedStage = stage as KeganStage;
               return (
-                <div key={domain} className="bg-slate-900/50 rounded-lg p-4 flex items-center gap-3">
+                <div key={domain} className="bg-neutral-900/50 rounded-lg p-4 flex items-center gap-3">
                   <Icon size={24} className="text-accent flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-200">{domain}</p>
@@ -627,12 +627,12 @@ ${session.selfReflection || 'Not yet completed'}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
           <h3 className="text-xl font-bold text-slate-100">Your Developmental Edge</h3>
           <p className="text-slate-300 leading-relaxed">{developmentalEdge}</p>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
           <h3 className="text-xl font-bold text-slate-100">Recommendations</h3>
           <ul className="space-y-3">
             {recommendations.map((rec, idx) => (
@@ -669,7 +669,7 @@ ${session.selfReflection || 'Not yet completed'}
         <p className="text-slate-400">What do you make of these results?</p>
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+      <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
         <h3 className="text-lg font-semibold text-slate-100">Optional: Reflect on your assessment</h3>
         <p className="text-sm text-slate-400">
           After seeing your results, what resonates? What surprises you? What questions does this raise?
@@ -677,7 +677,7 @@ ${session.selfReflection || 'Not yet completed'}
         <textarea
           value={session.selfReflection || ''}
           onChange={(e) => setSession(prev => ({ ...prev, selfReflection: e.target.value }))}
-          className="w-full h-32 bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+          className="w-full h-32 bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
           placeholder="Your reflections (optional)..."
         />
       </div>
@@ -722,22 +722,22 @@ ${session.selfReflection || 'Not yet completed'}
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 bg-slate-900 border-b border-slate-700 p-6 z-10">
+        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-6 z-10">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold text-slate-100">Kegan Stage Assessment</h1>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleDownload}
-                className="p-2 hover:bg-slate-800 rounded-lg transition"
+                className="p-2 hover:bg-neutral-800 rounded-lg transition"
                 title="Download Report"
               >
                 <Download size={20} className="text-slate-400" />
               </button>
               <button
                 onClick={handleSaveDraftAndClose}
-                className="p-2 hover:bg-slate-800 rounded-lg transition"
+                className="p-2 hover:bg-neutral-800 rounded-lg transition"
                 title="Save Draft & Close"
               >
                 <X size={24} className="text-slate-400" />
@@ -746,7 +746,7 @@ ${session.selfReflection || 'Not yet completed'}
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-slate-800 rounded-full h-2">
+          <div className="w-full bg-neutral-800 rounded-full h-2">
             <div
               className="bg-accent rounded-full h-2 transition-all duration-300"
               style={{ width: `${progress}%` }}
@@ -773,11 +773,11 @@ ${session.selfReflection || 'Not yet completed'}
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 bg-slate-900 border-t border-slate-700 p-6 flex justify-between">
+        <div className="sticky bottom-0 bg-neutral-900 border-t border-neutral-700 p-6 flex justify-between">
           <button
             onClick={handleBack}
             disabled={stepIndex === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="flex items-center gap-2 px-4 py-2 bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             <ArrowLeft size={20} />
             Back

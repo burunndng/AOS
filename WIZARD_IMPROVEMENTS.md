@@ -24,113 +24,19 @@ This document describes a systematic refactoring of AOS wizards to reduce duplic
 
 ### 1. **WizardFrame Component** ✅
 **File:** `components/shared/WizardFrame.tsx`
-
-**What it does:**
-- Provides consistent modal structure (header, progress bar, footer, navigation)
-- Handles all visual styling
-- Manages back/next button states
-- Shows progress indicator
-
-**Before:**
-```tsx
-return (
-  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-    <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-      <header className="p-4 border-b border-slate-700 flex justify-between items-center">
-        {/* ... 50 lines of repeated markup ... */}
-      </header>
-      <main className="p-6 flex-grow overflow-y-auto space-y-4">
-        {/* Wizard content */}
-      </main>
-      <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
-        {/* ... 20 lines of button markup ... */}
-      </footer>
-    </div>
-  </div>
-);
-```
-
-**After:**
-```tsx
-<WizardFrame
-  title="3-2-1 Process"
-  currentStep={currentStepIndex + 1}
-  totalSteps={7}
-  onClose={onClose}
-  onBack={handleBack}
-  onNext={handleNext}
-  children={renderStep()}
-/>
-```
-
-**Savings per wizard:** ~50 lines
-
----
+**Status:** Operational (Re-integrated after initial removal)
 
 ### 2. **useWizardDraft Hook** ✅
 **File:** `hooks/useWizardDraft.ts`
-
-**What it does:**
-- Auto-saves draft to localStorage every 30 seconds
-- Resumes draft on page reload
-- Clears draft on completion
-- Tracks dirty state (unsaved changes)
-
-**Before:**
-```tsx
-// No auto-save - users lose progress on browser crash
-const [session, setSession] = useState<Partial<ThreeTwoOneSession>>({});
-```
-
-**After:**
-```tsx
-const [draft, updateDraft, saveDraft, clearDraft, isDirty] = useWizardDraft(
-  'three-two-one',
-  initialSession
-);
-// Auto-saves every 30s, persists across browser restarts
-```
-
-**Savings per wizard:** ~0 lines (new feature!), but adds critical reliability
-
-**Usage in wizard:**
-```tsx
-updateDraft({ ...draft, trigger: value }); // Updates state + marks dirty
-saveDraft(completeSession); // Explicit save
-clearDraft(); // On completion
-```
-
----
+**Status:** Operational (Supports auto-save and resumption)
 
 ### 3. **WizardLoadingOverlay Component** ✅
 **File:** `components/shared/WizardLoadingOverlay.tsx`
+**Status:** Operational (Standardized loading states)
 
-**What it does:**
-- Consistent loading spinner across all wizards
-- Timeout detection (30s warning)
-- Non-blocking (renders in content area, not modal overlay)
-- Prevents UI jank from inconsistent loaders
-
-**Before:**
-```tsx
-// Inconsistent across wizards
-{isLoading && <p className="text-slate-400 animate-pulse">Aura is generating...</p>}
-// vs
-{isLoading && <Loader className="animate-spin" />}
-// vs
-// Nothing - user left hanging
-```
-
-**After:**
-```tsx
-<WizardLoadingOverlay
-  isLoading={isLoadingProbe}
-  message="Aura is thinking..."
-  timeoutSeconds={30}
-/>
-```
-
-**Savings per wizard:** ~10-20 lines (plus better UX)
+### 4. **WizardRoutes Refactor** ✅
+**File:** `components/WizardRoutes.tsx`
+**Status:** Complete (Prop-grouping implemented to resolve bloat and build errors)
 
 ---
 

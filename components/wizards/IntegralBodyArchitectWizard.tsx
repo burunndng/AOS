@@ -375,7 +375,7 @@ export default function IntegralBodyArchitectWizard({
               </button>
               <button
                 onClick={handleExportShoppingList}
-                className="px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2 mx-auto bg-slate-700 hover:bg-slate-600 text-slate-100"
+                className="px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2 mx-auto bg-neutral-700 hover:bg-neutral-600 text-slate-100"
               >
                 <Download size={20} /> Export Shopping List
               </button>
@@ -405,8 +405,8 @@ export default function IntegralBodyArchitectWizard({
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-slate-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-slate-800 border-b border-slate-700 p-6 flex justify-between items-center z-10">
+      <div className="bg-neutral-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-6 flex justify-between items-center z-10">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 font-mono">The Integral Body Architect</h2>
             <p className="text-sm text-slate-400 mt-1">Master planner for Yang & Yin integration</p>
@@ -421,10 +421,10 @@ export default function IntegralBodyArchitectWizard({
           {renderContent()}
 
           {step === 'BLUEPRINT' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={onClose}
-                className="px-6 py-2 rounded-md font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Cancel
               </button>
@@ -439,10 +439,10 @@ export default function IntegralBodyArchitectWizard({
           )}
 
           {step === 'DELIVERY' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={() => setStep('BLUEPRINT')}
-                className="px-6 py-2 rounded-md font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Regenerate
               </button>
@@ -456,7 +456,7 @@ export default function IntegralBodyArchitectWizard({
           )}
 
           {step === 'HANDOFF' && (
-            <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-neutral-700">
               <div className="flex flex-wrap gap-3 justify-center">
                 <button
                   onClick={() => {
@@ -465,7 +465,7 @@ export default function IntegralBodyArchitectWizard({
                       downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'txt');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-md font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
                 >
                   <FileText size={18} />
                   Download as TXT
@@ -477,7 +477,7 @@ export default function IntegralBodyArchitectWizard({
                       downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'pdf');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-md font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
                 >
                   <Download size={18} />
                   Download as PDF
@@ -647,7 +647,7 @@ function BlueprintStep(props: BlueprintStepProps) {
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
-      <div className="bg-slate-900/40 border border-slate-700 p-4 rounded-md text-sm text-slate-300">
+      <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
         <p className="font-semibold mb-2">Welcome to The Integral Body Architect</p>
         <p>This master planner synthesizes a 7-day schedule that balances Yang (training, sleep, nutrition) and Yin (subtle energy, breath, Qigong) for coherent progress.</p>
       </div>
@@ -672,7 +672,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onGoalChange(e.target.value)}
               rows={3}
               placeholder="e.g., 'Build strength while keeping stress regulated during a product launch week'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">💡 Be specific about what success looks like for you this week</p>
           </div>
@@ -701,7 +701,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 min="13"
                 max="100"
                 required
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
             </div>
 
@@ -712,7 +712,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={sex}
                 onChange={e => onSexChange(e.target.value as 'male' | 'female' | 'other')}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="male">Male</option>
                 <option value="female">Female</option>
@@ -732,7 +732,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 min="120"
                 max="250"
                 required
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
             </div>
           </div>
@@ -752,7 +752,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 max="250"
                 step="0.1"
                 required
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
             </div>
 
@@ -763,7 +763,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={activityLevel}
                 onChange={e => onActivityLevelChange(e.target.value as any)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="sedentary">Sedentary (desk job, little exercise)</option>
                 <option value="lightly-active">Lightly Active (exercise 1-3 days/week)</option>
@@ -792,7 +792,7 @@ function BlueprintStep(props: BlueprintStepProps) {
             <select
               value={primaryGoal}
               onChange={e => onPrimaryGoalChange(e.target.value as any)}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             >
               <option value="lose-fat">Lose Fat</option>
               <option value="gain-muscle">Gain Muscle</option>
@@ -812,7 +812,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={strengthTrainingExperience}
                 onChange={e => onStrengthTrainingExperienceChange(e.target.value as any)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="never">Never trained with weights</option>
                 <option value="beginner">&lt;6 months</option>
@@ -829,7 +829,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={maxWorkoutDuration}
                 onChange={e => onMaxWorkoutDurationChange(e.target.value)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="30">30 minutes</option>
                 <option value="45">45 minutes</option>
@@ -853,7 +853,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-2.5 rounded-md text-xs font-medium transition capitalize ${
                     preferredWorkoutTimes.includes(time)
                       ? 'bg-accent text-slate-900'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
                   }`}
                 >
                   {time}
@@ -891,7 +891,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 placeholder="Auto-calculated if empty"
                 min="800"
                 max="5000"
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
               <p className="text-xs text-slate-500 mt-1">Leave empty to auto-calculate from TDEE</p>
             </div>
@@ -908,7 +908,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 min="0.8"
                 max="3.5"
                 step="0.1"
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
               <p className="text-xs text-slate-500 mt-1">Leave empty for goal-based default</p>
             </div>
@@ -927,7 +927,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-2 rounded-md text-xs font-medium transition ${
                     dietaryRestrictions.includes(restriction)
                       ? 'bg-green-600 text-white'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
                   }`}
                 >
                   {restriction}
@@ -937,7 +937,7 @@ function BlueprintStep(props: BlueprintStepProps) {
             <input
               type="text"
               placeholder="Other restrictions (e.g., 'nut allergy, no shellfish')"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               onKeyPress={(e) => {
                 if (e.key === 'Enter' && e.currentTarget.value.trim()) {
                   onToggleDietaryRestriction(e.currentTarget.value.trim());
@@ -957,7 +957,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={mealsPerDay}
                 onChange={e => onMealsPerDayChange(e.target.value)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="2">2 meals (OMAD/Intermittent Fasting)</option>
                 <option value="3">3 meals (Standard)</option>
@@ -974,7 +974,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               <select
                 value={cookingSkill}
                 onChange={e => onCookingSkillChange(e.target.value as any)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               >
                 <option value="minimal">Minimal (microwave, simple prep)</option>
                 <option value="basic">Basic (can follow recipes)</option>
@@ -1006,7 +1006,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 placeholder="70"
                 min="30"
                 max="250"
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
               <p className="text-xs text-slate-500 mt-1">Optional: helps personalize workouts</p>
             </div>
@@ -1020,7 +1020,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 placeholder="8"
                 min="4"
                 max="12"
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
               />
               <p className="text-xs text-slate-500 mt-1">Default: 8 hours</p>
             </div>
@@ -1037,7 +1037,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-2.5 rounded-md text-xs font-medium transition min-h-10 capitalize ${
                     equipment.includes(item)
                       ? 'bg-accent text-slate-900'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
                   }`}
                   title={item}
                 >
@@ -1058,7 +1058,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-2 rounded-md text-xs font-medium transition min-h-10 ${
                     unavailableDays.includes(day)
                       ? 'bg-red-600 text-white'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
                   }`}
                   title={day}
                 >
@@ -1077,7 +1077,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               value={nutritionFocus}
               onChange={e => onNutritionFocusChange(e.target.value)}
               placeholder="e.g., 'High protein Mediterranean, gluten-free'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">Optional: dietary preferences and restrictions</p>
           </div>
@@ -1090,7 +1090,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onAdditionalConstraintsChange(e.target.value)}
               rows={2}
               placeholder="e.g., 'Recovering from shoulder strain, prefer morning workouts'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">Optional: any other constraints or preferences</p>
           </div>
@@ -1116,7 +1116,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-3 rounded-md text-left transition text-xs ${
                     yinGoal === option.value
                       ? 'bg-accent text-slate-900 border-2 border-accent'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border-2 border-transparent'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600 border-2 border-transparent'
                   }`}
                   title={option.label}
                 >
@@ -1138,7 +1138,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`p-2.5 rounded-md text-sm font-medium transition min-h-10 ${
                     yinExperience === level
                       ? 'bg-accent text-slate-900'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
                   }`}
                   title={level}
                 >
@@ -1156,7 +1156,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               value={yinIntentions}
               onChange={e => onYinIntentionsChange(e.target.value)}
               placeholder="e.g., 'wind down quickly, deepen breath awareness'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">Optional: comma-separated list</p>
           </div>
@@ -1169,7 +1169,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onYinNotesChange(e.target.value)}
               rows={2}
               placeholder="e.g., 'Prefer morning qigong, limited time after 9pm'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">Optional: any timing or format preferences</p>
           </div>
@@ -1194,7 +1194,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                 max="10"
                 value={stressLevel}
                 onChange={e => onStressLevelChange(parseInt(e.target.value))}
-                className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-accent"
+                className="flex-1 h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent"
                 title="Stress level"
               />
               <div className={`text-2xl font-bold w-12 text-center ${
@@ -1249,10 +1249,10 @@ function CollapsibleSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border border-slate-700 rounded-md overflow-hidden bg-slate-900/30">
+    <div className="border border-neutral-700 rounded-md overflow-hidden bg-neutral-900/30">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-center justify-between hover:bg-slate-800/50 transition text-left min-h-12"
+        className="w-full p-4 flex items-center justify-between hover:bg-neutral-800/50 transition text-left min-h-12"
       >
         <div className="flex items-center gap-3">
           {icon}
@@ -1265,7 +1265,7 @@ function CollapsibleSection({
         )}
       </button>
       {isExpanded && (
-        <div className="border-t border-slate-700 px-4 py-4 space-y-4">
+        <div className="border-t border-neutral-700 px-4 py-4 space-y-4">
           {children}
         </div>
       )}
@@ -1311,7 +1311,7 @@ function InjuryRestrictionsEditor({
       <label className="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Injury or Pain Restrictions (Optional)</label>
       <div className="space-y-2 mb-3">
         {restrictions.map((restriction, idx) => (
-          <div key={idx} className="bg-slate-800/50 rounded-md p-3 flex items-start justify-between gap-2">
+          <div key={idx} className="bg-neutral-800/50 rounded-md p-3 flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <div className="text-sm font-medium text-slate-200">{restriction.bodyPart}</div>
               <div className="text-xs text-slate-400">{restriction.severity.charAt(0).toUpperCase() + restriction.severity.slice(1)} • {restriction.restrictions.join(', ')}</div>
@@ -1327,18 +1327,18 @@ function InjuryRestrictionsEditor({
           </div>
         ))}
       </div>
-      <div className="space-y-2 p-3 bg-slate-800/30 rounded-md">
+      <div className="space-y-2 p-3 bg-neutral-800/30 rounded-md">
         <input
           type="text"
           value={newRestriction.bodyPart || ''}
           onChange={e => setNewRestriction(prev => ({ ...prev, bodyPart: e.target.value }))}
           placeholder="e.g., 'Shoulder', 'Lower back'"
-          className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+          className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
         />
         <select
           value={newRestriction.severity || 'mild'}
           onChange={e => setNewRestriction(prev => ({ ...prev, severity: e.target.value as 'mild' | 'moderate' | 'severe' }))}
-          className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+          className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
         >
           <option value="mild">Mild (discomfort)</option>
           <option value="moderate">Moderate (pain when used)</option>
@@ -1347,13 +1347,13 @@ function InjuryRestrictionsEditor({
         <input
           type="text"
           placeholder="e.g., 'no overhead pressing, avoid heavy squats'"
-          className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+          className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
           onChange={e => setNewRestriction(prev => ({ ...prev, restrictions: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
         />
         <button
           onClick={addRestriction}
           disabled={!newRestriction.bodyPart?.trim()}
-          className="w-full bg-accent hover:bg-accent/90 disabled:bg-slate-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
+          className="w-full bg-accent hover:bg-accent/90 disabled:bg-neutral-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
           title="Add injury restriction"
         >
           <Plus size={16} /> Add Restriction
@@ -1400,7 +1400,7 @@ function TimeWindowsEditor({
       <label className="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Available Practice Time Windows (Optional)</label>
       <div className="space-y-2 mb-3">
         {windows.map((window, idx) => (
-          <div key={idx} className="bg-slate-800/50 rounded-md p-3 flex items-center justify-between gap-2">
+          <div key={idx} className="bg-neutral-800/50 rounded-md p-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm text-slate-200">
               <Clock size={14} className="text-slate-400" />
               <span className="font-medium">{window.dayOfWeek}</span>
@@ -1416,11 +1416,11 @@ function TimeWindowsEditor({
           </div>
         ))}
       </div>
-      <div className="space-y-2 p-3 bg-slate-800/30 rounded-md">
+      <div className="space-y-2 p-3 bg-neutral-800/30 rounded-md">
         <select
           value={newWindow.dayOfWeek || 'Monday'}
           onChange={e => setNewWindow(prev => ({ ...prev, dayOfWeek: e.target.value }))}
-          className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+          className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
         >
           {DAYS_OF_WEEK.map(day => (
             <option key={day} value={day}>{day}</option>
@@ -1435,7 +1435,7 @@ function TimeWindowsEditor({
               max="23"
               value={newWindow.startHour || 0}
               onChange={e => setNewWindow(prev => ({ ...prev, startHour: parseInt(e.target.value) }))}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
           </div>
           <div>
@@ -1446,14 +1446,14 @@ function TimeWindowsEditor({
               max="23"
               value={newWindow.endHour || 23}
               onChange={e => setNewWindow(prev => ({ ...prev, endHour: parseInt(e.target.value) }))}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
           </div>
         </div>
         <button
           onClick={addWindow}
           disabled={!newWindow.dayOfWeek || newWindow.startHour === undefined || newWindow.endHour === undefined}
-          className="w-full bg-accent hover:bg-accent/90 disabled:bg-slate-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
+          className="w-full bg-accent hover:bg-accent/90 disabled:bg-neutral-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
           title="Add time window"
         >
           <Plus size={16} /> Add Time Window
@@ -1509,10 +1509,10 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
   onLaunchYang: (workout: WorkoutRoutine) => void;
 }) {
   return (
-    <div className="bg-slate-900/50 border border-slate-700 rounded-lg overflow-hidden">
+    <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex justify-between items-center hover:bg-slate-800/50 transition text-left"
+        className="w-full p-4 flex justify-between items-center hover:bg-neutral-800/50 transition text-left"
       >
         <div>
           <h4 className="font-bold text-slate-100">{day.dayName}</h4>
@@ -1522,7 +1522,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
       </button>
 
       {isExpanded && (
-        <div className="p-4 border-t border-slate-700 space-y-4 text-sm">
+        <div className="p-4 border-t border-neutral-700 space-y-4 text-sm">
           {day.workout && (
             <div className="bg-blue-900/20 border border-blue-700 rounded-md p-3">
               <h5 className="font-semibold text-blue-300 mb-2 flex items-center gap-2">
@@ -1586,7 +1586,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
             </div>
           )}
 
-          <div className="bg-slate-800/50 border border-slate-600 rounded-md p-3">
+          <div className="bg-neutral-800/50 border border-neutral-600 rounded-md p-3">
             <h5 className="font-semibold text-slate-300 mb-2">Nutrition</h5>
             <div className="space-y-1 text-slate-300">
               <div><span className="text-slate-500">Breakfast:</span> {day.nutrition.breakfast.description} ({day.nutrition.breakfast.protein}g protein)</div>
@@ -1595,7 +1595,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
               {day.nutrition.snacks && (
                 <div><span className="text-slate-500">Snacks:</span> {day.nutrition.snacks.description} ({day.nutrition.snacks.protein}g protein)</div>
               )}
-              <div className="pt-2 border-t border-slate-700 mt-2">
+              <div className="pt-2 border-t border-neutral-700 mt-2">
                 <span className="font-medium text-accent">Total:</span> {day.nutrition.totalProtein}g protein
                 {day.nutrition.totalCalories && <span className="text-slate-500"> • {day.nutrition.totalCalories} cal</span>}
               </div>
@@ -1634,7 +1634,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
           )}
 
           {day.yinPractices.length > 0 && day.yinPractices.some(p => p.schedulingConfidence) && (
-            <div className="bg-slate-800/30 border border-slate-600 rounded-md p-3">
+            <div className="bg-neutral-800/30 border border-neutral-600 rounded-md p-3">
               <h5 className="font-semibold text-slate-300 mb-2 text-xs">Scheduling Confidence</h5>
               <div className="space-y-1">
                 {day.yinPractices.map((practice, idx) => (
@@ -1642,7 +1642,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
                     <div key={idx} className="flex justify-between items-center text-xs">
                       <span className="text-slate-400">{practice.name}</span>
                       <div className="flex items-center gap-2">
-                        <div className="w-24 bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-24 bg-neutral-700 rounded-full h-1.5 overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-teal-500 to-teal-400"
                             style={{ width: `${practice.schedulingConfidence}%` }}
@@ -1677,7 +1677,7 @@ function SectionHeading({ icon, title }: { icon: React.ReactNode; title: string;
 
 function StatCard({ label, value, accent }: { label: string; value: string; accent: string; }) {
   return (
-    <div className="bg-slate-900/50 rounded-md p-3 text-center">
+    <div className="bg-neutral-900/50 rounded-md p-3 text-center">
       <div className={`text-2xl font-bold ${accent}`}>{value}</div>
       <div className="text-xs text-slate-400 mt-1">{label}</div>
     </div>
@@ -1696,13 +1696,13 @@ function ProgressHeader({ currentStep, completedSteps }: { currentStep: WizardSt
                 ? 'bg-accent text-slate-900'
                 : idx < completedSteps
                 ? 'bg-green-600 text-white'
-                : 'bg-slate-700 text-slate-400'
+                : 'bg-neutral-700 text-slate-400'
             }`}
           >
             {idx + 1}
           </div>
           {idx < steps.length - 1 && (
-            <div className={`w-12 h-1 mx-2 ${idx < completedSteps ? 'bg-green-600' : 'bg-slate-700'}`} />
+            <div className={`w-12 h-1 mx-2 ${idx < completedSteps ? 'bg-green-600' : 'bg-neutral-700'}`} />
           )}
         </div>
       ))}
