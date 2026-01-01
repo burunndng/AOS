@@ -563,7 +563,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
         <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
             <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
                 <h2 className="text-2xl font-bold font-mono tracking-tight text-accent flex items-center gap-2"><Activity /> Somatic Practice Generator</h2>
