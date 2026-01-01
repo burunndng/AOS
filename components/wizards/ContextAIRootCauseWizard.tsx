@@ -58,7 +58,7 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
             <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
               index < currentIndex ? 'bg-orange-500 text-white' : 
               index === currentIndex ? 'bg-orange-600 text-white ring-4 ring-orange-500/30' : 
-              'bg-slate-700 text-slate-400'
+              'bg-neutral-700 text-slate-400'
             }`}>
               {index < currentIndex ? '✓' : index + 1}
             </div>
@@ -70,7 +70,7 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
           </div>
           {index < steps.length - 1 && (
             <div className={`flex-auto h-0.5 transition-all duration-300 ${
-              index < currentIndex ? 'bg-orange-500' : 'bg-slate-700'
+              index < currentIndex ? 'bg-orange-500' : 'bg-neutral-700'
             }`} />
           )}
         </React.Fragment>
@@ -114,7 +114,7 @@ export default function ContextAIRootCauseWizard({
       case 'individual-external': return 'bg-indigo-900/40 border-indigo-500/40';
       case 'collective-internal': return 'bg-purple-900/40 border-purple-500/40';
       case 'collective-external': return 'bg-pink-900/40 border-pink-500/40';
-      default: return 'bg-slate-900/40 border-slate-500/40';
+      default: return 'bg-neutral-900/40 border-neutral-500/40';
     }
   };
 

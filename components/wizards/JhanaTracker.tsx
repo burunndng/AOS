@@ -249,7 +249,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         />
 
         {/* View Tabs */}
-        <div className="flex gap-2 border-b border-slate-700">
+        <div className="flex gap-2 border-b border-neutral-700">
           <button
             onClick={() => setView('overview')}
             className={`px-4 py-2 font-medium transition border-b-2 ${
@@ -277,7 +277,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         {/* Content */}
         {view === 'overview' && (
           <div className="space-y-6 animate-fade-in">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
               <h3 className="text-xl font-bold text-slate-100 mb-3">{selectedJhana}</h3>
               <p className="text-slate-300 leading-relaxed">{jhana.description}</p>
             </div>
@@ -290,7 +290,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
               <p className="text-slate-300 text-sm leading-relaxed">{jhana.howToRecognize}</p>
             </div>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
               <h4 className="font-bold text-slate-100 mb-3">Key Markers:</h4>
               <ul className="space-y-2">
                 {jhana.markers.map((marker, i) => (
@@ -333,7 +333,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
             {(Object.keys(FACTOR_EXPLANATIONS) as Array<keyof typeof FACTOR_EXPLANATIONS>).map(key => {
               const factor = FACTOR_EXPLANATIONS[key];
               return (
-                <div key={key} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
+                <div key={key} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
                       <Sparkles size={20} className="text-accent" />
@@ -385,7 +385,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
             value={session.practice}
             onChange={(e) => setSession(prev => ({ ...prev, practice: e.target.value }))}
             placeholder="e.g., Breath meditation, Metta, Kasina..."
-            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+            className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
           />
         </div>
 
@@ -398,7 +398,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
               type="number"
               value={session.duration}
               onChange={(e) => setSession(prev => ({ ...prev, duration: parseInt(e.target.value) || 0 }))}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent/50"
             />
           </div>
           <div>
@@ -408,7 +408,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
             <select
               value={session.jhanaLevel}
               onChange={(e) => setSession(prev => ({ ...prev, jhanaLevel: e.target.value as JhanaLevel }))}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent/50"
             >
               {(Object.keys(JHANA_INFO) as JhanaLevel[]).map(jhana => (
                 <option key={jhana} value={jhana}>{jhana}</option>
@@ -425,7 +425,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
             value={session.bodyExperience}
             onChange={(e) => setSession(prev => ({ ...prev, bodyExperience: e.target.value }))}
             placeholder="Brief notes about your practice..."
-            className="w-full h-24 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+            className="w-full h-24 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
           />
         </div>
 
@@ -445,15 +445,15 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 bg-slate-900 border-b border-slate-700 p-6 z-10">
+        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-6 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Sparkles size={28} className="text-accent" />
               <h1 className="text-2xl font-bold text-slate-100">Jhana/Samadhi Guide</h1>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg transition">
+            <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
               <X size={24} className="text-slate-400" />
             </button>
           </div>

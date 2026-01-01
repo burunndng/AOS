@@ -199,6 +199,46 @@ code, pre, .font-mono {
   transform: translateY(-1px) scale(0.99);
 }
 
+/* Shadow Utility Classes - Standardized Depths */
+.shadow-card {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6),
+              inset 0 1px 1px rgba(255, 255, 255, 0.03);
+}
+
+.shadow-card-hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8),
+              inset 0 1px 1px rgba(255, 255, 255, 0.03);
+}
+
+.shadow-card-elevated {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9),
+              inset 0 1px 1px rgba(255, 255, 255, 0.02);
+}
+
+.shadow-glow-sm {
+  box-shadow: 0 4px 16px rgba(217, 170, 239, 0.12),
+              0 0 24px rgba(217, 170, 239, 0.08);
+}
+
+.shadow-glow-md {
+  box-shadow: 0 8px 32px rgba(217, 170, 239, 0.18),
+              0 0 48px rgba(217, 170, 239, 0.12);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0 16px 48px rgba(217, 170, 239, 0.24),
+              0 0 64px rgba(217, 170, 239, 0.16);
+}
+
+/* Border utility variables - Standardized borders */
+.border-neutral {
+  border-color: rgba(64, 64, 64, 0.4);
+}
+
+.border-neutral-hover {
+  border-color: rgba(115, 115, 115, 0.6);
+}
+
 /* Sophisticated Buttons - Luminous Style */
 .btn-luminous {
   background: linear-gradient(135deg, rgba(45, 45, 45, 0.7), rgba(20, 20, 25, 0.6));
