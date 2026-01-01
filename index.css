@@ -230,15 +230,6 @@ code, pre, .font-mono {
               0 0 64px rgba(217, 170, 239, 0.16);
 }
 
-/* Border utility variables - Standardized borders */
-.border-neutral {
-  border-color: rgba(64, 64, 64, 0.4);
-}
-
-.border-neutral-hover {
-  border-color: rgba(115, 115, 115, 0.6);
-}
-
 /* Sophisticated Buttons - Luminous Style */
 .btn-luminous {
   background: linear-gradient(135deg, rgba(45, 45, 45, 0.7), rgba(20, 20, 25, 0.6));
