@@ -1544,7 +1544,7 @@ function SchemaDetectiveWizard({
   );
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in z-50 flex items-center justify-center p-4 overflow-y-auto">
       <div className="w-full max-w-4xl bg-neutral-900 rounded-xl border border-neutral-700 shadow-2xl my-8">
         <div className="p-6 max-h-[85vh] overflow-y-auto">
           {phase === 'welcome' && renderWelcome()}

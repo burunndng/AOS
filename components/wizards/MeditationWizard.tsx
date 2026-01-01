@@ -662,7 +662,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       {showIntroScreens && (
         <MeditationIntroductionScreens onClose={() => setShowIntroScreens(false)} />
       )}
-      <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
           {/* Header */}
           <div className="flex-shrink-0 border-b border-neutral-700 p-6">

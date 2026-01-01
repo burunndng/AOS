@@ -232,11 +232,11 @@ export default function BioenergeneticsSubWizard({
   };
 
   return (
-    <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4">
       <div className="bg-neutral-900 rounded-none sm:rounded-2xl w-full h-full sm:h-[90vh] sm:max-w-7xl overflow-hidden border-0 sm:border border-neutral-700/80 shadow-2xl flex flex-col relative">
         
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-neutral-700/50 p-4 sm:p-6 flex-shrink-0 z-20">
+        <div className="flex items-center justify-between bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 border-b border-neutral-700/50 p-4 sm:p-6 flex-shrink-0 z-20">
           <div className="flex items-center gap-4">
             <button
               onClick={onBack}
@@ -342,7 +342,7 @@ export default function BioenergeneticsSubWizard({
                         ))}
                       </div>
                     </div>
-                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-neutral-700/50 rounded-2xl p-6 flex justify-center shadow-lg w-full md:w-auto">
+                    <div className="bg-gradient-to-br from-neutral-800 to-neutral-900 border border-neutral-700/50 rounded-2xl p-6 flex justify-center shadow-lg w-full md:w-auto">
                       {React.createElement(getSilhouetteComponent(practice.id), {
                         size: 140,
                         className: 'text-accent drop-shadow-glow'
