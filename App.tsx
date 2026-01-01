@@ -296,62 +296,13 @@ export default function App() {
             if (!linkedInsightId) return {};
             return integratedInsights.find((insight: any) => insight.id === linkedInsightId) || {};
           }}
-          handleSave321Session={wizards.handlers.handleSave321Session}
-          handleSaveIFSSession={wizards.handlers.handleSaveIFSSession}
-          handleSaveBiasSession={wizards.handlers.handleSaveBiasSession}
-          handleSaveBiasFinderSession={wizards.handlers.handleSaveBiasFinderSession}
-          handleSaveSOSession={wizards.handlers.handleSaveSOSession}
-          handleSavePSSession={wizards.handlers.handleSavePSSession}
-          handleSavePMSession={wizards.handlers.handleSavePMSession}
-          handleSaveKeganSession={wizards.handlers.handleSaveKeganSession}
-          handleSaveRelationalSession={wizards.handlers.handleSaveRelationalSession}
-          handleSaveJhanaSession={wizards.handlers.handleSaveJhanaSession}
-          handleSaveSomaticPractice={wizards.handlers.handleSaveSomaticPractice}
-          handleSaveRoleAlignmentSession={wizards.handlers.handleSaveRoleAlignmentSession}
-          handleSaveEightZonesSession={wizards.handlers.handleSaveEightZonesSession}
-          handleSaveAdaptiveCycleSession={wizards.handlers.handleSaveAdaptiveCycleSession}
-          handleSaveBigMindSession={wizards.handlers.handleSaveBigMindSession}
-          handleSaveMemoryReconSession={wizards.handlers.handleSaveMemoryReconSession}
-          handleSaveShadowSession={wizards.handlers.handleSaveShadowSession}
-          handleSaveIntegralBodyPlan={wizards.handlers.handleSaveIntegralBodyPlan}
-          handleSaveWorkoutProgram={wizards.handlers.handleSaveWorkoutProgram}
-          handleLaunchYangPractice={wizards.handlers.handleLaunchYangPractice}
-          handleLaunchYinPractice={wizards.handlers.handleLaunchYinPractice}
-          handleSaveSchemaSession={wizards.handlers.handleSaveSchemaSession}
-          handleSaveImmunityToChange={wizards.handlers.handleSaveImmunityToChange}
-          handleSaveContextAIRootCause={wizards.handlers.handleSaveContextAIRootCause}
-          handleSaveMeditationWizard={wizards.handlers.handleSaveMeditationWizard}
-          handleSaveBioenergetics={wizards.handlers.handleSaveBioenergetics}
           
-          // Data Props
-          draft321={wizards.drafts.draft321}
-          draftIFS={wizards.drafts.draftIFS}
-          draftBias={wizards.drafts.draftBias}
-          draftBiasFinder={wizards.drafts.draftBiasFinder}
-          draftSO={wizards.drafts.draftSO}
-          draftPS={wizards.drafts.draftPS}
-          draftPM={wizards.drafts.draftPM}
-          draftKegan={wizards.drafts.draftKegan}
-          draftRelational={wizards.drafts.draftRelational}
-          draftRoleAlignment={wizards.drafts.draftRoleAlignment}
-          draftEightZones={wizards.drafts.draftEightZones}
-          draftBigMind={wizards.drafts.draftBigMind}
-          draftMemoryRecon={wizards.drafts.draftMemoryRecon}
-          draftSchemaSession={wizards.drafts.draftSchemaSession}
-          setDraft321={wizards.drafts.setDraft321}
-          setDraftIFS={wizards.drafts.setDraftIFS}
-          setDraftBias={wizards.drafts.setDraftBias}
-          setDraftBiasFinder={wizards.drafts.setDraftBiasFinder}
-          setDraftSO={wizards.drafts.setDraftSO}
-          setDraftPS={wizards.drafts.setDraftPS}
-          setDraftPM={wizards.drafts.setDraftPM}
-          setDraftKegan={wizards.drafts.setDraftKegan}
-          setDraftRelational={wizards.drafts.setDraftRelational}
-          setDraftRoleAlignment={wizards.drafts.setDraftRoleAlignment}
-          setDraftEightZones={wizards.drafts.setDraftEightZones}
-          setDraftBigMind={wizards.drafts.setDraftBigMind}
-          setDraftMemoryRecon={wizards.drafts.setDraftMemoryRecon}
-          setDraftSchemaSession={wizards.drafts.setDraftSchemaSession}
+          // Structured Data
+          handlers={wizards.handlers}
+          drafts={wizards.drafts}
+          history={wizards.history}
+          
+          // Additional Context
           partsLibrary={wizards.history.partsLibrary}
           markInsightAsAddressed={() => {}}
           userId={user.userId}
@@ -361,7 +312,6 @@ export default function App() {
           integratedInsights={integratedInsights}
           corePractices={corePractices}
           currentPersonalizationSummary={null}
-          history321={wizards.history.history321}
         />
       </Suspense>
 
