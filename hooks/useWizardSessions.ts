@@ -382,8 +382,42 @@ export function useWizardSessions(
 
   const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
     setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
-    const report = `# Somatic Generator: ${session.title}`;
-    const summary = `Generated somatic practice: ${session.title}`;
+
+    // Enhanced report with somatic findings (cross-modal validation)
+    let report = `# Somatic Practice: ${session.title}
+## Intention
+${session.intention}
+
+## Practice Type
+${session.practiceType}
+
+## Duration
+${session.duration} minutes
+
+## Focus Area
+${session.focusArea || 'Not specified'}`;
+
+    // Include somatic findings if available
+    if (session.somaticFindings) {
+      if (session.somaticFindings.bodyLocations?.length) {
+        report += `\n\n## Body Locations Engaged\n${session.somaticFindings.bodyLocations.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
+      }
+      if (session.somaticFindings.sensationQualities?.length) {
+        report += `\n\n## Sensation Qualities Experienced\n${session.somaticFindings.sensationQualities.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
+      }
+      if (session.somaticFindings.emotionalTone?.length) {
+        report += `\n\n## Associated Emotions\n${session.somaticFindings.emotionalTone.map((e, i) => `${i + 1}. ${e}`).join('\n')}`;
+      }
+      if (session.somaticFindings.blockTypes?.length) {
+        report += `\n\n## Blocks Detected\n${session.somaticFindings.blockTypes.map((b, i) => `${i + 1}. ${b}`).join('\n')}`;
+      }
+      if (session.somaticFindings.discoveries?.length) {
+        report += `\n\n## Key Discoveries\n${session.somaticFindings.discoveries.map((d, i) => `${i + 1}. ${d}`).join('\n')}`;
+      }
+    }
+
+    const summary = `Somatic practice "${session.title}" - Focus: ${session.focusArea || 'whole body'}${session.somaticFindings?.discoveries?.length ? ` | Key findings: ${session.somaticFindings.discoveries.slice(0, 2).join('; ')}` : ''}`;
+
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Somatic Practice',
@@ -639,6 +673,94 @@ export function useWizardSessions(
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights]);
 
+  const handleSaveImmunityToChange = useCallback(async (session: any) => {
+    // Store session in history (create history storage if needed)
+    const { getItem: getHistory, setItem: setHistory } = useLocalStorage('aura-immunity-to-change-sessions', []);
+    const currentHistory = getHistory() || [];
+    setHistory([...currentHistory.filter((s: any) => s.id !== session.id), session]);
+    navigateBack();
+
+    const report = `# Immunity to Change Analysis
+## Improvement Goal
+${session.improvementGoal}
+
+## Behaviors (What I'm Doing Instead)
+${session.behaviors.map((b: string, i: number) => `${i + 1}. ${b}`).join('\n')}
+
+## Hidden Competing Commitments
+${session.hiddenCommitments.map((c: string, i: number) => `${i + 1}. ${c}`).join('\n')}
+
+## Big Assumptions
+${session.bigAssumptions.map((a: string, i: number) => `${i + 1}. ${a}`).join('\n')}`;
+
+    const summary = `Immunity architecture revealed: goal="${session.improvementGoal}" | hidden commitments="${session.hiddenCommitments.join(', ')}"`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Immunity to Change',
+        sessionId: session.id,
+        sessionName: `Immunity Map: ${session.improvementGoal}`,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Immunity to Change] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights]);
+
+  const handleSaveContextAIRootCause = useCallback(async (session: any) => {
+    // Store session in history
+    const { getItem: getHistory, setItem: setHistory } = useLocalStorage('aura-context-ai-sessions', []);
+    const currentHistory = getHistory() || [];
+    setHistory([...currentHistory.filter((s: any) => s.id !== session.id), session]);
+    navigateBack();
+
+    const quadrantBreakdown = {
+      'individual-internal': session.causes.filter((c: any) => c.quadrant === 'individual-internal').map((c: any) => c.text),
+      'individual-external': session.causes.filter((c: any) => c.quadrant === 'individual-external').map((c: any) => c.text),
+      'collective-internal': session.causes.filter((c: any) => c.quadrant === 'collective-internal').map((c: any) => c.text),
+      'collective-external': session.causes.filter((c: any) => c.quadrant === 'collective-external').map((c: any) => c.text),
+    };
+
+    const report = `# Context AI Root Cause Analysis (AQAL)
+## Problem Statement
+${session.problemStatement}
+
+## Individual-Internal (Personal Beliefs, Psychology)
+${quadrantBreakdown['individual-internal'].map((c: string, i: number) => `${i + 1}. ${c}`).join('\n') || 'None identified'}
+
+## Individual-External (Personal Actions, Behaviors, Environment)
+${quadrantBreakdown['individual-external'].map((c: string, i: number) => `${i + 1}. ${c}`).join('\n') || 'None identified'}
+
+## Collective-Internal (Shared Values, Culture, Worldview)
+${quadrantBreakdown['collective-internal'].map((c: string, i: number) => `${i + 1}. ${c}`).join('\n') || 'None identified'}
+
+## Collective-External (Systems, Structures, Processes)
+${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 1}. ${c}`).join('\n') || 'None identified'}`;
+
+    const summary = `AQAL Root Cause Analysis: ${session.problemStatement.substring(0, 60)}... | Causes found in ${Object.values(quadrantBreakdown).filter((arr: any) => arr.length > 0).length}/4 quadrants`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Context AI Root Cause',
+        sessionId: session.id,
+        sessionName: `Context Analysis: ${session.problemStatement.substring(0, 50)}...`,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Context AI Root Cause] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights]);
+
   return {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
@@ -688,7 +810,9 @@ export function useWizardSessions(
       handleSaveShadowSession,
       handleSaveSchemaSession,
       handleSaveBioenergetics,
-      handleSaveMeditationWizard
+      handleSaveMeditationWizard,
+      handleSaveImmunityToChange,
+      handleSaveContextAIRootCause
     }
   };
 }
