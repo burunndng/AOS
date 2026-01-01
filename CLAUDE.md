@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> Configuration for Claude Code working on AOS (Aura Integrated Liminality Platform)
+> Configuration for Claude Code working on AOS (Aura OS Integral Life Practice Platform)
 
 ## 30-Second Onboarding
 
@@ -22,7 +22,7 @@
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 82 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2025-12-25 (wizard refactoring + code review fixes) |
+| **Last Updated** | 2026-01-01 (ANTML/Extended Thinking instructions added) |
 | **Status** | Production-ready with auto-save infrastructure |
 
 ---
@@ -73,6 +73,44 @@ npm run test         # Run tests
 - **Professional** - Technical accuracy over politeness
 - **Markdown** - Use tables and code blocks
 - **No emojis** - Unless specifically requested
+
+### Extended Thinking & ANTML
+
+**Claude Models**: Opus 4.5, Sonnet 4.5, Haiku 4, Claude 3.5, Claude 3
+
+| Feature | Usage |
+|---------|-------|
+| **Extended Thinking** | Enable with `<thinking>` blocks for complex reasoning |
+| **Token Budget** | Configurable thinking token budget (use generously for complex tasks) |
+| **Streaming** | Thinking streams before final response (user sees your reasoning) |
+| **Visibility** | All thinking content shown in dedicated blocks |
+
+**ANTML Tags** (Anthropic Markup Language):
+
+| Tag | Purpose | Example Use Case |
+|-----|---------|------------------|
+| `<function_calls>` | Container for tool invocations | Wraps all `<invoke>` blocks |
+| `<invoke>` | Individual function call | Each tool use |
+| `<parameter>` | Function parameter | Tool arguments |
+| `<thinking>` | Extended reasoning | Complex problem-solving |
+| `<result>` | Function result container | Returned from tools |
+| `<error>` | Error message | Tool failures |
+
+**Prompt Structure Tags**:
+
+| Tag | Purpose |
+|-----|---------|
+| `<instructions>` | Task instructions |
+| `<context>` | Background information |
+| `<document>` | Document content |
+| `<example>` | Few-shot examples |
+| `<output>` | Expected output format |
+
+**Key Points**:
+- ANTML tags are XML-like but NOT special tokens - Claude was trained on XML in natural text
+- No "special sauce" tags - Claude is purposefully malleable to various markup styles
+- Use `<thinking>` liberally for complex tasks to show your reasoning process
+- Legacy conversation format uses `Human:` and `Assistant:` prefixes (newer API uses structured messages)
 
 ---
 
