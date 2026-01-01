@@ -26,7 +26,7 @@ import {
   TrendingUp,
   MessageCircle,
 } from 'lucide-react';
-import { colors, spacing } from '../../../design-tokens';
+import { colors, spacing } from '../../../theme';
 
 // Accent colors for additional frameworks
 const accentColors = {
