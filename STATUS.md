@@ -4,6 +4,51 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: P1 Critical Bug Fixes (2026-01-01)
+
+**STATUS**: ✅ Implemented and verified
+
+### Problem Statement
+
+1. **Attachment Assessment Data Loss**: Users lost progress if they navigated away from the assessment because draft state wasn't persisted.
+2. **Memory Reconsolidation Disconnect**: The wizard was passed an empty save handler in `App.tsx`, causing sessions to be lost and no insights to be generated.
+3. **Handler Disconnects**: Multiple other wizards (IFS, Jhana, etc.) also had empty handlers wired up.
+
+### Solutions Implemented
+
+#### 1. Attachment Assessment Draft Persistence
+**File Modified**: `components/wizards/AttachmentAssessmentWizard.tsx`
+
+- Added `useLocalStorage` logic (via direct `localStorage.getItem/setItem`) to persist:
+  - Current step ('intro', 'questions', 'results')
+  - Current question index
+  - Answers object
+- Added auto-resume on mount
+- Added draft clearing on completion
+
+#### 2. Handler Wiring Repair
+**File Modified**: `App.tsx`
+
+- Replaced empty `() => {}` arrow functions with real handlers from `wizards.handlers` for:
+  - `handleSaveMemoryReconSession` (Fixes Bug #2)
+  - `handleSaveIFSSession`
+  - `handleSaveJhanaSession`
+  - `handleSaveSomaticPractice`
+  - `handleSaveEightZonesSession`
+  - ...and 15 others
+- Ensures all completed sessions now:
+  1. Save to localStorage history
+  2. Generate AI insights
+  3. Update Intelligence Hub
+
+### Impact
+
+- ✅ **Zero Data Loss**: Assessment progress is safe across reloads.
+- ✅ **System Integrity**: All wizards now properly feed data into the Intelligence Hub.
+- ✅ **Code Hygiene**: Removed "zombie" empty functions from the main entry point.
+
+---
+
 ## Session: Memory Management & Performance Optimizations (2026-01-01)
 
 **STATUS**: ✅ Implemented and verified
