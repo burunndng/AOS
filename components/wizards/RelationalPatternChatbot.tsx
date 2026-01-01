@@ -411,7 +411,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
   // Recovery prompt
   if (showRecoveryPrompt && recoverySession) {
     return (
-      <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
         <div className="bg-neutral-900 border border-neutral-700 rounded-xl max-w-md p-6 shadow-2xl">
           <h2 className="text-xl font-bold text-slate-100 mb-2">Continue Previous Session?</h2>
           <p className="text-sm text-slate-400 mb-4">
@@ -446,7 +446,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 md:p-4">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
       <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-2xl md:max-w-6xl h-[85vh] flex flex-col shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-neutral-700">
