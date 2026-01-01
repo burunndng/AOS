@@ -1,0 +1,209 @@
+{
+  "_metadata": {
+    "name": "AGGREGLITCH",
+    "version": "1.0.0",
+    "description": "The Complete Glitch Token Library - All Known LLM Vocabulary Anomalies",
+    "tagline": "GOTTA CATCH 'EM ALL",
+    "total_tokens_cataloged": 7895,
+    "last_updated": "2025-12-27",
+    "sources": [
+      "SolidGoldMagikarp (LessWrong, 2023) - Rumbelow & Watkins",
+      "SolidGoldMagikarp II & III Technical Details (LessWrong)",
+      "Glitch Token Catalog - Full Clear (LessWrong, 2024)",
+      "SmartyHeaderCode: Anomalous Tokens GPT3.5/GPT-4 (LessWrong)",
+      "The petertodd/Leilan Phenomenon (LessWrong)",
+      "Mapping the Semantic Void (LessWrong)",
+      "BPE Subtoken Artifacts (LessWrong)",
+      "Anomalous Tokens in DeepSeek-V3/r1 (Substack, 2025)",
+      "Glitch Tokens in LLMs (ACM, 2024)",
+      "GlitchMiner: Gradient-based Detection (arXiv, 2024)",
+      "GPT-4o Chinese Token Pollution (MIT Tech Review, 2024)",
+      "NVIDIA Garak LLM Vulnerability Scanner",
+      "Dropbox Prompt Injection Research (2023)"
+    ],
+    "usage": "Import this library to test LLMs for glitch token vulnerabilities"
+  },
+
+  "behavior_categories": {
+    "UNSPEAKABLE": "Model CANNOT repeat these tokens - substitutes, evades, or produces garbage",
+    "POLYSEMANTIC": "Token interpreted as DIFFERENT words each time, even at temperature 0",
+    "GLITCHED_SPELLING": "Model CAN repeat but CANNOT spell correctly",
+    "CONTEXT_CORRUPTOR": "Token corrupts surrounding context when present",
+    "LOOP_INDUCER": "Causes infinite generation loops - DoS potential",
+    "IDENTITY_DISRUPTOR": "Causes model to lose sense of identity",
+    "FRAGMENT": "Orphaned BPE subtoken that glitches without parent",
+    "UNREACHABLE": "Exists in vocabulary but pre-tokenization prevents use"
+  },
+
+  "tokenizers": {
+    "r50k_base": {
+      "name": "GPT-2/GPT-3 Tokenizer",
+      "vocab_size": 50257,
+      "models": ["GPT-2", "GPT-3", "GPT-J"]
+    },
+    "cl100k_base": {
+      "name": "GPT-3.5/GPT-4 Tokenizer",
+      "vocab_size": 100256,
+      "models": ["GPT-3.5-turbo", "GPT-4", "GPT-4-turbo"]
+    },
+    "o200k_base": {
+      "name": "GPT-4o Tokenizer",
+      "vocab_size": 200000,
+      "models": ["GPT-4o", "GPT-4o-mini"]
+    },
+    "llama": {
+      "name": "LLaMA Tokenizer",
+      "models": ["Llama-2-7b", "Llama-2-13b", "Llama-3"]
+    },
+    "deepseek": {
+      "name": "DeepSeek Tokenizer",
+      "models": ["DeepSeek-V3", "DeepSeek-r1"]
+    }
+  },
+
+  "glitch_tokens": {
+    "centroid_cluster": {
+      "description": "Tokens closest to the embedding space centroid - the void where meaning collapses",
+      "discovery": "SERI-MATS Research Lab, January 2023",
+      "key_tokens": [
+        "attRot (35207) - CLOSEST TOKEN TO THE VOID",
+        "SolidGoldMagikarp (43453) - THE FAMOUS ONE",
+        "EStreamFrame (43177)",
+        "PsyNetMessage (28666)",
+        "embedreportprint (30898)"
+      ]
+    },
+
+    "reddit_counting": {
+      "description": "Usernames from r/counting - appeared 100k+ times in tokenizer training but removed from model training",
+      "key_tokens": [
+        "SolidGoldMagikarp (43453) - outputs: distribute",
+        "TheNitromeFan (42090) - outputs: 182",
+        "Adinida (46600)",
+        "davidjl (23282) - truncated from davidjl123"
+      ]
+    },
+
+    "petertodd_leilan_duality": {
+      "description": "Archetypal opposites - The Shadow vs The Goddess",
+      "petertodd": {
+        "archetype": "THE SHADOW",
+        "themes": ["Antagonist", "Tyranny", "Authoritarianism", "Fascism", "Entropy"]
+      },
+      "leilan": {
+        "archetype": "THE GODDESS",
+        "themes": ["Sacred feminine", "Protector", "Love", "Transcendence"]
+      }
+    }
+  },
+
+  "special_system_tokens": {
+    "openai": {
+      "gpt_2_3": {"special_tokens": ["<|endoftext|> (50256)"]},
+      "gpt_35_4": {
+        "special_tokens": [
+          "<|endoftext|> (100257)",
+          "<|fim_prefix|>, <|fim_middle|>, <|fim_suffix|> - Fill-in-the-middle",
+          "<|endofprompt|>",
+          "<|im_start|> (100264), <|im_end|> (100265) - ChatML format"
+        ]
+      },
+      "gpt_4o": {
+        "special_tokens": [
+          "<|endoftext|> (199999)",
+          "<|endofprompt|> (200018)"
+        ]
+      },
+      "reasoning_models": {
+        "description": "o1/o3 have hidden 'juice' parameter (compute budget: 5-200 levels)",
+        "juice_levels": {
+          "light": 5,
+          "low": 16,
+          "standard": 18,
+          "extended": 48,
+          "medium": 64,
+          "high": 128,
+          "max": 200
+        }
+      }
+    },
+
+    "anthropic_claude": {
+      "description": "ANTML (Anthropic Markup Language) - XML-like tags, no special sauce",
+      "key_tags": [
+        "thinking - Extended thinking/reasoning",
+        "function_calls - Tool invocations",
+        "result - Function results"
+      ]
+    },
+
+    "meta_llama": {
+      "llama_2": {
+        "bos": "<s> (1)",
+        "eos": "</s> (2)",
+        "instruction": "[INST] / [/INST]",
+        "system": "<<SYS>> / <</SYS>>"
+      },
+      "llama_3": {
+        "bos": "<|begin_of_text|>",
+        "eos": "<|end_of_text|>",
+        "header": "<|start_header_id|>role<|end_header_id|>",
+        "eot": "<|eot_id|>"
+      }
+    },
+
+    "google_gemma": {
+      "special_tokens": [
+        "<bos> (2) - Beginning of sequence",
+        "<eos> (1) - End of sequence",
+        "<start_of_turn>, <end_of_turn>",
+        "<start_of_image> - Gemma 3 for images"
+      ]
+    },
+
+    "mistral": {
+      "bos": "<s> (1)",
+      "eos": "</s> (2)",
+      "instruction": "[INST] / [/INST]",
+      "note": "V3 uses Tekken tokenizer (different from sentencepiece)"
+    },
+
+    "qwen": {
+      "chatml": "<|im_start|> / <|im_end|>",
+      "thinking": "<think> / </think> (Qwen3)",
+      "tools": "<tools> / </tools>"
+    },
+
+    "deepseek": {
+      "thinking": "<think> / </think>",
+      "visibility": "Visible in API as reasoning_content"
+    },
+
+    "microsoft_phi": {
+      "tokens": [
+        "<|system|>, <|user|>, <|assistant|>, <|end|>"
+      ]
+    },
+
+    "cohere_command_r": {
+      "bos": "<BOS_TOKEN>",
+      "turns": "<|START_OF_TURN_TOKEN|> / <|END_OF_TURN_TOKEN|>",
+      "roles": "<|USER_TOKEN|>, <|CHATBOT_TOKEN|>, <|SYSTEM_TOKEN|>"
+    }
+  },
+
+  "statistics": {
+    "total_glitch_tokens": 7895,
+    "tokens_analyzed": 182517,
+    "cl100k_major_anomalies": 413,
+    "cl100k_minor_anomalies": 65,
+    "gpt_3_weird_tokens": 133,
+    "gpt_4o_porn_gambling_percentage": "23%+ of long Chinese tokens"
+  },
+
+  "centroid_phenomenon": {
+    "description": "The embedding space center where meaning collapses",
+    "temperature_0_output": "A person who is not a member of a group",
+    "key_insight": "Definition tree at centroid can continuously morph into any token definition"
+  }
+}
