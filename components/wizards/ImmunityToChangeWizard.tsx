@@ -50,7 +50,7 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
             <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
               index < currentIndex ? 'bg-cyan-500 text-white' : 
               index === currentIndex ? 'bg-cyan-600 text-white ring-4 ring-cyan-500/30' : 
-              'bg-slate-700 text-slate-400'
+              'bg-neutral-700 text-slate-400'
             }`}>
               {index < currentIndex ? '✓' : index + 1}
             </div>
@@ -62,7 +62,7 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
           </div>
           {index < steps.length - 1 && (
             <div className={`flex-auto h-0.5 transition-all duration-300 ${
-              index < currentIndex ? 'bg-cyan-500' : 'bg-slate-700'
+              index < currentIndex ? 'bg-cyan-500' : 'bg-neutral-700'
             }`} />
           )}
         </React.Fragment>

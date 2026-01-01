@@ -160,22 +160,22 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mt-8">
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <BookOpen className="text-neutral-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">12 Practice Styles</h3>
           <p className="text-sm text-slate-400">From Samatha to MBSR, we cover major meditation traditions</p>
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <Target className="text-green-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">Personalized Matching</h3>
           <p className="text-sm text-slate-400">Smart algorithm considers your goals, personality, and lifestyle</p>
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <Users className="text-neutral-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">Evidence-Based</h3>
           <p className="text-sm text-slate-400">Research-backed recommendations with scientific studies</p>
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <Clock className="text-amber-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">5-Minute Assessment</h3>
           <p className="text-sm text-slate-400">Quick questionnaire to find your perfect practice</p>
@@ -195,7 +195,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           <div className="absolute inset-0 bg-gradient-to-r from-slate-700/0 via-slate-700/20 to-slate-700/0 rounded-lg"></div>
           <button
             onClick={() => setShowIntroScreens(true)}
-            className="relative w-full px-6 py-3 rounded-lg font-semibold border-2 border-slate-600 text-slate-200 hover:border-slate-500 hover:bg-slate-800/50 transition inline-flex items-center justify-center gap-2"
+            className="relative w-full px-6 py-3 rounded-lg font-semibold border-2 border-neutral-600 text-slate-200 hover:border-neutral-500 hover:bg-neutral-800/50 transition inline-flex items-center justify-center gap-2"
           >
             <Video size={20} />
             Learn About Meditation Types
@@ -218,7 +218,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
               className={`w-full text-left p-4 rounded-lg border-2 transition ${
                 answer === option.value
                   ? 'border-accent bg-accent/10 font-semibold'
-                  : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                  : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -255,8 +255,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                   isSelected
                     ? 'border-accent bg-accent/10 font-semibold'
                     : canSelect
-                    ? 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
-                    : 'border-slate-700 bg-slate-800/30 opacity-50 cursor-not-allowed'
+                    ? 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
+                    : 'border-neutral-700 bg-neutral-800/30 opacity-50 cursor-not-allowed'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -284,7 +284,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             max={question.scaleMax}
             value={answer || Math.floor(((question.scaleMax || 10) - (question.scaleMin || 1)) / 2) + (question.scaleMin || 1)}
             onChange={(e) => handleAnswer(question.id, parseInt(e.target.value))}
-            className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-accent"
+            className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent"
           />
           <div className="flex justify-between text-sm">
             <span className="text-slate-400">{question.scaleLabels?.[0]}</span>
@@ -303,7 +303,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             className={`flex-1 p-4 rounded-lg border-2 transition ${
               answer === 'yes'
                 ? 'border-accent bg-accent/10 font-semibold'
-                : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
             }`}
           >
             Yes
@@ -313,7 +313,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             className={`flex-1 p-4 rounded-lg border-2 transition ${
               answer === 'no'
                 ? 'border-accent bg-accent/10 font-semibold'
-                : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
             }`}
           >
             No
@@ -333,7 +333,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           <span>{currentSection}</span>
           <span>Section {currentSectionIndex + 1} of {sectionOrder.length}</span>
         </div>
-        <div className="w-full bg-slate-800 rounded-full h-2">
+        <div className="w-full bg-neutral-800 rounded-full h-2">
           <div
             className="bg-gradient-to-r from-neutral-800 to-neutral-700 h-2 rounded-full transition-all duration-300"
             style={{ width: `${((currentSectionIndex + 1) / sectionOrder.length) * 100}%` }}
@@ -360,14 +360,14 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between pt-6 border-t border-slate-700">
+      <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
         <button
           onClick={handleBack}
           disabled={currentSectionIndex === 0}
           className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
             currentSectionIndex === 0
-              ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-              : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
+              ? 'bg-neutral-800 text-slate-500 cursor-not-allowed'
+              : 'bg-neutral-700 text-slate-100 hover:bg-neutral-600'
           }`}
         >
           <ArrowLeft size={20} />
@@ -380,7 +380,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
             isSectionComplete() && !isDataLoading
               ? 'btn-luminous'
-              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
           }`}
         >
           {currentSectionIndex === sectionOrder.length - 1 ? 'Get Recommendations' : 'Next'}
@@ -416,26 +416,26 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             <h4 className="text-2xl font-bold text-green-400">{topRecommendation.practice.name}</h4>
             <p className="text-slate-300 leading-relaxed">{topRecommendation.practice.overview.description}</p>
 
-            <div className="bg-slate-900/50 rounded-lg p-4 space-y-2">
+            <div className="bg-neutral-900/50 rounded-lg p-4 space-y-2">
               <h5 className="font-semibold text-slate-100 text-sm">Why this practice?</h5>
               <p className="text-sm text-slate-300">{topRecommendation.why}</p>
             </div>
 
             {/* Score breakdown */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-slate-900/50 rounded-lg p-3 text-center">
+              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.goalAlignment * 100)}%</div>
                 <div className="text-xs text-slate-400 mt-1">Goal Match</div>
               </div>
-              <div className="bg-slate-900/50 rounded-lg p-3 text-center">
+              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.personalityFit * 100)}%</div>
                 <div className="text-xs text-slate-400 mt-1">Personality Fit</div>
               </div>
-              <div className="bg-slate-900/50 rounded-lg p-3 text-center">
+              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.practicalFit * 100)}%</div>
                 <div className="text-xs text-slate-400 mt-1">Practical Fit</div>
               </div>
-              <div className="bg-slate-900/50 rounded-lg p-3 text-center">
+              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.culturalAlignment * 100)}%</div>
                 <div className="text-xs text-slate-400 mt-1">Cultural Fit</div>
               </div>
@@ -443,7 +443,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
             {/* Next steps */}
             {topRecommendation.nextSteps.length > 0 && (
-              <div className="bg-slate-900/50 rounded-lg p-4 space-y-2">
+              <div className="bg-neutral-900/50 rounded-lg p-4 space-y-2">
                 <h5 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
                   <TrendingUp size={16} />
                   Next Steps
@@ -477,7 +477,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             <h3 className="text-lg font-bold text-slate-100">Alternative Practices to Consider</h3>
             <div className="grid gap-4">
               {alternatives.map((alt, i) => (
-                <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+                <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <h4 className="text-lg font-bold text-slate-100">{alt.practice.name}</h4>
                     <span className="text-sm text-accent font-semibold">{Math.round(alt.score.overallScore * 100)}% match</span>
@@ -531,7 +531,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     return (
       <div className="space-y-6 max-h-[70vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-slate-900 pb-4 border-b border-slate-700 z-10">
+        <div className="sticky top-0 bg-neutral-900 pb-4 border-b border-neutral-700 z-10">
           <button
             onClick={() => setStep('results')}
             className="text-accent hover:underline mb-4 inline-flex items-center gap-1 text-sm"
@@ -547,7 +547,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <div className="space-y-3">
           <h3 className="text-xl font-bold text-slate-100">Overview</h3>
           <p className="text-slate-300 leading-relaxed">{selectedPractice.overview.description}</p>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
             <h4 className="font-semibold text-slate-100 mb-2">Philosophy</h4>
             <p className="text-sm text-slate-300">{selectedPractice.overview.philosophy}</p>
           </div>
@@ -619,7 +619,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           <div className="space-y-2">
             <h4 className="font-semibold text-slate-200 text-sm">Books</h4>
             {selectedPractice.resources.books.slice(0, 3).map((book, i) => (
-              <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+              <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
                 <div className="font-semibold text-slate-100 text-sm">{book.title}</div>
                 <div className="text-xs text-slate-400">by {book.author}</div>
                 {book.level && <div className="text-xs text-slate-500 mt-1">{book.level}</div>}
@@ -663,9 +663,9 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <MeditationIntroductionScreens onClose={() => setShowIntroScreens(false)} />
       )}
       <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
           {/* Header */}
-          <div className="flex-shrink-0 border-b border-slate-700 p-6">
+          <div className="flex-shrink-0 border-b border-neutral-700 p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Sparkles size={28} className="text-accent" />
@@ -676,7 +676,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                   {step === 'practice-details' && 'Practice Details'}
                 </h1>
               </div>
-              <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg transition">
+              <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
                 <X size={24} className="text-slate-400" />
               </button>
             </div>
