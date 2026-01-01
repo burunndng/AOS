@@ -1,38 +1,45 @@
 /**
- * Anomalies Log
- * Shows last 5 glitch encounters in a simple list
- * One button to open MIRAGE for explanation
+ * AI Moments Log
+ * Shows recent interactions where AI acted unexpectedly
+ * Frames anomalies as learning opportunities, not failures
+ * Encourages reflection on how you relate to AI limitations
  */
 
 import React from 'react';
-import { AlertCircle, ChevronRight } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { getGlitchEncounters } from '../../lib/promptSafetyValidator';
 
-interface AnomaliesLogProps {
-  onOpenMirage?: () => void;
+interface AIMomentsLogProps {
+  onExplore?: () => void;
 }
 
-export function AnomaliesLog({ onOpenMirage }: AnomaliesLogProps) {
-  const encounters = getGlitchEncounters().slice(-5).reverse();
+export function AIMomentsLog({ onExplore }: AIMomentsLogProps) {
+  const encounters = getGlitchEncounters().slice(-3).reverse();
 
   if (encounters.length === 0) {
-    return null; // Don't show if nothing happened
+    return null;
   }
 
-  const handleMirageClick = () => {
-    if (onOpenMirage) {
-      onOpenMirage();
+  const getContextLabel = (context?: string): string => {
+    if (!context) return 'AI Interaction';
+    if (context.toLowerCase().includes('coach')) return 'Coach';
+    if (context.toLowerCase().includes('wizard')) return 'Wizard';
+    return 'AI';
+  };
+
+  const handleExplore = () => {
+    if (onExplore) {
+      onExplore();
     } else {
-      // Fallback: emit event for parent to handle
       window.dispatchEvent(new CustomEvent('openMirage'));
     }
   };
 
   return (
-    <div className="bg-slate-800/30 border border-amber-600/20 rounded p-4 space-y-3">
-      <h3 className="text-sm font-mono font-bold text-amber-200 flex items-center gap-2">
-        <AlertCircle size={16} />
-        Recent Moments
+    <div className="bg-slate-800/20 border border-slate-600/30 rounded-lg p-4 space-y-3">
+      <h3 className="text-xs font-mono font-bold text-slate-300 flex items-center gap-2 uppercase tracking-wider">
+        <Sparkles size={14} className="text-slate-500" />
+        Moments of Discovery
       </h3>
 
       <div className="space-y-2">
@@ -42,28 +49,38 @@ export function AnomaliesLog({ onOpenMirage }: AnomaliesLogProps) {
             minute: '2-digit'
           });
 
-          const tokenPreview = enc.detections[0]?.token || 'Unknown';
+          const context = getContextLabel(enc.context);
+          const tokenCount = enc.detections.length;
 
           return (
-            <div
+            <button
               key={idx}
-              className="text-xs bg-slate-700/30 rounded p-2 flex justify-between items-center"
+              onClick={handleExplore}
+              className="w-full text-left text-xs bg-slate-700/20 hover:bg-slate-700/40 border border-slate-600/20 rounded p-3 transition-colors group"
             >
-              <div>
-                <div className="text-slate-400">{time}</div>
-                <div className="text-amber-300 font-mono">{tokenPreview}</div>
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <div className="text-slate-400">{time}</div>
+                  <div className="text-slate-300 text-xs mt-1">
+                    {context} encountered unexpected behavior
+                    {tokenCount > 1 && ` (${tokenCount} tokens)`}
+                  </div>
+                </div>
+                <div className="text-slate-500 group-hover:text-slate-300 transition-colors ml-2">
+                  →
+                </div>
               </div>
-              <button
-                onClick={handleMirageClick}
-                className="text-amber-400 hover:text-amber-200 transition-colors"
-                title="Learn why this happened in MIRAGE"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
+            </button>
           );
         })}
       </div>
+
+      <button
+        onClick={handleExplore}
+        className="w-full text-xs text-slate-400 hover:text-slate-200 transition-colors py-2 border-t border-slate-600/20 mt-3"
+      >
+        Explore these moments in MIRAGE
+      </button>
     </div>
   );
 }
