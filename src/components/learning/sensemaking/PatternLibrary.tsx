@@ -6,7 +6,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { colors, spacing } from '../../../../design-tokens';
+import { colors, spacing } from '../../../../theme';
 import { sensemakingPatterns, searchPatterns, type SensemakingPattern } from '../../../data/sensemakingPatterns';
 
 interface PatternLibraryProps {
