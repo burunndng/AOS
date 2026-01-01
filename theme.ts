@@ -200,13 +200,22 @@ export const theme = {
 
 // Helper functions for module-specific styling
 export const getModuleTheme = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
-  return theme.modules[module];
+  const moduleTheme = theme.modules[module];
+  if (!moduleTheme) {
+    console.warn(`[Theme] Invalid module key: "${module}". Falling back to "mind".`);
+    return theme.modules.mind;
+  }
+  return moduleTheme;
 };
 
 export const getCardClasses = (accentModule?: 'mind' | 'shadow' | 'body' | 'spirit') => {
   const base = `${theme.card.base} ${theme.card.border} ${theme.card.shadow} ${theme.card.shadowHover} ${theme.card.transition} ${theme.card.hover}`;
   if (accentModule) {
     const moduleTheme = theme.modules[accentModule];
+    if (!moduleTheme) {
+      console.warn(`[Theme] Invalid accent module: "${accentModule}"`);
+      return base;
+    }
     return `${base} ${moduleTheme.borderColor} ${moduleTheme.borderColorHover}`;
   }
   return base;
@@ -214,6 +223,10 @@ export const getCardClasses = (accentModule?: 'mind' | 'shadow' | 'body' | 'spir
 
 export const getGradientText = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
   const moduleTheme = theme.modules[module];
+  if (!moduleTheme) {
+    console.warn(`[Theme] Invalid module key for gradient: "${module}". Falling back to "mind".`);
+    return `bg-gradient-to-r ${theme.modules.mind.gradient} bg-clip-text text-transparent`;
+  }
   return `bg-gradient-to-r ${moduleTheme.gradient} bg-clip-text text-transparent`;
 };
 
