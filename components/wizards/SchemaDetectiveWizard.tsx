@@ -476,7 +476,7 @@ function SchemaDetectiveWizard({
         </p>
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+      <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
         <h3 className="text-sm font-semibold text-slate-300">What You'll Complete</h3>
         <ul className="text-sm text-slate-400 space-y-2">
           <li className="flex items-start gap-2">
@@ -496,7 +496,7 @@ function SchemaDetectiveWizard({
             <span><strong>Trigger Pattern Analysis</strong> — 120 items covering trigger patterns</span>
           </li>
         </ul>
-        <div className="pt-2 border-t border-slate-700">
+        <div className="pt-2 border-t border-neutral-700">
           <p className="text-xs text-slate-500">
             Total: {getTotalItemCount()} items | Each uses a 6-point scale | Progress auto-saved
           </p>
@@ -557,7 +557,7 @@ function SchemaDetectiveWizard({
             const progress = calculateTestProgress(test.id, testResponses[test.id] || []);
             const isCompleted = completedTests.includes(test.id);
 
-            let statusColor = 'bg-slate-600/30 border-slate-500/50 text-slate-400';
+            let statusColor = 'bg-neutral-600/30 border-neutral-500/50 text-slate-400';
             let statusIcon = <Play className="w-3 h-3" />;
             let statusText = 'Not Started';
 
@@ -578,7 +578,7 @@ function SchemaDetectiveWizard({
                 onClick={() => handleStartTest(test.id)}
               >
                 <div className="flex items-start gap-4">
-                  <div className="p-2 bg-slate-900/50 rounded-lg">
+                  <div className="p-2 bg-neutral-900/50 rounded-lg">
                     {TEST_ICONS[test.id]}
                   </div>
                   <div className="flex-1">
@@ -595,7 +595,7 @@ function SchemaDetectiveWizard({
                     </div>
                     {status === 'in-progress' && (
                       <div className="mt-2">
-                        <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
+                        <div className="h-1 bg-neutral-700 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all"
                             style={{ width: `${progress.percentComplete}%` }}
@@ -651,7 +651,7 @@ function SchemaDetectiveWizard({
         </div>
       )}
 
-      <div className="flex justify-between pt-4 border-t border-slate-700">
+      <div className="flex justify-between pt-4 border-t border-neutral-700">
         <button
           onClick={onClose}
           className="px-4 py-2 text-slate-400 hover:text-slate-200 transition"
@@ -716,14 +716,14 @@ function SchemaDetectiveWizard({
           </div>
 
           {/* Progress bar */}
-          <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
+          <div className="h-1 bg-neutral-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
 
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-6">
             <div>
               <p className="text-sm text-slate-400 mb-2">Rate this statement:</p>
               <p className="text-lg text-slate-100 leading-relaxed font-medium">{currentItem.text}</p>
@@ -737,13 +737,13 @@ function SchemaDetectiveWizard({
                   className={`w-full px-4 py-3 rounded-lg border-2 transition-all text-left flex items-center gap-3 ${
                     currentLikertValue === option.value
                       ? 'border-indigo-500 bg-indigo-600/20 text-slate-100'
-                      : 'border-slate-600 bg-slate-900/30 text-slate-300 hover:border-slate-500'
+                      : 'border-neutral-600 bg-neutral-900/30 text-slate-300 hover:border-neutral-500'
                   }`}
                 >
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                     currentLikertValue === option.value
                       ? 'border-indigo-400 bg-indigo-500'
-                      : 'border-slate-500'
+                      : 'border-neutral-500'
                   }`}>
                     {currentLikertValue === option.value && (
                       <div className="w-2 h-2 rounded-full bg-white" />
@@ -787,7 +787,7 @@ function SchemaDetectiveWizard({
 
           {/* Optional narrative on last question */}
           {currentQuestionIndex === EMSA_90_ITEMS.length - 1 && currentAnswer && (
-            <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+            <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-lg p-4">
               <label className="block text-sm font-medium text-slate-300 mb-2">
                 Additional notes (optional)
               </label>
@@ -795,7 +795,7 @@ function SchemaDetectiveWizard({
                 value={userNarrative}
                 onChange={(e) => setUserNarrative(e.target.value)}
                 placeholder="Share any additional thoughts about your responses..."
-                className="w-full h-20 px-3 py-2 bg-slate-900/50 border border-slate-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                className="w-full h-20 px-3 py-2 bg-neutral-900/50 border border-neutral-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
               />
             </div>
           )}
@@ -849,7 +849,7 @@ function SchemaDetectiveWizard({
             <span>Overall Progress</span>
             <span>{Math.round(overallProgress)}%</span>
           </div>
-          <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div className="h-2 bg-neutral-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
               style={{ width: `${overallProgress}%` }}
@@ -858,12 +858,12 @@ function SchemaDetectiveWizard({
         </div>
 
         {/* Instructions */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <p className="text-sm text-slate-300">{currentTestItems.instructions}</p>
         </div>
 
         {/* Likert Legend */}
-        <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-3">
+        <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-lg p-3">
           <h4 className="text-xs font-semibold text-slate-400 mb-2">Rating Scale:</h4>
           <div className="grid grid-cols-6 gap-1 text-xs text-slate-500">
             {LIKERT_OPTIONS.map(opt => (
@@ -884,12 +884,12 @@ function SchemaDetectiveWizard({
             return (
               <div
                 key={item.id}
-                className={`bg-slate-800/50 border rounded-lg p-4 transition-all ${
-                  isAnswered ? 'border-indigo-500/40' : 'border-slate-700'
+                className={`bg-neutral-800/50 border rounded-lg p-4 transition-all ${
+                  isAnswered ? 'border-indigo-500/40' : 'border-neutral-700'
                 }`}
               >
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-300">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-neutral-700 flex items-center justify-center text-xs font-semibold text-slate-300">
                     {currentBatchIndex * (currentTestItems.batchSize || 15) + index + 1}
                   </div>
                   <p className="text-sm text-slate-200 flex-1 leading-relaxed">{item.text}</p>
@@ -903,7 +903,7 @@ function SchemaDetectiveWizard({
                       className={`p-2 rounded-lg text-sm font-medium transition-all ${
                         currentValue === opt.value
                           ? 'bg-indigo-600 text-white border-2 border-indigo-400'
-                          : 'bg-slate-700/50 text-slate-300 border border-slate-600 hover:bg-slate-700 hover:border-slate-500'
+                          : 'bg-neutral-700/50 text-slate-300 border border-neutral-600 hover:bg-neutral-700 hover:border-neutral-500'
                       }`}
                     >
                       <div className="font-bold">{opt.value}</div>
@@ -925,7 +925,7 @@ function SchemaDetectiveWizard({
         )}
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-4 border-t border-slate-700">
+        <div className="flex justify-between items-center pt-4 border-t border-neutral-700">
           <button
             onClick={handlePreviousBatch}
             disabled={currentBatchIndex === 0}
@@ -982,20 +982,20 @@ function SchemaDetectiveWizard({
           </div>
           <button
             onClick={handleReturnToMenu}
-            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition"
+            className="px-4 py-2 bg-neutral-700 hover:bg-neutral-600 text-white rounded-lg font-medium transition"
           >
             Back to Menu
           </button>
         </div>
 
         {/* Narrative */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Summary</h3>
           <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{result.narrative}</p>
         </div>
 
         {/* Key Insights */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Key Insights</h3>
           <ul className="space-y-2">
             {result.keyInsights.map((insight, i) => (
@@ -1022,7 +1022,7 @@ function SchemaDetectiveWizard({
                   'very-strong': 'text-red-500'
                 };
                 const severityBg = {
-                  'not-present': 'bg-slate-700/30',
+                  'not-present': 'bg-neutral-700/30',
                   'mild': 'bg-yellow-600/20',
                   'moderate': 'bg-orange-600/20',
                   'strong': 'bg-red-600/20',
@@ -1030,7 +1030,7 @@ function SchemaDetectiveWizard({
                 };
 
                 return (
-                  <div key={i} className={`${severityBg[schema.severity]} rounded-lg p-3 border ${schema.meetsThreshold ? 'border-indigo-500/50' : 'border-slate-700/50'}`}>
+                  <div key={i} className={`${severityBg[schema.severity]} rounded-lg p-3 border ${schema.meetsThreshold ? 'border-indigo-500/50' : 'border-neutral-700/50'}`}>
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
@@ -1066,7 +1066,7 @@ function SchemaDetectiveWizard({
             <p className="text-xs text-slate-400 mb-4">Schema domains show thematic patterns in your early maladaptive schemas.</p>
             <div className="space-y-3">
               {result.domainAnalyses.map((domain, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3">
+                <div key={i} className="bg-neutral-900/50 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium text-slate-200">{domain.domainLabel}</span>
                     <span className="text-sm text-purple-400">Total: {domain.totalScore}</span>
@@ -1089,11 +1089,11 @@ function SchemaDetectiveWizard({
 
         {/* Identified patterns based on test type (legacy format for old sessions) */}
         {result.identifiedSchemas && result.identifiedSchemas.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Identified Schemas ({result.identifiedSchemas.length})</h3>
             <div className="space-y-3">
               {result.identifiedSchemas.map((schema, i) => (
-                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                <div key={i} className="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-slate-200 capitalize">
                       {schema.name.replace(/-/g, ' ')}
@@ -1109,11 +1109,11 @@ function SchemaDetectiveWizard({
         )}
 
         {result.identifiedModes && result.identifiedModes.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Identified Modes ({result.identifiedModes.length})</h3>
             <div className="space-y-3">
               {result.identifiedModes.map((mode, i) => (
-                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                <div key={i} className="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-slate-200 capitalize">
                       {mode.mode.replace(/-/g, ' ')}
@@ -1129,11 +1129,11 @@ function SchemaDetectiveWizard({
         )}
 
         {result.copingPatterns && result.copingPatterns.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Coping Patterns ({result.copingPatterns.length})</h3>
             <div className="space-y-3">
               {result.copingPatterns.map((pattern, i) => (
-                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                <div key={i} className="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-slate-200 capitalize">
                       {pattern.copingStyle}
@@ -1148,16 +1148,16 @@ function SchemaDetectiveWizard({
         )}
 
         {result.triggerPatterns && result.triggerPatterns.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Top Triggers ({result.triggerPatterns.slice(0, 10).length})</h3>
             <div className="space-y-2">
               {result.triggerPatterns.slice(0, 10).map((trigger, i) => (
-                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3 flex items-start gap-3">
+                <div key={i} className="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3 flex items-start gap-3">
                   <div className={`px-2 py-1 rounded text-xs font-semibold ${
                     trigger.intensity === 'extreme' ? 'bg-red-600/30 text-red-300' :
                     trigger.intensity === 'high' ? 'bg-orange-600/30 text-orange-300' :
                     trigger.intensity === 'medium' ? 'bg-amber-600/30 text-amber-300' :
-                    'bg-slate-600/30 text-slate-400'
+                    'bg-neutral-600/30 text-slate-400'
                   }`}>
                     {trigger.intensity}
                   </div>
@@ -1169,7 +1169,7 @@ function SchemaDetectiveWizard({
         )}
 
         {/* Actions */}
-        <div className="flex justify-between pt-4 border-t border-slate-700">
+        <div className="flex justify-between pt-4 border-t border-neutral-700">
           <div className="flex gap-4">
             <button
               onClick={handleExport}
@@ -1221,28 +1221,28 @@ function SchemaDetectiveWizard({
           </h2>
           <button
             onClick={() => setPhase('test-menu')}
-            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition"
+            className="px-4 py-2 bg-neutral-700 hover:bg-neutral-600 text-white rounded-lg font-medium transition"
           >
             Back to Menu
           </button>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Synthesis</h3>
           <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{unifiedProfile.synthesisNarrative}</p>
         </div>
 
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Developmental Focus</h3>
           <p className="text-sm text-slate-200 leading-relaxed">{unifiedProfile.developmentalFocus}</p>
         </div>
 
         {unifiedProfile.dominantSchemas.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Dominant Schemas</h3>
             <div className="space-y-3">
               {unifiedProfile.dominantSchemas.map((schema, i) => (
-                <div key={i} className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3">
+                <div key={i} className="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3">
                   <h4 className="text-sm font-semibold text-slate-200 capitalize mb-1">
                     {schema.schema.replace(/-/g, ' ')}
                   </h4>
@@ -1253,7 +1253,7 @@ function SchemaDetectiveWizard({
           </div>
         )}
 
-        <div className="flex justify-between pt-4 border-t border-slate-700">
+        <div className="flex justify-between pt-4 border-t border-neutral-700">
           <button
             onClick={handleExport}
             className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
@@ -1335,7 +1335,7 @@ function SchemaDetectiveWizard({
             </h3>
             <div className="grid gap-3">
               {unifiedProfile.schemaToModeTriggerFlows.map((flow, i) => (
-                <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="px-3 py-1 bg-blue-600/30 border border-blue-500/50 rounded-full text-sm font-medium text-blue-300">
                       {String(flow.schema).replace(/-/g, ' ')}
@@ -1372,7 +1372,7 @@ function SchemaDetectiveWizard({
         )}
 
         {/* Coping Flexibility Badge */}
-        <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+        <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Activity className="w-5 h-5 text-amber-400" />
@@ -1385,7 +1385,7 @@ function SchemaDetectiveWizard({
               {flexScore}
             </div>
           </div>
-          <div className="mt-3 h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div className="mt-3 h-2 bg-neutral-700 rounded-full overflow-hidden">
             <div
               className={`h-full bg-gradient-to-r ${getFlexBadgeColor(flexScore)} transition-all duration-500`}
               style={{ width: `${flexScore}%` }}
@@ -1395,14 +1395,14 @@ function SchemaDetectiveWizard({
 
         {/* Somatic/Body Map Visualization */}
         {unifiedProfile.somaticMap && unifiedProfile.somaticMap.length > 0 && (
-          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
+          <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-lg p-5">
             <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
               <Heart className="w-4 h-4 text-rose-400" />
               Body Signature
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {unifiedProfile.somaticMap.map((soma, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-3 border border-slate-700/50">
+                <div key={i} className="bg-neutral-900/50 rounded-lg p-3 border border-neutral-700/50">
                   <div className="flex items-center gap-2 mb-2">
                     <MapPin className="w-4 h-4 text-rose-400" />
                     <span className="text-sm font-medium text-slate-200 capitalize">{soma.bodyRegion}</span>
@@ -1423,14 +1423,14 @@ function SchemaDetectiveWizard({
 
         {/* Historical Origins Highlights */}
         {unifiedProfile.historicalOrigins && unifiedProfile.historicalOrigins.length > 0 && (
-          <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-5">
+          <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-lg p-5">
             <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-400" />
               Developmental Origins
             </h3>
             <div className="space-y-3">
               {unifiedProfile.historicalOrigins.map((origin, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-4 border-l-4 border-amber-500/50">
+                <div key={i} className="bg-neutral-900/50 rounded-lg p-4 border-l-4 border-amber-500/50">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="px-2 py-0.5 bg-blue-600/30 border border-blue-500/50 rounded text-xs font-medium text-blue-300">
                       {String(origin.schema).replace(/-/g, ' ')}
@@ -1445,7 +1445,7 @@ function SchemaDetectiveWizard({
         )}
 
         {/* Synthesis Narrative */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-5">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
           <h3 className="text-sm font-semibold text-slate-300 mb-3">Integration</h3>
           <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{unifiedProfile.synthesisNarrative}</p>
         </div>
@@ -1456,7 +1456,7 @@ function SchemaDetectiveWizard({
             <h3 className="text-sm font-semibold text-emerald-300 mb-3">Prioritized Action Steps</h3>
             <div className="space-y-3">
               {unifiedProfile.priorityInterventions.slice(0, 3).map((intervention, i) => (
-                <div key={i} className="bg-slate-900/50 rounded-lg p-4">
+                <div key={i} className="bg-neutral-900/50 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="w-6 h-6 bg-emerald-600/30 rounded-full flex items-center justify-center text-xs font-bold text-emerald-300">
                       {i + 1}
@@ -1479,7 +1479,7 @@ function SchemaDetectiveWizard({
         </div>
 
         {/* Actions */}
-        <div className="flex justify-between pt-4 border-t border-slate-700">
+        <div className="flex justify-between pt-4 border-t border-neutral-700">
           <button
             onClick={() => setPhase('test-selection')}
             className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-2"
@@ -1490,7 +1490,7 @@ function SchemaDetectiveWizard({
           <div className="flex gap-3">
             <button
               onClick={handleExport}
-              className="px-4 py-2 border border-slate-600 text-slate-300 hover:bg-slate-700 rounded-lg flex items-center gap-2"
+              className="px-4 py-2 border border-neutral-600 text-slate-300 hover:bg-neutral-700 rounded-lg flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
               Export
@@ -1528,7 +1528,7 @@ function SchemaDetectiveWizard({
       <div className="flex justify-center gap-4">
         <button
           onClick={handleExport}
-          className="px-4 py-2 border border-slate-600 text-slate-300 hover:bg-slate-700 rounded-lg flex items-center gap-2"
+          className="px-4 py-2 border border-neutral-600 text-slate-300 hover:bg-neutral-700 rounded-lg flex items-center gap-2"
         >
           <Download className="w-4 h-4" />
           Export Results
@@ -1545,7 +1545,7 @@ function SchemaDetectiveWizard({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-4xl bg-slate-900 rounded-xl border border-slate-700 shadow-2xl my-8">
+      <div className="w-full max-w-4xl bg-neutral-900 rounded-xl border border-neutral-700 shadow-2xl my-8">
         <div className="p-6 max-h-[85vh] overflow-y-auto">
           {phase === 'welcome' && renderWelcome()}
           {phase === 'test-menu' && renderTestMenu()}
@@ -1554,7 +1554,7 @@ function SchemaDetectiveWizard({
             <>
               {renderTestResults()}
               {showChat && activeTest && testResults[activeTest] && (
-                <div className="mt-6 border-t border-slate-700 pt-6">
+                <div className="mt-6 border-t border-neutral-700 pt-6">
                   <TestResultsChat
                     testResult={testResults[activeTest]}
                     testLabel={SCHEMA_TESTS[activeTest].label}

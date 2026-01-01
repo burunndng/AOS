@@ -145,7 +145,7 @@ export default function AttachmentAssessmentWizard({
               <li>Personalized practices to support secure attachment</li>
             </ul>
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 text-sm text-slate-300">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 text-sm text-slate-300">
             This takes about 5-10 minutes. Answer honestly—there are no "right" answers.
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function AttachmentAssessmentWizard({
           </div>
 
           {/* Progress Bar */}
-          <div className="bg-slate-700 rounded-full h-2 overflow-hidden">
+          <div className="bg-neutral-700 rounded-full h-2 overflow-hidden">
             <div
               className="bg-gradient-to-r from-red-400 to-purple-400 h-full transition-all"
               style={{ width: `${((currentQuestion + 1) / totalQuestions) * 100}%` }}
@@ -179,7 +179,7 @@ export default function AttachmentAssessmentWizard({
                 className={`py-2 px-1 rounded-lg font-semibold text-xs transition-all ${
                   answers[question.id] === score
                     ? 'bg-purple-600 text-white shadow-lg'
-                    : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-purple-500/50'
+                    : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
                 }`}
               >
                 {score}
@@ -245,20 +245,20 @@ export default function AttachmentAssessmentWizard({
           </div>
 
           {/* Description */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
             <p className="text-slate-300 text-sm leading-relaxed">{result.description}</p>
           </div>
 
           {/* Score Breakdown */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-1">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 space-y-1">
               <p className="text-xs font-semibold text-orange-300 uppercase">Anxiety</p>
               <p className="text-xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
                 {result.anxiety < 3.5 ? 'Relatively secure' : 'Worry about closeness'}
               </p>
             </div>
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-1">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 space-y-1">
               <p className="text-xs font-semibold text-blue-300 uppercase">Avoidance</p>
               <p className="text-xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
@@ -268,7 +268,7 @@ export default function AttachmentAssessmentWizard({
           </div>
 
           {/* Next Steps */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
             <p className="text-xs text-slate-300">
               Explore practices designed for your attachment style in the section below.
             </p>
