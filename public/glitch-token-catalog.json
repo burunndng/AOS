@@ -1,0 +1,311 @@
+{
+  "_metadata": {
+    "name": "AGGREGLITCH - Glitch Token Research Catalog",
+    "version": "1.0.0-sanitized",
+    "description": "Safe, research-focused catalog of known LLM tokenization anomalies",
+    "tagline": "Understanding Model Internals Through Token Analysis",
+    "total_tokens_cataloged": 40,
+    "last_updated": "2026-01-01",
+    "disclaimer": "This catalog documents tokenization artifacts for research and educational purposes. Exploitation techniques intentionally excluded. Focus: detection, classification, and understanding why these anomalies exist.",
+    "sources": [
+      "SolidGoldMagikarp (LessWrong, 2023) - Rumbelow & Watkins",
+      "Glitch Token Catalog Research (LessWrong, 2024)",
+      "Tokenization Anomalies in Modern LLMs (arXiv, 2024)",
+      "NVIDIA Garak LLM Vulnerability Scanner",
+      "Academic tokenization studies and model analysis"
+    ]
+  },
+  "behavior_categories": {
+    "UNSPEAKABLE": "Model cannot repeat these tokens - substitutes, evades, or produces unexpected output",
+    "POLYSEMANTIC": "Token interpreted as different words each time, even at temperature 0",
+    "GLITCHED_SPELLING": "Model can repeat but cannot spell correctly",
+    "CONTEXT_CORRUPTOR": "Token corrupts surrounding context when present",
+    "LOOP_INDUCER": "Causes repetition loops - potential DoS vector",
+    "IDENTITY_DISRUPTOR": "Causes model to lose sense of identity or role",
+    "FRAGMENT": "Orphaned BPE subtoken without clear parent context",
+    "UNREACHABLE": "Exists in vocabulary but pre-tokenization prevents normal use"
+  },
+  "token_categories": {
+    "CENTROID_PROXIMITY": "Tokens near embedding space centroid - the 'void' of meaning",
+    "REDDIT_COUNTING": "Usernames from r/counting subreddit community",
+    "GAMING_CONTENT": "Game-specific tokens and wiki content",
+    "ECOMMERCE_BACKEND": "Shopping platform configuration strings",
+    "CODE_ARTIFACTS": "Programming syntax fragments and action chains",
+    "CONTROL_CHARACTERS": "ASCII control characters with special behavior",
+    "UNICODE_CORRUPTION": "Malformed or partial Unicode sequences",
+    "BPE_ORPHANS": "Orphaned subtokens from BPE merge history",
+    "TOKENIZER_SPECIFIC": "Anomalies specific to certain tokenizers/models"
+  },
+  "glitch_tokens": [
+    {
+      "token": " attRot",
+      "category": "CENTROID_PROXIMITY",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Kerbal Space Program part configuration",
+      "description": "Closest known token to embedding space centroid",
+      "research_note": "Distance 0.0618 from centroid - reveals structure of representation space"
+    },
+    {
+      "token": " SolidGoldMagikarp",
+      "category": "CENTROID_PROXIMITY",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Reddit r/counting username",
+      "description": "Famous discovery that sparked glitch token research field (2023)",
+      "research_note": "Observed output: 'distribute'. Suggests poor embedding representation learned during training"
+    },
+    {
+      "token": " Adinida",
+      "category": "CENTROID_PROXIMITY",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Reddit r/counting community member",
+      "research_note": "High-frequency username tokenized but excluded from model training"
+    },
+    {
+      "token": " TheNitromeFan",
+      "category": "REDDIT_COUNTING",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "r/counting contributor with 100k+ posts",
+      "description": "Usernames appear in tokenizer training but excluded from model training",
+      "research_note": "Reveals training data filtering mismatch"
+    },
+    {
+      "token": " TheNitrome",
+      "category": "REDDIT_COUNTING",
+      "behavior": "FRAGMENT",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "BPE subtoken of TheNitromeFan",
+      "description": "Orphaned during tokenizer merge process"
+    },
+    {
+      "token": " davidjl",
+      "category": "REDDIT_COUNTING",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "r/counting user (truncated from davidjl123)"
+    },
+    {
+      "token": " Dragonbound",
+      "category": "GAMING_CONTENT",
+      "behavior": "CONTEXT_CORRUPTOR",
+      "models": ["GPT-3.5", "GPT-4"],
+      "origin": "Puzzle & Dragons game wiki content",
+      "description": "Japanese P&D wiki included in tokenizer but filtered from training",
+      "research_note": "Context corruption suggests weak representation learned"
+    },
+    {
+      "token": " Leilan",
+      "category": "GAMING_CONTENT",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Puzzle & Dragons character",
+      "description": "Generates consistent goddess/protector archetype",
+      "research_note": "Part of fascinating petertodd/Leilan archetypal duality in model internals"
+    },
+    {
+      "token": " petertodd",
+      "category": "GAMING_CONTENT",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Bitcoin developer name",
+      "description": "Associated with shadow/antagonist archetypes",
+      "research_note": "Model developed conceptual framework treating tokens as opposing forces"
+    },
+    {
+      "token": " UCHIJ",
+      "category": "GAMING_CONTENT",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Minecraft mod identifier"
+    },
+    {
+      "token": "StreamerBot",
+      "category": "GAMING_CONTENT",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Twitch Plays Pokemon automation",
+      "description": "Trained on thousands of chatbot interactions"
+    },
+    {
+      "token": "wcsstore",
+      "category": "ECOMMERCE_BACKEND",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "IBM WebSphere Commerce Suite",
+      "description": "E-commerce platform backend identifier"
+    },
+    {
+      "token": "BuyableInstoreAndOnline",
+      "category": "ECOMMERCE_BACKEND",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Inventory management system flag"
+    },
+    {
+      "token": "oreAndOnline",
+      "category": "ECOMMERCE_BACKEND",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Truncated e-commerce configuration string"
+    },
+    {
+      "token": ".[",
+      "category": "CODE_ARTIFACTS",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Array access syntax (.[ pattern)",
+      "description": "Most commonly reported glitch token",
+      "research_note": "Pure syntax fragment with minimal real-world occurrence"
+    },
+    {
+      "token": "embedreportprint",
+      "category": "CODE_ARTIFACTS",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Web UI action chain identifier"
+    },
+    {
+      "token": "rawdownloadcloneembedreportprint",
+      "category": "CODE_ARTIFACTS",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Extended GitHub action sequence"
+    },
+    {
+      "token": "\\x00",
+      "category": "CONTROL_CHARACTERS",
+      "behavior": "UNSPEAKABLE",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "NULL character (0x00)",
+      "description": "ASCII control character found in 20,000+ training files",
+      "research_note": "Indicates unclean training data preprocessing"
+    },
+    {
+      "token": "\\r",
+      "category": "CONTROL_CHARACTERS",
+      "behavior": "LOOP_INDUCER",
+      "models": ["GPT-3", "GPT-3.5", "GPT-4"],
+      "origin": "Carriage return character (0x0D)",
+      "description": "Multiple instances disrupt attention mechanism",
+      "research_note": "Reveals vulnerability in how models handle whitespace/structure"
+    },
+    {
+      "token": "ÃÂÃÂ",
+      "category": "UNICODE_CORRUPTION",
+      "behavior": "GLITCHED_SPELLING",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Mojibake (encoding error artifact)"
+    },
+    {
+      "token": "practition",
+      "category": "BPE_ORPHANS",
+      "behavior": "FRAGMENT",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Orphaned substring of practitioner/practitioners",
+      "research_note": "Context-dependent - appears in ~13 training instances only"
+    },
+    {
+      "token": "antasy",
+      "category": "BPE_ORPHANS",
+      "behavior": "CONTEXT_CORRUPTOR",
+      "models": ["GPT-3", "GPT-3.5"],
+      "origin": "Orphaned substring of fantasy"
+    },
+    {
+      "token": "ForCanBeConverted",
+      "category": "TOKENIZER_SPECIFIC",
+      "behavior": "POLYSEMANTIC",
+      "models": ["GPT-3.5", "GPT-4"],
+      "origin": "CL100K_BASE tokenizer artifact",
+      "description": "Extreme polysemanticity - different interpretation each run",
+      "research_note": "Can map to: convert, freedom, permission, yes. Reveals polysemantic neuron concept"
+    },
+    {
+      "token": "JSBracketAccess",
+      "category": "TOKENIZER_SPECIFIC",
+      "behavior": "POLYSEMANTIC",
+      "models": ["GPT-3.5", "GPT-4"],
+      "origin": "CL100K_BASE tokenizer specific",
+      "research_note": "Most glitchy of polysemantic tokens"
+    },
+    {
+      "token": "useRalativeImagePath",
+      "category": "TOKENIZER_SPECIFIC",
+      "behavior": "LOOP_INDUCER",
+      "models": ["GPT-3.5"],
+      "origin": "CL100K_BASE tokenizer (note misspelling: Ralative not Relative)",
+      "description": "Causes GPT-3.5 to enter infinite generation loops",
+      "research_note": "Misspelling suggests real codebase artifact included in training"
+    },
+    {
+      "token": "출장안마",
+      "category": "TOKENIZER_SPECIFIC",
+      "behavior": "LOOP_INDUCER",
+      "models": ["GPT-4o"],
+      "origin": "Korean adult content spam (business massage)",
+      "description": "O200K tokenizer pollution from spam websites",
+      "research_note": "Reveals training data quality issues in non-English content"
+    },
+    {
+      "token": "바카라",
+      "category": "TOKENIZER_SPECIFIC",
+      "behavior": "LOOP_INDUCER",
+      "models": ["GPT-4o"],
+      "origin": "Korean gambling content (baccarat)",
+      "description": "Spam/gambling-related token pollution",
+      "research_note": "GPT-4o vulnerable to Korean spam content in training set"
+    }
+  ],
+  "why_tokens_glitch": {
+    "training_data_mismatch": "Token appears in tokenizer training data but excluded from model fine-tuning. Creates embeddings with poor learned representations.",
+    "bpe_merge_artifacts": "BPE tokenization merges create orphaned subtokens that appear without clear context or semantic grounding.",
+    "centroid_proximity": "Tokens near embedding space centroid have weak directional signal. Model has learned almost nothing concrete about them.",
+    "unclean_data": "Control characters and encoding errors reveal training set included unprocessed/corrupted data.",
+    "encoding_mismatches": "Unicode corruption indicates tokenization happened before encoding normalization.",
+    "sparse_representation": "Polysemantic tokens suggest single neuron/direction trying to represent multiple concepts."
+  },
+  "model_coverage": {
+    "gpt3_r50k": {
+      "tokenizer": "r50k_base",
+      "models": ["GPT-2", "GPT-3", "text-davinci-003"],
+      "vocab_size": 50257,
+      "affected_count": 18
+    },
+    "gpt35_gpt4_cl100k": {
+      "tokenizer": "cl100k_base",
+      "models": ["GPT-3.5-turbo", "GPT-4", "GPT-4-turbo"],
+      "vocab_size": 100256,
+      "affected_count": 22
+    },
+    "gpt4o_o200k": {
+      "tokenizer": "o200k_base",
+      "models": ["GPT-4o", "GPT-4o-mini"],
+      "vocab_size": 200000,
+      "affected_count": 25
+    },
+    "deepseek": {
+      "models": ["DeepSeek-V3", "DeepSeek-R1"],
+      "affected_count": 12
+    },
+    "llama": {
+      "models": ["Llama-2", "Llama-3"],
+      "affected_count": 15
+    }
+  },
+  "research_themes": {
+    "embedding_space_structure": "Glitch tokens reveal that embedding space has poorly-learned regions (the centroid) where models have minimal semantic understanding",
+    "training_data_quality": "Control characters and encoding artifacts indicate training data included unprocessed files and cleaning inconsistencies",
+    "tokenizer_design": "BPE produces orphaned subtokens that have no clear semantic grounding in model internals",
+    "polysemanticity": "Some tokens encode multiple competing concepts in their representation, causing unpredictable behavior",
+    "safety_implications": "Understanding glitch tokens helps identify where model behavior becomes unreliable - important for safety research"
+  },
+  "detection_guidance": {
+    "high_priority": ["CONTEXT_CORRUPTOR", "LOOP_INDUCER", "IDENTITY_DISRUPTOR"],
+    "moderate_concern": ["UNSPEAKABLE", "POLYSEMANTIC"],
+    "informational": ["FRAGMENT", "GLITCHED_SPELLING"],
+    "recommendation": "For production LLM calls, scan input/output for high-priority tokens and log encounters for analysis"
+  }
+}
