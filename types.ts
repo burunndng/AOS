@@ -549,6 +549,14 @@ export interface SomaticPracticeSession {
   script: SomaticScriptSegment[];
   safetyNotes?: string[]; // AI-generated safety considerations
   validationWarnings?: ValidationWarning[]; // Store warnings from content validation
+  // NEW: Somatic findings from practice session
+  somaticFindings?: {
+    bodyLocations?: string[]; // Where sensations were felt (e.g., "chest", "shoulders", "stomach")
+    sensationQualities?: string[]; // Qualities of sensation (e.g., "tight", "heavy", "light", "warm", "cold", "numb")
+    emotionalTone?: string[]; // Associated emotions (e.g., "anxiety", "sadness", "joy")
+    blockTypes?: string[]; // Types of blocks detected (e.g., "tension", "numbness", "constriction", "holding")
+    discoveries?: string[]; // Key discoveries during practice
+  };
 }
 
 // For content validation
