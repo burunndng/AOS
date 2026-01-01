@@ -60,6 +60,8 @@ interface WizardRoutesProps {
   handleSaveSchemaSession: (session: any) => void;
   handleSaveBioenergetics: (session: any) => void;
   handleSaveMeditationWizard: (session: any) => void;
+  handleSaveImmunityToChange: (session: any) => void;
+  handleSaveContextAIRootCause: (session: any) => void;
   // State and data
   draft321: any;
   draftIFS: any;
@@ -468,6 +470,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
+          onSave={handleSaveContextAIRootCause}
         />
       );
     case 'immunity-to-change':
@@ -477,6 +480,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
+          onSave={handleSaveImmunityToChange}
         />
       );
     default:

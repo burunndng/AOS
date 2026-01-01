@@ -9,6 +9,7 @@ interface ContextAIRootCauseWizardProps {
   userId: string;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
+  onSave?: (session: ContextAISession) => void;
 }
 
 type WizardStep = 'INTRODUCTION' | 'DEFINE_PROBLEM' | 'REVIEW_CAUSES' | 'ANALYZE' | 'COMPLETE';
@@ -78,11 +79,12 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
   );
 };
 
-export default function ContextAIRootCauseWizard({ 
-  onClose, 
-  userId, 
+export default function ContextAIRootCauseWizard({
+  onClose,
+  userId,
   insightContext,
-  markInsightAsAddressed 
+  markInsightAsAddressed,
+  onSave
 }: ContextAIRootCauseWizardProps) {
   const [currentStep, setCurrentStep] = useState<WizardStep>('INTRODUCTION');
   const [problemStatement, setProblemStatement] = useState('');
@@ -249,12 +251,18 @@ Return JSON:
       linkedInsightId
     };
 
-    const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    existingSessions.push(session);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
+    // Use the onSave callback if provided (from useWizardSessions hook)
+    if (onSave) {
+      onSave(session);
+    } else {
+      // Fallback to direct localStorage for standalone usage
+      const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      existingSessions.push(session);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
 
-    if (linkedInsightId && markInsightAsAddressed) {
-      markInsightAsAddressed(linkedInsightId, 'context-ai', session.id);
+      if (linkedInsightId && markInsightAsAddressed) {
+        markInsightAsAddressed(linkedInsightId, 'context-ai', session.id);
+      }
     }
 
     return session;
