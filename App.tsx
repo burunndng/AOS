@@ -296,28 +296,36 @@ export default function App() {
             if (!linkedInsightId) return {};
             return integratedInsights.find((insight: any) => insight.id === linkedInsightId) || {};
           }}
-          handleSave321Session={wizards.handlers.handleSave321Session || (() => {})}
-          handleSaveIFSSession={() => {}}
+          handleSave321Session={wizards.handlers.handleSave321Session}
+          handleSaveIFSSession={wizards.handlers.handleSaveIFSSession}
           handleSaveBiasSession={wizards.handlers.handleSaveBiasSession}
-          handleSaveBiasFinderSession={() => {}}
-          handleSaveSOSession={() => {}}
-          handleSavePSSession={() => {}}
-          handleSavePMSession={() => {}}
-          handleSaveKeganSession={() => {}}
-          handleSaveRelationalSession={() => {}}
-          handleSaveJhanaSession={() => {}}
-          handleSaveSomaticPractice={() => {}}
-          handleSaveRoleAlignmentSession={() => {}}
-          handleSaveEightZonesSession={() => {}}
-          handleSaveAdaptiveCycleSession={() => {}}
-          handleSaveBigMindSession={() => {}}
-          handleSaveMemoryReconSession={() => {}}
-          handleSaveShadowSession={() => {}}
-          handleSaveIntegralBodyPlan={() => {}}
-          handleSaveWorkoutProgram={() => {}}
-          handleLaunchYangPractice={() => {}}
-          handleLaunchYinPractice={() => {}}
-          handleSaveSchemaSession={() => {}}
+          handleSaveBiasFinderSession={wizards.handlers.handleSaveBiasFinderSession}
+          handleSaveSOSession={wizards.handlers.handleSaveSOSession}
+          handleSavePSSession={wizards.handlers.handleSavePSSession}
+          handleSavePMSession={wizards.handlers.handleSavePMSession}
+          handleSaveKeganSession={wizards.handlers.handleSaveKeganSession}
+          handleSaveRelationalSession={wizards.handlers.handleSaveRelationalSession}
+          handleSaveJhanaSession={wizards.handlers.handleSaveJhanaSession}
+          handleSaveSomaticPractice={wizards.handlers.handleSaveSomaticPractice}
+          handleSaveRoleAlignmentSession={wizards.handlers.handleSaveRoleAlignmentSession}
+          handleSaveEightZonesSession={wizards.handlers.handleSaveEightZonesSession}
+          handleSaveAdaptiveCycleSession={wizards.handlers.handleSaveAdaptiveCycleSession}
+          handleSaveBigMindSession={wizards.handlers.handleSaveBigMindSession}
+          handleSaveMemoryReconSession={wizards.handlers.handleSaveMemoryReconSession}
+          handleSaveShadowSession={wizards.handlers.handleSaveShadowSession}
+          handleSaveIntegralBodyPlan={wizards.handlers.handleSaveIntegralBodyPlan}
+          handleSaveWorkoutProgram={wizards.handlers.handleSaveWorkoutProgram}
+          handleLaunchYangPractice={wizards.handlers.handleLaunchYangPractice}
+          handleLaunchYinPractice={wizards.handlers.handleLaunchYinPractice}
+          handleSaveSchemaSession={wizards.handlers.handleSaveSchemaSession}
+          handleSaveImmunityToChange={wizards.handlers.handleSaveImmunityToChange}
+          handleSaveContextAIRootCause={wizards.handlers.handleSaveContextAIRootCause}
+          handleSaveMeditationWizard={wizards.handlers.handleSaveMeditationWizard}
+          handleSaveBioenergetics={wizards.handlers.handleSaveBioenergetics}
+          
+          // Data Props
+          draft321={wizards.drafts.draft321}
+          draftIFS={wizards.drafts.draftIFS}
           handleSaveBioenergetics={wizards.handlers.handleSaveBioenergetics || (() => {})}
           handleSaveMeditationWizard={wizards.handlers.handleSaveMeditationWizard || (() => {})}
           draft321={wizards.drafts.draft321}

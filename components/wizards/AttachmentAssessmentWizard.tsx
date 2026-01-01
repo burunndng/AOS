@@ -20,6 +20,33 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [ragSyncing, setRagSyncing] = useState(false);
 
+  // Load draft from localStorage on mount
+  useEffect(() => {
+    const savedDraft = localStorage.getItem('aura-draft-attachment');
+    if (savedDraft) {
+      try {
+        const { step: savedStep, currentQuestion: savedQuestion, answers: savedAnswers } = JSON.parse(savedDraft);
+        setStep(savedStep || 'intro');
+        setCurrentQuestion(savedQuestion || 0);
+        setAnswers(savedAnswers || {});
+      } catch (e) {
+        console.warn('[AttachmentAssessment] Failed to parse saved draft', e);
+      }
+    }
+  }, []);
+
+  // Save draft to localStorage on change
+  useEffect(() => {
+    if (step === 'questions') {
+      localStorage.setItem('aura-draft-attachment', JSON.stringify({
+        step,
+        currentQuestion,
+        answers,
+        lastUpdated: new Date().toISOString()
+      }));
+    }
+  }, [step, currentQuestion, answers]);
+
   useEffect(() => {
     // Scroll to top when modal opens to ensure it's visible
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -59,6 +86,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
       description: result.description,
       linkedInsightId: insightContext?.id, // Link to Intelligence Hub insight
     };
+
+    // Clear draft on completion
+    localStorage.removeItem('aura-draft-attachment');
 
     onComplete(session);
     handleCompleteWithRAG(session);
