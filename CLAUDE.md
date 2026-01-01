@@ -601,9 +601,4 @@ When debugging errors (especially minified stack traces), follow this process:
 - [**AOS_HANDBOOK.md**](AOS_HANDBOOK.md) — Complete operational details
 - [**ARCHITECTURE_ANALYSIS.md**](ARCHITECTURE_ANALYSIS.md) — Architecture deep-dive
 - [**DESIGN_SYSTEM.md**](DESIGN_SYSTEM.md) — Design tokens and UI patterns
-- [**. claude/agents/**](.claude/agents/) — 82 specialized agent prompts
-```
-
----
-
-**Ready to push this to the repo?** Or would you like me to adjust anything before we commit it? 
+- [**.claude/agents/**](.claude/agents/) — 82 specialized agent prompts
