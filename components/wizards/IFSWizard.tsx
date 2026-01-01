@@ -762,7 +762,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   };
 
   const renderChat = () => (
-    <div className="flex-1 flex flex-col overflow-hidden bg-slate-900/50">
+    <div className="flex-1 flex flex-col overflow-hidden bg-neutral-900/50">
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {session?.transcript.length === 0 && (
           <p className="text-slate-400 text-sm text-center mt-4">
@@ -775,14 +775,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         )}
         {session?.transcript.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <p className={`inline-block px-3 py-2 rounded-lg max-w-[85%] text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-slate-700 text-slate-200 rounded-bl-none'}`}>
+            <p className={`inline-block px-3 py-2 rounded-lg max-w-[85%] text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-neutral-700 text-slate-200 rounded-bl-none'}`}>
               {msg.text}
             </p>
           </div>
         ))}
         {isSending && (
           <div className="flex justify-start">
-            <div className="bg-slate-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
+            <div className="bg-neutral-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
               <div className="flex items-center space-x-1">
                 <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
                 <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
@@ -794,7 +794,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       </div>
 
       {/* Text Input Area */}
-      <div className="border-t border-slate-700 p-3 bg-slate-800/50">
+      <div className="border-t border-neutral-700 p-3 bg-neutral-800/50">
         <div className="flex gap-2">
           <textarea
             value={userInput}
@@ -806,14 +806,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               }
             }}
             placeholder="Type your message..."
-            className="flex-1 bg-slate-700 text-slate-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
             rows={2}
             disabled={isSending || isSaving}
           />
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
-            className="px-4 py-3 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition self-end touch-target"
+            className="px-4 py-3 bg-cyan-600 hover:bg-cyan-700 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition self-end touch-target"
           >
             {isSending ? 'Sending...' : 'Send'}
           </button>
@@ -825,8 +825,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
-        <header className="p-4 border-b border-slate-700 flex justify-between items-start">
+      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
+        <header className="p-4 border-b border-neutral-700 flex justify-between items-start">
           <div>
             <h2 className="text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
               <MerkabaIcon size={28} className="text-cyan-400"/> Internal Family Systems
@@ -841,7 +841,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {renderChat()}
           
-          <aside className="w-full md:w-64 bg-slate-900/60 border-t md:border-t-0 md:border-l border-slate-700 p-4 flex-shrink-0 overflow-y-auto space-y-4">
+          <aside className="w-full md:w-64 bg-neutral-900/60 border-t md:border-t-0 md:border-l border-neutral-700 p-4 flex-shrink-0 overflow-y-auto space-y-4">
             <h3 className="font-mono text-lg text-slate-300">Session Tools</h3>
             
             {/* FIX: Use error state */}
@@ -856,7 +856,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <span>AI Voice (TTS)</span>
                 <button
                   onClick={toggleTTS}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${ttsEnabled ? 'bg-cyan-600' : 'bg-slate-600'}`}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${ttsEnabled ? 'bg-cyan-600' : 'bg-neutral-600'}`}
                   disabled={isSending}
                 >
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${ttsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
@@ -868,7 +868,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             </div>
 
             {session && currentPhase !== 'CLOSING' && (
-              <div className="bg-slate-700/50 p-3 rounded-md text-sm text-slate-300">
+              <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
                   <p className="font-semibold mb-2 flex items-center gap-2">
                     <Sparkles size={16} className="text-cyan-400" />
                     Part Profile
@@ -895,7 +895,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             )}
 
             {currentPhase === 'CLOSING' && summaryData && (
-                <div className="bg-slate-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
+                <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
                     <p className="font-semibold text-cyan-300">Session Summary:</p>
                     <p>{summaryData.summary}</p>
                     <p className="font-semibold text-cyan-300 mt-3">AI Indications:</p>
@@ -916,7 +916,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </aside>
         </main>
 
-        <footer className="relative p-4 border-t border-slate-700 flex justify-between items-center flex-shrink-0">
+        <footer className="relative p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0">
           {phaseSuggestion && (
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
               <div className="bg-purple-800 border border-purple-600 rounded-lg shadow-lg p-3 text-center">

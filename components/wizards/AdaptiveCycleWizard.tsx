@@ -125,7 +125,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
       'α': 'border-yellow-500/70 bg-yellow-500/10'
     };
 
-    const baseStyle = 'bg-slate-800/30 border-slate-700';
+    const baseStyle = 'bg-neutral-800/30 border-neutral-700';
     const highlightStyle = colorMap[quadrant.phase];
 
     return (
@@ -179,7 +179,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
               </ul>
             </div>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
               <p className="text-sm text-slate-300">
                 <strong>What you'll get:</strong> A comprehensive four-quadrant map showing how ALL phases of the Adaptive Cycle
                 are present in your situation. This isn't about diagnosing where you are—it's about seeing the whole landscape
@@ -206,7 +206,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
                 value={systemToAnalyze}
                 onChange={(e) => setSystemToAnalyze(e.target.value)}
                 placeholder='e.g., "My career transition" or "My relationship with my partner"'
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
               />
               <div className="text-sm text-slate-500 mt-2">
                 Minimum 10 characters • {systemToAnalyze.length}/10
@@ -240,7 +240,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
             {!skipSelfAssessment && (
               <div className="space-y-6">
                 {/* Potential */}
-                <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
                   <label className="block text-sm font-semibold text-slate-200 mb-3">
                     <TrendingUp size={16} className="inline mr-2 text-green-400" />
                     How much <strong>potential for growth, novelty, and experimentation</strong> exists in this system?
@@ -262,7 +262,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
                 </div>
 
                 {/* Connectedness */}
-                <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
                   <label className="block text-sm font-semibold text-slate-200 mb-3">
                     <Zap size={16} className="inline mr-2 text-blue-400" />
                     How <strong>connected, rigid, and predictable</strong> are the structures in this system?
@@ -284,7 +284,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
                 </div>
 
                 {/* Resilience */}
-                <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
                   <label className="block text-sm font-semibold text-slate-200 mb-3">
                     <Shield size={16} className="inline mr-2 text-purple-400" />
                     How <strong>resilient</strong> is this system? Can it absorb shocks and adapt?
@@ -385,8 +385,8 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
-        <header className="p-6 border-b border-slate-700 flex justify-between items-center">
+      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
+        <header className="p-6 border-b border-neutral-700 flex justify-between items-center">
           <h2 className="text-2xl font-bold font-mono tracking-tight text-cyan-300">Adaptive Cycle Lens</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-300">
             <X size={24} />
@@ -397,7 +397,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
           {renderStep()}
         </main>
 
-        <footer className="p-6 border-t border-slate-700 flex justify-between items-center">
+        <footer className="p-6 border-t border-neutral-700 flex justify-between items-center">
           <button
             onClick={onClose}
             className="text-sm text-slate-400 hover:text-white transition"
@@ -408,7 +408,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
             {step !== 'ONBOARDING' && step !== 'COMPLETE' && (
               <button
                 onClick={handleBack}
-                className="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-md font-medium flex items-center gap-2"
+                className="bg-neutral-600 hover:bg-neutral-700 text-white px-4 py-2 rounded-md font-medium flex items-center gap-2"
               >
                 <ArrowLeft size={16} />
                 Back

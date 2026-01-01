@@ -181,9 +181,9 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-700 rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border-b border-slate-700 p-6 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border-b border-neutral-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BookOpen className="text-purple-400" size={28} />
             <div>
@@ -233,7 +233,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 </p>
               </div>
 
-              <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
                 <h4 className="text-lg font-semibold text-slate-200">How it works:</h4>
                 <ol className="space-y-3 text-slate-300">
                   <li className="flex gap-3">
@@ -293,7 +293,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                   <button
                     key={exercise.id}
                     onClick={() => handleExerciseSelect(exercise.id)}
-                    className="bg-slate-800/50 border border-slate-700 hover:border-purple-500/60 rounded-lg p-5 text-left transition group"
+                    className="bg-neutral-800/50 border border-neutral-700 hover:border-purple-500/60 rounded-lg p-5 text-left transition group"
                   >
                     <div className="flex items-start justify-between mb-2">
                       <h4 className="text-lg font-semibold text-slate-100 group-hover:text-purple-300 transition">
@@ -347,7 +347,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 <SafetyBanner crisisLevel={crisisLevel} />
               )}
 
-              <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 space-y-4">
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
                 <div className="flex items-center gap-3 mb-4">
                   <Sparkles className="text-purple-400" size={24} />
                   <h3 className="text-xl font-bold text-slate-100">Guide Reflection</h3>
@@ -363,7 +363,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
               <div className="flex gap-4">
                 <button
                   onClick={downloadTranscript}
-                  className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg transition text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-neutral-700 hover:bg-neutral-600 text-slate-200 rounded-lg transition text-sm"
                 >
                   <Download size={16} />
                   Download Transcript
@@ -410,7 +410,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                     value={wordToCarry}
                     onChange={(e) => setWordToCarry(e.target.value)}
                     placeholder="e.g., courage, compassion, wholeness"
-                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                    className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500"
                     maxLength={50}
                   />
                 </div>
@@ -426,7 +426,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                     value={selfCompassionStatement}
                     onChange={(e) => setSelfCompassionStatement(e.target.value)}
                     placeholder="e.g., 'I am doing my best. It's okay to be imperfect. I am allowed to take up space.'"
-                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 h-24 resize-none"
+                    className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 h-24 resize-none"
                     maxLength={300}
                   />
                 </div>
@@ -435,7 +435,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
               <div className="flex gap-4 justify-center pt-4">
                 <button
                   onClick={() => setPhase('reflection')}
-                  className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg transition font-medium"
+                  className="px-6 py-3 bg-neutral-700 hover:bg-neutral-600 text-slate-200 rounded-lg transition font-medium"
                 >
                   Back
                 </button>
@@ -534,7 +534,7 @@ function ExerciseForm({
                 value={(userEntry[field.id] as string) || ''}
                 onChange={(e) => onFieldChange(field.id, e.target.value)}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 maxLength={field.maxLength}
               />
             )}
@@ -544,7 +544,7 @@ function ExerciseForm({
                 value={(userEntry[field.id] as string) || ''}
                 onChange={(e) => onFieldChange(field.id, e.target.value)}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 h-32 resize-none"
+                className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 h-32 resize-none"
                 maxLength={field.maxLength}
               />
             )}

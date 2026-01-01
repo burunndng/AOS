@@ -309,7 +309,7 @@ export default function BigMindProcessWizard({
                     className={`p-3 rounded-md border cursor-pointer transition ${
                       selectedVoice === voice.name
                         ? 'border-amber-400 bg-amber-400/10'
-                        : 'border-slate-600 bg-slate-700/30 hover:border-slate-500'
+                        : 'border-neutral-600 bg-neutral-700/30 hover:border-neutral-500'
                     }`}
                   >
                     <div className="font-semibold text-slate-100">{voice.name}</div>
@@ -324,7 +324,7 @@ export default function BigMindProcessWizard({
                   value={newVoiceName}
                   onChange={(e) => setNewVoiceName(e.target.value)}
                   placeholder="Name a new voice..."
-                  className="flex-1 bg-slate-900/50 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="flex-1 bg-neutral-900/50 border border-neutral-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                   onKeyDown={(e) => e.key === 'Enter' && handleAddVoice()}
                 />
                 <button
@@ -336,7 +336,7 @@ export default function BigMindProcessWizard({
               </div>
             </div>
 
-            <div className="bg-slate-700/30 border border-slate-600 rounded-md p-4">
+            <div className="bg-neutral-700/30 border border-neutral-600 rounded-md p-4">
               <p className="text-slate-400 text-sm">
                 <strong>Tip:</strong> Start by exploring what's calling for attention. Think about a situation, feeling, or inner tension you're experiencing.
               </p>
@@ -350,10 +350,10 @@ export default function BigMindProcessWizard({
         return (
           <div className="flex flex-col h-full space-y-4">
             {/* Conversation pane */}
-            <div className="flex-1 overflow-y-auto space-y-4 bg-slate-900/50 rounded-md p-4">
+            <div className="flex-1 overflow-y-auto space-y-4 bg-neutral-900/50 rounded-md p-4">
               {/* Provider indicator */}
               <div className="flex justify-center">
-                <div className="bg-slate-700/60 border border-slate-600 rounded-full px-3 py-1 text-xs text-slate-400 flex items-center gap-1">
+                <div className="bg-neutral-700/60 border border-neutral-600 rounded-full px-3 py-1 text-xs text-slate-400 flex items-center gap-1">
                   {selectedProvider === 'groq' ? <Zap size={10} /> : null}
                   Using {selectedProvider === 'groq' ? 'Groq' : 'Google'} AI
                 </div>
@@ -373,7 +373,7 @@ export default function BigMindProcessWizard({
                       className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
                         msg.role === 'user'
                           ? 'bg-amber-600/40 border border-amber-500/50 text-slate-100'
-                          : 'bg-slate-700/60 border border-slate-600 text-slate-200'
+                          : 'bg-neutral-700/60 border border-neutral-600 text-slate-200'
                       }`}
                     >
                       {msg.voiceName && msg.role === 'user' && (
@@ -389,7 +389,7 @@ export default function BigMindProcessWizard({
               )}
               {isStreaming && (
                 <div className="flex justify-start">
-                  <div className="bg-slate-700/60 border border-slate-600 px-4 py-2 rounded-lg text-slate-300 animate-pulse">
+                  <div className="bg-neutral-700/60 border border-neutral-600 px-4 py-2 rounded-lg text-slate-300 animate-pulse">
                     Guide is responding...
                   </div>
                 </div>
@@ -404,7 +404,7 @@ export default function BigMindProcessWizard({
                   <select
                     value={selectedVoice || ''}
                     onChange={(e) => setSelectedVoice(e.target.value)}
-                    className="bg-slate-900/50 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="bg-neutral-900/50 border border-neutral-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     {(session.voices || []).map(voice => (
                       <option key={voice.id} value={voice.name}>
@@ -426,7 +426,7 @@ export default function BigMindProcessWizard({
                     }}
                     placeholder="Speak your truth here..."
                     rows={3}
-                    className="flex-1 bg-slate-900/50 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-none"
+                    className="flex-1 bg-neutral-900/50 border border-neutral-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-none"
                   />
                   <button
                     onClick={handleSendMessage}
@@ -459,7 +459,7 @@ export default function BigMindProcessWizard({
 
                 <div>
                   <h3 className="text-lg font-semibold text-slate-100 mb-3">Witness Perspective</h3>
-                  <div className="bg-slate-700/40 border border-slate-600 rounded-md p-4">
+                  <div className="bg-neutral-700/40 border border-neutral-600 rounded-md p-4">
                     <p className="text-slate-200">{session.summary.witnessPerspective}</p>
                   </div>
                 </div>
@@ -483,7 +483,7 @@ export default function BigMindProcessWizard({
                       {session.summary.recommendedPractices.map((practice, idx) => (
                         <div
                           key={idx}
-                          className="bg-slate-700/30 border border-slate-600 rounded-md p-3 flex justify-between items-start gap-3"
+                          className="bg-neutral-700/30 border border-neutral-600 rounded-md p-3 flex justify-between items-start gap-3"
                         >
                           <div>
                             <p className="font-semibold text-slate-100">{practice.practiceName}</p>
@@ -517,14 +517,14 @@ export default function BigMindProcessWizard({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
+      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <header className="p-4 border-b border-slate-700 flex justify-between items-center">
+        <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold font-mono tracking-tight text-amber-300">Big Mind Process</h2>
             <button
               onClick={() => setShowProviderSettings(!showProviderSettings)}
-              className="text-slate-400 hover:text-slate-200 p-1 rounded hover:bg-slate-700/50 transition"
+              className="text-slate-400 hover:text-slate-200 p-1 rounded hover:bg-neutral-700/50 transition"
               title="AI Provider Settings"
             >
               <Settings size={18} />
@@ -537,7 +537,7 @@ export default function BigMindProcessWizard({
 
         {/* Provider Settings */}
         {showProviderSettings && (
-          <div className="px-4 py-3 bg-slate-700/30 border-b border-slate-600">
+          <div className="px-4 py-3 bg-neutral-700/30 border-b border-neutral-600">
             <div className="flex items-center gap-4">
               <span className="text-sm font-medium text-slate-300">AI Provider:</span>
               <div className="flex gap-2">
@@ -550,8 +550,8 @@ export default function BigMindProcessWizard({
                       selectedProvider === provider
                         ? 'bg-amber-500 text-slate-900'
                         : available
-                        ? 'bg-slate-600 text-slate-200 hover:bg-slate-500'
-                        : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                        ? 'bg-neutral-600 text-slate-200 hover:bg-neutral-500'
+                        : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
                     }`}
                     title={error || `${provider === 'groq' ? 'Fast streaming responses' : 'Google AI'}`}
                   >
@@ -581,10 +581,10 @@ export default function BigMindProcessWizard({
                   idx === currentStageIndex
                     ? 'bg-amber-500/30 border border-amber-400 text-amber-200'
                     : idx < currentStageIndex
-                    ? 'bg-slate-700/50 border border-slate-600 text-slate-300 hover:border-slate-500 cursor-pointer'
+                    ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
                     : idx === currentStageIndex + 1
-                    ? 'bg-slate-700/50 border border-slate-600 text-slate-300 hover:border-slate-500 cursor-pointer'
-                    : 'bg-slate-900/50 border border-slate-700 text-slate-500 cursor-not-allowed'
+                    ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
+                    : 'bg-neutral-900/50 border border-neutral-700 text-slate-500 cursor-not-allowed'
                 }`}
               >
                 {STAGE_LABELS[stage]}
@@ -620,7 +620,7 @@ export default function BigMindProcessWizard({
         </main>
 
         {/* Footer */}
-        <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
+        <footer className="p-4 border-t border-neutral-700 flex justify-between items-center">
           <button onClick={() => onClose(session)} className="text-sm text-slate-400 hover:text-white transition">
             Save Draft & Close
           </button>
@@ -629,7 +629,7 @@ export default function BigMindProcessWizard({
               <button
                 onClick={() => handleStageTransition('prev')}
                 disabled={isLoading || isStreaming}
-                className="bg-slate-600 hover:bg-slate-700 disabled:opacity-50 text-white px-4 py-2 rounded-md font-medium flex items-center gap-2 transition"
+                className="bg-neutral-600 hover:bg-neutral-700 disabled:opacity-50 text-white px-4 py-2 rounded-md font-medium flex items-center gap-2 transition"
               >
                 <ArrowLeft size={16} /> Back
               </button>
