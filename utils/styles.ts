@@ -3,7 +3,7 @@
  * Updated with distinctive color personality and sophisticated interactions
  */
 
-import { colors } from '../design-tokens';
+import { colors } from '../theme';
 
 // Card styles - Atmospheric depth with module-aware accents
 export const cardClasses = {
