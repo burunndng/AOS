@@ -106,6 +106,42 @@ export default function App() {
     modals.setCustomizationModalPractice(null);
   };
 
+  // Shadow Tool Handlers
+  const onStart321 = useCallback(() => {
+    wizards.drafts.setDraft321(null);
+    setActiveWizardAndLink('321');
+  }, [wizards.drafts.setDraft321, setActiveWizardAndLink]);
+
+  const onResume321 = useCallback((id: string) => {
+    setActiveWizardAndLink('321', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartIFS = useCallback(() => {
+    wizards.drafts.setDraftIFS(null);
+    setActiveWizardAndLink('ifs');
+  }, [wizards.drafts.setDraftIFS, setActiveWizardAndLink]);
+
+  const onResumeIFS = useCallback((id: string) => {
+    setActiveWizardAndLink('ifs', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartMemoryRecon = useCallback(() => {
+    wizards.drafts.setDraftMemoryRecon(null);
+    setActiveWizardAndLink('memory-reconsolidation');
+  }, [wizards.drafts.setDraftMemoryRecon, setActiveWizardAndLink]);
+
+  const onResumeMemoryRecon = useCallback((id: string) => {
+    setActiveWizardAndLink('memory-reconsolidation', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartShadowJournal = useCallback(() => {
+    setActiveWizardAndLink('shadow-journaling');
+  }, [setActiveWizardAndLink]);
+
+  const onViewShadowSession = useCallback((session: any) => {
+    modals.setViewingShadowSession(session);
+  }, [modals.setViewingShadowSession]);
+
   const allPractices = Object.values(corePractices).flat();
 
   // Close mobile sidebar when tab is selected
@@ -213,6 +249,14 @@ export default function App() {
               updateJourneyProgress={() => {}}
               setHighlightPracticeId={() => {}}
               setLinkedInsightIdForBrowse={() => {}}
+              onStart321={onStart321}
+              onResume321={onResume321}
+              onStartIFS={onStartIFS}
+              onResumeIFS={onResumeIFS}
+              onStartMemoryRecon={onStartMemoryRecon}
+              onResumeMemoryRecon={onResumeMemoryRecon}
+              onStartShadowJournal={onStartShadowJournal}
+              onViewShadowSession={onViewShadowSession}
             />
           </Suspense>
         </div>
