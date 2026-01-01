@@ -326,10 +326,6 @@ export default function App() {
           // Data Props
           draft321={wizards.drafts.draft321}
           draftIFS={wizards.drafts.draftIFS}
-          handleSaveBioenergetics={wizards.handlers.handleSaveBioenergetics || (() => {})}
-          handleSaveMeditationWizard={wizards.handlers.handleSaveMeditationWizard || (() => {})}
-          draft321={wizards.drafts.draft321}
-          draftIFS={wizards.drafts.draftIFS}
           draftBias={wizards.drafts.draftBias}
           draftBiasFinder={wizards.drafts.draftBiasFinder}
           draftSO={wizards.drafts.draftSO}
