@@ -58,6 +58,8 @@ interface WizardRoutesProps {
   handleLaunchYangPractice: (practice: any) => void;
   handleLaunchYinPractice: (practice: any) => void;
   handleSaveSchemaSession: (session: any) => void;
+  handleSaveBioenergetics: (session: any) => void;
+  handleSaveMeditationWizard: (session: any) => void;
   // State and data
   draft321: any;
   draftIFS: any;
@@ -310,16 +312,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <BioenergeneticsWizard
           onClose={() => navigateBack()}
-          onSessionSave={(session) => {
-            try {
-              const existing = localStorage.getItem('bioenergeneticsSessions');
-              const sessions: any[] = existing ? JSON.parse(existing) : [];
-              sessions.push(session);
-              localStorage.setItem('bioenergeneticsSessions', JSON.stringify(sessions));
-            } catch (error) {
-              console.error('Failed to save bioenergetics session:', error);
-            }
-          }}
+          onSessionSave={handleSaveBioenergetics}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -328,6 +321,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <MeditationWizard
           onClose={() => navigateBack()}
+          onSessionSave={handleSaveMeditationWizard}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
