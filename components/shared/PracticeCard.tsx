@@ -20,7 +20,7 @@ export const PracticeCard = memo(function PracticeCard({
   return (
     <div
       id={`practice-${practice.id}`}
-      className={`card-luminous-hover bg-slate-800/50 border border-slate-800 border-l-4 ${moduleBorderColor} rounded-r-lg p-4 flex flex-col justify-between cursor-pointer ${isHighlighted ? 'ring-2 ring-accent shadow-glow-lg' : ''}`}
+      className={`card-glass-interactive border-l-4 ${moduleBorderColor} p-4 flex flex-col justify-between cursor-pointer ${isHighlighted ? 'ring-2 ring-accent shadow-lg shadow-accent/20' : ''}`}
       onClick={() => onSelect(practice)}
     >
       <div>

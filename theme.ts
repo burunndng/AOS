@@ -5,8 +5,51 @@
  * Each module embodies its domain through color, atmosphere, and character
  */
 
+// Base Color Palette (merged from design-tokens.ts)
+export const colors = {
+  neutral: {
+    950: '#0a0a0a',
+    900: '#1a1a1a',
+    800: '#2d2d2d',
+    700: '#3f3f3f',
+    600: '#525252',
+    500: '#737373',
+    400: '#a3a3a3',
+    300: '#d4d4d4',
+    100: '#f5f5f5',
+  },
+  accent: {
+    blue: { 500: '#3b82f6', 400: '#60a5fa' },
+    cyan: { 500: '#06b6d4', 400: '#22d3ee' },
+    purple: { 500: '#a855f7', 400: '#c084fc' },
+    violet: { 500: '#8b5cf6', 400: '#a78bfa' },
+    emerald: { 500: '#10b981', 400: '#34d399' },
+    green: { 500: '#22c55e', 400: '#4ade80' },
+    amber: { 500: '#f59e0b', 400: '#fbbf24' },
+    orange: { 500: '#f97316', 400: '#fb923c' },
+    yellow: { 500: '#eab308', 400: '#facc15' },
+    teal: { 500: '#14b8a6', 400: '#2dd4bf' },
+    indigo: { 500: '#6366f1', 400: '#818cf8' },
+    fuchsia: { 500: '#d946ef', 400: '#e879f9' },
+    sky: { 500: '#0ea5e9', 400: '#38bdf8' },
+  },
+  modules: {
+    mind: { primary: '#22d3ee', bg: 'rgba(34, 211, 238, 0.2)', border: 'rgba(34, 211, 238, 0.3)', text: '#22d3ee' },
+    shadow: { primary: '#c084fc', bg: 'rgba(192, 132, 252, 0.2)', border: 'rgba(192, 132, 252, 0.3)', text: '#c084fc' },
+    body: { primary: '#fb923c', bg: 'rgba(251, 146, 60, 0.2)', border: 'rgba(251, 146, 60, 0.3)', text: '#fb923c' },
+    spirit: { primary: '#facc15', bg: 'rgba(250, 204, 21, 0.2)', border: 'rgba(250, 204, 21, 0.3)', text: '#facc15' },
+  }
+};
+
+export const shadows = {
+  sm: '0 4px 12px rgba(0, 0, 0, 0.4)',
+  md: '0 8px 32px rgba(0, 0, 0, 0.7)',
+  lg: '0 16px 48px rgba(0, 0, 0, 0.9)',
+  glow: '0 0 24px rgba(255, 255, 255, 0.03)',
+};
+
 export const theme = {
-  // Background colors - Deep cosmic blacks with subtle depth
+  // ... existing background ...
   background: {
     base: 'neutral-950',
     elevated: 'neutral-900/60',
@@ -14,10 +57,9 @@ export const theme = {
     cosmic: 'linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%)',
   },
 
-  // Module-specific color system - Each domain has meaningful character
+  // Module-specific color system
   modules: {
     mind: {
-      // Cool cyans/blues - Clarity, intellect, mental space
       primary: 'cyan-400',
       primaryHex: '#22d3ee',
       secondary: '#0ea5e9',
@@ -31,7 +73,6 @@ export const theme = {
       label: 'Mind',
     },
     shadow: {
-      // Deep purples/violets - Mystery, depth, unconscious
       primary: 'purple-400',
       primaryHex: '#c084fc',
       secondary: '#a855f7',
@@ -45,7 +86,6 @@ export const theme = {
       label: 'Shadow',
     },
     body: {
-      // Warm oranges/ambers - Vitality, grounding, physical presence
       primary: 'orange-400',
       primaryHex: '#fb923c',
       secondary: '#f97316',
@@ -59,7 +99,6 @@ export const theme = {
       label: 'Body',
     },
     spirit: {
-      // Ethereal gold/teal - Illumination, transcendence, connection
       primary: 'yellow-400',
       primaryHex: '#facc15',
       secondary: '#14b8a6',
@@ -74,30 +113,31 @@ export const theme = {
     },
   },
 
-  // Text colors - High contrast with warmth
-  text: {
-    primary: 'neutral-50',
-    secondary: 'neutral-400',
-    accent: 'neutral-200',
-    muted: 'neutral-500',
+  // Additional accent colors (merged from design-tokens.ts)
+  accents: {
+    indigo: { primary: '#6366f1', border: 'rgba(99, 102, 241, 0.3)', bg: 'rgba(49, 46, 129, 0.2)' },
+    teal: { primary: '#14b8a6', border: 'rgba(20, 184, 166, 0.3)', bg: 'rgba(19, 78, 74, 0.2)' },
+    fuchsia: { primary: '#d946ef', border: 'rgba(217, 70, 239, 0.3)', bg: 'rgba(112, 26, 117, 0.2)' },
+    sky: { primary: '#0ea5e9', border: 'rgba(14, 165, 233, 0.3)', bg: 'rgba(12, 74, 110, 0.2)' },
+    emerald: { primary: '#10b981', border: 'rgba(16, 185, 129, 0.3)', bg: 'rgba(5, 46, 22, 0.2)' },
   },
 
-  // Card styles - Atmospheric depth with subtle glow
-  card: {
-    base: 'bg-neutral-900/50 backdrop-blur-md',
-    border: 'border border-neutral-800/50',
-    shadow: 'shadow-[0_8px_32px_rgba(0,0,0,0.7)]',
-    shadowHover: 'hover:shadow-[0_16px_48px_rgba(0,0,0,0.9)]',
-    transition: 'transition-all duration-500 ease-out',
-    hover: 'hover:-translate-y-1',
-    glow: 'shadow-[0_0_24px_rgba(255,255,255,0.03)]',
+  // Shadows (merged from design-tokens.ts)
+  shadows: {
+    sm: '0 4px 12px rgba(0, 0, 0, 0.4)',
+    md: '0 8px 32px rgba(0, 0, 0, 0.7)',
+    lg: '0 16px_48px_rgba(0,0,0,0.9)',
+    glow: '0 0 24px rgba(255,255,255,0.03)',
   },
 
-  // Button styles - Sophisticated with personality
-  button: {
-    primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 border border-neutral-600/50 shadow-lg hover:shadow-2xl transform hover:scale-[1.03] backdrop-blur-sm',
-    secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 border border-neutral-700/40 backdrop-blur-sm',
-    ghost: 'bg-transparent hover:bg-neutral-800/30 border border-transparent hover:border-neutral-700/40',
+  // Spacing (merged from design-tokens.ts)
+  spacing: {
+    xs: '0.25rem', // 4px
+    sm: '0.5rem',  // 8px
+    md: '0.75rem', // 12px
+    lg: '1rem',    // 16px
+    xl: '1.5rem',   // 24px
+    '2xl': '2rem',  // 32px
   },
 
   // Animation classes - Enhanced with sophistication
