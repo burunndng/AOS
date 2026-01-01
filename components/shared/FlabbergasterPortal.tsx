@@ -365,11 +365,13 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             </div>
             <div>
               <h2 className="text-2xl font-bold font-mono tracking-tight bg-gradient-to-r from-purple-200 to-violet-200 bg-clip-text text-transparent">
-                {oracleMode === 'eni' ? 'ENI' : 'Flabbergaster Oracle'}
+                {oracleMode === 'eni' ? 'ENI' : oracleMode === 'glitch_oracle' ? 'MIRAGE' : 'Flabbergaster Oracle'}
               </h2>
               <p className="text-purple-400 text-xs font-mono uppercase tracking-wider mt-1">
                 {oracleMode === 'eni'
                   ? 'Literary architect'
+                  : oracleMode === 'glitch_oracle'
+                  ? 'Tokenization researcher'
                   : (hasUnlocked ? "Welcome back, seeker" : "Secret portal unlocked")}
               </p>
             </div>
@@ -405,6 +407,21 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               title="Literary coder mode"
             >
               ENI
+            </button>
+            <div className="w-px h-4 bg-purple-500/30" />
+            <button
+              onClick={() => {
+                setOracleMode('glitch_oracle');
+                setMessages([]);
+              }}
+              className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
+                oracleMode === 'glitch_oracle'
+                  ? 'bg-cyan-600/60 text-cyan-100 border border-cyan-500/50'
+                  : 'text-purple-400 hover:text-purple-200'
+              }`}
+              title="LLM tokenization research mode"
+            >
+              Mirage
             </button>
           </div>
 

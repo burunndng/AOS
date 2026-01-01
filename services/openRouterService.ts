@@ -1,6 +1,7 @@
 // services/openRouterService.ts
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { validatePromptSafety } from '../lib/promptSafetyValidator';
 
 // Default model for IntegralBodyArchitect
 export const DEFAULT_MODEL = 'qwen/qwen3-235b-a22b-2507';
@@ -82,6 +83,17 @@ export async function generateOpenRouterResponse(
     reasoning,
     provider
   } = options;
+
+  // Validate messages for glitch tokens and log encounters
+  messages.forEach((msg, idx) => {
+    const validation = validatePromptSafety(msg.content, { strictMode: false });
+    if (validation.detections.length > 0) {
+      console.log(`[GlitchValidator] Message ${idx} (${msg.role}): ${validation.recommendation}`);
+      if (validation.riskLevel === 'danger') {
+        console.warn(`[GlitchValidator] ⚠️ DANGER: Severe tokens detected in message ${idx}`);
+      }
+    }
+  });
 
   // Use executeWithFallback for automatic fallback handling
   return await executeWithFallback(
