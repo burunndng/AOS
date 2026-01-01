@@ -171,40 +171,51 @@ code, pre, .font-mono {
   mix-blend-mode: overlay;
 }
 
-/* Enhanced Glass-morphism Cards */
+/* Enhanced Glass-morphism Cards - Mystical Editorial */
 .card-glass {
-  background: rgba(23, 23, 23, 0.5);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(64, 64, 64, 0.25);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7),
-              0 0 24px rgba(255, 255, 255, 0.02);
+  background: rgba(23, 23, 23, 0.45);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--border-base);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6),
+              inset 0 1px 1px rgba(255, 255, 255, 0.03);
   transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0.75rem;
 }
 
-.card-glass:hover {
-  background: rgba(38, 38, 38, 0.65);
-  border-color: rgba(115, 115, 115, 0.4);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9),
-              0 0 36px rgba(255, 255, 255, 0.04);
-  transform: translateY(-3px);
+.card-glass-interactive {
+  composes: card-glass;
+  cursor: pointer;
 }
 
-/* Sophisticated Buttons */
+.card-glass-interactive:hover {
+  background: rgba(38, 38, 38, 0.6);
+  border-color: var(--border-hover);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8),
+              0 0 32px rgba(255, 255, 255, 0.04);
+  transform: translateY(-4px) scale(1.01);
+}
+
+.card-glass-interactive:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* Sophisticated Buttons - Luminous Style */
 .btn-luminous {
-  background: linear-gradient(135deg, rgba(38, 38, 38, 0.7), rgba(26, 26, 26, 0.6));
-  border: 1px solid rgba(64, 64, 64, 0.5);
-  color: #e5e5e5;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5),
+  background: linear-gradient(135deg, rgba(45, 45, 45, 0.7), rgba(20, 20, 25, 0.6));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4),
               inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  border-radius: 0.5rem;
 }
 
 .btn-luminous:hover {
-  border-color: rgba(115, 115, 115, 0.7);
-  background: linear-gradient(135deg, rgba(64, 64, 64, 0.8), rgba(45, 45, 45, 0.7));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7),
-              0 0 16px rgba(255, 255, 255, 0.06),
+  border-color: rgba(192, 132, 252, 0.4);
+  background: linear-gradient(135deg, rgba(64, 64, 64, 0.8), rgba(30, 30, 35, 0.7));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6),
+              0 0 20px rgba(192, 132, 252, 0.15),
               inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #fff;
   transform: translateY(-1px) scale(1.02);
