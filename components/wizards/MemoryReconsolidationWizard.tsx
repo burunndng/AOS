@@ -1116,7 +1116,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
+      <div className="bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
         <div className="p-6 border-b border-neutral-700 flex items-center justify-between">
           <div className="flex-1">
             <h2 className="text-2xl font-bold text-slate-100">Memory Reconsolidation</h2>
