@@ -116,7 +116,7 @@ const PracticeTypeSelector = ({
         </label>
         
         {showInfo && (
-          <div className="mb-3 p-3 bg-slate-900/50 border border-slate-700 rounded-md text-xs text-slate-300 space-y-2 animate-fade-in">
+          <div className="mb-3 p-3 bg-neutral-900/50 border border-neutral-700 rounded-md text-xs text-slate-300 space-y-2 animate-fade-in">
             {PRACTICE_TYPES.find(pt => pt.name === showInfo) && (() => {
               const info = PRACTICE_TYPES.find(pt => pt.name === showInfo)!;
               return (
@@ -145,7 +145,7 @@ const PracticeTypeSelector = ({
               className={`p-2 rounded-md text-sm font-medium transition text-left ${
                 selected === pt.name 
                   ? 'bg-accent text-slate-900' 
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                  : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'
               }`}
             >
               <div className="font-semibold">{pt.name}</div>
@@ -395,7 +395,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
       case 'DEFINE':
         return (
           <div className="space-y-6">
-            <div className="bg-slate-900/40 border border-slate-700 p-4 rounded-md text-sm text-slate-300">
+            <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
                 <p className="font-semibold mb-2">What is an "Intention" for Somatic Practice?</p>
                 <p>It's your desired inner state or physical outcome. Instead of just "exercise," think about what you want to **feel** or **release**. Examples: "To feel more grounded," "to release tension in my neck," "to cultivate energetic flow."</p>
             </div>
@@ -414,7 +414,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                             <button
                                 key={preset.name}
                                 onClick={() => handlePresetSelect(preset)}
-                                className="p-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 hover:border-accent transition text-left"
+                                className="p-3 bg-neutral-700/50 hover:bg-neutral-700 rounded-lg border border-neutral-600 hover:border-accent transition text-left"
                             >
                                 <p className="text-sm font-medium text-slate-200">{preset.name}</p>
                                 <p className="text-xs text-slate-400 mt-1">{preset.description}</p>
@@ -459,7 +459,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
 
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Your Specific Intention</label>
-                <textarea value={intention} onChange={e => setIntention(e.target.value)} rows={3} placeholder="e.g., 'To feel more grounded and release tension in my shoulders'" className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent" />
+                <textarea value={intention} onChange={e => setIntention(e.target.value)} rows={3} placeholder="e.g., 'To feel more grounded and release tension in my shoulders'" className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent" />
             </div>
 
             {suggestedType && suggestedType !== practiceType && (
@@ -485,19 +485,19 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             </div>
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Focus Area</label>
-                <select value={focusArea} onChange={e => setFocusArea(e.target.value)} className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100">
+                <select value={focusArea} onChange={e => setFocusArea(e.target.value)} className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100">
                     {FOCUS_AREAS.map(area => <option key={area} value={area}>{area}</option>)}
                 </select>
             </div>
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Pacing</label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {PACING_OPTIONS.map(opt => <button key={opt.value} onClick={() => setPacing(opt.value)} className={`p-2 rounded-md text-sm font-medium transition ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>{opt.label}</button>)}
+                    {PACING_OPTIONS.map(opt => <button key={opt.value} onClick={() => setPacing(opt.value)} className={`p-2 rounded-md text-sm font-medium transition ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'}`}>{opt.label}</button>)}
                 </div>
             </div>
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Duration: {duration} minutes</label>
-                <input type="range" min="5" max="30" step="5" value={duration} onChange={e => setDuration(parseInt(e.target.value, 10))} className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-accent" />
+                <input type="range" min="5" max="30" step="5" value={duration} onChange={e => setDuration(parseInt(e.target.value, 10))} className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent" />
             </div>
           </div>
         );
@@ -535,7 +535,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     </div>
                 )}
 
-                <div className="bg-slate-900/50 p-4 rounded-lg border border-slate-700 max-h-64 overflow-y-auto">
+                <div className="bg-neutral-900/50 p-4 rounded-lg border border-neutral-700 max-h-64 overflow-y-auto">
                     {practice.script.map((segment, i) => (
                         <p key={i} className="text-slate-300 mb-3 text-sm leading-relaxed">{segment.instruction} <span className="text-slate-500 text-xs">({segment.duration_seconds}s)</span></p>
                     ))}
@@ -551,10 +551,10 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 )}
                 
                 <div className="flex gap-2">
-                    <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-slate-700 hover:bg-slate-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
+                    <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
                     {audioBase64 && <>
                         <button onClick={togglePlayback} className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
-                        <button onClick={handleDownload} className="bg-slate-600 hover:bg-slate-700 text-white p-2 rounded-md"><Download size={20}/></button>
+                        <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
                     </>}
                 </div>
               </div>
@@ -564,8 +564,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-        <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-            <header className="p-4 border-b border-slate-700 flex justify-between items-center">
+        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+            <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
                 <h2 className="text-2xl font-bold font-mono tracking-tight text-accent flex items-center gap-2"><Activity /> Somatic Practice Generator</h2>
                 <button onClick={onClose} className="text-slate-500 hover:text-slate-300"><X size={24} /></button>
             </header>
@@ -580,7 +580,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 )}
                 {renderContent()}
             </main>
-            <footer className="p-4 border-t border-slate-700 flex justify-between items-center">
+            <footer className="p-4 border-t border-neutral-700 flex justify-between items-center">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Cancel</button>
                 {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
                 {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium touch-target">Save Practice</button>}

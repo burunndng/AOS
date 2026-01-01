@@ -232,15 +232,15 @@ export default function BioenergeneticsSubWizard({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-slate-900 rounded-none sm:rounded-2xl w-full h-full sm:h-[90vh] sm:max-w-7xl overflow-hidden border-0 sm:border border-slate-700/80 shadow-2xl flex flex-col relative">
+    <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-neutral-900 rounded-none sm:rounded-2xl w-full h-full sm:h-[90vh] sm:max-w-7xl overflow-hidden border-0 sm:border border-neutral-700/80 shadow-2xl flex flex-col relative">
         
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/50 p-4 sm:p-6 flex-shrink-0 z-20">
+        <div className="flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-neutral-700/50 p-4 sm:p-6 flex-shrink-0 z-20">
           <div className="flex items-center gap-4">
             <button
               onClick={onBack}
-              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full -ml-2"
+              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-neutral-800 rounded-full -ml-2"
               aria-label="Back"
             >
               <ArrowLeft size={24} />
@@ -263,7 +263,7 @@ export default function BioenergeneticsSubWizard({
             {wizardStep === 'practice' && (
               <button 
                 onClick={() => setIsFocusMode(!isFocusMode)}
-                className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 transition-colors border border-slate-700"
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 transition-colors border border-neutral-700"
               >
                 {isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                 {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
@@ -273,7 +273,7 @@ export default function BioenergeneticsSubWizard({
             {/* Mobile Chat Toggle */}
             <button 
               onClick={() => setIsMobileChatOpen(!isMobileChatOpen)}
-              className="sm:hidden p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-full relative"
+              className="sm:hidden p-2 text-slate-300 hover:text-white hover:bg-neutral-800 rounded-full relative"
             >
               <MessageCircle size={24} />
               {chatMessages.length > 1 && (
@@ -283,7 +283,7 @@ export default function BioenergeneticsSubWizard({
 
             <button
               onClick={onBack}
-              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full"
+              className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-neutral-800 rounded-full"
               aria-label="Close"
             >
               <X size={24} />
@@ -299,7 +299,7 @@ export default function BioenergeneticsSubWizard({
             
             {/* Navigation Tabs */}
             {wizardStep !== 'summary' && (
-              <div className="flex border-b border-slate-700/50 bg-slate-900/50 flex-shrink-0 overflow-x-auto">
+              <div className="flex border-b border-neutral-700/50 bg-neutral-900/50 flex-shrink-0 overflow-x-auto">
                 {['explanation', 'before', 'guided'].map((tab) => (
                   <button
                     key={tab}
@@ -336,13 +336,13 @@ export default function BioenergeneticsSubWizard({
                       </p>
                       <div className="flex flex-wrap gap-2 pt-2">
                         {practice.explanation.benefits.slice(0, 3).map((benefit, idx) => (
-                          <span key={idx} className="bg-slate-800/60 border border-slate-700/50 rounded-full px-3 py-1 text-xs text-slate-300 flex items-center gap-1.5">
+                          <span key={idx} className="bg-neutral-800/60 border border-neutral-700/50 rounded-full px-3 py-1 text-xs text-slate-300 flex items-center gap-1.5">
                             <Check size={12} className="text-accent" /> {benefit}
                           </span>
                         ))}
                       </div>
                     </div>
-                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-6 flex justify-center shadow-lg w-full md:w-auto">
+                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-neutral-700/50 rounded-2xl p-6 flex justify-center shadow-lg w-full md:w-auto">
                       {React.createElement(getSilhouetteComponent(practice.id), {
                         size: 140,
                         className: 'text-accent drop-shadow-glow'
@@ -351,7 +351,7 @@ export default function BioenergeneticsSubWizard({
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-slate-800/30 border border-slate-700/50 rounded-xl p-5">
+                    <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-xl p-5">
                       <h4 className="font-semibold text-slate-200 mb-3 flex items-center gap-2">
                         <Clock size={18} className="text-sky-400" /> 
                         Mechanism
@@ -360,7 +360,7 @@ export default function BioenergeneticsSubWizard({
                         {practice.explanation.mechanism}
                       </p>
                     </div>
-                    <div className="bg-slate-800/30 border border-slate-700/50 rounded-xl p-5">
+                    <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-xl p-5">
                       <h4 className="font-semibold text-slate-200 mb-3 flex items-center gap-2">
                         <Clock size={18} className="text-amber-400" /> 
                         When to Use
@@ -374,7 +374,7 @@ export default function BioenergeneticsSubWizard({
                   <div className="flex justify-center pt-4">
                     <button
                       onClick={() => setActiveTab('before')}
-                      className="group flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-8 rounded-xl transition-all border border-slate-700"
+                      className="group flex items-center gap-2 bg-neutral-800 hover:bg-neutral-700 text-white font-semibold py-3 px-8 rounded-xl transition-all border border-neutral-700"
                     >
                       Next: Safety Check <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
                     </button>
@@ -404,7 +404,7 @@ export default function BioenergeneticsSubWizard({
                     <h3 className="text-xl font-bold text-slate-100 mb-4 flex items-center gap-2">
                       <Shield size={20} className="text-emerald-400" /> Safety Checklist
                     </h3>
-                    <div className="space-y-3 bg-slate-800/30 p-6 rounded-xl border border-slate-700/50">
+                    <div className="space-y-3 bg-neutral-800/30 p-6 rounded-xl border border-neutral-700/50">
                       {[
                         "You're not in acute crisis or severe dissociation",
                         "You're not pregnant (unless practice is explicitly safe)",
@@ -413,7 +413,7 @@ export default function BioenergeneticsSubWizard({
                       ].map((item, idx) => (
                         <label key={idx} className="flex items-start gap-3 cursor-pointer group">
                           <div className="relative flex items-center mt-0.5">
-                            <input type="checkbox" className="peer w-5 h-5 rounded border-slate-600 bg-slate-800 text-accent focus:ring-accent/50 transition-all" defaultChecked />
+                            <input type="checkbox" className="peer w-5 h-5 rounded border-neutral-600 bg-neutral-800 text-accent focus:ring-accent/50 transition-all" defaultChecked />
                           </div>
                           <span className="text-slate-300 group-hover:text-slate-200 transition-colors text-sm">{item}</span>
                         </label>
@@ -456,7 +456,7 @@ export default function BioenergeneticsSubWizard({
                   ) : (
                     <>
                       {/* Timer & Progress Bar */}
-                      <div className="mb-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 sticky top-0 z-10 backdrop-blur-md">
+                      <div className="mb-6 bg-neutral-800/50 rounded-xl p-4 border border-neutral-700/50 sticky top-0 z-10 backdrop-blur-md">
                         <div className="flex items-center justify-between mb-3">
                           <span className="text-sm font-medium text-slate-300">
                             Step {currentPracticeStep + 1} of {practice.steps.length}
@@ -466,7 +466,7 @@ export default function BioenergeneticsSubWizard({
                             {formatTime(elapsedSeconds)}
                           </div>
                         </div>
-                        <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div className="h-2 bg-neutral-700 rounded-full overflow-hidden">
                           <div 
                             className="h-full bg-accent transition-all duration-500 ease-out"
                             style={{ width: `${((currentPracticeStep + 1) / practice.steps.length) * 100}%` }}
@@ -487,7 +487,7 @@ export default function BioenergeneticsSubWizard({
                                   {practice.steps[currentPracticeStep].instructions}
                                 </p>
                                 
-                                <div className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 mb-6">
+                                <div className="bg-neutral-800/40 border border-neutral-700/50 rounded-xl p-5 mb-6">
                                   <h5 className="font-semibold text-teal-300 mb-3 flex items-center gap-2">
                                     <Activity size={18} /> Body Cues
                                   </h5>
@@ -521,7 +521,7 @@ export default function BioenergeneticsSubWizard({
                               
                               {/* Visual */}
                               <div className="flex-shrink-0 flex justify-center items-start">
-                                <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl p-8 sticky top-4">
+                                <div className="bg-neutral-800/30 border border-neutral-700/50 rounded-2xl p-8 sticky top-4">
                                   {React.createElement(getSilhouetteComponent(practice.id), {
                                     size: 180,
                                     className: 'text-accent/80'
@@ -534,11 +534,11 @@ export default function BioenergeneticsSubWizard({
                       </div>
 
                       {/* Controls Footer */}
-                      <div className="mt-6 pt-6 border-t border-slate-800 flex items-center justify-between gap-4">
+                      <div className="mt-6 pt-6 border-t border-neutral-800 flex items-center justify-between gap-4">
                         <button
                           onClick={handlePrevStep}
                           disabled={currentPracticeStep === 0}
-                          className="px-6 py-3 rounded-xl font-medium flex items-center gap-2 transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="px-6 py-3 rounded-xl font-medium flex items-center gap-2 transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-slate-400 hover:bg-neutral-800 hover:text-white"
                         >
                           <ChevronLeft size={20} /> Previous
                         </button>
@@ -577,7 +577,7 @@ export default function BioenergeneticsSubWizard({
                     </p>
                   </div>
 
-                  <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 space-y-6">
+                  <div className="bg-neutral-800/40 border border-neutral-700/50 rounded-2xl p-6 space-y-6">
                     <div>
                       <label className="block text-sm font-semibold text-slate-300 mb-2">
                         How did it feel? (Notes)
@@ -588,7 +588,7 @@ export default function BioenergeneticsSubWizard({
                           setSessionData((prev) => ({ ...prev, userNotes: e.target.value }))
                         }
                         placeholder="I noticed warmth in my chest, trembling in my legs..."
-                        className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all h-24 resize-none"
+                        className="w-full bg-neutral-900/50 border border-neutral-700/50 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all h-24 resize-none"
                       />
                     </div>
 
@@ -608,7 +608,7 @@ export default function BioenergeneticsSubWizard({
                               sudsAtStart: parseInt(e.target.value)
                             }))
                           }
-                          className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
+                          className="w-full bg-neutral-900/50 border border-neutral-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
                         />
                       </div>
                       <div>
@@ -626,12 +626,12 @@ export default function BioenergeneticsSubWizard({
                               sudsAtEnd: parseInt(e.target.value)
                             }))
                           }
-                          className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
+                          className="w-full bg-neutral-900/50 border border-neutral-700/50 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-accent transition-all"
                         />
                       </div>
                     </div>
 
-                    <div className="bg-slate-900/30 rounded-xl p-4 border border-slate-700/30">
+                    <div className="bg-neutral-900/30 rounded-xl p-4 border border-neutral-700/30">
                       <label className="flex items-center gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -642,7 +642,7 @@ export default function BioenergeneticsSubWizard({
                               vibrationObserved: e.target.checked
                             }))
                           }
-                          className="w-5 h-5 rounded border-slate-600 bg-slate-800 text-accent focus:ring-accent/50"
+                          className="w-5 h-5 rounded border-neutral-600 bg-neutral-800 text-accent focus:ring-accent/50"
                         />
                         <span className="text-slate-300">I noticed spontaneous trembling or vibration</span>
                       </label>
@@ -652,7 +652,7 @@ export default function BioenergeneticsSubWizard({
                   <div className="flex gap-4 pt-4">
                     <button
                       onClick={onBack}
-                      className="flex-1 px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl transition border border-slate-700 hover:border-slate-600"
+                      className="flex-1 px-4 py-3 bg-neutral-800 hover:bg-neutral-700 text-slate-300 font-semibold rounded-xl transition border border-neutral-700 hover:border-neutral-600"
                     >
                       Discard
                     </button>
@@ -672,18 +672,18 @@ export default function BioenergeneticsSubWizard({
           <div className={`
             ${isFocusMode ? 'hidden' : 'hidden sm:flex'} 
             ${isMobileChatOpen ? 'fixed inset-0 z-50 flex' : ''}
-            sm:relative sm:w-[35%] lg:w-[30%] sm:flex flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur-md transition-all duration-300
+            sm:relative sm:w-[35%] lg:w-[30%] sm:flex flex-col border-l border-neutral-800 bg-neutral-900/95 backdrop-blur-md transition-all duration-300
           `}>
             
             {/* Mobile Header for Chat */}
             {isMobileChatOpen && (
-              <div className="sm:hidden flex items-center justify-between p-4 border-b border-slate-700/50 bg-slate-900">
+              <div className="sm:hidden flex items-center justify-between p-4 border-b border-neutral-700/50 bg-neutral-900">
                 <h3 className="font-bold text-white flex items-center gap-2">
                   <MessageCircle size={20} className="text-accent" /> AI Guide
                 </h3>
                 <button 
                   onClick={() => setIsMobileChatOpen(false)}
-                  className="p-2 text-slate-400 hover:text-white rounded-full bg-slate-800"
+                  className="p-2 text-slate-400 hover:text-white rounded-full bg-neutral-800"
                 >
                   <X size={20} />
                 </button>
@@ -691,7 +691,7 @@ export default function BioenergeneticsSubWizard({
             )}
 
             {/* Desktop Header */}
-            <div className="hidden sm:flex border-b border-slate-700/50 p-4 items-center gap-3 bg-slate-900/50">
+            <div className="hidden sm:flex border-b border-neutral-700/50 p-4 items-center gap-3 bg-neutral-900/50">
               <div className="p-2 bg-accent/10 rounded-lg">
                 <MessageCircle size={20} className="text-accent" />
               </div>
@@ -702,7 +702,7 @@ export default function BioenergeneticsSubWizard({
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-slate-950/30">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-neutral-950/30">
               {chatMessages.map((msg, idx) => (
                 <div
                   key={idx}
@@ -711,7 +711,7 @@ export default function BioenergeneticsSubWizard({
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
                       msg.role === 'bot'
-                        ? 'bg-slate-800 border border-slate-700/50 text-slate-200 rounded-tl-none'
+                        ? 'bg-neutral-800 border border-neutral-700/50 text-slate-200 rounded-tl-none'
                         : 'bg-accent text-slate-900 font-medium rounded-tr-none'
                     }`}
                   >
@@ -724,14 +724,14 @@ export default function BioenergeneticsSubWizard({
 
             {/* Quick Suggestions */}
             {chatMessages.length <= 2 && (
-              <div className="p-4 bg-slate-900/50 border-t border-slate-800">
+              <div className="p-4 bg-neutral-900/50 border-t border-neutral-800">
                 <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">Suggested Questions</p>
                 <div className="space-y-2">
                   {universalChatbotQueries.slice(0, 3).map((query, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleQuickReply(query.text)}
-                      className="w-full text-left text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 rounded-lg px-3 py-2.5 transition-colors flex items-center gap-2"
+                      className="w-full text-left text-xs bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 hover:border-neutral-600 text-slate-300 rounded-lg px-3 py-2.5 transition-colors flex items-center gap-2"
                     >
                       {query.icon} {query.text}
                     </button>
@@ -741,7 +741,7 @@ export default function BioenergeneticsSubWizard({
             )}
 
             {/* Input Area */}
-            <div className="p-4 border-t border-slate-800 bg-slate-900">
+            <div className="p-4 border-t border-neutral-800 bg-neutral-900">
               <div className="flex gap-2 relative">
                 <input
                   type="text"
@@ -755,12 +755,12 @@ export default function BioenergeneticsSubWizard({
                   }}
                   placeholder="Ask a question..."
                   disabled={isChatLoading}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-4 pr-12 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all disabled:opacity-50"
+                  className="w-full bg-neutral-950 border border-neutral-700 rounded-xl pl-4 pr-12 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50 transition-all disabled:opacity-50"
                 />
                 <button
                   onClick={handleChatSubmit}
                   disabled={isChatLoading || !chatInput.trim()}
-                  className="absolute right-1.5 top-1.5 bottom-1.5 aspect-square bg-slate-800 hover:bg-accent hover:text-slate-900 disabled:bg-slate-800 disabled:text-slate-600 text-slate-400 rounded-lg transition-all flex items-center justify-center"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 aspect-square bg-neutral-800 hover:bg-accent hover:text-slate-900 disabled:bg-neutral-800 disabled:text-slate-600 text-slate-400 rounded-lg transition-all flex items-center justify-center"
                 >
                   {isChatLoading ? (
                     <Loader size={16} className="animate-spin" />
