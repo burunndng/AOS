@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> Configuration for Claude Code working on AOS (Aura Integrated Liminality Platform)
+> Configuration for Claude Code working on AOS (Aura OS Integral Life Practice Platform)
 
 ## 30-Second Onboarding
 
