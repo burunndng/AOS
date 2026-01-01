@@ -38,8 +38,8 @@ export const MasteryRing: React.FC<MasteryRingProps> = ({
   size = 'md',
   moduleColor,
 }) => {
-  const tierColor = tierColors[tier];
-  const config = sizeConfig[size];
+  const tierColor = tierColors[tier] || tierColors.bronze; // Fallback to bronze if tier is invalid
+  const config = sizeConfig[size] || sizeConfig.md; // Fallback to md if size is invalid
 
   return (
     <div

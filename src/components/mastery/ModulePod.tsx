@@ -49,6 +49,9 @@ export const ModulePod: React.FC<ModulePodProps> = ({
     ? Math.round((mastery.questionsCorrect / mastery.questionsAttempted) * 100)
     : 0;
 
+  // Safety check: ensure color object has required properties
+  const safeColor = color || { primary: '#8B7355', light: '#A69076', dark: '#6B5344', glow: 'rgba(139, 115, 85, 0.2)' };
+
   return (
     <button
       onClick={onSelect}
@@ -60,8 +63,8 @@ export const ModulePod: React.FC<ModulePodProps> = ({
       `}
       style={{
         background: isSelected ? 'rgba(41, 37, 36, 0.6)' : 'rgba(28, 25, 23, 0.4)',
-        border: `1px solid ${isSelected ? color.primary : 'rgba(68, 64, 60, 0.5)'}`,
-        boxShadow: isSelected ? `0 0 0 1px ${color.primary}` : undefined,
+        border: `1px solid ${isSelected ? safeColor.primary : 'rgba(68, 64, 60, 0.5)'}`,
+        boxShadow: isSelected ? `0 0 0 1px ${safeColor.primary}` : undefined,
       }}
     >
       <div className="p-4 space-y-3">
@@ -70,10 +73,10 @@ export const ModulePod: React.FC<ModulePodProps> = ({
           <div
             className="p-2 rounded-md"
             style={{
-              background: `${color.primary}20`,
+              background: `${safeColor.primary}20`,
             }}
           >
-            <Icon size={18} style={{ color: color.primary }} strokeWidth={1.5} />
+            <Icon size={18} style={{ color: safeColor.primary }} strokeWidth={1.5} />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-medium text-stone-200 leading-tight">
@@ -92,14 +95,14 @@ export const ModulePod: React.FC<ModulePodProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-stone-500">{getTierLabel(mastery.tier)}</span>
-              <span style={{ color: color.primary }}>{mastery.level}%</span>
+              <span style={{ color: safeColor.primary }}>{mastery.level}%</span>
             </div>
             <div className="h-1 bg-stone-800 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${mastery.level}%`,
-                  background: color.primary,
+                  background: safeColor.primary,
                 }}
               />
             </div>
@@ -120,7 +123,7 @@ export const ModulePod: React.FC<ModulePodProps> = ({
       {isSelected && (
         <div 
           className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full"
-          style={{ background: color.primary }}
+          style={{ background: safeColor.primary }}
         />
       )}
     </button>
