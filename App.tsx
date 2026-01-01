@@ -110,7 +110,7 @@ export default function App() {
   const onStart321 = useCallback(() => {
     wizards.drafts.setDraft321(null);
     setActiveWizardAndLink('321');
-  }, [wizards.drafts, setActiveWizardAndLink]);
+  }, [wizards.drafts.setDraft321, setActiveWizardAndLink]);
 
   const onResume321 = useCallback((id: string) => {
     setActiveWizardAndLink('321', id);
@@ -119,7 +119,7 @@ export default function App() {
   const onStartIFS = useCallback(() => {
     wizards.drafts.setDraftIFS(null);
     setActiveWizardAndLink('ifs');
-  }, [wizards.drafts, setActiveWizardAndLink]);
+  }, [wizards.drafts.setDraftIFS, setActiveWizardAndLink]);
 
   const onResumeIFS = useCallback((id: string) => {
     setActiveWizardAndLink('ifs', id);
@@ -128,7 +128,7 @@ export default function App() {
   const onStartMemoryRecon = useCallback(() => {
     wizards.drafts.setDraftMemoryRecon(null);
     setActiveWizardAndLink('memory-reconsolidation');
-  }, [wizards.drafts, setActiveWizardAndLink]);
+  }, [wizards.drafts.setDraftMemoryRecon, setActiveWizardAndLink]);
 
   const onResumeMemoryRecon = useCallback((id: string) => {
     setActiveWizardAndLink('memory-reconsolidation', id);
@@ -140,7 +140,7 @@ export default function App() {
 
   const onViewShadowSession = useCallback((session: any) => {
     modals.setViewingShadowSession(session);
-  }, [modals]);
+  }, [modals.setViewingShadowSession]);
 
   const allPractices = Object.values(corePractices).flat();
 
