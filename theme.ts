@@ -160,6 +160,32 @@ export const theme = {
     emerald: { primary: '#10b981', border: 'rgba(16, 185, 129, 0.3)', bg: 'rgba(5, 46, 22, 0.2)' },
   },
 
+  // Text colors - High contrast with warmth
+  text: {
+    primary: 'neutral-50',
+    secondary: 'neutral-400',
+    accent: 'neutral-200',
+    muted: 'neutral-500',
+  },
+
+  // Card styles - Atmospheric depth with subtle glow
+  card: {
+    base: 'bg-neutral-900/50 backdrop-blur-md',
+    border: 'border border-neutral-800/50',
+    shadow: 'shadow-[0_8px_32px_rgba(0,0,0,0.7)]',
+    shadowHover: 'hover:shadow-[0_16px_48px_rgba(0,0,0,0.9)]',
+    transition: 'transition-all duration-500 ease-out',
+    hover: 'hover:-translate-y-1',
+    glow: 'shadow-[0_0_24px_rgba(255,255,255,0.03)]',
+  },
+
+  // Button styles - Sophisticated with personality
+  button: {
+    primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 border border-neutral-600/50 shadow-lg hover:shadow-2xl transform hover:scale-[1.03] backdrop-blur-sm',
+    secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 border border-neutral-700/40 backdrop-blur-sm',
+    ghost: 'bg-transparent hover:bg-neutral-800/30 border border-transparent hover:border-neutral-700/40',
+  },
+
   // Animation classes - Enhanced with sophistication
   animation: {
     fadeIn: 'animate-fade-in',
