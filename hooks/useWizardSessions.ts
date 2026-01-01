@@ -37,6 +37,8 @@ export function useWizardSessions(
   const [draftEightZones, setDraftEightZones] = useLocalStorage<coreTypes.EightZonesDraft | null>('draftEightZones', null);
   const [draftSchemaSession, setDraftSchemaSession] = useLocalStorage<coreTypes.SchemaSession | null>('draftSchemaSession', null);
   const [_draftAdaptiveCycle, setDraftAdaptiveCycle] = useLocalStorage<coreTypes.AdaptiveCycleSession | null>('draftAdaptiveCycle', null);
+  const [draftBioenergetics, setDraftBioenergetics] = useLocalStorage<coreTypes.BioenergeneticsSession | null>('draftBioenergetics', null);
+  const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -63,6 +65,8 @@ export function useWizardSessions(
   const [partsLibrary, setPartsLibrary] = useLocalStorage<coreTypes.IFSPart[]>('partsLibrary', []);
   const [integralBodyPlanHistory, setIntegralBodyPlanHistory] = useLocalStorage<coreTypes.PlanHistoryEntry[]>('integralBodyPlanHistory', []);
   const [planProgressByDay, setPlanProgressByDay] = useLocalStorage<coreTypes.PlanProgressByDay>('planProgressByDay', {});
+  const [bioenergeneticsHistory, setBioenergeneticsHistory] = useLocalStorage<coreTypes.BioenergeneticsSession[]>('bioenergeneticsHistory', []);
+  const [meditationWizardHistory, setMeditationWizardHistory] = useLocalStorage<any[]>('meditationWizardHistory', []);
 
   // --- Helper: Insight Refresh ---
   const generateInsightAndRefreshGuidance = useCallback(async (
@@ -588,6 +592,53 @@ export function useWizardSessions(
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setSchemaDetectiveSessions, setDraftSchemaSession, setIntegratedInsights]);
 
+  const handleSaveBioenergetics = useCallback(async (session: coreTypes.BioenergeneticsSession) => {
+    setBioenergeneticsHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftBioenergetics(null);
+    navigateBack();
+    const report = `# Bioenergetic Practice Session\n- Exercise: ${session.exerciseName || 'Custom Exercise'}\n- Duration: ${session.duration || 'Not specified'}`;
+    const summary = `Completed bioenergetic practice: ${session.exerciseName || 'Custom Exercise'}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Bioenergetics',
+        sessionId: session.id,
+        sessionName: `Bioenergetic Practice: ${session.exerciseName || 'Custom'}`,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Bioenergetics] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setBioenergeneticsHistory, setDraftBioenergetics, setIntegratedInsights]);
+
+  const handleSaveMeditationWizard = useCallback(async (session: any) => {
+    setMeditationWizardHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftMeditation(null);
+    navigateBack();
+    const meditationType = session.selectedMeditation?.name || 'Meditation Practice';
+    const report = `# Meditation Practice Assessment\n- Selected Practice: ${meditationType}\n- Assessment Completed: ${session.date}`;
+    const summary = `Selected meditation practice: ${meditationType}`;
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Meditation Finder',
+        sessionId: session.id,
+        sessionName: `Meditation Practice Selection: ${meditationType}`,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Meditation Finder] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights]);
+
   return {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
@@ -596,7 +647,7 @@ export function useWizardSessions(
       draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
-      setDraftAdaptiveCycle
+      setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -604,7 +655,7 @@ export function useWizardSessions(
       memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
-      planProgressByDay
+      planProgressByDay, bioenergeneticsHistory, meditationWizardHistory
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -635,7 +686,9 @@ export function useWizardSessions(
       handleSaveWorkoutProgram,
       handleSaveMemoryReconSession,
       handleSaveShadowSession,
-      handleSaveSchemaSession
+      handleSaveSchemaSession,
+      handleSaveBioenergetics,
+      handleSaveMeditationWizard
     }
   };
 }

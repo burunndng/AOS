@@ -15,13 +15,14 @@ import MeditationIntroductionScreens from '../shared/MeditationIntroductionScree
 
 interface MeditationWizardProps {
   onClose: () => void;
+  onSessionSave?: (session: any) => void;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 type WizardStep = 'welcome' | 'assessment' | 'results' | 'practice-details';
 
-export default function MeditationWizard({ onClose, insightContext, markInsightAsAddressed }: MeditationWizardProps) {
+export default function MeditationWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: MeditationWizardProps) {
   const [step, setStep] = useState<WizardStep>('welcome');
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
@@ -126,18 +127,23 @@ export default function MeditationWizard({ onClose, insightContext, markInsightA
       },
     };
 
-    // Save to localStorage
-    try {
-      const existing = JSON.parse(localStorage.getItem('meditationWizardSessions') || '[]');
-      localStorage.setItem('meditationWizardSessions', JSON.stringify([...existing, session]));
-      console.log('[MeditationWizard] Session saved');
+    // Call onSessionSave handler if provided (for Intelligence Hub integration)
+    if (onSessionSave) {
+      onSessionSave(session);
+    } else {
+      // Fallback: Save to localStorage directly
+      try {
+        const existing = JSON.parse(localStorage.getItem('meditationWizardSessions') || '[]');
+        localStorage.setItem('meditationWizardSessions', JSON.stringify([...existing, session]));
+        console.log('[MeditationWizard] Session saved');
 
-      // Mark insight as addressed in Intelligence Hub
-      if (session.linkedInsightId && markInsightAsAddressed) {
-        markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
+        // Mark insight as addressed in Intelligence Hub
+        if (session.linkedInsightId && markInsightAsAddressed) {
+          markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
+        }
+      } catch (error) {
+        console.error('[MeditationWizard] Failed to save session:', error);
       }
-    } catch (error) {
-      console.error('[MeditationWizard] Failed to save session:', error);
     }
   };
 
