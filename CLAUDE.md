@@ -4,11 +4,11 @@
 
 ## 30-Second Onboarding
 
-1. **Setup**: `npm install && cp .env.example .env` (add API keys to `.env`)
+1. **Setup**:  `npm install && cp .env.example .env` (add API keys to `.env`)
 2. **Run**: `npm run dev` + `npm run dev:api` in separate terminals
 3. **Understand**: Read "Core Rules" + "Decision Authority" below
 4. **Find your task**: Check `.claude/agents/` for specialized agents
-5. **Before commit**: Run `npm run type-check` + PRE_COMMIT_CHECKLIST.md
+5. **Before commit**: Run `npm run type-check` + PRE_COMMIT_CHECKLIST. md
 
 ---
 
@@ -16,7 +16,7 @@
 
 | Aspect | Details |
 |--------|---------|
-| **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
+| **Framework** | React 19.x + TypeScript 5.6. x + Vite 6.x |
 | **Persistence** | localStorage only (no database) |
 | **AI** | Grok (primary) + Gemini 2.5 (fallback) |
 | **Wizards** | 27 specialized practice tools |
@@ -29,7 +29,7 @@
 
 ## Project Summary
 
-React 19 + TypeScript + Vite personal development platform. Uses localStorage for all persistence, Grok/Gemini for AI features. No active database or auth.
+React 19 + TypeScript + Vite personal development platform.  Uses localStorage for all persistence, Grok/Gemini for AI features.  No active database or auth. 
 
 ```bash
 npm run dev          # Frontend (port 3000)
@@ -64,7 +64,7 @@ npm run test         # Run tests
 | localStorage keys use `aura-` prefix | `aura-sessions`, `aura-preferences` |
 | Types go in `types.ts` | Single source of truth |
 | LLM calls use `callGrokThenGeminiJson<T>()` | Always with Zod schema |
-| Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
+| Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite. config.ts` manual chunks |
 | localStorage quota errors MUST be handled | Catch `QuotaExceededError` gracefully |
 
 ### Output Style
@@ -76,7 +76,7 @@ npm run test         # Run tests
 
 ### Extended Thinking & ANTML
 
-**Claude Models**: Opus 4.5, Sonnet 4.5, Haiku 4, Claude 3.5, Claude 3
+**Claude Models**:  Opus 4. 5, Sonnet 4.5, Haiku 4, Claude 3.5, Claude 3
 
 | Feature | Usage |
 |---------|-------|
@@ -106,10 +106,10 @@ npm run test         # Run tests
 | `<example>` | Few-shot examples |
 | `<output>` | Expected output format |
 
-**Key Points**:
+**Key Points**: 
 - ANTML tags are XML-like but NOT special tokens - Claude was trained on XML in natural text
 - No "special sauce" tags - Claude is purposefully malleable to various markup styles
-- Use `<antml:extended_thinking>` liberally for tasks to show your reasoning process (visibility and streaming enabled)
+- Use `<extended_thinking>` liberally for tasks to show your reasoning process (visibility and streaming enabled)
 - Legacy conversation format uses `Human:` and `Assistant:` prefixes (newer API uses structured messages)
 
 ---
@@ -125,7 +125,169 @@ npm run test         # Run tests
 
 ### Protected Files
 
-Require approval: `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/geminiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel.json`
+Require approval:  `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/geminiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel[...]
+
+---
+
+## Extended Thinking:  Planning & Parallelization
+
+Use extended thinking to plan multi-task execution **before** making tool calls.  Identify parallelizable work to maximize throughput and minimize context switching.
+
+### Planning Template (Use in `<thinking>` Blocks)
+
+When a new task arrives, ask yourself: 
+
+```
+<thinking>
+1. Task Decomposition
+   - What subtasks exist?
+   - Which files must be read?   (dependency:  none → parallel)
+   - Which decisions block others?  (dependency: blocks → sequence)
+
+2. Conflict Detection  
+   - Does this touch protected files?  (check Decision Authority)
+   - Will parallel tasks write to same file? (no → parallel; yes → sequence)
+   - Are subtasks in same cluster? (yes → high reuse; no → context switch)
+
+3. Parallelization Decision
+   - Can I batch these tools:  githubread(file1, file2, file3)? → YES
+   - Can I parallelize these issues: github-issue(task1) + github-issue(task2)? → YES
+   - Can I write simultaneously?  → NO (always sequence writes)
+
+4. Execution Plan
+   - TIER 1 (foundation): What blocks everything else?
+   - TIER 2 (parallel): What can run simultaneously?
+   - TIER 3 (integration): What depends on T1 + T2? 
+</thinking>
+```
+
+### Parallelization Decision Matrix
+
+| Question | If YES → Parallelize | If NO → Sequence |
+|----------|----------------------|------------------|
+| Are both calls read-only? | ✓ Batch together | — |
+| Do calls write to same file? | ✗ Must sequence | ✓ Sequence writes |
+| Do calls depend on each other's results? | ✗ Must sequence | ✓ Sequence dependencies |
+| Are tasks in different clusters? (see below) | Depends (context cost) | ✓ Same cluster = parallel |
+| Is one a protected file modification? | ✗ Ask first, then sequence | ✓ Approval gate |
+
+### Domain Clustering (Task Grouping)
+
+| Cluster | Scope | Parallelizable | Example Tasks |
+|---------|-------|----------------|---------------|
+| **Types** | `types.ts`, interfaces, TS errors | NO (protected) | Fix type errors, add interface, update schema |
+| **Storage** | `lib/storageManager.ts`, localStorage, aura-* keys | PARTIAL (reads ✓, writes ✗) | Prune sessions, migrate keys, quota handling |
+| **UI/Components** | Wizards, tabs, components, visualizations | YES (independent) | Add wizard X, tab Y, visualization Z in parallel |
+| **LLM** | AI schemas, prompts, Grok/Gemini integration | PARTIAL (reads ✓, writes ✗) | New schema, prompt tuning, fallback logic |
+| **Data Flow** | Connect UI↔storage, storage↔LLM | DEPENDS (needs T1+T2 first) | Wire wizard to storage, storage to LLM |
+
+### Semantic Distance Quick-Ref
+
+**Score how "close" two tasks are (0 = far, 10 = very close):**
+
+```
+Score = File overlap + Type reuse + Shared dependencies
+
+Examples:
+- Task A: "Add wizard X"  ↔  Task B: "Add wizard Y"  = 9 (very close, reuse wizard patterns)
+- Task A: "Add wizard X"  ↔  Task C: "Add tab Z"     = 6 (close, both UI cluster)
+- Task A: "Add wizard X"  ↔  Task D: "Fix storage"   = 3 (far, different clusters)
+- Task A: "Add wizard X"  ↔  Task E:  "Refactor util" = 1 (very far, independent)
+
+Action: Execute high-score tasks together (reuse context), separate low-score tasks (reduce context switching)
+```
+
+### Execution Patterns
+
+#### Pattern A: Read-Heavy Tasks (Parallel Reads)
+```
+Task: "I need to understand the wizard architecture"
+
+<thinking>
+- No writes, no conflicts
+- Multiple files:   types.  ts, existing wizards, LESSONS_LEARNED.md, services/intelligenceHub.ts
+- All reads are independent → batch in one function_calls block
+</thinking>
+
+Execute: 
+- githubread(types.ts) 
+- githubread(components/wizards/MeditationWizard.tsx)
+- githubread(services/intelligenceHub.ts)
+- githubread(LESSONS_LEARNED.md)
+→ All in SAME function_calls block
+```
+
+#### Pattern B: Write Sequence (Types → Storage → UI)
+```
+Task: "Fix types, add new storage keys, update components"
+
+<thinking>
+- Dependency chain: Types (foundation) → Storage (uses types) → UI (uses both)
+- Not parallelizable (sequential dependency)
+- Tier 1: Fix types first (blocks others)
+- Tier 2: Storage + UI can parallelize (both depend on types being done)
+</thinking>
+
+Execute: 
+- Block 1: Read types.ts, fix, validate (TIER 1)
+- Block 2: github-issue(storage refactor) + github-issue(ui updates) (TIER 2 parallel)
+```
+
+#### Pattern C: Parallel Delegation (Independent Agents)
+```
+Task: "Build 3 new wizards"
+
+<thinking>
+- All 3 wizards are independent (UI cluster)
+- Semantic distance: 9 (very close, high context reuse)
+- No protected file conflicts
+- No shared LLM schemas (each wizard gets own schema)
+- All can parallelize → delegate to agents simultaneously
+</thinking>
+
+Execute: 
+- github-issue(Create meditation wizard → delegate to . claude/agents/wizard-builder)
+- github-issue(Create journaling wizard → delegate to .claude/agents/wizard-builder)
+- github-issue(Create goal-tracking wizard → delegate to .claude/agents/wizard-builder)
+→ All in SAME function_calls block (agents execute in parallel)
+```
+
+### Partial Failure Recovery
+
+**If 1 of N parallel calls fails:**
+
+```
+<thinking>
+Executed 5 parallel calls in one block:
+- githubread(file1. ts) ✓ success
+- githubread(file2.ts) ✓ success
+- githubread(file3.ts) ✗ FAILED (404:  file not found)
+- githubread(file4.ts) ✓ success
+- githubread(file5.ts) ✓ success
+
+Analysis: 
+- 4/5 succeeded → use those results immediately
+- 1/5 failed → fix the query and retry ONLY that one
+- Don't retry the 4 successful ones (wastes tokens, no new data)
+</thinking>
+
+Recovery action: 
+1. Use 4 successful results to continue work
+2. Fix file3 path query (verify exact path)
+3. In next function_calls block:  retry ONLY githubread(file3.ts)
+4. Merge all results when file3 returns
+```
+
+### Batching Limits (Safe Parallelization)
+
+| Batch Size | Safety | Guidance |
+|-----------|--------|----------|
+| 1-3 calls | ✓ Very safe | Default.  No risk.  |
+| 4-5 calls | ✓ Safe | Monitor for failures. Most common.  |
+| 6-8 calls | 🟡 Caution | Some may fail. Have recovery plan. |
+| 9+ calls | 🔴 Risky | High failure rate. Avoid unless necessary. |
+
+**Rule**:  Keep batch size ≤ your ability to handle failures in one cognitive cycle.
 
 ---
 
@@ -135,19 +297,19 @@ Require approval: `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceH
 App.tsx                         # Entry, routing, lazy loading
 types.ts                        # All TypeScript interfaces
 services/intelligenceHub.ts     # AI orchestration (27KB)
-services/geminiService.ts       # LLM service (93KB)
+services/geminiService. ts       # LLM service (93KB)
 lib/storageManager.ts           # localStorage abstraction
 components/wizards/             # 27 practice wizards
 components/tabs/                # 17 navigation tabs
 components/visualizations/      # D3/Three.js
-.claude/agents/                 # 80+ specialized agent prompts
+. claude/agents/                 # 80+ specialized agent prompts
 ```
 
 ---
 
 ## Agent Delegation
 
-**You are a Swarm Lead.** Delegate to specialists in `.claude/agents/`:
+**You are a Swarm Lead. ** Delegate to specialists in `.claude/agents/`:
 
 | Task | Delegate To |
 |------|-------------|
@@ -175,11 +337,11 @@ When things break, follow these steps:
 npm run type-check 2>&1 | head -20
 
 # 2. Common issues:
-# - Return type mismatch: See LESSONS_LEARNED.md section on custom hooks
+# - Return type mismatch:  See LESSONS_LEARNED.md section on custom hooks
 # - Missing field in interface: Check types.ts for updated BaseSession
-# - any type used: Use generics instead (WizardStepConfig<T>)
+# - any type used:  Use generics instead (WizardStepConfig<T>)
 
-# 3. Reference:
+# 3. Reference: 
 # - PRE_COMMIT_CHECKLIST.md for type safety
 # - LESSONS_LEARNED.md for prevention patterns
 ```
@@ -191,10 +353,10 @@ npm run type-check 2>&1 | head -20
 try {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 } catch (e) {
-  if (e.name === 'QuotaExceededError') {
+  if (e. name === 'QuotaExceededError') {
     // User's localStorage is full - graceful fallback
     console.warn('Storage quota exceeded. Data not persisted.');
-    // Offer user: clear old sessions, disable auto-save, etc.
+    // Offer user:  clear old sessions, disable auto-save, etc.
     return false;
   }
   throw e; // Re-throw unexpected errors
@@ -205,11 +367,11 @@ try {
 
 ```typescript
 // callGrokThenGeminiJson already has retry logic
-// If it still fails:
-// 1. Check .env: VITE_OPENROUTER_API_KEY and VITE_GEMINI_API_KEY set?
-// 2. Check network: API endpoints reachable?
+// If it still fails: 
+// 1. Check . env:  VITE_OPENROUTER_API_KEY and VITE_GEMINI_API_KEY set? 
+// 2. Check network:  API endpoints reachable?
 // 3. Check quota: Have you exceeded rate limits?
-// 4. Fall back: Return cached/default response
+// 4. Fall back:  Return cached/default response
 
 const fallback = { data: defaultValue, cached: true };
 try {
@@ -242,11 +404,11 @@ componentDidCatch(error, errorInfo) {
 npm run type-check    # Catch TypeScript errors
 npm run lint          # Catch style errors
 npm run build         # Catch bundling errors
-npm test              # Catch logic errors
+npm run test          # Catch logic errors
 
 # If build fails:
 # 1. Check bundle size: vite-plugin-visualizer
-# 2. Check imports: Tree-shaking working?
+# 2. Check imports: Tree-shaking working? 
 # 3. Check lazy loading: Components > 50KB lazy loaded?
 ```
 
@@ -340,7 +502,7 @@ Before completing any task:
 | `AOS_HANDBOOK.md` | Complete operational details |
 | `ARCHITECTURE_ANALYSIS.md` | Architecture deep-dive |
 | `DESIGN_SYSTEM.md` | Design tokens and patterns |
-| `.claude/agents/*.md` | Specialized agent prompts |
+| `.claude/agents/*. md` | Specialized agent prompts |
 
 ---
 
@@ -366,16 +528,16 @@ When debugging errors (especially minified stack traces), follow this process:
 3. Implement fix without testing
 4. Hope it works
 
-**Risk**: Lucky guesses work, but you don't learn why, and the next similar-looking error will mislead you.
+**Risk**:  Lucky guesses work, but you don't learn why, and the next similar-looking error will mislead you.
 
 ### The Rigorous Approach
 1. **Verify assumptions** - Don't assume undefined without proof
-2. **Check git history** - What changed recently? When did this break?
+2. **Check git history** - What changed recently?  When did this break?
 3. **Test before committing** - Run the app, confirm the fix works
 4. **Document uncertainty** - If you're not 100% sure, say so
 5. **Learn from success** - Understand WHY it worked, not just THAT it worked
 
-### Real Example: Wizard Crash (2025-12-31)
+### Real Example:  Wizard Crash (2025-12-31)
 
 **Situation**: All wizards crash with `TypeError: s is not a function` (minified, unhelpful)
 
@@ -390,7 +552,7 @@ When debugging errors (especially minified stack traces), follow this process:
 - Tested the fix before pushing
 - Acknowledged my uncertainty in commit message
 
-**Outcome**: Fix worked, but only by luck. Better to be methodical.
+**Outcome**: Fix worked, but only by luck. Better to be methodical. 
 
 ### Key Rules
 - **Don't assume** - Verify with code execution or git history
@@ -409,4 +571,9 @@ When debugging errors (especially minified stack traces), follow this process:
 - [**AOS_HANDBOOK.md**](AOS_HANDBOOK.md) — Complete operational details
 - [**ARCHITECTURE_ANALYSIS.md**](ARCHITECTURE_ANALYSIS.md) — Architecture deep-dive
 - [**DESIGN_SYSTEM.md**](DESIGN_SYSTEM.md) — Design tokens and UI patterns
-- [**.claude/agents/**](.claude/agents/) — 82 specialized agent prompts
+- [**. claude/agents/**](.claude/agents/) — 82 specialized agent prompts
+```
+
+---
+
+**Ready to push this to the repo?** Or would you like me to adjust anything before we commit it? 
