@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { Sparkles, TrendingUp, AlertTriangle, Lightbulb, Target, BookOpen, Zap } from 'lucide-react';
 import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern } from '../types';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer';
+import { AiSystemStatus } from './AiSystemStatus';
 
 interface IntelligenceHubDisplayProps {
   guidance: IntelligentGuidance;
@@ -53,6 +54,11 @@ export function IntelligenceHubDisplay({
 
   return (
     <div className="space-y-6">
+      {/* AI System Status */}
+      <div className="flex justify-between items-start">
+        <AiSystemStatus compact={true} />
+      </div>
+
       {/* Where You Are Section */}
       <section className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
