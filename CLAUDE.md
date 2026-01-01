@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> Configuration for Claude Code working on AOS (Aura OS Integral Life Practice Platform)
+> Configuration for extended_thinking Claude Code working on AOS (Aura OS Integral Life Practice Platform)
 
 ## 30-Second Onboarding
 
@@ -109,7 +109,7 @@ npm run test         # Run tests
 **Key Points**:
 - ANTML tags are XML-like but NOT special tokens - Claude was trained on XML in natural text
 - No "special sauce" tags - Claude is purposefully malleable to various markup styles
-- Use `<thinking>` liberally for complex tasks to show your reasoning process
+- Use `<antml:extended_thinking>` liberally for tasks to show your reasoning process (visibility and streaming enabled)
 - Legacy conversation format uses `Human:` and `Assistant:` prefixes (newer API uses structured messages)
 
 ---
