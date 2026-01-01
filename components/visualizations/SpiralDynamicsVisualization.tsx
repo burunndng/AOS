@@ -556,8 +556,9 @@ export const SpiralDynamicsVisualization: React.FC<
 
     // --- Animation Loop ---
     let time = 0
+    let animationId: number
     const animate = () => {
-      requestAnimationFrame(animate)
+      animationId = requestAnimationFrame(animate)
       time += 0.01
 
       if (!controls.isDragging) controls.theta += 0.001
@@ -611,10 +612,40 @@ export const SpiralDynamicsVisualization: React.FC<
       el.removeEventListener("mousedown", onMouseDown)
       el.removeEventListener("mousemove", onMouseMove)
       window.removeEventListener("mouseup", onMouseUp)
+      el.removeEventListener("touchstart", onMouseDown)
+      el.removeEventListener("touchmove", onMouseMove)
+      el.removeEventListener("touchend", onMouseUp)
+      el.removeEventListener("wheel", onWheel)
       window.removeEventListener("resize", handleResize)
+      cancelAnimationFrame(animationId)
+
+      // Comprehensive scene traversal for disposal
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points || obj instanceof THREE.Sprite) {
+          obj.geometry?.dispose()
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => {
+                m.map?.dispose()
+                m.dispose()
+              })
+            } else {
+              obj.material.map?.dispose()
+              obj.material.dispose()
+            }
+          }
+        } else if (obj instanceof THREE.Light) {
+          obj.dispose?.()
+        }
+      })
+
       renderer.dispose()
+      renderer.forceContextLoss()
       clearTimeout(hintTimer)
       if (mountRef.current) mountRef.current.innerHTML = ""
+      
+      // Null refs
+      clickableObjectsRef.current = []
     }
   }, [])
 

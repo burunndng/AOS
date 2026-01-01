@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Zap as ZapIcon } from 'lucide-react';
+import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Trash2, Zap as ZapIcon } from 'lucide-react';
 import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage, OracleMode } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
+
+const MAX_ORACLE_MESSAGES = 10;
 
 interface FlabbergasterPortalProps {
   isOpen: boolean;
@@ -53,7 +55,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         inputRef.current?.focus();
       }, 300);
     }
-  }, [isOpen, oracleMode]);
+  }, [isOpen, oracleMode, messages.length]);
 
   // Start/stop ambient audio based on portal state and sound enabled
   useEffect(() => {
@@ -98,6 +100,16 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
     }
   }, [isOpen]);
 
+  const handleClearHistory = () => {
+    const greeting: FlabbergasterMessage = {
+      id: `msg-${Date.now()}`,
+      role: 'oracle',
+      text: getFlabbergasterGreeting(oracleMode),
+      timestamp: new Date().toISOString()
+    };
+    setMessages([greeting]);
+  };
+
   const handleSendMessage = async () => {
     if (!userInput.trim() || isLoading) return;
 
@@ -108,8 +120,13 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       timestamp: new Date().toISOString()
     };
 
-    const updatedMessages = [...messages, userMessage];
-    setMessages(updatedMessages);
+    // Prune messages before adding user message
+    setMessages(prev => {
+      const pruned = prev.slice(-(MAX_ORACLE_MESSAGES - 1));
+      return [...pruned, userMessage];
+    });
+
+    const updatedMessages = [...messages.slice(-(MAX_ORACLE_MESSAGES - 1)), userMessage];
     setUserInput('');
     setIsLoading(true);
     setError(null);
@@ -121,39 +138,18 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       updatedMessages,
       (chunk) => {
         streamedText += chunk;
-        // Update the UI with streaming chunks
         setMessages(prev => {
-          if (prev.length === 0) {
-            // Create a new streaming message if list is empty
-            return [
-              {
-                id: `msg-${Date.now() + 1}`,
-                role: 'oracle',
-                text: streamedText,
-                timestamp: new Date().toISOString(),
-                isStreaming: true
-              }
-            ];
-          }
           const lastMessage = prev[prev.length - 1];
-
           if (lastMessage?.role === 'oracle' && lastMessage?.isStreaming) {
-            return [
-              ...prev.slice(0, -1),
-              { ...lastMessage, text: streamedText }
-            ];
+            return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
           } else {
-            // Create a new streaming message
-            return [
-              ...prev,
-              {
-                id: `msg-${Date.now() + 1}`,
-                role: 'oracle',
-                text: streamedText,
-                timestamp: new Date().toISOString(),
-                isStreaming: true
-              }
-            ];
+            return [...prev, {
+              id: `msg-${Date.now() + 1}`,
+              role: 'oracle',
+              text: streamedText,
+              timestamp: new Date().toISOString(),
+              isStreaming: true
+            }].slice(-MAX_ORACLE_MESSAGES);
           }
         });
       },
@@ -172,13 +168,11 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       };
 
       setMessages(prev => {
-        // Remove any streaming message and add the final one
         const withoutStreaming = prev.filter(m => !m.isStreaming);
-        return [...withoutStreaming, oracleMessage];
+        return [...withoutStreaming, oracleMessage].slice(-MAX_ORACLE_MESSAGES);
       });
     } else {
       setError(result.error || 'The Oracle is temporarily silent.');
-      // If there's a fallback message, still show it
       if (result.text) {
         const oracleMessage: FlabbergasterMessage = {
           id: `msg-${Date.now() + 1}`,
@@ -189,7 +183,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         };
         setMessages(prev => {
           const withoutStreaming = prev.filter(m => !m.isStreaming);
-          return [...withoutStreaming, oracleMessage];
+          return [...withoutStreaming, oracleMessage].slice(-MAX_ORACLE_MESSAGES);
         });
       }
     }
@@ -427,16 +421,20 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
 
           <div className="flex items-center gap-2">
             <button
+              onClick={handleClearHistory}
+              className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
+              aria-label="Clear history"
+              title="Clear history"
+            >
+              <Trash2 size={20} />
+            </button>
+            <button
               onClick={() => setIsSoundEnabled(!isSoundEnabled)}
               className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
               aria-label="Toggle sound"
               title={isSoundEnabled ? "Mute oracle" : "Unmute oracle"}
             >
-              {isSoundEnabled ? (
-                <Volume2 size={20} />
-              ) : (
-                <VolumeX size={20} />
-              )}
+              {isSoundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
             </button>
             <button
               onClick={onClose}
