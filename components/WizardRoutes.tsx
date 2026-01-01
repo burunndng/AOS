@@ -35,62 +35,19 @@ interface WizardRoutesProps {
   navigateBack: () => void;
   getActiveInsightContext: () => any;
   getWizardSequenceContext: (name: string, history: any[], insights: any[], linkedId?: string) => any;
-  // Save handlers
-  handleSave321Session: (session: any) => void;
-  handleSaveIFSSession: (session: any) => void;
-  handleSaveBiasSession: (session: any) => void;
-  handleSaveBiasFinderSession: (session: any) => void;
-  handleSaveSOSession: (session: any) => void;
-  handleSavePSSession: (session: any) => void;
-  handleSavePMSession: (session: any) => void;
-  handleSaveKeganSession: (session: any) => void;
-  handleSaveRelationalSession: (session: any) => void;
-  handleSaveJhanaSession: (session: any) => void;
-  handleSaveSomaticPractice: (practice: any) => void;
-  handleSaveRoleAlignmentSession: (session: any) => void;
-  handleSaveEightZonesSession: (session: any) => void;
-  handleSaveAdaptiveCycleSession: (session: any) => void;
-  handleSaveBigMindSession: (session: any) => void;
-  handleSaveMemoryReconSession: (session: any) => void;
-  handleSaveShadowSession: (session: any) => void;
-  handleSaveIntegralBodyPlan: (plan: any) => void;
-  handleSaveWorkoutProgram: (program: any) => void;
-  handleLaunchYangPractice: (practice: any) => void;
-  handleLaunchYinPractice: (practice: any) => void;
-  handleSaveSchemaSession: (session: any) => void;
-  handleSaveBioenergetics: (session: any) => void;
-  handleSaveMeditationWizard: (session: any) => void;
-  handleSaveImmunityToChange: (session: any) => void;
-  handleSaveContextAIRootCause: (session: any) => void;
-  // State and data
-  draft321: any;
-  draftIFS: any;
-  draftBias: any;
-  draftBiasFinder: any;
-  draftSO: any;
-  draftPS: any;
-  draftPM: any;
-  draftKegan: any;
-  draftRelational: any;
-  draftRoleAlignment: any;
-  draftEightZones: any;
-  draftBigMind: any;
-  draftMemoryRecon: any;
-  draftSchemaSession: any;
-  setDraft321: (session: any) => void;
-  setDraftIFS: (session: any) => void;
-  setDraftBias: (session: any) => void;
-  setDraftBiasFinder: (session: any) => void;
-  setDraftSO: (session: any) => void;
-  setDraftPS: (session: any) => void;
-  setDraftPM: (session: any) => void;
-  setDraftKegan: (session: any) => void;
-  setDraftRelational: (session: any) => void;
-  setDraftRoleAlignment: (session: any) => void;
-  setDraftEightZones: (session: any) => void;
-  setDraftBigMind: (session: any) => void;
-  setDraftMemoryRecon: (session: any) => void;
-  setDraftSchemaSession: (session: any) => void;
+  
+  // Grouped Props
+  handlers: {
+    [key: string]: (session: any) => void;
+  };
+  drafts: {
+    [key: string]: any;
+  };
+  history: {
+    [key: string]: any[];
+  };
+  
+  // Other Props
   partsLibrary: any[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   userId: string;
@@ -100,7 +57,6 @@ interface WizardRoutesProps {
   integratedInsights: any[];
   corePractices: Record<string, any[]>;
   currentPersonalizationSummary: any;
-  history321: any[];
 }
 
 export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
@@ -110,65 +66,18 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
     navigateBack,
     getActiveInsightContext,
     getWizardSequenceContext,
-    handleSave321Session,
-    handleSaveIFSSession,
-    draft321,
-    draftIFS,
-    setDraftIFS,
+    handlers,
+    drafts,
+    history,
     partsLibrary,
     markInsightAsAddressed,
     userId,
-    handleSaveBiasSession,
-    handleSaveBiasFinderSession,
-    handleSaveSOSession,
-    handleSavePSSession,
-    handleSavePMSession,
-    handleSaveKeganSession,
-    handleSaveRelationalSession,
-    handleSaveJhanaSession,
-    handleSaveSomaticPractice,
-    handleSaveRoleAlignmentSession,
-    handleSaveEightZonesSession,
-    handleSaveAdaptiveCycleSession,
-    handleSaveBigMindSession,
-    handleSaveMemoryReconSession,
-    handleSaveShadowSession,
-    handleSaveIntegralBodyPlan,
-    handleSaveWorkoutProgram,
-    handleLaunchYangPractice,
-    handleLaunchYinPractice,
-    draftBias,
-    draftBiasFinder,
-    draftSO,
-    draftPS,
-    draftPM,
-    draftKegan,
-    draftRelational,
-    draftRoleAlignment,
-    draftEightZones,
-    draftBigMind,
-    draftMemoryRecon,
-    setDraftBias,
-    setDraftBiasFinder,
-    setDraftSO,
-    setDraftPS,
-    setDraftPM,
-    setDraftKegan,
-    setDraftRelational,
-    setDraftRoleAlignment,
-    setDraftEightZones,
-    setDraftBigMind,
-    setDraftMemoryRecon,
-    handleSaveSchemaSession,
-    draftSchemaSession,
-    setDraftSchemaSession,
     practiceStack,
     completionHistory,
     addToStack,
     integratedInsights,
     corePractices,
     currentPersonalizationSummary,
-    history321,
   } = props;
 
   if (!activeWizard) return null;
@@ -179,7 +88,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
   if (activeWizard === '321') {
     sequenceContext = getWizardSequenceContext(
       '3-2-1 Reflection',
-      history321,
+      history.history321 || [],
       integratedInsights,
       linkedInsightId
     );
@@ -190,8 +99,8 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <ThreeTwoOneWizard
           onClose={() => navigateBack()}
-          onSave={handleSave321Session}
-          session={draft321}
+          onSave={handlers.handleSave321Session}
+          session={drafts.draft321}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
           sequenceContext={sequenceContext}
@@ -201,9 +110,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <IFSWizard
           isOpen={true}
-          onClose={(draft) => { setDraftIFS(draft); navigateBack(); }}
-          onSaveSession={handleSaveIFSSession}
-          draft={draftIFS}
+          onClose={(draft: any) => { drafts.setDraftIFS(draft); navigateBack(); }}
+          onSaveSession={handlers.handleSaveIFSSession}
+          draft={drafts.draftIFS}
           partsLibrary={partsLibrary}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -215,9 +124,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
         <BiasDetectiveWizard
           userId={userId}
           onClose={() => navigateBack()}
-          onSave={handleSaveBiasSession}
-          session={draftBias}
-          setDraft={setDraftBias}
+          onSave={handlers.handleSaveBiasSession}
+          session={drafts.draftBias}
+          setDraft={drafts.setDraftBias}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -226,9 +135,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <BiasFinderWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveBiasFinderSession}
-          session={draftBiasFinder}
-          setDraft={setDraftBiasFinder}
+          onSave={handlers.handleSaveBiasFinderSession}
+          session={drafts.draftBiasFinder}
+          setDraft={drafts.setDraftBiasFinder}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -237,9 +146,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <SubjectObjectWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveSOSession}
-          session={draftSO}
-          setDraft={setDraftSO}
+          onSave={handlers.handleSaveSOSession}
+          session={drafts.draftSO}
+          setDraft={drafts.setDraftSO}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -249,9 +158,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <PerspectiveShifterWizard
           onClose={() => navigateBack()}
-          onSave={handleSavePSSession}
-          session={draftPS}
-          setDraft={setDraftPS}
+          onSave={handlers.handleSavePSSession}
+          session={drafts.draftPS}
+          setDraft={drafts.setDraftPS}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -261,9 +170,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <PolarityMapperWizard
           onClose={() => navigateBack()}
-          onSave={handleSavePMSession}
-          draft={draftPM}
-          setDraft={setDraftPM}
+          onSave={handlers.handleSavePMSession}
+          draft={drafts.draftPM}
+          setDraft={drafts.setDraftPM}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -273,9 +182,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <KeganAssessmentWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveKeganSession}
-          session={draftKegan}
-          setDraft={setDraftKegan}
+          onSave={handlers.handleSaveKeganSession}
+          session={drafts.draftKegan}
+          setDraft={drafts.setDraftKegan}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -285,9 +194,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <RelationalPatternChatbot
           onClose={() => navigateBack()}
-          onSave={handleSaveRelationalSession}
-          session={draftRelational}
-          setDraft={setDraftRelational}
+          onSave={handlers.handleSaveRelationalSession}
+          session={drafts.draftRelational}
+          setDraft={drafts.setDraftRelational}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -296,7 +205,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <JhanaTracker
           onClose={() => navigateBack()}
-          onSave={handleSaveJhanaSession}
+          onSave={handlers.handleSaveJhanaSession}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -305,7 +214,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <SomaticGeneratorWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveSomaticPractice}
+          onSave={handlers.handleSaveSomaticPractice}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -314,7 +223,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <BioenergeneticsWizard
           onClose={() => navigateBack()}
-          onSessionSave={handleSaveBioenergetics}
+          onSessionSave={handlers.handleSaveBioenergetics}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -323,7 +232,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <MeditationWizard
           onClose={() => navigateBack()}
-          onSessionSave={handleSaveMeditationWizard}
+          onSessionSave={handlers.handleSaveMeditationWizard}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -344,9 +253,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <RoleAlignmentWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveRoleAlignmentSession}
-          session={draftRoleAlignment}
-          setDraft={setDraftRoleAlignment}
+          onSave={handlers.handleSaveRoleAlignmentSession}
+          session={drafts.draftRoleAlignment}
+          setDraft={drafts.setDraftRoleAlignment}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -356,9 +265,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <EightZonesWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveEightZonesSession}
-          session={draftEightZones}
-          setDraft={setDraftEightZones}
+          onSave={handlers.handleSaveEightZonesSession}
+          session={drafts.draftEightZones}
+          setDraft={drafts.setDraftEightZones}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -368,7 +277,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <AdaptiveCycleWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveAdaptiveCycleSession}
+          onSave={handlers.handleSaveAdaptiveCycleSession}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -376,9 +285,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
     case 'big-mind':
       return (
         <BigMindProcessWizard
-          onClose={(draft) => { setDraftBigMind(draft); navigateBack(); }}
-          onSave={handleSaveBigMindSession}
-          session={draftBigMind}
+          onClose={(draft: any) => { drafts.setDraftBigMind(draft); navigateBack(); }}
+          onSave={handlers.handleSaveBigMindSession}
+          session={drafts.draftBigMind}
           practiceStack={practiceStack.map(p => p.id)}
           completionHistory={completionHistory}
           addPracticeToStack={(practiceId: string) => {
@@ -396,9 +305,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <MemoryReconsolidationWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveMemoryReconSession}
-          session={draftMemoryRecon}
-          setDraft={setDraftMemoryRecon}
+          onSave={handlers.handleSaveMemoryReconSession}
+          session={drafts.draftMemoryRecon}
+          setDraft={drafts.setDraftMemoryRecon}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -408,7 +317,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <ShadowJournalingWizard
           onClose={() => navigateBack()}
-          onComplete={handleSaveShadowSession}
+          onComplete={handlers.handleSaveShadowSession}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -417,9 +326,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <IntegralBodyArchitectWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveIntegralBodyPlan}
-          onLaunchYangPractice={handleLaunchYangPractice}
-          onLaunchYinPractice={handleLaunchYinPractice}
+          onSave={handlers.handleSaveIntegralBodyPlan}
+          onLaunchYangPractice={handlers.handleLaunchYangPractice}
+          onLaunchYinPractice={handlers.handleLaunchYinPractice}
           personalizationSummary={currentPersonalizationSummary}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -429,7 +338,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <DynamicWorkoutArchitectWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveWorkoutProgram}
+          onSave={handlers.handleSaveWorkoutProgram}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
         />
@@ -455,9 +364,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
       return (
         <SchemaDetectiveWizard
           onClose={() => navigateBack()}
-          onSave={handleSaveSchemaSession}
-          session={draftSchemaSession}
-          setDraft={setDraftSchemaSession}
+          onSave={handlers.handleSaveSchemaSession}
+          session={drafts.draftSchemaSession}
+          setDraft={drafts.setDraftSchemaSession}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
@@ -470,7 +379,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
-          onSave={handleSaveContextAIRootCause}
+          onSave={handlers.handleSaveContextAIRootCause}
         />
       );
     case 'immunity-to-change':
@@ -480,7 +389,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
-          onSave={handleSaveImmunityToChange}
+          onSave={handlers.handleSaveImmunityToChange}
         />
       );
     default:
