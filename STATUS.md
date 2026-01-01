@@ -4,6 +4,126 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ---
 
+## Session: Glitch Token Research Integration (2026-01-01)
+
+**STATUS**: ✅ Tier 1 & 2 quick wins implemented. Minimal ResilienceMonitor integrated.
+
+### What Was Done
+
+Integrated glitch token research into AOS with focus on safety validation and transparent AI behavior. Implemented Tier 1 (Coach awareness) and Tier 2 (basic monitoring) quick wins.
+
+#### Phase 1: Core Safety Infrastructure (COMPLETED)
+- **`lib/glitchTokenCatalog.ts`** (421 lines) - Glitch token detection engine
+  - 40+ documented tokens with behavior categories
+  - `detectGlitchTokens()` - scans text for anomalies
+  - Safe, educational detection (no exploitation patterns)
+
+- **`lib/promptSafetyValidator.ts`** (275 lines) - Validation & logging
+  - `validatePromptSafety()` - pre-flight prompt checking
+  - `logGlitchEncounter()` - localStorage persistence (max 100 entries, auto-rotate)
+  - Risk levels: safe | warning | danger
+
+- **`public/glitch-token-catalog.json`** - Sanitized research reference
+  - Safe distribution version of glitch token research
+  - Research themes and model coverage matrix
+
+#### Phase 2: Tier 1 - Coach Self-Awareness (COMPLETED)
+- **`services/coachChatService.ts`** (MODIFIED)
+  - Added "AI TRANSPARENCY PROTOCOL" to Coach system prompt
+  - Coach acknowledges anomalies transparently when detected
+  - Links users to MIRAGE oracle for learning
+  - Post-processes responses for glitch token logging
+
+- **`services/openRouterService.ts`** (MODIFIED)
+  - Pre-flight validation on all LLM messages
+  - Logs anomalies for research purposes (no blocking)
+
+- **`services/flabbergasterChatService.ts`** (MODIFIED)
+  - Added MIRAGE oracle mode (`glitch_oracle`)
+  - Scholarly personality treating tokens as archaeological research
+  - Explicitly refuses exploitation guidance
+
+- **`components/shared/FlabbergasterPortal.tsx`** (MODIFIED)
+  - Added "Mirage" mode button and UI
+
+#### Phase 3: Tier 2 - Basic Resilience Monitoring (COMPLETED)
+- **`lib/intelligenceHubMetrics.ts`** (158 lines)
+  - `calculateResilienceMetrics()` - comprehensive health data
+  - `getHealthPercentage()` - 0-100 health score
+  - Returns: totalEncounters, riskLevel, glitchTokenFrequency, anomalyRate
+
+- **`lib/wizardResilienceAnalysis.ts`** (270 lines)
+  - Wizard-specific anomaly tracking
+  - `analyzeWizardResilience(wizardType)` - per-wizard health
+  - Color helpers for UI display
+
+- **`hooks/useGlitchTokenWarning.ts`** (250 lines)
+  - Pre-wizard input validation hook
+  - `GlitchWarningModal` component for user decisions
+  - User choices: Proceed | Rephrase | Learn in MIRAGE | Cancel
+
+- **`components/shared/AiSystemStatus.tsx`** (NEW, minimal)
+  - Minimal status badge for Intelligence Hub
+  - Shows "AI Operating Normally" (✅ green) or "Minor Anomalies Detected" (⚠️ yellow)
+  - Non-intrusive, compact design
+  - Only visible when anomalies detected
+
+- **`components/shared/IntelligenceHubDisplay.tsx`** (MODIFIED)
+  - Integrated AiSystemStatus indicator at top
+  - Provides transparency about AI behavior without cognitive load
+
+### Honest Assessment
+
+**Why this is valuable for AOS**:
+1. **Transparency aligns with ILP**: Integral Life Practice is about clear-eyed awareness. Users deserve to know when AI quirks may affect responses.
+2. **Prevents confusion**: Users won't blame themselves when Coach behaves oddly due to tokenization anomalies.
+3. **Zero overhead**: Background logging doesn't intrude on ILP practice; status indicator is minimal.
+4. **Educational**: Users learn about LLM internals when exploring MIRAGE.
+
+**Why we kept it minimal**:
+1. **Avoided over-engineering**: Full monitoring dashboard would mostly show "everything fine" (anomalies are rare).
+2. **Cognitive economy**: ILP users came for self-development, not AI research infrastructure.
+3. **Practical focus**: Status indicator answers "is AI behaving normally?" without false precision.
+
+**What was NOT included**:
+- Pre-wizard input validation modal (code written, not integrated) - can be added if anomalies become common
+- Wizard resilience badges - can be added if needed for specific use cases
+- Full health dashboard - would be overkill for edge cases
+
+### Data Persistence
+
+- `aura-glitch-research-encounters` - Max 100 entries, auto-rotates oldest
+- Logged on validation (safe), Coach detection (warning/danger), user confirmation
+- No user input required; transparent background tracking
+- Can be cleared via `clearGlitchHistory()` if needed
+
+### Files Modified/Created
+
+**New Files**:
+- `lib/glitchTokenCatalog.ts`
+- `lib/promptSafetyValidator.ts`
+- `lib/intelligenceHubMetrics.ts`
+- `lib/wizardResilienceAnalysis.ts`
+- `hooks/useGlitchTokenWarning.ts`
+- `components/shared/AiSystemStatus.tsx`
+- `public/glitch-token-catalog.json`
+
+**Modified Files**:
+- `services/coachChatService.ts`
+- `services/openRouterService.ts`
+- `services/flabbergasterChatService.ts`
+- `components/shared/FlabbergasterPortal.tsx`
+- `components/shared/IntelligenceHubDisplay.tsx`
+
+### Next Steps (Optional, Not Blocking)
+
+If anomalies become more frequent in practice:
+1. Wire up `useGlitchTokenWarning` to wizard submission handlers
+2. Add wizard resilience badges to wizard info cards
+3. Enable more detailed monitoring in specific problem areas
+
+---
+
 ## Session: Wizard Crash Fix - Missing getActiveInsightContext Prop (2025-12-31)
 
 **STATUS**: ✅ Fixed and verified working
