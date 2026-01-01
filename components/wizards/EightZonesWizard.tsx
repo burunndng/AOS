@@ -343,7 +343,7 @@ export default function EightZonesWizard({
           </p>
         </div>
 
-        <div className="space-y-3 max-h-96 overflow-y-auto bg-slate-900/20 rounded-lg p-4">
+        <div className="space-y-3 max-h-96 overflow-y-auto bg-neutral-900/20 rounded-lg p-4">
           {connectionDialogue.map((entry, idx) => (
             <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-md rounded-lg p-3 ${
@@ -358,7 +358,7 @@ export default function EightZonesWizard({
           ))}
         </div>
 
-        <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-3">
+        <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-3">
           <input
             type="text"
             placeholder="Share your thoughts on how these zones connect..."
@@ -370,7 +370,7 @@ export default function EightZonesWizard({
               }
             }}
             disabled={isLoadingConnection}
-            className="w-full bg-slate-900/50 border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50"
+            className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50"
           />
           {isLoadingConnection && (
             <p className="text-xs text-blue-400 mt-2 flex items-center gap-2">
@@ -454,7 +454,7 @@ export default function EightZonesWizard({
               onChange={(e) => setTopicInput(e.target.value)}
               rows={6}
               placeholder="Example: 'What is the full impact and nature of remote work on organizational culture and individual wellbeing?'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
             />
             <div className="text-sm text-slate-400">
               Minimum 30 characters • {topicInput.length}/30
@@ -486,7 +486,7 @@ export default function EightZonesWizard({
               <h3 className="text-2xl font-bold font-mono text-slate-100">{zone.focus}</h3>
             </div>
 
-            <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-4 space-y-3">
+            <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4 space-y-3">
               <div className="text-sm">
                 <p className="font-semibold text-slate-300 mb-2">Key Question:</p>
                 <p className="text-slate-400 italic">"{zone.keyQuestion}"</p>
@@ -510,7 +510,7 @@ export default function EightZonesWizard({
                 onChange={(e) => setZoneInputs({ ...zoneInputs, [zoneNum]: e.target.value })}
                 rows={8}
                 placeholder={`Analyze ${zone.focus} for: "${session.focalQuestion}"\n\nThink about: ${zone.keyQuestion}`}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
               />
               <div className="text-sm text-slate-400 mt-2">
                 Minimum 20 characters • {(zoneInputs[zoneNum] || '').length}/20
@@ -530,7 +530,7 @@ export default function EightZonesWizard({
             {!showEnhancements[zoneNum] && (zoneInputs[zoneNum]?.length || 0) > 20 && (
               <button
                 onClick={() => setShowEnhancements({ ...showEnhancements, [zoneNum]: true })}
-                className="w-full px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 transition flex items-center justify-center gap-2"
+                className="w-full px-4 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition flex items-center justify-center gap-2"
               >
                 <Zap size={16} />
                 Show AI Enhancement (Optional)
@@ -598,7 +598,7 @@ export default function EightZonesWizard({
                   </ul>
                 </div>
 
-                <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                   <p className="font-semibold text-slate-200 mb-3">Integrated Analysis:</p>
                   <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{synthesisData.synthesisReport}</p>
                 </div>
@@ -666,8 +666,8 @@ export default function EightZonesWizard({
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl w-full max-w-4xl border border-slate-700 shadow-2xl my-8">
-        <div className="p-6 border-b border-slate-700 flex items-center justify-between">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
+        <div className="p-6 border-b border-neutral-700 flex items-center justify-between">
           <div className="flex-1">
             <h2 className="text-2xl font-bold text-slate-100">8 Zones of Knowing</h2>
             <div className="text-sm text-slate-400 mt-1">
@@ -679,7 +679,7 @@ export default function EightZonesWizard({
           </button>
         </div>
 
-        <div className="h-1 bg-slate-800">
+        <div className="h-1 bg-neutral-800">
           <div
             className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
             style={{ width: `${progress}%` }}
@@ -711,11 +711,11 @@ export default function EightZonesWizard({
           {renderStep()}
         </div>
 
-        <div className="p-6 border-t border-slate-700 flex items-center justify-between bg-slate-900/50">
+        <div className="p-6 border-t border-neutral-700 flex items-center justify-between bg-neutral-900/50">
           <button
             onClick={handleBack}
             disabled={currentStepIndex === 0 || session.currentStep === 'COMPLETE'}
-            className="flex items-center gap-2 px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ArrowLeft size={18} />
             Back

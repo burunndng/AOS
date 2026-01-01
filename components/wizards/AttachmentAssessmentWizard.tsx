@@ -137,7 +137,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
   if (step === 'intro') {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-3">
               <Heart className="text-red-500" size={32} />
@@ -154,7 +154,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               Attachment theory describes how we connect, seek support, and manage emotions with romantic partners.
             </p>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
               <h3 className="font-semibold text-slate-100">What you'll discover:</h3>
               <ul className="space-y-2 text-sm">
                 <li>✓ Your primary attachment style (Secure, Anxious, Avoidant, or Fearful)</li>
@@ -172,7 +172,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 hover:border-slate-600 transition"
+              className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition"
             >
               Cancel
             </button>
@@ -193,7 +193,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
           {/* Header */}
           <div className="flex justify-between items-start">
             <div className="text-sm text-slate-400">
@@ -205,7 +205,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div className="w-full bg-neutral-800 rounded-full h-2 overflow-hidden">
             <div className="bg-accent h-full transition-all" style={{ width: `${progress}%` }} />
           </div>
 
@@ -231,7 +231,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                     className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${
                       answers[question.id] === score
                         ? 'bg-purple-600 text-white shadow-lg'
-                        : 'bg-slate-800 border border-slate-700 text-slate-300 hover:border-purple-500/50'
+                        : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
                     }`}
                   >
                     {score}
@@ -246,7 +246,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             <button
               onClick={() => setCurrentQuestion(Math.max(0, currentQuestion - 1))}
               disabled={currentQuestion === 0}
-              className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 hover:border-slate-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <ChevronLeft size={18} /> Back
             </button>
@@ -287,7 +287,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-2xl w-full p-8 space-y-6 max-h-[90vh] overflow-y-auto my-auto">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 max-h-[90vh] overflow-y-auto my-auto">
           {/* Close Button */}
           <div className="flex justify-end">
             <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
@@ -313,13 +313,13 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Description */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
             <p className="text-slate-300 leading-relaxed">{result.description}</p>
           </div>
 
           {/* Score Breakdown */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-orange-300 uppercase tracking-wide">Attachment Anxiety</p>
               <p className="text-2xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
@@ -329,7 +329,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               </p>
             </div>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Attachment Avoidance</p>
               <p className="text-2xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
@@ -341,7 +341,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Next Steps */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
             <p className="text-sm font-semibold text-slate-100">Next Steps:</p>
             <p className="text-sm text-slate-300">
               Your assessment is complete! Scroll down to explore practices designed for your attachment style in the "Attachment-Aware Practices" section below.

@@ -157,7 +157,7 @@ export default function AdaptiveCycleWizard({
                   updateDraftData({ systemToAnalyze: e.target.value });
                 }}
                 placeholder="E.g., My morning routine, My team's project workflow, My creative practice..."
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none h-28"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none h-28"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function AdaptiveCycleWizard({
                     setSkipSelfAssessment(e.target.checked);
                     updateDraftData({ skipSelfAssessment: e.target.checked });
                   }}
-                  className="w-4 h-4 rounded border-slate-600 bg-slate-800 cursor-pointer"
+                  className="w-4 h-4 rounded border-neutral-600 bg-neutral-800 cursor-pointer"
                 />
                 <span className="text-slate-200">Skip assessment, use AI analysis</span>
               </label>
@@ -251,7 +251,7 @@ export default function AdaptiveCycleWizard({
         return (
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-slate-100">Adaptive Cycle Landscape</h3>
-            <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-6 min-h-96">
+            <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-6 min-h-96">
               {cycleMap ? (
                 <div className="text-slate-300">
                   <p className="text-sm mb-4">Your {systemToAnalyze} system analyzed:</p>

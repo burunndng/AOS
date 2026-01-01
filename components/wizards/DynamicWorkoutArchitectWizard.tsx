@@ -217,8 +217,8 @@ export default function DynamicWorkoutArchitectWizard({
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-slate-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-slate-800 border-b border-slate-700 p-6 flex justify-between items-center z-10">
+      <div className="bg-neutral-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-6 flex justify-between items-center z-10">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 font-mono">Dynamic Workout Architect</h2>
             <p className="text-sm text-slate-400 mt-1">AI-powered personalized workout generation</p>
@@ -233,10 +233,10 @@ export default function DynamicWorkoutArchitectWizard({
           {renderContent()}
 
           {step === 'BLUEPRINT' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={onClose}
-                className="px-6 py-2 rounded-md font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Cancel
               </button>
@@ -251,10 +251,10 @@ export default function DynamicWorkoutArchitectWizard({
           )}
 
           {step === 'DELIVERY' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={() => setStep('BLUEPRINT')}
-                className="px-6 py-2 rounded-md font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Regenerate
               </button>
@@ -268,7 +268,7 @@ export default function DynamicWorkoutArchitectWizard({
           )}
 
           {step === 'HANDOFF' && (
-            <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-slate-700">
+            <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-neutral-700">
               <div className="flex flex-wrap gap-3 justify-center">
                 <button
                   onClick={() => {
@@ -277,7 +277,7 @@ export default function DynamicWorkoutArchitectWizard({
                       downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'txt');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-md font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
                 >
                   <FileText size={18} />
                   Download as TXT
@@ -289,7 +289,7 @@ export default function DynamicWorkoutArchitectWizard({
                       downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'pdf');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-md font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
                 >
                   <Download size={18} />
                   Download as PDF
@@ -324,14 +324,14 @@ function ProgressHeader({ currentStep }: { currentStep: WizardStep }) {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm ${
                 idx < currentIndex ? 'bg-green-500 text-white' : 
                 idx === currentIndex ? 'bg-accent text-black' : 
-                'bg-slate-700 text-slate-300'
+                'bg-neutral-700 text-slate-300'
               }`}>
                 {idx < currentIndex ? '✓' : step[0]}
               </div>
               <span className="text-xs font-semibold mt-2 uppercase tracking-wider">{step}</span>
             </div>
             {idx < steps.length - 1 && (
-              <div className={`flex-1 h-0.5 mx-2 ${idx < currentIndex ? 'bg-green-500' : 'bg-slate-700'}`} />
+              <div className={`flex-1 h-0.5 mx-2 ${idx < currentIndex ? 'bg-green-500' : 'bg-neutral-700'}`} />
             )}
           </React.Fragment>
         ))}
@@ -402,7 +402,7 @@ function BlueprintStep(props: BlueprintStepProps) {
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
-      <div className="bg-slate-900/40 border border-slate-700 p-4 rounded-md text-sm text-slate-300">
+      <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
         <p className="font-semibold mb-2">Welcome to the Dynamic Workout Architect</p>
         <p>This intelligent coach creates personalized workouts tailored to your goals, experience level, equipment, and somatic awareness.</p>
       </div>
@@ -434,7 +434,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onUserGoalsChange(e.target.value)}
               rows={3}
               placeholder="e.g., 'Build lean muscle mass and improve cardiovascular endurance while maintaining flexibility'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1">💡 Be specific about what you want to achieve</p>
           </div>
@@ -460,7 +460,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`px-4 py-2 rounded-md font-medium text-sm transition-all ${
                     intensity === opt
                       ? 'bg-accent text-black'
-                      : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-200 hover:bg-neutral-600'
                   }`}
                 >
                   {opt.charAt(0).toUpperCase() + opt.slice(1)}
@@ -484,7 +484,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               step="5"
               value={duration}
               onChange={e => onDurationChange(e.target.value)}
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100"
             />
           </div>
 
@@ -523,7 +523,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${
                     equipment.includes(opt)
                       ? 'bg-accent text-black'
-                      : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-200 hover:bg-neutral-600'
                   }`}
                 >
                   {opt.charAt(0).toUpperCase() + opt.slice(1).replace('-', ' ')}
@@ -543,7 +543,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`px-4 py-2 rounded-md font-medium text-sm transition-all ${
                     experienceLevel === level
                       ? 'bg-accent text-black'
-                      : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-200 hover:bg-neutral-600'
                   }`}
                 >
                   {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -563,7 +563,7 @@ function BlueprintStep(props: BlueprintStepProps) {
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${
                     focusAreas.includes(area)
                       ? 'bg-accent text-black'
-                      : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                      : 'bg-neutral-700 text-slate-200 hover:bg-neutral-600'
                   }`}
                 >
                   {area.charAt(0).toUpperCase() + area.slice(1)}
@@ -589,7 +589,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onBodyAwarenessChange(e.target.value)}
               rows={2}
               placeholder="e.g., 'Focus on breathing patterns', 'Slow, controlled movements', 'Mind-muscle connection'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
           </div>
 
@@ -600,7 +600,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onInjuriesChange(e.target.value)}
               rows={2}
               placeholder="e.g., 'Lower back pain', 'Shoulder mobility issues', 'Previous ACL tear - right knee'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
           </div>
 
@@ -611,7 +611,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               onChange={e => onPreferencesChange(e.target.value)}
               rows={2}
               placeholder="e.g., 'Prefer compound lifts', 'Include metabolic conditioning', 'Avoid high impact exercises'"
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
           </div>
         </div>
@@ -637,11 +637,11 @@ function DeliveryStep({
 }: DeliveryStepProps) {
   return (
     <div className="space-y-6">
-      <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-6">
+      <div className="bg-neutral-900/60 border border-neutral-700/50 rounded-lg p-6">
         <h3 className="text-xl font-bold text-slate-100 mb-2">{program.title}</h3>
         <p className="text-slate-300 text-sm">{program.summary}</p>
         {program.personalizationNotes && (
-          <div className="mt-4 p-3 bg-slate-800/50 border-l-2 border-accent rounded text-slate-200 text-sm">
+          <div className="mt-4 p-3 bg-neutral-800/50 border-l-2 border-accent rounded text-slate-200 text-sm">
             <p className="font-semibold mb-1">📝 Personalization Notes:</p>
             <p>{program.personalizationNotes}</p>
           </div>
@@ -664,7 +664,7 @@ function DeliveryStep({
       </div>
 
       {program.progressionRecommendations && program.progressionRecommendations.length > 0 && (
-        <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-4">
+        <div className="bg-neutral-900/60 border border-neutral-700/50 rounded-lg p-4">
           <h4 className="font-semibold text-slate-100 mb-3">📈 Progression Recommendations</h4>
           <ul className="space-y-2">
             {program.progressionRecommendations.map((rec, idx) => (
@@ -714,7 +714,7 @@ function WorkoutCard({
             <span className={`px-2 py-1 text-xs font-semibold rounded-full border ${intensityColor[workout.intensity]}`}>
               {workout.intensity.charAt(0).toUpperCase() + workout.intensity.slice(1)}
             </span>
-            <span className="text-xs bg-slate-700/50 px-2 py-1 rounded text-slate-300">{workout.difficulty}</span>
+            <span className="text-xs bg-neutral-700/50 px-2 py-1 rounded text-slate-300">{workout.difficulty}</span>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400">
             <span>⏱️ {workout.duration}min</span>
@@ -731,14 +731,14 @@ function WorkoutCard({
             className={`p-2 rounded-md transition ${
               isSaved
                 ? 'bg-accent/20 text-accent border border-accent/50'
-                : 'bg-slate-700/50 text-slate-400 hover:bg-slate-600/50'
+                : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-600/50'
             }`}
           >
             <Bookmark size={18} fill={isSaved ? 'currentColor' : 'none'} />
           </button>
           <button
             onClick={onToggle}
-            className="p-2 rounded-md bg-slate-700/50 text-slate-400 hover:bg-slate-600/50 transition"
+            className="p-2 rounded-md bg-neutral-700/50 text-slate-400 hover:bg-neutral-600/50 transition"
           >
             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
@@ -746,7 +746,7 @@ function WorkoutCard({
       </div>
 
       {isExpanded && (
-        <div className="border-t border-slate-700/50 p-4 space-y-4 bg-slate-900/20">
+        <div className="border-t border-neutral-700/50 p-4 space-y-4 bg-neutral-900/20">
           {workout.warmup && (
             <div>
               <h6 className="font-semibold text-accent mb-2">🔥 Warmup: {workout.warmup.name}</h6>
@@ -802,7 +802,7 @@ function ExerciseDetail({ exercise }: ExerciseDetailProps) {
   const [showDetails, setShowDetails] = React.useState(false);
 
   return (
-    <div className="bg-slate-800/50 rounded p-3 border border-slate-700/50">
+    <div className="bg-neutral-800/50 rounded p-3 border border-neutral-700/50">
       <div className="cursor-pointer" onClick={() => setShowDetails(!showDetails)}>
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -817,7 +817,7 @@ function ExerciseDetail({ exercise }: ExerciseDetailProps) {
       </div>
 
       {showDetails && (
-        <div className="mt-3 space-y-2 text-sm text-slate-300 border-t border-slate-700/50 pt-3">
+        <div className="mt-3 space-y-2 text-sm text-slate-300 border-t border-neutral-700/50 pt-3">
           {exercise.tempo && <p><strong>Tempo:</strong> {exercise.tempo}</p>}
           {exercise.restSeconds && <p><strong>Rest:</strong> {exercise.restSeconds}s between sets</p>}
           {exercise.formGuidance && exercise.formGuidance.length > 0 && (
@@ -859,10 +859,10 @@ function CollapsibleSection({
   children
 }: CollapsibleSectionProps) {
   return (
-    <div className="bg-slate-900/20 border border-slate-700/50 rounded-lg overflow-hidden">
+    <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full px-4 py-3 flex items-center justify-between bg-slate-800/40 hover:bg-slate-800/60 transition"
+        className="w-full px-4 py-3 flex items-center justify-between bg-neutral-800/40 hover:bg-neutral-800/60 transition"
       >
         <div className="flex items-center gap-3">
           {icon}

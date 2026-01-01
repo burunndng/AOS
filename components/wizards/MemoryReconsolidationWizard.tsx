@@ -494,7 +494,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
               </p>
             </div>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 mt-4">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 mt-4">
               <p className="text-slate-300 text-sm">
                 <span className="text-cyan-300 font-medium">What's next: </span>
                 You'll describe a situation or pattern you'd like to work with, and we'll identify the beliefs underneath.
@@ -527,7 +527,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                   onChange={e => setBeliefContext(e.target.value)}
                   rows={8}
                   placeholder="Example: 'Whenever I try to speak up in meetings, I feel my throat tighten and I convince myself that what I have to say isn't important enough. I end up staying quiet and feeling frustrated with myself afterward...'"
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 />
               </label>
               <div className="text-sm text-slate-400">
@@ -548,7 +548,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                 </div>
                 <h4 className="font-semibold text-slate-200">Identified Beliefs:</h4>
                 {session.implicitBeliefs.map((belief, idx) => (
-                  <div key={belief.id} className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-2">
+                  <div key={belief.id} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
                     <div className="font-medium text-slate-100">{belief.belief}</div>
                     <div className="grid grid-cols-2 gap-2 text-sm text-slate-400">
                       <div>Category: <span className="text-cyan-300">{belief.category}</span></div>
@@ -558,7 +558,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                     </div>
                   </div>
                 ))}
-                <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4 text-sm text-slate-300">
+                <div className="bg-neutral-800/40 border border-neutral-700/60 rounded-lg p-4 text-sm text-slate-300">
                   <span className="text-cyan-300 font-medium">What's next: </span>
                   We'll surface real-life contradictions that loosen these beliefs.
                 </div>
@@ -638,7 +638,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                     </div>
                   );
                 })}
-                <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4 text-sm text-slate-300">
+                <div className="bg-neutral-800/40 border border-neutral-700/60 rounded-lg p-4 text-sm text-slate-300">
                   <span className="text-cyan-300 font-medium">What's next: </span>
                   We'll move into juxtaposition to let your nervous system hold both realities at once.
                 </div>
@@ -685,20 +685,20 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
             {currentCycle ? (
               <div className="space-y-6 mt-6">
                 {/* Old Truth Panel */}
-                <div className={`bg-slate-800/60 border-2 rounded-xl p-6 transition-all duration-500 min-h-24 flex flex-col justify-center ${
+                <div className={`bg-neutral-800/60 border-2 rounded-xl p-6 transition-all duration-500 min-h-24 flex flex-col justify-center ${
                   currentCycleStep === 'old-truth'
                     ? 'border-red-500/50 opacity-100 scale-100'
-                    : 'border-slate-700 opacity-50 scale-95'
+                    : 'border-neutral-700 opacity-50 scale-95'
                 }`}>
                   <div className="text-sm font-semibold text-red-300 mb-2">OLD TRUTH</div>
                   <div className="text-lg text-slate-100">{belief?.belief}</div>
                 </div>
 
                 {/* New Truth Panel */}
-                <div className={`bg-slate-800/60 border-2 rounded-xl p-6 transition-all duration-500 min-h-24 flex flex-col justify-center ${
+                <div className={`bg-neutral-800/60 border-2 rounded-xl p-6 transition-all duration-500 min-h-24 flex flex-col justify-center ${
                   currentCycleStep === 'new-truth'
                     ? 'border-emerald-500/50 opacity-100 scale-100'
-                    : 'border-slate-700 opacity-50 scale-95'
+                    : 'border-neutral-700 opacity-50 scale-95'
                 }`}>
                   <div className="text-sm font-semibold text-emerald-300 mb-2">NEW TRUTH</div>
                   <div className="text-lg text-slate-100">
@@ -708,7 +708,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
 
                 {/* User Control Buttons */}
                 {currentCycleStep !== 'complete' ? (
-                  <div className="flex flex-col gap-3 pt-6 border-t border-slate-700">
+                  <div className="flex flex-col gap-3 pt-6 border-t border-neutral-700">
                     <button
                       onClick={() => setCurrentCycleStep(currentCycleStep === 'old-truth' ? 'new-truth' : 'old-truth')}
                       className="px-8 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 rounded-lg font-semibold text-lg w-full text-white shadow-lg transition"
@@ -717,14 +717,14 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                     </button>
                     <button
                       onClick={() => setCurrentCycleStep('complete')}
-                      className="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 transition text-sm w-full"
+                      className="px-6 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition text-sm w-full"
                     >
                       I'm ready to reflect on this cycle
                     </button>
                   </div>
                 ) : (
                   /* Reflection UI */
-                  <div className="space-y-4 animate-fade-in-up pt-4 border-t border-slate-700">
+                  <div className="space-y-4 animate-fade-in-up pt-4 border-t border-neutral-700">
                     <label className="block">
                       <span className="text-slate-300 text-sm font-medium mb-2 block">
                         Felt Shift (1-10):
@@ -752,7 +752,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                       onChange={e => setCycleNotes(prev => ({ ...prev, [currentCycleIndex]: e.target.value }))}
                       placeholder="What did you notice in your body? Any shifts in perspective?"
                       rows={3}
-                      className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                      className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                     />
                     {currentCycleIndex < totalCycles - 1 ? (
                       <button
@@ -803,11 +803,11 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
             </div>
             
             <div className="grid grid-cols-2 gap-6">
-              <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                 <div className="text-sm text-slate-400 mb-2">Baseline Intensity</div>
                 <div className="text-3xl font-bold text-red-300">{session.baselineIntensity}/10</div>
               </div>
-              <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                 <div className="text-sm text-slate-400 mb-2">Current Intensity</div>
                 <input
                   type="range"
@@ -837,7 +837,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                   onChange={e => setEmotionalNotes(e.target.value)}
                   placeholder="What emotions are present now? How have they shifted?"
                   rows={3}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 />
               </label>
 
@@ -848,7 +848,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                   onChange={e => setSomaticNotes(e.target.value)}
                   placeholder="What sensations do you notice in your body? Where is tension or ease?"
                   rows={3}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 />
               </label>
 
@@ -859,12 +859,12 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                   onChange={e => setCognitiveShifts(e.target.value)}
                   placeholder="What new perspectives or insights emerged? How is your thinking different?"
                   rows={3}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 />
               </label>
             </div>
 
-            <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4 text-sm text-slate-300">
+            <div className="bg-neutral-800/40 border border-neutral-700/60 rounded-lg p-4 text-sm text-slate-300">
               <span className="text-cyan-300 font-medium">What's next: </span>
               Once you capture your check-in, we'll guide you into integration planning so the new learning has a home in daily life.
             </div>
@@ -897,7 +897,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                 className={`p-4 rounded-lg border-2 transition ${
                   integrationChoice === 'curated'
                     ? 'bg-cyan-900/30 border-cyan-500'
-                    : 'bg-slate-800/30 border-slate-700 hover:border-slate-600'
+                    : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
                 }`}
               >
                 <div className="font-semibold text-slate-100">Curated Practices</div>
@@ -908,7 +908,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                 className={`p-4 rounded-lg border-2 transition ${
                   integrationChoice === 'self-guided'
                     ? 'bg-cyan-900/30 border-cyan-500'
-                    : 'bg-slate-800/30 border-slate-700 hover:border-slate-600'
+                    : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
                 }`}
               >
                 <div className="font-semibold text-slate-100">Self-Guided Plan</div>
@@ -925,7 +925,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                     value={searchFilter}
                     onChange={e => setSearchFilter(e.target.value)}
                     placeholder="Search practices..."
-                    className="w-full pl-10 pr-4 py-2 bg-slate-900/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                    className="w-full pl-10 pr-4 py-2 bg-neutral-900/50 border border-neutral-700 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                   />
                 </div>
                 <div className="max-h-96 overflow-y-auto space-y-2">
@@ -942,7 +942,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                       className={`p-4 rounded-lg border cursor-pointer transition ${
                         selectedPractices.includes(practice.practiceId)
                           ? 'bg-cyan-900/30 border-cyan-500'
-                          : 'bg-slate-800/30 border-slate-700 hover:border-slate-600'
+                          : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -969,11 +969,11 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                 onChange={e => setCustomPlan(e.target.value)}
                 placeholder="Describe your self-guided integration plan... (minimum 20 characters)"
                 rows={6}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
               />
             )}
 
-            <div className="space-y-4 pt-4 border-t border-slate-700">
+            <div className="space-y-4 pt-4 border-t border-neutral-700">
               <label className="block">
                 <span className="text-slate-300 font-medium mb-2 block">Scheduling Commitment:</span>
                 <textarea
@@ -981,7 +981,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                   onChange={e => setSchedulingCommitment(e.target.value)}
                   placeholder="When and how will you practice? Be specific (e.g., 'Morning meditation for 10 minutes before work, 5 days/week')"
                   rows={3}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 />
               </label>
 
@@ -1001,7 +1001,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
                       className={`p-3 rounded-lg border cursor-pointer transition ${
                         selectedGrounding.includes(grounding.id)
                           ? 'bg-cyan-900/30 border-cyan-500'
-                          : 'bg-slate-800/30 border-slate-700 hover:border-slate-600'
+                          : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -1019,7 +1019,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
               </div>
             </div>
 
-            <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-4 text-sm text-slate-300">
+            <div className="bg-neutral-800/40 border border-neutral-700/60 rounded-lg p-4 text-sm text-slate-300">
               <span className="text-cyan-300 font-medium">What's next: </span>
               Once your integration plan is set, we'll generate a session summary you can download or copy for future reference.
             </div>
@@ -1083,14 +1083,14 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
             <div className="flex gap-4">
               <button
                 onClick={handleDownload}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 transition"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition"
               >
                 <Download size={18} />
                 Download Report
               </button>
               <button
                 onClick={handleCopy}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 transition"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition"
               >
                 <Copy size={18} />
                 {copied ? 'Copied!' : 'Copy Summary'}
@@ -1116,8 +1116,8 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl w-full max-w-4xl border border-slate-700 shadow-2xl my-8">
-        <div className="p-6 border-b border-slate-700 flex items-center justify-between">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
+        <div className="p-6 border-b border-neutral-700 flex items-center justify-between">
           <div className="flex-1">
             <h2 className="text-2xl font-bold text-slate-100">Memory Reconsolidation</h2>
             <div className="text-sm text-slate-400 mt-1">
@@ -1129,7 +1129,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
           </button>
         </div>
 
-        <div className="h-1 bg-slate-800">
+        <div className="h-1 bg-neutral-800">
           <div
             className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
             style={{ width: `${progress}%` }}
@@ -1161,7 +1161,7 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
           {renderStep()}
         </div>
 
-        <div className="p-6 border-t border-slate-700 flex items-center justify-end bg-slate-900/50">
+        <div className="p-6 border-t border-neutral-700 flex items-center justify-end bg-neutral-900/50">
           {session.currentStep !== 'COMPLETE' && (
             <button
               onClick={handleNext}

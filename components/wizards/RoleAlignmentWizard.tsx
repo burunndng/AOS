@@ -212,17 +212,17 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mt-8">
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <Target className="text-orange-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">Quick Profile</h3>
           <p className="text-sm text-slate-400">List your key roles (2 min)</p>
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <TrendingUp className="text-pink-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">Alignment Check</h3>
           <p className="text-sm text-slate-400">Score each role (5-6 min)</p>
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
           <BookOpen className="text-neutral-400 mb-2" size={24} />
           <h3 className="font-semibold text-slate-100 mb-1">Action Plan</h3>
           <p className="text-sm text-slate-400">Get personalized next steps (2-3 min)</p>
@@ -260,7 +260,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
 
       <div className="space-y-6">
         {roles.map((role, index) => (
-          <div key={`role-input-${index}-${role.name}`} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-4">
+          <div key={`role-input-${index}-${role.name}`} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5 space-y-4">
             <div>
               <label htmlFor={`role-name-${index}`} className="block text-sm font-medium text-slate-300 mb-2">
                 Role {index + 1} {index === 0 && <span className="text-red-400">*</span>}
@@ -272,7 +272,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 value={role.name}
                 onChange={(e) => handleRoleUpdate(index, 'name', e.target.value)}
                 placeholder="e.g., Parent, Employee, Neighbor"
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
               />
             </div>
 
@@ -288,7 +288,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                   value={role.why}
                   onChange={(e) => handleRoleUpdate(index, 'why', e.target.value)}
                   placeholder="e.g., It grounds me in something bigger than myself"
-                  className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                  className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
                 />
               </div>
             )}
@@ -296,10 +296,10 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-6 border-t border-slate-700">
+      <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
         <button
           onClick={() => setStep('welcome')}
-          className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-slate-700 text-slate-100 hover:bg-slate-600"
+          className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600"
         >
           <ArrowLeft size={20} />
           Back
@@ -314,7 +314,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
           className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
             roles[0].name.trim()
               ? 'btn-luminous'
-              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
           }`}
         >
           Continue to Alignment Check
@@ -339,7 +339,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
             <span>{roleData.name}</span>
             <span>Role {currentRoleIndex + 1} of {activeRoles.length}</span>
           </div>
-          <div className="w-full bg-slate-800 rounded-full h-2">
+          <div className="w-full bg-neutral-800 rounded-full h-2">
             <div
               className="bg-gradient-to-r from-neutral-800 to-neutral-700 h-2 rounded-full transition-all duration-300"
               style={{ width: `${((currentRoleIndex + 1) / activeRoles.length) * 100}%` }}
@@ -365,7 +365,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
               value={roleData.goal}
               onChange={(e) => handleRoleUpdate(actualRoleIndex, 'goal', e.target.value)}
               placeholder="e.g., Support family growth, Contribute to team success..."
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+              className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
             />
           </div>
 
@@ -383,7 +383,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 max="10"
                 value={roleData.valueScore}
                 onChange={(e) => handleRoleUpdate(actualRoleIndex, 'valueScore', parseInt(e.target.value))}
-                className="w-full h-3 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-accent"
+                className="w-full h-3 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent"
               />
               <div className="flex justify-between text-sm">
                 <span className="text-red-400">1 - Total mismatch</span>
@@ -403,7 +403,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 value={roleData.valueNote}
                 onChange={(e) => handleRoleUpdate(actualRoleIndex, 'valueNote', e.target.value)}
                 placeholder="One sentence about this score..."
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
               />
             </div>
           </div>
@@ -445,7 +445,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                   value={roleData.shadowNudge || ''}
                   onChange={(e) => handleRoleUpdate(actualRoleIndex, 'shadowNudge', e.target.value)}
                   placeholder="e.g., It drains my energy. Try setting clearer boundaries."
-                  className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
+                  className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent"
                 />
                 <p className="text-xs text-slate-500 mt-1">Click "AI Insight" for a personalized suggestion</p>
               </div>
@@ -453,7 +453,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
           )}
 
           {/* Suggested action */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3">
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
             <label htmlFor="role-action" className="font-semibold text-slate-100">Suggested Action</label>
             <div>
               <input
@@ -462,7 +462,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 type="text"
                 value={roleData.action || getSuggestion(roleData.valueScore)}
                 onChange={(e) => handleRoleUpdate(actualRoleIndex, 'action', e.target.value)}
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-accent"
+                className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-accent"
               />
               <p className="text-xs text-slate-500 mt-2">Feel free to edit this action to make it your own</p>
             </div>
@@ -470,10 +470,10 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-6 border-t border-slate-700">
+        <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
           <button
             onClick={handleAlignmentBack}
-            className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-slate-700 text-slate-100 hover:bg-slate-600"
+            className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600"
           >
             <ArrowLeft size={20} />
             Back
@@ -485,7 +485,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
             className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
               roleData.goal && roleData.valueNote && !isGeneratingAction
                 ? 'btn-luminous'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
             }`}
           >
             {isGeneratingAction ? (
@@ -518,7 +518,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
       {/* Role summary cards */}
       <div className="space-y-4">
         {activeRoles.map((role, index) => (
-          <div key={`role-summary-${role.name}-${role.valueScore}`} className="bg-slate-800/50 border border-slate-700 rounded-lg p-5 space-y-3">
+          <div key={`role-summary-${role.name}-${role.valueScore}`} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-100">{role.name}</h3>
               <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
@@ -626,7 +626,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
           onChange={(e) => setIntegralNote(e.target.value)}
           placeholder="e.g., My Parent role connects to my inner need for nurturing (I) and deepens my family bonds (We)..."
           rows={3}
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent resize-none"
+          className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accent resize-none"
         />
       </div>
 
@@ -669,7 +669,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         </button>
         <button
           onClick={onClose}
-          className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 px-6 py-3 rounded-lg font-semibold transition"
+          className="flex-1 bg-neutral-700 hover:bg-neutral-600 text-slate-100 px-6 py-3 rounded-lg font-semibold transition"
         >
           Cancel
         </button>
@@ -702,9 +702,9 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-slate-700 p-6">
+        <div className="flex-shrink-0 border-b border-neutral-700 p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Target size={28} className="text-accent" />
@@ -715,7 +715,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 {step === 'summary' && 'Your Alignment Card'}
               </h1>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg transition">
+            <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
               <X size={24} className="text-slate-400" />
             </button>
           </div>
