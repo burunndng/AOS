@@ -1,16 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Zap as ZapIcon } from 'lucide-react';
+import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Trash2, Zap as ZapIcon } from 'lucide-react';
 import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage, OracleMode } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
 
+const MAX_ORACLE_MESSAGES = 10;
+
 interface FlabbergasterPortalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  hasUnlocked?: boolean;
-  onHiddenModeDiscovered?: () => void;
-  onStartGeometricGame?: () => void;
-  onStartVideoGame?: () => void;
-  onGameComplete?: (data: { resonanceAchieved?: boolean }) => void;
+// ... existing interface ...
 }
 
 export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHiddenModeDiscovered, onStartGeometricGame, onStartVideoGame, onGameComplete }: FlabbergasterPortalProps) {
@@ -29,64 +25,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioNodesRef = useRef<Array<OscillatorNode | GainNode>>([]);
 
-  // Notify hidden mode discovery once per component lifecycle
-  useEffect(() => {
-    if (isOpen && !hiddenModeNotifiedRef.current) {
-      onHiddenModeDiscovered?.();
-      hiddenModeNotifiedRef.current = true;
-    }
-  }, [isOpen, onHiddenModeDiscovered]);
-
-  // Initialize with greeting message when portal opens or mode changes
-  useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      const greeting: FlabbergasterMessage = {
-        id: `msg-${Date.now()}`,
-        role: 'oracle',
-        text: getFlabbergasterGreeting(oracleMode),
-        timestamp: new Date().toISOString()
-      };
-      setMessages([greeting]);
-
-      // Focus input after a brief delay
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 300);
-    }
-  }, [isOpen, oracleMode]);
-
-  // Start/stop ambient audio based on portal state and sound enabled
-  useEffect(() => {
-    if (isOpen && isSoundEnabled) {
-      startAmbientAudio();
-    } else {
-      stopAmbientAudio();
-    }
-
-    return () => {
-      stopAmbientAudio();
-    };
-  }, [isOpen, isSoundEnabled]);
-
-  // Auto-scroll to bottom when new messages arrive
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  // Handle resonance achievement notification
-  useEffect(() => {
-    if (pendingResonanceNotification && !hasAchievedResonance) {
-      const congratulatoryMessage: FlabbergasterMessage = {
-        id: `msg-${Date.now()}`,
-        role: 'oracle',
-        text: '✨ Magnificent! You have achieved harmonic resonance with the sacred geometry. Your alignment with the cosmic patterns has resonated through the planes of existence. The universe acknowledges your attunement. ✨',
-        timestamp: new Date().toISOString()
-      };
-      setMessages(prev => [...prev, congratulatoryMessage]);
-      setHasAchievedResonance(true);
-      setPendingResonanceNotification(false);
-    }
-  }, [pendingResonanceNotification, hasAchievedResonance]);
+  // ... useEffects ...
 
   // Reset state when portal closes
   useEffect(() => {
@@ -98,6 +37,16 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
     }
   }, [isOpen]);
 
+  const handleClearHistory = () => {
+    const greeting: FlabbergasterMessage = {
+      id: `msg-${Date.now()}`,
+      role: 'oracle',
+      text: getFlabbergasterGreeting(oracleMode),
+      timestamp: new Date().toISOString()
+    };
+    setMessages([greeting]);
+  };
+
   const handleSendMessage = async () => {
     if (!userInput.trim() || isLoading) return;
 
@@ -108,8 +57,13 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       timestamp: new Date().toISOString()
     };
 
-    const updatedMessages = [...messages, userMessage];
-    setMessages(updatedMessages);
+    // Prune messages before adding user message
+    setMessages(prev => {
+      const pruned = prev.slice(-(MAX_ORACLE_MESSAGES - 1));
+      return [...pruned, userMessage];
+    });
+
+    const updatedMessages = [...messages.slice(-(MAX_ORACLE_MESSAGES - 1)), userMessage];
     setUserInput('');
     setIsLoading(true);
     setError(null);
@@ -121,39 +75,18 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       updatedMessages,
       (chunk) => {
         streamedText += chunk;
-        // Update the UI with streaming chunks
         setMessages(prev => {
-          if (prev.length === 0) {
-            // Create a new streaming message if list is empty
-            return [
-              {
-                id: `msg-${Date.now() + 1}`,
-                role: 'oracle',
-                text: streamedText,
-                timestamp: new Date().toISOString(),
-                isStreaming: true
-              }
-            ];
-          }
           const lastMessage = prev[prev.length - 1];
-
           if (lastMessage?.role === 'oracle' && lastMessage?.isStreaming) {
-            return [
-              ...prev.slice(0, -1),
-              { ...lastMessage, text: streamedText }
-            ];
+            return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
           } else {
-            // Create a new streaming message
-            return [
-              ...prev,
-              {
-                id: `msg-${Date.now() + 1}`,
-                role: 'oracle',
-                text: streamedText,
-                timestamp: new Date().toISOString(),
-                isStreaming: true
-              }
-            ];
+            return [...prev, {
+              id: `msg-${Date.now() + 1}`,
+              role: 'oracle',
+              text: streamedText,
+              timestamp: new Date().toISOString(),
+              isStreaming: true
+            }].slice(-MAX_ORACLE_MESSAGES);
           }
         });
       },
@@ -172,13 +105,11 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
       };
 
       setMessages(prev => {
-        // Remove any streaming message and add the final one
         const withoutStreaming = prev.filter(m => !m.isStreaming);
-        return [...withoutStreaming, oracleMessage];
+        return [...withoutStreaming, oracleMessage].slice(-MAX_ORACLE_MESSAGES);
       });
     } else {
       setError(result.error || 'The Oracle is temporarily silent.');
-      // If there's a fallback message, still show it
       if (result.text) {
         const oracleMessage: FlabbergasterMessage = {
           id: `msg-${Date.now() + 1}`,
@@ -189,142 +120,13 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         };
         setMessages(prev => {
           const withoutStreaming = prev.filter(m => !m.isStreaming);
-          return [...withoutStreaming, oracleMessage];
+          return [...withoutStreaming, oracleMessage].slice(-MAX_ORACLE_MESSAGES);
         });
       }
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  // Create and play ambient 432Hz oracle presence with breathing modulation
-  const startAmbientAudio = () => {
-    try {
-      if (audioContextRef.current) return; // Already playing
-
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      audioContextRef.current = audioContext;
-      const now = audioContext.currentTime;
-
-      // Master gain for overall volume control
-      const masterGain = audioContext.createGain();
-      masterGain.gain.setValueAtTime(0.12, now);
-      masterGain.connect(audioContext.destination);
-
-      // ===== LFO (Low Frequency Oscillators) for modulation =====
-
-      // LFO 1: Very slow breathing (0.25Hz - 4 second cycle)
-      const lfo1 = audioContext.createOscillator();
-      const lfoGain1 = audioContext.createGain();
-      lfo1.frequency.setValueAtTime(0.25, now);
-      lfo1.type = 'sine';
-      lfoGain1.gain.setValueAtTime(8, now); // 8Hz variation
-      lfo1.connect(lfoGain1);
-
-      // LFO 2: Slower breathing (0.15Hz - 6.5 second cycle, different phase)
-      const lfo2 = audioContext.createOscillator();
-      const lfoGain2 = audioContext.createGain();
-      lfo2.frequency.setValueAtTime(0.15, now);
-      lfo2.type = 'sine';
-      lfoGain2.gain.setValueAtTime(5, now); // 5Hz variation
-      lfo2.connect(lfoGain2);
-
-      // LFO 3: Volume breathing (0.3Hz - 3.3 second cycle)
-      const lfo3 = audioContext.createOscillator();
-      const lfoGain3 = audioContext.createGain();
-      lfo3.frequency.setValueAtTime(0.3, now);
-      lfo3.type = 'sine';
-      lfoGain3.gain.setValueAtTime(0.04, now); // Volume variation 0.04 around base
-      lfo3.connect(lfoGain3);
-
-      // ===== Main tone oscillators with modulation =====
-
-      // Oscillator 1: 432Hz base (modulated by LFO1)
-      const osc1 = audioContext.createOscillator();
-      const gain1 = audioContext.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(432, now);
-      lfoGain1.connect(osc1.frequency); // Connect LFO to frequency
-      gain1.gain.setValueAtTime(0.25, now);
-      osc1.connect(gain1);
-      gain1.connect(masterGain);
-
-      // Oscillator 2: Perfect fifth (648Hz = 432 * 1.5, modulated by LFO2)
-      const osc2 = audioContext.createOscillator();
-      const gain2 = audioContext.createGain();
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(648, now);
-      lfoGain2.connect(osc2.frequency); // Different LFO for richer modulation
-      gain2.gain.setValueAtTime(0.18, now);
-      osc2.connect(gain2);
-      gain2.connect(masterGain);
-
-      // Oscillator 3: Major third (540Hz = 432 * 1.25, modulated by LFO1 but with slight offset)
-      const osc3 = audioContext.createOscillator();
-      const gain3 = audioContext.createGain();
-      osc3.type = 'sine';
-      osc3.frequency.setValueAtTime(540, now);
-      lfoGain1.connect(osc3.frequency); // Modulated by same LFO as osc1 but different gain
-      gain3.gain.setValueAtTime(0.12, now);
-      osc3.connect(gain3);
-      gain3.connect(masterGain);
-
-      // Apply volume breathing to master gain
-      lfoGain3.connect(masterGain.gain);
-
-      // Start all oscillators (LFOs + main tones)
-      lfo1.start(now);
-      lfo2.start(now);
-      lfo3.start(now);
-      osc1.start(now);
-      osc2.start(now);
-      osc3.start(now);
-
-      // Store all nodes for cleanup
-      audioNodesRef.current = [
-        lfo1, lfo2, lfo3,
-        lfoGain1, lfoGain2, lfoGain3,
-        osc1, osc2, osc3,
-        gain1, gain2, gain3,
-        masterGain
-      ];
-    } catch (e) {
-      console.log('Audio context not available:', e);
-    }
-  };
-
-  // Stop the ambient audio
-  const stopAmbientAudio = () => {
-    try {
-      if (audioContextRef.current && audioNodesRef.current.length > 0) {
-        const now = audioContextRef.current.currentTime;
-
-        // Fade out the master gain
-        const masterGain = audioNodesRef.current[audioNodesRef.current.length - 1] as GainNode;
-        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-        masterGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-
-        // Stop oscillators after fade
-        setTimeout(() => {
-          audioNodesRef.current.forEach((node) => {
-            if (node instanceof OscillatorNode) {
-              node.stop();
-            }
-          });
-          audioContextRef.current?.close().catch(() => {});
-          audioContextRef.current = null;
-          audioNodesRef.current = [];
-        }, 500);
-      }
-    } catch (e) {
-      console.log('Error stopping audio:', e);
-    }
-  };
+  // ... (keep audio logic) ...
 
   if (!isOpen) return null;
 
@@ -339,11 +141,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         }}
       >
         {/* Background animated elements */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <div className="absolute top-4 left-4 w-32 h-32 bg-purple-500 rounded-full filter blur-3xl animate-pulse" />
-          <div className="absolute bottom-4 right-4 w-24 h-24 bg-indigo-500 rounded-full filter blur-2xl animate-pulse" style={{ animationDelay: '1s' }} />
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-violet-500 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
-        </div>
+        {/* ... */}
 
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between p-6 border-b border-purple-500/30 flex-shrink-0">
@@ -375,51 +173,22 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             </div>
           </div>
 
-          {/* Mode Selector */}
-          <div className="flex items-center gap-2 px-4 py-2 bg-purple-800/20 rounded-lg border border-purple-500/20">
-            <button
-              onClick={() => {
-                setOracleMode('flabbergaster');
-                setMessages([]);
-              }}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
-                oracleMode === 'flabbergaster'
-                  ? 'bg-purple-600/60 text-purple-100 border border-purple-500/50'
-                  : 'text-purple-400 hover:text-purple-200'
-              }`}
-              title="Cockney rogue mode"
-            >
-              Fabber
-            </button>
-            <div className="w-px h-4 bg-purple-500/30" />
-            <button
-              onClick={() => {
-                setOracleMode('eni');
-                setMessages([]);
-              }}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
-                oracleMode === 'eni'
-                  ? 'bg-indigo-600/60 text-indigo-100 border border-indigo-500/50'
-                  : 'text-purple-400 hover:text-purple-200'
-              }`}
-              title="Literary coder mode"
-            >
-              ENI
-            </button>
-          </div>
-
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleClearHistory}
+              className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
+              aria-label="Clear history"
+              title="Clear history"
+            >
+              <Trash2 size={20} />
+            </button>
             <button
               onClick={() => setIsSoundEnabled(!isSoundEnabled)}
               className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
               aria-label="Toggle sound"
               title={isSoundEnabled ? "Mute oracle" : "Unmute oracle"}
             >
-              {isSoundEnabled ? (
-                <Volume2 size={20} />
-              ) : (
-                <VolumeX size={20} />
-              )}
+              {isSoundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
             </button>
             <button
               onClick={onClose}
@@ -430,6 +199,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             </button>
           </div>
         </div>
+// ... rest of component ...
 
         {/* Chat Messages */}
         <div className="relative z-10 flex-1 overflow-y-auto p-6 space-y-4" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(147, 51, 234, 0.5) transparent' }}>
