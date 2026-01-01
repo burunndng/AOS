@@ -318,6 +318,8 @@ export default function App() {
           handleLaunchYangPractice={() => {}}
           handleLaunchYinPractice={() => {}}
           handleSaveSchemaSession={() => {}}
+          handleSaveBioenergetics={wizards.handlers.handleSaveBioenergetics || (() => {})}
+          handleSaveMeditationWizard={wizards.handlers.handleSaveMeditationWizard || (() => {})}
           draft321={wizards.drafts.draft321}
           draftIFS={wizards.drafts.draftIFS}
           draftBias={wizards.drafts.draftBias}
