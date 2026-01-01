@@ -140,8 +140,17 @@ export const theme = {
     '2xl': '2rem',  // 32px
   },
 
-  // ... rest of existing theme ...
-
+  // Animation classes - Enhanced with sophistication
+  animation: {
+    fadeIn: 'animate-fade-in',
+    fadeInUp: 'animate-fade-in-up',
+    slideInRight: 'animate-slide-in-right',
+    popIn: 'animate-pop-in',
+    glow: 'animate-glow-pulse',
+    shimmer: 'animate-shimmer',
+    float: 'animate-float',
+  },
+};
 
 // Helper functions for module-specific styling
 export const getModuleTheme = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
