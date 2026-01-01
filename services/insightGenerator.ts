@@ -41,7 +41,9 @@ interface InsightGenerationInput {
     | 'Attachment Assessment'
     | 'Integral Body Plan'
     | 'Workout Program'
-    | 'Shadow Journaling';
+    | 'Shadow Journaling'
+    | 'Immunity to Change'
+    | 'Context AI Root Cause';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
