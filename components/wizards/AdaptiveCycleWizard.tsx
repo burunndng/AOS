@@ -384,7 +384,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
       <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
         <header className="p-6 border-b border-neutral-700 flex justify-between items-center">
           <h2 className="text-2xl font-bold font-mono tracking-tight text-cyan-300">Adaptive Cycle Lens</h2>

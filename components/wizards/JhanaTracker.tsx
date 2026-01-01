@@ -444,7 +444,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
       <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-6 z-10">
