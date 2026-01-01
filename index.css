@@ -230,6 +230,37 @@ code, pre, .font-mono {
               0 0 64px rgba(217, 170, 239, 0.16);
 }
 
+/* Button Size Standards */
+.btn-primary {
+  @apply py-3 px-6 rounded-xl;
+}
+
+.btn-secondary {
+  @apply py-2 px-4 rounded-lg;
+}
+
+.btn-small {
+  @apply py-1 px-3 rounded-md;
+}
+
+/* Form Input Standard */
+.input-standard {
+  @apply bg-neutral-800 border border-neutral-700 rounded-lg p-3
+         text-slate-100 placeholder-slate-400
+         focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/50
+         transition-all;
+}
+
+.input-standard:disabled {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* Icon Size Scale */
+.icon-xs { width: 16px; height: 16px; }
+.icon-sm { width: 24px; height: 24px; }
+.icon-md { width: 32px; height: 32px; }
+.icon-lg { width: 48px; height: 48px; }
+
 /* Sophisticated Buttons - Luminous Style */
 .btn-luminous {
   background: linear-gradient(135deg, rgba(45, 45, 45, 0.7), rgba(20, 20, 25, 0.6));
