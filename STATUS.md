@@ -6,121 +6,107 @@ Concise changelog tracking all modifications to the AOS codebase. Updated with e
 
 ## Session: Glitch Token Research Integration (2026-01-01)
 
-**STATUS**: ✅ Tier 1 & 2 quick wins implemented. Minimal ResilienceMonitor integrated.
+**STATUS**: ✅ Complete - MIRAGE oracle + Coach transparency + AIMomentsLog
 
-### What Was Done
+### Summary
 
-Integrated glitch token research into AOS with focus on safety validation and transparent AI behavior. Implemented Tier 1 (Coach awareness) and Tier 2 (basic monitoring) quick wins.
+Integrated educational AI transparency features focused on human development (knowing your tools, honest relationships with AI limitations). Excluded monitoring infrastructure in favor of contemplative framing.
 
-#### Phase 1: Core Safety Infrastructure (COMPLETED)
-- **`lib/glitchTokenCatalog.ts`** (421 lines) - Glitch token detection engine
-  - 40+ documented tokens with behavior categories
-  - `detectGlitchTokens()` - scans text for anomalies
-  - Safe, educational detection (no exploitation patterns)
+### What Was Built
 
-- **`lib/promptSafetyValidator.ts`** (275 lines) - Validation & logging
-  - `validatePromptSafety()` - pre-flight prompt checking
-  - `logGlitchEncounter()` - localStorage persistence (max 100 entries, auto-rotate)
-  - Risk levels: safe | warning | danger
+#### 1. MIRAGE Oracle (Phase 1)
+- **File**: `services/flabbergasterChatService.ts`, `components/shared/FlabbergasterPortal.tsx`
+- **New OracleMode**: `'glitch_oracle'` → MIRAGE personality
+- **System Prompt**: Educational guide to tokenization anomalies + LLM failure modes
+- **Integration**: Third button in Flabbergaster Portal (cyan theme)
+- **Purpose**: Meta-awareness through understanding AI internals as contemplative practice
+- **Research Grounded**: SolidGoldMagikarp, control characters, BPE artifacts documented
 
-- **`public/glitch-token-catalog.json`** - Sanitized research reference
-  - Safe distribution version of glitch token research
-  - Research themes and model coverage matrix
+#### 2. Glitch Token Catalog
+- **File**: `lib/glitchTokenCatalog.ts`
+- **Content**: 40+ tokens across 9 categories (centroid proximity, Reddit counting, gaming, code, etc.)
+- **Behavior Types**: UNSPEAKABLE, POLYSEMANTIC, CONTEXT_CORRUPTOR, LOOP_INDUCER, etc.
+- **Detection Functions**: Scan text for anomalies, categorize, log to localStorage
+- **Safety**: Exploitation techniques intentionally excluded (research/education focused)
+- **Public Reference**: `public/glitch-token-catalog.json` (sanitized, web-accessible)
 
-#### Phase 2: Tier 1 - Coach Self-Awareness (COMPLETED)
-- **`services/coachChatService.ts`** (MODIFIED)
-  - Added "AI TRANSPARENCY PROTOCOL" to Coach system prompt
-  - Coach acknowledges anomalies transparently when detected
-  - Links users to MIRAGE oracle for learning
-  - Post-processes responses for glitch token logging
+#### 3. Coach Self-Awareness Addendum
+- **File**: `services/coachChatService.ts` (system prompt update)
+- **Feature**: Coach can detect and disclose tokenization anomalies
+- **Transparency**: Acknowledges when responses hit edge cases
+- **Trust Building**: Admits limitations rather than hiding failures
+- **Link**: Directs users to MIRAGE for deeper understanding
 
-- **`services/openRouterService.ts`** (MODIFIED)
-  - Pre-flight validation on all LLM messages
-  - Logs anomalies for research purposes (no blocking)
+#### 4. Prompt Safety Validator
+- **File**: `lib/promptSafetyValidator.ts`
+- **Functions**:
+  - `validatePromptSafety()` - Scans prompts, returns risk level (safe/warning/danger)
+  - `logGlitchEncounter()` - Records to `aura-glitch-research-encounters` localStorage
+  - `getGlitchResearchSummary()` - User-friendly summary for displays
+- **Integration**: Pre-flight check in `openRouterService.ts` before API calls
+- **Logging**: All encounters persisted with timestamp, context, severity
 
-- **`services/flabbergasterChatService.ts`** (MODIFIED)
-  - Added MIRAGE oracle mode (`glitch_oracle`)
-  - Scholarly personality treating tokens as archaeological research
-  - Explicitly refuses exploitation guidance
+#### 5. AI Moments Log (AIMomentsLog)
+- **File**: `components/shared/AnomaliesLog.tsx` (renamed → AIMomentsLog)
+- **Framing**: "Moments of Discovery" (not "Anomalies")
+- **Display**: Last 3 moments when AI acted unexpectedly
+- **Context**: Shows time + whether it was Coach/Wizard + brief description
+- **Action**: All clickable to explore in MIRAGE
+- **Philosophy**: Frames anomalies as learning opportunities, not failures
+- **ILP Aligned**: Meta-awareness tool for understanding how you relate to AI
 
-- **`components/shared/FlabbergasterPortal.tsx`** (MODIFIED)
-  - Added "Mirage" mode button and UI
+### What Was NOT Built (Deliberately Excluded)
 
-#### Phase 3: Tier 2 - Basic Resilience Monitoring (COMPLETED)
-- **`lib/intelligenceHubMetrics.ts`** (158 lines)
-  - `calculateResilienceMetrics()` - comprehensive health data
-  - `getHealthPercentage()` - 0-100 health score
-  - Returns: totalEncounters, riskLevel, glitchTokenFrequency, anomalyRate
+❌ Resilience Monitor dashboard - Monitoring infrastructure, not human development
+❌ Pre-wizard warning modals - Would annoy users daily for rare problems
+❌ Wizard health scores - Insufficient data (users run each wizard ~1x, not 100x)
+❌ Complex metrics aggregation - Premature optimization of small datasets
+❌ Statistical analysis framework - Not needed for actual use cases
 
-- **`lib/wizardResilienceAnalysis.ts`** (270 lines)
-  - Wizard-specific anomaly tracking
-  - `analyzeWizardResilience(wizardType)` - per-wizard health
-  - Color helpers for UI display
-
-- **`hooks/useGlitchTokenWarning.ts`** (250 lines)
-  - Pre-wizard input validation hook
-  - `GlitchWarningModal` component for user decisions
-  - User choices: Proceed | Rephrase | Learn in MIRAGE | Cancel
-
-- **`components/shared/AiSystemStatus.tsx`** (NEW, minimal)
-  - Minimal status badge for Intelligence Hub
-  - Shows "AI Operating Normally" (✅ green) or "Minor Anomalies Detected" (⚠️ yellow)
-  - Non-intrusive, compact design
-  - Only visible when anomalies detected
-
-- **`components/shared/IntelligenceHubDisplay.tsx`** (MODIFIED)
-  - Integrated AiSystemStatus indicator at top
-  - Provides transparency about AI behavior without cognitive load
-
-### Honest Assessment
-
-**Why this is valuable for AOS**:
-1. **Transparency aligns with ILP**: Integral Life Practice is about clear-eyed awareness. Users deserve to know when AI quirks may affect responses.
-2. **Prevents confusion**: Users won't blame themselves when Coach behaves oddly due to tokenization anomalies.
-3. **Zero overhead**: Background logging doesn't intrude on ILP practice; status indicator is minimal.
-4. **Educational**: Users learn about LLM internals when exploring MIRAGE.
-
-**Why we kept it minimal**:
-1. **Avoided over-engineering**: Full monitoring dashboard would mostly show "everything fine" (anomalies are rare).
-2. **Cognitive economy**: ILP users came for self-development, not AI research infrastructure.
-3. **Practical focus**: Status indicator answers "is AI behaving normally?" without false precision.
-
-**What was NOT included**:
-- Pre-wizard input validation modal (code written, not integrated) - can be added if anomalies become common
-- Wizard resilience badges - can be added if needed for specific use cases
-- Full health dashboard - would be overkill for edge cases
-
-### Data Persistence
-
-- `aura-glitch-research-encounters` - Max 100 entries, auto-rotates oldest
-- Logged on validation (safe), Coach detection (warning/danger), user confirmation
-- No user input required; transparent background tracking
-- Can be cleared via `clearGlitchHistory()` if needed
+**Reasoning**: AOS is about human integral development. Monitoring AI system health doesn't serve that mission. Only kept features that teach users how their tools work (meta-awareness) and build honest relationships with limitations.
 
 ### Files Modified/Created
 
-**New Files**:
-- `lib/glitchTokenCatalog.ts`
-- `lib/promptSafetyValidator.ts`
-- `lib/intelligenceHubMetrics.ts`
-- `lib/wizardResilienceAnalysis.ts`
-- `hooks/useGlitchTokenWarning.ts`
-- `components/shared/AiSystemStatus.tsx`
-- `public/glitch-token-catalog.json`
+| File | Type | Lines | Purpose |
+|------|------|-------|---------|
+| `lib/glitchTokenCatalog.ts` | NEW | 421 | Token catalog + detection |
+| `lib/promptSafetyValidator.ts` | NEW | 275 | Validation + logging infrastructure |
+| `public/glitch-token-catalog.json` | NEW | 40 tokens | Public research reference |
+| `components/shared/AnomaliesLog.tsx` | NEW | 86 | Learning opportunity display |
+| `services/flabbergasterChatService.ts` | MODIFIED | +82 | GLITCH_ORACLE mode + prompts |
+| `services/openRouterService.ts` | MODIFIED | +18 | Pre-flight glitch validation |
+| `services/coachChatService.ts` | MODIFIED | +25 | Transparency protocol + response monitoring |
+| `components/shared/FlabbergasterPortal.tsx` | MODIFIED | +22 | MIRAGE UI button |
 
-**Modified Files**:
-- `services/coachChatService.ts`
-- `services/openRouterService.ts`
-- `services/flabbergasterChatService.ts`
-- `components/shared/FlabbergasterPortal.tsx`
-- `components/shared/IntelligenceHubDisplay.tsx`
+### Key Design Decisions
 
-### Next Steps (Optional, Not Blocking)
+1. **No exploitation details** - Catalog is sanitized; research-focused only
+2. **Human-centered framing** - Glitches are "discoveries," not "failures"
+3. **Minimal, unobtrusive** - AIMomentsLog hides unless moments exist
+4. **Educational entry point** - MIRAGE is the interface for understanding
+5. **Transparent but honest** - Coach admits when things are weird
+6. **ILP-aligned** - All features serve meta-awareness and tool understanding
 
-If anomalies become more frequent in practice:
-1. Wire up `useGlitchTokenWarning` to wizard submission handlers
-2. Add wizard resilience badges to wizard info cards
-3. Enable more detailed monitoring in specific problem areas
+### How Users Experience This
+
+**Default**: Nothing visible (no glitches → no log shows)
+
+**When anomaly occurs**:
+1. Coach or Wizard encounters unusual token
+2. Logged to localStorage automatically
+3. If user opens Coach/Dashboard → sees "Moments of Discovery" card (optional)
+4. User can click any moment → opens MIRAGE to understand what happened
+5. Coach might say: "⚠️ That response hit a tokenization edge case. Explore in MIRAGE if curious."
+
+**Meta-practice**: Understanding that AI tools have limits is part of integral development.
+
+### Testing Notes
+
+- Type-check passes (all new code is TypeScript-safe)
+- No external dependencies added
+- localStorage quota-safe (max 25 encounters logged)
+- Gracefully degrades if no MIRAGE is accessible
+- Coach transparency is opt-in (users don't see warnings unless curious)
 
 ---
 
