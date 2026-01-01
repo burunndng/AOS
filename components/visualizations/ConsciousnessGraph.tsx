@@ -468,10 +468,52 @@ function ThreeScene() {
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationId);
+      
+      // Dispose radar/grid rings
+      if (radarRef.current) {
+        radarRef.current.traverse((obj) => {
+          if (obj instanceof THREE.Line) {
+            obj.geometry.dispose();
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => m.dispose());
+            } else {
+              obj.material.dispose();
+            }
+          }
+        });
+      }
+
+      // Dispose lights
+      lightsRef.current.forEach(light => {
+        scene.remove(light);
+        light.dispose();
+      });
+      directionalLight.dispose();
+      ambientLight.dispose();
+
+      // Dispose particles
+      if (particlesRef.current) {
+        particlesRef.current.geometry.dispose();
+        if (Array.isArray(particlesRef.current.material)) {
+          particlesRef.current.material.forEach(m => m.dispose());
+        } else {
+          particlesRef.current.material.dispose();
+          if ((particlesRef.current.material as THREE.PointsMaterial).map) {
+            (particlesRef.current.material as THREE.PointsMaterial).map?.dispose();
+          }
+        }
+      }
+
       containerRef.current?.removeChild(renderer.domElement);
       renderer.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
+      renderer.forceContextLoss();
+
+      // Null refs
+      sceneRef.current = null;
+      rendererRef.current = null;
+      particlesRef.current = null;
+      radarRef.current = null;
+      lightsRef.current = [];
     };
   }, []);
 

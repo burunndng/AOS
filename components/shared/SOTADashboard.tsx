@@ -341,7 +341,33 @@ const SOTADashboard: React.FC<SOTADashboardProps> = ({ onClose }) => {
       if (animationIdRef.current) {
         cancelAnimationFrame(animationIdRef.current);
       }
+
+      // Dispose scene objects
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
+          obj.geometry?.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => m.dispose());
+            } else {
+              obj.material.dispose();
+            }
+          }
+        } else if (obj instanceof THREE.Light) {
+          obj.dispose?.();
+        }
+      });
+
       renderer.dispose();
+      renderer.forceContextLoss();
+
+      // Null refs
+      sceneRef.current = null;
+      rendererRef.current = null;
+      cameraRef.current = null;
+      particlesRef.current = null;
+      particleSystemRef.current = null;
+      lightsRef.current = [];
     };
   }, [isRotating, lightIntensity, bloomStrength, particleCount]);
 

@@ -563,18 +563,42 @@ export default function InsightOuroborosVisualizer({ selectedStage: externalSele
       if (controlsRef.current) {
         controlsRef.current.dispose();
       }
+
+      // Dispose all objects in scene for comprehensive cleanup
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Sprite || obj instanceof THREE.Line) {
+          obj.geometry?.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(m => {
+                m.map?.dispose();
+                m.dispose();
+              });
+            } else {
+              obj.material.map?.dispose();
+              obj.material.dispose();
+            }
+          }
+        } else if (obj instanceof THREE.Light) {
+          obj.dispose?.();
+        }
+      });
+
       containerRef.current?.removeChild(renderer.domElement);
       renderer.dispose();
-      tubeGeometry.dispose();
-      tubeMaterial.dispose();
-      headGeometry.dispose();
-      headMaterial.dispose();
-      tailGeometry.dispose();
-      tailMaterial.dispose();
-      centerGeometry.dispose();
-      centerMaterial.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
+      renderer.forceContextLoss();
+
+      // Null refs
+      sceneRef.current = null;
+      cameraRef.current = null;
+      rendererRef.current = null;
+      stagePointsRef.current = [];
+      ouroborosGroupRef.current = null;
+      particlesRef.current = null;
+      tubeMeshRef.current = null;
+      controlsRef.current = null;
+      headMeshRef.current = null;
+      tailMeshRef.current = null;
     };
   }, [selectedStage]);
 
