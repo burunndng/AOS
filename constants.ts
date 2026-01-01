@@ -515,10 +515,34 @@ export const practices: PracticesData = {
   };
   
   export const modules: Record<ModuleKey, ModuleInfo> = {
-    body: { name: 'Body', color: 'bg-green-900', textColor: 'text-green-200', borderColor: 'border-green-700', lightBg: 'bg-green-950' },
-    mind: { name: 'Mind', color: 'bg-blue-900', textColor: 'text-blue-200', borderColor: 'border-blue-700', lightBg: 'bg-blue-950' },
-    spirit: { name: 'Spirit', color: 'bg-purple-900', textColor: 'text-purple-200', borderColor: 'border-purple-700', lightBg: 'bg-purple-950' },
-    shadow: { name: 'Shadow', color: 'bg-amber-900', textColor: 'text-amber-200', borderColor: 'border-amber-700', lightBg: 'bg-amber-950' }
+    body: { 
+      name: 'Body', 
+      color: 'bg-emerald-950/40', 
+      textColor: 'text-emerald-400', 
+      borderColor: 'border-emerald-500/30', 
+      lightBg: 'bg-emerald-950/20' 
+    },
+    mind: { 
+      name: 'Mind', 
+      color: 'bg-cyan-950/40', 
+      textColor: 'text-cyan-400', 
+      borderColor: 'border-cyan-500/30', 
+      lightBg: 'bg-cyan-950/20' 
+    },
+    spirit: { 
+      name: 'Spirit', 
+      color: 'bg-yellow-950/40', 
+      textColor: 'text-yellow-400', 
+      borderColor: 'border-yellow-500/30', 
+      lightBg: 'bg-yellow-950/20' 
+    },
+    shadow: { 
+      name: 'Shadow', 
+      color: 'bg-purple-950/40', 
+      textColor: 'text-purple-400', 
+      borderColor: 'border-purple-500/30', 
+      lightBg: 'bg-purple-950/20' 
+    }
   };
   
   export const PRACTICE_TYPES: PracticeTypeInfo[] = [
