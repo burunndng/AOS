@@ -93,6 +93,7 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
       <div className="space-y-3">
         {question.answers.map((answer, idx) => {
           const isSelected = selectedAnswer === answer.id;
+          const isCorrect = answer.isCorrect;
 
           return (
             <button
@@ -101,22 +102,30 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
               disabled={selectedAnswer !== null}
               className={`
                 relative w-full text-left p-5 rounded-lg
-                transition-all duration-200
-                border
+                transition-all duration-300
+                border group
                 ${isSelected
-                  ? 'border-stone-500'
+                  ? isCorrect
+                    ? 'border-green-500/50 bg-green-900/20'
+                    : 'border-red-500/50 bg-red-900/20 animate-shake'
                   : selectedAnswer
                     ? 'opacity-50 cursor-not-allowed border-stone-800'
-                    : 'border-stone-800 hover:border-stone-600 hover:bg-stone-800/30 cursor-pointer'
+                    : 'border-stone-800 hover:border-stone-600 hover:bg-stone-800/30 cursor-pointer hover:shadow-glow-sm'
                 }
               `}
               style={{
-                background: isSelected
-                  ? `${moduleColor}15`
-                  : 'rgba(28, 25, 23, 0.4)',
-                borderColor: isSelected ? moduleColor : undefined,
+                borderColor: isSelected
+                  ? isCorrect ? '#10B981' : '#EF4444'
+                  : undefined,
               }}
             >
+              {/* XP Floating indicator */}
+              {isSelected && isCorrect && (
+                <div className="absolute top-0 right-4 -translate-y-full animate-float-up text-green-400 font-bold text-lg pointer-events-none">
+                  +{question.points} XP
+                </div>
+              )}
+
               <div className="flex items-start gap-4">
                 {/* Answer Letter */}
                 <div
@@ -124,19 +133,32 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
                     w-8 h-8 rounded-md flex items-center justify-center
                     text-sm font-medium shrink-0
                     transition-all duration-200
+                    ${isSelected && isCorrect ? 'scale-110' : ''}
                   `}
                   style={{
-                    background: isSelected ? moduleColor : 'rgba(41, 37, 36, 0.8)',
+                    background: isSelected
+                      ? isCorrect ? '#10B981' : '#EF4444'
+                      : 'rgba(41, 37, 36, 0.8)',
                     color: isSelected ? '#fff' : '#a8a29e',
                   }}
                 >
-                  {String.fromCharCode(65 + idx)}
+                  {isSelected
+                    ? isCorrect ? '✓' : '✗'
+                    : String.fromCharCode(65 + idx)
+                  }
                 </div>
 
                 {/* Answer Text */}
-                <span className="flex-1 pt-1 text-stone-200 leading-relaxed">
+                <span className={`flex-1 pt-1 text-stone-200 leading-relaxed transition-colors duration-200 ${isSelected && isCorrect ? 'text-green-100' : ''}`}>
                   {answer.text}
                 </span>
+
+                {/* Visual Flair */}
+                {isSelected && isCorrect && (
+                  <div className="absolute inset-0 rounded-lg overflow-hidden pointer-events-none">
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-green-500/10 blur-xl animate-pulse" />
+                  </div>
+                )}
               </div>
             </button>
           );

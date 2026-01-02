@@ -12,6 +12,7 @@ import {
   QUIZ_RESULTS_STORAGE_KEY,
   getCategoryStats,
 } from '../../data/ilpGraphQuizzes';
+import { awardXP, calculateStreak } from '../../lib/quizGamification';
 import { generateId } from '../../utils/helpers';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { TabShell } from '../shared/TabShell';
@@ -262,6 +263,8 @@ export const ILPGraphQuiz: React.FC = () => {
     }
 
     let correctCount = 0;
+    let totalPoints = 0;
+
     const categoryBreakdown: Record<ILPGraphCategory, { correct: number; total: number }> = {
       core: { correct: 0, total: 0 },
       body: { correct: 0, total: 0 },
@@ -280,7 +283,10 @@ export const ILPGraphQuiz: React.FC = () => {
         (a) => a?.id === answer.selectedAnswerId
       )?.isCorrect;
 
-      if (isCorrect) correctCount++;
+      if (isCorrect) {
+        correctCount++;
+        totalPoints += question.points || 10;
+      }
 
       const category = question.category;
       if (categoryBreakdown[category]) {
@@ -314,6 +320,11 @@ export const ILPGraphQuiz: React.FC = () => {
     const allResults: QuizResult[] = existingResults ? JSON.parse(existingResults) : [];
     allResults.push(quizResult);
     localStorage.setItem(QUIZ_RESULTS_STORAGE_KEY, JSON.stringify(allResults));
+
+    // Award XP
+    if (totalPoints > 0) {
+      awardXP(totalPoints);
+    }
 
     setResults(quizResult);
     setCurrentSession(null);
@@ -392,7 +403,7 @@ export const ILPGraphQuiz: React.FC = () => {
                         const isCorrect = currentQuestion.answers.find(a => a.id === selectedAnswerId)?.isCorrect;
                         return isCorrect ? (
                           <>
-                            <div 
+                            <div
                               className="w-10 h-10 rounded-lg flex items-center justify-center"
                               style={{ background: `${moduleColorHex[currentSession.category]}30` }}
                             >
@@ -422,11 +433,10 @@ export const ILPGraphQuiz: React.FC = () => {
                       onClick={continueToNextQuestion}
                       type="button"
                       disabled={isProcessing}
-                      className={`w-full mt-4 px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
-                        isProcessing
+                      className={`w-full mt-4 px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isProcessing
                           ? 'opacity-50 cursor-not-allowed bg-stone-800 text-stone-500'
                           : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600 cursor-pointer'
-                      }`}
+                        }`}
                     >
                       {isProcessing ? (
                         <>
@@ -504,12 +514,11 @@ export const ILPGraphQuiz: React.FC = () => {
                 <div className="bg-stone-900/40 rounded-xl p-6 border border-stone-800/50 space-y-6">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span 
-                        className={`text-xs font-medium px-2 py-1 rounded ${
-                          answer.isCorrect 
-                            ? 'bg-green-900/30 text-green-400' 
+                      <span
+                        className={`text-xs font-medium px-2 py-1 rounded ${answer.isCorrect
+                            ? 'bg-green-900/30 text-green-400'
                             : 'bg-stone-800 text-stone-400'
-                        }`}
+                          }`}
                       >
                         {answer.isCorrect ? 'Correct' : 'Incorrect'}
                       </span>
@@ -523,11 +532,10 @@ export const ILPGraphQuiz: React.FC = () => {
                   <div className="space-y-3">
                     <div>
                       <div className="text-xs text-stone-500 mb-1">Your answer</div>
-                      <div className={`p-3 rounded-lg border ${
-                        answer.isCorrect 
-                          ? 'bg-green-900/20 border-green-800/50 text-stone-200' 
+                      <div className={`p-3 rounded-lg border ${answer.isCorrect
+                          ? 'bg-green-900/20 border-green-800/50 text-stone-200'
                           : 'bg-stone-800/50 border-stone-700 text-stone-400'
-                      }`}>
+                        }`}>
                         {selectedAnswer?.text}
                       </div>
                     </div>

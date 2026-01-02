@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { ILPGraphCategory, DifficultyLevel, QuizResult } from '../../../types';
 import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions } from '../../../data/ilpGraphQuizzes';
+import { getUserGamificationProfile, UserGamificationState } from '../../../lib/quizGamification';
+import { Flame, Trophy } from 'lucide-react';
 
 interface MissionControlHubProps {
   onStartQuiz: (category: ILPGraphCategory, difficulty: DifficultyLevel, numQuestions: number) => void;
@@ -173,6 +175,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
     shadow: { level: 0, tier: 'novice', questionsAttempted: 0, questionsCorrect: 0 },
     'integral-theory': { level: 0, tier: 'novice', questionsAttempted: 0, questionsCorrect: 0 },
   });
+  const [gamificationState, setGamificationState] = useState<UserGamificationState | null>(null);
 
   useEffect(() => {
     const availableQuestions = getQuizQuestions(selectedCategory, selectedDifficulty, 100);
@@ -203,6 +206,9 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 
       setModuleMasteries(masteries);
     }
+
+    // Load gamification state
+    setGamificationState(getUserGamificationProfile());
   }, []);
 
   const handleStartQuiz = () => {
@@ -222,27 +228,56 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
       </div>
 
       {/* Learning Progress Summary */}
-      {stats && stats.totalTaken > 0 && (
-        <div className="bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50">
-          <h3 className="text-sm font-medium text-stone-400 uppercase tracking-wider mb-4">
+      <div className="bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-medium text-stone-400 uppercase tracking-wider">
             Your Learning Journey
           </h3>
-          <div className="grid grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="text-2xl font-serif text-stone-200">{stats.totalTaken}</div>
-              <div className="text-xs text-stone-500 mt-1">Sessions Completed</div>
+          {gamificationState && (
+            <div className="flex items-center gap-4 text-xs font-mono">
+              <div className="flex items-center gap-1.5 text-amber-500" title="Current Level">
+                <Trophy size={14} />
+                <span>LVL {gamificationState.level}</span>
+              </div>
+              <div className={`flex items-center gap-1.5 ${gamificationState.streakDays > 0 ? 'text-orange-500' : 'text-stone-600'}`} title="Daily Streak">
+                <Flame size={14} fill={gamificationState.streakDays > 0 ? "currentColor" : "none"} />
+                <span>{gamificationState.streakDays} DAY STREAK</span>
+              </div>
             </div>
-            <div className="text-center border-x border-stone-800">
-              <div className="text-2xl font-serif text-stone-200">{stats.averageScore}%</div>
-              <div className="text-xs text-stone-500 mt-1">Understanding Depth</div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-4 gap-6">
+          <div className="text-center">
+            <div className="text-2xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
+            <div className="text-xs text-stone-500 mt-1">Sessions</div>
+          </div>
+          <div className="text-center border-l border-stone-800">
+            <div className="text-2xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
+            <div className="text-xs text-stone-500 mt-1">Avg Score</div>
+          </div>
+          <div className="text-center border-l border-stone-800">
+            <div className="text-2xl font-serif text-stone-200">{gamificationState?.totalXP || 0}</div>
+            <div className="text-xs text-stone-500 mt-1">Total XP</div>
+          </div>
+          <div className="text-center border-l border-stone-800">
+            <div className="text-xs text-stone-500 mb-1">Next Level</div>
+            <div className="h-2 w-full bg-stone-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-amber-600 rounded-full"
+                style={{
+                  width: gamificationState
+                    ? `${(gamificationState.totalXP / gamificationState.nextLevelXP) * 100}%`
+                    : '0%'
+                }}
+              />
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-serif text-stone-200">{stats.bestScore}%</div>
-              <div className="text-xs text-stone-500 mt-1">Highest Mastery</div>
+            <div className="text-[10px] text-stone-500 mt-1 text-right">
+              {gamificationState ? `${Math.round((gamificationState.totalXP / gamificationState.nextLevelXP) * 100)}%` : '0%'}
             </div>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Module Selection */}
       <div>
@@ -346,8 +381,8 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
                     ${isSelected
                       ? 'bg-stone-800/60 border-stone-600 text-stone-200'
                       : isDisabled
-                      ? 'bg-stone-900/20 border-stone-900 text-stone-600 cursor-not-allowed'
-                      : 'bg-stone-900/30 border-stone-800/50 text-stone-400 hover:bg-stone-800/40 hover:border-stone-700'
+                        ? 'bg-stone-900/20 border-stone-900 text-stone-600 cursor-not-allowed'
+                        : 'bg-stone-900/30 border-stone-800/50 text-stone-400 hover:bg-stone-800/40 hover:border-stone-700'
                     }
                   `}
                 >
