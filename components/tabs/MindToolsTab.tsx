@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock } from 'lucide-react';
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -17,45 +17,78 @@ interface MindToolsTabProps {
   userId?: string;
 }
 
-const MindToolCard = ({ icon, title, description, onStart, ctaLabel = 'Start New Session' }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, ctaLabel?: string }) => (
-  <div className="group relative bg-slate-900/60 border border-blue-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-blue-400/60 hover:shadow-lg hover:shadow-blue-500/10">
-    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-    <div className="relative z-10">
-      <div className="flex items-center gap-4 mb-3">
-        {icon}
-        <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
+// Specialized Card Components for distinct visual identity
+const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, meta: string }) => (
+  <div className="group relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:border-blue-500/30 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
+    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+      {icon}
+    </div>
+    <div className="relative z-10 flex flex-col h-full">
+      <div className="flex items-start justify-between mb-4">
+        <div className="bg-blue-500/10 p-3 rounded-xl border border-blue-500/20 text-blue-400 group-hover:text-blue-300 group-hover:scale-110 transition-all duration-300">
+          {icon}
+        </div>
       </div>
-      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
-      <button onClick={onStart} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-blue-500/25">
-        {ctaLabel}
-      </button>
+
+      <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-white transition-colors">{title}</h3>
+      <p className="text-sm text-slate-400 mb-6 flex-grow leading-relaxed">{description}</p>
+
+      <div className="mt-auto">
+        <div className="flex items-center gap-2 text-xs text-slate-500 mb-4 font-mono">
+          <Info size={12} />
+          <span>{meta}</span>
+        </div>
+        <button
+          onClick={onStart}
+          className="w-full bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-blue-900/20"
+        >
+          <span>Start Assessment</span>
+          <ArrowRight size={16} />
+        </button>
+      </div>
     </div>
   </div>
 );
 
-const NeuralNetworkPattern = () => (
-  <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <pattern id="mind-neural-grid" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-        <circle cx="50" cy="50" r="1.5" fill="rgba(59, 130, 246, 0.15)" />
-        <circle cx="0" cy="0" r="1" fill="rgba(99, 102, 241, 0.12)" />
-        <circle cx="100" cy="0" r="1" fill="rgba(99, 102, 241, 0.12)" />
-        <circle cx="0" cy="100" r="1" fill="rgba(99, 102, 241, 0.12)" />
-        <circle cx="100" cy="100" r="1" fill="rgba(99, 102, 241, 0.12)" />
-        <line x1="50" y1="50" x2="0" y2="0" stroke="rgba(59, 130, 246, 0.08)" strokeWidth="0.5" />
-        <line x1="50" y1="50" x2="100" y2="0" stroke="rgba(59, 130, 246, 0.08)" strokeWidth="0.5" />
-        <line x1="50" y1="50" x2="0" y2="100" stroke="rgba(59, 130, 246, 0.08)" strokeWidth="0.5" />
-        <line x1="50" y1="50" x2="100" y2="100" stroke="rgba(59, 130, 246, 0.08)" strokeWidth="0.5" />
-      </pattern>
-      <radialGradient id="mind-glow" cx="50%" cy="0%" r="70%" fx="50%" fy="0%">
-        <stop offset="0%" stopColor="rgba(59, 130, 246, 0.08)" />
-        <stop offset="100%" stopColor="rgba(59, 130, 246, 0)" />
-      </radialGradient>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#mind-neural-grid)" />
-    <rect width="100%" height="100%" fill="url(#mind-glow)" />
-  </svg>
-);
+const ToolCard = ({ icon, title, description, onStart, color = "blue" }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, color?: "blue" | "indigo" | "purple" | "cyan" }) => {
+  const colors = {
+    blue: "text-blue-400 bg-blue-500/10 border-blue-500/20 hover:border-blue-500/40",
+    indigo: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20 hover:border-indigo-500/40",
+    purple: "text-purple-400 bg-purple-500/10 border-purple-500/20 hover:border-purple-500/40",
+    cyan: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20 hover:border-cyan-500/40"
+  };
+
+  const btnColors = {
+    blue: "hover:bg-blue-600",
+    indigo: "hover:bg-indigo-600",
+    purple: "hover:bg-purple-600",
+    cyan: "hover:bg-cyan-600"
+  };
+
+  return (
+    <button
+      onClick={onStart}
+      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-all duration-300 hover:bg-slate-800 hover:shadow-lg ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
+    >
+      <div className="flex items-start gap-4">
+        <div className={`p-3 rounded-lg ${colors[color]} group-hover:scale-110 transition-transform duration-300`}>
+          {icon}
+        </div>
+        <div>
+          <h3 className="font-bold text-slate-100 group-hover:text-white transition-colors flex items-center gap-2">
+            {title}
+          </h3>
+          <p className="text-sm text-slate-400 mt-1 leading-relaxed group-hover:text-slate-300 transition-colors">
+            {description}
+          </p>
+        </div>
+      </div>
+      <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
+        <ArrowRight size={18} className="text-slate-400" />
+      </div>
+    </button>
+  );
+};
 
 export default function MindToolsTab({
   setActiveWizard,
@@ -71,179 +104,109 @@ export default function MindToolsTab({
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-screen">
-      {/* Background Pattern Layer */}
-      <div className="absolute inset-0 overflow-hidden rounded-xl">
-        <NeuralNetworkPattern />
-      </div>
+    <div className="relative min-h-screen space-y-12 pb-20">
 
-      {/* Ambient Glow Effects */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-0 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1">
-        <header className="relative">
-          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-blue-400 via-blue-500 to-indigo-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-blue-400 via-blue-300 to-indigo-400 bg-clip-text text-transparent tracking-tighter pl-4">Mind Tools</h1>
-          <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Wizards to train metacognition, reveal blind spots, and accelerate your cognitive development.</p>
-        </header>
-
-        <SectionDivider />
-
-        {/* Developmental Assessment Section */}
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Developmental Assessment</h2>
-            <p className="text-sm text-slate-400">Understand your center of gravity across Kegan's stages of adult development</p>
+      {/* Header */}
+      <header className="relative">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
+            <Brain className="text-blue-400" size={24} />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="relative bg-gradient-to-br from-blue-950/40 to-indigo-950/40 border-2 border-blue-500/40 rounded-lg p-6 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-transparent to-indigo-500/5" />
-              <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-3">
-                  <TrendingUp size={32} className="text-blue-400" />
-                  <h3 className="text-2xl font-bold tracking-tight text-slate-100">Kegan Stage Assessment</h3>
+          <h1 className="text-3xl font-bold font-mono text-slate-100 tracking-tight">Mind Lab</h1>
+        </div>
+        <p className="text-slate-400 max-w-2xl text-lg leading-relaxed">
+          Advanced protocols to map your psyche, reveal blind spots, and accelerate cognitive development.
+        </p>
+      </header>
+
+      {/* Deep Analysis Section - Premium Cards */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+          <Microscope size={20} className="text-accent" />
+          <h2>Deep Analysis Protocols</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <AssessmentCard
+            icon={<TrendingUp size={32} />}
+            title="Kegan Stage Assessment"
+            description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming)."
+            meta="20 mins • Research Validated"
+            onStart={() => setActiveWizard('kegan')}
+          />
+
+          <AssessmentCard
+            icon={<Unlock size={32} />}
+            title="Immunity to Change"
+            description="Uncover hidden competing commitments that sabotage your goals. Reveal the unconscious 'immune system' protecting you from change."
+            meta="15 mins • Kegan & Lahey"
+            onStart={() => setActiveWizard('immunity-to-change')}
+          />
+
+          <AssessmentCard
+            icon={<BrainCircuit size={32} />}
+            title="Schema Detective"
+            description="Identify Early Maladaptive Schemas—deep emotional patterns from childhood that dictate your reactions and relationships."
+            meta="45 mins • Jeffrey Young"
+            onStart={() => setActiveWizard('schema-detective')}
+          />
+        </div>
+      </section>
+
+      {/* Attachment Section - Special Layout */}
+      <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg mb-2">
+              <Heart size={20} className="text-pink-400" />
+              <h2>Attachment & Relationships</h2>
+            </div>
+            <p className="text-slate-400 text-sm max-w-xl">
+              Understand your relational blueprint and heal attachment wounds using secure-functioning practices.
+            </p>
+          </div>
+
+          {!attachmentAssessment && (
+            <button
+              onClick={() => setShowAttachmentWizard(true)}
+              className="bg-pink-600/80 hover:bg-pink-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-900/20 active:scale-95 flex items-center gap-2"
+            >
+              <Heart size={18} /> Start Assessment
+            </button>
+          )}
+        </div>
+
+        {attachmentAssessment ? (
+          <div className="animate-fade-in space-y-6">
+            <div className="bg-slate-950/50 rounded-xl p-6 border border-slate-800 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Your Style</p>
+                <div className="text-2xl font-bold text-white flex items-center gap-3">
+                  {attachmentAssessment.style === 'secure' && <span className="text-green-400">🌱 Secure</span>}
+                  {attachmentAssessment.style === 'anxious' && <span className="text-orange-400">🌊 Anxious</span>}
+                  {attachmentAssessment.style === 'avoidant' && <span className="text-blue-400">🏔️ Avoidant</span>}
+                  {attachmentAssessment.style === 'fearful' && <span className="text-purple-400">⛈️ Fearful-Avoidant</span>}
                 </div>
-                <p className="text-slate-300 mb-4 leading-relaxed">
-                  Explore your developmental stage across the Socialized Mind, Self-Authoring Mind, and Self-Transforming Mind.
-                  This research-validated assessment examines your meaning-making structure across relationships, values, identity, and more.
-                </p>
-                <p className="text-sm text-slate-400 mb-5 italic">
-                  Based on Robert Kegan's constructive-developmental theory. Takes 15-20 minutes. Retake every 6-12 months to track growth.
-                </p>
-                <button
-                  onClick={() => setActiveWizard('kegan')}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-blue-500/25"
-                >
-                  Start Assessment
-                </button>
               </div>
+              <button onClick={() => setShowAttachmentWizard(true)} className="text-xs text-slate-500 hover:text-white underline">Retake</button>
             </div>
 
-            <div className="relative bg-gradient-to-br from-cyan-950/40 to-teal-950/40 border-2 border-cyan-500/40 rounded-lg p-6 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-teal-500/5" />
-              <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-3">
-                  <Unlock size={32} className="text-cyan-400" />
-                  <h3 className="text-2xl font-bold tracking-tight text-slate-100">Immunity to Change Map</h3>
-                </div>
-                <p className="text-slate-300 mb-4 leading-relaxed">
-                  Uncover hidden competing commitments that block your change efforts. AI reveals the unconscious "immune system" protecting you from transformation through Kegan & Lahey's 4-column framework.
-                </p>
-                <p className="text-sm text-slate-400 mb-5 italic">
-                  Based on "Immunity to Change" by Robert Kegan & Lisa Lahey. Reveals hidden dynamics in 10-15 minutes.
-                </p>
-                <button
-                  onClick={() => setActiveWizard('immunity-to-change')}
-                  className="bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-cyan-500/25"
-                >
-                  Reveal Immunity
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <SectionDivider />
-
-        {/* Schema Therapy Section */}
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Schema Therapy</h2>
-            <p className="text-sm text-slate-400">Identify and work with deep emotional patterns from childhood</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-indigo-950/40 to-blue-950/40 border-2 border-indigo-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-blue-500/5" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                <Brain size={32} className="text-indigo-400" />
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100">Schema Detective</h3>
-              </div>
-              <p className="text-slate-300 mb-4 leading-relaxed">
-                Discover your Early Maladaptive Schemas—deep emotional patterns formed in childhood that influence your reactions, relationships, and life choices.
-                Explore schema modes, coping styles, and trigger patterns through 4 guided assessments.
-              </p>
-              <p className="text-sm text-slate-400 mb-5 italic">
-                Based on Jeffrey Young's Schema Therapy framework. Complete all 4 tests for a comprehensive unified profile. Takes 45-60 minutes total.
-              </p>
-              <button
-                onClick={() => setActiveWizard('schema-detective')}
-                className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-indigo-500/25"
-              >
-                Start Schema Detective
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <SectionDivider />
-
-        {/* Attachment-Aware Practices Section */}
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Attachment-Aware Practices</h2>
-            <p className="text-sm text-slate-400">Discover practices that heal your attachment patterns and support secure relationships</p>
-          </div>
-
-          {!attachmentAssessment ? (
-            /* Assessment CTA */
-            <div className="relative bg-gradient-to-br from-blue-950/40 to-indigo-950/40 border-2 border-blue-500/40 rounded-lg p-6 text-center space-y-4 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-transparent to-indigo-500/5" />
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold text-slate-100">Take the Attachment Assessment</h3>
-                <p className="text-slate-300 max-w-md mx-auto">
-                  Understand your attachment style in relationships and discover personalized practices to support healing and secure connection.
-                </p>
-                <button
-                  onClick={() => setShowAttachmentWizard(true)}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-blue-500/25"
-                >
-                  Start Assessment (5 min)
-                </button>
-              </div>
-            </div>
-          ) : (
-            /* Results and Recommendations */
             <div className="space-y-4">
-              {/* Assessment Result Card */}
-              <div className="bg-slate-900/60 border border-blue-500/30 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <p className="text-xs text-blue-400 uppercase tracking-wide">Your Attachment Style</p>
-                    <p className="text-lg font-bold text-slate-100 mt-1">
-                      {attachmentAssessment.style === 'secure' && '🌱 Secure Attachment'}
-                      {attachmentAssessment.style === 'anxious' && '🌊 Anxious-Preoccupied'}
-                      {attachmentAssessment.style === 'avoidant' && '🏔️ Dismissive-Avoidant'}
-                      {attachmentAssessment.style === 'fearful' && '⛈️ Fearful-Avoidant'}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShowAttachmentWizard(true)}
-                    className="text-xs text-slate-400 hover:text-slate-200 px-3 py-1 border border-blue-500/30 rounded hover:border-blue-400/50 transition"
-                  >
-                    Retake
-                  </button>
-                </div>
-              </div>
-
-              {/* Style Selector */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
                 {(['secure', 'anxious', 'avoidant', 'fearful'] as AttachmentStyle[]).map(style => (
                   <button
                     key={style}
                     onClick={() => setSelectedAttachmentStyle(style)}
-                    className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${selectedAttachmentStyle === style
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/20'
-                        : 'bg-slate-900/60 border border-blue-500/30 text-slate-300 hover:border-blue-400/50'
+                    className={`px-4 py-2 rounded-full font-medium text-sm transition-all whitespace-nowrap ${selectedAttachmentStyle === style
+                        ? 'bg-slate-100 text-slate-900'
+                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
                       }`}
                   >
-                    {style.charAt(0).toUpperCase() + style.slice(1)}
+                    {style.charAt(0).toUpperCase() + style.slice(1)} Guide
                   </button>
                 ))}
               </div>
 
-              {/* Attachment Recommendations Component */}
               <AttachmentRecommendations
                 attachmentStyle={selectedAttachmentStyle}
                 anxietyScore={attachmentAssessment?.scores.anxiety || 3.5}
@@ -255,119 +218,111 @@ export default function MindToolsTab({
                 }}
               />
             </div>
-          )}
-        </section>
-
-        {/* Attachment Assessment Wizard Modal */}
-        {showAttachmentWizard && (
-          <AttachmentAssessmentWizard
-            onClose={() => setShowAttachmentWizard(false)}
-            onComplete={(session) => {
-              onCompleteAttachmentAssessment?.(session);
-              setSelectedAttachmentStyle(session.style);
-              setShowAttachmentWizard(false);
-            }}
-            userId={userId}
-          />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-slate-950/30 p-4 rounded-xl border border-dashed border-slate-800 flex items-center gap-4">
+              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 font-bold">1</div>
+              <p className="text-sm text-slate-400">Discover your primary attachment style</p>
+            </div>
+            <div className="bg-slate-950/30 p-4 rounded-xl border border-dashed border-slate-800 flex items-center gap-4">
+              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 font-bold">2</div>
+              <p className="text-sm text-slate-400">Unlock personalized healing practices</p>
+            </div>
+          </div>
         )}
+      </section>
 
-        <SectionDivider />
+      {/* Utility Tools Grid */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+          <Zap size={20} className="text-yellow-400" />
+          <h2>Rapid Cognitive Tools</h2>
+        </div>
 
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Metacognitive Wizards</h2>
-            <p className="text-sm text-slate-400">Tools for working with specific patterns and biases</p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <MindToolCard
-              icon={<BrainCircuit size={28} className="text-blue-400" />}
-              title="Bias Detective"
-              description="Uncover the unconscious cognitive biases that shape your decisions and learn to think with greater clarity."
-              onStart={() => setActiveWizard('bias')}
-            />
-            <MindToolCard
-              icon={<SearchCode size={28} className="text-blue-400" />}
-              title="Bias Finder"
-              description="AI-guided chatbot that systematically analyzes past decisions to identify cognitive biases through Socratic questioning."
-              onStart={() => setActiveWizard('biasfinder')}
-            />
-            <MindToolCard
-              icon={<Layers size={28} className="text-blue-400" />}
-              title="Subject-Object Explorer"
-              description="A guided process to make unconscious patterns visible, moving them from 'subject' (what runs you) to 'object' (what you can see)."
-              onStart={() => setActiveWizard('so')}
-            />
-            <MindToolCard
-              icon={<GitCompareArrows size={28} className="text-indigo-400" />}
-              title="Perspective Shifter"
-              description="Dissolve stuck situations and conflicts by systematically adopting 1st, 2nd, 3rd, and Witness perspectives."
-              onStart={() => setActiveWizard('ps')}
-            />
-            <MindToolCard
-              icon={<Shuffle size={28} className="text-indigo-400" />}
-              title="Polarity Mapper"
-              description="Reframe 'either/or' problems into 'both/and' polarities, developing the capacity to manage complex tensions productively."
-              onStart={() => setActiveWizard('pm')}
-            />
-            <MindToolCard
-              icon={<Target size={28} className="text-blue-400" />}
-              title="Role Alignment Wizard"
-              description="Align your key roles with your deeper values. Score each role, identify misalignments, and discover small shifts to increase harmony."
-              onStart={() => setActiveWizard('role-alignment')}
-            />
-            <MindToolCard
-              icon={<Shield size={28} className="text-indigo-400" />}
-              title="Crs!sBot Specialist Switchboard"
-              description="Access 8 protocol-driven specialist agents for cravings, panic cycles, obsessive loops, and values reconnection. Fast, clinical crisis support."
-              onStart={() => setShowCrisisTools(true)}
-              ctaLabel="Open Specialist Agents"
-            />
-          </div>
-        </section>
-
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Integral Analysis</h2>
-            <p className="text-sm text-slate-400">Comprehensive frameworks for understanding complex systems</p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <MindToolCard
-              icon={<Compass size={28} className="text-blue-400" />}
-              title="8 Zones of Knowing"
-              description="Apply Integral Theory to understand any complex topic through eight interconnected perspectives. Avoid flatland thinking and generate holistic insights."
-              onStart={() => setActiveWizard('eight-zones')}
-            />
-            <MindToolCard
-              icon={<RefreshCw size={28} className="text-indigo-400" />}
-              title="Adaptive Cycle Lens"
-              description="Generate a living map of your system across growth, conservation, release, and renewal to reveal the dynamics shaping your next move."
-              onStart={() => setActiveWizard('adaptive-cycle')}
-            />
-            <MindToolCard
-              icon={<Sparkles size={28} className="text-orange-400" />}
-              title="Context AI Root Cause Analysis"
-              description="2×2 quadrant framework mapping root causes across Individual/Collective and Internal/External axes. AI-powered systemic analysis with actionable insights."
-              onStart={() => setActiveWizard('context-ai')}
-            />
-          </div>
-        </section>
-
-        <SectionDivider />
-
-        <section className="space-y-4 py-8">
-          <img
-            src="https://files.catbox.moe/dlf51f.png"
-            alt="Mind Integration Map"
-            className="w-full rounded-lg shadow-lg border border-blue-500/20"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ToolCard
+            icon={<SearchCode size={20} />}
+            title="Bias Finder"
+            description="AI-guided Socratic inquiry to identify cognitive biases."
+            color="cyan"
+            onStart={() => setActiveWizard('biasfinder')}
           />
-        </section>
+          <ToolCard
+            icon={<GitCompareArrows size={20} />}
+            title="Perspective Shifter"
+            description="Systematically adopt 1st, 2nd, and 3rd person views."
+            color="indigo"
+            onStart={() => setActiveWizard('ps')}
+          />
+          <ToolCard
+            icon={<Shuffle size={20} />}
+            title="Polarity Mapper"
+            description="Manage complex 'both/and' tensions effectively."
+            color="blue"
+            onStart={() => setActiveWizard('pm')}
+          />
+          <ToolCard
+            icon={<Layers size={20} />}
+            title="Subject-Object"
+            description="Move unconscious patterns from subject to object."
+            color="purple"
+            onStart={() => setActiveWizard('so')}
+          />
+          <ToolCard
+            icon={<Target size={20} />}
+            title="Role Alignment"
+            description="Align your roles with deeper values."
+            color="blue"
+            onStart={() => setActiveWizard('role-alignment')}
+          />
+          <ToolCard
+            icon={<Compass size={20} />}
+            title="8 Zones of Knowing"
+            description="Integral methodological pluralism framework."
+            color="cyan"
+            onStart={() => setActiveWizard('eight-zones')}
+          />
+          <ToolCard
+            icon={<RefreshCw size={20} />}
+            title="Adaptive Cycle"
+            description="Map your system across growth and renewal."
+            color="indigo"
+            onStart={() => setActiveWizard('adaptive-cycle')}
+          />
+          <button
+            onClick={() => setShowCrisisTools(true)}
+            className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
+          >
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-lg bg-red-500/10 text-red-400 group-hover:scale-110 transition-transform">
+                <Shield size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-red-100 group-hover:text-red-50 transition-colors">Crisis Switchboard</h3>
+                <p className="text-sm text-red-200/50 mt-1">Specialist agents for panic, cravings, and loops.</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
 
-        {showCrisisTools && (
-          <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
-        )}
-      </div>
+      {/* Modals */}
+      {showAttachmentWizard && (
+        <AttachmentAssessmentWizard
+          onClose={() => setShowAttachmentWizard(false)}
+          onComplete={(session) => {
+            onCompleteAttachmentAssessment?.(session);
+            setSelectedAttachmentStyle(session.style);
+            setShowAttachmentWizard(false);
+          }}
+          userId={userId}
+        />
+      )}
+
+      {showCrisisTools && (
+        <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
+      )}
     </div>
   );
 }
