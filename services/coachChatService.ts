@@ -18,6 +18,7 @@ export interface CoachMessage {
 }
 
 export interface AppStructure {
+  overview?: string;
   tabs: {
     dashboard: string;
     stack: string;
@@ -33,7 +34,11 @@ export interface AppStructure {
     library: string;
     journal: string;
     quiz: string;
+    journey?: string;
+    aqalLearning?: string;
+    outro?: string;
   };
+  wizards?: any;
   modules: {
     body: string;
     mind: string;
@@ -43,7 +48,15 @@ export interface AppStructure {
   frameworks: {
     learyCircuits: string;
     wilberStages: string;
+    wilberAQAL?: string;
+    keganStages?: string;
+    attachmentTheory?: string;
+    ifs?: string;
+    jhanas?: string;
   };
+  dataModel?: any;
+  aiIntegration?: any;
+  userGuidance?: any;
 }
 
 export interface CoachContext {
@@ -118,7 +131,7 @@ function calculateStackBalance(modules: Record<string, { name: string; count: nu
   const total = counts.body + counts.mind + counts.spirit + counts.shadow;
   if (total === 0) return 'Stack balance: No practices selected yet.';
 
-  return `Stack balance: Body ${((counts.body/total)*100).toFixed(0)}% | Mind ${((counts.mind/total)*100).toFixed(0)}% | Spirit ${((counts.spirit/total)*100).toFixed(0)}% | Shadow ${((counts.shadow/total)*100).toFixed(0)}%.`;
+  return `Stack balance: Body ${((counts.body / total) * 100).toFixed(0)}% | Mind ${((counts.mind / total) * 100).toFixed(0)}% | Spirit ${((counts.spirit / total) * 100).toFixed(0)}% | Shadow ${((counts.shadow / total) * 100).toFixed(0)}%.`;
 }
 
 /**
@@ -159,7 +172,7 @@ function extractKeganStage(keganInfo: string, profile?: CoachContext['userProfil
   if (keganInfo.includes('Self-Authoring')) return 'Stage 4 (Self-Authoring)';
   if (keganInfo.includes('Socialized')) return 'Stage 3 (Socialized)';
   if (keganInfo.includes('Imperial')) return 'Stage 2 (Imperial)';
-  
+
   // Could be extended to check profile data or localStorage
   return '';
 }
@@ -190,17 +203,17 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
   const stackContext =
     context.practiceStack.length > 0
       ? `Current practice stack:\n${context.practiceStack
-          .map((p) => {
-            const generalNote = context.practiceNotes[p.id]
-              ? ` (Note: "${context.practiceNotes[p.id]}")`
-              : '';
-            const dailyNoteKey = `${p.id}-${today}`;
-            const todayNote = context.dailyNotes[dailyNoteKey]
-              ? ` (Today: "${context.dailyNotes[dailyNoteKey]}")`
-              : '';
-            return `- ${p.name}${generalNote}${todayNote}`;
-          })
-          .join('\n')}`
+        .map((p) => {
+          const generalNote = context.practiceNotes[p.id]
+            ? ` (Note: "${context.practiceNotes[p.id]}")`
+            : '';
+          const dailyNoteKey = `${p.id}-${today}`;
+          const todayNote = context.dailyNotes[dailyNoteKey]
+            ? ` (Today: "${context.dailyNotes[dailyNoteKey]}")`
+            : '';
+          return `- ${p.name}${generalNote}${todayNote}`;
+        })
+        .join('\n')}`
       : 'No practices selected yet.';
 
   // Build module breakdown

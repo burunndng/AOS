@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Play, Pause, RotateCcw, Download, Clock, BookOpen, AlertCircle, Loader } from 'lucide-react';
-import { BiasFinderParameters, BiasHypothesis } from '../types';
+import { BiasFinderParameters, BiasHypothesis } from '../../types';
 import { generateBiasPracticeSession, generateAudioForBiasFinder } from '../../services/biasFinderService';
 import BiasFinderAudioPlayer from '../shared/BiasFinderAudioPlayer';
 
@@ -176,19 +176,18 @@ export default function BiasPracticeSessionGenerator({
                   <button
                     key={approach}
                     onClick={() => setTherapeuticApproach(approach)}
-                    className={`p-3 rounded-lg transition ${
-                      therapeuticApproach === approach
+                    className={`p-3 rounded-lg transition ${therapeuticApproach === approach
                         ? 'bg-purple-600 text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
+                      }`}
                   >
                     <div className="font-semibold capitalize">{approach}</div>
                     <div className="text-xs mt-1">
                       {approach === 'act'
                         ? 'Values & Acceptance'
                         : approach === 'dbt'
-                        ? 'Mindfulness & Emotion'
-                        : 'Combined approach'}
+                          ? 'Mindfulness & Emotion'
+                          : 'Combined approach'}
                     </div>
                   </button>
                 ))}

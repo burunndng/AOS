@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Sparkles, TrendingUp, AlertTriangle, Lightbulb, Target, BookOpen, Zap } from 'lucide-react';
-import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern } from '../types';
+import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern, PredictiveAlert } from '../../types';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer';
 import { AiSystemStatus } from './AiSystemStatus';
 
@@ -399,13 +399,12 @@ function PracticeRecommendationsCard({
             <div className="flex items-start justify-between mb-2">
               <h3 className="font-semibold text-slate-100">{rec.practice.name}</h3>
               <span
-                className={`text-xs font-semibold px-2 py-1 rounded ${
-                  rec.priority === 'high'
+                className={`text-xs font-semibold px-2 py-1 rounded ${rec.priority === 'high'
                     ? 'bg-red-500/20 text-red-300'
                     : rec.priority === 'medium'
                       ? 'bg-yellow-500/20 text-yellow-300'
                       : 'bg-blue-500/20 text-blue-300'
-                }`}
+                  }`}
               >
                 {rec.priority}
               </span>
