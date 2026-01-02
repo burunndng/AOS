@@ -74,7 +74,7 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
                                         <Target size={10} /> {result.correctAnswers}/{result.totalQuestions} Correct
                                     </span>
                                     <span className="flex items-center gap-1">
-                                        <Zap size={10} className="text-amber-600" /> {result.pointsEarned} XP
+                                        <Zap size={10} className="text-amber-600" /> {Math.round(result.score * result.totalQuestions / 10)} XP
                                     </span>
                                 </div>
                             </div>
