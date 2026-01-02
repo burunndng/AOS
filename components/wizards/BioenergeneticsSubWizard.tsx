@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check,
   MessageCircle, Loader, Maximize2, Minimize2, ArrowLeft,
-  RotateCcw, Save, Shield
+  RotateCcw, Save, Shield, Activity
 } from 'lucide-react';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
