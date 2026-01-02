@@ -32,23 +32,23 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         }
       }, 50);
     } else {
-        // Toggle play/pause if already initialized
-        if (audioRef.current) {
-            if (isPlaying) {
-                audioRef.current.pause();
-                setIsPlaying(false);
-            } else {
-                audioRef.current.play();
-                setIsPlaying(true);
-            }
+      // Toggle play/pause if already initialized
+      if (audioRef.current) {
+        if (isPlaying) {
+          audioRef.current.pause();
+          setIsPlaying(false);
+        } else {
+          audioRef.current.play();
+          setIsPlaying(true);
         }
+      }
     }
   };
 
   return (
     <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-20">
       {/* Subtle background effect - background icon */}
-      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5" style={{ transform: 'scale(2.5)' }}/>
+      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5" style={{ transform: 'scale(2.5)' }} />
 
       {/* Refined ambient glow - single, subtle layer */}
       <div className="absolute inset-0 pointer-events-none">
@@ -78,8 +78,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </header>
 
         {/* Central icon with subtle glow */}
-        <div 
-          className="animate-fade-in-up relative py-4 mb-4 cursor-pointer" 
+        <div
+          className="animate-fade-in-up relative py-4 mb-4 cursor-pointer"
           style={{ animationDelay: '100ms' }}
           onClick={initAudio}
           title={isPlaying ? "Pause Ambient Audio" : "Play Ambient Audio"}
@@ -145,7 +145,10 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
-          <div className="bg-slate-900 border-2 border-slate-700 rounded-lg overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]">
+          <div className="rounded-xl overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]" style={{
+            border: '1px solid rgba(96, 165, 250, 0.2)',
+            boxShadow: '0 0 60px rgba(96, 165, 250, 0.08), 0 0 120px rgba(139, 92, 246, 0.05), inset 0 0 40px rgba(0, 0, 0, 0.5)'
+          }}>
             <Suspense fallback={<LoadingFallback text="Loading visualization..." />}>
               <AQALQuadrantsVisualization />
             </Suspense>
