@@ -246,7 +246,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
       </header>
 
 
-      
+
 
 
       <SectionDivider />
@@ -307,6 +307,9 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
                   onSelect={handlePracticeSelect}
+
+
+                  onAdd={addToStack}
 
 
                 />
