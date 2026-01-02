@@ -13,9 +13,13 @@ import { ILPGraphCategory, DifficultyLevel, QuizResult } from '../../../types';
 import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions } from '../../../data/ilpGraphQuizzes';
 import { getUserGamificationProfile, UserGamificationState } from '../../../lib/quizGamification';
 import { Flame, Trophy } from 'lucide-react';
+import { DailyChallengeCard } from './DailyChallengeCard';
+import { getDailyChallenge } from '../../../lib/dailyChallenge';
+import { QuizQuestion } from '../../../types';
 
 interface MissionControlHubProps {
   onStartQuiz: (category: ILPGraphCategory, difficulty: DifficultyLevel, numQuestions: number) => void;
+  onStartDailyChallenge?: (questions: QuizQuestion[]) => void;
   stats: {
     totalTaken: number;
     averageScore: number;
@@ -160,9 +164,11 @@ const depthLabels = {
 
 export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   onStartQuiz,
+  onStartDailyChallenge,
   stats,
   isLoading,
 }) => {
+  const [dailyChallenge] = useState(getDailyChallenge());
   const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('core');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel>('beginner');
   const [numQuestions, setNumQuestions] = useState<number>(5);
@@ -226,6 +232,16 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
           Deepen your understanding of Integral Life Practice through contemplative inquiry
         </p>
       </div>
+
+      {/* Daily Challenge */}
+      {dailyChallenge && onStartDailyChallenge && (
+        <div className="max-w-2xl mx-auto">
+          <DailyChallengeCard
+            challenge={dailyChallenge}
+            onStart={() => onStartDailyChallenge(dailyChallenge.questions)}
+          />
+        </div>
+      )}
 
       {/* Learning Progress Summary */}
       <div className="bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50">

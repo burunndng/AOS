@@ -263,7 +263,7 @@ export interface IFSPart {
 }
 
 export interface IFSSession {
-  id:string;
+  id: string;
   date: string;
   partId: string;
   partName: string;
@@ -280,116 +280,116 @@ export interface IFSSession {
 }
 
 export interface AqalReportData {
-    summary: string;
-    quadrantInsights: {
-        I: string;
-        It: string;
-        We: string;
-        Its: string;
-    };
-    quadrantScores?: {
-        I: number;
-        It: number;
-        We: number;
-        Its: number;
-    };
-    recommendations: string[];
-    generatedAt?: string;
+  summary: string;
+  quadrantInsights: {
+    I: string;
+    It: string;
+    We: string;
+    Its: string;
+  };
+  quadrantScores?: {
+    I: number;
+    It: number;
+    We: number;
+    Its: number;
+  };
+  recommendations: string[];
+  generatedAt?: string;
 }
 
 export interface DiscoveryAnswers {
-    alternativesConsidered: string;
-    informationSources: string;
-    timePressure: string;
-    emotionalState: string;
-    influencers: string;
+  alternativesConsidered: string;
+  informationSources: string;
+  timePressure: string;
+  emotionalState: string;
+  influencers: string;
 }
 
 export interface IdentifiedBias {
-    name: string;
-    description: string;
-    relevance: string;
+  name: string;
+  description: string;
+  relevance: string;
 }
-  
+
 export interface BiasScenario {
-    biasName: string;
-    howItInfluenced: string;
-    scenario: string;
-    alternativeDecision: string;
+  biasName: string;
+  howItInfluenced: string;
+  scenario: string;
+  alternativeDecision: string;
 }
 
 export interface BiasDetectiveSession {
-    id: string;
-    date: string;
-    currentStep: string;
-    decisionText: string;
-    decision?: string; // Alias for sessionSummarizer compatibility
-    reasoning: string;
-    discoveryAnswers: DiscoveryAnswers;
-    identifiedBiases: IdentifiedBias[];
-    alternativeFramings: string[];
-    diagnosis?: string;
-    scenarios?: BiasScenario[];
-    oneThingToRemember: string;
-    nextTimeAction: string;
-    linkedInsightId?: string; // Intelligence Hub integration
+  id: string;
+  date: string;
+  currentStep: string;
+  decisionText: string;
+  decision?: string; // Alias for sessionSummarizer compatibility
+  reasoning: string;
+  discoveryAnswers: DiscoveryAnswers;
+  identifiedBiases: IdentifiedBias[];
+  alternativeFramings: string[];
+  diagnosis?: string;
+  scenarios?: BiasScenario[];
+  oneThingToRemember: string;
+  nextTimeAction: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type SubjectObjectStep = 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
 
 export interface SubjectObjectSession {
-    id: string;
-    date: string;
-    currentStep: SubjectObjectStep;
-    pattern: string;
-    truthFeelings: string;
-    subjectToStatement: string;
-    evidenceChecks: { pro?: string; con?: string };
-    origin: string;
-    cost: string;
-    firstObservation: string;
-    dailyTracking: Record<string, string>;
-    reviewInsights: string;
-    integrationShift: string;
-    ongoingPracticePlan: string[];
-    smallExperimentChosen?: string;
-    linkedInsightId?: string; // Intelligence Hub integration
+  id: string;
+  date: string;
+  currentStep: SubjectObjectStep;
+  pattern: string;
+  truthFeelings: string;
+  subjectToStatement: string;
+  evidenceChecks: { pro?: string; con?: string };
+  origin: string;
+  cost: string;
+  firstObservation: string;
+  dailyTracking: Record<string, string>;
+  reviewInsights: string;
+  integrationShift: string;
+  ongoingPracticePlan: string[];
+  smallExperimentChosen?: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export interface Perspective {
-    type: 'First Person (You)' | 'Second Person (Them)' | 'Third Person (Observer)' | 'Witness (Pure Awareness)';
-    description: string;
-    // FIX: Changed 'llmReflection' to 'reflection' for consistency with how the state is managed and passed to components.
-    reflection?: string; 
+  type: 'First Person (You)' | 'Second Person (Them)' | 'Third Person (Observer)' | 'Witness (Pure Awareness)';
+  description: string;
+  // FIX: Changed 'llmReflection' to 'reflection' for consistency with how the state is managed and passed to components.
+  reflection?: string;
 }
-  
+
 export interface PerspectiveShifterSession {
-    id: string;
-    date: string;
-    currentStep: string;
-    stuckSituation: string;
-    perspectives: Perspective[];
-    synthesis: string;
-    realityCheckRefinement: string;
-    dailyTracking: Record<string, { rating: number; note: string }>;
-    linkedInsightId?: string; // Intelligence Hub integration
+  id: string;
+  date: string;
+  currentStep: string;
+  stuckSituation: string;
+  perspectives: Perspective[];
+  synthesis: string;
+  realityCheckRefinement: string;
+  dailyTracking: Record<string, { rating: number; note: string }>;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 // ---------------------------------------------------------------------------
 // Note: Schema Detective / Schema Therapy types are defined later in the file (around line 2116+)
 
 export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'COMPLETE';
-  
+
 export interface PolarityMap {
-    id: string;
-    date: string;
-    dilemma: string;
-    poleA_name: string;
-    poleA_upside: string;
-    poleA_downside: string;
-    poleB_name: string;
-    poleB_upside: string;
-    poleB_downside: string;
+  id: string;
+  date: string;
+  dilemma: string;
+  poleA_name: string;
+  poleA_upside: string;
+  poleA_downside: string;
+  poleB_name: string;
+  poleB_upside: string;
+  poleB_downside: string;
 }
 
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
@@ -401,30 +401,30 @@ export interface PolarityMapDraft extends Partial<PolarityMap> {
 export interface IntegratedInsight {
   id: string;
   mindToolType:
-    | '3-2-1 Reflection'
-    | 'IFS Session'
-    | 'Bias Detective'
-    | 'Bias Finder'
-    | 'Subject-Object Explorer'
-    | 'Perspective-Shifter'
-    | 'Polarity Mapper'
-    | 'Kegan Assessment'
-    | 'Relational Pattern'
-    | 'Role Alignment'
-    | 'Big Mind Process'
-    | 'Memory Reconsolidation'
-    | 'Eight Zones'
-    | 'Adaptive Cycle Mapper'
-    | 'Adaptive Cycle Lens'
-    | 'Somatic Practice'
-    | 'Jhana Guide'
-    | 'Meditation Finder'
-    | 'Consciousness Graph'
-    | 'Attachment Assessment'
-    | 'Integral Body Plan'
-    | 'Workout Program'
-    | 'Shadow Journaling'
-    | 'Cross-Modal';
+  | '3-2-1 Reflection'
+  | 'IFS Session'
+  | 'Bias Detective'
+  | 'Bias Finder'
+  | 'Subject-Object Explorer'
+  | 'Perspective-Shifter'
+  | 'Polarity Mapper'
+  | 'Kegan Assessment'
+  | 'Relational Pattern'
+  | 'Role Alignment'
+  | 'Big Mind Process'
+  | 'Memory Reconsolidation'
+  | 'Eight Zones'
+  | 'Adaptive Cycle Mapper'
+  | 'Adaptive Cycle Lens'
+  | 'Somatic Practice'
+  | 'Jhana Guide'
+  | 'Meditation Finder'
+  | 'Consciousness Graph'
+  | 'Attachment Assessment'
+  | 'Integral Body Plan'
+  | 'Workout Program'
+  | 'Shadow Journaling'
+  | 'Cross-Modal';
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;
@@ -519,7 +519,7 @@ export interface SomaticScriptSegment {
 export type SomaticPacing = 'slow' | 'moderate' | 'dynamic' | 'fluid';
 export type SafetyLevel = 'strong' | 'moderate' | 'low'; // Added for somatic presets
 
-export type SomaticPracticeType = 
+export type SomaticPracticeType =
   | 'Breath-Centered'           // Primary: Respiratory techniques
   | 'Progressive Relaxation'    // Systematic tension-release
   | 'Gentle Movement'           // Slow somatic exploration
@@ -866,6 +866,24 @@ export interface ILPGraphQuizSession {
   answers: { questionId: string; selectedAnswerId: string }[];
   startTime: number;
   results?: QuizResult;
+}
+
+export interface ConceptMastery {
+  conceptId: string;
+  conceptName: string; // Human readable name derived from ID
+  exposures: number;        // How many times seen
+  correctCount: number;
+  totalCount: number;
+  lastReviewDate: string;
+  nextReviewDate: string;   // For spaced repetition (Phase 3)
+  masteryScore: number;     // 0-100
+  isMastered: boolean;      // true if masteryScore >= 80
+}
+
+export interface ConceptProgress {
+  concepts: Record<string, ConceptMastery>;
+  totalConceptsMastered: number;
+  totalConceptsExposed: number;
 }
 
 // Big Mind Process Types
@@ -2147,11 +2165,11 @@ export interface TriggerPattern {
  * Severity level for schema scores (EMSA 90-item assessment)
  */
 export type SchemaSeverityLevel =
-   | 'not-present'      // 5-10
-   | 'mild'             // 11-14
-   | 'moderate'         // 15-20
-   | 'strong'           // 21-25
-   | 'very-strong';     // 26-30
+  | 'not-present'      // 5-10
+  | 'mild'             // 11-14
+  | 'moderate'         // 15-20
+  | 'strong'           // 21-25
+  | 'very-strong';     // 26-30
 
 export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
 
@@ -2176,11 +2194,11 @@ export interface SchemaTestResult {
   startedAt?: string;      // ISO timestamp when test started
   completedAt?: string;    // ISO timestamp when test completed
   lastUpdatedAt?: string;  // ISO timestamp of last activity
-  
+
   // Stored answers (for all test types)
   responses: SchemaTestResponse[]; // All user responses
   responseCount: number;           // Total number of responses
-  
+
   // Results vary by test type
   identifiedSchemas?: IdentifiedSchema[]; // For core-schema test (legacy, pre-EMSA)
   schemaScores?: SchemaScore[]; // For EMSA 90-item core-schema test
@@ -2188,12 +2206,12 @@ export interface SchemaTestResult {
   identifiedModes?: IdentifiedMode[]; // For mode-identification test
   copingPatterns?: IdentifiedCopingPattern[]; // For coping-style test
   triggerPatterns?: TriggerPattern[];     // For trigger-pattern test
-  
+
   // Common fields
   keyInsights: string[];
   narrative: string; // LLM-generated summary of findings
   confidence: number; // Overall confidence in the analysis (0-1)
-  
+
   // Recommendations
   recommendedPractices: Array<{
     practiceId: string;
@@ -2205,7 +2223,7 @@ export interface SchemaTestResult {
     focus: string;
     reason: string;
   }>;
-  
+
   // Metadata
   userId?: string | null;
   linkedInsightId?: string; // For Intelligence Hub integration
@@ -2218,11 +2236,11 @@ export interface SchemaTestResult {
 export interface SchemaUnifiedProfile {
   userId?: string | null;
   generatedAt: string; // ISO timestamp
-  
+
   // Synthesis flags
   insufficientTests?: boolean; // True if < 2 tests completed
   testsIncluded: SchemaTestId[];
-  
+
   // Core findings (cross-test synthesis)
   dominantSchemas: Array<{
     schema: SchemaName;
@@ -2231,32 +2249,32 @@ export interface SchemaUnifiedProfile {
     description: string;
     howItManifests: string[];
   }>;
-  
+
   dominantModes: Array<{
     mode: SchemaMode;
     category: 'child' | 'coping' | 'parent' | 'healthy';
     frequency: string; // How often this mode is active
     description: string;
   }>;
-  
+
   primaryCopingStyles: Array<{
     style: CopingStyle;
     prevalence: number; // 0-1
     whenUsed: string;
   }>;
-  
+
   // Pattern synthesis
   recurringThemes: string[]; // Themes that appear across multiple tests
   coreVulnerabilities: string[];
   strengths: string[]; // Healthy patterns, resources
-  
+
   // Trigger map
   topTriggers: Array<{
     trigger: string;
     impact: string;
     linkedSchemas: SchemaName[];
   }>;
-  
+
   // Recommendations
   priorityInterventions: Array<{
     type: 'practice' | 'wizard' | 'technique';
@@ -2264,10 +2282,10 @@ export interface SchemaUnifiedProfile {
     rationale: string;
     expectedImpact: string;
   }>;
-  
+
   developmentalFocus: string; // Overall guidance on growth direction
   synthesisNarrative: string; // LLM-generated narrative tying everything together
-  
+
   // Enriched synthesis data (only when all 4 tests complete)
   integratedSentence?: string; // Dynamic sentence: "Your [top schema] schema manifests as [dominant mode]..."
   somaticMap?: Array<{
@@ -2288,7 +2306,7 @@ export interface SchemaUnifiedProfile {
     commonTriggers: string[];
     typicalOutcome: string;
   }>;
-  
+
   // Metadata
   confidence: number; // Overall confidence in synthesis (0-1)
   linkedInsightId?: string; // For Intelligence Hub integration
@@ -2315,18 +2333,18 @@ export interface SchemaSession {
   userId?: string | null;
   createdAt: string;
   lastUpdatedAt: string;
-  
+
   // Current test state
   currentTestId?: SchemaTestId;   // Which test is currently active
   testProgress: Record<SchemaTestId, SchemaTestProgress>; // Progress for each test
-  
+
   // Test completion tracking
   completedTests: SchemaTestId[];
   testResults: Record<SchemaTestId, SchemaTestResult>;
-  
+
   // Unified profile (only present if >= 2 tests completed)
   unifiedProfile?: SchemaUnifiedProfile;
-  
+
   // Session metadata
   userNotes?: string;
   linkedInsightId?: string; // For Intelligence Hub integration
@@ -2370,22 +2388,22 @@ export interface SchemaTestDefinition {
   shortDescription: string;
   longDescription: string;
   testType: 'structured' | 'conversational' | 'hybrid'; // Assessment format
-  
+
   // Structured test configuration (for ems, schema-modes)
   questionBank?: SchemaQuestionBank;
   likertConfig?: LikertScaleConfig;
   scoringConfig?: SchemaScoringConfig;
-  
+
   // Conversational test configuration (for legacy tests)
   promptFocus?: string;           // What the LLM should focus on
   exampleQuestions?: string[];    // Sample questions for this test
   conversationMinTurns?: number;  // Minimum conversation exchanges
-  
+
   // Common metadata
   recommendedOrder: number;       // Suggested sequence (1-6)
   estimatedDuration: string;      // e.g., "10-15 minutes"
   prerequisites?: SchemaTestId[]; // Tests that should ideally be done first
-  
+
   // Analysis metadata
   outputTypes: Array<'schemas' | 'modes' | 'coping' | 'triggers'>; // What this test measures
   requiresLLMAnalysis: boolean;   // Whether LLM analysis is needed

@@ -12,7 +12,7 @@ import {
   QUIZ_RESULTS_STORAGE_KEY,
   getCategoryStats,
 } from '../../data/ilpGraphQuizzes';
-import { awardXP, calculateStreak } from '../../lib/quizGamification';
+import { calculateStreak, processSessionGamification, Achievement } from '../../lib/quizGamification';
 import { generateId } from '../../utils/helpers';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { TabShell } from '../shared/TabShell';
@@ -20,6 +20,7 @@ import { MissionControlHub } from '../../src/components/mastery/MissionControlHu
 import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
 import { EnhancedQuestionCard } from '../../src/components/mastery/EnhancedQuestionCard';
 import { MissionDebrief } from '../../src/components/mastery/MissionDebrief';
+import { AchievementToast } from '../../src/components/mastery/AchievementToast';
 
 type QuizStep = 'menu' | 'quiz' | 'results' | 'review';
 
@@ -58,6 +59,7 @@ export const ILPGraphQuiz: React.FC = () => {
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [results, setResults] = useState<QuizResult | null>(null);
   const [stats, setStats] = useState<QuizStats | null>(null);
+  const [toastQueue, setToastQueue] = useState<Achievement[]>([]);
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -186,6 +188,24 @@ export const ILPGraphQuiz: React.FC = () => {
     };
 
     setQuizQuestions(availableQuestions);
+    setCurrentSession(newSession);
+    setStep('quiz');
+  };
+
+  const startDailyChallenge = (questions: QuizQuestion[]) => {
+    if (!questions || questions.length === 0) return;
+
+    const newSession: ILPGraphQuizSession = {
+      id: generateId(),
+      date: new Date().toISOString(),
+      category: 'integral-theory', // Default visual theme for Mixed/Daily
+      difficulty: 'intermediate',
+      currentQuestionIndex: 0,
+      answers: [],
+      startTime: Date.now(),
+    };
+
+    setQuizQuestions(questions);
     setCurrentSession(newSession);
     setStep('quiz');
   };
@@ -321,9 +341,11 @@ export const ILPGraphQuiz: React.FC = () => {
     allResults.push(quizResult);
     localStorage.setItem(QUIZ_RESULTS_STORAGE_KEY, JSON.stringify(allResults));
 
-    // Award XP
-    if (totalPoints > 0) {
-      awardXP(totalPoints);
+    // Process Gamification (XP, Concepts, Achievements)
+    const { newAchievements } = processSessionGamification(quizResult, questions, totalPoints);
+
+    if (newAchievements.length > 0) {
+      setToastQueue(prev => [...prev, ...newAchievements]);
     }
 
     setResults(quizResult);
@@ -376,6 +398,7 @@ export const ILPGraphQuiz: React.FC = () => {
               setNumQuestions(numQuestions);
               startQuiz();
             }}
+            onStartDailyChallenge={startDailyChallenge}
             stats={stats}
             isLoading={isQuizDataLoading}
           />
@@ -434,8 +457,8 @@ export const ILPGraphQuiz: React.FC = () => {
                       type="button"
                       disabled={isProcessing}
                       className={`w-full mt-4 px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isProcessing
-                          ? 'opacity-50 cursor-not-allowed bg-stone-800 text-stone-500'
-                          : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600 cursor-pointer'
+                        ? 'opacity-50 cursor-not-allowed bg-stone-800 text-stone-500'
+                        : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600 cursor-pointer'
                         }`}
                     >
                       {isProcessing ? (
@@ -516,8 +539,8 @@ export const ILPGraphQuiz: React.FC = () => {
                     <div className="flex items-center gap-2 mb-3">
                       <span
                         className={`text-xs font-medium px-2 py-1 rounded ${answer.isCorrect
-                            ? 'bg-green-900/30 text-green-400'
-                            : 'bg-stone-800 text-stone-400'
+                          ? 'bg-green-900/30 text-green-400'
+                          : 'bg-stone-800 text-stone-400'
                           }`}
                       >
                         {answer.isCorrect ? 'Correct' : 'Incorrect'}
@@ -533,8 +556,8 @@ export const ILPGraphQuiz: React.FC = () => {
                     <div>
                       <div className="text-xs text-stone-500 mb-1">Your answer</div>
                       <div className={`p-3 rounded-lg border ${answer.isCorrect
-                          ? 'bg-green-900/20 border-green-800/50 text-stone-200'
-                          : 'bg-stone-800/50 border-stone-700 text-stone-400'
+                        ? 'bg-green-900/20 border-green-800/50 text-stone-200'
+                        : 'bg-stone-800/50 border-stone-700 text-stone-400'
                         }`}>
                         {selectedAnswer?.text}
                       </div>
@@ -562,6 +585,14 @@ export const ILPGraphQuiz: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Achievement Toasts */}
+      {toastQueue.length > 0 && (
+        <AchievementToast
+          achievement={toastQueue[0]}
+          onDismiss={() => setToastQueue(prev => prev.slice(1))}
+        />
+      )}
     </TabShell>
   );
 };
