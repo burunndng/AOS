@@ -36,56 +36,54 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Find Your Stance',
-        instructions: 'Stand with your feet hip-width apart (about 6-8 inches between your feet). Toes pointing forward, parallel. Knees slightly bent—not locked rigid, not deeply bent. Just soft, like you\'re ready to move but not tense. Your feet are your foundation. Everything else follows.',
+        instructions: 'Stand feet hip-width apart, toes forward, knees softly bent. Your feet are your foundation.',
         cues: [
           'Feet parallel, toes forward',
           'Feel both heels contacting the ground equally',
-          'Knees have a soft bend—you should be able to straighten them slightly if you lock them',
+          'Knees have a soft bend',
           'Weight balanced 50/50 between both feet',
           'Shoulders relaxed, not hunched'
-        ],
-        safety: 'If you feel unstable, widen your feet or place your hand on something. This is normal—your legs may have forgotten how to stand naturally.'
+        ]
       },
       {
         order: 2,
         title: 'Wake Up Your Feet',
-        instructions: 'Close your eyes if it feels safe, or soften your gaze down. Take 3 slow, full breaths. Then shift your attention down to your feet. Don\'t try to force sensation—just gently notice. What does contact with the ground feel like? Temperature? Pressure? Texture?',
+        instructions: 'Close your eyes or soften your gaze. Take 3 slow breaths. Shift attention to your feet. Notice contact with the ground—temperature, pressure, texture.',
         duration: '60 seconds',
         cues: [
           'What texture is the ground? Hard? Warm?',
-          'Can you feel the full arch of your foot, or just the heel and ball?',
-          'Is the contact solid, vague, or somewhere in between?',
-          'Rock your weight slightly forward-back, side-to-side to wake sensation',
-          'If you feel numb, this is NOT failure—your nervous system is just protective'
+          'Can you feel the full arch, or just heel and ball?',
+          'Is the contact solid or vague?',
+          'Rock your weight slightly forward-back to wake sensation',
+          'Numbness is normal—your feet will "turn on" with practice'
         ],
-        ifModified: 'Numbness in feet is common in modern life. We spend hours in shoes, sitting, disconnected. Your feet will "turn on" with practice.',
-        safety: 'If you feel dizzy, open your eyes and look at the horizon. If dissociated or floaty, ground yourself: look around, name 5 things you see, 4 things you can touch.'
+        ifModified: 'If numb, keep attention on feet for longer. Gentle rocking helps.'
       },
       {
         order: 3,
         title: 'Become the Earth',
-        instructions: 'Now imagine your bones are heavy—heavy like stone, heavy like they\'re made of earth. Gravity is pulling down through your legs, through your feet, right into the ground beneath you. You don\'t have to hold yourself up anymore. The earth holds you. Let your weight sink with each exhale. Breathe naturally, no control.',
+        instructions: 'Imagine your bones are heavy like stone. Gravity pulls down through your legs and feet into the ground. Let your weight sink with each exhale. Breathe naturally, no control.',
         duration: '2-3 minutes',
         cues: [
-          'Feel the ground pushing UP into your feet with equal force',
-          'Your legs might start to tremble or vibrate—this is your nervous system releasing. Let it.',
-          'Keep your belly soft. If you\'re holding your stomach, you\'re holding your breath, which blocks release.',
-          'Jaw relaxed. Check if you\'re clenching.',
-          'As you settle, notice if your breathing slows on its own',
-          'Your whole body is supported. You are held.'
+          'Feel the ground pushing UP into your feet equally',
+          'Trembling or vibration is your nervous system releasing—let it happen',
+          'Keep your belly soft. Don\'t hold your breath.',
+          'Jaw relaxed. Notice if you\'re clenching.',
+          'As you settle, notice your breathing naturally slowing',
+          'The earth holds you'
         ],
-        ifModified: 'If tremoring is intense, soften the bend in your knees. Tremors are GOOD—this is your body discharging old activation.'
+        ifModified: 'If tremoring is intense, soften your knees. Tremors are your body healing.'
       },
       {
         order: 4,
         title: 'Witness What Shifted',
-        instructions: 'Slowly open your eyes (if closed). Don\'t rush. Take a moment. Notice: What\'s different now? Do your feet feel more solid, more present? Does your body feel heavier, or lighter? Are you more anxious, or more calm? There\'s no right answer—just witness.',
+        instructions: 'Slowly open your eyes. Take a moment. Notice what\'s different. Just witness—no right answer.',
         cues: [
-          'How is your breathing now? Faster, slower, or about the same?',
-          'Are you feeling more grounded, or more anxious?',
-          'Did your legs vibrate or tremble? If so, that\'s excellent.',
-          'How does the ground feel under your feet compared to before?',
-          'Notice your emotional state without judgment—just observe'
+          'Is your breathing faster, slower, or the same?',
+          'Do you feel more grounded or anxious?',
+          'Did your legs vibrate or tremble? Excellent if so.',
+          'How does the ground feel now compared to before?',
+          'Notice your emotional state without judgment'
         ]
       }
     ],
@@ -151,7 +149,7 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Get on Your Toes',
-        instructions: 'Stand with feet hip-width apart. Rise up onto the balls of your feet. Let your heels come up off the ground. Your weight is now on your toes and the balls of your feet.',
+        instructions: 'Stand feet hip-width apart. Rise up onto the balls of your feet, heels off the ground.',
         duration: '10-15 seconds',
         cues: [
           'Feel your calf muscles working',
@@ -162,36 +160,35 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 2,
         title: 'Drop with Impact',
-        instructions: 'Drop your heels sharply to the ground. Let the weight fall. Feel the shock travel up through your legs. Immediately rise back up onto your toes.',
+        instructions: 'Drop heels sharply to the ground, feel the shock rise through your legs. Immediately rise back up. Repeat 20-30 times rhythmically.',
         duration: '20-30 drops',
         cues: [
           'Each drop is sharp, not gentle',
-          'Feel the shock travel up through your legs',
-          'Repeat 20-30 times, rhythmically',
+          'Feel shock traveling up your legs',
+          'Steady rhythm—like a drum',
           'Exhale as you drop'
-        ],
-        safety: 'Don\'t jump or bounce—simply drop and rise. Let gravity do the work.'
+        ]
       },
       {
         order: 3,
         title: 'Let Your Legs Vibrate',
-        instructions: 'After 20-30 drops, plant your feet flat on the ground. Now just stand. Let your legs shake. Don\'t do anything. Your nervous system will tremor if you let it.',
+        instructions: 'Plant feet flat on ground. Stand still. Let your legs shake and tremor naturally.',
         duration: '1-2 minutes',
         cues: [
-          'Stand still',
           'Breathe naturally',
           'Let trembling happen',
-          'If it stops, you can do another round of drops'
+          'Stand still—don\'t force it',
+          'Can do another round if tremors stop'
         ]
       },
       {
         order: 4,
         title: 'Rest and Notice',
-        instructions: 'When you\'re ready, sit down or stand still and just notice. How does your body feel now? Different energy? Warmer? More awake?',
+        instructions: 'Sit or stand still. Notice what changed in your body.',
         cues: [
-          'What changed?',
+          'How do you feel now?',
           'Are your legs still vibrating?',
-          'How\'s your mood?'
+          'What\'s different compared to before?'
         ]
       }
     ],
@@ -254,61 +251,59 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Setup: Feet Parallel',
-        instructions: 'Stand with feet hip-width apart (6-8 inches). Toes forward, parallel. Knees are NOT locked—they\'re soft. You\'ll be bending them shortly.',
+        instructions: 'Stand feet hip-width apart, toes forward. Keep knees soft—not locked.',
         cues: [
           'Feet parallel, not splayed',
-          'Knees soft',
+          'Knees soft and ready to bend',
           'Jaw relaxed'
         ]
       },
       {
         order: 2,
         title: 'Roll Down Slowly',
-        instructions: 'Starting at the top of your head, slowly roll down. Vertebra by vertebra. Let your neck hang. Let your arms hang. Your hands should naturally move toward your feet or shins.',
+        instructions: 'Slowly roll down from the top of your head, vertebra by vertebra. Let your neck and arms hang naturally.',
         duration: '10-20 seconds',
         cues: [
           'Go slowly—no jerking',
           'Feel each vertebra moving',
           'Let gravity do the work',
-          'Exhale as you roll down'
-        ],
-        safety: 'If you feel dizzy, stop and stand up slowly, hands on thighs.'
+          'Exhale as you roll'
+        ]
       },
       {
         order: 3,
         title: 'Bend Your Knees',
-        instructions: 'Once you\'re folded, bend your knees as much as needed so that your fingertips touch the floor (or shins, or thighs—wherever is comfortable). This is NOT a hamstring stretch. Your goal is to let your head hang freely and relax your lower back.',
+        instructions: 'Bend knees as much as needed. Head hangs free, lower back relaxed. This is NOT a stretch.',
         cues: [
-          'Knees are bent—this is not a stiff stretch',
-          'Your head hangs loose, no tension in neck',
-          'Belly is soft and relaxed',
-          'Shoulders release away from ears'
+          'Knees bent—no stiff stretching',
+          'Head hangs loose, no neck tension',
+          'Belly soft and relaxed',
+          'Shoulders released'
         ],
-        ifModified: 'If touching the floor is hard, rest your hands on your shins or thighs. This position is fine.'
+        ifModified: 'Can\'t reach the floor? Rest hands on shins or thighs—this is fine.'
       },
       {
         order: 4,
-        title: 'Breathe and Let It Happen',
-        instructions: 'Stay here for 1-3 minutes. Breathe naturally into your belly. DON\'T force your legs to shake. Just hang. Your legs may start tremoring on their own. If they do, let them. If not, that\'s okay too.',
+        title: 'Breathe and Release',
+        instructions: 'Stay here 1-3 minutes. Breathe naturally into your belly. Let your legs shake if they want to—don\'t force it.',
         duration: '1-3 minutes',
         cues: [
-          'Breathe into your belly, not your chest',
-          'Feel the weight of your upper body hanging',
-          'If legs tremor, let them. Don\'t control it.',
-          'You may feel like crying, sighing, or laughing. All normal.'
-        ],
-        safety: 'If you feel numb, floaty, or disconnected, come up SLOWLY (hands on thighs) and open your eyes. Look around. Ground your feet.'
+          'Breathe into your belly',
+          'Feel your upper body hanging',
+          'If legs tremor, let them happen',
+          'Emotions (tears, sighs, laughter) are normal'
+        ]
       },
       {
         order: 5,
         title: 'Roll Up Slowly',
-        instructions: 'When you\'re ready (or after 1-3 minutes), slowly roll back up. Hands on thighs. Roll from your lower back, then middle back, then upper back. Head comes up last. Come to standing and pause.',
+        instructions: 'Slowly roll back up from your lower back, then middle back, upper back. Head comes up last. Pause standing.',
         duration: '10-20 seconds',
         cues: [
-          'Roll up slowly—don\'t rush',
-          'Let your hands help',
+          'Roll slowly—don\'t rush',
+          'Use your hands for support',
           'Head comes up last',
-          'Stand still for a moment. Notice the shift.'
+          'Stand still and notice the shift'
         ]
       }
     ],
