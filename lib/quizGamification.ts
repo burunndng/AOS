@@ -1,4 +1,5 @@
-import { QuizResult, ILPGraphCategory } from '../types';
+import { QuizResult, ILPGraphCategory, QuizQuestion, ConceptMastery, ConceptProgress } from '../types';
+import { checkAchievements } from './achievements';
 
 export interface UserGamificationState {
     totalXP: number;
@@ -8,6 +9,7 @@ export interface UserGamificationState {
     lastPlayDate: string;
     totalQuizzesTaken: number;
     achievements: Achievement[];
+    conceptProgress?: ConceptProgress;
 }
 
 export interface Achievement {
@@ -16,10 +18,13 @@ export interface Achievement {
     description: string;
     unlockedDate: string;
     icon: string;
+    rarity?: 'common' | 'rare' | 'epic' | 'legendary';
 }
 
 export const XP_STORAGE_KEY = 'aura-quiz-xp-total';
 export const QUIZ_RESULTS_STORAGE_KEY = 'aura-quiz-results';
+export const CONCEPT_MASTERY_STORAGE_KEY = 'aura-quiz-concept-mastery';
+export const ACHIEVEMENTS_STORAGE_KEY = 'aura-quiz-achievements';
 
 // Base XP needed for level 1 -> 2. Scale up from there.
 const BASE_LEVEL_XP = 500;
@@ -85,17 +90,117 @@ export const calculateStreak = (quizResults: QuizResult[]): number => {
 };
 
 /**
+ * Format concept ID to human readable name
+ * e.g. "shadow-work" -> "Shadow Work"
+ */
+export const formatConceptName = (conceptId: string): string => {
+    if (!conceptId) return '';
+    return conceptId
+        .split('-')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+};
+
+/**
+ * Get concept mastery progress
+ */
+export const getConceptMastery = (): ConceptProgress => {
+    const stored = localStorage.getItem(CONCEPT_MASTERY_STORAGE_KEY);
+    if (!stored) {
+        return {
+            concepts: {},
+            totalConceptsMastered: 0,
+            totalConceptsExposed: 0
+        };
+    }
+    return JSON.parse(stored);
+};
+
+/**
+ * Update concept mastery based on quiz result
+ */
+export const updateConceptMastery = (result: QuizResult, questions: QuizQuestion[]): ConceptProgress => {
+    const progress = getConceptMastery();
+    const today = new Date().toISOString();
+
+    // Track which concepts we've updated in this session to avoid double counting exposures
+    const conceptsUpdateInSession = new Set<string>();
+
+    result.answers.forEach(answer => {
+        const question = questions.find(q => q.id === answer.questionId);
+        if (!question || !question.relatedNodes) return;
+
+        // Use relatedNodes as concepts
+        question.relatedNodes.forEach(conceptId => {
+            // Skip "ilp" as it's too generic, and category names if they are in relatedNodes
+            if (conceptId === 'ilp' || conceptId === question.category) return;
+
+            if (!progress.concepts[conceptId]) {
+                progress.concepts[conceptId] = {
+                    conceptId,
+                    conceptName: formatConceptName(conceptId),
+                    exposures: 0,
+                    correctCount: 0,
+                    totalCount: 0,
+                    lastReviewDate: today,
+                    nextReviewDate: today, // Simple logic for now
+                    masteryScore: 0,
+                    isMastered: false
+                };
+            }
+
+            const concept = progress.concepts[conceptId];
+
+            // Only increment exposure once per session per concept
+            if (!conceptsUpdateInSession.has(conceptId)) {
+                concept.exposures += 1;
+                conceptsUpdateInSession.add(conceptId);
+            }
+
+            concept.totalCount += 1;
+            if (answer.isCorrect) {
+                concept.correctCount += 1;
+            }
+            concept.lastReviewDate = today;
+
+            // Recalculate mastery score
+            // Simple formula: (Correct / Total) * 100, but weighted by confidence/exposures
+            // Minimum 3 exposures to be considered "mastered"
+            const accuracy = (concept.correctCount / concept.totalCount) * 100;
+
+            // Dampen score if low exposure count
+            let confidenceFactor = 1;
+            if (concept.totalCount < 3) confidenceFactor = 0.5;
+            else if (concept.totalCount < 5) confidenceFactor = 0.8;
+
+            concept.masteryScore = Math.round(accuracy * confidenceFactor);
+            concept.isMastered = concept.masteryScore >= 80 && concept.totalCount >= 3;
+        });
+    });
+
+    // Update totals
+    progress.totalConceptsExposed = Object.keys(progress.concepts).length;
+    progress.totalConceptsMastered = Object.values(progress.concepts).filter(c => c.isMastered).length;
+
+    localStorage.setItem(CONCEPT_MASTERY_STORAGE_KEY, JSON.stringify(progress));
+    return progress;
+};
+
+/**
  * Get full gamification profile
  */
 export const getUserGamificationProfile = (): UserGamificationState => {
     const xpString = localStorage.getItem(XP_STORAGE_KEY);
     const resultsString = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
+    const achievementsString = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
 
     const totalXP = xpString ? parseInt(xpString, 10) : 0;
     const results: QuizResult[] = resultsString ? JSON.parse(resultsString) : [];
+    const achievements: Achievement[] = achievementsString ? JSON.parse(achievementsString) : [];
 
     const levelInfo = calculateLevel(totalXP);
     const streakDays = calculateStreak(results);
+    const conceptProgress = getConceptMastery();
 
     return {
         totalXP,
@@ -104,7 +209,8 @@ export const getUserGamificationProfile = (): UserGamificationState => {
         streakDays,
         lastPlayDate: results.length > 0 ? results[results.length - 1].date : '',
         totalQuizzesTaken: results.length,
-        achievements: [], // Placeholder for future phase
+        achievements,
+        conceptProgress,
     };
 };
 
@@ -117,4 +223,34 @@ export const awardXP = (amount: number): UserGamificationState => {
     localStorage.setItem(XP_STORAGE_KEY, newXP.toString());
 
     return getUserGamificationProfile();
+};
+
+/**
+ * Process end of session gamification: updates concepts, awards XP, checks achievements
+ */
+export const processSessionGamification = (
+    result: QuizResult,
+    questions: QuizQuestion[],
+    pointsEarned: number
+): { newState: UserGamificationState, newAchievements: Achievement[] } => {
+
+    // 1. Award XP
+    if (pointsEarned > 0) {
+        awardXP(pointsEarned);
+    }
+
+    // 2. Update Concept Mastery
+    updateConceptMastery(result, questions);
+
+    // 3. Check Achievements
+    const currentState = getUserGamificationProfile();
+    const newAchievements = checkAchievements(currentState, result);
+
+    if (newAchievements.length > 0) {
+        const allAchievements = [...currentState.achievements, ...newAchievements];
+        localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(allAchievements));
+        currentState.achievements = allAchievements;
+    }
+
+    return { newState: currentState, newAchievements };
 };
