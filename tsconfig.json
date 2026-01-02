@@ -28,7 +28,19 @@
   },
   "include": [
     "src",
-    "api"
+    "api",
+    "components",
+    "lib",
+    "data",
+    "hooks",
+    "utils",
+    "services",
+    "App.tsx",
+    "index.tsx",
+    "theme.ts",
+    "constants.ts",
+    "types.ts",
+    "vite.config.ts"
   ],
   "exclude": [
     "node_modules",

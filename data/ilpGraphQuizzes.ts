@@ -1,4 +1,4 @@
-import { QuizQuestion } from '../types';
+import { QuizQuestion, ILPGraphCategory, ConceptProgress } from '../types';
 
 export const ilpGraphQuizzes: QuizQuestion[] = [
   // ==================== CORE CONCEPTS (15 questions) ====================
@@ -1762,6 +1762,27 @@ export function getQuizQuestions(
   return selectedQuestions.map((q) => shuffleAnswers(q));
 }
 
+// Utility function to get all concepts from questions
+export function getAllConcepts(category?: ILPGraphCategory | 'all'): string[] {
+  const questions = category && category !== 'all'
+    ? getQuestionsByCategory(category as any)
+    : ilpGraphQuizzes;
+
+  const concepts = new Set<string>();
+  questions.forEach(q => {
+    if (q.relatedNodes) {
+      q.relatedNodes.forEach(c => {
+        // Exclude generic terms and category names
+        if (c !== 'ilp' && c !== q.category) {
+          concepts.add(c);
+        }
+      });
+    }
+  });
+
+  return Array.from(concepts).sort();
+}
+
 // Get category stats
 export function getCategoryStats() {
   return {
@@ -1773,4 +1794,38 @@ export function getCategoryStats() {
     'integral-theory': getQuestionsByCategory('integral-theory').length,
     total: ilpGraphQuizzes.length,
   };
+}
+// Get questions based on weakest concepts
+export function getWeakSpotQuestions(progress: ConceptProgress, count: number = 10): QuizQuestion[] {
+  // 1. Identify weakest concepts
+  const conceptEntries = Object.values(progress.concepts);
+  if (conceptEntries.length === 0) {
+    // Fallback if no progress data exists yet
+    return getQuizQuestions('core', 'beginner', count);
+  }
+
+  // Sort by mastery score (ascending), then by exposures (ascending)
+  const sortedConcepts = [...conceptEntries].sort((a, b) => {
+    if (a.masteryScore !== b.masteryScore) return a.masteryScore - b.masteryScore;
+    return a.exposures - b.exposures;
+  });
+
+  // Get top 8 weakest concept IDs for a wider pool
+  const weakConceptIds = new Set(sortedConcepts.slice(0, 8).map(c => c.conceptId));
+
+  // 2. Filter questions that target these concepts
+  const targetQuestions = ilpGraphQuizzes.filter(q =>
+    q.relatedNodes && q.relatedNodes.some(node => weakConceptIds.has(node))
+  );
+
+  // 3. If pool is too small, add some general core questions
+  let finalPool = [...targetQuestions];
+  if (finalPool.length < count) {
+    const coreQuestions = ilpGraphQuizzes.filter(q => q.category === 'core' && !finalPool.find(fq => fq.id === q.id));
+    finalPool = [...finalPool, ...coreQuestions.slice(0, count - finalPool.length)];
+  }
+
+  // 4. Shuffle and return
+  const selected = shuffleQuestions(finalPool, Math.min(count, finalPool.length));
+  return selected.map(q => shuffleAnswers(q));
 }

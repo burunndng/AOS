@@ -1,5 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import { ConceptMasteryRing } from './ConceptMasteryRing';
 
 export interface ModuleMastery {
   level: number;
@@ -66,51 +67,61 @@ export const ModulePod: React.FC<ModulePodProps> = ({
     >
       <div className="p-4 space-y-3">
         {/* Icon and Name */}
-        <div className="flex items-start gap-3">
-          <div
-            className="p-2 rounded-md"
-            style={{
-              background: `${color.primary}20`,
-            }}
-          >
-            <Icon size={18} style={{ color: color.primary }} strokeWidth={1.5} />
+        <div className="flex items-start gap-4">
+          <div className="relative shrink-0">
+            <div
+              className="p-3 rounded-full relative z-10"
+              style={{
+                background: `${color.primary}15`,
+              }}
+            >
+              <Icon size={20} style={{ color: color.primary }} strokeWidth={1.5} />
+            </div>
+
+            {/* Mastery Ring Component Integrated Directly */}
+            <div className="absolute inset-0 -m-1.5 flex items-center justify-center">
+              <ConceptMasteryRing
+                score={mastery.level}
+                size={56}
+                strokeWidth={3}
+                color={color.primary}
+                isMastered={mastery.tier === 'contemplative'}
+              />
+            </div>
           </div>
+
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-medium text-stone-200 leading-tight">
               {name}
             </h3>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-[10px] text-stone-500 uppercase tracking-wider">{getTierLabel(mastery.tier)}</span>
+              {mastery.questionsAttempted > 0 && (
+                <span className="text-[10px]" style={{ color: color.primary }}>{mastery.level}%</span>
+              )}
+            </div>
             {description && (
-              <p className="text-xs text-stone-500 mt-0.5 leading-relaxed line-clamp-2">
+              <p className="text-xs text-stone-600 mt-2 leading-relaxed line-clamp-1 border-stone-800/40">
                 {description}
               </p>
             )}
           </div>
         </div>
 
-        {/* Progress */}
+        {/* Accuracy and Volume */}
         {mastery.questionsAttempted > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-stone-500">{getTierLabel(mastery.tier)}</span>
-              <span style={{ color: color.primary }}>{mastery.level}%</span>
+          <div className="pt-2 flex items-center justify-between border-t border-stone-800/30">
+            <div className="text-[10px] text-stone-500">
+              {accuracy}% accuracy
             </div>
-            <div className="h-1 bg-stone-800 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${mastery.level}%`,
-                  background: color.primary,
-                }}
-              />
-            </div>
-            <div className="text-[10px] text-stone-600">
-              {accuracy}% accuracy · {mastery.questionsAttempted} questions
+            <div className="text-[10px] text-stone-500">
+              {mastery.questionsAttempted} Qs
             </div>
           </div>
         )}
 
         {mastery.questionsAttempted === 0 && (
-          <div className="text-xs text-stone-600">
+          <div className="text-[10px] text-stone-600 italic">
             Begin your exploration
           </div>
         )}
@@ -118,7 +129,7 @@ export const ModulePod: React.FC<ModulePodProps> = ({
 
       {/* Selected indicator */}
       {isSelected && (
-        <div 
+        <div
           className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full"
           style={{ background: color.primary }}
         />
