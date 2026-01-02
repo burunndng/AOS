@@ -52,7 +52,7 @@ const categoryLabel: Record<ILPGraphCategory, string> = {
 
 export const ILPGraphQuiz: React.FC = () => {
   const [step, setStep] = useState<QuizStep>('menu');
-  const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('all');
+  const [selectedCategory, setSelectedCategory] = useState<ILPGraphCategory>('core');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel>('beginner');
   const [numQuestions, setNumQuestions] = useState<number>(10);
   const [currentSession, setCurrentSession] = useState<ILPGraphQuizSession | null>(null);

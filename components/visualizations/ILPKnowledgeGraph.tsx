@@ -385,13 +385,13 @@ export const ILPKnowledgeGraph: React.FC = () => {
       .data(links)
       .join('line')
       .attr('stroke', '#475569')
-      .attr('stroke-width', (d: any) => Math.sqrt(d.value) * 1); // Increased width for better visibility
+      .attr('stroke-width', (d: any) => Math.sqrt(d.value) * 1) as any; // Increased width for better visibility
 
     nodeRef.current = container.append('g')
       .selectAll('g')
       .data(nodes)
       .join('g')
-      .attr('class', 'node-group cursor-pointer');
+      .attr('class', 'node-group cursor-pointer') as any;
 
     nodeRef.current.append('circle')
       .attr('r', (d: any) => d.importance * 1.5 + 4)
