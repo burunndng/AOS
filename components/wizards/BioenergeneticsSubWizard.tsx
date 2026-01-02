@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check, 
-  MessageCircle, Loader, Maximize2, Minimize2, ArrowLeft, 
-  Play, RotateCcw, Save, Shield
+import {
+  X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check,
+  MessageCircle, Loader, Maximize2, Minimize2, ArrowLeft,
+  RotateCcw, Save, Shield
 } from 'lucide-react';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
@@ -424,9 +424,9 @@ export default function BioenergeneticsSubWizard({
                   <div className="flex justify-center pt-6">
                     <button
                       onClick={handleStartPractice}
-                      className="w-full sm:w-auto bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-4 px-10 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40 flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto bg-gradient-to-r from-accent to-accent/80 hover:from-accent hover:to-accent text-slate-900 font-bold py-4 px-10 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40"
                     >
-                      <Play size={20} fill="currentColor" /> Ready to Start
+                      Ready to Start
                     </button>
                   </div>
                 </div>
@@ -437,20 +437,17 @@ export default function BioenergeneticsSubWizard({
                 <div className="h-full flex flex-col max-w-4xl mx-auto animate-in fade-in duration-300">
                   {!isPracticingStarted ? (
                      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-8 p-8">
-                       <div className="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mb-4">
-                         <Play size={40} className="text-accent ml-1" />
-                       </div>
                        <div>
                          <h3 className="text-3xl font-bold text-white mb-2">Ready to Practice?</h3>
                          <p className="text-slate-400 max-w-md mx-auto">
-                           This session will guide you through {practice.steps.length} steps over approx. {practice.duration.min}-{practice.duration.max} minutes.
+                           {practice.steps.length} steps over {practice.duration.min}-{practice.duration.max} minutes.
                          </p>
                        </div>
                        <button
                           onClick={handleStartPractice}
                           className="bg-accent hover:bg-accent/90 text-slate-900 font-bold py-4 px-12 rounded-xl transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-accent/40 hover:scale-105 text-lg"
                         >
-                          Begin Session
+                          Begin Practice
                         </button>
                      </div>
                   ) : (
