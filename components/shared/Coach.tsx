@@ -9,7 +9,16 @@ import { generateCoachResponse, CoachContext, AppStructure } from '../../service
 const MAX_COACH_MESSAGES = 10;
 
 interface CoachProps {
-// ... existing props ...
+  userId: string;
+  practiceStack: AllPractice[];
+  completedCount: number;
+  completionRate: number;
+  timeCommitment: number;
+  timeIndicator: string;
+  modules: Record<ModuleKey, ModuleInfo>;
+  getStreak: (practiceId: string) => number;
+  practiceNotes: Record<string, string>;
+  dailyNotes: Record<string, string>;
   userProfile?: {
     experienceLevel: 'beginner' | 'intermediate' | 'advanced';
     preferredIntensity: 'low' | 'moderate' | 'high' | 'variable';
@@ -20,11 +29,15 @@ interface CoachProps {
 }
 
 interface SuggestedPractice {
-// ... existing interface ...
+  name: string;
+  similarity: number;
+  reason: string;
 }
 
 interface CoachAPIResponse {
-// ... existing interface ...
+  success: boolean;
+  text: string;
+  error?: string;
 }
 
 export default function Coach({
@@ -64,7 +77,7 @@ export default function Coach({
     if (!chatMessage.trim() || isLoading) return;
 
     const userMsg: CoachMessage = { role: 'user', text: chatMessage };
-    
+
     // Prune history before adding new message
     setCoachResponses(prev => {
       const pruned = prev.slice(-(MAX_COACH_MESSAGES - 1));
@@ -201,7 +214,7 @@ export default function Coach({
 
       // Stream the coach's response
       let streamedText = '';
-      
+
       const result = await generateCoachResponse(
         context,
         currentMessage,
@@ -224,9 +237,9 @@ export default function Coach({
 
       // Final state update with full text and potential pruning
       setCoachResponses(prev => {
-        const withResponse = prev.map((msg, i) => 
-          (i === prev.length - 1 && msg.role === 'coach') 
-            ? { ...msg, text: result.text } 
+        const withResponse = prev.map((msg, i) =>
+          (i === prev.length - 1 && msg.role === 'coach')
+            ? { ...msg, text: result.text }
             : msg
         );
         return withResponse.slice(-MAX_COACH_MESSAGES);
@@ -260,11 +273,11 @@ export default function Coach({
     <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 sm:max-w-md w-full h-[40vh] max-h-[500px] sm:h-[60vh] sm:rounded-lg rounded-t-2xl pb-safe bg-slate-900/70 backdrop-blur-md border border-accent/20 overflow-hidden flex flex-col z-50 shadow-2xl shadow-accent/10 animate-fade-in-up">
       <div className="bg-slate-900/50 p-3 sm:p-4 flex items-center justify-between gap-3 shadow-md border-b border-accent/20">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <MerkabaIcon size={18} className="text-accent flex-shrink-0" />
-            <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
+          <MerkabaIcon size={18} className="text-accent flex-shrink-0" />
+          <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
         </div>
         <div className="flex items-center gap-1">
-          <button 
+          <button
             onClick={handleClearChat}
             className="text-slate-400 hover:text-white transition-all p-2 rounded hover:bg-slate-700/50 touch-target"
             title="Clear Chat"
@@ -272,7 +285,7 @@ export default function Coach({
             <Trash2 size={18} />
           </button>
           <button onClick={() => setIsOpen(false)} className="text-slate-300 hover:text-white transition-opacity p-2 flex-shrink-0 rounded hover:bg-slate-700/50 touch-target">
-              <X size={18} />
+            <X size={18} />
           </button>
         </div>
       </div>
@@ -315,7 +328,7 @@ export default function Coach({
         )}
         {isLoading && (
           <div className="flex justify-start">
-             <div className="bg-slate-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
+            <div className="bg-slate-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
               <div className="flex items-center space-x-1">
                 <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
                 <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
