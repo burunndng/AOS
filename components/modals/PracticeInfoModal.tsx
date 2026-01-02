@@ -1,51 +1,47 @@
 
 import React, { useEffect, useRef } from 'react';
-import { Practice } from '../../types.ts';
-// FIX: Import Sparkles and Lightbulb icons for the new AI feature buttons.
-import { X, Plus, Clock, BarChart, Zap, Sparkles, Lightbulb } from 'lucide-react';
+import { Practice, ModuleKey } from '../../types.ts';
+import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen } from 'lucide-react';
 
 interface PracticeInfoModalProps {
   practice: Practice | null;
+  moduleKey?: ModuleKey;
   onClose: () => void;
   onAdd: (practice: Practice) => void;
   isInStack: boolean;
-  // FIX: Add props to handle AI-powered explanation and personalization.
   onExplainClick: (practice: Practice) => void;
   onPersonalizeClick: (practice: Practice) => void;
   onPracticeWithAI?: (practice: Practice) => void;
   hasAttachmentAssessment?: boolean;
 }
 
-export default function PracticeInfoModal({ practice, onClose, onAdd, isInStack, onExplainClick, onPersonalizeClick, onPracticeWithAI, hasAttachmentAssessment }: PracticeInfoModalProps) {
+const moduleColors: Record<string, string> = {
+  body: 'text-orange-400 bg-orange-400/10',
+  mind: 'text-cyan-400 bg-cyan-400/10',
+  spirit: 'text-yellow-400 bg-yellow-400/10',
+  shadow: 'text-purple-400 bg-purple-400/10'
+};
+
+export default function PracticeInfoModal({
+  practice,
+  moduleKey,
+  onClose,
+  onAdd,
+  isInStack,
+  onExplainClick,
+  onPersonalizeClick,
+  onPracticeWithAI,
+  hasAttachmentAssessment
+}: PracticeInfoModalProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // Lock body scroll when modal opens
   useEffect(() => {
     if (practice) {
-      // Save original overflow state
       const originalOverflow = document.body.style.overflow;
-
-      // Lock background scroll
       document.body.style.overflow = 'hidden';
-
-      // Scroll modal content to top
       if (contentRef.current) {
         contentRef.current.scrollTop = 0;
       }
-
-      // Close sidebar on mobile when modal opens
-      if (window.innerWidth < 768) {
-        const sidebarToggle = document.querySelector('[aria-label="Toggle menu"]') as HTMLButtonElement;
-        if (sidebarToggle) {
-          // Trigger sidebar close by clicking the button if sidebar is open
-          const sidebar = document.querySelector('[style*="translateX"]');
-          if (sidebar && getComputedStyle(sidebar).transform !== 'matrix(1, 0, 0, 1, 0, 0)') {
-            sidebarToggle.click();
-          }
-        }
-      }
-
-      // Restore overflow when modal closes
       return () => {
         document.body.style.overflow = originalOverflow;
       };
@@ -64,104 +60,131 @@ export default function PracticeInfoModal({ practice, onClose, onAdd, isInStack,
     onClose();
   };
 
-  const handlePracticeWithAI = () => {
-    if (onPracticeWithAI && practice) {
-      onPracticeWithAI(practice);
-    }
-  };
-
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex justify-center items-center z-[100] p-4 animate-fade-in" onClick={onClose}>
       <div
-        className="bg-slate-800 border border-slate-700/80 rounded-lg shadow-2xl w-full max-w-2xl p-4 sm:p-6 animate-fade-in-up flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
+        className="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-pop-in flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-start gap-4">
+        {/* Header Section */}
+        <div className="relative p-6 sm:p-8 border-b border-slate-800 flex justify-between items-start">
           <div className="flex-1 min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-slate-50 break-words">{practice.name}</h2>
-            <p className="text-sm sm:text-base text-slate-400 mt-1">{practice.description}</p>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              {moduleKey && (
+                <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded ${moduleColors[moduleKey] || 'text-slate-400 bg-slate-800'}`}>
+                  {moduleKey}
+                </span>
+              )}
+              <span className="text-[10px] font-bold bg-amber-500/10 text-amber-500 px-2 py-1 rounded uppercase tracking-widest">
+                {practice.roi} ROI
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white">{practice.name}</h2>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 p-2 flex-shrink-0 rounded hover:bg-slate-700/50 transition touch-target">
-            <X size={20} />
+          <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-all">
+            <X size={24} />
           </button>
         </div>
 
-        <div ref={contentRef} className="flex-grow overflow-y-auto mt-4 pr-4 -mr-4 space-y-6 sm:pr-4 sm:-mr-4">
+        {/* Content Section */}
+        <div ref={contentRef} className="flex-grow overflow-y-auto p-6 sm:p-8 space-y-8 scroll-smooth">
           {practice.imageUrl && (
-            <div className="mb-4 bg-slate-900 rounded-lg shadow-lg">
-              <img src={practice.imageUrl} alt={practice.name} className="w-full h-32 sm:h-48 object-contain rounded-lg" />
+            <div className="rounded-2xl overflow-hidden bg-slate-950/50 p-2 border border-slate-800 shadow-inner">
+              <img src={practice.imageUrl} alt={practice.name} className="w-full aspect-video object-cover rounded-xl" />
             </div>
           )}
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
-            <div className="bg-slate-900/50 p-2 sm:p-3 rounded-lg">
-              <Clock size={18} className="mx-auto text-cyan-400 mb-1" />
-              <p className="font-bold text-sm sm:text-base text-slate-200">{practice.timePerWeek} hrs</p>
-              <p className="text-xs text-slate-400">per week</p>
+
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
+              <Clock size={20} className="mx-auto text-cyan-400 mb-2 group-hover:scale-110 transition-transform" />
+              <p className="font-bold text-slate-100">{practice.timePerWeek}h</p>
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Per Week</p>
             </div>
-            <div className="bg-slate-900/50 p-2 sm:p-3 rounded-lg">
-              <BarChart size={18} className="mx-auto text-purple-400 mb-1" />
-              <p className="font-bold text-sm sm:text-base text-slate-200">{practice.difficulty}</p>
-              <p className="text-xs text-slate-400">Difficulty</p>
+            <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
+              <BarChart3 size={20} className="mx-auto text-purple-400 mb-2 group-hover:scale-110 transition-transform" />
+              <p className="font-bold text-slate-100">{practice.difficulty}</p>
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Difficulty</p>
             </div>
-            <div className="bg-slate-900/50 p-2 sm:p-3 rounded-lg">
-              <Zap size={18} className="mx-auto text-amber-400 mb-1" />
-              <p className="font-bold text-sm sm:text-base text-slate-200">{practice.roi}</p>
-              <p className="text-xs text-slate-400">ROI</p>
+            <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
+              <Zap size={20} className="mx-auto text-amber-400 mb-2 group-hover:scale-110 transition-transform" />
+              <p className="font-bold text-slate-100">{practice.roi}</p>
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">ROI Rank</p>
             </div>
           </div>
 
-          <div>
-            <h3 className="text-base sm:text-lg font-semibold font-mono text-slate-200 mb-2">Why Practice This?</h3>
-            <p className="text-slate-300 text-sm leading-relaxed">{practice.why}</p>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-slate-100 text-lg font-bold font-mono">
+              <Info size={18} className="text-accent" />
+              <h3>The "Why"</h3>
+            </div>
+            <p className="text-slate-400 leading-relaxed text-sm sm:text-base bg-slate-800/20 p-4 rounded-2xl border border-slate-800/30">
+              {practice.why}
+            </p>
           </div>
 
-          <div>
-            <h3 className="text-base sm:text-lg font-semibold font-mono text-slate-200 mb-2">How to Do It</h3>
-            <ul className="list-disc list-inside space-y-2 text-slate-300 text-sm">
-              {practice.how.map((step, index) => <li key={`step-${practice.id}-${index}`}>{step}</li>)}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-slate-100 text-lg font-bold font-mono">
+              <Sparkles size={18} className="text-purple-400" />
+              <h3>Protocol Steps</h3>
+            </div>
+            <ul className="space-y-3">
+              {practice.how.map((step, index) => (
+                <li key={index} className="flex gap-4 p-4 rounded-2xl bg-slate-950/30 border border-slate-800/30 group hover:border-slate-700 transition-colors">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-accent group-hover:text-white transition-colors">
+                    {index + 1}
+                  </span>
+                  <span className="text-slate-300 text-sm leading-relaxed">{step}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-base sm:text-lg font-semibold font-mono text-slate-200 mb-2">Evidence</h3>
-            <p className="text-slate-400 text-xs italic">{practice.evidence}</p>
-          </div>
+          {practice.evidence && (
+            <div className="space-y-4 pt-4 border-t border-slate-800">
+              <div className="flex items-center gap-2 text-slate-400 text-sm font-bold font-mono uppercase tracking-wider">
+                <BookOpen size={16} />
+                <span>Evidence & Origins</span>
+              </div>
+              <p className="text-slate-500 text-xs italic leading-relaxed">
+                {practice.evidence}
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="mt-4 sm:mt-6 flex-shrink-0 space-y-2">
-          {/* FIX: Add buttons for AI features, wiring up the new props. */}
-          <div className="flex flex-col sm:flex-row gap-2">
-            <button
-              onClick={handleExplain}
-              className="flex-1 bg-slate-700/80 hover:bg-slate-700 text-white font-medium py-2 px-3 sm:py-3 sm:px-4 rounded-lg flex items-center justify-center gap-2 transition text-sm sm:text-base"
-            >
-              <Lightbulb size={16} /> <span className="hidden sm:inline">Explain with AI</span><span className="sm:hidden">Explain</span>
-            </button>
-            {hasAttachmentAssessment && (
+        {/* Footer Section */}
+        <div className="p-6 sm:p-8 bg-slate-950/50 border-t border-slate-800">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-1 gap-2">
               <button
-                onClick={handlePracticeWithAI}
-                className="flex-1 bg-purple-600/80 hover:bg-purple-600 text-white font-medium py-2 px-3 sm:py-3 sm:px-4 rounded-lg flex items-center justify-center gap-2 transition text-sm sm:text-base"
-                title="Practice with AI guide using your attachment style"
+                onClick={handleExplain}
+                className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 border border-slate-700"
               >
-                <Sparkles size={16} /> <span className="hidden sm:inline">Practice with AI</span><span className="sm:hidden">AI Guide</span>
+                <Lightbulb size={18} /> <span>Explain</span>
               </button>
-            )}
-            {practice.customizationQuestion && (
+              {practice.customizationQuestion && (
+                <button
+                  onClick={handlePersonalize}
+                  className="flex-1 btn-luminous font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95"
+                >
+                  <Sparkles size={18} /> <span>Personalize</span>
+                </button>
+              )}
+            </div>
+
+            {isInStack ? (
+              <div className="flex-[0.6] bg-green-500/10 border border-green-500/30 text-green-400 font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
+                <CheckCircle2 size={18} /> <span>In Stack</span>
+              </div>
+            ) : (
               <button
-                onClick={handlePersonalize}
-                className="flex-1 btn-luminous font-medium py-2 px-3 sm:py-3 sm:px-4 rounded-lg flex items-center justify-center gap-2 transition text-sm sm:text-base"
+                onClick={() => onAdd(practice)}
+                className="flex-[0.6] bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
               >
-                <Sparkles size={16} /> <span className="hidden sm:inline">Personalize</span><span className="sm:hidden">Custom</span>
+                <Plus size={18} /> <span>Add to Stack</span>
               </button>
             )}
           </div>
-          <button
-            onClick={() => onAdd(practice)}
-            disabled={isInStack}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 sm:py-3 sm:px-4 rounded-lg flex items-center justify-center gap-2 transition disabled:bg-slate-600 disabled:cursor-not-allowed text-sm sm:text-base"
-          >
-            <Plus size={18}/> {isInStack ? 'Already in Stack' : 'Add to Stack'}
-          </button>
         </div>
       </div>
     </div>

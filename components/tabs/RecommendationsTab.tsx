@@ -7,6 +7,7 @@ import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
 import TransparencyButton from '../shared/TransparencyButton.tsx';
+import { useToast } from '../shared/ToastContext.tsx';
 
 interface RecommendationsTabProps {
   starterStacks: Record<string, StarterStack>;
@@ -40,6 +41,7 @@ export default function RecommendationsTab({
   addToStack,
   personalizationSummary
 }: RecommendationsTabProps) {
+  const { addToast } = useToast();
   /**
    * Strip citation markers from AI-generated text (e.g., [Insight-01])
    * These are included by the AI for evidence tracking but shouldn't be shown to users
@@ -83,6 +85,11 @@ export default function RecommendationsTab({
       .join(' ');
   };
 
+  const handleAddPracticeToStack = (practice: AllPractice) => {
+    addToStack(practice);
+    addToast(`${practice.name} added to your stack`, 'success');
+  };
+
   return (
     <div className="space-y-8">
       <header>
@@ -95,7 +102,7 @@ export default function RecommendationsTab({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-              <Brain className="text-purple-400"/> AI Intelligence Hub
+              <Brain className="text-purple-400" /> AI Intelligence Hub
             </h2>
             <p className="text-slate-300 text-sm">Comprehensive guidance synthesizing all your developmental work</p>
           </div>
@@ -158,7 +165,7 @@ export default function RecommendationsTab({
             <CrossModalPatternsSection
               integratedInsights={integratedInsights}
               allPractices={allPractices}
-              onAddPractice={addToStack}
+              onAddPractice={handleAddPracticeToStack}
             />
 
             {/* Recommendations */}
@@ -190,7 +197,7 @@ export default function RecommendationsTab({
                     {intelligentGuidance.recommendations.practiceChanges.add.map((rec, idx) => (
                       <button
                         key={idx}
-                        onClick={() => rec.practice && addToStack(rec.practice)}
+                        onClick={() => rec.practice && handleAddPracticeToStack(rec.practice)}
                         className="w-full text-left bg-slate-700/50 hover:bg-slate-700 border border-slate-600/50 hover:border-purple-500/50 rounded-lg p-4 transition group"
                       >
                         {/* Header with sequence and priority */}
@@ -214,11 +221,10 @@ export default function RecommendationsTab({
                                 size="sm"
                               />
                             )}
-                            <span className={`text-xs font-mono px-2 py-1 rounded ${
-                              rec.priority === 'high' ? 'bg-red-500/20 text-red-300' :
+                            <span className={`text-xs font-mono px-2 py-1 rounded ${rec.priority === 'high' ? 'bg-red-500/20 text-red-300' :
                               rec.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-300' :
-                              'bg-blue-500/20 text-blue-300'
-                            }`}>
+                                'bg-blue-500/20 text-blue-300'
+                              }`}>
                               {rec.priority}
                             </span>
                           </div>
@@ -232,7 +238,7 @@ export default function RecommendationsTab({
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                             {rec.sequenceGuidance && (
                               <div className="flex items-start gap-2 text-xs">
-                                <Target size={14} className="text-purple-400 mt-0.5 flex-shrink-0"/>
+                                <Target size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
                                 <div>
                                   <p className="text-slate-400">When to Start</p>
                                   <p className="text-slate-200">{rec.sequenceGuidance}</p>
@@ -241,7 +247,7 @@ export default function RecommendationsTab({
                             )}
                             {rec.timeCommitment && (
                               <div className="flex items-start gap-2 text-xs">
-                                <Clock size={14} className="text-purple-400 mt-0.5 flex-shrink-0"/>
+                                <Clock size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
                                 <div>
                                   <p className="text-slate-400">Time Commitment</p>
                                   <p className="text-slate-200">{rec.timeCommitment}</p>
@@ -250,7 +256,7 @@ export default function RecommendationsTab({
                             )}
                             {rec.expectedBenefits && (
                               <div className="flex items-start gap-2 text-xs">
-                                <Sparkles size={14} className="text-purple-400 mt-0.5 flex-shrink-0"/>
+                                <Sparkles size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
                                 <div>
                                   <p className="text-slate-400">Expected Benefits</p>
                                   <p className="text-slate-200">{rec.expectedBenefits}</p>
@@ -271,7 +277,7 @@ export default function RecommendationsTab({
                         {/* Add Button */}
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-slate-500">Click to add to your stack</span>
-                          <ArrowRight size={16} className="text-slate-400 group-hover:text-purple-400 transition"/>
+                          <ArrowRight size={16} className="text-slate-400 group-hover:text-purple-400 transition" />
                         </div>
                       </button>
                     ))}
@@ -343,7 +349,7 @@ export default function RecommendationsTab({
       {personalizationSummary && personalizationSummary.adjustmentDirectives && personalizationSummary.adjustmentDirectives.length > 0 && (
         <section className="bg-gradient-to-br from-green-900/20 to-teal-900/20 border border-green-700/50 rounded-lg p-6">
           <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-            <TrendingUp className="text-green-400"/> Adaptive Body Plan Recommendations
+            <TrendingUp className="text-green-400" /> Adaptive Body Plan Recommendations
           </h2>
           <p className="text-slate-400 mb-6">Based on your plan feedback, here are data-driven adjustments for your next plan:</p>
 
@@ -351,23 +357,21 @@ export default function RecommendationsTab({
             {personalizationSummary.adjustmentDirectives.map((directive, idx) => (
               <div
                 key={idx}
-                className={`bg-slate-800/60 border rounded-lg p-5 ${
-                  directive.impact === 'high'
-                    ? 'border-red-500/50 bg-red-900/10'
-                    : directive.impact === 'medium'
+                className={`bg-slate-800/60 border rounded-lg p-5 ${directive.impact === 'high'
+                  ? 'border-red-500/50 bg-red-900/10'
+                  : directive.impact === 'medium'
                     ? 'border-amber-500/50 bg-amber-900/10'
                     : 'border-blue-500/50 bg-blue-900/10'
-                }`}
+                  }`}
               >
                 <div className="flex items-start gap-4">
                   <AlertTriangle
-                    className={`mt-1 flex-shrink-0 ${
-                      directive.impact === 'high'
-                        ? 'text-red-400'
-                        : directive.impact === 'medium'
+                    className={`mt-1 flex-shrink-0 ${directive.impact === 'high'
+                      ? 'text-red-400'
+                      : directive.impact === 'medium'
                         ? 'text-amber-400'
                         : 'text-blue-400'
-                    }`}
+                      }`}
                     size={24}
                   />
                   <div className="flex-1">
@@ -378,13 +382,12 @@ export default function RecommendationsTab({
                       {directive.rationale}
                     </p>
                     <div className="flex items-center gap-3">
-                      <span className={`text-xs font-mono px-3 py-1 rounded ${
-                        directive.impact === 'high'
-                          ? 'bg-red-500/20 text-red-300'
-                          : directive.impact === 'medium'
+                      <span className={`text-xs font-mono px-3 py-1 rounded ${directive.impact === 'high'
+                        ? 'bg-red-500/20 text-red-300'
+                        : directive.impact === 'medium'
                           ? 'bg-amber-500/20 text-amber-300'
                           : 'bg-blue-500/20 text-blue-300'
-                      }`}>
+                        }`}>
                         {directive.impact} impact
                       </span>
                       <span className="text-xs font-mono bg-slate-700/80 text-slate-300 px-3 py-1 rounded">
@@ -412,7 +415,7 @@ export default function RecommendationsTab({
       {pendingInsights.length > 0 && (
         <section className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-700/50 rounded-lg p-6">
           <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-            <Lightbulb className="text-blue-400"/> Pattern-Based Recommendations
+            <Lightbulb className="text-blue-400" /> Pattern-Based Recommendations
           </h2>
           <p className="text-slate-400 mb-6">Based on patterns detected in your recent sessions:</p>
 
@@ -444,7 +447,7 @@ export default function RecommendationsTab({
                           return practice ? (
                             <button
                               key={sw.practiceId}
-                              onClick={() => addToStack(practice)}
+                              onClick={() => handleAddPracticeToStack(practice)}
                               className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-blue-500/50 transition group"
                             >
                               <div className="flex items-start justify-between gap-2">
@@ -479,7 +482,7 @@ export default function RecommendationsTab({
                           return practice ? (
                             <button
                               key={ns.practiceId}
-                              onClick={() => addToStack(practice)}
+                              onClick={() => handleAddPracticeToStack(practice)}
                               className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-green-500/50 transition group"
                             >
                               <div className="flex items-start justify-between gap-2">
@@ -514,14 +517,14 @@ export default function RecommendationsTab({
       {highImpactPractices.length > 0 && (
         <section className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6">
           <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-4 flex items-center gap-3">
-            <Sparkles className="text-accent"/> High-Impact Practices
+            <Sparkles className="text-accent" /> High-Impact Practices
           </h2>
           <p className="text-slate-400 mb-6">These practices address multiple patterns from your sessions:</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {highImpactPractices.map((practice) => (
               <button
                 key={practice.id}
-                onClick={() => addToStack(practice)}
+                onClick={() => handleAddPracticeToStack(practice)}
                 className="text-left p-4 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600/50 hover:border-accent/50 transition group"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -552,15 +555,18 @@ export default function RecommendationsTab({
                 <p className="text-sm font-semibold text-slate-300 mb-2">Includes:</p>
                 <ul className="space-y-1">
                   {stack.practices.map(pId => (
-                     <li key={pId} className="text-xs text-slate-400 flex items-center gap-2">
-                        <CheckCircle size={14} className="text-green-500"/> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                     </li>
+                    <li key={pId} className="text-xs text-slate-400 flex items-center gap-2">
+                      <CheckCircle size={14} className="text-green-500" /> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                    </li>
                   ))}
                 </ul>
               </div>
               <button
-                onClick={() => applyStarterStack(stack.practices)}
-                className="mt-5 bg-slate-700/80 hover:bg-slate-700 text-slate-200 text-sm font-medium py-2 px-3 rounded-md transition"
+                onClick={() => {
+                  applyStarterStack(stack.practices);
+                  addToast(`${stack.name} applied to your stack`, 'success');
+                }}
+                className="mt-5 bg-blue-600/80 hover:bg-blue-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition shadow-lg shadow-blue-900/20"
               >
                 Apply this Stack
               </button>
