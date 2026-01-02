@@ -63,13 +63,10 @@ interface BrowseTabProps {
 export default function BrowseTab({ practiceStack, addToStack, onExplainClick, onPersonalizeClick, highlightPracticeId, linkedInsightId, markInsightAsAddressedByPractice, attachmentAssessment }: BrowseTabProps) {
 
 
-  const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
-
-
-  const [practiceForAI, setPracticeForAI] = useState<Practice | null>(null);
-
-
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
+  const [selectedModule, setSelectedModule] = useState<ModuleKey | undefined>(undefined);
+  const [practiceForAI, setPracticeForAI] = useState<Practice | null>(null);
   const { addToast } = useToast();
 
 
@@ -184,8 +181,9 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
 
-  const handlePracticeSelect = useCallback((practice: Practice) => {
+  const handlePracticeSelect = useCallback((practice: Practice, moduleKey?: ModuleKey) => {
     setSelectedPractice(practice);
+    setSelectedModule(moduleKey);
   }, []);
 
   const handleAddWithToast = useCallback((practice: Practice) => {
@@ -246,7 +244,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
                   isInStack={stackIds.has(practice.id)}
                   isHighlighted={practice.id === highlightPracticeId}
                   moduleKey={moduleKey}
-                  onSelect={handlePracticeSelect}
+                  onSelect={(p) => handlePracticeSelect(p, moduleKey)}
                   onAdd={handleAddWithToast}
                 />
 
@@ -273,7 +271,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
         practice={selectedPractice}
-
+        moduleKey={selectedModule}
 
         onClose={() => setSelectedPractice(null)}
 
