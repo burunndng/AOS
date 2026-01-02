@@ -1,0 +1,5 @@
+fa5d775 Enhance AQAL visualization with deep space gradient and nebula effects
+60506ca Enhance ILPKnowledgeGraph with beautiful radial gradient background and node glow effects
+3e29d03 Further optimize chunking by splitting Three.js and TopoJSON into their own vendor chunks
+e2739c0 Optimize chunking by adding a mastery chunk in vite.config.ts
+e434a01 Fix type errors and update documentation

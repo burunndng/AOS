@@ -1,0 +1,16 @@
+On branch claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak
+Your branch is up to date with 'origin/claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   components/shared/BiasPracticeSessionGenerator.tsx
+	modified:   components/shared/IntelligenceHubDisplay.tsx
+	modified:   components/shared/SafetyBanner.tsx
+	modified:   components/shared/ShadowSessionViewer.tsx
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	git_status.txt
+	src/types/
+	tsc_output_2.txt
+
