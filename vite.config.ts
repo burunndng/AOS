@@ -159,6 +159,8 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules')) {
               if (id.includes('react')) return 'vendor-react';
               if (id.includes('d3')) return 'vendor-d3';
+              if (id.includes('three')) return 'vendor-three';
+              if (id.includes('topojson')) return 'vendor-topojson';
               if (id.includes('@google/genai')) return 'vendor-gemini';
             }
 
