@@ -19,7 +19,7 @@ const moduleIcons: Record<string, React.ReactNode> = {
 };
 
 const moduleColors: Record<string, string> = {
-  body: 'accent-emerald',
+  body: 'accent-orange',
   mind: 'accent-cyan',
   spirit: 'accent-yellow',
   shadow: 'accent-purple'

@@ -6,6 +6,7 @@ import { AttachmentStyle } from '../../data/attachmentMappings.ts';
 import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
+import { useToast } from '../shared/ToastContext.tsx';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -64,6 +65,7 @@ export default function MindToolsTab({
   practiceStack = [],
   userId = ''
 }: MindToolsTabProps) {
+  const { addToast } = useToast();
   const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
   const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
   const [showCrisisTools, setShowCrisisTools] = useState(false);
@@ -159,7 +161,7 @@ export default function MindToolsTab({
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Schema Detective</h3>
               </div>
               <p className="text-slate-300 mb-4 leading-relaxed">
-                Discover your Early Maladaptive Schemas—deep emotional patterns formed in childhood that influence your reactions, relationships, and life choices. 
+                Discover your Early Maladaptive Schemas—deep emotional patterns formed in childhood that influence your reactions, relationships, and life choices.
                 Explore schema modes, coping styles, and trigger patterns through 4 guided assessments.
               </p>
               <p className="text-sm text-slate-400 mb-5 italic">
@@ -231,11 +233,10 @@ export default function MindToolsTab({
                   <button
                     key={style}
                     onClick={() => setSelectedAttachmentStyle(style)}
-                    className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
-                      selectedAttachmentStyle === style
+                    className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${selectedAttachmentStyle === style
                         ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/20'
                         : 'bg-slate-900/60 border border-blue-500/30 text-slate-300 hover:border-blue-400/50'
-                    }`}
+                      }`}
                   >
                     {style.charAt(0).toUpperCase() + style.slice(1)}
                   </button>
@@ -250,6 +251,7 @@ export default function MindToolsTab({
                 practiceStack={practiceStack}
                 onPracticeClick={(practice) => {
                   addToStack?.(practice);
+                  addToast(`${practice.name} added to your stack`, 'success');
                 }}
               />
             </div>
@@ -278,43 +280,43 @@ export default function MindToolsTab({
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <MindToolCard
-              icon={<BrainCircuit size={28} className="text-blue-400"/>}
+              icon={<BrainCircuit size={28} className="text-blue-400" />}
               title="Bias Detective"
               description="Uncover the unconscious cognitive biases that shape your decisions and learn to think with greater clarity."
               onStart={() => setActiveWizard('bias')}
             />
             <MindToolCard
-              icon={<SearchCode size={28} className="text-blue-400"/>}
+              icon={<SearchCode size={28} className="text-blue-400" />}
               title="Bias Finder"
               description="AI-guided chatbot that systematically analyzes past decisions to identify cognitive biases through Socratic questioning."
               onStart={() => setActiveWizard('biasfinder')}
             />
             <MindToolCard
-              icon={<Layers size={28} className="text-blue-400"/>}
+              icon={<Layers size={28} className="text-blue-400" />}
               title="Subject-Object Explorer"
               description="A guided process to make unconscious patterns visible, moving them from 'subject' (what runs you) to 'object' (what you can see)."
               onStart={() => setActiveWizard('so')}
             />
             <MindToolCard
-              icon={<GitCompareArrows size={28} className="text-indigo-400"/>}
+              icon={<GitCompareArrows size={28} className="text-indigo-400" />}
               title="Perspective Shifter"
               description="Dissolve stuck situations and conflicts by systematically adopting 1st, 2nd, 3rd, and Witness perspectives."
               onStart={() => setActiveWizard('ps')}
             />
             <MindToolCard
-              icon={<Shuffle size={28} className="text-indigo-400"/>}
+              icon={<Shuffle size={28} className="text-indigo-400" />}
               title="Polarity Mapper"
               description="Reframe 'either/or' problems into 'both/and' polarities, developing the capacity to manage complex tensions productively."
               onStart={() => setActiveWizard('pm')}
             />
             <MindToolCard
-              icon={<Target size={28} className="text-blue-400"/>}
+              icon={<Target size={28} className="text-blue-400" />}
               title="Role Alignment Wizard"
               description="Align your key roles with your deeper values. Score each role, identify misalignments, and discover small shifts to increase harmony."
               onStart={() => setActiveWizard('role-alignment')}
             />
             <MindToolCard
-              icon={<Shield size={28} className="text-indigo-400"/>}
+              icon={<Shield size={28} className="text-indigo-400" />}
               title="Crs!sBot Specialist Switchboard"
               description="Access 8 protocol-driven specialist agents for cravings, panic cycles, obsessive loops, and values reconnection. Fast, clinical crisis support."
               onStart={() => setShowCrisisTools(true)}
@@ -332,19 +334,19 @@ export default function MindToolsTab({
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <MindToolCard
-              icon={<Compass size={28} className="text-blue-400"/>}
+              icon={<Compass size={28} className="text-blue-400" />}
               title="8 Zones of Knowing"
               description="Apply Integral Theory to understand any complex topic through eight interconnected perspectives. Avoid flatland thinking and generate holistic insights."
               onStart={() => setActiveWizard('eight-zones')}
             />
             <MindToolCard
-              icon={<RefreshCw size={28} className="text-indigo-400"/>}
+              icon={<RefreshCw size={28} className="text-indigo-400" />}
               title="Adaptive Cycle Lens"
               description="Generate a living map of your system across growth, conservation, release, and renewal to reveal the dynamics shaping your next move."
               onStart={() => setActiveWizard('adaptive-cycle')}
             />
             <MindToolCard
-              icon={<Sparkles size={28} className="text-orange-400"/>}
+              icon={<Sparkles size={28} className="text-orange-400" />}
               title="Context AI Root Cause Analysis"
               description="2×2 quadrant framework mapping root causes across Individual/Collective and Internal/External axes. AI-powered systemic analysis with actionable insights."
               onStart={() => setActiveWizard('context-ai')}
