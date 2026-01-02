@@ -12,7 +12,7 @@ interface SilhouetteProps {
 
 // Standing Meditation: Feet hip-width, knees soft, grounded, earth energy rising
 export const StandingMeditationSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-breathe ${className}`}>
     {/* Head */}
     <circle cx="60" cy="25" r="12" />
     {/* Neck/shoulders */}
@@ -39,7 +39,7 @@ export const StandingMeditationSilhouette: React.FC<SilhouetteProps> = ({ size =
 
 // Heel Drops: On balls of feet, heels up, discharge energy downward
 export const HeelDropsSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-bounce ${className}`}>
     {/* Head */}
     <circle cx="60" cy="25" r="12" />
     {/* Shoulders/upper body */}
@@ -68,7 +68,7 @@ export const HeelDropsSilhouette: React.FC<SilhouetteProps> = ({ size = 120, cla
 
 // Forward Bend: Bending forward, knees soft, energy releasing downward
 export const ForwardBendSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-bounce ${className}`}>
     {/* Head hanging down */}
     <circle cx="60" cy="85" r="10" />
     {/* Neck */}
@@ -95,7 +95,7 @@ export const ForwardBendSilhouette: React.FC<SilhouetteProps> = ({ size = 120, c
 
 // The Bow: Arching backward, chest open, energy expanding outward
 export const TheBowSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-pulse-expand ${className}`}>
     {/* Head tilted back */}
     <circle cx="60" cy="30" r="12" />
     {/* Neck */}
@@ -129,7 +129,7 @@ export const TheBowSilhouette: React.FC<SilhouetteProps> = ({ size = 120, classN
 
 // Connected Breathing: Abstract central channel with chakra energy centers
 export const ConnectedBreathingSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-breathe ${className}`}>
     {/* Central nadi/channel */}
     <line x1="60" y1="10" x2="60" y2="170" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
 
@@ -152,7 +152,7 @@ export const ConnectedBreathingSilhouette: React.FC<SilhouetteProps> = ({ size =
 
 // Extended Exhalation: Abstract calm, flowing, parasympathetic waves
 export const ExtendedExhalationSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-breathe ${className}`}>
     {/* Concentric calming waves (like ripples) */}
     <circle cx="60" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.8" />
     <circle cx="60" cy="60" r="25" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
@@ -170,7 +170,7 @@ export const ExtendedExhalationSilhouette: React.FC<SilhouetteProps> = ({ size =
 
 // Sound + Movement: Abstract vibration and sound waves radiating
 export const SoundMovementSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-vibrate ${className}`}>
     {/* Source point (mouth/throat) */}
     <circle cx="60" cy="30" r="5" fill="currentColor" opacity="0.8" />
 
@@ -192,7 +192,7 @@ export const SoundMovementSilhouette: React.FC<SilhouetteProps> = ({ size = 120,
 
 // Pelvic Rocking: Abstract pelvic energy and creative/sexual chakra
 export const PelvicRockingSilhouette: React.FC<SilhouetteProps> = ({ size = 120, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current ${className}`}>
+  <svg width={size} height={size} viewBox="0 0 120 180" className={`fill-current animate-bounce ${className}`}>
     {/* Pelvic bone structure (abstract) */}
     <ellipse cx="60" cy="70" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
 
