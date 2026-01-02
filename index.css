@@ -79,6 +79,58 @@ html {
     transform: translateY(-10px);
   }
 }
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.95;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes pulse-expand {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes vibrate {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-1px);
+  }
+  40% {
+    transform: translateX(1px);
+  }
+  60% {
+    transform: translateX(-1px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
 @keyframes gradientShift {
   0%, 100% {
     background-position: 0% 50%;
@@ -111,6 +163,18 @@ html {
 }
 .animate-float {
   animation: float 6s ease-in-out infinite;
+}
+.animate-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+.animate-bounce {
+  animation: bounce 0.8s ease-in-out infinite;
+}
+.animate-pulse-expand {
+  animation: pulse-expand 3s ease-in-out infinite;
+}
+.animate-vibrate {
+  animation: vibrate 0.4s ease-in-out infinite;
 }
 .animate-gradient {
   background-size: 200% 200%;
