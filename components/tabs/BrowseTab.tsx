@@ -16,12 +16,9 @@ import PracticeInfoModal from '../modals/PracticeInfoModal.tsx';
 
 
 import PracticeChatbot from '../shared/PracticeChatbot.tsx';
-
-
 import { SectionDivider } from '../shared/SectionDivider.tsx';
-
-
 import { PracticeCard } from '../shared/PracticeCard.tsx';
+import { useToast } from '../shared/ToastContext.tsx';
 
 
 
@@ -73,6 +70,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
   const [searchTerm, setSearchTerm] = useState('');
+  const { addToast } = useToast();
 
 
 
@@ -187,131 +185,69 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
   const handlePracticeSelect = useCallback((practice: Practice) => {
-
-
     setSelectedPractice(practice);
-
-
   }, []);
+
+  const handleAddWithToast = useCallback((practice: Practice) => {
+    addToStack(practice);
+    addToast(`${practice.name} added to your stack`, 'success');
+  }, [addToStack, addToast]);
 
 
 
 
 
   return (
-
-
     <div className="space-y-6 sm:space-y-8">
+      <header className="mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-mono text-white tracking-tighter mb-4 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+              Practice Library
+            </h1>
+            <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
+              Curated protocols from the Integral Life Practice system.
+              Select practices to build your custom growth stack.
+            </p>
+          </div>
 
-
-      <header>
-
-
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Browse Practices</h1>
-
-
-        <p className="text-sm sm:text-base text-slate-400 mt-2">Explore the core practices of the Integral Life Practice system. Click on any practice to learn more and add it to your stack.</p>
-
-
-        <div className="mt-6 relative">
-
-
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={20} />
-
-
-          <input
-
-
-            type="text"
-
-
-            placeholder="Search practices..."
-
-
-            value={searchTerm}
-
-
-            onChange={e => setSearchTerm(e.target.value)}
-
-
-            className="w-full max-w-md bg-slate-800/50 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent"
-
-
-          />
-
-
+          <div className="relative w-full md:w-80 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent transition-colors" size={20} />
+            <input
+              type="text"
+              placeholder="Filter practices..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="w-full bg-slate-900/50 border border-slate-800 rounded-2xl pl-12 pr-5 py-3.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all backdrop-blur-sm"
+            />
+          </div>
         </div>
-
-
       </header>
-
-
-
-
 
       <SectionDivider />
 
-
-
-
-
       <div className="space-y-10">
-
-
         {Object.keys(filteredPractices).length === 0 && (
-
-
           <p className="text-slate-500 text-center py-10">No practices found for "{searchTerm}".</p>
-
-
         )}
-
-
         {(Object.entries(filteredPractices) as [ModuleKey, Practice[]][]).map(([moduleKey, modulePractices]) => (
-
-
           <div key={moduleKey}>
-
-
-            <h2 className={`text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-4 ${modules[moduleKey].textColor}`}>
-
-
+            <h2 className={`text-xl sm:text-2xl font-bold tracking-tight mb-6 flex items-center gap-3 ${modules[moduleKey].textColor}`}>
+              <div className={`w-1.5 h-6 rounded-full ${modules[moduleKey].textColor.replace('text-', 'bg-')}`}></div>
               {modules[moduleKey].name}
-
-
             </h2>
-
-
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-
               {modulePractices.map(practice => (
 
 
                 <PracticeCard
-
-
                   key={practice.id}
-
-
                   practice={practice}
-
-
                   isInStack={stackIds.has(practice.id)}
-
-
                   isHighlighted={practice.id === highlightPracticeId}
-
-
-                  moduleBorderColor={modules[moduleKey].borderColor}
-
-
+                  moduleKey={moduleKey}
                   onSelect={handlePracticeSelect}
-
-
-                  onAdd={addToStack}
-
-
+                  onAdd={handleAddWithToast}
                 />
 
 
@@ -343,26 +279,12 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
         onAdd={(p) => {
-
-
-          addToStack(p);
-
-
+          handleAddWithToast(p);
           // Mark insight as addressed if this practice came from an insight (Route B)
-
-
           if (linkedInsightId && markInsightAsAddressedByPractice) {
-
-
             markInsightAsAddressedByPractice(linkedInsightId, p.id, p.name);
-
-
           }
-
-
           setSelectedPractice(null);
-
-
         }}
 
 
