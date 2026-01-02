@@ -384,8 +384,17 @@ export const ILPKnowledgeGraph: React.FC = () => {
       .selectAll('line')
       .data(links)
       .join('line')
-      .attr('stroke', '#475569')
-      .attr('stroke-width', (d: any) => Math.sqrt(d.value) * 1) as any; // Increased width for better visibility
+      .attr('stroke', '#334155')
+      .attr('stroke-opacity', 0.5)
+      .attr('stroke-width', (d: any) => Math.sqrt(d.value) * 1.2) as any;
+
+    // Add glow filter for nodes
+    const defs = svg.append('defs');
+    const filter = defs.append('filter').attr('id', 'glow');
+    filter.append('feGaussianBlur').attr('stdDeviation', '3.5').attr('result', 'coloredBlur');
+    const feMerge = filter.append('feMerge');
+    feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+    feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
 
     nodeRef.current = container.append('g')
       .selectAll('g')
@@ -397,7 +406,8 @@ export const ILPKnowledgeGraph: React.FC = () => {
       .attr('r', (d: any) => d.importance * 1.5 + 4)
       .attr('fill', (d: any) => categoryColors[d.category] || '#94a3b8')
       .attr('stroke', '#1e293b')
-      .attr('stroke-width', 2);
+      .attr('stroke-width', 2)
+      .style('filter', 'url(#glow)');
 
     nodeRef.current.append('text')
       .text((d: any) => d.label)
@@ -559,7 +569,12 @@ export const ILPKnowledgeGraph: React.FC = () => {
 
 
   return (
-    <div ref={containerRef} className="w-full bg-slate-900/50 rounded-lg border border-slate-700 shadow-lg relative">
+    <div ref={containerRef} className="w-full rounded-lg border border-slate-700/50 shadow-2xl relative overflow-hidden" style={{ background: 'radial-gradient(ellipse at center, #0f172a 0%, #0a0a0f 50%, #030305 100%)' }}>
+      {/* Decorative ambient glow */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(circle at 30% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%)',
+        mixBlendMode: 'screen'
+      }} />
       <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: '600px' }}></svg>
       {activeNode && (
         <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-4 rounded-lg max-w-sm w-full animate-fade-in shadow-xl">
