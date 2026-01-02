@@ -8,14 +8,22 @@ import {
   Layers,
   Compass,
   ChevronRight,
+  Flame,
+  Target,
+  History as HistoryIcon,
+  Trophy as TrophyIcon,
+  ScrollText,
+  PlayCircle
 } from 'lucide-react';
-import { ILPGraphCategory, DifficultyLevel, QuizResult } from '../../../types';
-import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions } from '../../../data/ilpGraphQuizzes';
+import { ILPGraphCategory, DifficultyLevel, QuizResult, QuizQuestion } from '../../../types';
+import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions, getWeakSpotQuestions } from '../../../data/ilpGraphQuizzes';
 import { getUserGamificationProfile, UserGamificationState } from '../../../lib/quizGamification';
-import { Flame, Trophy } from 'lucide-react';
 import { DailyChallengeCard } from './DailyChallengeCard';
 import { getDailyChallenge } from '../../../lib/dailyChallenge';
-import { QuizQuestion } from '../../../types';
+import { ConceptMasteryGrid } from './ConceptMasteryGrid';
+import { SessionHistory } from './SessionHistory';
+import { Leaderboard } from './Leaderboard';
+import { LoreLog } from './LoreLog';
 
 interface MissionControlHubProps {
   onStartQuiz: (category: ILPGraphCategory, difficulty: DifficultyLevel, numQuestions: number) => void;
@@ -30,7 +38,7 @@ interface MissionControlHubProps {
   isLoading?: boolean;
 }
 
-const moduleConfigs = {
+const moduleConfigs: Record<ILPGraphCategory, any> = {
   core: {
     name: 'Core Concepts',
     description: 'Foundations of Integral Life Practice',
@@ -91,10 +99,10 @@ const moduleConfigs = {
     description: 'AQAL framework and metatheory',
     icon: BookOpen,
     color: {
-      primary: '#2C5F5C',
-      light: '#3D7A76',
-      dark: '#1E4340',
-      glow: 'rgba(44, 95, 92, 0.2)',
+      primary: '#204E4A',
+      light: '#2C5F5C',
+      dark: '#163532',
+      glow: 'rgba(32, 78, 74, 0.2)',
     },
   },
 };
@@ -173,6 +181,8 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel>('beginner');
   const [numQuestions, setNumQuestions] = useState<number>(5);
   const [availableQuestionCount, setAvailableQuestionCount] = useState<number>(5);
+  const [activeTab, setActiveTab] = useState<'hub' | 'history' | 'arena' | 'archives'>('hub');
+  const [allResults, setAllResults] = useState<QuizResult[]>([]);
   const [moduleMasteries, setModuleMasteries] = useState<Record<ILPGraphCategory, ModuleMastery>>({
     core: { level: 0, tier: 'novice', questionsAttempted: 0, questionsCorrect: 0 },
     body: { level: 0, tier: 'novice', questionsAttempted: 0, questionsCorrect: 0 },
@@ -196,6 +206,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
     const resultsJson = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
     if (resultsJson) {
       const results: QuizResult[] = JSON.parse(resultsJson);
+      setAllResults(results);
       const categories: ILPGraphCategory[] = [
         'core',
         'body',
@@ -223,214 +234,243 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 
   return (
     <div className="space-y-10">
-      {/* Header */}
-      <div className="text-center space-y-3">
-        <h1 className="text-3xl md:text-4xl font-serif font-medium text-stone-100">
-          Mastery Path
-        </h1>
-        <p className="text-base text-stone-400 max-w-xl mx-auto leading-relaxed">
-          Deepen your understanding of Integral Life Practice through contemplative inquiry
-        </p>
-      </div>
-
-      {/* Daily Challenge */}
-      {dailyChallenge && onStartDailyChallenge && (
-        <div className="max-w-2xl mx-auto">
-          <DailyChallengeCard
-            challenge={dailyChallenge}
-            onStart={() => onStartDailyChallenge(dailyChallenge.questions)}
-          />
+      {/* Header and Level Card */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-3 flex-1">
+          <h1 className="text-3xl md:text-4xl font-serif font-medium text-stone-100">
+            Aura Academy
+          </h1>
+          <p className="text-sm text-stone-500 max-w-xl leading-relaxed">
+            Deepen your understanding of Integral Life Practice through contemplative inquiry and mastery tracking.
+          </p>
         </div>
-      )}
 
-      {/* Learning Progress Summary */}
-      <div className="bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-medium text-stone-400 uppercase tracking-wider">
-            Your Learning Journey
-          </h3>
-          {gamificationState && (
-            <div className="flex items-center gap-4 text-xs font-mono">
-              <div className="flex items-center gap-1.5 text-amber-500" title="Current Level">
-                <Trophy size={14} />
-                <span>LVL {gamificationState.level}</span>
+        {gamificationState && (
+          <div className="bg-stone-900/40 backdrop-blur-sm px-6 py-4 rounded-xl border border-stone-800/50 flex items-center gap-6 min-w-[300px]">
+            <div className="flex flex-col items-center">
+              <div className="relative">
+                <div className="w-12 h-12 rounded-full bg-amber-900/20 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                  <span className="text-lg font-serif">L{gamificationState.level}</span>
+                </div>
               </div>
-              <div className={`flex items-center gap-1.5 ${gamificationState.streakDays > 0 ? 'text-orange-500' : 'text-stone-600'}`} title="Daily Streak">
-                <Flame size={14} fill={gamificationState.streakDays > 0 ? "currentColor" : "none"} />
+              <span className="text-[10px] text-stone-600 uppercase mt-2 font-mono">Pioneer Level</span>
+            </div>
+
+            <div className="flex-1 space-y-3">
+              <div className="flex justify-between text-[10px] uppercase font-mono">
+                <span className="text-stone-500">Mastery Progress</span>
+                <span className="text-amber-500/70">{gamificationState.totalXP} XP</span>
+              </div>
+              <div className="h-1.5 w-full bg-stone-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-amber-600 rounded-full transition-all duration-1000"
+                  style={{ width: `${Math.min((gamificationState.totalXP / gamificationState.nextLevelXP) * 100, 100)}%` }}
+                />
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-orange-500 font-mono">
+                <Flame size={12} fill="currentColor" />
                 <span>{gamificationState.streakDays} DAY STREAK</span>
               </div>
             </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-4 gap-6">
-          <div className="text-center">
-            <div className="text-2xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
-            <div className="text-xs text-stone-500 mt-1">Sessions</div>
-          </div>
-          <div className="text-center border-l border-stone-800">
-            <div className="text-2xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
-            <div className="text-xs text-stone-500 mt-1">Avg Score</div>
-          </div>
-          <div className="text-center border-l border-stone-800">
-            <div className="text-2xl font-serif text-stone-200">{gamificationState?.totalXP || 0}</div>
-            <div className="text-xs text-stone-500 mt-1">Total XP</div>
-          </div>
-          <div className="text-center border-l border-stone-800">
-            <div className="text-xs text-stone-500 mb-1">Next Level</div>
-            <div className="h-2 w-full bg-stone-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-amber-600 rounded-full"
-                style={{
-                  width: gamificationState
-                    ? `${(gamificationState.totalXP / gamificationState.nextLevelXP) * 100}%`
-                    : '0%'
-                }}
-              />
-            </div>
-            <div className="text-[10px] text-stone-500 mt-1 text-right">
-              {gamificationState ? `${Math.round((gamificationState.totalXP / gamificationState.nextLevelXP) * 100)}%` : '0%'}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Module Selection */}
-      <div>
-        <h2 className="text-lg font-serif text-stone-200 mb-4 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-full bg-stone-800 flex items-center justify-center text-xs text-stone-400">
-            1
-          </span>
-          Choose a Domain of Study
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {(Object.keys(moduleConfigs) as ILPGraphCategory[]).map((category) => {
-            const config = moduleConfigs[category];
-            return (
-              <ModulePod
-                key={category}
-                id={category}
-                name={config.name}
-                description={config.description}
-                icon={config.icon}
-                mastery={moduleMasteries[category]}
-                color={config.color}
-                isSelected={selectedCategory === category}
-                onSelect={() => setSelectedCategory(category)}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Depth Selection */}
-      <div>
-        <h2 className="text-lg font-serif text-stone-200 mb-4 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-full bg-stone-800 flex items-center justify-center text-xs text-stone-400">
-            2
-          </span>
-          Select Depth of Inquiry
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {(['beginner', 'intermediate', 'advanced', 'ultra'] as DifficultyLevel[]).map((difficulty) => {
-            const config = depthLabels[difficulty];
-            const isSelected = selectedDifficulty === difficulty;
-            return (
-              <button
-                key={difficulty}
-                onClick={() => setSelectedDifficulty(difficulty)}
-                className={`
-                  relative p-4 rounded-lg text-left
-                  transition-all duration-200
-                  border
-                  ${isSelected
-                    ? 'bg-stone-800/60 border-stone-600'
-                    : 'bg-stone-900/30 border-stone-800/50 hover:bg-stone-800/40 hover:border-stone-700'
-                  }
-                `}
-              >
-                <div className="text-sm font-medium text-stone-200 mb-1">{config.label}</div>
-                <div className="text-xs text-stone-500 leading-relaxed">{config.description}</div>
-                {isSelected && (
-                  <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-stone-400" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Question Count */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-serif text-stone-200 flex items-center gap-3">
-            <span className="w-6 h-6 rounded-full bg-stone-800 flex items-center justify-center text-xs text-stone-400">
-              3
-            </span>
-            Session Length
-          </h2>
-          {availableQuestionCount > 0 && (
-            <span className="text-xs text-stone-500">
-              {availableQuestionCount} questions available
-            </span>
-          )}
-        </div>
-
-        {availableQuestionCount === 0 ? (
-          <div className="p-5 bg-stone-900/40 border border-stone-800/50 rounded-lg">
-            <p className="text-stone-400 text-sm">
-              No questions available for this combination. Please select a different domain or depth.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-4 gap-3">
-            {[5, 10, 15, 20].map((num) => {
-              const isDisabled = num > availableQuestionCount;
-              const isSelected = numQuestions === num && !isDisabled;
-              return (
-                <button
-                  key={num}
-                  onClick={() => !isDisabled && setNumQuestions(num)}
-                  disabled={isDisabled}
-                  className={`
-                    p-3 rounded-lg font-medium text-base transition-all duration-200 border
-                    ${isSelected
-                      ? 'bg-stone-800/60 border-stone-600 text-stone-200'
-                      : isDisabled
-                        ? 'bg-stone-900/20 border-stone-900 text-stone-600 cursor-not-allowed'
-                        : 'bg-stone-900/30 border-stone-800/50 text-stone-400 hover:bg-stone-800/40 hover:border-stone-700'
-                    }
-                  `}
-                >
-                  {num}
-                </button>
-              );
-            })}
           </div>
         )}
       </div>
 
-      {/* Begin Button */}
-      <button
-        onClick={handleStartQuiz}
-        disabled={availableQuestionCount === 0 || isLoading}
-        className={`
-          w-full px-8 py-4 rounded-lg font-medium text-base
-          transition-all duration-200 flex items-center justify-center gap-3
-          ${availableQuestionCount === 0 || isLoading
-            ? 'bg-stone-900/30 border border-stone-800/50 text-stone-600 cursor-not-allowed'
-            : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600'
-          }
-        `}
-      >
-        {isLoading ? 'Loading quiz data...' : 'Begin Practice Session'}
-        {!isLoading && <ChevronRight size={18} />}
-      </button>
+      {/* Tabs */}
+      <div className="flex items-center gap-1 border-b border-stone-800/50 p-1">
+        <button
+          onClick={() => setActiveTab('hub')}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'hub' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
+        >
+          <Compass size={14} /> Mission Control
+        </button>
+        <button
+          onClick={() => setActiveTab('history')}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'history' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+        >
+          <HistoryIcon size={14} /> History
+        </button>
+        <button
+          onClick={() => setActiveTab('arena')}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'arena' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+        >
+          <TrophyIcon size={14} /> Arena
+        </button>
+        <button
+          onClick={() => setActiveTab('archives')}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'archives' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+        >
+          <ScrollText size={14} /> Archives
+        </button>
+      </div>
 
-      {/* Contemplative Note */}
-      <p className="text-center text-xs text-stone-600 italic max-w-md mx-auto">
-        "The aim is not to answer questions correctly, but to illuminate understanding."
-      </p>
+      {/* Hub View */}
+      {activeTab === 'hub' && (
+        <div className="space-y-10">
+          {/* Daily Challenge */}
+          {dailyChallenge && onStartDailyChallenge && (
+            <div className="max-w-2xl">
+              <DailyChallengeCard
+                challenge={dailyChallenge}
+                onStart={() => onStartDailyChallenge(dailyChallenge.questions)}
+              />
+            </div>
+          )}
+
+          {/* Quick Stats & Weak Spot Button */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="md:col-span-3 bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50 grid grid-cols-4 gap-4">
+              <div className="text-center">
+                <div className="text-xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1">Sessions</div>
+              </div>
+              <div className="text-center border-l border-stone-800/50">
+                <div className="text-xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1">Accuracy</div>
+              </div>
+              <div className="text-center border-l border-stone-800/50">
+                <div className="text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsMastered || 0}</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1">Mastered</div>
+              </div>
+              <div className="text-center border-l border-stone-800/50">
+                <div className="text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsExposed || 0}</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1">Known</div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                // Determine lowest mastery concept
+                const progress = gamificationState?.conceptProgress;
+                if (!progress) {
+                  handleStartQuiz(); // Fallback if no progress
+                  return;
+                }
+
+                // Ensure progress.concepts is treated as a record for Object.values
+                const conceptList = Object.values(progress.concepts as Record<string, any>);
+                if (conceptList.length === 0) {
+                  handleStartQuiz();
+                  return;
+                }
+
+                const weakQuestions = getWeakSpotQuestions(progress, 10);
+                if (weakQuestions.length > 0 && onStartDailyChallenge) {
+                  onStartDailyChallenge(weakQuestions);
+                } else {
+                  handleStartQuiz();
+                }
+              }}
+              className="bg-stone-900/20 border border-stone-800/50 hover:bg-amber-900/20 hover:border-amber-900/50 transition-all rounded-xl p-4 flex flex-col items-center justify-center text-center group"
+            >
+              <PlayCircle className="text-stone-600 group-hover:text-amber-500 mb-2" size={24} />
+              <span className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest">Protocol: Weak Spot</span>
+              <span className="text-[9px] text-stone-700 mt-1 uppercase">Recommended for mastery</span>
+            </button>
+          </div>
+
+          {/* Domain Mastery Section */}
+          <div className="space-y-12">
+            <div>
+              <h2 className="text-sm font-bold text-stone-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Domains of Integration
+              </h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {(Object.keys(moduleConfigs) as ILPGraphCategory[]).map((category) => {
+                  const config = moduleConfigs[category];
+                  return (
+                    <ModulePod
+                      key={category}
+                      id={category}
+                      name={config.name}
+                      description={config.description}
+                      icon={config.icon}
+                      mastery={moduleMasteries[category]}
+                      color={config.color}
+                      isSelected={selectedCategory === category}
+                      onSelect={() => setSelectedCategory(category)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-4">
+              {/* LEFT: Concepts */}
+              <div className="space-y-6">
+                <h2 className="text-sm font-bold text-stone-500 uppercase tracking-[0.2em] flex items-center gap-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> {moduleConfigs[selectedCategory].name} Concepts
+                </h2>
+                <ConceptMasteryGrid
+                  category={selectedCategory}
+                  color={moduleConfigs[selectedCategory].color.primary}
+                />
+              </div>
+
+              {/* RIGHT: Session Config */}
+              <div className="space-y-10 bg-stone-900/20 p-8 rounded-2xl border border-stone-800/30">
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest flex items-center gap-2">
+                    <Target size={14} /> Difficulty Level
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['beginner', 'intermediate', 'advanced', 'ultra'] as DifficultyLevel[]).map((d) => (
+                      <button
+                        key={d}
+                        onClick={() => setSelectedDifficulty(d)}
+                        className={`px-4 py-3 rounded-lg text-left transition-all border ${selectedDifficulty === d ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500 hover:text-stone-300'}`}
+                      >
+                        <div className="text-xs font-bold uppercase tracking-tighter">{depthLabels[d].label}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest flex items-center gap-2">
+                    <PlayCircle size={14} /> Session Length
+                  </h3>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[5, 10, 15, 20].map((num) => {
+                      const isDisabled = num > availableQuestionCount;
+                      return (
+                        <button
+                          key={num}
+                          disabled={isDisabled}
+                          onClick={() => setNumQuestions(num)}
+                          className={`py-2 px-1 rounded-md text-sm font-mono transition-all border ${numQuestions === num ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500'}`}
+                        >
+                          {num}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleStartQuiz}
+                  disabled={availableQuestionCount === 0 || isLoading}
+                  className="w-full py-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-30 disabled:grayscale transition-all text-black font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2"
+                >
+                  Start Mission <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Other Tabs */}
+      {activeTab === 'history' && <SessionHistory results={allResults} />}
+      {activeTab === 'arena' && <Leaderboard userXP={gamificationState?.totalXP || 0} userLevel={gamificationState?.level || 1} />}
+      {activeTab === 'archives' && <LoreLog userLevel={gamificationState?.level || 1} />}
+
+      {/* Footer */}
+      <div className="pt-10 border-t border-stone-800/30 flex justify-center">
+        <p className="text-[10px] text-stone-600 uppercase tracking-[0.3em]">
+          Integrated Life Practice Mastery Interface
+        </p>
+      </div>
     </div>
   );
 };
