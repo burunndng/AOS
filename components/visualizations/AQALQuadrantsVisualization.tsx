@@ -119,23 +119,23 @@ function createEnergyFlowSystem(scene: THREE.Scene) {
     const angle = Math.random() * Math.PI * 2
     const radius = 8 + Math.random() * 4
     const height = (Math.random() - 0.5) * 6
-    
+
     positions[i * 3] = Math.cos(angle) * radius
     positions[i * 3 + 1] = height
     positions[i * 3 + 2] = Math.sin(angle) * radius
-    
+
     // Assign color based on quadrant
     const quadrantIndex = Math.floor((angle + Math.PI) / (Math.PI / 2)) % 4
     const quadrant = AQAL_QUADRANTS[quadrantIndex]
     colors[i * 3] = quadrant.color.r
     colors[i * 3 + 1] = quadrant.color.g
     colors[i * 3 + 2] = quadrant.color.b
-    
+
     // Orbital velocity
     velocities[i * 3] = -Math.sin(angle) * 0.02
     velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.01
     velocities[i * 3 + 2] = Math.cos(angle) * 0.02
-    
+
     sizes[i] = 0.1 + Math.random() * 0.15
   }
 
@@ -237,7 +237,7 @@ function createConnectionLines(scene: THREE.Scene) {
 
     const points = curve.getPoints(50)
     const geometry = new THREE.BufferGeometry().setFromPoints(points)
-    
+
     // Blend colors from both quadrants
     const material = new THREE.LineBasicMaterial({
       color: 0xffffff,
@@ -370,7 +370,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
 
   const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return
-    
+
     if (!isFullscreen) {
       containerRef.current.requestFullscreen?.()
     } else {
@@ -393,7 +393,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
 
     // Scene Setup
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x000510, 0.015)
+    scene.fog = new THREE.FogExp2(0x040810, 0.012)
     sceneRef.current = scene
 
     // Camera
@@ -447,7 +447,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
       starColors[i * 3] = color.r
       starColors[i * 3 + 1] = color.g
       starColors[i * 3 + 2] = color.b
-      
+
       starSizes[i] = 0.5 + Math.random() * 1.5
     }
 
@@ -537,9 +537,9 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
     createConnectionLines(scene)
 
     // ========== AXIS LINES ==========
-    const axisMaterial = new THREE.LineBasicMaterial({ 
-      color: 0xffffff, 
-      transparent: true, 
+    const axisMaterial = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
       opacity: 0.25,
     })
 
@@ -631,15 +631,15 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
       )
 
       let newHoveredQuadrant: string | null = null
-      
+
       quadrantMeshesRef.current.forEach((obj) => {
         obj.material.uniforms.uTime.value = time
-        
+
         const isHovered = intersects.length > 0 && intersects[0].object === obj.mesh
         if (isHovered) {
           newHoveredQuadrant = obj.quadrant.name
         }
-        
+
         // Smooth hover transition
         const targetHover = isHovered ? 1 : 0
         obj.material.uniforms.uHovered.value += (targetHover - obj.material.uniforms.uHovered.value) * 0.1
@@ -651,7 +651,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
       centralElements.core.rotation.y += 0.005
       centralElements.core.rotation.x = Math.sin(time * 0.5) * 0.1
       centralElements.glow.scale.setScalar(1 + Math.sin(time * 2) * 0.05)
-      
+
       centralElements.rings.forEach((ring, i) => {
         ring.rotation.x += 0.002 * (i + 1)
         ring.rotation.y += 0.003 * (i + 1)
@@ -664,12 +664,12 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
         const z = positions[i * 3 + 2]
         const angle = Math.atan2(z, x)
         const radius = Math.sqrt(x * x + z * z)
-        
+
         const newAngle = angle + 0.003
         positions[i * 3] = Math.cos(newAngle) * radius
         positions[i * 3 + 2] = Math.sin(newAngle) * radius
         positions[i * 3 + 1] += Math.sin(time * 2 + i) * 0.01
-        
+
         // Keep particles bounded
         if (positions[i * 3 + 1] > 3) positions[i * 3 + 1] = -3
         if (positions[i * 3 + 1] < -3) positions[i * 3 + 1] = 3
@@ -703,7 +703,12 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
   }, [])
 
   return (
-    <div ref={containerRef} className="relative w-full h-full bg-[#000510] overflow-hidden">
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden" style={{ background: 'radial-gradient(ellipse at 50% 50%, #0c1929 0%, #060a12 40%, #020305 100%)' }}>
+      {/* Ambient nebula glow layers */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(circle at 25% 30%, rgba(96, 165, 250, 0.05) 0%, transparent 40%), radial-gradient(circle at 75% 70%, rgba(139, 92, 246, 0.04) 0%, transparent 35%), radial-gradient(circle at 50% 100%, rgba(52, 211, 153, 0.03) 0%, transparent 45%)',
+        mixBlendMode: 'screen'
+      }} />
       <div ref={mountRef} className="w-full h-full" />
 
       {/* Control Buttons */}
@@ -743,7 +748,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
 
       {/* Title Overlay */}
       <div className="absolute top-4 right-4 text-right">
-        <h2 
+        <h2
           className="text-3xl md:text-4xl font-extralight tracking-[0.2em] text-white mb-1"
           style={{ textShadow: "0 0 30px rgba(136, 204, 255, 0.6)" }}
         >
@@ -771,9 +776,8 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
           return (
             <div
               key={q.name}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                hoveredQuadrant === q.name ? "bg-white/10" : "bg-black/40"
-              }`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hoveredQuadrant === q.name ? "bg-white/10" : "bg-black/40"
+                }`}
               onClick={() => setSelectedQuadrant(q)}
             >
               <div
