@@ -1,0 +1,76 @@
+hooks/useGlitchTokenWarning.ts(139,10): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(139,19): error TS1005: ')' expected.
+hooks/useGlitchTokenWarning.ts(140,12): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(140,21): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(142,10): error TS1109: Expression expected.
+hooks/useGlitchTokenWarning.ts(144,14): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(144,25): error TS1136: Property assignment expected.
+hooks/useGlitchTokenWarning.ts(146,12): error TS1109: Expression expected.
+hooks/useGlitchTokenWarning.ts(147,15): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(147,24): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(149,14): error TS1109: Expression expected.
+hooks/useGlitchTokenWarning.ts(150,25): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(151,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(152,14): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(153,18): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(153,24): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(153,33): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(153,40): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(153,45): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(153,49): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(153,57): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(154,11): error TS1003: Identifier expected.
+hooks/useGlitchTokenWarning.ts(154,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(155,10): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(158,14): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(158,23): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(160,16): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(160,25): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(160,65): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(160,73): error TS1110: Type expected.
+hooks/useGlitchTokenWarning.ts(161,18): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(162,22): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(163,22): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(163,25): error TS1005: ')' expected.
+hooks/useGlitchTokenWarning.ts(163,34): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(164,25): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(164,34): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(164,60): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(165,18): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(166,16): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(167,14): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(168,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(170,16): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(173,19): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(175,14): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(176,16): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(177,19): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(177,23): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(177,43): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(177,50): error TS1434: Unexpected keyword or identifier.
+hooks/useGlitchTokenWarning.ts(177,73): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(177,106): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(177,126): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(178,14): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(179,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(180,10): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(183,14): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(183,23): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(185,22): error TS1109: Expression expected.
+hooks/useGlitchTokenWarning.ts(187,13): error TS1005: '>' expected.
+hooks/useGlitchTokenWarning.ts(187,20): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(188,24): error TS1136: Property assignment expected.
+hooks/useGlitchTokenWarning.ts(192,15): error TS1128: Declaration or statement expected.
+hooks/useGlitchTokenWarning.ts(193,11): error TS1109: Expression expected.
+hooks/useGlitchTokenWarning.ts(194,21): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(194,41): error TS1005: ',' expected.
+hooks/useGlitchTokenWarning.ts(195,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(201,22): error TS1005: ';' expected.
+hooks/useGlitchTokenWarning.ts(202,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(209,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(216,12): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(217,10): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(218,8): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(219,6): error TS1161: Unterminated regular expression literal.
+hooks/useGlitchTokenWarning.ts(220,3): error TS1128: Declaration or statement expected.
+hooks/useGlitchTokenWarning.ts(221,1): error TS1128: Declaration or statement expected.

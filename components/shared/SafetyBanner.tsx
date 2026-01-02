@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { AlertTriangle, Phone, MessageCircle, ExternalLink } from 'lucide-react';
-import type { CrisisLevel } from '../types';
+import type { CrisisLevel } from '../../types';
 import { CRISIS_RESOURCES } from '../../utils/crisisDetection';
 
 interface SafetyBannerProps {
