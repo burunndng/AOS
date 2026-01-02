@@ -1,11 +1,9 @@
 
-
 import React, { useState } from 'react';
-// FIX: Correct import path for types.
+// FIX: Correct import React, { useState } from 'react';
 import { AllPractice, ModuleKey, Practice } from '../../types.ts';
-// FIX: Add file extension to import path.
 import { modules, practices as corePractices } from '../../constants.ts';
-import { X, GripVertical, Edit2, Save, Plus, Sparkles } from 'lucide-react';
+import { X, GripVertical, Edit2, Save, Plus, Sparkles, CheckCircle2, Trash2, MessageSquare } from 'lucide-react';
 
 interface StackItemProps {
   practice: AllPractice;
@@ -15,7 +13,20 @@ interface StackItemProps {
   onNoteChange: (note: string) => void;
 }
 
-// FIX: Explicitly type StackItem as a React.FC to resolve the incorrect TypeScript error where the 'key' prop was being considered part of the component's props.
+const moduleColors: Record<string, string> = {
+  body: 'border-orange-500/30 bg-orange-500/5 hover:border-orange-500/50',
+  mind: 'border-cyan-500/30 bg-cyan-500/5 hover:border-cyan-500/50',
+  spirit: 'border-yellow-500/30 bg-yellow-500/5 hover:border-yellow-500/50',
+  shadow: 'border-purple-500/30 bg-purple-500/5 hover:border-purple-500/50'
+};
+
+const moduleIconColors: Record<string, string> = {
+  body: 'text-orange-400',
+  mind: 'text-cyan-400',
+  spirit: 'text-yellow-400',
+  shadow: 'text-purple-400'
+};
+
 const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, notes, onNoteChange }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [note, setNote] = useState(notes);
@@ -27,41 +38,64 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
   };
 
   return (
-    <div className={`group relative bg-gradient-to-br from-slate-800/60 to-slate-900/40 border border-slate-700/50 border-l-4 ${moduleInfo.borderColor} rounded-lg p-5 flex flex-col transition-all duration-300 hover:border-slate-600/80 hover:-translate-y-1 overflow-hidden`} style={{boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(8px)'}}>
-      {/* Background gradient layer for depth */}
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{background: 'radial-gradient(circle at top right, rgba(217, 170, 239, 0.05) 0%, transparent 60%)'}}></div>
-
-      <div className="relative z-10 flex items-start justify-between">
-        <div>
-          <h3 className="font-bold font-mono text-lg text-slate-100">{practice.name}</h3>
-          <p className="text-sm text-slate-400 mt-1">{practice.description}</p>
+    <div
+      className={`group relative rounded-xl border p-5 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${moduleColors[moduleKey] || 'border-slate-700 bg-slate-800/50'}`}
+      style={{ backdropFilter: 'blur(8px)' }}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-slate-950/30 ${moduleIconColors[moduleKey]}`}>
+              {moduleKey}
+            </span>
+          </div>
+          <h3 className="font-bold font-mono text-lg text-slate-100 group-hover:text-white transition-colors">{practice.name}</h3>
+          <p className="text-sm text-slate-400 mt-1 line-clamp-2">{practice.description}</p>
         </div>
-        <button onClick={() => onRemove(practice.id)} className="text-slate-500 hover:text-red-400 p-2 transition-all duration-200 hover:scale-110 group/btn touch-target" style={{boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.05)'}}>
-          <X size={18} />
+
+        <button
+          onClick={() => onRemove(practice.id)}
+          className="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-slate-800/50 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+          title="Remove from stack"
+        >
+          <Trash2 size={18} />
         </button>
       </div>
-      <div className="relative z-10 mt-3 pt-3 border-t border-slate-700/50">
+
+      <div className="mt-4 pt-3 border-t border-slate-700/30">
         {isEditing ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 animate-fade-in">
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full text-sm bg-slate-900/70 border border-slate-700/80 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent/50 resize-y transition-all duration-200 shadow-sm"
-              rows={3}
+              className="w-full text-sm bg-slate-950/50 border border-slate-700/80 rounded-lg p-3 focus:outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 resize-y min-h-[80px]"
               placeholder="Add your personal 'why' or customization notes..."
-              style={{backdropFilter: 'blur(4px)'}}
             />
-            <button onClick={handleSaveNote} className="self-start bg-gradient-to-r from-accent/90 to-accent/80 hover:from-accent hover:to-accent text-white text-xs font-bold py-2 px-4 rounded-md flex items-center gap-1 transition-all duration-200 shadow-md hover:shadow-lg" style={{boxShadow: '0 4px 12px rgba(217, 170, 239, 0.3)'}}>
-              <Save size={12} /> Save
-            </button>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setIsEditing(false)}
+                className="text-xs text-slate-400 hover:text-slate-200 px-3 py-1.5"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveNote}
+                className="bg-accent hover:bg-accent/80 text-white text-xs font-bold py-1.5 px-4 rounded-md flex items-center gap-1 transition-all"
+              >
+                <Save size={12} /> Save Note
+              </button>
+            </div>
           </div>
         ) : (
-          <div className="flex items-start justify-between">
-            <p className="text-sm text-slate-300 italic whitespace-pre-wrap flex-grow">
-              {note || "No notes yet. Click edit to add your personal 'why'."}
-            </p>
-            <button onClick={() => setIsEditing(true)} className="text-slate-400 hover:text-accent p-2 flex items-center gap-1 text-xs transition-colors duration-200 touch-target">
-              <Edit2 size={12} /> Edit
+          <div className="flex items-start justify-between gap-4 group/notes cursor-pointer" onClick={() => setIsEditing(true)}>
+            <div className="flex gap-2">
+              <MessageSquare size={14} className="text-slate-600 mt-0.5 flex-shrink-0" />
+              <p className={`text-sm ${note ? 'text-slate-300' : 'text-slate-500 italic'} whitespace-pre-wrap transition-colors group-hover/notes:text-slate-200`}>
+                {note || "Add a personal note, intention, or customization..."}
+              </p>
+            </div>
+            <button className="text-slate-500 hover:text-accent p-1 opacity-0 group-hover/notes:opacity-100 transition-all">
+              <Edit2 size={12} />
             </button>
           </div>
         )}
@@ -83,7 +117,6 @@ interface StackTabProps {
 export default function StackTab({ practiceStack, removeFromStack, practiceNotes, updatePracticeNote, openCustomPracticeModal, openGuidedPracticeGenerator }: StackTabProps) {
 
   const findModuleKey = (practice: AllPractice): ModuleKey => {
-    // FIX: Use a type guard to safely access the 'isCustom' and 'module' property.
     if ('isCustom' in practice && practice.isCustom) {
       return practice.module;
     }
@@ -96,39 +129,55 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
   };
 
   return (
-    <div className="space-y-6">
-       <header className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+    <div className="space-y-8 max-w-7xl mx-auto">
+      <header className="flex flex-col md:flex-row justify-between md:items-end gap-6 pb-6 border-b border-white/10">
         <div>
-            <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">My Practice Stack</h1>
-            <p className="text-slate-400 mt-2">This is your curated list of practices. Track them daily and add notes to personalize your journey.</p>
+          <h1 className="text-4xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 tracking-tighter">My Practice Stack</h1>
+          <p className="text-slate-400 mt-2 max-w-2xl">Your personal daily curriculum. Review, refine, and track your core practices here.</p>
         </div>
-        <div className="flex gap-2 flex-shrink-0">
-             <button onClick={openCustomPracticeModal} className="bg-slate-700/80 hover:bg-slate-700 text-slate-100 font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition">
-                <Plus size={18}/> Add Custom
-            </button>
-             <button onClick={openGuidedPracticeGenerator} className="btn-luminous font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition">
-                <Sparkles size={18}/> Generate Practice
-            </button>
+        <div className="flex gap-3 flex-shrink-0">
+          <button
+            onClick={openCustomPracticeModal}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-all border border-slate-700 hover:border-slate-600 shadow-sm"
+          >
+            <Plus size={18} /> <span className="hidden sm:inline">Add Custom</span>
+          </button>
+          <button
+            onClick={openGuidedPracticeGenerator}
+            className="btn-luminous font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-all shadow-lg active:scale-95"
+          >
+            <Sparkles size={18} /> <span>Generate Practice</span>
+          </button>
         </div>
       </header>
 
       {practiceStack.length > 0 ? (
-        <div className="space-y-4">
-          {practiceStack.map(p => (
-            <StackItem
-              key={p.id}
-              practice={p}
-              moduleKey={findModuleKey(p)}
-              onRemove={removeFromStack}
-              notes={practiceNotes[p.id] || ''}
-              onNoteChange={(note) => updatePracticeNote(p.id, note)}
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="flex items-center gap-3 text-sm text-slate-400 bg-slate-900/50 p-3 rounded-lg border border-slate-800 w-fit">
+            <CheckCircle2 size={16} className="text-accent" />
+            <span>{practiceStack.length} {practiceStack.length === 1 ? 'practice' : 'practices'} in your active stack</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+            {practiceStack.map(p => (
+              <StackItem
+                key={p.id}
+                practice={p}
+                moduleKey={findModuleKey(p)}
+                onRemove={removeFromStack}
+                notes={practiceNotes[p.id] || ''}
+                onNoteChange={(note) => updatePracticeNote(p.id, note)}
+              />
+            ))}
+          </div>
         </div>
       ) : (
-        <div className="text-center py-16 border-2 border-dashed border-slate-700 rounded-lg">
+        <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-slate-800 rounded-2xl bg-slate-900/20">
+          <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
+            <Sparkles size={24} className="text-slate-600" />
+          </div>
           <h2 className="text-xl font-semibold font-mono text-slate-300">Your Stack is Empty</h2>
-          <p className="text-slate-500 mt-2">Go to the "Browse Practices" tab to build your stack.</p>
+          <p className="text-slate-500 mt-2 max-w-sm">Start building your optimal practice ecology by browsing the library or generating a custom practice.</p>
         </div>
       )}
     </div>
