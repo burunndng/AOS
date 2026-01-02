@@ -371,55 +371,52 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Setup: Feet Grounded',
-        instructions: 'Stand with feet shoulder-width apart. Toes slightly inward (pigeon-toed). Knees bent slightly. This stance stabilizes your pelvis so the arch comes from your upper back, not your lower back.',
+        instructions: 'Stand feet shoulder-width, toes inward (pigeon-toed), knees soft. This stabilizes your pelvis for upper back arch.',
         cues: [
           'Feet shoulder-width, toes inward',
           'Knees soft, not locked',
           'Pelvis neutral—don\'t tuck or thrust'
-        ],
-        safety: 'The toes-inward stance is important—it prevents lower back strain.'
+        ]
       },
       {
         order: 2,
         title: 'Place Your Fists',
-        instructions: 'Make loose fists and place them at your lower back, just above your sacrum. Your knuckles point backward. This gives you support and something to press against.',
+        instructions: 'Make loose fists at your lower back, just above sacrum. Knuckles point back.',
         cues: [
           'Fists on lower back (sacrum area)',
-          'Knuckles point back',
-          'Use them as gentle support, not hard pressure'
+          'Knuckles point backward',
+          'Gentle support, not hard pressure'
         ]
       },
       {
         order: 3,
         title: 'Arch and Open',
-        instructions: 'Push your hips forward slightly. As you do, let your upper back arch backward. Open your chest like a sail. Your head can drop back (if safe for your neck), or stay neutral. The arch comes from your mid-back, not your lower back.',
+        instructions: 'Push hips forward, let upper back arch backward. Open chest like a sail. Arch from mid-back, not lower back.',
         duration: '30-60 seconds per round',
         cues: [
           'Hips forward, not back',
-          'Chest lifts and opens',
-          'Shoulders relax down (not tense)',
-          'Breathe INTO your chest'
-        ],
-        safety: 'If your lower back hurts, you\'re arching too much from below. Adjust by engaging your core slightly and arching from mid-back instead.'
+          'Chest lifts and opens wide',
+          'Shoulders relax down',
+          'Breathe into your chest'
+        ]
       },
       {
         order: 4,
         title: 'Make Sound',
-        instructions: 'As you hold the arch, on your exhale, make a sound. Start with "AHHHHH" (deep, from your chest). You can add more intensity if it feels right. The sound vibrates your chest and breaks the armor from inside. Don\'t worry about sounding "good"—this is about feeling, not performance.',
+        instructions: 'Hold the arch and make sound on exhale. Start with "AHHHHH" deep from chest. Sound vibrates and breaks armor.',
         cues: [
-          'Sound comes from your chest, not your throat',
-          'Start gentle ("ahhhh") and let it deepen',
+          'Sound from chest, not throat',
+          'Start gentle and deepen',
           'Exhale fully',
-          'Let emotion into the sound (sadness, anger, longing)'
-        ],
-        safety: 'If shame comes up ("I sound silly"), acknowledge it. That\'s your defense. Keep sounding gently. Shame is part of the armor.'
+          'Let emotion in—sadness, anger, longing'
+        ]
       },
       {
         order: 5,
         title: 'Feel the Tremor',
-        instructions: 'Continue for 30-60 seconds, or until you feel trembling in your chest. When trembling starts, you can soften the sound and just feel. You may cry, sigh, or feel a wave of sadness or longing. This is release.',
+        instructions: 'Continue 30-60 seconds until trembling starts. Soften the sound and feel. May cry, sigh, or wave of emotion—this is release.',
         cues: [
-          'Feel your chest vibrating',
+          'Feel chest vibrating',
           'Let emotions come up',
           'Don\'t judge what\'s happening',
           'Tears are cleansing, not a sign something is wrong'
@@ -499,7 +496,7 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Stand Grounded',
-        instructions: 'Stand with feet hip-width apart, knees slightly bent. Hands on your hips. Feel your feet on the ground. Take a few breaths. Notice any resistance or shame that comes up. That\'s normal.',
+        instructions: 'Stand feet hip-width, knees bent, hands on hips. Feel your feet. Breathe. Shame or resistance may come up—that\'s normal.',
         duration: '10-20 seconds',
         cues: [
           'Feet grounded',
@@ -510,49 +507,47 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 2,
         title: 'Begin the Rock',
-        instructions: 'Slowly rock your pelvis forward (hips shift forward) and back (hips shift back). This is a gentle, slow wave. Not a big movement—just a subtle forward/back rocking from your hips.',
+        instructions: 'Slowly rock pelvis forward and back. Gentle, slow wave. Not big—subtle forward/back from hips, like a slow wave.',
         duration: 'Start slow, 1 rock per 2 seconds',
         cues: [
           'Hips forward, then back',
-          'Like a slow wave through your pelvis',
-          'Keep it gentle and rhythmic',
+          'Slow wave through pelvis',
+          'Gentle and rhythmic',
           'Breathe naturally'
         ],
-        ifModified: 'If you feel stiff, this is armor. That\'s okay. Keep moving gently. It will soften.'
+        ifModified: 'Stiffness is armor. Keep moving gently—it softens with practice.'
       },
       {
         order: 3,
-        title: 'Increase Depth (Gradually)',
-        instructions: 'After 30-40 seconds, you can make the movement slightly bigger—more exaggerated forward and back. Still slow. Still controlled. Let the movement grow as your pelvis warms up.',
+        title: 'Increase Depth',
+        instructions: 'After 30-40 seconds, make movement slightly bigger. Still slow, still controlled. Pelvis warms up as you move.',
         duration: '1-2 minutes',
         cues: [
-          'Movement gets bigger, but still slow',
-          'Let pleasure or sensation start to appear',
-          'If numbness, keep going. Sensation will come.',
-          'If shame/embarrassment, breathe and keep going. That\'s the defense.'
-        ],
-        safety: 'If you freeze or go numb, stop. Come back to Standing Meditation. Try again later.'
+          'Movement gets bigger, but slow',
+          'Let pleasure or sensation appear',
+          'Numbness? Keep going—sensation returns',
+          'Shame? Breathe and continue—that\'s the defense'
+        ]
       },
       {
         order: 4,
         title: 'Allow Expression',
-        instructions: 'You may feel urges to laugh, moan, or make sounds. You may feel sexual arousal or aggression. All of this is the pelvic energy waking up. Don\'t suppress it. Let it move through you.',
-        duration: 'Remaining time',
+        instructions: 'Urges to laugh, moan, or make sound? Sexual arousal or aggression? This is pelvic energy waking up. Don\'t suppress it.',
         cues: [
           'What sensations are appearing?',
-          'Sexual energy is healing, not shameful',
-          'Aggression is vitality, not violence',
+          'Sexual energy is healing',
+          'Aggression is vitality',
           'Let your body speak'
         ]
       },
       {
         order: 5,
         title: 'Slow and Close',
-        instructions: 'Slowly reduce the movement. Make the rocking smaller and slower. Come back to a neutral pelvis. Hands on hips. Feel your feet. Notice the aliveness in your pelvis.',
+        instructions: 'Slowly reduce movement. Make rocking smaller and slower. Return to neutral pelvis. Feel your feet. Notice the aliveness.',
         cues: [
           'What changed?',
           'Can you feel your pelvis more clearly?',
-          'More sensation? More warmth?',
+          'More sensation? Warmth?',
           'More aliveness?'
         ]
       }
@@ -622,7 +617,7 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Setup: Lie Down',
-        instructions: 'Lie on your back. Knees bent, feet flat on the floor. Arms at your sides, palms up. Make sure you\'re warm and safe. Close your eyes if comfortable.',
+        instructions: 'Lie on back. Knees bent, feet flat. Arms at sides, palms up. Warm and safe. Close eyes if comfortable.',
         duration: '30 seconds',
         cues: [
           'Comfortable position',
@@ -633,60 +628,57 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 2,
         title: 'Set Intention',
-        instructions: 'Take 3 normal breaths. Set a simple intention: "I\'m open to whatever wants to move through me" or "I release what no longer serves." Don\'t be rigid about it—just a gentle statement of openness.',
+        instructions: 'Take 3 normal breaths. Set simple intention: "Open to whatever moves through me" or "Release what no longer serves."',
         duration: '30 seconds',
         cues: [
           'Quiet your mind',
           'Feel your body on the floor',
-          'Notice any emotions already present'
+          'Notice emotions already present'
         ]
       },
       {
         order: 3,
         title: 'Begin Connected Breathing',
-        instructions: 'Open your mouth. Breathe in through your mouth. Immediately breathe out through your mouth (no pause between). Continue this cycle. Breathe into your belly first, then let it fill your chest. Make the breath full but not forced. Maintain a steady rhythm.',
-        duration: '5-15 minutes (you choose based on comfort)',
+        instructions: 'Open mouth. Breathe in through mouth, immediately breathe out (no pause). Full breath but not forced. Steady rhythm.',
+        duration: '5-15 minutes (you choose)',
         cues: [
           'Mouth open, jaw relaxed',
-          'Connected—no pause between inhale and exhale',
-          'Full breath but not hyperventilation',
-          'Steady rhythm (can sing internally to maintain beat)'
-        ],
-        safety: 'If you feel tingling (especially hands/face), slow your breathing slightly. If hands cramp (tetany), shake them out and continue. This is temporary and harmless.'
+          'Connected—no pause between inhale/exhale',
+          'Full breath, not hyperventilation',
+          'Steady rhythm throughout'
+        ]
       },
       {
         order: 4,
-        title: 'Let Whatever Comes Come',
-        instructions: 'As you breathe, emotions may surface. You might cry, feel rage, laugh, feel sadness. Your body might spontaneously move or tremor. All of this is correct. Don\'t judge it. Let it move through you. Keep breathing.',
+        title: 'Let Whatever Comes',
+        instructions: 'As you breathe, emotions surface. Cry, rage, laugh, sadness. Body may move or tremor. All correct. Let it move through. Keep breathing.',
         cues: [
           'What emotions are present?',
-          'Let your body move if it wants to',
+          'Let body move if it wants',
           'Sound is welcome (moaning, shouting, sobbing)',
-          'Trust the process. Your nervous system knows what to do.'
-        ],
-        ifModified: 'If overwhelmed, slow your breath (longer exhales) or pause briefly. You can resume whenever ready.'
+          'Trust the process'
+        ]
       },
       {
         order: 5,
         title: 'Close and Integrate',
-        instructions: 'When you decide you\'re done (or after 5-15 min), close your mouth. Return to normal breathing. Lie still for at least 5 minutes. Eyes closed. Just breathe and rest. This integration is essential. Your nervous system is reorganizing.',
+        instructions: 'When done (or after 5-15 min), close mouth. Return to normal breathing. Lie still 5+ minutes. Eyes closed. Rest. Integration is essential.',
         duration: '5-10 minutes minimum',
         cues: [
           'Slow, natural breathing',
           'Notice the calm emerging',
           'Notice how different your body feels',
-          'Rest fully. Don\'t rush to get up.'
-        ],
-        safety: 'Don\'t skip integration. This is when the nervous system consolidates the release and returns to calm. Skipping leads to agitation or re-armoring.'
+          'Rest fully'
+        ]
       },
       {
         order: 6,
         title: 'Slowly Return',
-        instructions: 'After full integration, slowly open your eyes. Wiggle your fingers and toes. Roll to one side. Slowly push yourself up to sitting. Sit for a moment. Then stand if ready.',
+        instructions: 'Open eyes slowly. Wiggle fingers and toes. Roll to side. Slowly push to sitting. Sit briefly. Then stand.',
         cues: [
-          'Move slowly. You may feel spacious or different.',
-          'Drink water.',
-          'Rest for the next hour if possible.'
+          'Move slowly—you may feel spacious',
+          'Drink water',
+          'Rest for the next hour if possible'
         ]
       }
     ],
@@ -754,55 +746,54 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
       {
         order: 1,
         title: 'Get Comfortable',
-        instructions: 'Sit upright or lie down. Spine straight. Jaw relaxed. Rest your hands on your lap or belly. Close your eyes if comfortable, or soften your gaze.',
+        instructions: 'Sit upright, spine straight. Hands on lap. Jaw relaxed. Close eyes or soften gaze.',
         duration: '10 seconds',
         cues: [
-          'Comfortable position',
-          'Upright spine',
-          'Relaxed'
+          'Relaxed jaw',
+          'Supported posture',
+          'Grounded'
         ]
       },
       {
         order: 2,
-        title: 'Normal Breath Baseline',
-        instructions: 'Take 3 normal breaths to establish your baseline. Just notice your natural rhythm. Don\'t change anything yet.',
+        title: 'Notice Natural Rhythm',
+        instructions: 'Take 3 normal breaths. Observe your baseline without changing anything.',
         duration: '20 seconds',
         cues: [
-          'Notice your normal breath pattern',
-          'No forcing'
+          'Don\'t force or control',
+          'Notice length of inhale and exhale'
         ]
       },
       {
         order: 3,
-        title: 'Begin the Ratio',
-        instructions: 'Inhale through your nose for 4 counts. Hold briefly (1 count). Exhale through your nose (or mouth) for 6-8 counts. The exhale is 1.5-2x longer than the inhale. This is the key.',
+        title: 'Extended Exhale Ratio',
+        instructions: 'Inhale: 4 counts. Exhale: 6-8 counts. Exhale is 1.5-2x longer than inhale—this activates calm.',
         duration: '3-5 minutes',
         cues: [
-          'Inhale: 4 counts (or 3, if that feels better)',
-          'Hold: 1 count (brief)',
-          'Exhale: 6-8 counts (slow, smooth, complete)',
-          'Repeat 10-15 cycles'
-        ],
-        safety: 'Don\'t strain. If 6-8 counts feels too long, do 4-5. The ratio matters more than the absolute count.'
+          'Inhale: 4 counts (or 3)',
+          'Exhale: 6-8 counts (slow, complete)',
+          'Repeat 10-15 cycles',
+          'If 6-8 feels long, do 4-5 instead'
+        ]
       },
       {
         order: 4,
-        title: 'Let Calm Emerge',
-        instructions: 'As you continue, notice your body relaxing. Your shoulders drop. Your jaw loosens. Your mind settles. You might feel warm or heavy. This is parasympathetic activation.',
+        title: 'Feel the Shift',
+        instructions: 'Continue the ratio. Notice shoulders dropping, jaw loosening, mind settling. You might feel warm or heavy—this is parasympathetic activation.',
         cues: [
-          'What\'s changing in your body?',
-          'Feel your heart rate slowing',
-          'Notice calm emerging without effort'
+          'Heart rate slowing',
+          'Shoulders releasing',
+          'Calm emerging naturally'
         ]
       },
       {
         order: 5,
         title: 'Return to Normal',
-        instructions: 'After 3-5 minutes (10-15 cycles), gradually return to normal breathing. You can stop the ratio and just breathe naturally. Open your eyes. Notice the shift.',
+        instructions: 'After 10-15 cycles, stop the ratio. Return to natural breathing. Open eyes. Notice the difference.',
         cues: [
-          'How do you feel now vs. before?',
-          'More calm? More grounded?',
-          'Body different?'
+          'Compare to before',
+          'More calm? Grounded?',
+          'Body feels different?'
         ]
       }
     ],
@@ -869,89 +860,85 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
     steps: [
       {
         order: 1,
-        title: 'Prepare: Space & Safety',
-        instructions: 'You need a private, quiet space. No neighbors who will hear. Close doors, windows. Make sure you won\'t be interrupted. Have water nearby. This is not a casual practice.',
+        title: 'Prepare Space',
+        instructions: 'Create a private, quiet space. Close doors/windows. No interruptions. Have water nearby.',
         duration: 'Setup (2-3 min)',
         cues: [
-          'Private space (apartment neighbors won\'t complain)',
-          'No interruptions',
+          'Private (no noise complaints)',
+          'Uninterrupted',
           'Warm enough',
-          'Water nearby'
+          'Water accessible'
         ]
       },
       {
         order: 2,
         title: 'Ground First',
-        instructions: 'Start with Standing Meditation (3-5 min). Get grounded. Feel your feet. Establish safety. You need a strong ground for this work.',
+        instructions: 'Do Standing Meditation (3-5 min). Feel your feet. Establish safety and calm before opening.',
         duration: '3-5 minutes',
         cues: [
-          'Feel your feet clearly',
+          'Feet grounded clearly',
           'Nervous system calm',
-          'Ready to open'
+          'Ready to express'
         ]
       },
       {
         order: 3,
         title: 'Begin with Sound',
-        instructions: 'Stand or sit. Open your mouth. Make a sound. Start with "AHHHHH" (from your chest, not throat). Let the sound be rough, raw, honest. Don\'t judge it. This is emotional expression, not singing.',
+        instructions: 'Open your mouth. Make a sound—"AHHHHH" from chest, not throat. Raw and honest, not singing.',
         duration: '1-2 minutes',
         cues: [
-          'Sound from your chest (heart-center)',
-          'Raw, not polished',
-          'Let emotion into the sound',
-          'Can be sad, angry, longing, joy'
-        ],
-        safety: 'Shame will arise ("I sound ridiculous"). That\'s the armor. Breathe, acknowledge shame, keep sounding.'
+          'Sound from chest (heart-center)',
+          'Raw, unpolished',
+          'Emotion in the sound',
+          'Shame may arise—that\'s armor, keep sounding'
+        ]
       },
       {
         order: 4,
         title: 'Add Movement',
-        instructions: 'As you sound, let your body move. Shake your limbs. Rock your pelvis. Swing your arms. Your body knows what it needs. Don\'t choreograph it—just let it move. Sound and movement together.',
+        instructions: 'Let body move as you sound. Shake, rock, swing. Don\'t choreograph—let it flow. Sound and movement together.',
         duration: '2-3 minutes',
         cues: [
-          'Loose, uninhibited movement',
-          'Let your whole body shake',
-          'Movement and sound together',
-          'Authenticity, not performance'
-        ],
-        ifModified: 'If stuck, try: pelvic thrusting, arm flailing, full-body convulsing, thrashing. These are all acceptable.'
+          'Loose, uninhibited',
+          'Whole body shaking',
+          'Sound + movement sync',
+          'Pelvic thrust, arm flail, shake freely'
+        ]
       },
       {
         order: 5,
         title: 'Intensify',
-        instructions: 'If you feel ready, go bigger. Louder sound. Wider movement. Stomp your feet. Punch pillows (safely). Shake harder. Let anything that wants to come, come. This can last 3-5 more minutes.',
-        duration: '3-5 minutes (or until you peak)',
+        instructions: 'Go bigger: louder sound, wider movement. Stomp, punch pillows safely, shake harder. Let it all come.',
+        duration: '3-5 minutes',
         cues: [
-          'What wants to come through?',
-          'Anger? Grief? Longing? Let it.',
+          'What wants to come?',
+          'Anger, grief, longing—all welcome',
           'Full expression',
-          'Trust your nervous system'
-        ],
-        safety: 'Channel intensity safely—pillows are fine, not people or walls.'
+          'Channel safely (pillows, not walls)'
+        ]
       },
       {
         order: 6,
-        title: 'Let the Peak Subside',
-        instructions: 'Eventually, the intensity naturally decreases. Sound becomes quieter. Movement slows. Your body knows when it\'s complete. Let it wind down naturally. Don\'t force.',
+        title: 'Let Peak Subside',
+        instructions: 'Intensity naturally decreases. Sound quiets. Movement slows. Let it wind down—your body knows.',
         duration: '1-2 minutes',
         cues: [
-          'Movement naturally slowing',
+          'Movement slowing naturally',
           'Sound quieting',
-          'Feeling the shift'
+          'Feeling the release'
         ]
       },
       {
         order: 7,
         title: 'Deep Integration',
-        instructions: 'Lie down. Still. Close eyes. 10+ minutes of integration. Your nervous system is reorganizing. This is essential. Don\'t rush it.',
+        instructions: 'Lie down, still, eyes closed. Rest 10-15 min. Nervous system reorganizing—this is essential.',
         duration: '10-15 minutes',
         cues: [
           'Lie flat',
-          'Slow breathing',
-          'Just rest',
-          'Let calm emerge'
-        ],
-        safety: 'Integration is NOT optional. Skipping leads to agitation. Rest fully.'
+          'Slow, natural breathing',
+          'Rest fully',
+          'Calm emerges naturally'
+        ]
       }
     ],
 
