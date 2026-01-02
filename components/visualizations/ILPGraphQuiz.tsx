@@ -345,7 +345,7 @@ export const ILPGraphQuiz: React.FC = () => {
     const { newAchievements } = processSessionGamification(quizResult, questions, totalPoints);
 
     if (newAchievements.length > 0) {
-      setToastQueue(prev => [...prev, ...newAchievements]);
+      setToastQueue((prev: Achievement[]) => [...prev, ...newAchievements]);
     }
 
     setResults(quizResult);
@@ -391,7 +391,7 @@ export const ILPGraphQuiz: React.FC = () => {
           </div>
         ) : step === 'menu' ? (
           <MissionControlHub
-            onStartQuiz={(category, difficulty, numQuestions) => {
+            onStartQuiz={(category: ILPGraphCategory, difficulty: DifficultyLevel, numQuestions: number) => {
               if (isQuizDataLoading) return; // Don't start if data is loading
               setSelectedCategory(category);
               setSelectedDifficulty(difficulty);
@@ -423,7 +423,7 @@ export const ILPGraphQuiz: React.FC = () => {
                     {/* Result Indicator */}
                     <div className="flex items-center gap-3">
                       {(() => {
-                        const isCorrect = currentQuestion.answers.find(a => a.id === selectedAnswerId)?.isCorrect;
+                        const isCorrect = currentQuestion.answers.find((a: any) => a.id === selectedAnswerId)?.isCorrect;
                         return isCorrect ? (
                           <>
                             <div
@@ -527,11 +527,11 @@ export const ILPGraphQuiz: React.FC = () => {
             {/* Review Content */}
             {(() => {
               const answer = results.answers[reviewIndex];
-              const question = allQuestions.find(q => q.id === answer.questionId);
+              const question = allQuestions.find((q: any) => q.id === answer.questionId);
               if (!question) return null;
 
-              const selectedAnswer = question.answers.find(a => a.id === answer.selectedAnswerId);
-              const correctAnswer = question.answers.find(a => a.isCorrect);
+              const selectedAnswer = question.answers.find((a: any) => a.id === answer.selectedAnswerId);
+              const correctAnswer = question.answers.find((a: any) => a.isCorrect);
 
               return (
                 <div className="bg-stone-900/40 rounded-xl p-6 border border-stone-800/50 space-y-6">
@@ -590,7 +590,7 @@ export const ILPGraphQuiz: React.FC = () => {
       {toastQueue.length > 0 && (
         <AchievementToast
           achievement={toastQueue[0]}
-          onDismiss={() => setToastQueue(prev => prev.slice(1))}
+          onDismiss={() => setToastQueue((prev: Achievement[]) => prev.slice(1))}
         />
       )}
     </TabShell>

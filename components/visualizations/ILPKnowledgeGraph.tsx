@@ -34,7 +34,7 @@ const graphData = {
     { id: 'mind-module', label: 'Mind Module', category: 'core', description: 'Aims to develop cognitive capacity and awareness. This involves both "vertical" growth through stages of consciousness and "horizontal" skill-building, such as understanding personality types, mental models, and managing cognitive biases.', importance: 9 },
     { id: 'spirit-module', label: 'Spirit Module', category: 'core', description: 'Engages practices that connect you to deeper states of being and meaning. It includes meditation, contemplation, and other techniques to cultivate presence, compassion, and a felt sense of transcendence beyond the ego.', importance: 9 },
     { id: 'shadow-module', label: 'Shadow Module', category: 'core', description: 'The practice of exploring and integrating unconscious or disowned aspects of the self. By facing and owning these "shadow" parts, you reclaim energy, reduce psychological triggers, and move toward greater authenticity and wholeness.', importance: 9 },
-    
+
     // ========== BODY MODULE (25) ==========
     { id: 'sleep', label: 'Sleep Foundation', category: 'body', description: 'The non-negotiable foundation of physical and mental health. Consistent, high-quality sleep is when the body and brain repair tissue, consolidate learning, regulate hormones, and process emotions. Most other practices are ineffective without it.', importance: 10 },
     { id: 'resistance-training', label: 'Resistance Training', category: 'body', description: 'Building and maintaining muscle and bone density through strength-based exercise. This is crucial for metabolic health, hormonal balance, and longevity, with grip strength being a key predictor of all-cause mortality.', importance: 8 },
@@ -61,7 +61,7 @@ const graphData = {
     { id: 'hydration', label: 'Hydration', category: 'body', description: 'Ensuring adequate water intake for all physiological functions. Proper hydration is critical for cellular health, cognitive performance, energy levels, and the transportation of nutrients throughout the body.', importance: 5 },
     { id: 'micronutrients', label: 'Micronutrients', category: 'body', description: 'The essential vitamins and minerals your body needs in small amounts for proper function. A diet rich in whole, unprocessed foods is the best way to ensure you are getting a full spectrum of these vital nutrients.', importance: 5 },
     { id: 'protein', label: 'Protein', category: 'body', description: 'The essential macronutrient that serves as the building block for all bodily tissues, including muscle, bone, and skin. Consuming adequate protein is critical for recovery, satiety, and maintaining metabolic health.', importance: 6 },
-    
+
     // ========== MIND MODULE (25) ==========
     { id: 'vertical', label: 'Vertical Development', category: 'mind', description: 'The process of transforming your entire worldview to a more complex and inclusive level. It\'s not about learning more things, but about upgrading the very operating system through which you make sense of reality.', importance: 8 },
     { id: 'horizontal', label: 'Horizontal Development', category: 'mind', description: 'The process of developing skills and knowledge within your current stage of development. This includes learning new information, improving competencies, and exploring different personality typologies like the Enneagram to understand your patterns.', importance: 8 },
@@ -88,7 +88,7 @@ const graphData = {
     { id: 'systems-thinking', label: 'Systems Thinking', category: 'mind', description: 'The ability to see the world in terms of interconnected wholes and relationships rather than isolated parts. It helps in understanding complex problems by focusing on the patterns and dynamics within the larger system.', importance: 7 },
     { id: 'polarity', label: 'Polarity Management', category: 'mind', description: 'A pair of interdependent opposites that need each other over time, like "activity and rest." Polarity management is the skill of leveraging the tension between these poles, rather than treating them as problems to be solved.', importance: 6 },
     { id: 'perspective-taking', label: 'Perspective-Taking', category: 'mind', description: 'The active and deliberate practice of trying to see a situation from another person\'s point of view. It is a fundamental skill for developing empathy, compassion, and more advanced stages of cognitive development.', importance: 7 },
-    
+
     // ========== SPIRIT MODULE (25) ==========
     { id: 'meditation', label: 'Daily Meditation', category: 'spirit', description: 'The core practice of training attention and awareness. It typically involves focusing on an object like the breath and gently returning your focus when the mind wanders, strengthening your capacity for presence and emotional regulation.', importance: 9 },
     { id: 'mindfulness', label: 'Mindfulness', category: 'spirit', description: 'The quality of paying attention to the present moment with non-judgmental awareness. It\'s not just a formal practice, but a way of being that can be cultivated and brought into any aspect of daily life.', importance: 8 },
@@ -112,7 +112,7 @@ const graphData = {
     { id: 'transcendence', label: 'Transcendence', category: 'spirit', description: 'The experience of going beyond your ordinary sense of self and ego. It involves a shift in identity from a separate individual to a feeling of connection with a larger whole, be it humanity, nature, or the cosmos.', importance: 6 },
     { id: 'devotion', label: 'Devotion', category: 'spirit', description: 'A spiritual path (Bhakti) that emphasizes love, surrender, and a heartfelt connection to a divine source. It uses emotion and relationship as the primary vehicles for spiritual opening and transformation.', importance: 5 },
     { id: 'service', label: 'Selfless Service', category: 'spirit', description: 'The practice of acting for the benefit of others without expecting personal reward. It purifies the ego by shifting focus from "what\'s in it for me?" to "how can I help?", cultivating compassion and interconnectedness.', importance: 5 },
-    
+
     // ========== SHADOW MODULE (15) ==========
     { id: '3-2-1', label: '3-2-1 Process', category: 'shadow', description: 'A core ILP practice for integrating projections. It involves facing, talking to, and then becoming a person or quality that triggers you, in order to reclaim that disowned energy as part of yourself.', importance: 9 },
     { id: 'shadow-journaling', label: 'Shadow Journaling', category: 'shadow', description: 'Using specific, targeted prompts to explore your unconscious patterns, hidden beliefs, and internal conflicts. It externalizes shadow material so it can be examined with curiosity rather than judgment.', importance: 7 },
@@ -129,7 +129,7 @@ const graphData = {
     { id: 'shame', label: 'Shame', category: 'shadow', description: 'The painful feeling that you are fundamentally flawed or unworthy. Shame is often held by young, "exiled" parts of our system, and healing it is a central goal of deep shadow and trauma work.', importance: 6 },
     { id: 'envy', label: 'Envy', category: 'shadow', description: 'The painful feeling of wanting what another person has. In shadow work, envy is seen as a powerful signpost pointing directly to a disowned positive quality—your Golden Shadow—that is waiting to be reclaimed.', importance: 5 },
     { id: 'resentment', label: 'Resentment', category: 'shadow', description: 'The feeling of bitter indignation at having been treated unfairly. Resentment often indicates a boundary that was crossed or a need that was not met, and can be a doorway to understanding your values and asserting your needs.', importance: 5 },
-    
+
     // ========== AQAL & INTEGRAL THEORY (15) ==========
     { id: 'aqal', label: 'AQAL Framework', category: 'integral', description: '"All Quadrants, All Levels," the core map of Integral Theory. It provides a comprehensive framework for understanding reality by considering the subjective (I), intersubjective (We), objective (It), and interobjective (Its) dimensions.', importance: 9 },
     { id: 'quadrants', label: 'Quadrants', category: 'integral', description: 'The four fundamental perspectives on any occasion: the "I" (subjective experience), "We" (intersubjective culture), "It" (objective behavior), and "Its" (interobjective systems). A truly integral approach considers all four.', importance: 8 },
@@ -153,7 +153,7 @@ const graphData = {
     { source: 'ilp', target: 'mind-module', value: 10 },
     { source: 'ilp', target: 'spirit-module', value: 10 },
     { source: 'ilp', target: 'shadow-module', value: 10 },
-    
+
     // Body Module Connections
     { source: 'body-module', target: 'sleep', value: 10 },
     { source: 'body-module', target: 'resistance-training', value: 8 },
@@ -183,7 +183,7 @@ const graphData = {
     { source: 'hrv', target: 'nervous-system', value: 7 },
     { source: 'cold-exposure', target: 'nervous-system', value: 6 },
     { source: 'mobility', target: 'posture', value: 7 },
-    
+
     // Mind Module Connections
     { source: 'mind-module', target: 'vertical', value: 9 },
     { source: 'mind-module', target: 'horizontal', value: 9 },
@@ -212,7 +212,7 @@ const graphData = {
     { source: 'yellow', target: 'systems-thinking', value: 8 },
     { source: 'systems-thinking', target: 'polarity', value: 7 },
     { source: 'vertical', target: 'perspective-taking', value: 7 },
-    
+
     // Spirit Module Connections
     { source: 'spirit-module', target: 'meditation', value: 10 },
     { source: 'spirit-module', target: 'mindfulness', value: 9 },
@@ -236,7 +236,7 @@ const graphData = {
     { source: 'stages', target: 'vertical', value: 9 },
     { source: 'states', target: 'stages', value: 8 },
     { source: 'service', target: 'devotion', value: 6 },
-    
+
     // Shadow Module Connections
     { source: 'shadow-module', target: '3-2-1', value: 9 },
     { source: 'shadow-module', target: 'parts-dialogue', value: 9 },
@@ -254,7 +254,7 @@ const graphData = {
     { source: 'triggers', target: 'defense-mechanisms', value: 8 },
     { source: 'envy', target: 'golden-shadow', value: 7 },
     { source: 'resentment', target: 'triggers', value: 7 },
-    
+
     // AQAL & Integral Theory Connections
     { source: 'aqal', target: 'quadrants', value: 10 },
     { source: 'aqal', target: 'levels', value: 10 },
@@ -280,7 +280,7 @@ const graphData = {
     { source: 'wilber-commons-lattice', target: 'levels', value: 6 },
     { source: 'wilber-commons-lattice', target: 'states', value: 6 },
     { source: 'integral-psychograph', target: 'lines', value: 7 },
-    
+
     // Cross-Module Connections
     { source: 'body-module', target: 'spirit-module', value: 5 }, // Embodied spirituality
     { source: 'sleep', target: 'mind-module', value: 7 }, // Sleep for cognition
@@ -357,7 +357,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
     const height = 600;
 
     const simulation = forceSimulation(nodes)
-      .force('link', forceLink(links).id((d: any) => d.id).distance(d => 150 - d.value * 10))
+      .force('link', forceLink(links).id((d: any) => d.id).distance((d: any) => 150 - d.value * 10))
       .force('charge', forceManyBody().strength(-150))
       .force('center', forceCenter(width / 2, height / 2))
       .force('collide', forceCollide().radius((d: any) => d.importance * 2.5 + 5));
@@ -385,40 +385,40 @@ export const ILPKnowledgeGraph: React.FC = () => {
       .data(links)
       .join('line')
       .attr('stroke', '#475569')
-      .attr('stroke-width', d => Math.sqrt(d.value) * 1); // Increased width for better visibility
+      .attr('stroke-width', (d: any) => Math.sqrt(d.value) * 1); // Increased width for better visibility
 
     nodeRef.current = container.append('g')
       .selectAll('g')
       .data(nodes)
       .join('g')
       .attr('class', 'node-group cursor-pointer');
-      
+
     nodeRef.current.append('circle')
-        .attr('r', d => d.importance * 1.5 + 4)
-        .attr('fill', d => categoryColors[d.category] || '#94a3b8')
-        .attr('stroke', '#1e293b')
-        .attr('stroke-width', 2);
+      .attr('r', (d: any) => d.importance * 1.5 + 4)
+      .attr('fill', (d: any) => categoryColors[d.category] || '#94a3b8')
+      .attr('stroke', '#1e293b')
+      .attr('stroke-width', 2);
 
     nodeRef.current.append('text')
-        .text(d => d.label)
-        .attr('x', d => d.importance * 1.5 + 8)
-        .attr('y', 4)
-        .attr('class', 'text-xs font-sans pointer-events-none') // Disable pointer events on text so clicks go to circle
-        .attr('fill', '#cbd5e1');
+      .text((d: any) => d.label)
+      .attr('x', (d: any) => d.importance * 1.5 + 8)
+      .attr('y', 4)
+      .attr('class', 'text-xs font-sans pointer-events-none') // Disable pointer events on text so clicks go to circle
+      .attr('fill', '#cbd5e1');
 
     // Node click handler
-    nodeRef.current.on('click', (event, d) => {
-        event.stopPropagation(); // Prevent the SVG background click from firing
-        setActiveNode(prev => (prev && prev.id === d.id ? null : d as Node));
+    nodeRef.current.on('click', (event: any, d: any) => {
+      event.stopPropagation(); // Prevent the SVG background click from firing
+      setActiveNode((prev: any) => (prev && prev.id === d.id ? null : d as Node));
     });
 
     // SVG background click handler
     svg.on('click', () => setActiveNode(null));
 
     nodeRef.current.call(drag<any, Node>()
-        .on('start', dragstarted)
-        .on('drag', dragged)
-        .on('end', dragended));
+      .on('start', dragstarted)
+      .on('drag', dragged)
+      .on('end', dragended));
 
     simulation.on('tick', () => {
       linkRef.current!
@@ -427,14 +427,14 @@ export const ILPKnowledgeGraph: React.FC = () => {
         .attr('x2', (d: any) => d.target.x)
         .attr('y2', (d: any) => d.target.y);
 
-      nodeRef.current!.attr('transform', d => `translate(${d.x},${d.y})`);
+      nodeRef.current!.attr('transform', (d: any) => `translate(${d.x},${d.y})`);
     });
 
     const zoomBehavior: ZoomBehavior<SVGSVGElement, unknown> = zoom<SVGSVGElement, unknown>().scaleExtent([0.3, 5])
-        .on('zoom', (event) => {
-            container.attr('transform', event.transform);
-        });
-    
+      .on('zoom', (event: any) => {
+        container.attr('transform', event.transform);
+      });
+
     zoomBehaviorRef.current = zoomBehavior;
     svg.call(zoomBehavior);
 
@@ -458,23 +458,23 @@ export const ILPKnowledgeGraph: React.FC = () => {
     // Zoom controls - re-attach to SVG's parent
     const controlsContainer = select(svgRef.current!.parentElement!).select('.graph-controls');
     if (controlsContainer.empty()) {
-        const controls = select(svgRef.current!.parentElement!).append('div')
-            .attr('class', 'graph-controls absolute bottom-2 right-2 flex flex-col gap-1');
+      const controls = select(svgRef.current!.parentElement!).append('div')
+        .attr('class', 'graph-controls absolute bottom-2 right-2 flex flex-col gap-1');
 
-        controls.append('button')
-            .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700')
-            .on('click', () => svg.transition().call(zoomBehavior.scaleBy, 1.2))
-            .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`);
-        
-        controls.append('button')
-            .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700')
-            .on('click', () => svg.transition().call(zoomBehavior.scaleBy, 0.8))
-            .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>`);
+      controls.append('button')
+        .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700')
+        .on('click', () => svg.transition().call(zoomBehavior.scaleBy, 1.2))
+        .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`);
 
-        controls.append('button')
-            .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700 mt-1')
-            .on('click', () => svg.transition().call(zoomBehavior.transform, zoomIdentity))
-            .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1v6h6"/><path d="M23 23v-6h-6"/><path d="M1 7l5-5"/><path d="M23 17l-5 5"/></svg>`);
+      controls.append('button')
+        .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700')
+        .on('click', () => svg.transition().call(zoomBehavior.scaleBy, 0.8))
+        .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>`);
+
+      controls.append('button')
+        .attr('class', 'bg-slate-700/50 p-1.5 rounded-md text-slate-300 hover:bg-slate-700 mt-1')
+        .on('click', () => svg.transition().call(zoomBehavior.transform, zoomIdentity))
+        .html(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1v6h6"/><path d="M23 23v-6h-6"/><path d="M1 7l5-5"/><path d="M23 17l-5 5"/></svg>`);
     }
 
 
@@ -499,19 +499,19 @@ export const ILPKnowledgeGraph: React.FC = () => {
       // Update node styles
       nodeRef.current.selectAll('circle')
         .transition().duration(200)
-        .attr('stroke', d => connectedNodes.has((d as Node).id) ? '#d9aaef' : '#1e293b') // Highlighted border
-        .attr('stroke-width', d => (d as Node).id === activeNode.id ? 4 : (connectedNodes.has((d as Node).id) ? 3 : 2)) // Thicker border for active, slightly thicker for connected
-        .attr('opacity', d => connectedNodes.has((d as Node).id) ? 1 : 0.4); // Fade others
+        .attr('stroke', (d: any) => connectedNodes.has((d as Node).id) ? '#d9aaef' : '#1e293b') // Highlighted border
+        .attr('stroke-width', (d: any) => (d as Node).id === activeNode.id ? 4 : (connectedNodes.has((d as Node).id) ? 3 : 2)) // Thicker border for active, slightly thicker for connected
+        .attr('opacity', (d: any) => connectedNodes.has((d as Node).id) ? 1 : 0.4); // Fade others
 
       nodeRef.current.selectAll('text')
-          .transition().duration(200)
-          .attr('opacity', d => connectedNodes.has((d as Node).id) ? 1 : 0.4)
-          .attr('fill', d => (d as Node).id === activeNode.id ? '#d9aaef' : '#cbd5e1'); // Active node text brighter
+        .transition().duration(200)
+        .attr('opacity', (d: any) => connectedNodes.has((d as Node).id) ? 1 : 0.4)
+        .attr('fill', (d: any) => (d as Node).id === activeNode.id ? '#d9aaef' : '#cbd5e1'); // Active node text brighter
 
       // Update link styles
       linkRef.current
         .transition().duration(200)
-        .attr('stroke', d => {
+        .attr('stroke', (d: any) => {
           const sourceId = (d.source as Node).id;
           const targetId = (d.target as Node).id;
           return (
@@ -519,7 +519,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
             (connectedNodes.has(sourceId) && connectedNodes.has(targetId))
           ) ? '#d9aaef' : '#475569';
         })
-        .attr('stroke-width', d => {
+        .attr('stroke-width', (d: any) => {
           const sourceId = (d.source as Node).id;
           const targetId = (d.target as Node).id;
           return (
@@ -527,7 +527,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
             (connectedNodes.has(sourceId) && connectedNodes.has(targetId))
           ) ? 2 : 1; // Thicker link
         })
-        .attr('opacity', d => {
+        .attr('opacity', (d: any) => {
           const sourceId = (d.source as Node).id;
           const targetId = (d.target as Node).id;
           return (
@@ -545,9 +545,9 @@ export const ILPKnowledgeGraph: React.FC = () => {
         .attr('opacity', 1);
 
       nodeRef.current.selectAll('text')
-          .transition().duration(200)
-          .attr('opacity', 1)
-          .attr('fill', '#cbd5e1');
+        .transition().duration(200)
+        .attr('opacity', 1)
+        .attr('fill', '#cbd5e1');
 
       linkRef.current
         .transition().duration(200)
@@ -560,21 +560,21 @@ export const ILPKnowledgeGraph: React.FC = () => {
 
   return (
     <div ref={containerRef} className="w-full bg-slate-900/50 rounded-lg border border-slate-700 shadow-lg relative">
-        <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: '600px' }}></svg>
-        {activeNode && (
-            <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-4 rounded-lg max-w-sm w-full animate-fade-in shadow-xl">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="font-bold text-lg" style={{ color: categoryColors[activeNode.category] || '#cbd5e1' }}>
-                            {activeNode.label}
-                        </h3>
-                        <p className="text-xs font-mono uppercase text-slate-400">{activeNode.category}</p>
-                    </div>
-                    <button onClick={() => setActiveNode(null)} className="text-slate-500 hover:text-slate-300"><X size={18}/></button>
-                </div>
-                <p className="text-sm text-slate-300 mt-2">{activeNode.description}</p>
+      <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: '600px' }}></svg>
+      {activeNode && (
+        <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-4 rounded-lg max-w-sm w-full animate-fade-in shadow-xl">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="font-bold text-lg" style={{ color: categoryColors[activeNode.category] || '#cbd5e1' }}>
+                {activeNode.label}
+              </h3>
+              <p className="text-xs font-mono uppercase text-slate-400">{activeNode.category}</p>
             </div>
-        )}
+            <button onClick={() => setActiveNode(null)} className="text-slate-500 hover:text-slate-300"><X size={18} /></button>
+          </div>
+          <p className="text-sm text-slate-300 mt-2">{activeNode.description}</p>
+        </div>
+      )}
     </div>
   );
 };
