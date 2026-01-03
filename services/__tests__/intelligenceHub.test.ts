@@ -6,42 +6,30 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { IntelligenceContext, PredictiveAlert } from '../../types';
 import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
-
-const analyzeTrajectoriesForRiskMock = vi.fn(() => [] as PredictiveAlert[]);
-const forecastNextChallengeMock = vi.fn(() => null);
-const recommendProactiveActionMock = vi.fn(() => ({
-  action: 'Act now',
-  priority: 'high',
-  practices: [],
-  wizards: [],
-  timing: 'soon',
-}));
-const predictDevelopmentalStageMock = vi.fn(() => 'integration');
-const clusterInsightsMock = vi.fn().mockResolvedValue([]);
-const detectPatternFamiliesMock = vi.fn().mockResolvedValue([]);
+import * as predictiveEngine from '../predictiveGuidanceEngine';
+import * as patternRecognitionEngine from '../patternRecognitionEngine';
 
 // Mock OpenRouter before importing the service
 vi.mock('../openRouterService', () => ({
-  generateOpenRouterResponse: vi.fn().mockResolvedValue(
-    JSON.stringify(mockIntelligenceHubGuidance)
-  ),
+  generateOpenRouterResponse: vi.fn(),
   buildMessagesWithSystem: vi.fn().mockReturnValue([]),
 }));
 
 vi.mock('../predictiveGuidanceEngine', () => ({
-  analyzeTrajectoriesForRisk: analyzeTrajectoriesForRiskMock,
-  forecastNextChallenge: forecastNextChallengeMock,
-  recommendProactiveAction: recommendProactiveActionMock,
-  predictDevelopmentalStage: predictDevelopmentalStageMock,
+  analyzeTrajectoriesForRisk: vi.fn(),
+  forecastNextChallenge: vi.fn(),
+  recommendProactiveAction: vi.fn(),
+  predictDevelopmentalStage: vi.fn(),
 }));
 
 vi.mock('../patternRecognitionEngine', () => ({
-  clusterInsights: clusterInsightsMock,
-  detectPatternFamilies: detectPatternFamiliesMock,
+  clusterInsights: vi.fn(),
+  detectPatternFamilies: vi.fn(),
 }));
 
 // Import service under test
 import { getIntelligentGuidance } from '../intelligenceHub';
+import { generateOpenRouterResponse } from '../openRouterService';
 
 const buildContext = (overrides: Partial<IntelligenceContext> = {}): IntelligenceContext => ({
   currentPracticeStack: [],
@@ -83,18 +71,25 @@ describe('Intelligence Hub Service', () => {
     vi.clearAllMocks();
     localStorage.clear();
 
-    analyzeTrajectoriesForRiskMock.mockReturnValue([]);
-    forecastNextChallengeMock.mockReturnValue(null);
-    recommendProactiveActionMock.mockReturnValue({
+    // Setup OpenRouter mock
+    vi.mocked(generateOpenRouterResponse).mockResolvedValue({
+      success: true,
+      text: JSON.stringify(mockIntelligenceHubGuidance)
+    });
+
+    // Setup default mock behaviors
+    vi.mocked(predictiveEngine.analyzeTrajectoriesForRisk).mockReturnValue([]);
+    vi.mocked(predictiveEngine.forecastNextChallenge).mockReturnValue(null);
+    vi.mocked(predictiveEngine.recommendProactiveAction).mockReturnValue({
       action: 'Act now',
       priority: 'high',
       practices: [],
       wizards: [],
       timing: 'soon',
     });
-    predictDevelopmentalStageMock.mockReturnValue('integration');
-    clusterInsightsMock.mockResolvedValue([]);
-    detectPatternFamiliesMock.mockResolvedValue([]);
+    vi.mocked(predictiveEngine.predictDevelopmentalStage).mockReturnValue('integration');
+    vi.mocked(patternRecognitionEngine.clusterInsights).mockResolvedValue([]);
+    vi.mocked(patternRecognitionEngine.detectPatternFamilies).mockResolvedValue([]);
   });
 
   describe('getIntelligentGuidance', () => {
@@ -168,7 +163,7 @@ describe('Intelligence Hub Service', () => {
         recommendedModality: 'shadow',
       };
 
-      analyzeTrajectoriesForRiskMock.mockReturnValue([alert]);
+      vi.mocked(predictiveEngine.analyzeTrajectoriesForRisk).mockReturnValue([alert]);
 
       const context = buildContext({
         wizardSessions: [createWizardSession(1)],
