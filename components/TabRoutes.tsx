@@ -56,7 +56,7 @@ interface TabRoutesProps {
   // Streaks
   completionHistory: Record<string, string[]>;
   // Recommendations
-  starterStacks: any[];
+  starterStacks: Record<string, any>;
   applyStarterStack: (stack: any[]) => void;
   aiLoading: boolean;
   aiError: string | null;
@@ -197,7 +197,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     case 'streaks':
       return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
     case 'recommendations':
-      return <RecommendationsTab starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} />;
+      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':

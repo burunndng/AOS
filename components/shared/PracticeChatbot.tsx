@@ -151,7 +151,7 @@ export default function PracticeChatbot({
         apiKey: process.env.API_KEY!,
         httpOptions: { apiVersion: 'v1alpha' }
       });
-      const sessionPromise = ai.live.connect({
+      const sessionPromise = (ai.live as any).connect({
         model: 'gemini-2.5-flash-native-audio-preview-09-2025',
         callbacks: {
           onopen: async () => {

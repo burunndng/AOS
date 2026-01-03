@@ -144,7 +144,14 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
             userId={userId}
             practice={customizationModalPractice}
             onClose={() => setCustomizationModalPractice(null)}
-            onSave={handlePersonalizePractice}
+            onSave={(id, steps) => {
+              handlePersonalizePractice({
+                ...customizationModalPractice,
+                isCustom: true,
+                module: (customizationModalPractice as any).module || 'body',
+                how: steps
+              });
+            }}
           />
         </Suspense>
       )}

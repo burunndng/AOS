@@ -270,7 +270,7 @@ export default function App() {
                   updateDailyNote={updateDailyNote}
                   findModuleKey={findModuleKey}
                   completionHistory={completionHistory}
-                  starterStacks={Object.values(starterStacks)}
+                  starterStacks={starterStacks}
                   applyStarterStack={applyStarterStack}
                   aiLoading={ai.aiLoading}
                   aiError={null}

@@ -755,11 +755,11 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
             if (gravityWellActive) {
               // Fade in when gravity well is active
               gravityWellFadeRef.current = Math.min(gravityWellFadeRef.current + 0.08, 0.8);
-              gravityWellSphereRef.current.material.opacity = gravityWellFadeRef.current;
+              (gravityWellSphereRef.current.material as any).opacity = gravityWellFadeRef.current;
             } else {
               // Fade out when gravity well is no longer active
               gravityWellFadeRef.current = Math.max(gravityWellFadeRef.current - 0.04, 0);
-              gravityWellSphereRef.current.material.opacity = gravityWellFadeRef.current;
+              (gravityWellSphereRef.current.material as any).opacity = gravityWellFadeRef.current;
             }
 
             // Animate the sphere with pulsing rotation when active

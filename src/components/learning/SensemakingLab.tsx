@@ -18,6 +18,10 @@ const SensemakingLabLegacy = lazy(() => import('./SensemakingLabLegacy'));
 
 type TabKey = 'overview' | 'patterns' | 'frameworks' | 'lab' | 'progress';
 
+interface SensemakingLabProps {
+  onLaunchEightZonesWizard?: () => void;
+}
+
 interface Tab {
   key: TabKey;
   label: string;
@@ -64,7 +68,7 @@ const tabs: Tab[] = [
   },
 ];
 
-export default function SensemakingLab() {
+export default function SensemakingLab({ onLaunchEightZonesWizard }: SensemakingLabProps) {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
 
   return (
