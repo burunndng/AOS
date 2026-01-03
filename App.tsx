@@ -110,18 +110,28 @@ export default function App() {
   };
 
   // Import/Export wrappers
-  const handleExport = () => {
-    const data = StorageManager.exportAll();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `aura-backup-${new Date().toISOString()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const handleExport = useCallback(() => {
+    console.log('Exporting data...');
+    try {
+      const data = StorageManager.exportAll();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aura-backup-${new Date().toISOString()}.json`;
+      document.body.appendChild(a); // Append to body to ensure click works in some browsers
+      a.click();
+      document.body.removeChild(a); // Clean up
+      URL.revokeObjectURL(url);
+      console.log('Export complete');
+    } catch (err) {
+      console.error('Export failed:', err);
+      alert('Failed to export data');
+    }
+  }, []);
 
-  const handleImport = () => {
+  const handleImport = useCallback(() => {
+    console.log('Starting import...');
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'application/json';
@@ -135,13 +145,14 @@ export default function App() {
           StorageManager.importAll(data);
           window.location.reload();
         } catch (err) {
+          console.error('Import failed:', err);
           alert('Failed to import data');
         }
       };
       reader.readAsText(file);
     };
     input.click();
-  };
+  }, []);
 
   // Shadow Tool Handlers
   const onStart321 = useCallback(() => {
