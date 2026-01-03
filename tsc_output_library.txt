@@ -1,0 +1,285 @@
+
+> copy-of-ilp-aura-os-v4-nov-25@0.0.0 type-check
+> tsc --noEmit
+
+components/ModalRoutes.tsx(147,13): error TS2322: Type '(practice: CustomPractice) => void' is not assignable to type '(practiceId: string, personalizedSteps: string[]) => void'.
+  Types of parameters 'practice' and 'practiceId' are incompatible.
+    Type 'string' is not assignable to type 'CustomPractice'.
+components/TabRoutes.tsx(196,92): error TS2322: Type '(id: string, date: string) => void' is not assignable to type '(practiceId: string) => void'.
+  Target signature provides too few arguments. Expected 2 or more, but got 1.
+components/TabRoutes.tsx(200,34): error TS2322: Type 'any[]' is not assignable to type 'Record<string, StarterStack>'.
+  Index signature for type 'string' is missing in type 'any[]'.
+components/TabRoutes.tsx(216,30): error TS2322: Type '{ onLaunchEightZonesWizard: () => void; }' is not assignable to type 'IntrinsicAttributes'.
+  Property 'onLaunchEightZonesWizard' does not exist on type 'IntrinsicAttributes'.
+components/shared/FlabbergasterPortal.tsx(141,21): error TS2345: Argument of type '(prev: FlabbergasterMessage[]) => (FlabbergasterMessage | { id: string; role: string; text: string; timestamp: string; isStreaming: boolean; })[]' is not assignable to parameter of type 'SetStateAction<FlabbergasterMessage[]>'.
+  Type '(prev: FlabbergasterMessage[]) => (FlabbergasterMessage | { id: string; role: string; text: string; timestamp: string; isStreaming: boolean; })[]' is not assignable to type '(prevState: FlabbergasterMessage[]) => FlabbergasterMessage[]'.
+    Type '(FlabbergasterMessage | { id: string; role: string; text: string; timestamp: string; isStreaming: boolean; })[]' is not assignable to type 'FlabbergasterMessage[]'.
+      Type 'FlabbergasterMessage | { id: string; role: string; text: string; timestamp: string; isStreaming: boolean; }' is not assignable to type 'FlabbergasterMessage'.
+        Type '{ id: string; role: string; text: string; timestamp: string; isStreaming: boolean; }' is not assignable to type 'FlabbergasterMessage'.
+          Types of property 'role' are incompatible.
+            Type 'string' is not assignable to type '"user" | "oracle"'.
+components/shared/GeometricResonanceGame.tsx(758,53): error TS2339: Property 'opacity' does not exist on type 'Material | Material[]'.
+  Property 'opacity' does not exist on type 'Material[]'.
+components/shared/GeometricResonanceGame.tsx(762,53): error TS2339: Property 'opacity' does not exist on type 'Material | Material[]'.
+  Property 'opacity' does not exist on type 'Material[]'.
+components/shared/Modal.tsx(15,41): error TS2307: Cannot find module 'framer-motion' or its corresponding type declarations.
+components/shared/PracticeChatbot.tsx(300,9): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'LiveConnectParameters'.
+components/shared/SafeAreaContainer.tsx(2,18): error TS2307: Cannot find module 'clsx' or its corresponding type declarations.
+components/shared/TestResultsChat.tsx(58,24): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+components/shared/TestResultsChat.tsx(60,21): error TS2339: Property 'name' does not exist on type 'SchemaScore'.
+components/shared/TestResultsChat.tsx(114,26): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+components/shared/TestResultsChat.tsx(115,26): error TS2339: Property 'name' does not exist on type 'SchemaScore'.
+components/shared/TestResultsChat.tsx(115,56): error TS2339: Property 'score' does not exist on type 'SchemaScore'.
+components/shared/VideoLibraryItem.tsx(3,10): error TS2724: '"../../data/libraryVideos"' has no exported member named 'LibraryVideo'. Did you mean 'libraryVideos'?
+components/tabs/ShadowToolsTab.tsx(22,3): error TS2300: Duplicate identifier 'draftMemoryRecon'.
+components/tabs/ShadowToolsTab.tsx(22,3): error TS2687: All declarations of 'draftMemoryRecon' must have identical modifiers.
+components/tabs/ShadowToolsTab.tsx(27,3): error TS2300: Duplicate identifier 'draftMemoryRecon'.
+components/tabs/ShadowToolsTab.tsx(27,3): error TS2687: All declarations of 'draftMemoryRecon' must have identical modifiers.
+components/tabs/ShadowToolsTab.tsx(27,3): error TS2717: Subsequent property declarations must have the same type.  Property 'draftMemoryRecon' must be of type 'MemoryReconsolidationDraft', but here has type 'MemoryReconsolidationSession'.
+components/visualizations/InsightOuroborosVisualizer.tsx(71,26): error TS2554: Expected 1 arguments, but got 0.
+components/visualizations/JhanaSpiralVisualizer3D.tsx(54,26): error TS2554: Expected 1 arguments, but got 0.
+components/visualizations/JhanaSpiralVisualizer3D.tsx(408,29): error TS2339: Property 'handleResize' does not exist on type 'OrbitControls'.
+components/wizards/AdaptiveCycleWizard.refactored.tsx(10,29): error TS2307: Cannot find module '../shared/WizardFrame' or its corresponding type declarations.
+components/wizards/AdaptiveCycleWizard.refactored.tsx(11,32): error TS2307: Cannot find module '../../hooks/useWizardDraft' or its corresponding type declarations.
+components/wizards/AttachmentAssessmentWizard.refactored.tsx(11,29): error TS2307: Cannot find module '../shared/WizardFrame' or its corresponding type declarations.
+components/wizards/AttachmentAssessmentWizard.refactored.tsx(12,32): error TS2307: Cannot find module '../../hooks/useWizardDraft' or its corresponding type declarations.
+components/wizards/AttachmentAssessmentWizard.refactored.tsx(162,76): error TS2339: Property 'text' does not exist on type 'AttachmentQuestion'.
+components/wizards/BiasDetectiveWizard.tsx(97,7): error TS2322: Type '{ name: any; }[]' is not assignable to type 'IdentifiedBias[]'.
+  Type '{ name: any; }' is missing the following properties from type 'IdentifiedBias': description, relevance
+components/wizards/BiasDetectiveWizard.tsx(225,13): error TS2322: Type '{ name: any; }[]' is not assignable to type 'IdentifiedBias[]'.
+  Type '{ name: any; }' is missing the following properties from type 'IdentifiedBias': description, relevance
+components/wizards/BiasFinderWizard.tsx(7,156): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+components/wizards/BiasFinderWizard.tsx(150,17): error TS2345: Argument of type 'string | T' is not assignable to parameter of type 'string'.
+  Type 'T' is not assignable to type 'string'.
+components/wizards/EightZonesWizard.tsx(74,85): error TS2339: Property 'linkedInsightId' does not exist on type 'EightZonesDraft'.
+components/wizards/EightZonesWizard.tsx(117,7): error TS2353: Object literal may only specify known properties, and 'linkedInsightId' does not exist in type 'EightZonesDraft'.
+components/wizards/EightZonesWizard.tsx(315,7): error TS2353: Object literal may only specify known properties, and 'linkedInsightId' does not exist in type 'EightZonesSession'.
+components/wizards/IFSWizard.tsx(55,7): error TS2353: Object literal may only specify known properties, and 'data' does not exist in type 'Blob'.
+components/wizards/IFSWizard.tsx(60,74): error TS2304: Cannot find name 'Content'.
+components/wizards/KeganAssessmentWizard.tsx(162,85): error TS2339: Property 'linkedInsightId' does not exist on type 'KeganAssessmentSession'.
+components/wizards/KeganAssessmentWizard.tsx(184,46): error TS2339: Property 'detectedStage' does not exist on type 'KeganAssessmentSession'.
+components/wizards/KeganAssessmentWizard.tsx(195,43): error TS2339: Property 'detectedStage' does not exist on type 'KeganAssessmentSession'.
+components/wizards/MeditationWizard.tsx(38,30): error TS2345: Argument of type 'undefined[] | Record<string, MeditationPractice>' is not assignable to parameter of type 'SetStateAction<any[]>'.
+  Type 'Record<string, MeditationPractice>' is not assignable to type 'SetStateAction<any[]>'.
+    Type 'Record<string, MeditationPractice>' is missing the following properties from type 'any[]': length, pop, push, concat, and 35 more.
+components/wizards/MeditationWizard.tsx(109,57): error TS2345: Argument of type 'any[]' is not assignable to parameter of type 'Record<string, MeditationPractice>'.
+  Index signature for type 'string' is missing in type 'any[]'.
+components/wizards/SchemaDetectiveWizard.tsx(55,7): error TS2739: Type '{ 'core-schema': Element; 'mode-identification': Element; 'coping-style': Element; 'trigger-pattern': Element; }' is missing the following properties from type 'Record<SchemaTestId, ReactNode>': ems, "schema-modes"
+components/wizards/SchemaDetectiveWizard.tsx(62,7): error TS2739: Type '{ 'core-schema': string; 'mode-identification': string; 'coping-style': string; 'trigger-pattern': string; }' is missing the following properties from type 'Record<SchemaTestId, string>': ems, "schema-modes"
+components/wizards/SchemaDetectiveWizard.tsx(104,98): error TS2345: Argument of type '{}' is not assignable to parameter of type 'Record<SchemaTestId, SchemaTestResponse[]> | (() => Record<SchemaTestId, SchemaTestResponse[]>)'.
+components/wizards/SchemaDetectiveWizard.tsx(161,58): error TS2741: Property 'testProgress' is missing in type '{ sessionId: string; userId: string; createdAt: string; lastUpdatedAt: string; completedTests: SchemaTestId[]; testResults: Record<SchemaTestId, SchemaTestResult>; unifiedProfile: SchemaUnifiedProfile; linkedInsightId: string; }' but required in type 'SchemaSession'.
+components/wizards/SchemaDetectiveWizard.tsx(211,14): error TS2345: Argument of type '"test-menu"' is not assignable to parameter of type 'SetStateAction<WizardPhase>'.
+components/wizards/SchemaDetectiveWizard.tsx(520,35): error TS2345: Argument of type '"test-menu"' is not assignable to parameter of type 'SetStateAction<WizardPhase>'.
+components/wizards/SchemaDetectiveWizard.tsx(1033,106): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+components/wizards/SchemaDetectiveWizard.tsx(1037,91): error TS2339: Property 'name' does not exist on type 'SchemaScore'.
+components/wizards/SchemaDetectiveWizard.tsx(1038,35): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+components/wizards/SchemaDetectiveWizard.tsx(1048,35): error TS2339: Property 'score' does not exist on type 'SchemaScore'.
+components/wizards/SchemaDetectiveWizard.tsx(1206,37): error TS2345: Argument of type '"test-menu"' is not assignable to parameter of type 'SetStateAction<WizardPhase>'.
+components/wizards/SchemaDetectiveWizard.tsx(1223,37): error TS2345: Argument of type '"test-menu"' is not assignable to parameter of type 'SetStateAction<WizardPhase>'.
+components/wizards/SchemaDetectiveWizard.tsx(1551,12): error TS2367: This comparison appears to be unintentional because the types 'WizardPhase' and '"test-menu"' have no overlap.
+components/wizards/ShadowJournalingWizard.tsx(57,25): error TS2345: Argument of type 'ShadowExerciseTemplate' is not assignable to parameter of type 'SetStateAction<ShadowExerciseTemplate>'.
+  Type 'import("/home/trip/AOS GEMINI/AOS/services/shadowExercises").ShadowExerciseTemplate' is not assignable to type 'import("/home/trip/AOS GEMINI/AOS/types").ShadowExerciseTemplate'.
+    Types of property 'fields' are incompatible.
+      Type 'import("/home/trip/AOS GEMINI/AOS/services/shadowExercises").ShadowExerciseField[]' is not assignable to type 'import("/home/trip/AOS GEMINI/AOS/types").ShadowExerciseField[]'.
+        Type 'import("/home/trip/AOS GEMINI/AOS/services/shadowExercises").ShadowExerciseField' is not assignable to type 'import("/home/trip/AOS GEMINI/AOS/types").ShadowExerciseField'.
+          Types of property 'type' are incompatible.
+            Type 'import("/home/trip/AOS GEMINI/AOS/services/shadowExercises").ShadowExerciseFieldType' is not assignable to type 'import("/home/trip/AOS GEMINI/AOS/types").ShadowExerciseFieldType'.
+              Type '"list"' is not assignable to type 'ShadowExerciseFieldType'.
+components/wizards/ShadowJournalingWizard.tsx(136,7): error TS2353: Object literal may only specify known properties, and 'linkedInsightId' does not exist in type 'ShadowSessionResult'.
+components/wizards/ThreeTwoOneWizard.refactored.tsx(17,29): error TS2307: Cannot find module '../shared/WizardFrame' or its corresponding type declarations.
+components/wizards/ThreeTwoOneWizard.refactored.tsx(18,38): error TS2307: Cannot find module '../shared/WizardLoadingOverlay' or its corresponding type declarations.
+components/wizards/ThreeTwoOneWizard.refactored.tsx(19,32): error TS2307: Cannot find module '../../hooks/useWizardDraft' or its corresponding type declarations.
+components/wizards/ThreeTwoOneWizard.refactored.tsx(20,40): error TS2307: Cannot find module '../../utils/sessionNormalizer' or its corresponding type declarations.
+data/schemaItems.ts(386,14): error TS2739: Type '{ 'core-schema': { testId: "core-schema"; label: string; instructions: string; likertLegend: { value: number; label: string; }[]; items: SchemaItem[]; batchSize: number; }; 'mode-identification': { ...; }; 'coping-style': { ...; }; 'trigger-pattern': { ...; }; }' is missing the following properties from type 'Record<SchemaTestId, SchemaTestItems>': ems, "schema-modes"
+hooks/useAIServices.ts(49,9): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'AllPractice[]'.
+  Type 'unknown' is not assignable to type 'AllPractice'.
+hooks/useExplanation.ts(9,38): error TS2307: Cannot find module '../components/ExplanationModal.tsx' or its corresponding type declarations.
+hooks/useWizardSessions.ts(614,9): error TS2322: Type '"Schema Detective"' is not assignable to type '"Immunity to Change" | "3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | ... 13 more ... | "Context AI Root Cause"'.
+hooks/useWizardSessions.ts(633,76): error TS2339: Property 'exerciseName' does not exist on type 'BioenergeneticsSession'.
+hooks/useWizardSessions.ts(633,134): error TS2339: Property 'duration' does not exist on type 'BioenergeneticsSession'.
+hooks/useWizardSessions.ts(634,65): error TS2339: Property 'exerciseName' does not exist on type 'BioenergeneticsSession'.
+hooks/useWizardSessions.ts(637,9): error TS2322: Type '"Bioenergetics"' is not assignable to type '"Immunity to Change" | "3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | ... 13 more ... | "Context AI Root Cause"'.
+hooks/useWizardSessions.ts(639,56): error TS2339: Property 'exerciseName' does not exist on type 'BioenergeneticsSession'.
+hooks/useWizardSessions.ts(661,9): error TS2322: Type '"Meditation Finder"' is not assignable to type '"Immunity to Change" | "3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | ... 13 more ... | "Context AI Root Cause"'.
+hooks/useWizardSessions.ts(678,13): error TS2339: Property 'getItem' does not exist on type '[any[], (value: any[] | ((val: any[]) => any[])) => void]'.
+hooks/useWizardSessions.ts(678,34): error TS2339: Property 'setItem' does not exist on type '[any[], (value: any[] | ((val: any[]) => any[])) => void]'.
+hooks/useWizardSessions.ts(717,13): error TS2339: Property 'getItem' does not exist on type '[any[], (value: any[] | ((val: any[]) => any[])) => void]'.
+hooks/useWizardSessions.ts(717,34): error TS2339: Property 'setItem' does not exist on type '[any[], (value: any[] | ((val: any[]) => any[])) => void]'.
+lib/api-handlers/insights/_wizard-linking.ts(6,32): error TS2307: Cannot find module '../../lib/upstash-vector.js' or its corresponding type declarations.
+lib/api-handlers/insights/_wizard-linking.ts(7,35): error TS2307: Cannot find module '../../lib/embeddings.js' or its corresponding type declarations.
+lib/api-handlers/insights/_wizard-linking.ts(8,34): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/api-handlers/insights/explain.ts(20,8): error TS2307: Cannot find module '../../services/synthesisLineageService.js' or its corresponding type declarations.
+lib/api-handlers/insights/generate.ts(8,49): error TS2307: Cannot find module '../../lib/db.js' or its corresponding type declarations.
+lib/api-handlers/insights/generate.ts(9,35): error TS2307: Cannot find module '../../lib/upstash-vector.js' or its corresponding type declarations.
+lib/api-handlers/insights/generate.ts(14,73): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/api-handlers/practices/personalize.ts(7,29): error TS2307: Cannot find module '../../lib/db.js' or its corresponding type declarations.
+lib/api-handlers/practices/personalize.ts(8,73): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/api-handlers/rag/_generate-prompt.ts(7,32): error TS2307: Cannot find module '../../lib/upstash-vector.js' or its corresponding type declarations.
+lib/api-handlers/rag/_generate-prompt.ts(8,35): error TS2307: Cannot find module '../../lib/embeddings.js' or its corresponding type declarations.
+lib/api-handlers/rag/_generate-prompt.ts(9,29): error TS2307: Cannot find module '../../lib/db.js' or its corresponding type declarations.
+lib/api-handlers/rag/_generate-prompt.ts(10,78): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/api-handlers/recommendations/personalized.ts(7,36): error TS2307: Cannot find module '../../lib/db.js' or its corresponding type declarations.
+lib/api-handlers/recommendations/personalized.ts(8,35): error TS2307: Cannot find module '../../lib/upstash-vector.js' or its corresponding type declarations.
+lib/api-handlers/recommendations/personalized.ts(9,92): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/api-handlers/shadow/memory-reconsolidation.ts(8,85): error TS2307: Cannot find module '../../lib/shadow-types.js' or its corresponding type declarations.
+lib/api-handlers/user/sync.ts(6,47): error TS2307: Cannot find module '../../lib/embeddings.js' or its corresponding type declarations.
+lib/api-handlers/user/sync.ts(7,49): error TS2307: Cannot find module '../../lib/db.js' or its corresponding type declarations.
+lib/api-handlers/user/sync.ts(8,109): error TS2307: Cannot find module '../../lib/types.js' or its corresponding type declarations.
+lib/storageManager.ts(68,30): error TS2536: Type 'K' cannot be used to index type '{ readonly activeTab: 1; readonly activeWizard: 1; readonly practiceStack: 1; readonly practiceNotes: 1; readonly dailyNotes: 1; readonly completionHistory: 1; readonly aqalReport: 1; ... 42 more ...; readonly intelligenceHubCache: 1; }'.
+lib/storageManager.ts(135,30): error TS2536: Type 'K' cannot be used to index type '{ readonly activeTab: 1; readonly activeWizard: 1; readonly practiceStack: 1; readonly practiceNotes: 1; readonly dailyNotes: 1; readonly completionHistory: 1; readonly aqalReport: 1; ... 42 more ...; readonly intelligenceHubCache: 1; }'.
+lib/storageSchemas.ts(143,20): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(357,16): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(423,42): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(478,38): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(479,35): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(482,42): error TS2554: Expected 2-3 arguments, but got 1.
+lib/storageSchemas.ts(504,40): error TS2554: Expected 2-3 arguments, but got 1.
+services/adaptiveCycleService.ts(108,51): error TS2554: Expected 1 arguments, but got 2.
+services/biasDetectiveService.ts(13,7): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(body: ChatCompletionCreateParamsNonStreaming, options?: RequestOptions): APIPromise<ChatCompletion>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsNonStreaming'.
+  Overload 2 of 3, '(body: ChatCompletionCreateParamsStreaming, options?: RequestOptions): APIPromise<Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsStreaming'.
+  Overload 3 of 3, '(body: ChatCompletionCreateParamsBase, options?: RequestOptions): APIPromise<ChatCompletion | Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsBase'.
+services/biasDetectiveService.ts(132,7): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.
+services/biasFinderService.ts(510,26): error TS2304: Cannot find name 'ai'.
+services/biasFinderService.ts(582,26): error TS2304: Cannot find name 'ai'.
+services/biasFinderService.ts(650,26): error TS2304: Cannot find name 'ai'.
+services/biasFinderService.ts(736,26): error TS2304: Cannot find name 'ai'.
+services/biasFinderService.ts(758,29): error TS2304: Cannot find name 'ai'.
+services/bigMindService.ts(227,28): error TS2304: Cannot find name 'getGoogleAIClient'.
+services/bigMindService.ts(242,30): error TS2304: Cannot find name 'getGoogleAIClient'.
+services/bigMindService.ts(479,38): error TS2304: Cannot find name 'getGoogleAIClient'.
+services/dynamicWorkoutArchitectService.ts(198,7): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.
+services/gemini/geminiCore.ts(55,7): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(body: ChatCompletionCreateParamsNonStreaming, options?: RequestOptions): APIPromise<ChatCompletion>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsNonStreaming'.
+  Overload 2 of 3, '(body: ChatCompletionCreateParamsStreaming, options?: RequestOptions): APIPromise<Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsStreaming'.
+  Overload 3 of 3, '(body: ChatCompletionCreateParamsBase, options?: RequestOptions): APIPromise<ChatCompletion | Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsBase'.
+services/geminiService.original.ts(61,7): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(body: ChatCompletionCreateParamsNonStreaming, options?: RequestOptions): APIPromise<ChatCompletion>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsNonStreaming'.
+  Overload 2 of 3, '(body: ChatCompletionCreateParamsStreaming, options?: RequestOptions): APIPromise<Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsStreaming'.
+  Overload 3 of 3, '(body: ChatCompletionCreateParamsBase, options?: RequestOptions): APIPromise<ChatCompletion | Stream<ChatCompletionChunk>>', gave the following error.
+    Object literal may only specify known properties, and 'provider' does not exist in type 'ChatCompletionCreateParamsBase'.
+services/geminiService.original.ts(290,29): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.
+services/geminiService.original.ts(1186,28): error TS2339: Property 'detectedPattern' does not exist on type 'unknown'.
+services/geminiService.original.ts(1186,55): error TS2339: Property 'shortSummary' does not exist on type 'unknown'.
+services/geminiService.original.ts(1186,93): error TS2339: Property 'suggestedShadowWork' does not exist on type 'unknown'.
+services/geminiService.original.ts(1190,37): error TS2339: Property 'suggestedShadowWork' does not exist on type 'unknown'.
+services/geminiService.original.ts(1207,5): error TS2741: Property 'suggestedNextSteps' is missing in type '{ id: string; mindToolType: "3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | ... 15 more ... | "Cross-Modal"; ... 7 more ...; status: "pending"; }' but required in type 'IntegratedInsight'.
+services/geminiService.original.ts(1211,59): error TS2339: Property 'shortSummary' does not exist on type 'unknown'.
+services/geminiService.original.ts(1211,98): error TS2339: Property 'shortSummary' does not exist on type 'unknown'.
+services/geminiService.original.ts(1213,36): error TS2339: Property 'shortSummary' does not exist on type 'unknown'.
+services/geminiService.original.ts(1214,31): error TS2339: Property 'detectedPattern' does not exist on type 'unknown'.
+services/geminiService.original.ts(1370,3): error TS2740: Type '{}' is missing the following properties from type '{ centerOfGravity: KeganStage; confidence: "Low" | "Medium" | "High"; domainVariation: Record<KeganDomain, KeganStage>; developmentalEdge: string; recommendations: string[]; fullAnalysis: string; }': centerOfGravity, confidence, domainVariation, developmentalEdge, and 2 more.
+services/geminiService.original.ts(1926,16): error TS2339: Property 'corePatterns' does not exist on type 'unknown'.
+services/geminiService.original.ts(1926,51): error TS2339: Property 'reactiveSignatures' does not exist on type 'unknown'.
+services/geminiService.original.ts(1927,7): error TS2740: Type '{}' is missing the following properties from type '{ corePatterns: string[]; reactiveSignatures: string[]; relationshipSpecificPatterns: Record<string, string>; developmentalHypothesis: string; shadowWork: string; recommendations: string[]; }': corePatterns, reactiveSignatures, relationshipSpecificPatterns, developmentalHypothesis, and 2 more.
+services/geminiService.ts(17,3): error TS2459: Module '"./gemini/geminiCore"' declares 'getOpenRouterClient' locally, but it is not exported.
+services/geminiService.ts(18,3): error TS2459: Module '"./gemini/geminiCore"' declares 'callOpenRouterFallback' locally, but it is not exported.
+services/geminiService.ts(19,3): error TS2459: Module '"./gemini/geminiCore"' declares 'callOpenRouterGrokPrimary' locally, but it is not exported.
+services/geminiService.ts(20,3): error TS2459: Module '"./gemini/geminiCore"' declares 'callOpenRouterQwenFallback' locally, but it is not exported.
+services/geminiService.ts(21,3): error TS2459: Module '"./gemini/geminiCore"' declares 'callGeminiFallback' locally, but it is not exported.
+services/geminiService.ts(27,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateMindToolInsight'.
+services/geminiService.ts(28,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateWizardIntroduction'.
+services/geminiService.ts(29,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateWizardStepIntroduction'.
+services/geminiService.ts(30,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateWizardStepInterpretation'.
+services/geminiService.ts(31,3): error TS2305: Module '"./geminiService.original"' has no exported member 'synthesizeAqalProfile'.
+services/geminiService.ts(32,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateAqalNarrative'.
+services/geminiService.ts(33,3): error TS2305: Module '"./geminiService.original"' has no exported member 'synthesizeIntegratedInsights'.
+services/geminiService.ts(34,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateKeganResponse'.
+services/geminiService.ts(35,3): error TS2305: Module '"./geminiService.original"' has no exported member 'synthesizeRelationshipContext'.
+services/geminiService.ts(36,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateShadowIntegrationGuidance'.
+services/geminiService.ts(37,3): error TS2305: Module '"./geminiService.original"' has no exported member 'analyzeComplexEmotionalPattern'.
+services/geminiService.ts(38,3): error TS2305: Module '"./geminiService.original"' has no exported member 'synthesizeComplexIntegration'.
+services/geminiService.ts(40,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generatePerspectiveList'.
+services/geminiService.ts(41,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateBiasResolution'.
+services/geminiService.ts(42,3): error TS2724: '"./geminiService.original"' has no exported member named 'generateAQALRecommendations'. Did you mean 'generateRecommendations'?
+services/geminiService.ts(43,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateBiasEducationRecommendations'.
+services/geminiService.ts(44,3): error TS2724: '"./geminiService.original"' has no exported member named 'generateMeditationRecommendation'. Did you mean 'generateRecommendations'?
+services/geminiService.ts(45,3): error TS2305: Module '"./geminiService.original"' has no exported member 'generateBioenergeneticsRecommendation'.
+services/geminiService.ts(46,3): error TS2724: '"./geminiService.original"' has no exported member named 'generatePracticeRecommendation'. Did you mean 'generateRecommendations'?
+services/insightGenerator.ts(154,7): error TS2322: Type '"Immunity to Change" | "3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | ... 13 more ... | "Context AI Root Cause"' is not assignable to type '"3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | "Relational Pattern" | ... 14 more ... | "Cross-Modal"'.
+  Type '"Immunity to Change"' is not assignable to type '"3-2-1 Reflection" | "IFS Session" | "Bias Detective" | "Bias Finder" | "Subject-Object Explorer" | "Perspective-Shifter" | "Polarity Mapper" | "Kegan Assessment" | "Relational Pattern" | ... 14 more ... | "Cross-Modal"'.
+services/integralBodyArchitectService.ts(38,7): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.
+services/meditationRecommender.ts(493,41): error TS2353: Object literal may only specify known properties, and 'allScored' does not exist in type 'RecommendationReport'.
+services/planExportUtils.ts(49,23): error TS2339: Property 'warmup' does not exist on type 'WorkoutRoutine'.
+services/planExportUtils.ts(50,43): error TS2339: Property 'warmup' does not exist on type 'WorkoutRoutine'.
+services/planExportUtils.ts(57,16): error TS2339: Property 'duration' does not exist on type '{ name: string; sets: number; reps: string; notes?: string; }'.
+services/planExportUtils.ts(57,58): error TS2339: Property 'duration' does not exist on type '{ name: string; sets: number; reps: string; notes?: string; }'.
+services/planExportUtils.ts(60,23): error TS2339: Property 'cooldown' does not exist on type 'WorkoutRoutine'.
+services/planExportUtils.ts(61,45): error TS2339: Property 'cooldown' does not exist on type 'WorkoutRoutine'.
+services/ragService.ts(15,8): error TS2307: Cannot find module '../api/lib/types' or its corresponding type declarations.
+services/schema/schemaTestData.ts(429,3): error TS2739: Type '{ id: "core-schema"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: undefined[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schema/schemaTestData.ts(440,3): error TS2739: Type '{ id: "mode-identification"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schema/schemaTestData.ts(457,3): error TS2739: Type '{ id: "coping-style"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schema/schemaTestData.ts(472,3): error TS2739: Type '{ id: "trigger-pattern"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schemaScoring.ts(312,3): error TS2739: Type '{ testId: "core-schema"; completedAt: string; identifiedSchemas: IdentifiedSchema[]; keyInsights: string[]; narrative: string; confidence: number; recommendedPractices: { ...; }[]; recommendedMindTools: undefined[]; }' is missing the following properties from type 'SchemaTestResult': status, responses, responseCount
+services/schemaScoring.ts(383,3): error TS2739: Type '{ testId: "mode-identification"; completedAt: string; identifiedModes: IdentifiedMode[]; keyInsights: string[]; narrative: string; confidence: number; recommendedPractices: undefined[]; recommendedMindTools: undefined[]; }' is missing the following properties from type 'SchemaTestResult': status, responses, responseCount
+services/schemaScoring.ts(451,3): error TS2739: Type '{ testId: "coping-style"; completedAt: string; copingPatterns: IdentifiedCopingPattern[]; keyInsights: string[]; narrative: string; confidence: number; recommendedPractices: undefined[]; recommendedMindTools: undefined[]; }' is missing the following properties from type 'SchemaTestResult': status, responses, responseCount
+services/schemaScoring.ts(510,3): error TS2739: Type '{ testId: "trigger-pattern"; completedAt: string; triggerPatterns: TriggerPattern[]; keyInsights: string[]; narrative: string; confidence: number; recommendedPractices: undefined[]; recommendedMindTools: undefined[]; }' is missing the following properties from type 'SchemaTestResult': status, responses, responseCount
+services/schemaTherapyService.original.ts(541,5): error TS2322: Type '"Low" | "Medium" | "High" | "Very High" | "None"' is not assignable to type 'SchemaSeverity'.
+  Type '"Low"' is not assignable to type 'SchemaSeverity'. Did you mean '"low"'?
+services/schemaTherapyService.original.ts(758,3): error TS2322: Type '{ domain: SchemaDomain; activeSchemas: any[]; domainScore: number; severity: "Low" | "Medium" | "High" | "Very High" | "None"; interpretation: string; coreThemes: string[]; }[]' is not assignable to type 'DomainAnalysis[]'.
+  Type '{ domain: SchemaDomain; activeSchemas: any[]; domainScore: number; severity: "Low" | "Medium" | "High" | "Very High" | "None"; interpretation: string; coreThemes: string[]; }' is missing the following properties from type 'DomainAnalysis': schemasInDomain, aggregateScore, normalizedDomainScore, dominantSchema, and 6 more.
+services/schemaTherapyService.original.ts(759,48): error TS2339: Property 'isActive' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(759,69): error TS2339: Property 'schema' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(1168,3): error TS2739: Type '{ id: "core-schema"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: undefined[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schemaTherapyService.original.ts(1179,3): error TS2739: Type '{ id: "mode-identification"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schemaTherapyService.original.ts(1196,3): error TS2739: Type '{ id: "coping-style"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schemaTherapyService.original.ts(1211,3): error TS2739: Type '{ id: "trigger-pattern"; label: string; shortDescription: string; longDescription: string; promptFocus: string; exampleQuestions: string[]; recommendedOrder: number; estimatedDuration: string; }' is missing the following properties from type 'SchemaTestDefinition': testType, outputTypes, requiresLLMAnalysis, supportsRealTimeScoring
+services/schemaTherapyService.original.ts(1287,7): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.
+services/schemaTherapyService.original.ts(1919,3): error TS2440: Import declaration conflicts with local declaration of 'SchemaScore'.
+services/schemaTherapyService.original.ts(1920,3): error TS2440: Import declaration conflicts with local declaration of 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2010,7): error TS2322: Type 'SchemaSeverityLevel' is not assignable to type 'SchemaSeverity'.
+  Type '"moderate"' is not assignable to type 'SchemaSeverity'.
+services/schemaTherapyService.original.ts(2016,34): error TS2339: Property 'score' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2016,44): error TS2339: Property 'score' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2038,59): error TS2339: Property 'score' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2039,51): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2039,78): error TS2339: Property 'name' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2050,19): error TS2345: Argument of type '{ domain: SchemaDomain; domainLabel: string; totalScore: any; schemasInDomain: SchemaScore[]; interpretation: string; dominantSchemas: any[]; }' is not assignable to parameter of type 'DomainAnalysis'.
+  Type '{ domain: SchemaDomain; domainLabel: string; totalScore: any; schemasInDomain: SchemaScore[]; interpretation: string; dominantSchemas: any[]; }' is missing the following properties from type 'DomainAnalysis': aggregateScore, normalizedDomainScore, dominantSchema, domainSeverity, and 2 more.
+services/schemaTherapyService.original.ts(2099,59): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2103,22): error TS2339: Property 'interpretation' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2103,42): error TS2339: Property 'meetsThreshold' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2128,70): error TS2339: Property 'interpretation' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2173,11): error TS2739: Type '{ testId: "core-schema"; completedAt: string; schemaScores: SchemaScore[]; domainAnalyses: DomainAnalysis[]; keyInsights: string[]; narrative: string; confidence: number; recommendedPractices: { ...; }[]; recommendedMindTools: { ...; }[]; userId: string; }' is missing the following properties from type 'SchemaTestResult': status, responses, responseCount
+services/schemaTherapyService.original.ts(2401,44): error TS2367: This comparison appears to be unintentional because the types 'SchemaSeverity' and '"Very High"' have no overlap.
+services/schemaTherapyService.original.ts(2402,39): error TS2367: This comparison appears to be unintentional because the types 'SchemaSeverity' and '"High"' have no overlap.
+services/schemaTherapyService.original.ts(2403,41): error TS2367: This comparison appears to be unintentional because the types 'SchemaSeverity' and '"Medium"' have no overlap.
+services/schemaTherapyService.original.ts(2407,20): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2408,52): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2414,103): error TS2339: Property 'schema' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2418,78): error TS2339: Property 'schema' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2424,61): error TS2339: Property 'schema' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2424,118): error TS2339: Property 'interpretation' does not exist on type 'SchemaScore'.
+services/schemaTherapyService.original.ts(2428,20): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2429,23): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2429,48): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2432,183): error TS2339: Property 'coreThemes' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2477,54): error TS2339: Property 'activeSchemas' does not exist on type 'DomainAnalysis'.
+services/schemaTherapyService.original.ts(2899,7): error TS2345: Argument of type '"synthesis"' is not assignable to parameter of type 'SchemaTestId'.
+services/schemaTherapyService.ts(33,3): error TS2459: Module '"./schema/schemaScoring"' declares 'calculateSchemaScore' locally, but it is not exported.
+services/schemaTherapyService.ts(36,3): error TS2459: Module '"./schema/schemaScoring"' declares 'generateSchemaInterpretation' locally, but it is not exported.
+services/schemaTherapyService.ts(37,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'aggregateDomains'.
+services/schemaTherapyService.ts(38,3): error TS2459: Module '"./schema/schemaScoring"' declares 'calculateModeScore' locally, but it is not exported.
+services/schemaTherapyService.ts(39,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'generateModeInterpretation'.
+services/schemaTherapyService.ts(40,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'getModeTriggersBehaviors'.
+services/schemaTherapyService.ts(41,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'generateModeProfile'.
+services/schemaTherapyService.ts(42,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'generateOverallBalance'.
+services/schemaTherapyService.ts(43,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'generateModeRecommendations'.
+services/schemaTherapyService.ts(44,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'calculateEMSAScores'.
+services/schemaTherapyService.ts(45,3): error TS2305: Module '"./schema/schemaScoring"' has no exported member 'calculateDomainAnalyses'.
+services/schemaTherapyService.ts(61,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateEMSNarrative' locally, but it is not exported.
+services/schemaTherapyService.ts(62,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateModeNarrative' locally, but it is not exported.
+services/schemaTherapyService.ts(63,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateEMSPracticeRecommendations' locally, but it is not exported.
+services/schemaTherapyService.ts(64,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateEMSMindToolRecommendations' locally, but it is not exported.
+services/schemaTherapyService.ts(65,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateModePracticeRecommendations' locally, but it is not exported.
+services/schemaTherapyService.ts(66,3): error TS2459: Module '"./schemaTherapyService.original"' declares 'generateModeMindToolRecommendations' locally, but it is not exported.
+services/somaticPracticeService.ts(177,17): error TS2353: Object literal may only specify known properties, and 'generationConfig' does not exist in type 'GenerateContentParameters'.

@@ -96,15 +96,19 @@ function AuraApp() {
     }
   };
 
+<<<<<<< HEAD
   const handlePersonalizePractice = (practice: CustomPractice) => {
     const module = practice.module || findModuleKey(practice.id) || 'body';
     handleSaveCustomPractice(practice, module as ModuleKey);
+=======
+  const handlePersonalizePractice = (practiceId: string, personalizedSteps: string[]) => {
+    practiceStore.savePersonalizedPractice(practiceId, personalizedSteps);
+>>>>>>> ba6ba5d (Implement data export wizard, fix library types, and refine practice management)
     modals.setCustomizationModalPractice(null);
   };
 
-  const onSaveCustomPractice = (practice: CustomPractice) => {
-    const module = practice.module || findModuleKey(practice.id) || 'body';
-    handleSaveCustomPractice(practice, module as ModuleKey);
+  const onSaveCustomPractice = (practice: CustomPractice, module: ModuleKey) => {
+    practiceStore.handleSaveCustomPractice(practice, module);
     modals.setIsCustomPracticeModalOpen(false);
   };
 
@@ -210,7 +214,7 @@ function AuraApp() {
               activeTab={activeTab}
               setActiveTab={handleTabChange}
               onSignIn={() => user.setShowAuthModal(true)}
-              onExport={handleExport}
+              onExport={() => modals.setIsExportWizardOpen(true)}
               onImport={handleImport}
               onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }}
               onSummonFlabbergaster={modals.onSummonFlabbergaster}
@@ -225,7 +229,7 @@ function AuraApp() {
 
           {/* Mobile Sidebar */}
           <div className="md:hidden fixed top-0 left-0 h-screen w-64 z-40 transform transition-transform duration-300 ease-out" style={{ transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
-            <NavSidebar activeTab={activeTab} setActiveTab={handleMobileTabChange} onSignIn={() => user.setShowAuthModal(true)} onExport={handleExport} onImport={handleImport} onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }} onSummonFlabbergaster={modals.onSummonFlabbergaster} hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster} />
+            <NavSidebar activeTab={activeTab} setActiveTab={handleMobileTabChange} onSignIn={() => user.setShowAuthModal(true)} onExport={() => modals.setIsExportWizardOpen(true)} onImport={handleImport} onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }} onSummonFlabbergaster={modals.onSummonFlabbergaster} hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster} />
           </div>
 
           <main className="flex-1 flex flex-col overflow-hidden relative z-10">
@@ -398,6 +402,8 @@ function AuraApp() {
             setIsGeometricGameOpen={modals.setIsGeometricGameOpen}
             isVideoGameOpen={modals.isVideoGameOpen}
             setIsVideoGameOpen={modals.setIsVideoGameOpen}
+            isExportWizardOpen={modals.isExportWizardOpen}
+            setIsExportWizardOpen={modals.setIsExportWizardOpen}
             addToStack={addToStack}
             handleExplainPractice={handleExplainPractice}
             handlePersonalizePractice={handlePersonalizePractice}
