@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { JourneyCard } from '../../types.ts';
-import { Check, CheckCircle2, Lightbulb, BookOpen, ArrowRight, Zap, Target, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Lightbulb, BookOpen, Target, Zap, HelpCircle, ArrowRight, XCircle } from 'lucide-react';
 
 interface LearningCardProps {
   card: JourneyCard;
@@ -24,105 +24,142 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto animate-fade-in">
+    <div className="w-full max-w-3xl mx-auto group">
+      {/* Main Card Container */}
       <div
-        className={`bg-neutral-900/80 backdrop-blur-md border rounded-xl overflow-hidden relative transition-all duration-500 ${
-          justCompleted 
-            ? 'border-green-500/50 shadow-[0_0_50px_-12px_rgba(34,197,94,0.3)] scale-[1.02]' 
-            : 'border-neutral-800/50 shadow-2xl'
-        }`}
+        className={`relative overflow-hidden rounded-2xl transition-all duration-700 ease-out ${
+          justCompleted
+            ? 'bg-emerald-950/30 border-emerald-500/50 shadow-[0_0_60px_-15px_rgba(16,185,129,0.3)]'
+            : 'bg-slate-900/40 border-white/10 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]'
+        } backdrop-blur-md border`}
       >
-        {/* Progress Bar (Top) */}
+        {/* Progress Line (Top) */}
         {isCompleted && (
-          <div className="absolute top-0 left-0 w-full h-1 bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)] z-20" />
+          <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-emerald-500/0 via-emerald-400 to-emerald-500/0 shadow-[0_0_15px_rgba(16,185,129,0.8)] z-20" />
         )}
 
-        <div className="relative z-10 p-6 md:p-8 space-y-8">
+        {/* Ambient Background Glows */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+
+        <div className="relative z-10 p-6 md:p-10 space-y-10">
           
-          {/* 1. Header & Key Idea */}
-          <div className="space-y-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-100 tracking-tight leading-tight">
-                  {card.title}
-                </h2>
-              </div>
+          {/* HEADER SECTION */}
+          <div className="space-y-6">
+            <div className="flex items-start justify-between gap-6">
+              <h2 className="text-3xl md:text-4xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white via-slate-200 to-slate-400 tracking-tight leading-tight drop-shadow-sm">
+                {card.title}
+              </h2>
               {isCompleted && (
-                <div className="flex-shrink-0 bg-green-500/10 border border-green-500/20 text-green-400 p-2 rounded-full">
-                  <CheckCircle2 size={24} />
+                <div className="flex-shrink-0 animate-in fade-in zoom-in duration-500">
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-2 rounded-full shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
+                    <CheckCircle2 size={24} strokeWidth={2.5} />
+                  </div>
                 </div>
               )}
             </div>
 
-            <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border-l-4 border-purple-500 p-4 rounded-r-lg">
-              <div className="flex items-start gap-3">
-                <Lightbulb className="text-purple-400 flex-shrink-0 mt-1" size={20} />
-                <p className="text-lg font-medium text-purple-100 leading-relaxed">
-                  {card.keyIdea}
-                </p>
+            {/* Key Idea - Featured */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-purple-500/10 to-blue-500/5 border border-purple-500/20 p-6">
+              <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-purple-400 to-blue-400 opacity-70" />
+              <div className="flex gap-4">
+                <Lightbulb className="text-purple-300 flex-shrink-0 mt-1" size={24} strokeWidth={2} />
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-purple-300 uppercase tracking-widest opacity-80">Core Insight</p>
+                  <p className="text-lg md:text-xl font-medium text-slate-100 leading-relaxed">
+                    {card.keyIdea}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* 2. Explanation */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-2">
-              <BookOpen size={16} /> The Concept
-            </h3>
-            <ul className="space-y-3">
+          {/* EXPLANATION SECTION */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 pb-2 border-b border-white/5">
+              <BookOpen size={18} className="text-slate-400" />
+              <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Understanding The Pattern</h3>
+            </div>
+            
+            <ul className="grid gap-4">
               {card.explain.map((point, idx) => (
-                <li key={idx} className="flex items-start gap-3 text-slate-300 leading-relaxed group">
-                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-slate-600 group-hover:bg-slate-400 transition-colors flex-shrink-0" />
-                  <span>{point}</span>
+                <li key={idx} className="flex gap-4 group">
+                  <div className="mt-2.5 w-1.5 h-1.5 rounded-full bg-slate-600 group-hover:bg-slate-400 group-hover:scale-125 transition-all duration-300 flex-shrink-0" />
+                  <p className="text-base md:text-lg text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors">
+                    {point}
+                  </p>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* 3. Example */}
-          <div className="bg-neutral-800/40 rounded-xl p-5 border border-neutral-700/50">
-            <h3 className="text-sm font-semibold text-blue-400 uppercase tracking-wide flex items-center gap-2 mb-3">
-              <Target size={16} /> Real World Example
-            </h3>
-            <p className="text-slate-300 italic leading-relaxed border-l-2 border-blue-500/30 pl-4">
-              "{card.example}"
-            </p>
+          {/* EXAMPLE SECTION */}
+          <div className="relative rounded-xl bg-slate-800/30 p-6 border border-white/5 overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-5">
+              <Target size={100} />
+            </div>
+            <div className="relative z-10 space-y-3">
+              <h3 className="text-xs font-bold text-blue-400 uppercase tracking-widest flex items-center gap-2">
+                <Target size={14} /> Grounded Example
+              </h3>
+              <p className="text-base md:text-lg text-slate-300 italic font-serif leading-relaxed pl-4 border-l-2 border-blue-500/30">
+                "{card.example}"
+              </p>
+            </div>
           </div>
 
-          {/* 4. Try It (Micro-Practice) */}
-          <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/5 rounded-xl p-5 border border-amber-500/20">
-            <h3 className="text-sm font-semibold text-amber-400 uppercase tracking-wide flex items-center gap-2 mb-3">
-              <Zap size={16} /> Try It Now (60 Seconds)
-            </h3>
-            <p className="text-amber-100/90 font-medium leading-relaxed">
-              {card.tryIt}
-            </p>
+          {/* ACTION SECTION */}
+          <div className="rounded-xl bg-gradient-to-br from-amber-900/20 to-orange-900/10 border border-amber-500/20 p-6">
+            <div className="flex flex-col md:flex-row gap-6 md:items-center">
+              <div className="flex-1 space-y-3">
+                <h3 className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
+                  <Zap size={14} /> Micro-Practice
+                </h3>
+                <p className="text-lg font-medium text-amber-100/90 leading-relaxed">
+                  {card.tryIt}
+                </p>
+              </div>
+              <div className="hidden md:block w-px h-12 bg-amber-500/20" />
+              <div className="flex-shrink-0 text-center md:text-right">
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">
+                  &lt; 60 seconds
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* 5. Check (Quiz) */}
-          <div className="pt-6 border-t border-neutral-800">
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-2 mb-4">
-              <HelpCircle size={16} /> Quick Check
-            </h3>
+          {/* CHECK SECTION */}
+          <div className="pt-8 border-t border-white/5">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-slate-800 rounded-lg">
+                <HelpCircle size={20} className="text-slate-300" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-200">Knowledge Check</h3>
+            </div>
             
-            <p className="text-slate-200 font-medium text-lg mb-4">
+            <p className="text-xl text-slate-300 mb-6 font-light leading-relaxed">
               {card.check.question}
             </p>
 
-            <div className="space-y-3">
+            <div className="grid gap-3">
               {card.check.answers.map((answer, idx) => {
                 const isSelected = selectedAnswer === idx;
                 const isCorrect = idx === card.check.correctIndex;
                 const showResult = isSelected; 
 
-                // Dynamic styles based on selection state
-                let buttonStyle = "bg-neutral-800 hover:bg-neutral-700 border-neutral-700 text-slate-300";
-                
+                let containerClass = "bg-slate-800/40 border-white/5 hover:bg-slate-800/80 hover:border-white/10";
+                let textClass = "text-slate-400 group-hover:text-slate-200";
+                let icon = <div className="w-5 h-5 rounded-full border-2 border-slate-600 group-hover:border-slate-400 transition-colors" />;
+
                 if (showResult) {
                   if (isCorrect) {
-                    buttonStyle = "bg-green-500/20 border-green-500/50 text-green-200";
+                    containerClass = "bg-emerald-500/10 border-emerald-500/50 ring-1 ring-emerald-500/20";
+                    textClass = "text-emerald-200";
+                    icon = <CheckCircle2 className="text-emerald-400 w-5 h-5 animate-in zoom-in" />;
                   } else {
-                    buttonStyle = "bg-red-500/20 border-red-500/50 text-red-200";
+                    containerClass = "bg-red-500/10 border-red-500/50";
+                    textClass = "text-red-200";
+                    icon = <XCircle className="text-red-400 w-5 h-5 animate-in zoom-in" />;
                   }
                 }
 
@@ -130,12 +167,15 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
                   <button
                     key={idx}
                     onClick={() => handleQuizAnswer(idx)}
-                    disabled={isCompleted && isCorrect} // Disable only correct answer if already completed
-                    className={`w-full text-left p-4 rounded-lg border transition-all duration-200 flex items-center justify-between group ${buttonStyle}`}
+                    disabled={isCompleted && isCorrect}
+                    className={`group w-full text-left p-5 rounded-xl border transition-all duration-300 flex items-center justify-between ${containerClass}`}
                   >
-                    <span>{answer}</span>
-                    {showResult && isCorrect && <CheckCircle2 className="text-green-400" size={20} />}
-                    {showResult && !isCorrect && <span className="text-red-400 font-bold">✕</span>}
+                    <span className={`text-base font-medium transition-colors duration-300 ${textClass}`}>
+                      {answer}
+                    </span>
+                    <div className="flex-shrink-0 ml-4">
+                      {icon}
+                    </div>
                   </button>
                 );
               })}
