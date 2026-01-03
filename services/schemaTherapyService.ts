@@ -43,7 +43,7 @@ export {
   generateModeRecommendations,
   calculateEMSAScores,
   calculateDomainAnalyses
-} from './schema/schemaScoring';
+} from './schemaTherapyService.original';
 
 // Type exports
 export type {
@@ -51,7 +51,7 @@ export type {
   DomainAnalysis,
   ModeScore,
   ModeProfile
-} from './schema/schemaScoring';
+} from './schemaTherapyService.original';
 
 // Analysis and synthesis functions imported from original service
 // (These modules will be extracted in future phases)
