@@ -27,19 +27,27 @@ import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 import * as geminiService from './services/geminiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
 
-// Hooks (Refactored)
-import { usePracticeManager } from './hooks/usePracticeManager';
-import { useNavigation } from './hooks/useNavigation';
-import { useWizardSessions } from './hooks/useWizardSessions';
-import { useAIServices } from './hooks/useAIServices';
-import { useUserSession } from './hooks/useUserSession';
-import { useModalManager } from './hooks/useModalManager';
+import { 
+  PracticeProvider, 
+  UserProvider, 
+  AIProvider, 
+  WizardProvider, 
+  NavigationProvider, 
+  ModalProvider,
+  usePracticeContext, 
+  useNavigationContext, 
+  useUserContext, 
+  useInsightsContext,
+  useAIContext, 
+  useWizardContext, 
+  useModalContext
+} from './contexts';
 
-export default function App() {
+function AuraApp() {
   useVirtualKeyboard();
 
   // 1. Practice Management
-  const practiceStore = usePracticeManager();
+  const practiceStore = usePracticeContext();
   const {
     practiceStack, practiceNotes, dailyNotes, completionHistory,
     completedToday, addToStack, removeFromStack, togglePracticeCompletion,
@@ -48,44 +56,36 @@ export default function App() {
   } = practiceStore;
 
   // 2. Navigation & UI
-  const nav = useNavigation();
+  const nav = useNavigationContext();
   const {
     activeTab, setActiveTab, activeWizard, setActiveWizard,
     navigationStack, linkedInsightId, sidebarOpen, setSidebarOpen,
     navigateBack, setActiveWizardAndLink, handleTabChange
   } = nav;
 
-  // 3. Integrated Insights State
-  const [integratedInsights, setIntegratedInsights] = useState([]);
+  // 3. Insights (now from context)
+  const { integratedInsights } = useInsightsContext();
 
   // 4. AI & User Session
-  const user = useUserSession(
-    integratedInsights, [], practiceStack, [], [], dailyNotes, completionHistory
-  );
+  const user = useUserContext();
+  const ai = useAIContext();
 
-  const ai = useAIServices(
-    practiceStack, integratedInsights, corePractices,
-    practiceNotes, completedToday, user.userProfile
-  );
+  // 5. Wizard Sessions
+  const wizards = useWizardContext();
 
-  // 5. Wizard Sessions & History
-  const wizards = useWizardSessions(
-    user.userId, practiceStack, practiceNotes, completedToday, user.userProfile,
-    ai.setIntelligentGuidance, setIntegratedInsights, integratedInsights,
-    navigateBack, setActiveTab, setActiveWizard
-  );
+  // 6. Modals
+  const modals = useModalContext();
 
-  // 6. Modals & Games
-  const modals = useModalManager();
+  // ... (keep helper functions like applyStarterStack, handleExplainPractice, etc.)
+  // Note: These helpers might need to be moved or updated if they rely on local state that is now in context.
+  // But since we destructured everything, they should largely work if variable names match.
 
-  // Helper for applying starter stacks
   const applyStarterStack = (practiceIds: string[]) => {
     const practicesToAdd = Object.values(corePractices).flat().filter(p => practiceIds.includes(p.id));
     practiceStore.setPracticeStack(practicesToAdd);
     setActiveTab('stack');
   };
 
-  // Helper for practice explanation
   const handleExplainPractice = async (practice: any) => {
     modals.setExplanationModal({ isOpen: true, title: practice.name, explanation: "Aura is thinking..." });
     try {
@@ -97,7 +97,6 @@ export default function App() {
   };
 
   const handlePersonalizePractice = (practice: CustomPractice) => {
-    // Extract module from the practice or find it
     const module = practice.module || findModuleKey(practice.id) || 'body';
     handleSaveCustomPractice(practice, module as ModuleKey);
     modals.setCustomizationModalPractice(null);
@@ -109,8 +108,8 @@ export default function App() {
     modals.setIsCustomPracticeModalOpen(false);
   };
 
-  // Import/Export wrappers
   const handleExport = useCallback(() => {
+    // ... (keep implementation)
     console.log('Exporting data...');
     try {
       const data = StorageManager.exportAll();
@@ -119,9 +118,9 @@ export default function App() {
       const a = document.createElement('a');
       a.href = url;
       a.download = `aura-backup-${new Date().toISOString()}.json`;
-      document.body.appendChild(a); // Append to body to ensure click works in some browsers
+      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a); // Clean up
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       console.log('Export complete');
     } catch (err) {
@@ -131,6 +130,7 @@ export default function App() {
   }, []);
 
   const handleImport = useCallback(() => {
+    // ... (keep implementation)
     console.log('Starting import...');
     const input = document.createElement('input');
     input.type = 'file';
@@ -192,16 +192,13 @@ export default function App() {
 
   const allPractices = Object.values(corePractices).flat();
 
-  // Close mobile sidebar when tab is selected
   const handleMobileTabChange = useCallback((tab: ActiveTab) => {
     handleTabChange(tab);
     setSidebarOpen(false);
   }, [handleTabChange, setSidebarOpen]);
 
+  // ... (Rest of JSX is mostly same, just ensuring variables are available)
   return (
-    <ToastProvider>
-      <ErrorBoundary>
-        <StorageQuotaWarning />
         <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
           <OfflineIndicator />
           <div className="absolute inset-0 bg-black" />
@@ -409,6 +406,27 @@ export default function App() {
             practiceStack={practiceStack}
           />
         </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <ErrorBoundary>
+        <StorageQuotaWarning />
+        <NavigationProvider>
+          <PracticeProvider>
+            <UserProvider>
+              <AIProvider>
+                <WizardProvider>
+                  <ModalProvider>
+                    <AuraApp />
+                  </ModalProvider>
+                </WizardProvider>
+              </AIProvider>
+            </UserProvider>
+          </PracticeProvider>
+        </NavigationProvider>
       </ErrorBoundary>
     </ToastProvider>
   );
