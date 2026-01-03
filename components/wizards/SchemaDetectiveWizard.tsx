@@ -19,6 +19,7 @@ import type {
   SchemaTestResponse,
   SchemaTestResult,
   SchemaSession,
+  SchemaTestProgress,
   SchemaUnifiedProfile,
   IntegratedInsight
 } from '../../types';
