@@ -67,6 +67,8 @@ export function useWizardSessions(
   const [planProgressByDay, setPlanProgressByDay] = useLocalStorage<coreTypes.PlanProgressByDay>('planProgressByDay', {});
   const [bioenergeneticsHistory, setBioenergeneticsHistory] = useLocalStorage<coreTypes.BioenergeneticsSession[]>('bioenergeneticsHistory', []);
   const [meditationWizardHistory, setMeditationWizardHistory] = useLocalStorage<any[]>('meditationWizardHistory', []);
+  const [immunityToChangeHistory, setImmunityToChangeHistory] = useLocalStorage<any[]>('aura-immunity-to-change-sessions', []);
+  const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
 
   // --- Helper: Insight Refresh ---
   const generateInsightAndRefreshGuidance = useCallback(async (
@@ -630,13 +632,14 @@ ${session.focusArea || 'Not specified'}`;
     setBioenergeneticsHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftBioenergetics(null);
     navigateBack();
-    const report = `# Bioenergetic Practice Session\n- Exercise: ${session.exerciseName || 'Custom Exercise'}\n- Duration: ${session.duration || 'Not specified'}`;
-    const summary = `Completed bioenergetic practice: ${session.exerciseName || 'Custom Exercise'}`;
-    try {
-      const insight = await generateInsightAndRefreshGuidance({
-        wizardType: 'Bioenergetics',
-        sessionId: session.id,
-        sessionName: `Bioenergetic Practice: ${session.exerciseName || 'Custom'}`,
+        const report = `# Bioenergetic Practice Session\n- Exercise: ${session.practiceName || 'Custom Exercise'}\n- Duration: ${session.durationMinutes || 'Not specified'}`;
+        const summary = `Completed bioenergetic practice: ${session.practiceName || 'Custom Exercise'}`;
+    
+        try {
+          const insight = await generateInsightAndRefreshGuidance({
+            wizardType: 'Bioenergetics',
+            sessionId: session.id,
+            sessionName: `Bioenergetic Practice: ${session.practiceName || 'Custom'}`,
         sessionReport: report,
         sessionSummary: summary,
         userId,
@@ -674,10 +677,8 @@ ${session.focusArea || 'Not specified'}`;
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights]);
 
   const handleSaveImmunityToChange = useCallback(async (session: any) => {
-    // Store session in history (create history storage if needed)
-    const { getItem: getHistory, setItem: setHistory } = useLocalStorage('aura-immunity-to-change-sessions', []);
-    const currentHistory = getHistory() || [];
-    setHistory([...currentHistory.filter((s: any) => s.id !== session.id), session]);
+    // Store session in history
+    setImmunityToChangeHistory(prev => [...prev.filter((s: any) => s.id !== session.id), session]);
     navigateBack();
 
     const report = `# Immunity to Change Analysis
@@ -714,9 +715,7 @@ ${session.bigAssumptions.map((a: string, i: number) => `${i + 1}. ${a}`).join('\
 
   const handleSaveContextAIRootCause = useCallback(async (session: any) => {
     // Store session in history
-    const { getItem: getHistory, setItem: setHistory } = useLocalStorage('aura-context-ai-sessions', []);
-    const currentHistory = getHistory() || [];
-    setHistory([...currentHistory.filter((s: any) => s.id !== session.id), session]);
+    setContextAIHistory(prev => [...prev.filter((s: any) => s.id !== session.id), session]);
     navigateBack();
 
     const quadrantBreakdown = {

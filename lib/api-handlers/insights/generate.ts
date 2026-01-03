@@ -4,14 +4,14 @@
  * Includes wizard-to-practice linking for integrated learning
  */
 
-import { generateInsightPrompt } from '../rag/_generate-prompt.js';
-import { initializeDatabase, getDatabase } from '../../lib/db.js';
-import { initializeUpstash } from '../../lib/upstash-vector.js';
+import { generateInsightPrompt } from '../rag/_generate-prompt';
+import { initializeDatabase, getDatabase } from '../../lib/db';
+import { initializeUpstash } from '../../lib/upstash-vector';
 import {
   generateWizardLinkedRecommendations,
   buildIntegratedInsightWithPractices,
-} from './_wizard-linking.js';
-import type { GenerationRequest, GenerationResponse, UserSession } from '../../lib/types.js';
+} from './_wizard-linking';
+import type { GenerationRequest, GenerationResponse, UserSession } from '../../lib/types';
 
 /**
  * Generate insights from a user session
