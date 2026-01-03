@@ -5,7 +5,7 @@ import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
+    const response = await (getOpenRouterClient().chat.completions as any).create({
       model: 'openai/gpt-oss-120b:exacto',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,

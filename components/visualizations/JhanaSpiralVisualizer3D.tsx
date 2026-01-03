@@ -51,7 +51,7 @@ export default function JhanaSpiralVisualizer3D({ selectedJhana, onSelectJhana }
   const jhanaPointsRef = useRef<JhanaPoint[]>([]);
   const raycasterRef = useRef(new THREE.Raycaster());
   const mouseRef = useRef(new THREE.Vector2());
-  const animationIdRef = useRef<number>();
+  const animationIdRef = useRef<number | null>(null);
   const spiralGroupRef = useRef<THREE.Group | null>(null);
   const particlesRef = useRef<THREE.Points | null>(null);
   const spiralMeshRef = useRef<THREE.Mesh | null>(null);

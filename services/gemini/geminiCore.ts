@@ -42,7 +42,7 @@ export function getOpenRouterClient(): OpenAI {
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
+    const response = await (getOpenRouterClient().chat.completions as any).create({
       model: 'openai/gpt-oss-120b:exacto',
       messages: [
         {

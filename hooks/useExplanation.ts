@@ -6,7 +6,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import type { ExplanationData } from '../components/ExplanationModal.tsx';
+import type { ExplanationData } from '../components/modals/ExplanationModal.tsx';
 
 interface UseExplanationState {
   explanation: ExplanationData | null;

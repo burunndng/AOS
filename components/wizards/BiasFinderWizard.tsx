@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { BiasFinderSession, BiasFinderPhase, BiasFinderParameters, BiasHypothesis, BiasFinderMessage, BiasFinderDiagnosticReport, IntegratedInsight } from '../types';
+import { BiasFinderSession, BiasFinderPhase, BiasFinderParameters, BiasHypothesis, BiasFinderMessage, BiasFinderDiagnosticReport, IntegratedInsight } from '../../types.ts';
 import { X, ArrowLeft, Download, BrainCircuit, CheckCircle, Circle, BookOpen } from 'lucide-react';
 import {
   generateOnboardingMessage,
