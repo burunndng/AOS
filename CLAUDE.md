@@ -602,12 +602,4 @@ When debugging errors (especially minified stack traces), follow this process:
 - [**ARCHITECTURE_ANALYSIS.md**](ARCHITECTURE_ANALYSIS.md) — Architecture deep-dive
 - [**DESIGN_SYSTEM.md**](DESIGN_SYSTEM.md) — Design tokens and UI patterns
 - [**. claude/agents/**](.claude/agents/) — 82 specialized agent prompts
-<<<<<<< HEAD
 ```
-
----
-
-**Ready to push this to the repo?** Or would you like me to adjust anything before we commit it? 
-=======
->>>>>>> ba6ba5d (Implement data export wizard, fix library types, and refine practice management)
-// Update: 2026-01-03 15:35
