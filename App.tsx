@@ -96,14 +96,8 @@ function AuraApp() {
     }
   };
 
-<<<<<<< HEAD
-  const handlePersonalizePractice = (practice: CustomPractice) => {
-    const module = practice.module || findModuleKey(practice.id) || 'body';
-    handleSaveCustomPractice(practice, module as ModuleKey);
-=======
   const handlePersonalizePractice = (practiceId: string, personalizedSteps: string[]) => {
     practiceStore.savePersonalizedPractice(practiceId, personalizedSteps);
->>>>>>> ba6ba5d (Implement data export wizard, fix library types, and refine practice management)
     modals.setCustomizationModalPractice(null);
   };
 
