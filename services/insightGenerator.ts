@@ -43,7 +43,10 @@ interface InsightGenerationInput {
     | 'Workout Program'
     | 'Shadow Journaling'
     | 'Immunity to Change'
-    | 'Context AI Root Cause';
+    | 'Context AI Root Cause'
+    | 'Schema Detective'
+    | 'Bioenergetics'
+    | 'Meditation Finder';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

@@ -2052,12 +2052,15 @@ export interface DomainAnalysis {
  * Individual mode score from schema modes assessment
  */
 export interface ModeScore {
-  modeName: SchemaMode;
+  mode: SchemaMode;          // Name of the mode
+  modeName: SchemaMode;      // Alias for compatibility
   category: 'child' | 'coping' | 'parent' | 'healthy';
   rawScore: number;          // Sum of Likert responses
   normalizedScore: number;   // 0-1 normalized score
-  percentile?: number;       // Optional percentile ranking
+  percentile: number;        // Optional percentile ranking
   severity: SchemaSeverity;  // How strongly this mode is activated
+  activationLevel: 'Low' | 'Moderate' | 'High' | 'Dominant'; // Alias/Derived from severity
+  interpretation: string;    // Clinical description
   questionIds: string[];     // Questions that measured this mode
   responses: Array<{
     questionId: string;
@@ -2067,35 +2070,53 @@ export interface ModeScore {
   averageScore: number;      // Average response value
   activationFrequency: 'rare' | 'occasional' | 'frequent' | 'constant';
   description: string;       // Clinical description of this mode
-  typicalTriggers?: string[]; // Common activation triggers
-  typicalBehaviors?: string[]; // Behavioral manifestations
+  typicalTriggers: string[]; // Common activation triggers
+  typicalBehaviors: string[]; // Behavioral manifestations
 }
 
 /**
  * Complete mode profile from schema modes assessment
  */
 export interface ModeProfile {
-  modeScores: ModeScore[];
+  scores: ModeScore[];
+  modeScores: ModeScore[]; // Alias
+  dominantMode: SchemaMode | null;
   dominantModes: Array<{     // Top 3-5 most activated modes
     modeName: SchemaMode;
     score: ModeScore;
     relativeStrength: number; // Compared to other modes (0-1)
   }>;
+  childModes: {
+    scores: ModeScore[];
+    dominantChild: SchemaMode | null;
+    interpretation: string;
+  };
+  copingModes: {
+    scores: ModeScore[];
+    dominantCoping: SchemaMode | null;
+    interpretation: string;
+  };
+  parentModes: {
+    scores: ModeScore[];
+    dominantParent: SchemaMode | null;
+    interpretation: string;
+  };
+  healthyAdult: {
+    score: ModeScore;
+    interpretation: string;
+    strengthLevel: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed';
+  };
+  overallBalance: string;
+  developmentalRecommendations: string[];
+  
+  // Legacy/Alternate fields
   categoryBreakdown: {       // Scores by mode category
     child: number;
     coping: number;
     parent: number;
     healthy: number;
   };
-  modeTransitions?: Array<{  // Common mode transitions
-    from: SchemaMode;
-    to: SchemaMode;
-    trigger: string;
-    frequency: 'rare' | 'occasional' | 'frequent' | 'constant';
-  }>;
   overallAnalysis: string;   // Narrative synthesis
-  healthyAdultStrength: number; // Specific measure of healthy adult mode (0-1)
-  maladaptiveRatio: number;  // Ratio of maladaptive to healthy modes
 }
 
 /**

@@ -17,7 +17,7 @@ import {
   getSynthesisExplanation,
   getUserSyntheses,
   getRecommendationLineage,
-} from '../../services/synthesisLineageService.js';
+} from '../../services/synthesisLineageService';
 
 const router = Router();
 

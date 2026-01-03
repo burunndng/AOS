@@ -3,10 +3,10 @@
  * Generates context-aware practice recommendations for users
  */
 
-import { generateRecommendationPrompt } from '../rag/_generate-prompt.js';
-import { initializeDatabase } from '../../lib/db.js';
-import { initializeUpstash } from '../../lib/upstash-vector.js';
-import type { GenerationRequest, RecommendationResponse, PersonalizedRecommendation } from '../../lib/types.js';
+import { generateRecommendationPrompt } from '../rag/_generate-prompt';
+import { initializeDatabase } from '../../lib/db';
+import { initializeUpstash } from '../../lib/upstash-vector';
+import type { GenerationRequest, RecommendationResponse, PersonalizedRecommendation } from '../../lib/types';
 
 /**
  * Generate personalized recommendations for a user

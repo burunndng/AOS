@@ -51,7 +51,7 @@ export type {
   DomainAnalysis,
   ModeScore,
   ModeProfile
-} from './schemaTherapyService.original';
+} from '../types';
 
 // Analysis and synthesis functions imported from original service
 // (These modules will be extracted in future phases)
