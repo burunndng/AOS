@@ -13,17 +13,17 @@ interface JourneyTabProps {
   updateJourneyProgress: (progress: JourneyProgress) => void;
 }
 
-// Minimal geometric icons
+// Alchemical/Geometric Icons with Earthy Tones
 const getRegionIcon = (regionId: string, size = 18) => {
   const props = { size, strokeWidth: 1.5 };
   switch (regionId) {
-    case 'core': return <Triangle {...props} className="text-purple-400 rotate-180" />;
-    case 'body': return <Square {...props} className="text-orange-400 rotate-45" />;
-    case 'mind': return <Hexagon {...props} className="text-cyan-400" />;
-    case 'spirit': return <Star {...props} className="text-yellow-400" />;
-    case 'shadow': return <Moon {...props} className="text-indigo-400" />;
-    case 'integral': return <Octagon {...props} className="text-emerald-400" />;
-    default: return <Circle {...props} className="text-slate-500" />;
+    case 'core': return <Triangle {...props} className="text-amber-500 rotate-180" />; // Gold/Foundation
+    case 'body': return <Square {...props} className="text-rose-500 rotate-45" />; // Red/Earth
+    case 'mind': return <Hexagon {...props} className="text-sky-400" />; // Air/Clarity
+    case 'spirit': return <Star {...props} className="text-yellow-300" />; // Light
+    case 'shadow': return <Moon {...props} className="text-violet-400" />; // Mystery
+    case 'integral': return <Octagon {...props} className="text-emerald-500" />; // Wholeness
+    default: return <Circle {...props} className="text-stone-500" />;
   }
 };
 
@@ -94,42 +94,42 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
 
   return (
     <TabShell tab="journey" hideHeader={true}>
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] overflow-hidden rounded-2xl border border-white/5 bg-slate-950/50 backdrop-blur-sm">
+      <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl">
         
         {/* SIDEBAR: The Syllabus */}
-        <div className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-white/5 bg-slate-900/60 overflow-y-auto custom-scrollbar">
+        <div className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-stone-800 bg-stone-900/40 overflow-y-auto custom-scrollbar">
           <div className="p-6">
-            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">The Path</h2>
+            <h2 className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-6 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+              The Path
+            </h2>
             
             <div className="space-y-6">
               {journeyRegions.map((region, rIdx) => {
                 const isRegionActive = region.id === selectedRegion;
                 const isRegionComplete = journeyProgress.earnedBadges.includes(`${region.id}-complete`);
-                const regionUnlocked = rIdx === 0 || journeyProgress.earnedBadges.includes(`${journeyRegions[rIdx-1].id}-complete`);
-
+                
                 return (
                   <div key={region.id} className="relative">
-                    {/* Region Header */}
+                    {/* Region Header - ALWAYS UNLOCKED */}
                     <button 
-                      onClick={() => { if(regionUnlocked) { setSelectedRegion(region.id); setSelectedCardIndex(0); }}}
-                      disabled={!regionUnlocked}
-                      className={`flex items-center gap-3 w-full text-left mb-2 group ${!regionUnlocked ? 'opacity-40 cursor-not-allowed' : ''}`}
+                      onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); }}
+                      className={`flex items-center gap-3 w-full text-left mb-2 group transition-all duration-300`}
                     >
                       <div className={`transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
                         {getRegionIcon(region.id, 18)}
                       </div>
                       <span className={`text-sm font-semibold tracking-tight transition-colors ${
-                        isRegionActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-300'
+                        isRegionActive ? 'text-stone-100' : 'text-stone-400 group-hover:text-stone-300'
                       }`}>
                         {region.name}
                       </span>
-                      {isRegionComplete && <CheckCircle2 size={12} className="ml-auto text-emerald-500/80" />}
-                      {!regionUnlocked && <Lock size={12} className="ml-auto text-slate-600" />}
+                      {isRegionComplete && <CheckCircle2 size={14} className="ml-auto text-emerald-500/60" />}
                     </button>
 
-                    {/* Chapter List (Cards) - Only show for active or completed regions */}
-                    {(isRegionActive || isRegionComplete) && (
-                      <div className="ml-[1.6rem] border-l border-white/10 pl-4 space-y-1">
+                    {/* Chapter List (Cards) - Always show for active region */}
+                    {isRegionActive && (
+                      <div className="ml-[1.1rem] border-l border-stone-800 pl-4 space-y-1 animate-in slide-in-from-left-2 duration-300">
                         {region.cards.map((card, cIdx) => {
                           const isCardActive = isRegionActive && cIdx === selectedCardIndex;
                           const isCardComplete = journeyProgress.completedCards.includes(card.id);
@@ -137,17 +137,17 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                           return (
                             <button
                               key={card.id}
-                              onClick={() => { if(regionUnlocked) { setSelectedRegion(region.id); setSelectedCardIndex(cIdx); }}}
-                              className={`flex items-center justify-between w-full text-left py-1.5 px-2 rounded-md text-xs transition-all ${
+                              onClick={() => { setSelectedCardIndex(cIdx); }}
+                              className={`flex items-center justify-between w-full text-left py-2 px-3 rounded-md text-xs transition-all duration-200 ${
                                 isCardActive 
-                                  ? 'bg-white/10 text-white font-medium' 
+                                  ? 'bg-stone-800 text-stone-100 font-medium shadow-sm' 
                                   : isCardComplete
-                                    ? 'text-slate-400 hover:text-slate-300'
-                                    : 'text-slate-600 hover:text-slate-500'
+                                    ? 'text-stone-500 hover:text-stone-400'
+                                    : 'text-stone-500 hover:text-stone-300'
                               }`}
                             >
                               <span className="truncate pr-2">{card.title}</span>
-                              {isCardComplete && <CheckCircle2 size={10} className="flex-shrink-0 text-emerald-500/50" />}
+                              {isCardComplete && <CheckCircle2 size={10} className="flex-shrink-0 text-emerald-500/40" />}
                             </button>
                           );
                         })}
@@ -161,13 +161,15 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         </div>
 
         {/* MAIN CONTENT: The Reader */}
-        <div className="flex-1 overflow-y-auto bg-slate-950 relative custom-scrollbar">
+        <div className="flex-1 overflow-y-auto bg-stone-950 relative custom-scrollbar">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
+          
           {currentCard ? (
-            <div className="max-w-3xl mx-auto p-6 lg:p-12 lg:py-16">
+            <div className="max-w-3xl mx-auto p-6 lg:p-12 lg:py-16 relative z-10">
               
               {/* Breadcrumb */}
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-500 mb-8 uppercase tracking-wider">
-                <span className="text-purple-400">{currentRegion?.name}</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-stone-600 mb-8 uppercase tracking-wider">
+                <span className="text-amber-600/80">{currentRegion?.name}</span>
                 <ChevronRight size={10} />
                 <span>Part {selectedCardIndex + 1} of {currentRegion?.cards.length}</span>
               </div>
@@ -180,11 +182,11 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
               />
 
               {/* Footer Navigation */}
-              <div className="mt-16 pt-8 border-t border-white/5 flex justify-between items-center text-sm">
+              <div className="mt-16 pt-8 border-t border-stone-900 flex justify-between items-center text-sm">
                 <button 
                   onClick={() => setSelectedCardIndex(i => Math.max(0, i - 1))}
                   disabled={selectedCardIndex === 0}
-                  className="text-slate-500 hover:text-white disabled:opacity-0 transition-colors flex items-center gap-2"
+                  className="text-stone-500 hover:text-stone-300 disabled:opacity-0 transition-colors flex items-center gap-2"
                 >
                   <ChevronRight size={14} className="rotate-180" /> Previous
                 </button>
@@ -192,19 +194,19 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                 {selectedCardIndex < (currentRegion?.cards.length || 0) - 1 ? (
                   <button 
                     onClick={() => setSelectedCardIndex(i => i + 1)}
-                    className="text-slate-300 hover:text-white transition-colors flex items-center gap-2 font-medium"
+                    className="text-stone-400 hover:text-stone-100 transition-colors flex items-center gap-2 font-medium"
                   >
                     Next Lesson <ChevronRight size={14} />
                   </button>
                 ) : (
-                  <span className="text-emerald-500 font-mono text-xs">Module Complete</span>
+                  <span className="text-emerald-600/80 font-mono text-xs border border-emerald-900/30 px-3 py-1 rounded-full">Module Complete</span>
                 )}
               </div>
 
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-slate-600">
-              <Octagon size={48} strokeWidth={1} className="mb-4 opacity-50" />
+            <div className="flex flex-col items-center justify-center h-full text-stone-700">
+              <Octagon size={48} strokeWidth={1} className="mb-4 opacity-30" />
               <p>Select a module to begin.</p>
             </div>
           )}
