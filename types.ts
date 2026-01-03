@@ -117,13 +117,16 @@ export interface NavigationEntry {
 export interface JourneyCard {
   id: string;
   title: string;
-  description: string;
-  imageUrl?: string;
-  videoUrl?: string;
-  audioUrl?: string;
-  interactionType: 'text' | 'drag-drop' | 'poll' | 'body-diagram' | 'quiz' | 'reflection';
-  interactionData?: Record<string, any>;
-  quizQuestion?: { question: string; options: string[]; correct: number };
+  // Microlearning Fields
+  keyIdea: string;        // The one-sentence takeaway
+  explain: string[];      // 3-4 bullet points of clear explanation
+  example: string;        // Concrete, grounded example
+  tryIt: string;          // <60 second micro-practice
+  check: {                // Quick comprehension check
+    question: string;
+    answers: string[];
+    correctIndex: number;
+  };
 }
 
 export interface JourneyRegion {
