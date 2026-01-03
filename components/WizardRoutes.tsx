@@ -2,7 +2,7 @@ import React, { lazy } from 'react';
 
 // Wizard components
 const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
-const IFSWizard = lazy(() => import('./wizards/IFSWizard.tsx'));
+const IFSWizard = lazy(() => import('./wizards/IFSWizard.refactored.tsx'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
 const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
 const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx'));
@@ -109,11 +109,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
     case 'ifs':
       return (
         <IFSWizard
-          isOpen={true}
-          onClose={(draft: any) => { drafts.setDraftIFS(draft); navigateBack(); }}
-          onSaveSession={handlers.handleSaveIFSSession}
-          draft={drafts.draftIFS}
-          partsLibrary={partsLibrary}
+          onClose={() => navigateBack()}
+          onSave={handlers.handleSaveIFSSession}
+          session={drafts.draftIFS}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
           userId={userId}
