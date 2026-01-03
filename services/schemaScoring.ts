@@ -311,6 +311,9 @@ export function scoreCoreSchemaTest(responses: SchemaTestResponse[]): SchemaTest
   
   return {
     testId: 'core-schema',
+    status: 'completed',
+    responses,
+    responseCount: responses.length,
     completedAt: new Date().toISOString(),
     identifiedSchemas,
     keyInsights,
@@ -382,6 +385,9 @@ export function scoreModeIdentificationTest(responses: SchemaTestResponse[]): Sc
   
   return {
     testId: 'mode-identification',
+    status: 'completed',
+    responses,
+    responseCount: responses.length,
     completedAt: new Date().toISOString(),
     identifiedModes,
     keyInsights,
@@ -450,6 +456,9 @@ export function scoreCopingStyleTest(responses: SchemaTestResponse[]): SchemaTes
   
   return {
     testId: 'coping-style',
+    status: 'completed',
+    responses,
+    responseCount: responses.length,
     completedAt: new Date().toISOString(),
     copingPatterns,
     keyInsights,
@@ -509,6 +518,9 @@ export function scoreTriggerPatternTest(responses: SchemaTestResponse[]): Schema
   
   return {
     testId: 'trigger-pattern',
+    status: 'completed',
+    responses,
+    responseCount: responses.length,
     completedAt: new Date().toISOString(),
     triggerPatterns,
     keyInsights,

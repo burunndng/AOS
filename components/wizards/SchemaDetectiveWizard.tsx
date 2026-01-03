@@ -50,20 +50,24 @@ interface SchemaDetectiveWizardProps {
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'synthesis' | 'complete';
+type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'synthesis' | 'complete' | 'test-menu';
 
 const TEST_ICONS: Record<SchemaTestId, React.ReactNode> = {
   'core-schema': <Brain className="w-6 h-6" />,
   'mode-identification': <Shield className="w-6 h-6" />,
   'coping-style': <Zap className="w-6 h-6" />,
-  'trigger-pattern': <Target className="w-6 h-6" />
+  'trigger-pattern': <Target className="w-6 h-6" />,
+  'ems': <Brain className="w-6 h-6" />,
+  'schema-modes': <Shield className="w-6 h-6" />
 };
 
 const TEST_COLORS: Record<SchemaTestId, string> = {
   'core-schema': 'from-blue-600/30 to-blue-800/30 border-blue-500/40',
   'mode-identification': 'from-purple-600/30 to-purple-800/30 border-purple-500/40',
   'coping-style': 'from-amber-600/30 to-amber-800/30 border-amber-500/40',
-  'trigger-pattern': 'from-rose-600/30 to-rose-800/30 border-rose-500/40'
+  'trigger-pattern': 'from-rose-600/30 to-rose-800/30 border-rose-500/40',
+  'ems': 'from-blue-600/30 to-blue-800/30 border-blue-500/40',
+  'schema-modes': 'from-purple-600/30 to-purple-800/30 border-purple-500/40'
 };
 
 const LIKERT_OPTIONS = [
@@ -101,7 +105,14 @@ function SchemaDetectiveWizard({
 
   // Current test state
   const [activeTest, setActiveTest] = useState<SchemaTestId | null>(null);
-  const [testResponses, setTestResponses] = useState<Record<SchemaTestId, SchemaTestResponse[]>>({});
+  const [testResponses, setTestResponses] = useState<Record<SchemaTestId, SchemaTestResponse[]>>({
+    'core-schema': [],
+    'mode-identification': [],
+    'coping-style': [],
+    'trigger-pattern': [],
+    'ems': [],
+    'schema-modes': []
+  });
   const [currentBatchIndex, setCurrentBatchIndex] = useState(0);
   const [currentTestItems, setCurrentTestItems] = useState<SchemaTestItems | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -120,8 +131,15 @@ function SchemaDetectiveWizard({
 
   // Load responses from localStorage on mount
   useEffect(() => {
-    const allTests: SchemaTestId[] = ['core-schema', 'mode-identification', 'coping-style', 'trigger-pattern'];
-    const loadedResponses: Record<SchemaTestId, SchemaTestResponse[]> = {} as Record<SchemaTestId, SchemaTestResponse[]>;
+    const allTests: SchemaTestId[] = ['core-schema', 'mode-identification', 'coping-style', 'trigger-pattern', 'ems', 'schema-modes'];
+    const loadedResponses: Record<SchemaTestId, SchemaTestResponse[]> = {
+      'core-schema': [],
+      'mode-identification': [],
+      'coping-style': [],
+      'trigger-pattern': [],
+      'ems': [],
+      'schema-modes': []
+    };
 
     allTests.forEach(testId => {
       const key = `${STORAGE_PREFIX}${testId}`;
@@ -165,6 +183,7 @@ function SchemaDetectiveWizard({
     lastUpdatedAt: new Date().toISOString(),
     completedTests,
     testResults,
+    testProgress: existingSession?.testProgress || {} as Record<SchemaTestId, SchemaTestProgress>,
     unifiedProfile,
     linkedInsightId
   }), [sessionId, userId, existingSession, completedTests, testResults, unifiedProfile, linkedInsightId]);
@@ -1015,18 +1034,18 @@ function SchemaDetectiveWizard({
             <div className="space-y-2">
               {result.schemaScores.map((schema, i) => {
                 const severityColors = {
-                  'not-present': 'text-slate-500',
-                  'mild': 'text-yellow-400',
-                  'moderate': 'text-orange-400',
-                  'strong': 'text-red-400',
-                  'very-strong': 'text-red-500'
+                  'None': 'text-slate-500',
+                  'Low': 'text-yellow-400',
+                  'Medium': 'text-orange-400',
+                  'High': 'text-red-400',
+                  'Very High': 'text-red-500'
                 };
                 const severityBg = {
-                  'not-present': 'bg-neutral-700/30',
-                  'mild': 'bg-yellow-600/20',
-                  'moderate': 'bg-orange-600/20',
-                  'strong': 'bg-red-600/20',
-                  'very-strong': 'bg-red-700/30'
+                  'None': 'bg-neutral-700/30',
+                  'Low': 'bg-yellow-600/20',
+                  'Medium': 'bg-orange-600/20',
+                  'High': 'bg-red-600/20',
+                  'Very High': 'bg-red-700/30'
                 };
 
                 return (
