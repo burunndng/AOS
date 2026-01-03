@@ -3,223 +3,352 @@ import { JourneyRegion } from '../types.ts';
 export const journeyRegions: JourneyRegion[] = [
   {
     id: 'core',
-    name: 'The Integral Map (AQAL)',
+    name: 'The Core Map',
     emoji: '✦',
-    description: 'The Operating System for Reality: All Quadrants, All Levels',
+    description: 'Learn the minimum vocabulary of Integral Theory (AQAL) to navigate reality without blind spots.',
     cards: [
       {
-        id: 'core-1',
-        title: 'What is Integral Theory?',
-        description: 'Integral Theory, developed by Ken Wilber, is a "Theory of Everything" that attempts to include as many perspectives as possible. It organizes reality into five specific elements: Quadrants, Levels, Lines, States, and Types. It is not just a philosophy, but a map for navigating your own growth across Body, Mind, and Spirit.',
-        imageUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'core-2',
-        title: 'The 4 Quadrants',
-        description: 'Reality has four irreducible dimensions. Upper-Left (I) is subjective (thoughts, feelings). Upper-Right (It) is objective (brain, behavior). Lower-Left (We) is intersubjective (culture, shared meaning). Lower-Right (Its) is interobjective (systems, society). You cannot reduce one to another; you must include all four.',
-        imageUrl: 'https://images.unsplash.com/photo-1503437313881-503a91226402?w=800&h=400&fit=crop',
-        interactionType: 'drag-drop',
-        interactionData: {
-          question: 'Match the Quadrant to its Domain:',
-          pairs: [
-            { item: 'Upper-Left (I)', practice: 'Psychology / Introspection' },
-            { item: 'Upper-Right (It)', practice: 'Biology / Behaviorism' },
-            { item: 'Lower-Left (We)', practice: 'Culture / Relationships' },
-            { item: 'Lower-Right (Its)', practice: 'Systems / Environment' },
+        id: 'core-aqal',
+        title: 'What is "Integral"?',
+        keyIdea: 'Integral is a framework for organizing perspectives, not a belief system.',
+        explain: [
+          'Reality is too complex for one viewpoint. "Integral" attempts to include ALL valid perspectives.',
+          'It uses the AQAL map: All Quadrants, All Levels, All Lines, All States, All Types.',
+          'The goal is not to be "right," but to be "comprehensive"—ensuring you don\'t ignore Inner, Outer, Individual, or Collective dimensions.',
+        ],
+        example:
+          'To treat anxiety, you might need: Mindfulness (Inner), Exercise (Outer), Supportive Friends (Culture), and Financial Stability (Systems). Integral includes all four.',
+        tryIt:
+          'Think of a problem you are stuck on. Ask: "Am I only looking at this from one angle (e.g., just my feelings, or just the facts)?"',
+        check: {
+          question: 'The primary goal of the Integral framework is to...', 
+          answers: [
+            'Prove that spirituality is better than science',
+            'Include multiple valid perspectives without reducing them to each other',
+            'Eliminate negative emotions',
           ],
+          correctIndex: 1,
         },
       },
       {
-        id: 'core-3',
-        title: 'Waking Up vs. Growing Up',
-        description: '"Waking Up" refers to States of Consciousness (Gross, Subtle, Causal, Non-Dual). "Growing Up" refers to Structures of Consciousness (Egocentric, Ethnocentric, Worldcentric, Kosmocentric). You can be highly "Awake" (spiritually enlightened) but "Undeveloped" (morally immature). Integral Practice requires both.',
-        imageUrl: 'https://images.unsplash.com/photo-1545389336-cf090694435e?w=800&h=400&fit=crop',
-        interactionType: 'poll',
-        interactionData: {
-          question: 'Which path has been your primary focus?',
-          options: ['Waking Up (Spiritual State)', 'Growing Up (Psychological Maturity)', 'Both', 'Neither'],
+        id: 'core-quadrants',
+        title: 'The 4 Quadrants',
+        keyIdea: 'You cannot reduce Subjective experience (Left Hand) to Objective facts (Right Hand), or vice versa.',
+        explain: [
+          'Upper-Left (I): Your inner thoughts, feelings, and intentions.',
+          'Upper-Right (It): Your brain states, behavior, and body.',
+          'Lower-Left (We): Culture, shared values, and relationships.',
+          'Lower-Right (Its): Systems, laws, economy, and environment.',
+        ],
+        example:
+          'A thought (UL) correlates with a brain firing (UR), but the *experience* of the thought is not the same as the *observation* of the neuron.',
+        tryIt:
+          'Look at your hand. See it as an object (UR). Now feel the aliveness inside it (UL). Notice the shift in perspective.',
+        check: {
+          question: 'If you try to explain "Love" purely by measuring hormones, you are reducing...', 
+          answers: [
+            'Upper-Left (Subjective) to Upper-Right (Objective)',
+            'Upper-Right (Objective) to Lower-Left (Cultural)',
+            'Lower-Right (Systems) to Upper-Left (Subjective)',
+          ],
+          correctIndex: 0,
+        },
+      },
+      {
+        id: 'core-pretrans',
+        title: 'The Pre/Trans Fallacy',
+        keyIdea: 'Do not confuse "Childish" (Pre-rational) with "Spiritual" (Trans-rational) just because both are non-rational.',
+        explain: [
+          'Development moves from Pre-Rational (instinct/impulse) → Rational (logic/rules) → Trans-Rational (integration/flow).',
+          'The Fallacy: Confusing Pre and Trans because neither is Rational.',
+          'Reductionism: Dismissing spiritual insight (Trans) as mere fantasy (Pre).',
+          'Elevationism: Elevating childish impulses (Pre) as "divine spontaneity" (Trans).',
+        ],
+        example:
+          'A toddler has no boundaries (Pre). A zen master has fluid boundaries (Trans). They look similar, but the Zen master includes rationality; the toddler lacks it.',
+        tryIt:
+          'Check yourself: Are you avoiding logic because you are "above it" (Trans) or because it is hard/uncomfortable (Pre)?',
+        check: {
+          question: 'The "Pre/Trans Fallacy" warns us against...', 
+          answers: [
+            'Ever using logic',
+            'Confusing regression (going back) with transcendence (going beyond)',
+            'Believing in stages of development',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'mind',
-    name: 'Growing Up (Structures)',
+    name: 'Mind & Development',
     emoji: '◇',
-    description: 'The Evolution of Consciousness: From Egocentric to Kosmocentric',
+    description: 'Understanding "Growing Up": How structures of consciousness evolve.',
     cards: [
       {
-        id: 'mind-1',
-        title: 'Levels of Development',
-        description: 'Consciousness evolves in stages. We move from "Egocentric" (Red: Self-protective) to "Ethnocentric" (Amber: Traditional/Conformist) to "Worldcentric" (Orange: Rational/Achiever & Green: Pluralistic/Sensitive) to "Integral" (Teal/Turquoise: Holistic). Each stage transcends and includes the previous ones.',
-        imageUrl: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'mind-2',
-        title: 'Lines of Development',
-        description: 'You are not just "one level." You have multiple "Lines of Development" (intelligences). You can be high in Cognition (smart), medium in Morals (kind), and low in Kinesthetics (clumsy). Integral Psychology tracks about a dozen lines, including Cognitive, Moral, Emotional, Interpersonal, and Aesthetic.',
-        imageUrl: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Assess yourself: Which line is your strongest? Which is your weakest? (e.g., Cognitive vs. Emotional)',
-        },
-      },
-      {
-        id: 'mind-3',
-        title: 'The Integral Leap',
-        description: 'The move from "First Tier" (Red through Green) to "Second Tier" (Teal/Integral) is momentous. First Tier stages think their truth is the ONLY truth. Second Tier recognizes that ALL stages have partial truth and are necessary for the whole. This is the "Momentous Leap" Clare Graves described.',
-        imageUrl: 'https://images.unsplash.com/photo-1426024120108-99cc76989c71?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-    ],
-  },
-  {
-    id: 'spirit',
-    name: 'Waking Up (States)',
-    emoji: '✡',
-    description: 'The Depth of Consciousness: From Gross to Non-Dual',
-    cards: [
-      {
-        id: 'spirit-1',
-        title: 'The 3 Faces of Spirit',
-        description: 'Spirit can be experienced in 3 perspectives. 1st Person: The "I Am" or Witness (Self). 2nd Person: The "Thou" or Great Other (Deity/Devotion). 3rd Person: The "It" or Great Web of Life (Nature/Gaia). An Integral Spirituality honors all three.',
-        imageUrl: 'https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'spirit-2',
-        title: 'The Major States',
-        description: 'Meditation trains you to access natural states consciously. "Gross" (Waking state). "Subtle" (Dream/Visionary state). "Causal" (Deep Sleep/Formless Witness). "Non-Dual" (The union of Form and Emptiness).',
-        imageUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800&h=400&fit=crop',
-        interactionType: 'quiz',
-        quizQuestion: {
-          question: 'The "Causal" state corresponds to which natural state?',
-          options: [
-            'Dreaming',
-            'Deep Dreamless Sleep',
-            'Waking Consciousness',
-            'Hallucination',
+        id: 'mind-levels',
+        title: 'Levels (Structures) of Consciousness',
+        keyIdea: 'We grow through stages of widening identity: Egocentric → Ethnocentric → Worldcentric → Kosmocentric.',
+        explain: [
+          'Egocentric (Red): "Me." My needs, my survival. Good for immediate safety.',
+          'Ethnocentric (Amber): "Us." My tribe, my religion, my nation. Good for belonging and order.',
+          'Worldcentric (Orange/Green): "All of Us." Universal rights, rationality, global sensitivity.',
+          'Integral (Teal): "The Whole System." Seeing the value of all previous stages.',
+        ],
+        example:
+          'Moral growth: Not hurting someone because "I\'ll get caught" (Ego) vs "It\'s against the law" (Ethno) vs "It violates their rights" (World).',
+        tryIt:
+          'Identify a conflict. Can you see the "Egocentric" drive? The "Ethnocentric" loyalty? The "Worldcentric" principle?',
+        check: {
+          question: 'Higher levels of development are defined by...', 
+          answers: [
+            'Being smarter and richer',
+            'A wider circle of care and compassion',
+            'Rejecting all rules',
           ],
-          correct: 1,
+          correctIndex: 1,
         },
       },
       {
-        id: 'spirit-3',
-        title: 'The Wilber-Combs Lattice',
-        description: 'This explains why "spiritual" people can be crazy. Your STATE (spiritual experience) is interpreted by your STAGE (psychological maturity). If an Ethnocentric (Amber) person has a Non-Dual experience, they might think "My God is the only God." If a Worldcentric (Orange) person has it, they might see it as "Universal Energy." ',
-        imageUrl: 'https://images.unsplash.com/photo-1447452001602-7090c7ab2db3?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-    ],
-  },
-  {
-    id: 'shadow',
-    name: 'Cleaning Up (Shadow)',
-    emoji: '◆',
-    description: 'Reowning the Disowned Self',
-    cards: [
-      {
-        id: 'shadow-1',
-        title: 'The 3-2-1 Process',
-        description: 'Shadow is "I" turned into "It." To reclaim it, we reverse the process. 3: Face "It" (the person/quality triggered). 2: Talk to "You" (dialogue with the part). 1: Be "I" (identify as the part). This re-integrates the projection.',
-        imageUrl: 'https://images.unsplash.com/photo-1523821741446-edb2b68bb7a0?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'shadow-2',
-        title: 'Projection',
-        description: 'Freud\'s insight: "You spot it, you got it." If you have a disproportionate emotional reaction (positive or negative) to someone, it is likely a Shadow Projection. You are seeing a disowned part of yourself in them.',
-        imageUrl: 'https://images.unsplash.com/photo-1509233725247-49e657c54213?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Identify a strong trigger. Is it a "Golden Shadow" (positive quality you deny in yourself) or a "Dark Shadow" (negative quality you deny)?',
+        id: 'mind-lines',
+        title: 'Lines (Multiple Intelligences)',
+        keyIdea: 'You can be highly developed in one area (Cognitive) and poorly developed in another (Emotional).',
+        explain: [
+          'Growth is uneven. We have different "Lines" of development: Cognitive, Moral, Emotional, Kinesthetic, Spiritual, etc.',
+          'Being a genius (High Cognitive) does not mean you are kind (High Moral).',
+          'Spiritual teachers can have high Spiritual lines but low Psychosexual lines (leading to scandals).',
+        ],
+        example:
+          'Think of a brilliant scientist who throws tantrums like a toddler. High Cognitive Line, Low Emotional Line.',
+        tryIt:
+          'Honest audit: Which is your strongest line? Which is your weakest (the "lagging" line)?',
+        check: {
+          question: 'The concept of "Lines" explains why...', 
+          answers: [
+            'Everyone is equal in every way',
+            'Experts in one field can be immature in others',
+            'Development is linear and predictable',
+          ],
+          correctIndex: 1,
         },
-      },
-      {
-        id: 'shadow-3',
-        title: 'The 1-10-100 Rule',
-        description: 'Every Shadow starts as a 1-lb weight (a minor impulse). If ignored, it becomes a 10-lb weight (a neurotic symptom). If repressed, it becomes a 100-lb monster (fate/acting out). Shadow work catches it at 1 or 10.',
-        imageUrl: 'https://images.unsplash.com/photo-1533158326339-7f3cf2404354?w=800&h=400&fit=crop',
-        interactionType: 'text',
       },
     ],
   },
   {
     id: 'body',
-    name: 'Showing Up (Body)',
+    name: 'Body & Energy',
     emoji: '◈',
-    description: 'Gross, Subtle, and Causal Bodies',
+    description: 'Integral Somatics: The 3 Bodies (Gross, Subtle, Causal).',
     cards: [
       {
-        id: 'body-1',
-        title: 'The Three Bodies',
-        description: 'You have three bodies corresponding to the three states. 1. Gross Body (Physical/Chemical). 2. Subtle Body (Energy/Prana/Chi/Chakras). 3. Causal Body (The stillness of the Very Subtle). Integral Body practice addresses all three.',
-        imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'body-2',
-        title: 'Trauma & The Body',
-        description: '"The Body Keeps the Score" (Van der Kolk). Shadow material is often stored as somatic tension in the Gross Body and blockages in the Subtle Body. Cognitive work alone cannot release this; somatic practices (yoga, breathwork, shaking) are required.',
-        imageUrl: 'https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'body-3',
-        title: 'The Physical Module',
-        description: 'The foundation of all higher growth is physical vitality. Diet, weightlifting, aerobic capacity, and sleep are not "less spiritual"—they are the platform upon which your consciousness sits.',
-        imageUrl: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&h=400&fit=crop',
-        interactionType: 'quiz',
-        quizQuestion: {
-          question: 'Which body corresponds to "Energy/Prana"?',
-          options: [
-            'Gross Body',
-            'Subtle Body',
-            'Causal Body',
-            'Mental Body',
+        id: 'body-3bodies',
+        title: 'The 3 Bodies',
+        keyIdea: 'You have a physical body, an energy body, and a spacious body.',
+        explain: [
+          'Gross Body: Flesh, bone, chemicals. Needs food, weights, cardio.',
+          'Subtle Body: Energy, emotion, breath (Prana/Chi). Needs breathwork, tai chi, visualization.',
+          'Causal Body: The sense of infinite openness/stillness. Needs deep rest and silence.',
+        ],
+        example:
+          'A workout might train the Gross Body. Feeling the "buzz" after is the Subtle Body. The deep stillness in Savasana is the Causal Body.',
+        tryIt:
+          'Take one deep breath. Feel the air (Gross). Feel the energy/tingle (Subtle). Feel the space around it (Causal).',
+        check: {
+          question: 'Which practice primarily targets the Subtle Body?', 
+          answers: [
+            'Heavy Weightlifting',
+            'Pranayama / Breathwork',
+            'Deep Dreamless Sleep',
           ],
-          correct: 1,
+          correctIndex: 1,
+        },
+      },
+      {
+        id: 'body-trauma',
+        title: 'The Body Keeps the Score',
+        keyIdea: 'You cannot think your way out of somatic patterns; you must feel them out.',
+        explain: [
+          'Trauma and shadow are often stored as tension in the Gross body or blockages in the Subtle body.',
+          'Cognitive insight (Mind) is often not enough to release physical holding.',
+          'Integral Practice requires "descending" into the body, not just "ascending" into spirit.',
+        ],
+        example:
+          'You understand *why* you are anxious (Mind), but your chest is still tight. You need a somatic intervention (shaking, breathing).',
+        tryIt:
+          'Scan your body. Find one tight spot. Don\'t analyze it. Just breathe into it and let it be.',
+        check: {
+          question: 'Why is cognitive therapy sometimes insufficient for trauma?', 
+          answers: [
+            'It isn\'t; cognitive therapy fixes everything',
+            'Trauma is often stored somatically/energetically, below the level of thought',
+            'Because the therapist isn\'t smart enough',
+          ],
+          correctIndex: 1,
+        },
+      },
+    ],
+  },
+  {
+    id: 'spirit',
+    name: 'Spirit & States',
+    emoji: '✡',
+    description: 'Understanding "Waking Up": States vs. Stages.',
+    cards: [
+      {
+        id: 'spirit-states',
+        title: 'States are Temporary, Stages are Permanent',
+        keyIdea: 'A spiritual experience (State) is not the same as spiritual maturity (Stage).',
+        explain: [
+          'States (Peak experiences, flow, bliss) come and go. They are "free" glimpses.',
+          'Stages (Traits) are earned. They are your permanent baseline of functioning.',
+          'The goal of practice is to turn States into Traits (permanent realization).',
+        ],
+        example:
+          'Anyone can have a oneness experience on psychedelics (State). It takes years of practice to live from oneness while doing taxes (Stage).',
+        tryIt:
+          'Recall a peak experience. Did it last? Did it change you permanently? (Honest assessment).',
+        check: {
+          question: 'The Wilber-Combs Lattice teaches us that...', 
+          answers: [
+            'A person at a low developmental stage can still have a high spiritual state experience',
+            'Spiritual states are impossible for modern people',
+            'States always lead immediately to higher stages',
+          ],
+          correctIndex: 0,
+        },
+      },
+      {
+        id: 'spirit-3faces',
+        title: 'The 3 Faces of Spirit',
+        keyIdea: 'Spirit can be related to as "I", "Thou", or "It".',
+        explain: [
+          '1st Person (I): The Self, the Witness, Pure Awareness. (Buddhism/Vedanta).',
+          '2nd Person (Thou): The Great Other, God, Beloved. (Theistic/Devotional).',
+          '3rd Person (It): The Web of Life, Nature, The Great Mystery. (Nature Mysticism/Science).',
+          'Integral Spirituality honors all three.',
+        ],
+        example:
+          'Meditation cultivates "I". Prayer cultivates "Thou". Nature walks cultivate "It".',
+        tryIt:
+          'Which face of Spirit is most natural for you? Try spending 1 minute engaging the *least* familiar one.',
+        check: {
+          question: 'A devotional prayer practice is primarily engaging which "Face" of Spirit?', 
+          answers: [
+            '1st Person (I)',
+            '2nd Person (Thou)',
+            '3rd Person (It)',
+          ],
+          correctIndex: 1,
+        },
+      },
+    ],
+  },
+  {
+    id: 'shadow',
+    name: 'Shadow & Cleanup',
+    emoji: '◆',
+    description: 'Reowning the Disowned Self: "You spot it, you got it."',
+    cards: [
+      {
+        id: 'shadow-proj',
+        title: 'Projection: The Mirror',
+        keyIdea: 'Strong emotional reactions to others usually point to your own disowned qualities.',
+        explain: [
+          'We repress qualities we judge as "bad" (or too good) in ourselves.',
+          'We then "project" them onto others and react to them "out there.".',
+          'If you are *disproportionately* irritated by arrogance, check your own repressed arrogance.',
+        ],
+        example:
+          'You hate "needy" people. Likely, you have a "needy inner child" you are refusing to acknowledge.',
+        tryIt:
+          'Think of someone who triggers you. Name the quality. Now ask: "Where does this quality live in me?"',
+        check: {
+          question: 'Shadow work is primarily about...', 
+          answers: [
+            'Fixing other people',
+            'Reclaiming parts of yourself that you have disowned/projected',
+            'Becoming a perfect person with no flaws',
+          ],
+          correctIndex: 1,
+        },
+      },
+      {
+        id: 'shadow-321',
+        title: 'The 3-2-1 Process',
+        keyIdea: 'Move from "It" (Projection) to "You" (Relationship) to "I" (Ownership).',
+        explain: [
+          '3rd Person (It): Talk *about* the trigger. "He is so angry.".',
+          '2nd Person (You): Talk *to* the trigger (in imagination). "Why are you angry? What do you want?"',
+          '1st Person (I): Be the trigger. "I am angry. I want respect.".',
+        ],
+        example:
+          'By becoming the "anger," you re-own the energy. It stops being a monster "out there" and becomes a power "in here.".',
+        tryIt:
+          'Pick a minor trigger. Do 3-2-1 quickly: Describe it, Talk to it, Be it.',
+        check: {
+          question: 'The goal of the 3-2-1 process is to...', 
+          answers: [
+            'Get rid of the negative emotion',
+            'Integrate the disowned perspective back into your first-person ("I") awareness',
+            'Analyze the other person\'s psychology',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'integral',
-    name: 'Integral Life Practice',
+    name: 'Integration',
     emoji: '⬡',
-    description: 'Putting It All Together',
+    description: 'Designing your Integral Life Practice.',
     cards: [
       {
-        id: 'integral-1',
-        title: 'The 4 Core Modules',
-        description: 'A balanced ILP requires simultaneous cross-training in Body, Mind, Spirit, and Shadow. If you only meditate (Spirit) but ignore Shadow, you become a "spiritual bypasser." If you only study (Mind) but ignore Body, you become a "brain on a stick." ',
-        imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=400&fit=crop',
-        interactionType: 'drag-drop',
-        interactionData: {
-          question: 'Match the Module to the Goal:',
-          pairs: [
-            { item: 'Body', practice: 'Vitality / Energy' },
-            { item: 'Mind', practice: 'Perspective / Clarity' },
-            { item: 'Spirit', practice: 'Awakening / Meaning' },
-            { item: 'Shadow', practice: 'Integration / Wholeness' },
+        id: 'integral-goldstar',
+        title: 'Gold Star Practices',
+        keyIdea: 'Practice efficiently by hitting multiple modules at once.',
+        explain: [
+          'We are busy. We don\'t have time for 4 hours of separate practices.',
+          'A "Gold Star" practice engages Body, Mind, and Spirit simultaneously.',
+          'Examples: Yoga (Body + Spirit), Shadow Journaling (Mind + Shadow), Community Service (Love + Action).',
+        ],
+        example:
+          'Weightlifting with mindfulness (Body + Spirit). Reading deep philosophy with a friend (Mind + Relationship).',
+        tryIt:
+          'Look at your favorite hobby. How could you tweak it to include one more module (e.g., add mindfulness to your walk)?',
+        check: {
+          question: 'The best ILP is...', 
+          answers: [
+            'The one that takes the most time',
+            'The one you actually do, which combines modules for efficiency',
+            'Only meditation',
           ],
+          correctIndex: 1,
         },
       },
       {
-        id: 'integral-2',
-        title: 'The 1-Minute Module',
-        description: 'Wilber emphasizes that "the best practice is the one you do." You don\'t need 2 hours a day. You can do a "1-Minute Module" where you do 1 min of yoga (Body), 1 min of journaling (Mind/Shadow), and 1 min of meditation (Spirit). Consistency beats intensity.',
-        imageUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'integral-3',
+        id: 'integral-ethics',
         title: 'Integral Ethics',
-        description: 'Integral Ethics is "Worldcentric" or "Kosmocentric." It asks: "What creates the greatest depth for the greatest span?" It moves beyond "What is good for me?" (Egocentric) or "What is good for my tribe?" (Ethnocentric) to "What serves the evolution of consciousness itself?" ',
-        imageUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop',
-        interactionType: 'text',
+        keyIdea: 'Integral ethics seeks the "Greatest Depth for the Greatest Span.".',
+        explain: [
+          'It is not just "majority rules" (Span). It is not just "elite wisdom" (Depth).',
+          'We want to protect the biosphere (Span) to allow for the evolution of consciousness (Depth).',
+          'We include the rights of all humans (Worldcentric) while honoring the unique value of each stage.',
+        ],
+        example:
+          'Protecting the rainforest isn\'t just about trees; it\'s about maintaining the web of life that supports higher consciousness.',
+        tryIt:
+          'Consider a choice you face. Does it serve just you? Just your tribe? Or the wider health of the whole system?',
+        check: {
+          question: 'Integral Ethics attempts to balance...', 
+          answers: [
+            'Money and Power',
+            'Depth (Quality of Consciousness) and Span (Number of Beings)',
+            'Past and Future',
+          ],
+          correctIndex: 1,
+        },
       },
     ],
   },
@@ -227,33 +356,33 @@ export const journeyRegions: JourneyRegion[] = [
 
 export const journeyBadges = {
   'core-complete': {
-    name: 'Integral Cartographer',
-    description: 'You understand the AQAL map',
+    name: 'Cartographer',
+    description: 'You understand the Integral Map (AQAL).',
     emoji: '✦',
   },
   'mind-complete': {
-    name: 'Second Tier Thinker',
-    description: 'You explore structures of consciousness',
+    name: 'Visionary',
+    description: 'You see the stages of development.',
     emoji: '◇',
   },
+  'body-complete': {
+    name: 'Embodied',
+    description: 'You are inhabiting all three bodies.',
+    emoji: '◈',
+  },
   'spirit-complete': {
-    name: 'State Surfer',
-    description: 'You explore the depths of waking up',
+    name: 'Awakener',
+    description: 'You distinguish States from Stages.',
     emoji: '✡',
   },
   'shadow-complete': {
-    name: 'Shadow Worker',
-    description: 'You are cleaning up the basement',
+    name: 'Integrator',
+    description: 'You own your projections.',
     emoji: '◆',
   },
-  'body-complete': {
-    name: 'Embodied Practitioner',
-    description: 'You are showing up in the world',
-    emoji: '◈',
-  },
   'integral-complete': {
-    name: 'Integral Practitioner',
-    description: 'You are weaving it all together',
+    name: 'Weaver',
+    description: 'You are knitting it all together.',
     emoji: '⬡',
   },
 };
