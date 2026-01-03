@@ -365,6 +365,7 @@ function extractSessionText(session: any): string {
   if (session.intention) parts.push(session.intention);
   if (session.integrationNote) parts.push(session.integrationNote);
   if (session.sessionNotes) parts.push(session.sessionNotes);
+  if (session.decisionText) parts.push(session.decisionText);
 
   return parts.join(' ');
 }
