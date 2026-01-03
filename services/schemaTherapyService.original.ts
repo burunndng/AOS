@@ -468,13 +468,22 @@ export function calculateSchemaScore(
   const interpretation = generateSchemaInterpretation(schema, severity, rawScore);
 
   return {
-    schema,
+    schemaName: schema,
+    name: schema,
     domain,
     rawScore,
+    score: rawScore,
+    normalizedScore: (rawScore - 5) / 25,
     severity,
+    meetsThreshold: isActive,
     isActive,
     percentile: Math.round(percentile),
-    interpretation
+    interpretation,
+    questionIds: [], // Metadata not available in this context
+    responses: [], // Metadata not available in this context
+    averageScore: rawScore / 5,
+    description: interpretation,
+    triggers: []
   };
 }
 
@@ -689,35 +698,50 @@ export function aggregateDomains(schemaScores: SchemaScore[]): DomainAnalysis[] 
   };
 
   return Object.entries(domainMap).map(([domain, scores]) => {
-    const activeSchemas = scores.filter(s => s.isActive).map(s => s.schema);
-    const avgScore = scores.reduce((sum, s) => sum + s.rawScore, 0) / scores.length;
+    const activeSchemas = scores.filter(s => s.isActive).map(s => s.schemaName);
+    
+    // Calculate aggregate scores
+    const totalScore = scores.reduce((sum, s) => sum + s.rawScore, 0);
+    const maxScore = scores.length * 30;
+    const normalizedDomainScore = totalScore / maxScore;
+    const aggregateScore = totalScore;
+
+    const avgScore = totalScore / scores.length;
     const domainScore = Math.round(avgScore);
 
-    let severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
-    if (domainScore < 10) severity = 'None';
-    else if (domainScore < 15) severity = 'Low';
-    else if (domainScore < 20) severity = 'Medium';
-    else if (domainScore < 25) severity = 'High';
-    else severity = 'Very High';
+    let domainSeverity: SchemaSeverity = 'None';
+    if (domainScore > 10) domainSeverity = 'Low';
+    if (domainScore > 14) domainSeverity = 'Medium';
+    if (domainScore > 20) domainSeverity = 'High';
+    if (domainScore > 25) domainSeverity = 'Very High';
 
+    const dominantSchema = scores.sort((a, b) => b.rawScore - a.rawScore)[0].schemaName;
+    const dominantSchemas = scores.filter(s => s.meetsThreshold).map(s => s.schemaName);
+
+    // Generate interpretation
     const domainKey = domain as SchemaDomain;
-    let interpretation = '';
-    
+    let interpretation = `${getDomainLabel(domainKey)}: ${getSeverityDescription(domainSeverity)}. `;
     if (activeSchemas.length === 0) {
-      interpretation = `This domain shows minimal activation. You have relatively few concerns in these areas.`;
-    } else if (activeSchemas.length === 1) {
-      interpretation = `One schema in this domain is active (${activeSchemas[0]}). This suggests some challenges in this life area.`;
+      interpretation += 'No significant schemas detected in this domain.';
     } else {
-      interpretation = `Multiple schemas are active in this domain (${activeSchemas.length}/${scores.length}). This suggests significant patterns affecting ${domainKey.replace(/-/g, ' ')}.`;
+      interpretation += `${activeSchemas.length} schemas active.`;
     }
 
     return {
       domain: domainKey,
-      activeSchemas,
-      domainScore,
-      severity,
+      domainLabel: getDomainLabel(domainKey),
+      totalScore,
+      schemasInDomain: scores,
+      activeSchemas: scores.filter(s => s.meetsThreshold), // Populate full objects
+      aggregateScore,
+      normalizedDomainScore,
+      dominantSchema,
+      dominantSchemas,
+      domainSeverity,
       interpretation,
-      coreThemes: domainThemes[domainKey]
+      insights: [interpretation],
+      coreThemes: activeSchemas, // Use names for themes
+      prevalence: activeSchemas.length / scores.length
     };
   });
 }
@@ -751,11 +775,19 @@ export function calculateModeScore(
 
   return {
     mode,
+    modeName: mode,
     category,
     rawScore,
-    activationLevel,
+    normalizedScore: percentile / 100,
     percentile: Math.round(percentile),
+    severity: activationLevel === 'Dominant' ? 'Very High' : activationLevel === 'High' ? 'High' : activationLevel === 'Moderate' ? 'Medium' : 'Low',
+    activationLevel,
     interpretation,
+    questionIds: [], // Metadata not available in this context
+    responses: [], // Metadata not available in this context
+    averageScore: rawScore / itemCount,
+    activationFrequency: activationLevel === 'Dominant' ? 'constant' : activationLevel === 'High' ? 'frequent' : activationLevel === 'Moderate' ? 'occasional' : 'rare',
+    description: interpretation,
     typicalTriggers: triggers,
     typicalBehaviors: behaviors
   };
@@ -945,7 +977,13 @@ export function generateModeProfile(modeScores: ModeScore[]): ModeProfile {
 
   return {
     scores: modeScores,
+    modeScores: modeScores,
     dominantMode,
+    dominantModes: allSorted.slice(0, 3).map(s => ({
+      modeName: s.mode,
+      score: s,
+      relativeStrength: s.percentile / 100
+    })),
     childModes: {
       scores: childScores,
       dominantChild,
@@ -967,7 +1005,16 @@ export function generateModeProfile(modeScores: ModeScore[]): ModeProfile {
       strengthLevel
     },
     overallBalance,
-    developmentalRecommendations: recommendations
+    developmentalRecommendations: recommendations,
+    
+    // Legacy support fields
+    categoryBreakdown: {
+      child: childScores.reduce((sum, s) => sum + s.rawScore, 0),
+      coping: copingScores.reduce((sum, s) => sum + s.rawScore, 0),
+      parent: parentScores.reduce((sum, s) => sum + s.rawScore, 0),
+      healthy: healthyScore.rawScore
+    },
+    overallAnalysis: overallBalance
   };
 }
 
@@ -1946,6 +1993,8 @@ export function calculateEMSAScores(answers: SchemaTestResponse[]): SchemaScore[
     const averageScore = score / 5;
     const normalizedScore = (score - 5) / (30 - 5); // 0-1 scale
 
+    const interpretation = generateSchemaInterpretation(schemaName, severity, score);
+
     scores.push({
       schemaName,
       name: schemaName,
@@ -2392,17 +2441,17 @@ It's worth noting that schemas can become activated during periods of stress, re
   let narrative = `Your assessment reveals ${activeSchemas.length} active schemas across the following domains: ${domainSummary}. `;
 
   if (severityGroups['Very High'].length > 0) {
-    narrative += `Schemas with Very High activation include: ${severityGroups['Very High'].map(s => s.schema).join(', ')}. These patterns likely have significant daily impact and would benefit from focused therapeutic attention. `;
+    narrative += `Schemas with Very High activation include: ${severityGroups['Very High'].map(s => s.schemaName).join(', ')}. These patterns likely have significant daily impact and would benefit from focused therapeutic attention. `;
   }
 
   if (severityGroups['High'].length > 0) {
-    narrative += `High-severity schemas (${severityGroups['High'].map(s => s.schema).join(', ')}) also play a notable role in your emotional life. `;
+    narrative += `High-severity schemas (${severityGroups['High'].map(s => s.schemaName).join(', ')}) also play a notable role in your emotional life. `;
   }
 
   const sortedActive = [...activeSchemas].sort((a, b) => b.rawScore - a.rawScore);
   if (sortedActive.length > 0) {
     const mostActive = sortedActive[0];
-    narrative += `\n\nYour strongest schema is ${mostActive.schema} (score: ${mostActive.rawScore}/30). ${mostActive.interpretation} `;
+    narrative += `\n\nYour strongest schema is ${mostActive.schemaName} (score: ${mostActive.rawScore}/30). ${mostActive.interpretation} `;
   }
 
   const topDomain = [...domainAnalyses]

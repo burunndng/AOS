@@ -159,7 +159,7 @@ export default function AttachmentAssessmentWizard({
         <div className="space-y-6">
           <div>
             <p className="text-sm text-slate-500 mb-2">Question {currentQuestion + 1} of {totalQuestions}</p>
-            <h3 className="text-lg font-semibold text-slate-100">{question.text}</h3>
+            <h3 className="text-lg font-semibold text-slate-100">{question.question}</h3>
           </div>
 
           {/* Progress Bar */}
