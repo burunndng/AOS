@@ -266,6 +266,17 @@ export default function RecommendationsTab({
                           </div>
                         )}
 
+                        {/* Micro-Habit (High Actionability) */}
+                        {rec.microHabit && (
+                          <div className="bg-emerald-900/20 border border-emerald-700/30 rounded p-3 mb-3 flex items-start gap-3">
+                            <Zap size={16} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="text-xs text-emerald-300 font-semibold mb-1">Micro-Habit (&lt;2 mins):</p>
+                              <p className="text-xs text-emerald-100">{rec.microHabit}</p>
+                            </div>
+                          </div>
+                        )}
+
                         {/* Integration Tips */}
                         {rec.integrationTips && (
                           <div className="bg-slate-700/30 rounded p-3 mb-3">
