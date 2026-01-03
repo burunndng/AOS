@@ -7,6 +7,7 @@ import { zoom, zoomIdentity, ZoomBehavior } from 'd3-zoom';
 import { transition } from 'd3-transition';
 import type * as d3 from 'd3'; // FIX: Added type-only import for d3 namespace
 import { X } from 'lucide-react';
+import { getResponsiveDimensions, createResizeObserver } from '../../utils/responsiveVisualization';
 
 interface Node {
   id: string;
@@ -302,6 +303,8 @@ export const ILPKnowledgeGraph: React.FC = () => {
 
   const [activeNode, setActiveNode] = useState<Node | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [containerWidth, setContainerWidth] = useState(800);
+  const [containerHeight, setContainerHeight] = useState(600);
 
   // Deep copy nodes and links to ensure they are mutable within D3
   const nodes: Node[] = useRef(JSON.parse(JSON.stringify(graphData.nodes))).current;
@@ -352,15 +355,30 @@ export const ILPKnowledgeGraph: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  // ResizeObserver to track container dimensions for responsive behavior
   useEffect(() => {
-    const width = 800;
-    const height = 600;
+    if (!containerRef.current) return;
+
+    const resizeObserver = createResizeObserver((width, height) => {
+      setContainerWidth(width);
+      setContainerHeight(height);
+    });
+
+    resizeObserver.observe(containerRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const dimensions = getResponsiveDimensions(containerWidth);
+    const width = dimensions.width;
+    const height = dimensions.height;
 
     const simulation = forceSimulation(nodes)
-      .force('link', forceLink(links).id((d: any) => d.id).distance((d: any) => 150 - d.value * 10))
-      .force('charge', forceManyBody().strength(-150))
+      .force('link', forceLink(links).id((d: any) => d.id).distance((d: any) => (150 - d.value * 10) * dimensions.scale))
+      .force('charge', forceManyBody().strength(-150 * dimensions.scale))
       .force('center', forceCenter(width / 2, height / 2))
-      .force('collide', forceCollide().radius((d: any) => d.importance * 2.5 + 5));
+      .force('collide', forceCollide().radius((d: any) => (d.importance * 2.5 + 5) * dimensions.scale));
 
     simulationRef.current = simulation;
 
@@ -497,7 +515,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
         select(svgRef.current!.parentElement!).select('.graph-controls').remove();
       }
     };
-  }, [isVisible]); // Re-run when visibility changes
+  }, [isVisible, containerWidth, containerHeight]); // Re-run when visibility or container size changes
 
   // Effect for handling active node highlighting
   useEffect(() => {
@@ -575,7 +593,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
         background: 'radial-gradient(circle at 30% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%)',
         mixBlendMode: 'screen'
       }} />
-      <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: '600px' }}></svg>
+      <svg ref={svgRef} className="w-full h-auto" style={{ minHeight: `${getResponsiveDimensions(containerWidth).height}px` }}></svg>
       {activeNode && (
         <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-4 rounded-lg max-w-sm w-full animate-fade-in shadow-xl">
           <div className="flex justify-between items-start">
