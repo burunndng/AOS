@@ -66,7 +66,9 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
               <BookOpen size={24} className="text-slate-400 flex-shrink-0" />
               <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-100">{card.title}</h2>
             </div>
-            <p className="text-slate-400 text-base md:text-lg leading-relaxed">{card.description}</p>
+            {card.interactionType !== 'text' && (
+              <p className="text-slate-400 text-base md:text-lg leading-relaxed">{card.description}</p>
+            )}
           </div>
           {isCompleted && (
             <div className="md:ml-4 flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500/15 to-green-500/5 border border-green-500/40 rounded-lg whitespace-nowrap">
