@@ -292,4 +292,10 @@ export class StorageManager {
       return false;
     }
   }
+
+  // Clear all data
+  static clearAll(): void {
+    localStorage.clear();
+    console.log('[StorageManager] All data cleared.');
+  }
 }
