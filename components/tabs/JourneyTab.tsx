@@ -27,7 +27,7 @@ const getRegionIcon = (regionId: string, size = 24) => {
       return <Sparkles {...iconProps} className="text-yellow-400" />;
     case 'shadow':
       return <Moon {...iconProps} className="text-purple-400" />;
-    case 'integration':
+    case 'integral':
       return <Network {...iconProps} className="text-slate-300" />;
     default:
       return <Compass {...iconProps} className="text-slate-300" />;
