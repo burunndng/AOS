@@ -7,61 +7,51 @@
 
 ---
 
-### 6. Missing Dependencies and Module Resolution
+### 9. Vercel Serverless vs. Prisma (The "Function Invocation Failed" Trap)
 **What happened:**
-- Encountered massive "Cannot find module 'react'" errors across all files.
-- Spent time checking `tsconfig.json` and `package.json` configurations.
-- Discovered the `node_modules` directory was simply missing from the local environment.
+- The app crashed on Vercel (`FUNCTION_INVOCATION_FAILED`) because the API route tried to initialize `PrismaClient`.
+- In a serverless environment (Vercel), maintaining a persistent DB connection pool is difficult without specialized proxies (e.g., Prisma Accelerate).
+- The error logs were opaque, leading to wasted debugging time.
 
 **Why it happened:**
-- Assumed the environment was pre-set or `npm install` had been run previously.
-- Didn't check the file system for directory presence before diving into config fixes.
+- We tried to run a standard Node.js/Express backend pattern inside Vercel's serverless functions without configuring the build for it properly.
+- `ts-node` in scripts conflicted with Vercel's build process.
 
 **How to prevent:**
-- ✅ **Check for `node_modules` first** when module resolution errors occur.
-- ✅ Run `npm install` as a baseline when switching to a new workspace or after a major pull.
-- ✅ Verify environment health before starting feature work.
+- ✅ **Pivot to Client-Side Architecture**: For personal tools, `localStorage` + Client-Side AI (via OpenRouter/Firebase) is 10x more stable and free.
+- ✅ **Stub the Database**: If you must remove the DB, *stub* the export files (`lib/db.ts`) so imports don't break, rather than deleting the files.
+- ✅ **Check `tsconfig.json`**: `moduleResolution: bundler` works for Vite (frontend) but breaks server-side code. Keep them separate.
 
 ---
 
-### 7. Phasing Strategy for Complex Features
+### 10. The "Card Grid" Monotony vs. "Chapter Reader" UX
 **What happened:**
-- Implemented a 3-phase redesign of the ILP Quiz (Core Logic -> Gamification Depth -> Narrative/Social).
-- Phasing kept PRs manageable and allowed for "checkpointing" logic stability.
+- We defaulted to a "Grid of Cards" layout for the "Journey" tab, which felt generic and "gamified" (low quality).
+- The user rejected it, asking for something "practical, easy to read, simple, dark, and beautiful."
 
-**Why it worked:**
-- Separating "Mastery Tracking" (logic) from "Lore Logs" (UI/Narrative) prevented the "feature creep" from breaking core functionality.
-- Adaptive logic (Weak Spot Protocol) was easier to build once the granular tracking (Phase 2) was solid.
+**The Fix:**
+- We switched to a **Split-View "Chapter Reader" Layout**:
+    - **Sidebar**: Persistent navigation ("The Path").
+    - **Main Pane**: A document-style reading area ("The Lesson").
+- This elevated the perceived value of the content from "widgets" to "curriculum."
 
 **How to leverage:**
-- ✅ Use a **Design Document** (like `ILP_QUIZ_REDESIGN_STRATEGY.md`) to define phase boundaries.
-- ✅ Implement data layers and utility functions *before* complex UI components depend on them.
+- ✅ **Context-Aware Layouts**: Don't use grids for everything. If the goal is *reading/learning*, use a Reader layout.
+- ✅ **Editorial Typography**: Large serif headings and relaxed spacing signal "quality" better than boxes and borders.
 
 ---
 
-### 8. Explicit Typing in D3 and Force Simulations
+### 11. Stale Closure Bugs in Auto-Save Hooks
 **What happened:**
-- TypeScript errors occurred when using D3 selection attributes like `.attr('x', d => d.x)` because `d` was implicitly `any` or didn't contain `x`/`y` properties.
-- D3 Force simulations inject `x`, `y`, `vx`, `vy` at runtime, which TS doesn't see automatically on custom node interfaces.
+- The `JourneyTab` auto-save effect overwrote the user's progress.
+- `useEffect` captured the *initial* state of `journeyProgress` and wrote it back, erasing subsequent updates.
 
 **How to prevent:**
-- ✅ Use explicit casts in D3 callbacks: `.attr('cx', (d: any) => d.x)`.
-- ✅ Or better, extend `d3.SimulationNodeDatum` in your interfaces:
-  ```typescript
-  interface QuizNode extends d3.SimulationNodeDatum {
-    id: string;
-    // ... custom properties
-  }
-  ```
-- ✅ This ensures the simulation and selection logic remain type-safe.
+- ✅ **Use `useRef` for Mutable State**: Store the "latest" state in a ref (`progressRef.current = journeyProgress`) and read from *that* inside the effect or callback.
+- ✅ **Atomic Updates**: When possible, pass a functional update to the setter (e.g., `setState(prev => ...)`), though this is harder with complex object merges.
 
 ---
 
-[...Section headers below...]
-
-## Code Review Best Practices Learned
 [...Existing content preserved...]
 
----
-
-**Last Updated:** January 2, 2026 (After ILP Quiz Phase 3 Completion)
+**Last Updated:** January 3, 2026 (No-DB Pivot & Journey Redesign)
