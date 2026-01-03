@@ -1,0 +1,53 @@
+import React, { createContext, useContext, ReactNode, useState } from 'react';
+import { useUserSession } from '../hooks/useUserSession';
+import { usePracticeContext } from './PracticeContext';
+
+const UserContext = createContext<ReturnType<typeof useUserSession> | undefined>(undefined);
+
+// Additional context for sharing Integrated Insights globally (shared between User and AI)
+const InsightsContext = createContext<{
+  integratedInsights: any[];
+  setIntegratedInsights: React.Dispatch<React.SetStateAction<any[]>>;
+} | undefined>(undefined);
+
+export function UserProvider({ children }: { children: ReactNode }) {
+  const { practiceStack, dailyNotes, completionHistory } = usePracticeContext();
+  const [integratedInsights, setIntegratedInsights] = useState<any[]>([]);
+
+  // useUserSession expects: integratedInsights, sessionHistory321, practiceStack, historyIFS, memoryReconHistory, dailyNotes, completionHistory
+  // We pass empty arrays for histories that aren't available yet to break circular dependency
+  // Real history aggregation happens in ContextAggregator or specialized hooks
+  const userSession = useUserSession(
+    integratedInsights,
+    [], // sessionHistory321 - TODO: Wire up from WizardContext
+    practiceStack,
+    [], // historyIFS
+    [], // memoryReconHistory
+    dailyNotes,
+    completionHistory
+  );
+
+  return (
+    <InsightsContext.Provider value={{ integratedInsights, setIntegratedInsights }}>
+      <UserContext.Provider value={userSession}>
+        {children}
+      </UserContext.Provider>
+    </InsightsContext.Provider>
+  );
+}
+
+export function useUserContext() {
+  const context = useContext(UserContext);
+  if (context === undefined) {
+    throw new Error('useUserContext must be used within a UserProvider');
+  }
+  return context;
+}
+
+export function useInsightsContext() {
+  const context = useContext(InsightsContext);
+  if (context === undefined) {
+    throw new Error('useInsightsContext must be used within a UserProvider');
+  }
+  return context;
+}
