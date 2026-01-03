@@ -28,82 +28,15 @@ import type {
   IdentifiedSchema,
   IdentifiedMode,
   IdentifiedCopingPattern,
-  TriggerPattern
+  TriggerPattern,
+  SchemaScore,
+  DomainAnalysis,
+  ModeScore,
+  ModeProfile,
+  SchemaSeverity,
+  SchemaSeverityLevel
 } from '../types';
 import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
-
-// ============================================================================
-// Scoring Types
-// ============================================================================
-
-/**
- * Individual schema score with severity classification
- */
-export interface SchemaScore {
-  schema: SchemaName;
-  domain: SchemaDomain;
-  rawScore: number; // Sum of 5 items (5-30 range)
-  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
-  isActive: boolean; // true if rawScore >= 15
-  percentile: number; // Relative to theoretical max
-  interpretation: string;
-}
-
-/**
- * Domain-level aggregation of schemas
- */
-export interface DomainAnalysis {
-  domain: SchemaDomain;
-  activeSchemas: SchemaName[];
-  domainScore: number; // Average of schema scores in this domain
-  severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High';
-  interpretation: string;
-  coreThemes: string[];
-}
-
-/**
- * Individual mode score with activation level
- */
-export interface ModeScore {
-  mode: SchemaMode;
-  category: 'child' | 'coping' | 'parent' | 'healthy';
-  rawScore: number; // Sum of items per mode (variable item count)
-  activationLevel: 'Low' | 'Moderate' | 'High' | 'Dominant';
-  percentile: number;
-  interpretation: string;
-  typicalTriggers: string[];
-  typicalBehaviors: string[];
-}
-
-/**
- * Complete mode profile with category analysis
- */
-export interface ModeProfile {
-  scores: ModeScore[];
-  dominantMode: SchemaMode | null;
-  childModes: {
-    scores: ModeScore[];
-    dominantChild: SchemaMode | null;
-    interpretation: string;
-  };
-  copingModes: {
-    scores: ModeScore[];
-    dominantCoping: SchemaMode | null;
-    interpretation: string;
-  };
-  parentModes: {
-    scores: ModeScore[];
-    dominantParent: SchemaMode | null;
-    interpretation: string;
-  };
-  healthyAdult: {
-    score: ModeScore;
-    interpretation: string;
-    strengthLevel: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed';
-  };
-  overallBalance: string;
-  developmentalRecommendations: string[];
-}
 
 // ============================================================================
 // Question Banks
@@ -511,7 +444,7 @@ export function getAllModeQuestions(): Array<{
  * Severity bands: None (<10), Low (10-14), Medium (15-19), High (20-24), Very High (25-30)
  * Active threshold: ≥15
  */
-function calculateSchemaScore(
+export function calculateSchemaScore(
   schema: SchemaName,
   domain: SchemaDomain,
   responses: number[]
@@ -548,7 +481,7 @@ function calculateSchemaScore(
 /**
  * Generate interpretation text for schema score
  */
-function generateSchemaInterpretation(
+export function generateSchemaInterpretation(
   schema: SchemaName,
   severity: 'None' | 'Low' | 'Medium' | 'High' | 'Very High',
   rawScore: number
@@ -797,7 +730,7 @@ export function aggregateDomains(schemaScores: SchemaScore[]): DomainAnalysis[] 
  * Calculate mode score from Likert (1-6) responses
  * Activation levels: Low (<25th %), Moderate (25-50th %), High (50-75th %), Dominant (>75th %)
  */
-function calculateModeScore(
+export function calculateModeScore(
   mode: SchemaMode,
   category: 'child' | 'coping' | 'parent' | 'healthy',
   responses: number[]
@@ -831,7 +764,7 @@ function calculateModeScore(
 /**
  * Generate interpretation for mode score
  */
-function generateModeInterpretation(
+export function generateModeInterpretation(
   mode: SchemaMode,
   level: 'Low' | 'Moderate' | 'High' | 'Dominant',
   category: 'child' | 'coping' | 'parent' | 'healthy'
@@ -859,7 +792,7 @@ function generateModeInterpretation(
 /**
  * Get typical triggers and behaviors for each mode
  */
-function getModeTriggersBehaviors(mode: SchemaMode): { triggers: string[]; behaviors: string[] } {
+export function getModeTriggersBehaviors(mode: SchemaMode): { triggers: string[]; behaviors: string[] } {
   const modePatterns: Record<SchemaMode, { triggers: string[]; behaviors: string[] }> = {
     'vulnerable-child': {
       triggers: ['Rejection or criticism', 'Being alone', 'Perceived abandonment', 'Overwhelming tasks', 'Lack of support'],
@@ -1041,7 +974,7 @@ export function generateModeProfile(modeScores: ModeScore[]): ModeProfile {
 /**
  * Generate overall balance narrative
  */
-function generateOverallBalance(
+export function generateOverallBalance(
   healthyScore: ModeScore,
   childScores: ModeScore[],
   copingScores: ModeScore[],
@@ -1074,7 +1007,7 @@ function generateOverallBalance(
 /**
  * Generate developmental recommendations based on mode profile
  */
-function generateModeRecommendations(
+export function generateModeRecommendations(
   healthyScore: ModeScore,
   dominantChild: SchemaMode | null,
   dominantCoping: SchemaMode | null,
@@ -1915,23 +1848,17 @@ export function getTestItemCount(testId: SchemaTestId): number {
 // EMSA Scoring Functions
 // ============================================================================
 
-import type {
-  SchemaScore,
-  DomainAnalysis,
-  SchemaSeverityLevel
-} from '../types';
-
 /**
  * Calculate severity level based on schema score
  * @param score - Sum of 5 Likert items (range: 5-30)
  * @returns Severity level classification
  */
 function calculateSeverityLevel(score: number): SchemaSeverityLevel {
-  if (score <= 10) return 'not-present';
-  if (score <= 14) return 'mild';
-  if (score <= 20) return 'moderate';
-  if (score <= 25) return 'strong';
-  return 'very-strong';
+  if (score <= 10) return 'None';
+  if (score <= 14) return 'Low';
+  if (score <= 20) return 'Medium';
+  if (score <= 25) return 'High';
+  return 'Very High';
 }
 
 /**
@@ -1939,15 +1866,15 @@ function calculateSeverityLevel(score: number): SchemaSeverityLevel {
  */
 function getSeverityDescription(severity: SchemaSeverityLevel): string {
   switch (severity) {
-    case 'not-present':
+    case 'None':
       return 'Not Present';
-    case 'mild':
+    case 'Low':
       return 'Mild';
-    case 'moderate':
+    case 'Medium':
       return 'Moderate';
-    case 'strong':
+    case 'High':
       return 'Strong';
-    case 'very-strong':
+    case 'Very High':
       return 'Very Strong';
   }
 }
@@ -2001,15 +1928,40 @@ export function calculateEMSAScores(answers: SchemaTestResponse[]): SchemaScore[
     const item = EMSA_90_ITEMS.find(i => i.schemaName === schemaName);
     const domain = item!.domain;
 
-    const interpretation = `${schemaName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}: ${getSeverityDescription(severity)} (Score: ${score}/30)`;
+    // Get detailed info
+    const schemaItems = EMSA_90_ITEMS.filter(i => i.schemaName === schemaName);
+    const questionIds = schemaItems.map(i => i.id);
+    
+    // Build detailed responses
+    const detailedResponses = schemaItems.map(item => {
+      const answer = answers.find(a => a.questionId === item.id);
+      return {
+        questionId: item.id,
+        questionText: item.text,
+        response: (answer?.response as number) || 0
+      };
+    });
+
+    // Calculate derived metrics
+    const averageScore = score / 5;
+    const normalizedScore = (score - 5) / (30 - 5); // 0-1 scale
 
     scores.push({
+      schemaName,
       name: schemaName,
       domain,
+      rawScore: score,
       score,
+      normalizedScore,
       severity,
       meetsThreshold,
-      interpretation
+      isActive: meetsThreshold,
+      interpretation,
+      questionIds,
+      responses: detailedResponses,
+      averageScore,
+      description: `Schema: ${schemaName}`, // Placeholder, ideal would be from metadata
+      triggers: []
     });
   });
 
@@ -2036,15 +1988,33 @@ export function calculateDomainAnalyses(schemaScores: SchemaScore[]): DomainAnal
   
   domainGroups.forEach((schemas, domain) => {
     const totalScore = schemas.reduce((sum, s) => sum + s.score, 0);
-    const dominantSchemas = schemas.filter(s => s.meetsThreshold).map(s => s.name);
+    const activeSchemas = schemas.filter(s => s.meetsThreshold);
+    const dominantSchemas = activeSchemas.map(s => s.schemaName); // Use schemaName for correct type
     
-    let interpretation = `${getDomainLabel(domain)}: `;
+    // Calculate additional metrics
+    const maxPossibleScore = schemas.length * 30;
+    const normalizedDomainScore = totalScore / maxPossibleScore;
+    const aggregateScore = totalScore;
+    
+    // Determine dominant schema (highest score)
+    const sortedSchemas = [...schemas].sort((a, b) => b.score - a.score);
+    const dominantSchema = sortedSchemas[0].schemaName;
+    
+    // Determine domain severity
+    const avgScore = totalScore / schemas.length;
+    let domainSeverity: SchemaSeverity = 'None';
+    if (avgScore > 10) domainSeverity = 'Low';
+    if (avgScore > 14) domainSeverity = 'Medium';
+    if (avgScore > 20) domainSeverity = 'High';
+    if (avgScore > 25) domainSeverity = 'Very High';
+
+    const prevalence = activeSchemas.length / schemas.length;
+
+    let interpretation = `${getDomainLabel(domain)}: ${getSeverityDescription(domainSeverity)}. `;
     if (dominantSchemas.length === 0) {
       interpretation += 'No significant schemas detected in this domain.';
-    } else if (dominantSchemas.length === 1) {
-      interpretation += `1 schema meets threshold (${dominantSchemas[0]}).`;
     } else {
-      interpretation += `${dominantSchemas.length} schemas meet threshold.`;
+      interpretation += `${dominantSchemas.length} schemas active.`;
     }
 
     analyses.push({
@@ -2052,8 +2022,16 @@ export function calculateDomainAnalyses(schemaScores: SchemaScore[]): DomainAnal
       domainLabel: getDomainLabel(domain),
       totalScore,
       schemasInDomain: schemas,
-      interpretation,
-      dominantSchemas
+      activeSchemas,
+      aggregateScore,
+      normalizedDomainScore,
+      dominantSchema,
+      dominantSchemas,
+      domainSeverity,
+      interpretation: interpretation,
+      insights: [interpretation], // Minimal placeholder
+      coreThemes: dominantSchemas, // Placeholder
+      prevalence
     });
   });
 
@@ -2172,6 +2150,9 @@ Return ONLY the JSON object, no other text.`;
     // Build complete result with EMSA data
     const result: SchemaTestResult = {
       testId: 'core-schema',
+      status: 'completed',
+      responses: answers,
+      responseCount: answers.length,
       completedAt: new Date().toISOString(),
       schemaScores,
       domainAnalyses,
@@ -2386,7 +2367,7 @@ Return ONLY the JSON object, no other text.`;
 // Narrative Generation Helpers
 // ============================================================================
 
-function generateEMSNarrative(
+export function generateEMSNarrative(
   schemaScores: SchemaScore[],
   domainAnalyses: DomainAnalysis[],
   activeSchemas: SchemaScore[]
@@ -2435,7 +2416,7 @@ It's worth noting that schemas can become activated during periods of stress, re
   return narrative;
 }
 
-function generateModeNarrative(profile: ModeProfile): string {
+export function generateModeNarrative(profile: ModeProfile): string {
   let narrative = `Your Schema Mode assessment provides a comprehensive picture of the emotional states you tend to inhabit. `;
 
   narrative += `Your Healthy Adult mode is ${profile.healthyAdult.strengthLevel.toLowerCase()}. ${profile.healthyAdult.interpretation} `;
@@ -2467,7 +2448,7 @@ function generateModeNarrative(profile: ModeProfile): string {
 // Recommendation Helpers
 // ============================================================================
 
-function generateEMSPracticeRecommendations(
+export function generateEMSPracticeRecommendations(
   activeSchemas: SchemaScore[],
   domainAnalyses: DomainAnalysis[]
 ): Array<{ practiceId: string; practiceName: string; rationale: string }> {
@@ -2526,7 +2507,7 @@ function generateEMSPracticeRecommendations(
   return recommendations.slice(0, 5); // Return top 5
 }
 
-function generateEMSMindToolRecommendations(
+export function generateEMSMindToolRecommendations(
   activeSchemas: SchemaScore[]
 ): Array<{ toolName: string; focus: string; reason: string }> {
   const recommendations: Array<{ toolName: string; focus: string; reason: string }> = [];
@@ -2552,7 +2533,7 @@ function generateEMSMindToolRecommendations(
   return recommendations;
 }
 
-function generateModePracticeRecommendations(
+export function generateModePracticeRecommendations(
   profile: ModeProfile
 ): Array<{ practiceId: string; practiceName: string; rationale: string }> {
   const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
@@ -2614,7 +2595,7 @@ function generateModePracticeRecommendations(
   return recommendations.slice(0, 5);
 }
 
-function generateModeMindToolRecommendations(
+export function generateModeMindToolRecommendations(
   profile: ModeProfile
 ): Array<{ toolName: string; focus: string; reason: string }> {
   const recommendations: Array<{ toolName: string; focus: string; reason: string }> = [];

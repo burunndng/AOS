@@ -140,7 +140,7 @@ export const SubjectObjectSessionSchema = z.object({
   origin: z.string(),
   cost: z.string(),
   firstObservation: z.string(),
-  dailyTracking: z.record(z.string()),
+  dailyTracking: z.record(z.string(), z.any()),
   reviewInsights: z.string(),
   integrationShift: z.string(),
   ongoingPracticePlan: z.array(z.string()),
@@ -354,7 +354,7 @@ export const ShadowSessionResultSchema = z.object({
   exerciseName: z.string(),
   exercisePhase: z.string(),
   createdAt: z.string(),
-  userEntry: z.record(z.union([z.string(), z.number()])),
+  userEntry: z.record(z.string(), z.union([z.string(), z.number()])),
   normalizedEntry: z.string(),
   guideReflection: z.string(),
   crisisLevel: z.enum(['low', 'medium', 'high', 'crisis']),
@@ -420,7 +420,7 @@ export const PlanHistoryEntrySchema = z.object({
 
 export const PlanHistoryArraySchema = z.array(PlanHistoryEntrySchema);
 
-export const PlanProgressByDaySchema = z.record(z.object({
+export const PlanProgressByDaySchema = z.record(z.string(), z.object({
   completed: z.number(),
   skipped: z.number(),
   total: z.number(),
@@ -475,11 +475,11 @@ export const AllPracticeSchema = z.union([PracticeSchema, CustomPracticeSchema])
 export const PracticeStackSchema = z.array(AllPracticeSchema);
 
 // Notes Schemas
-export const PracticeNotesSchema = z.record(z.string());
-export const DailyNotesSchema = z.record(z.string());
+export const PracticeNotesSchema = z.record(z.string(), z.string());
+export const DailyNotesSchema = z.record(z.string(), z.string());
 
 // Completion History Schema
-export const CompletionHistorySchema = z.record(z.array(z.string()));
+export const CompletionHistorySchema = z.record(z.string(), z.array(z.string()));
 
 // AQAL Report Schema
 export const AqalReportDataSchema = z.object({
@@ -501,7 +501,7 @@ export const AqalReportDataSchema = z.object({
 });
 
 // Journey Progress Schema
-export const JourneyProgressSchema = z.record(z.object({
+export const JourneyProgressSchema = z.record(z.string(), z.object({
   completedSteps: z.array(z.string()),
   currentStep: z.string().optional(),
   lastCompletedDate: z.string().optional(),
