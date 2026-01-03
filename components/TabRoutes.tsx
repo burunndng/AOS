@@ -49,9 +49,9 @@ interface TabRoutesProps {
   attachmentAssessmentHistory: AttachmentAssessmentSession[];
   // Tracker
   completedToday: Record<string, boolean>;
-  togglePracticeCompletion: (id: string, date: string) => void;
+  togglePracticeCompletion: (id: string) => void;
   dailyNotes: Record<string, string>;
-  updateDailyNote: (date: string, note: string) => void;
+  updateDailyNote: (practiceId: string, note: string) => void;
   findModuleKey: (practiceId: string) => ModuleKey | null;
   // Streaks
   completionHistory: Record<string, string[]>;
