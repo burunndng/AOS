@@ -1,6 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { X } from 'lucide-react';
-import { Practice, CustomPractice } from '../types.ts';
+import { Practice, CustomPractice, ModuleKey } from '../types.ts';
 import ModalLoadingFallback from './shared/LoadingFallback.tsx';
 import TabLoadingFallback from './shared/LoadingFallback.tsx';
 import FlabbergasterPortal from './shared/FlabbergasterPortal.tsx';
@@ -16,6 +16,7 @@ const CustomPracticeModal = lazy(() => import('./modals/CustomPracticeModal.tsx'
 const GuidedPracticeGenerator = lazy(() => import('./modals/GuidedPracticeGenerator.tsx'));
 const EnergyWorkGuideModal = lazy(() => import('./modals/EnergyWorkGuideModal.tsx'));
 const AuthPage = lazy(() => import('../src/pages/AuthPage'));
+const ExportDataWizard = lazy(() => import('./wizards/ExportDataWizard.tsx'));
 
 interface ModalRoutesProps {
   // Info Modal
@@ -64,11 +65,15 @@ interface ModalRoutesProps {
   isVideoGameOpen: boolean;
   setIsVideoGameOpen: (isOpen: boolean) => void;
 
+  // Export Wizard
+  isExportWizardOpen: boolean;
+  setIsExportWizardOpen: (isOpen: boolean) => void;
+
   // Event handlers
   addToStack: (practice: Practice) => void;
   handleExplainPractice: (practice: Practice) => void;
-  handlePersonalizePractice: (practice: CustomPractice) => void;
-  handleSaveCustomPractice: (practice: CustomPractice) => void;
+  handlePersonalizePractice: (practiceId: string, personalizedSteps: string[]) => void;
+  handleSaveCustomPractice: (practice: CustomPractice, module: ModuleKey) => void;
 
   // Data
   userId: string;
@@ -101,6 +106,8 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
     setIsGeometricGameOpen,
     isVideoGameOpen,
     setIsVideoGameOpen,
+    isExportWizardOpen,
+    setIsExportWizardOpen,
     addToStack,
     handleExplainPractice,
     handlePersonalizePractice,
@@ -144,6 +151,7 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
             userId={userId}
             practice={customizationModalPractice}
             onClose={() => setCustomizationModalPractice(null)}
+<<<<<<< HEAD
             onSave={(id, steps) => {
               handlePersonalizePractice({
                 ...customizationModalPractice,
@@ -151,6 +159,11 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
                 module: (customizationModalPractice as any).module || 'body',
                 how: steps
               });
+=======
+            onSave={(practiceId, personalizedSteps) => {
+              handlePersonalizePractice(practiceId, personalizedSteps);
+              setCustomizationModalPractice(null);
+>>>>>>> ba6ba5d (Implement data export wizard, fix library types, and refine practice management)
             }}
           />
         </Suspense>
@@ -262,6 +275,16 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
         ]}
         title="Second Minigame (Coming Soon)"
       />
+
+      {/* Export Data Wizard */}
+      {isExportWizardOpen && (
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <ExportDataWizard
+            isOpen={isExportWizardOpen}
+            onClose={() => setIsExportWizardOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 });

@@ -2533,3 +2533,19 @@ export interface BaseWizardSession {
   [key: string]: any; // Allow wizard-specific fields
 }
 
+/**
+ * Library Video - Resource for the Library tab
+ */
+export interface LibraryVideo {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  category: 'theory' | 'mind' | 'emotions' | 'practice';
+  domain: 'Mind' | 'Body' | 'Shadow' | 'Spirit' | 'Theory';
+  duration?: string;
+  thumbnail?: string;
+  symbol: string;
+}
+
+

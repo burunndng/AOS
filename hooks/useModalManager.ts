@@ -4,8 +4,8 @@ import { Practice, ShadowSessionResult } from '../types';
 
 export function useModalManager() {
   const [infoModalPractice, setInfoModalPractice] = useState<Practice | null>(null);
-  const [explanationModal, setExplanationModal] = useState<{ isOpen: boolean; title: string; explanation: string }>({ 
-    isOpen: false, title: '', explanation: '' 
+  const [explanationModal, setExplanationModal] = useState<{ isOpen: boolean; title: string; explanation: string }>({
+    isOpen: false, title: '', explanation: ''
   });
   const [customizationModalPractice, setCustomizationModalPractice] = useState<Practice | null>(null);
   const [isCustomPracticeModalOpen, setIsCustomPracticeModalOpen] = useState(false);
@@ -33,6 +33,8 @@ export function useModalManager() {
     }
   };
 
+  const [isExportWizardOpen, setIsExportWizardOpen] = useState(false);
+
   return {
     infoModalPractice, setInfoModalPractice,
     explanationModal, setExplanationModal,
@@ -41,7 +43,8 @@ export function useModalManager() {
     isGuidedPracticeGeneratorOpen, setIsGuidedPracticeGeneratorOpen,
     isEnergyWorkGuideOpen, setIsEnergyWorkGuideOpen,
     viewingShadowSession, setViewingShadowSession,
-    
+    isExportWizardOpen, setIsExportWizardOpen,
+
     // Easter Eggs
     isFlabbergasterPortalOpen, setIsFlabbergasterPortalOpen,
     hasUnlockedFlabbergaster, setHasUnlockedFlabbergaster,
