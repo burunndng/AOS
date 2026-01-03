@@ -438,11 +438,13 @@ export interface IntegratedInsight {
     practiceId: string;
     practiceName: string;
     rationale: string;
+    microHabit?: string;
   }[];
   suggestedNextSteps: {
     practiceId: string;
     practiceName: string;
     rationale: string;
+    microHabit?: string;
   }[];
   dateCreated: string;
   status: 'pending' | 'addressed';
@@ -1570,6 +1572,7 @@ export interface PracticeRecommendation {
   sequenceGuidance?: string; // When to start (e.g., "Week 2, after 1 Polarity session")
   expectedBenefits?: string; // Expected benefits from this practice
   integrationTips?: string; // Tips for integrating with existing practices
+  microHabit?: string; // A <2 minute version of the practice for easy adoption
 }
 
 export interface PracticeAdjustment {

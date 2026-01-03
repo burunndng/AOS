@@ -262,28 +262,40 @@ EMOTIONAL TONE GUIDANCE:
 
   basePrompt += `
 
+## RECOMMENDATION QUALITY BAR
+- **BANNED (Vague):** "Do shadow work." or "Practice self-compassion."
+- **BETTER:** "Journal about your inner critic for 10 minutes."
+- **EXCELLENT (Required):** "Dialog with the 'Perfectionist' part specifically when you feel the chest tightness mentioned in Session #12."
+- **Micro-Habit:** Every recommendation must include a <2 minute version (e.g., "Take one conscious breath when opening email").
+
+## ADAPTIVE GRADIENT (The Soundness Protocol)
+- **Low Data/New User:** Stick to "Low-Stakes Exploration." Recommend grounding, noticing, and gentle naming. Do not suggest intense shadow work yet.
+- **Low Compliance:** Prioritize the **Micro-Habit** as the primary goal. "Success" = doing the 2-minute version.
+- **High Data/High Compliance:** Move to "Structural Work." Suggest integrated practices that challenge the user's current developmental stage.
+- **SOUNDNESS OVER DEPTH:** If the session report is minimal or vague, reflect that back: "This session was brief, but I noticed a hint of X. We can explore this deeper in future work."
+
 Please analyze this session and provide:
 
 1. DETECTED PATTERN (1-2 sentences): What core pattern or insight emerged from this session?
 
 2. SHADOW WORK RECOMMENDATIONS (reflection/inquiry practices to understand the pattern deeper):
    - List 2-3 shadow work practices that would help explore this pattern
-   - For each: [Practice Name] | Rationale: [why it helps]
+   - For each: [Practice Name] | Rationale: [Specific link to session data] | Micro-Habit: [Tiny version]
 
 3. NEXT STEPS (action practices to work with this pattern):
    - List 2-3 action practices that would help move forward
-   - For each: [Practice Name] | Rationale: [why it helps]
+   - For each: [Practice Name] | Rationale: [Specific link to session data] | Micro-Habit: [Tiny version]
 
 Format your response EXACTLY as:
 PATTERN: [detected pattern]
 ---
 SHADOW WORK:
-- [Practice Name] | Rationale: [rationale]
-- [Practice Name] | Rationale: [rationale]
+- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
+- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
 ---
 NEXT STEPS:
-- [Practice Name] | Rationale: [rationale]
-- [Practice Name] | Rationale: [rationale]`;
+- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
+- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]`;
 
   return basePrompt;
 }
@@ -332,17 +344,19 @@ function parseInsightResponse(
 function parsePracticeRecommendations(
   text: string,
   availablePractices: Array<{ id: string; name: string }>
-): Array<{ practiceId: string; practiceName: string; rationale: string }> {
-  const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
+): Array<{ practiceId: string; practiceName: string; rationale: string; microHabit?: string }> {
+  const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string; microHabit?: string }> = [];
 
   // Split by lines that start with - or •
   const lines = text.split('\n').filter((line) => /^[\s]*[-•]/.test(line));
 
   for (const line of lines) {
-    const match = line.match(/^[\s]*[-•]\s*(.+?)\s*\|\s*Rationale:\s*(.+)$/i);
+    // Regex matches: Name | Rationale: ... | Micro-Habit: ... (optional)
+    const match = line.match(/^[\s]*[-•]\s*(.+?)\s*\|\s*Rationale:\s*(.+?)(?:\s*\|\s*Micro-Habit:\s*(.+))?$/i);
     if (match) {
       const practiceName = match[1].trim();
       const rationale = match[2].trim();
+      const microHabit = match[3] ? match[3].trim() : undefined;
 
       // Find matching practice by name
       const practice = availablePractices.find((p) =>
@@ -355,6 +369,7 @@ function parsePracticeRecommendations(
           practiceId: practice.id,
           practiceName: practice.name,
           rationale,
+          microHabit,
         });
       }
     }
