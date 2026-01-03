@@ -4,8 +4,8 @@ import { JourneyProgress } from '../../types.ts';
 import LearningCard from '../shared/LearningCard.tsx';
 import { TabShell } from '../shared/TabShell';
 import {
-  ChevronLeft, ChevronRight, Compass, Brain, Sparkles, Moon,
-  Map, Heart, Network, ArrowRight, Award, CheckCircle2
+  ChevronLeft, ChevronRight, Compass, ArrowRight, Award, CheckCircle2, Lock, Unlock,
+  Triangle, Square, Hexagon, Star, Moon, Octagon
 } from 'lucide-react';
 
 interface JourneyTabProps {
@@ -14,27 +14,26 @@ interface JourneyTabProps {
 }
 
 const getRegionIcon = (regionId: string, size = 24) => {
-  const iconProps = { size, strokeWidth: 1.8 };
+  const iconProps = { size, strokeWidth: 1.5 };
   switch (regionId) {
     case 'core':
-      return <Map {...iconProps} className="text-purple-400" />;
+      return <Triangle {...iconProps} className="text-purple-400 rotate-180" />; // Inverted triangle = water/descent or just stable base
     case 'body':
-      return <Heart {...iconProps} className="text-orange-500" />;
+      return <Square {...iconProps} className="text-orange-400 rotate-45" />; // Diamond/Earth
     case 'mind':
-      return <Brain {...iconProps} className="text-cyan-400" />;
+      return <Hexagon {...iconProps} className="text-cyan-400" />;
     case 'spirit':
-      return <Sparkles {...iconProps} className="text-yellow-400" />;
+      return <Star {...iconProps} className="text-yellow-400" />;
     case 'shadow':
-      return <Moon {...iconProps} className="text-purple-400" />;
+      return <Moon {...iconProps} className="text-indigo-400" />; // Eclipse not in standard set, Moon is best proxy for shadow
     case 'integral':
-      return <Network {...iconProps} className="text-emerald-400" />;
+      return <Octagon {...iconProps} className="text-emerald-400" />;
     default:
-      return <Compass {...iconProps} className="text-slate-300" />;
+      return <Compass {...iconProps} className="text-slate-400" />;
   }
 };
 
 export default function JourneyTab({ journeyProgress, updateJourneyProgress }: JourneyTabProps) {
-  // Fix for Stale Closure Bug: Keep a ref to the latest progress
   const progressRef = useRef(journeyProgress);
   useEffect(() => {
     progressRef.current = journeyProgress;
@@ -52,27 +51,24 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
 
   const currentCard = currentRegion?.cards[selectedCardIndex];
 
-  // Restore card index when region changes (resume where you left off if possible)
+  // Restore card index when region changes
   useEffect(() => {
     if (!currentRegion) return;
-
     const savedCardId = progressRef.current.currentCard;
     if (!savedCardId) {
       setSelectedCardIndex(0);
       return;
     }
-
-    // Only restore index if the saved card belongs to the CURRENT region
     const idx = currentRegion.cards.findIndex((c) => c.id === savedCardId);
     if (idx >= 0) {
       setSelectedCardIndex(idx);
     } else {
-      setSelectedCardIndex(0); // Default to start if switching to a new region
+      setSelectedCardIndex(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentRegion?.id]);
 
-  // Safe autosave: only patch currentRegion/currentCard onto the latest progress snapshot
+  // Safe autosave
   useEffect(() => {
     const latest = progressRef.current;
     const next = {
@@ -80,10 +76,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
       currentRegion: selectedRegion,
       currentCard: currentCard?.id,
     };
-
-    // Avoid unnecessary writes
     if (next.currentRegion === latest.currentRegion && next.currentCard === latest.currentCard) return;
-
     updateJourneyProgress(next);
   }, [selectedRegion, currentCard?.id, updateJourneyProgress]);
 
@@ -91,14 +84,12 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (!currentRegion) return;
-
       if (e.key === 'ArrowLeft' && selectedCardIndex > 0) {
         setSelectedCardIndex((i) => i - 1);
       } else if (e.key === 'ArrowRight' && selectedCardIndex < currentRegion.cards.length - 1) {
         setSelectedCardIndex((i) => i + 1);
       }
     };
-
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [selectedCardIndex, currentRegion]);
@@ -124,13 +115,11 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
     const region = currentRegion;
     if (!card || !region) return;
 
-    // 1. Mark complete in local state ref immediately (optimistic)
     const newCompletedCards = [...progressRef.current.completedCards];
     if (!newCompletedCards.includes(card.id)) {
       newCompletedCards.push(card.id);
     }
 
-    // 2. Check for region completion
     const regionCardsIds = region.cards.map(c => c.id);
     const isRegionComplete = regionCardsIds.every(id => newCompletedCards.includes(id));
     
@@ -142,15 +131,11 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
       if (!newEarnedBadges.includes(badgeId)) {
         newEarnedBadges.push(badgeId);
       }
-      
-      // Unlock next region logic (optional, but good for flow)
-      // Here we just ensure current is marked visited
       if (!newVisitedRegions.includes(selectedRegion)) {
         newVisitedRegions.push(selectedRegion);
       }
     }
 
-    // 3. Update Global State ONCE
     updateJourneyProgress({
       ...progressRef.current,
       completedCards: newCompletedCards,
@@ -158,9 +143,8 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
       visitedRegions: newVisitedRegions
     });
 
-    // 4. Auto-advance (UX)
     if (selectedCardIndex < region.cards.length - 1) {
-      setTimeout(() => setSelectedCardIndex((i) => i + 1), 800); // Slight delay for satisfaction
+      setTimeout(() => setSelectedCardIndex((i) => i + 1), 800);
     }
   };
 
@@ -185,114 +169,118 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
   return (
     <TabShell
       tab="journey"
-      subtitle="Master the Integral Operating System (AQAL) through bite-sized microlearning."
+      subtitle="Master the Integral Operating System (AQAL) through structured microlearning modules."
     >
-      <div className="space-y-8 animate-fade-in">
+      <div className="space-y-12 animate-fade-in pb-20">
 
-        {/* Overall Progress */}
-        <div
-          className="bg-neutral-900/50 backdrop-blur-sm border border-neutral-800/50 rounded-xl p-6 md:p-8"
-          style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.05)' }}
-        >
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
-            <div>
-              <h3 className="text-lg font-semibold text-slate-300 mb-2">Course Progress</h3>
-              <p className="text-sm text-slate-400">
-                Regions completed: {regionsCompleted}/6
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="text-4xl md:text-5xl font-display font-bold bg-gradient-to-r from-purple-400 to-emerald-400 bg-clip-text text-transparent">
-                {Math.round(totalProgress)}%
+        {/* TOP DASHBOARD: Progress & Status */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Progress Card */}
+          <div className="lg:col-span-2 bg-gradient-to-br from-slate-900/80 to-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-8 relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-blue-500/5 opacity-50 group-hover:opacity-100 transition-opacity duration-700" />
+            
+            <div className="relative z-10 flex flex-col h-full justify-between">
+              <div className="flex justify-between items-start mb-8">
+                <div>
+                  <h3 className="text-xl font-display font-bold text-white mb-1">Curriculum Progress</h3>
+                  <p className="text-slate-400 text-sm">Integral Theory Fundamentals</p>
+                </div>
+                <div className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
+                  {regionsCompleted}/6 Modules
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-end justify-between">
+                  <span className="text-4xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">
+                    {Math.round(totalProgress)}%
+                  </span>
+                  <span className="text-sm text-slate-500 mb-1">Mastery</span>
+                </div>
+                <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-emerald-500 transition-all duration-1000 ease-out rounded-full"
+                    style={{ width: `${totalProgress}%` }}
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="w-full h-3 bg-neutral-700/50 rounded-full overflow-hidden border border-neutral-700/70 mb-6">
-            <div
-              className="h-full bg-gradient-to-r from-purple-600 via-blue-500 to-emerald-500 transition-all duration-700 rounded-full"
-              style={{ width: `${totalProgress}%`, boxShadow: '0 0 24px rgba(52, 211, 153, 0.2)' }}
-            />
+          {/* Current Status Card */}
+          <div className="bg-slate-900/60 backdrop-blur-md border border-white/5 rounded-2xl p-8 flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-500" />
+            {currentRegion ? (
+              <>
+                <div className="mb-4 p-4 rounded-full bg-slate-800/50 border border-white/5 shadow-inner">
+                  {getRegionIcon(currentRegion.id, 32)}
+                </div>
+                <h4 className="text-lg font-bold text-slate-200 mb-1">Current Focus</h4>
+                <p className="text-purple-300 font-medium">{currentRegion.name}</p>
+              </>
+            ) : (
+              <div className="text-slate-500">Select a module to begin</div>
+            )}
           </div>
-
-          {regionsCompleted > 0 ? (
-            <div className="space-y-3">
-              <p className="text-sm font-semibold text-slate-400 uppercase tracking-wide">Certifications Earned</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {journeyProgress.earnedBadges.map((badgeId, idx) => {
-                  const badge = journeyBadges[badgeId as keyof typeof journeyBadges];
-                  if (!badge) return null;
-                  return (
-                    <div
-                      key={badgeId}
-                      className="flex items-center gap-3 p-3 bg-neutral-800/40 border border-neutral-700/50 rounded-lg group hover:border-emerald-500/30 transition-colors"
-                      style={{ animationDelay: `${idx * 50}ms` }}
-                    >
-                      <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500/20 to-blue-500/10 flex items-center justify-center border border-emerald-500/30 group-hover:border-emerald-500/50">
-                        <CheckCircle2 size={18} className="text-emerald-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-slate-200 text-sm truncate">{badge.name}</div>
-                        <div className="text-xs text-slate-500 line-clamp-1">{badge.description}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="p-6 bg-neutral-800/30 border border-neutral-700/50 rounded-lg text-center">
-              <Compass size={32} className="mx-auto mb-3 text-slate-400" />
-              <h4 className="text-slate-200 font-semibold mb-1">Begin with "The Core Map"</h4>
-              <p className="text-slate-400 text-sm">
-                Understand the vocabulary before diving into practices.
-              </p>
-            </div>
-          )}
         </div>
 
-        {/* Region Navigation */}
-        <div className="space-y-3 mb-8">
-          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide px-1">Learning Modules</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {journeyRegions.map((region) => {
+        {/* MODULE NAVIGATION GRID */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-2">
+            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Learning Modules</h3>
+            <span className="text-xs text-slate-600">AQAL Framework</span>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            {journeyRegions.map((region, idx) => {
               const isActive = region.id === selectedRegion;
-              const regionCompleted = journeyProgress.earnedBadges.includes(`${region.id}-complete`);
-              const regionCardsDone = region.cards.filter((c) => journeyProgress.completedCards.includes(c.id));
-              const pct = (regionCardsDone.length / region.cards.length) * 100;
+              const isCompleted = journeyProgress.earnedBadges.includes(`${region.id}-complete`);
+              const isLocked = idx > 0 && !journeyProgress.earnedBadges.includes(`${journeyRegions[idx-1].id}-complete`) && !journeyProgress.visitedRegions.includes(region.id);
+              
+              // Uncomment this line to enforce sequential unlocking if desired, currently allowing exploration
+              // const isDisabled = isLocked; 
+              const isDisabled = false; 
 
               return (
                 <button
                   key={region.id}
                   onClick={() => {
-                    setSelectedRegion(region.id);
-                    setSelectedCardIndex(0);
+                    if (!isDisabled) {
+                      setSelectedRegion(region.id);
+                      setSelectedCardIndex(0);
+                    }
                   }}
-                  className={`relative p-4 sm:p-5 rounded-lg border transition-all duration-200 overflow-hidden group text-left ${
+                  disabled={isDisabled}
+                  className={`relative p-5 rounded-xl border text-left transition-all duration-300 group ${
                     isActive
-                      ? 'border-purple-500/60 bg-gradient-to-br from-neutral-800/90 to-neutral-900/50 shadow-lg shadow-purple-500/10'
-                      : 'border-neutral-700/50 bg-neutral-800/30 hover:border-neutral-600/70 hover:bg-neutral-800/50'
+                      ? 'bg-slate-800 border-purple-500/50 ring-1 ring-purple-500/20 shadow-lg shadow-purple-900/20'
+                      : isDisabled
+                        ? 'bg-slate-900/20 border-slate-800/50 opacity-60 cursor-not-allowed'
+                        : 'bg-slate-900/40 border-slate-800/60 hover:bg-slate-800/60 hover:border-slate-700'
                   }`}
                 >
-                  <div className="relative z-10 flex flex-col items-center sm:items-start text-center sm:text-left space-y-3">
-                    <div className="flex w-full justify-between items-start">
-                      <div className={`transition-all duration-200 ${isActive ? 'scale-110' : 'group-hover:scale-105'}`}>
-                        {getRegionIcon(region.id, 24)}
+                  <div className="flex flex-col h-full justify-between gap-4">
+                    <div className="flex justify-between items-start">
+                      <div className={`p-2 rounded-lg transition-colors ${isActive ? 'bg-slate-700/50' : 'bg-slate-800/50 group-hover:bg-slate-700/50'}`}>
+                        {getRegionIcon(region.id, 20)}
                       </div>
-                      {regionCompleted && <CheckCircle2 size={16} className="text-emerald-400" />}
+                      {isCompleted ? (
+                        <CheckCircle2 size={18} className="text-emerald-500" />
+                      ) : isDisabled ? (
+                        <Lock size={16} className="text-slate-600" />
+                      ) : (
+                        <div className="w-4 h-4 rounded-full border-2 border-slate-700 group-hover:border-slate-500 transition-colors" />
+                      )}
                     </div>
-
-                    <div className="min-w-0 flex-1 w-full">
-                      <h4 className={`text-xs sm:text-sm font-semibold line-clamp-2 ${isActive ? 'text-white' : 'text-slate-300'}`}>
+                    
+                    <div>
+                      <h4 className={`text-sm font-semibold mb-1 ${isActive ? 'text-white' : 'text-slate-300 group-hover:text-slate-200'}`}>
                         {region.name}
                       </h4>
-                    </div>
-
-                    <div className="w-full space-y-1">
-                      <div className="h-1 bg-neutral-700/50 rounded-full overflow-hidden border border-neutral-700/30">
-                        <div
-                          className="h-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300"
-                          style={{ width: `${pct}%` }}
+                      <div className="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+                        <div 
+                          className={`h-full rounded-full transition-all duration-500 ${isCompleted ? 'bg-emerald-500' : 'bg-slate-600'}`}
+                          style={{ width: isCompleted ? '100%' : '0%' }}
                         />
                       </div>
                     </div>
@@ -303,162 +291,131 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
           </div>
         </div>
 
-        {/* Current Region Display */}
+        {/* ACTIVE LEARNING AREA */}
         {currentRegion && (
-          <div className="space-y-6">
-            <div
-              className="bg-neutral-900/50 backdrop-blur-sm border border-neutral-800/50 rounded-xl p-6 md:p-8"
-              style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.05)' }}
-            >
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-6">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-neutral-800/60 rounded-lg border border-neutral-700/70 flex-shrink-0">
-                      {getRegionIcon(currentRegion.id, 28)}
-                    </div>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold text-slate-100">
-                      {currentRegion.name}
-                    </h2>
-                  </div>
-                  <p className="text-slate-400 text-base md:text-lg leading-relaxed">
-                    {currentRegion.description}
-                  </p>
-                </div>
-
-                <div className="md:text-right flex-shrink-0">
-                  <div className="text-4xl md:text-5xl font-display font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    {Math.round(regionProgress)}%
-                  </div>
-                  <p className="text-sm text-slate-400 mt-1 font-medium">
-                    {currentRegion.cards.filter((c) => journeyProgress.completedCards.includes(c.id)).length}/{currentRegion.cards.length} cards
-                  </p>
-                </div>
-              </div>
+          <div className="relative min-h-[600px] flex flex-col gap-8">
+            
+            {/* Context Header */}
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <h2 className="text-3xl md:text-4xl font-display font-bold text-white tracking-tight">
+                {currentRegion.name}
+              </h2>
+              <p className="text-slate-400 text-lg leading-relaxed">
+                {currentRegion.description}
+              </p>
             </div>
 
-            {/* Card dots */}
-            {currentRegion.cards.length > 1 && (
-              <div className="flex items-center justify-center gap-2 mb-6">
-                {currentRegion.cards.map((card, idx) => (
+            {/* Pagination Dots */}
+            <div className="flex justify-center gap-2">
+              {currentRegion.cards.map((card, idx) => {
+                const isDone = journeyProgress.completedCards.includes(card.id);
+                const isCurrent = idx === selectedCardIndex;
+                return (
                   <button
                     key={card.id}
                     onClick={() => setSelectedCardIndex(idx)}
-                    className={`h-2 rounded-full transition-all ${
-                      idx === selectedCardIndex
-                        ? 'w-8 bg-purple-500'
-                        : journeyProgress.completedCards.includes(card.id)
-                        ? 'w-2 bg-emerald-500/60'
-                        : 'w-2 bg-slate-700'
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      isCurrent 
+                        ? 'w-8 bg-purple-500' 
+                        : isDone 
+                          ? 'w-2 bg-emerald-500/50 hover:bg-emerald-500' 
+                          : 'w-2 bg-slate-700 hover:bg-slate-600'
                     }`}
-                    aria-label={`Go to card ${idx + 1}: ${card.title}`}
-                    title={`${card.title}${journeyProgress.completedCards.includes(card.id) ? ' (completed)' : ''}`}
+                    aria-label={`Go to card ${idx + 1}`}
                   />
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
 
-            {/* Learning Card */}
-            {currentCard && (
-              <div key={currentCard.id} className="animate-fadeIn">
+            {/* Main Card Content */}
+            <div className="relative">
+              {/* Navigation Controls (Desktop: Side / Mobile: Bottom) */}
+              <div className="absolute top-1/2 -translate-y-1/2 left-0 -ml-4 xl:-ml-12 hidden lg:block z-20">
+                <button
+                  onClick={() => setSelectedCardIndex(Math.max(0, selectedCardIndex - 1))}
+                  disabled={selectedCardIndex === 0}
+                  className="p-3 rounded-full bg-slate-800/80 border border-white/10 text-slate-400 hover:text-white hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-xl backdrop-blur-sm"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+              </div>
+              
+              <div className="absolute top-1/2 -translate-y-1/2 right-0 -mr-4 xl:-mr-12 hidden lg:block z-20">
+                <button
+                  onClick={() => setSelectedCardIndex(Math.min(currentRegion.cards.length - 1, selectedCardIndex + 1))}
+                  disabled={selectedCardIndex === currentRegion.cards.length - 1}
+                  className="p-3 rounded-full bg-slate-800/80 border border-white/10 text-slate-400 hover:text-white hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-xl backdrop-blur-sm"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </div>
+
+              {currentCard && (
                 <LearningCard
                   card={currentCard}
                   isCompleted={journeyProgress.completedCards.includes(currentCard.id)}
                   onComplete={handleCardComplete}
                 />
-              </div>
-            )}
-
-            {/* Navigation */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 max-w-3xl mx-auto">
-              <button
-                onClick={handlePrevRegion}
-                disabled={journeyRegions.findIndex((r) => r.id === selectedRegion) === 0}
-                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-neutral-800/50 border border-neutral-700/50 rounded-lg hover:bg-neutral-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-slate-400 hover:text-white text-sm sm:text-base order-2 sm:order-1"
-              >
-                <ChevronLeft size={16} className="flex-shrink-0" /> <span className="hidden sm:inline">Previous</span> Module
-              </button>
-
-              <div className="flex items-center gap-2 sm:gap-3 order-1 sm:order-2">
-                <button
-                  onClick={() => setSelectedCardIndex((i) => Math.max(0, i - 1))}
-                  disabled={selectedCardIndex === 0}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed text-slate-400 hover:text-white"
-                  title="Previous card"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-
-                <div className="text-center px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg min-w-[80px]">
-                  <span className="text-white font-semibold">{selectedCardIndex + 1}</span>
-                  <span className="text-slate-500 mx-1">/</span>
-                  <span className="text-slate-400">{currentRegion.cards.length}</span>
-                </div>
-
-                <button
-                  onClick={() => setSelectedCardIndex((i) => Math.min(currentRegion.cards.length - 1, i + 1))}
-                  disabled={selectedCardIndex === currentRegion.cards.length - 1}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed text-slate-400 hover:text-white"
-                  title="Next card"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-
-              {selectedCardIndex < currentRegion.cards.length - 1 ? (
-                <button
-                  onClick={() => setSelectedCardIndex((i) => i + 1)}
-                  className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-purple-500/20 border border-purple-500/40 rounded-lg hover:bg-purple-500/30 transition-all text-purple-200 text-sm sm:text-base order-3"
-                >
-                  Next <span className="hidden sm:inline">Card</span> <ChevronRight size={16} className="flex-shrink-0" />
-                </button>
-              ) : (
-                <button
-                  onClick={handleNextRegion}
-                  disabled={journeyRegions.findIndex((r) => r.id === selectedRegion) === journeyRegions.length - 1}
-                  className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-emerald-500/20 border border-emerald-500/40 rounded-lg hover:bg-emerald-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-emerald-200 text-sm sm:text-base order-3"
-                >
-                  Next Module <ChevronRight size={16} className="flex-shrink-0" />
-                </button>
               )}
             </div>
 
-            {/* Completion Message */}
-            {regionProgress === 100 && (
-              <div
-                className="relative overflow-hidden rounded-xl p-8 md:p-12 text-center max-w-3xl mx-auto"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%)',
-                  border: '1px solid rgba(16, 185, 129, 0.2)',
-                }}
+            {/* Mobile Navigation */}
+            <div className="flex justify-between items-center lg:hidden px-4">
+              <button
+                onClick={() => setSelectedCardIndex(Math.max(0, selectedCardIndex - 1))}
+                disabled={selectedCardIndex === 0}
+                className="flex items-center gap-2 text-slate-400 hover:text-white disabled:opacity-30"
               >
-                <div className="relative z-10 space-y-4">
-                  <div className="flex justify-center mb-2">
-                    <div className="p-4 bg-emerald-500/10 rounded-full border border-emerald-500/20">
-                      <Award size={40} className="text-emerald-400" />
+                <ChevronLeft size={20} /> Previous
+              </button>
+              <span className="text-slate-500 font-mono text-xs">
+                {selectedCardIndex + 1} / {currentRegion.cards.length}
+              </span>
+              <button
+                onClick={() => setSelectedCardIndex(Math.min(currentRegion.cards.length - 1, selectedCardIndex + 1))}
+                disabled={selectedCardIndex === currentRegion.cards.length - 1}
+                className="flex items-center gap-2 text-slate-400 hover:text-white disabled:opacity-30"
+              >
+                Next <ChevronRight size={20} />
+              </button>
+            </div>
+
+            {/* Module Completion State */}
+            {regionProgress === 100 && (
+              <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="max-w-2xl mx-auto bg-gradient-to-br from-emerald-900/40 to-slate-900/40 border border-emerald-500/30 rounded-2xl p-8 text-center relative overflow-hidden">
+                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5" />
+                  <div className="relative z-10 space-y-6">
+                    <div className="w-16 h-16 mx-auto bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500/40 shadow-[0_0_30px_-5px_rgba(16,185,129,0.4)]">
+                      <Award size={32} className="text-emerald-400" />
                     </div>
-                  </div>
-                  <h3 className="text-2xl md:text-3xl font-display font-bold text-emerald-100">
-                    Module Complete
-                  </h3>
-                  <p className="text-slate-300 text-lg">
-                    Certification Earned: <strong className="text-emerald-400">{journeyBadges[`${selectedRegion}-complete` as keyof typeof journeyBadges]?.name}</strong>
-                  </p>
-                  
-                  {journeyRegions.findIndex((r) => r.id === selectedRegion) < journeyRegions.length - 1 && (
-                    <div className="pt-6 flex justify-center">
+                    <div>
+                      <h3 className="text-2xl font-display font-bold text-white mb-2">Module Certified</h3>
+                      <p className="text-slate-300">
+                        You have mastered <span className="text-emerald-400 font-semibold">{currentRegion.name}</span>
+                      </p>
+                    </div>
+                    
+                    {journeyRegions.findIndex((r) => r.id === selectedRegion) < journeyRegions.length - 1 ? (
                       <button
                         onClick={handleNextRegion}
-                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2"
+                        className="inline-flex items-center gap-2 px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-full shadow-lg shadow-emerald-900/20 transition-all hover:scale-105"
                       >
-                        Start Next Module <ArrowRight size={18} />
+                        Advance to Next Module <ArrowRight size={18} />
                       </button>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="text-emerald-400 font-medium bg-emerald-500/10 inline-block px-6 py-2 rounded-full border border-emerald-500/20">
+                        Curriculum Complete
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
+
           </div>
         )}
+
       </div>
     </TabShell>
   );
