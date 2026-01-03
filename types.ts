@@ -424,7 +424,11 @@ export interface IntegratedInsight {
   | 'Integral Body Plan'
   | 'Workout Program'
   | 'Shadow Journaling'
-  | 'Cross-Modal';
+  | 'Cross-Modal'
+  | 'Schema Detective'
+  | 'Bioenergetics'
+  | 'Context AI Root Cause'
+  | 'Immunity to Change';
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;
@@ -2000,18 +2004,23 @@ export interface LikertScaleConfig {
 /**
  * Severity level classification for schema scores
  */
-export type SchemaSeverity = 'very-low' | 'low' | 'medium' | 'high' | 'very-high';
+export type SchemaSeverity = 'Low' | 'Medium' | 'High' | 'Very High' | 'None';
 
 /**
  * Individual schema score from EMS assessment
  */
 export interface SchemaScore {
   schemaName: SchemaName;
+  name: string; // Alias for schemaName for compatibility
   domain: SchemaDomain;
   rawScore: number;        // Sum of Likert responses for this schema
+  score: number;           // Alias for rawScore for compatibility
   normalizedScore: number; // 0-1 normalized score
   percentile?: number;     // Optional percentile ranking
   severity: SchemaSeverity;
+  meetsThreshold: boolean; // Whether score >= 15 (typical threshold)
+  isActive: boolean;       // Alias for meetsThreshold
+  interpretation: string;  // Clinical interpretation string
   questionIds: string[];   // Questions that measured this schema
   responses: Array<{       // Individual responses for this schema
     questionId: string;
@@ -2029,11 +2038,13 @@ export interface SchemaScore {
 export interface DomainAnalysis {
   domain: SchemaDomain;
   schemasInDomain: SchemaScore[];
+  activeSchemas: SchemaScore[]; // Schemas in this domain meeting threshold
   aggregateScore: number;       // Combined score for all schemas in domain
   normalizedDomainScore: number; // 0-1 normalized
   dominantSchema: SchemaName;   // Highest-scoring schema in this domain
   domainSeverity: SchemaSeverity;
   insights: string[];           // Domain-level insights
+  coreThemes: string[];         // Themes derived from active schemas
   prevalence: number;           // How many schemas in this domain are elevated (0-1)
 }
 
@@ -2164,12 +2175,7 @@ export interface TriggerPattern {
 /**
  * Severity level for schema scores (EMSA 90-item assessment)
  */
-export type SchemaSeverityLevel =
-  | 'not-present'      // 5-10
-  | 'mild'             // 11-14
-  | 'moderate'         // 15-20
-  | 'strong'           // 21-25
-  | 'very-strong';     // 26-30
+export type SchemaSeverityLevel = SchemaSeverity;
 
 export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
 

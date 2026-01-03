@@ -18,7 +18,7 @@ const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 // Initialize OpenRouter client for fallback (lazy initialization)
 let openRouter: OpenAI | null = null;
 
-function getOpenRouterClient(): OpenAI {
+export function getOpenRouterClient(): OpenAI {
   if (!openRouter) {
     const openRouterKey = process.env.OPENROUTER_API_KEY;
     if (!openRouterKey) {
