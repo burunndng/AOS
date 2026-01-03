@@ -40,7 +40,7 @@ export function getOpenRouterClient(): OpenAI {
 /**
  * Helper function to call OpenRouter API for fallback from Gemini
  */
-async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
       model: 'openai/gpt-oss-120b:exacto',
@@ -66,7 +66,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
  * Helper function to call OpenRouter Grok 4.1 as PRIMARY model
  * Used for most text generation tasks where Grok is preferred
  */
-async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
+export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
       model: 'x-ai/grok-4.1-fast',
@@ -89,7 +89,7 @@ async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 200
  * Helper function to call OpenRouter Qwen as FALLBACK model
  * Used when Grok 4.1 fails
  */
-async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
       model: 'qwen/qwen-2.5-72b-instruct',
@@ -111,7 +111,7 @@ async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 20
 /**
  * Helper function for Gemini fallback (DEPRECATED - use Qwen instead)
  */
-async function callGeminiFallback(
+export async function callGeminiFallback(
   model: string,
   prompt: string,
   maxTokens: number = 2000
