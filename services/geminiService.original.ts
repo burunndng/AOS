@@ -48,7 +48,7 @@ function getOpenRouterClient(): OpenAI {
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
+    const response = await (getOpenRouterClient().chat.completions as any).create({
       model: 'openai/gpt-oss-120b:exacto',
       messages: [
         {
@@ -1213,6 +1213,7 @@ export async function detectPatternsAndSuggestShadowWork(
       mindToolShortSummary: result.shortSummary,
       detectedPattern: result.detectedPattern,
       suggestedShadowWork: validSuggestions as IntegratedInsight['suggestedShadowWork'],
+      suggestedNextSteps: [],
       dateCreated: new Date().toISOString(),
       status: 'pending',
     };
@@ -1367,7 +1368,14 @@ Important:
     }
   );
 
-  return data || fallback;
+  return (data as {
+    centerOfGravity: KeganStage;
+    confidence: 'Low' | 'Medium' | 'High';
+    domainVariation: Record<KeganDomain, KeganStage>;
+    developmentalEdge: string;
+    recommendations: string[];
+    fullAnalysis: string;
+  }) || fallback;
 }
 
 // Kegan Post-Dialogue Probe Generation Functions
@@ -1923,8 +1931,9 @@ Return ONLY valid JSON (no markdown, no code blocks):
     );
 
     // Validate that we got good data
-    if (result.corePatterns?.length > 0 && result.reactiveSignatures?.length > 0) {
-      return result;
+    const typedResult = result as any;
+    if (typedResult.corePatterns?.length > 0 && typedResult.reactiveSignatures?.length > 0) {
+      return typedResult;
     }
 
     // If analysis is empty, throw error to trigger fallback

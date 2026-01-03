@@ -68,7 +68,7 @@ export default function InsightOuroborosVisualizer({ selectedStage: externalSele
   const stagePointsRef = useRef<StagePoint[]>([]);
   const raycasterRef = useRef(new THREE.Raycaster());
   const mouseRef = useRef(new THREE.Vector2());
-  const animationIdRef = useRef<number>();
+  const animationIdRef = useRef<number | null>(null);
   const ouroborosGroupRef = useRef<THREE.Group | null>(null);
   const particlesRef = useRef<THREE.Points | null>(null);
   const tubeMeshRef = useRef<THREE.Mesh | null>(null);

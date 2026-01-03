@@ -1150,8 +1150,25 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
     label: 'Core Schema Assessment (EMSA 90-Item)',
     shortDescription: 'Complete the standardized 90-item Early Maladaptive Schema Assessment',
     longDescription: 'This comprehensive assessment uses 90 standardized items (5 per schema) across 18 Early Maladaptive Schemas organized into 5 domains. Rate each statement on a 6-point scale from "Completely untrue" to "Describes me perfectly". Schemas scoring ≥15 (out of 30) are considered present.',
+    testType: 'structured',
+    outputTypes: ['schemas'],
+    requiresLLMAnalysis: false,
+    supportsRealTimeScoring: true,
     promptFocus: 'Generate insights from EMSA 90-item assessment scores. Identify which schemas meet the threshold (≥15), analyze domain patterns, and provide evidence-based interpretations of the user\'s schema profile.',
-    exampleQuestions: [], // EMSA uses standardized items, not example questions
+    exampleQuestions: [], 
+    recommendedOrder: 1,
+    estimatedDuration: '20-25 minutes'
+  },
+
+  'ems': {
+    id: 'ems',
+    label: 'Core Schema Assessment (EMSA 90-Item)',
+    shortDescription: 'Complete the standardized 90-item Early Maladaptive Schema Assessment',
+    longDescription: 'This comprehensive assessment uses 90 standardized items (5 per schema) across 18 Early Maladaptive Schemas organized into 5 domains.',
+    testType: 'structured',
+    outputTypes: ['schemas'],
+    requiresLLMAnalysis: false,
+    supportsRealTimeScoring: true,
     recommendedOrder: 1,
     estimatedDuration: '20-25 minutes'
   },
@@ -1160,15 +1177,28 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
     id: 'mode-identification',
     label: 'Schema Mode Assessment',
     shortDescription: 'Comprehensive 160-item questionnaire identifying active schema modes',
-    longDescription: 'This assessment uses 160 questions to identify which schema modes you activate most frequently. Schema modes are emotional states you shift between - from vulnerable child and angry child modes, to maladaptive coping modes like the detached protector, to critical parent modes, and the healthy adult mode. Results provide detailed analysis of child modes, coping modes, parent modes, and your Healthy Adult development level, with activation levels ranging from Low to Dominant.',
-    promptFocus: 'Deterministic scoring with Low-Moderate-High-Dominant activation bands. Special interpretation for Healthy Adult mode (Underdeveloped to Well-Developed). Comprehensive mode profile with category analysis and developmental recommendations.',
+    longDescription: 'This assessment uses 160 questions to identify which schema modes you activate most frequently.',
+    testType: 'structured',
+    outputTypes: ['modes'],
+    requiresLLMAnalysis: false,
+    supportsRealTimeScoring: true,
+    promptFocus: 'Deterministic scoring with Low-Moderate-High-Dominant activation bands.',
     exampleQuestions: [
-      'I feel small, helpless, and powerless like a child.',
-      'I feel furious when my needs are not met.',
-      'I emotionally disconnect from situations that upset me.',
-      'I criticize myself harshly for mistakes or failures.',
-      'I make balanced decisions that consider my needs and others\' needs.'
+      'I feel small, helpless, and powerless like a child.'
     ],
+    recommendedOrder: 2,
+    estimatedDuration: '25-30 minutes'
+  },
+
+  'schema-modes': {
+    id: 'schema-modes',
+    label: 'Schema Mode Assessment',
+    shortDescription: 'Comprehensive questionnaire identifying active schema modes',
+    longDescription: 'This assessment identifies which schema modes you activate most frequently.',
+    testType: 'structured',
+    outputTypes: ['modes'],
+    requiresLLMAnalysis: false,
+    supportsRealTimeScoring: true,
     recommendedOrder: 2,
     estimatedDuration: '25-30 minutes'
   },
@@ -1177,13 +1207,13 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
     id: 'coping-style',
     label: 'Coping Style Assessment (Coming Soon)',
     shortDescription: 'Identify your primary coping patterns: surrender, avoidance, or overcompensation',
-    longDescription: 'When schemas are triggered, we typically respond with one of three coping styles: Surrender (giving in to the schema as if it\'s true), Avoidance (avoiding situations that trigger the schema), or Overcompensation (doing the opposite of what the schema predicts). This assessment will help identify your primary coping patterns and how they manifest across different schemas and life situations. [Implementation planned for future release]',
-    promptFocus: 'STUB - Not yet implemented. Future: Deterministic scoring identifying predominant coping style per schema, situational coping patterns, and flexibility vs. rigidity in coping responses.',
-    exampleQuestions: [
-      'When I feel anxious about rejection, I: (a) become clingy, (b) withdraw, or (c) act overly independent',
-      'When criticized, I: (a) accept it as true, (b) avoid the person, or (c) become defensive/attack back',
-      'When feeling inadequate, I: (a) give up, (b) avoid challenges, or (c) push myself harder to prove myself'
-    ],
+    longDescription: 'When schemas are triggered, we typically respond with one of three coping styles.',
+    testType: 'structured',
+    outputTypes: ['coping'],
+    requiresLLMAnalysis: false,
+    supportsRealTimeScoring: true,
+    promptFocus: 'STUB - Not yet implemented.',
+    exampleQuestions: [],
     recommendedOrder: 3,
     estimatedDuration: '15-20 minutes'
   },
@@ -1191,15 +1221,18 @@ export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
   'trigger-pattern': {
     id: 'trigger-pattern',
     label: 'Trigger Pattern Analysis (Legacy)',
-    shortDescription: '[Legacy] LLM-based trigger pattern identification - superseded by EMS/Mode assessments',
-    longDescription: 'This was the original qualitative assessment using open-ended questions and LLM analysis to identify emotional triggers. It has been superseded by the deterministic EMS and Mode assessments, which provide more reliable and actionable results. This test remains for backwards compatibility with existing sessions.',
-    promptFocus: 'Legacy LLM-based analysis. Not recommended for new users.',
+    shortDescription: '[Legacy] LLM-based trigger pattern identification',
+    longDescription: 'Original qualitative assessment using open-ended questions and LLM analysis.',
+    testType: 'conversational',
+    outputTypes: ['triggers'],
+    requiresLLMAnalysis: true,
+    supportsRealTimeScoring: false,
+    promptFocus: 'Legacy LLM-based analysis.',
     exampleQuestions: [
-      'What situations consistently trigger strong emotional reactions?',
-      'Who are the people that most easily activate your schemas?'
+      'What situations consistently trigger strong emotional reactions?'
     ],
     recommendedOrder: 4,
-    estimatedDuration: '12-15 minutes'
+    estimatedDuration: '10-15 minutes'
   }
 };
 
@@ -1261,7 +1294,7 @@ async function callGeminiFallback(
       responseSchema
     } : undefined;
 
-    const response = await getGeminiClient().models.generateContent({
+    const response = await (getGeminiClient().models as any).generateContent({
       model,
       contents: prompt,
       generationConfig,

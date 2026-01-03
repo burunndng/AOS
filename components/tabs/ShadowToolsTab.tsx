@@ -24,7 +24,6 @@ interface ShadowToolsTabProps {
   setDraftIFS: (draft: IFSSession | null) => void;
   partsLibrary: IFSPart[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
-  draftMemoryRecon?: MemoryReconsolidationSession | null;
   onOpenEnergyWorkGuide: () => void;
 }
 

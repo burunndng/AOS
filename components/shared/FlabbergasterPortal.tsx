@@ -142,10 +142,10 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
           const lastMessage = prev[prev.length - 1];
           if (lastMessage?.role === 'oracle' && lastMessage?.isStreaming) {
             return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
-          } else {
+            } else {
             return [...prev, {
               id: `msg-${Date.now() + 1}`,
-              role: 'oracle',
+              role: 'oracle' as const,
               text: streamedText,
               timestamp: new Date().toISOString(),
               isStreaming: true
