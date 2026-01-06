@@ -27,6 +27,7 @@ import {
   predictDevelopmentalStage,
 } from './predictiveGuidanceEngine';
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
+import { analyzeInsights } from './intelligenceHubWorkerClient';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -233,10 +234,25 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     context.integratedInsights.length
   );
 
-  // Run new reflective analysis functions
-  const recurringThemes = analyzeRecurringThemes(context.integratedInsights);
-  const crossPracticeConnections = analyzeCrossPracticeConnections(context.integratedInsights);
-  const contradictions = analyzeContradictions(context.integratedInsights);
+  // Run reflective analysis functions in Web Worker (off main thread)
+  let recurringThemes: string[] = [];
+  let crossPracticeConnections: string[] = [];
+  let contradictions: string[] = [];
+
+  try {
+    console.log('[IntelligenceHub] Sending analysis to Web Worker');
+    const workerAnalysis = await analyzeInsights(context.integratedInsights);
+    recurringThemes = workerAnalysis.recurringThemes;
+    crossPracticeConnections = workerAnalysis.crossPracticeConnections;
+    contradictions = workerAnalysis.contradictions;
+    console.log('[IntelligenceHub] Worker analysis complete');
+  } catch (error) {
+    console.warn('[IntelligenceHub] Worker analysis failed, falling back to sync analysis:', error);
+    // Fallback to synchronous analysis if worker fails
+    recurringThemes = analyzeRecurringThemes(context.integratedInsights);
+    crossPracticeConnections = analyzeCrossPracticeConnections(context.integratedInsights);
+    contradictions = analyzeContradictions(context.integratedInsights);
+  }
 
   const systemPrompt = buildSystemPrompt(dataConfidence);
   const userPrompt = buildUserPrompt(context, userProfile, recurringThemes, crossPracticeConnections, contradictions);
