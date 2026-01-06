@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Network, Grid3x3, Sparkles, ChevronDown, BookOpen } from 'lucide-react';
+import { typography } from '../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import {
   anchorCategories,
@@ -90,8 +91,8 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             {icon}
           </div>
           <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">{title}</h2>
-            <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
+            <h2 className={typography.h4}>{title}</h2>
+            <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
         <ChevronDown 
@@ -177,10 +178,10 @@ export default function MetamodernBridgeBuilder() {
       component: (
         <div className="space-y-6">
           <div className="prose prose-invert max-w-none">
-            <p className="text-lg text-slate-300 leading-relaxed">
+            <p className={typography.body}>
               Integral Theory and metamodern frameworks speak different dialects. They share DNA—both evolved beyond postmodern deconstruction—but Integral maps <em>structure</em> while metamodern movements prototype <em>emergence</em>.
             </p>
-            <p className="text-slate-400 leading-relaxed">
+            <p className={typography.body}>
               This bridge builder connects AQAL anchors (quadrants, lines, states, polarities) with metamodern frameworks (Game B, Hanzi Freinacht's metamodernism, Bonnitta Roy's process structures, Nordic Bildung, Proto-B practice fields). Each intersection reveals a <strong>bridge statement</strong>, <strong>tension</strong>, <strong>synergy</strong>, and <strong>practice cue</strong>.
             </p>
           </div>
@@ -191,8 +192,8 @@ export default function MetamodernBridgeBuilder() {
               <div className="absolute inset-0 bg-gradient-to-br from-violet-900/30 via-slate-900/40 to-slate-900/30" />
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-violet-500/5 to-transparent" />
               <div className="relative">
-                <h3 className="text-xl font-bold text-violet-300 mb-3">🗺️ Why This Matters</h3>
-                <ul className="text-sm text-slate-300 space-y-2">
+                <h3 className={typography.h4 + ' text-violet-300 mb-3'}>🗺️ Why This Matters</h3>
+                <ul className={typography.body + ' space-y-2'}>
                   <li>• Integral thinkers gain metamodern <em className="text-violet-200">enactment</em> patterns</li>
                   <li>• Metamodern practitioners gain Integral <em className="text-amber-200">diagnostic</em> precision</li>
                   <li>• Both traditions avoid each other's blind spots</li>
@@ -206,8 +207,8 @@ export default function MetamodernBridgeBuilder() {
               <div className="absolute inset-0 bg-gradient-to-br from-amber-900/25 via-slate-900/40 to-slate-900/30" />
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-amber-500/5 to-transparent" />
               <div className="relative">
-                <h3 className="text-xl font-bold text-amber-300 mb-3">🧭 How to Navigate</h3>
-                <ul className="text-sm text-slate-300 space-y-2">
+                <h3 className={typography.h4 + ' text-amber-300 mb-3'}>🧭 How to Navigate</h3>
+                <ul className={typography.body + ' space-y-2'}>
                   <li>• <strong className="text-amber-200">Matrix</strong>: Click cells to see bridging narratives</li>
                   <li>• <strong className="text-violet-200">Frameworks</strong>: Expand to learn each approach's core moves</li>
                   <li>• <strong className="text-amber-200">Recipes</strong>: Try mini-experiments that blend both traditions</li>
@@ -226,8 +227,8 @@ export default function MetamodernBridgeBuilder() {
               }}
             />
             <div className="relative">
-              <h3 className="text-lg font-bold text-slate-200 mb-2">🌀 The Bridging Principle</h3>
-              <p className="text-sm text-slate-300 italic leading-relaxed">
+              <h3 className={typography.h4 + ' text-slate-200 mb-2'}>🌀 The Bridging Principle</h3>
+              <p className={typography.body + ' italic'}>
                 "Integral Theory without metamodern practice becomes intellectual mapping. Metamodern practice without Integral structure drifts into poetic vagueness. The bridge is <strong className="text-amber-200">where wisdom becomes actionable</strong> and <strong className="text-violet-200">action becomes wise</strong>."
               </p>
             </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mountain, AlertTriangle } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface Stage {
   color: string;
@@ -95,8 +96,8 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
           <Mountain size={16} />
           {data.concept}
         </div>
-        <h2 className="text-4xl md:text-5xl font-bold text-white">{data.title}</h2>
-        <p className="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+        <h2 className={typography.h2}>{data.title}</h2>
+        <p className={typography.body + ' max-w-3xl mx-auto'}>
           {data.description}
         </p>
       </div>
@@ -147,8 +148,8 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
                               </span>
                             )}
                           </div>
-                          <h3 className="text-2xl font-bold text-white mb-1">{stage.title}</h3>
-                          <p className="text-sm text-slate-300 leading-relaxed italic">"{stage.desc}"</p>
+                          <h3 className={typography.h4 + ' mb-1'}>{stage.title}</h3>
+                          <p className={typography.body + ' italic'}>{`"${stage.desc}"`}</p>
                         </div>
                       </div>
 
@@ -173,13 +174,13 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
                         <div className="pt-4 space-y-4 border-t border-slate-800">
                           <div>
                             <div className="text-xs text-slate-500 mb-2 uppercase tracking-wide">Real Life</div>
-                            <p className="text-sm text-slate-300 leading-relaxed">
+                            <p className={typography.body}>
                               {stage.realLife}
                             </p>
                           </div>
                           <div className="p-3 rounded-lg bg-slate-950/50 border border-slate-800">
                             <div className="text-xs text-amber-400 mb-1 uppercase tracking-wide">Your Shadow</div>
-                            <p className="text-sm text-slate-300 leading-relaxed">
+                            <p className={typography.body}>
                               {stage.shadow}
                             </p>
                           </div>
@@ -221,8 +222,8 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
               </div>
             </div>
             <div className="flex-1">
-              <h4 className="text-xl font-bold text-amber-200 mb-3">{data.callout.title}</h4>
-              <p className="text-slate-300 leading-relaxed">{data.callout.text}</p>
+              <h4 className={typography.h4 + ' text-amber-200 mb-3'}>{data.callout.title}</h4>
+              <p className={typography.body}>{data.callout.text}</p>
             </div>
           </div>
         </div>

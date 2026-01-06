@@ -1,6 +1,7 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
+import { typography, getButtonClass } from '../../theme';
 
 export interface ModuleMastery {
   level: number;
@@ -91,17 +92,17 @@ export const ModulePod: React.FC<ModulePodProps> = ({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-medium text-stone-200 leading-tight">
+            <h3 className={`${typography.label} text-stone-200 leading-tight`}>
               {name}
             </h3>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] text-stone-500 uppercase tracking-wider">{getTierLabel(mastery.tier)}</span>
+              <span className={`${typography.caption} text-stone-500 uppercase tracking-wider`}>{getTierLabel(mastery.tier)}</span>
               {mastery.questionsAttempted > 0 && (
-                <span className="text-[10px]" style={{ color: color.primary }}>{mastery.level}%</span>
+                <span className={typography.caption} style={{ color: color.primary }}>{mastery.level}%</span>
               )}
             </div>
             {description && (
-              <p className="text-xs text-stone-600 mt-2 leading-relaxed line-clamp-1 border-stone-800/40">
+              <p className={`${typography.caption} text-stone-600 mt-2 line-clamp-1 border-stone-800/40`}>
                 {description}
               </p>
             )}
@@ -111,17 +112,17 @@ export const ModulePod: React.FC<ModulePodProps> = ({
         {/* Accuracy and Volume */}
         {mastery.questionsAttempted > 0 && (
           <div className="pt-2 flex items-center justify-between border-t border-stone-800/30">
-            <div className="text-[10px] text-stone-500">
+            <div className={`${typography.caption} text-stone-500`}>
               {accuracy}% accuracy
             </div>
-            <div className="text-[10px] text-stone-500">
+            <div className={`${typography.caption} text-stone-500`}>
               {mastery.questionsAttempted} Qs
             </div>
           </div>
         )}
 
         {mastery.questionsAttempted === 0 && (
-          <div className="text-[10px] text-stone-600 italic">
+          <div className={`${typography.caption} text-stone-600 italic`}>
             Begin your exploration
           </div>
         )}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { History, Calendar, Target, Zap, ChevronRight } from 'lucide-react';
 import { QuizResult } from '../../../types';
+import { typography, getButtonClass } from '../../theme';
 
 interface SessionHistoryProps {
     results: QuizResult[];
@@ -15,8 +16,8 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 bg-stone-900/20 border border-dashed border-stone-800 rounded-xl">
                 <History className="text-stone-700" size={48} />
                 <div>
-                    <h3 className="text-stone-300 font-serif">No Mission History Yet</h3>
-                    <p className="text-sm text-stone-600 max-w-xs mx-auto mt-1">
+                    <h3 className={`text-stone-300 ${typography.h4}`}>No Mission History Yet</h3>
+                    <p className={`${typography.body} text-stone-600 max-w-xs mx-auto mt-1`}>
                         Complete your first module to begin tracking your mastery path.
                     </p>
                 </div>
@@ -45,8 +46,8 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
             <div className="flex items-center gap-3 mb-8">
                 <History className="text-stone-400" size={20} />
                 <div>
-                    <h2 className="text-xl font-serif text-stone-200">Session Archives</h2>
-                    <p className="text-xs text-stone-500 uppercase tracking-widest mt-1">Timeline of your development</p>
+                    <h2 className={`text-stone-200 ${typography.h4}`}>Session Archives</h2>
+                    <p className={`${typography.label} text-stone-500 uppercase tracking-widest mt-1`}>Timeline of your development</p>
                 </div>
             </div>
 
@@ -62,14 +63,14 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
                             </div>
                             <div className="space-y-1">
                                 <div className="flex items-center gap-2">
-                                    <h4 className="text-sm font-medium text-stone-200">
+                                    <h4 className={`${typography.label} text-stone-200`}>
                                         {categoryLabels[result.category] || result.category}
                                     </h4>
-                                    <span className="text-[10px] text-stone-600 uppercase font-mono">
+                                    <span className={`${typography.caption} text-stone-600 uppercase font-mono`}>
                                         {new Date(result.date).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-4 text-[10px] text-stone-500 uppercase tracking-wider">
+                                <div className={`flex items-center gap-4 ${typography.caption} text-stone-500 uppercase tracking-wider`}>
                                     <span className="flex items-center gap-1">
                                         <Target size={10} /> {result.correctAnswers}/{result.totalQuestions} Correct
                                     </span>
@@ -82,10 +83,10 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
 
                         <div className="flex items-center justify-between md:justify-end gap-8 mt-4 md:mt-0 pt-3 md:pt-0 border-t md:border-0 border-stone-800/30">
                             <div className="text-right">
-                                <p className={`text-2xl font-serif ${getScoreColor(result.score)}`}>
-                                    {result.score}<span className="text-xs ml-0.5 opacity-50">%</span>
+                                <p className={`${typography.h4} font-serif ${getScoreColor(result.score)}`}>
+                                    {result.score}<span className={`${typography.caption} ml-0.5 opacity-50`}>%</span>
                                 </p>
-                                <p className="text-[10px] text-stone-600 uppercase tracking-tighter">Mastery Level</p>
+                                <p className={`${typography.caption} text-stone-600 uppercase tracking-tighter`}>Mastery Level</p>
                             </div>
                             <ChevronRight className="text-stone-700 group-hover:text-stone-400 transition-colors hidden md:block" size={20} />
                         </div>
@@ -93,7 +94,7 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({ results }) => {
                 ))}
 
                 {results.length > 10 && (
-                    <div className="text-center py-4 text-[10px] text-stone-600 uppercase tracking-widest italic">
+                    <div className={`text-center py-4 ${typography.caption} text-stone-600 uppercase tracking-widest italic`}>
                         + {results.length - 10} earlier missions archived
                     </div>
                 )}

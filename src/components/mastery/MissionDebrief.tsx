@@ -1,6 +1,7 @@
 import React from 'react';
 import { QuizResult, ILPGraphCategory } from '../../../types';
 import { BookOpen, RefreshCw } from 'lucide-react';
+import { typography, getButtonClass } from '../../theme';
 
 interface MissionDebriefProps {
   result: QuizResult;
@@ -75,46 +76,46 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
     <div className="space-y-10 max-w-2xl mx-auto">
       {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="text-2xl md:text-3xl font-serif text-stone-100">
+        <h1 className={`text-stone-100 ${typography.h3}`}>
           Session Complete
         </h1>
-        <p className="text-stone-500 text-sm">
+        <p className={`${typography.body} text-stone-500`}>
           {categoryLabels[result.category]} · {timeMinutes > 0 ? `${timeMinutes}m ` : ''}{timeSeconds}s
         </p>
       </div>
 
       {/* Score Summary */}
       <div className="bg-stone-900/40 rounded-xl p-8 border border-stone-800/50 text-center space-y-4">
-        <div 
+        <div
           className="text-5xl font-serif"
           style={{ color: moduleColor }}
         >
           {result.score}%
         </div>
-        <div className="text-lg text-stone-200 font-medium">
+        <div className={`${typography.h4} text-stone-200`}>
           {understanding.level}
         </div>
-        <div className="text-sm text-stone-400 leading-relaxed max-w-md mx-auto">
+        <div className={`${typography.body} text-stone-400 max-w-md mx-auto`}>
           {result.correctAnswers} of {result.totalQuestions} questions answered correctly
         </div>
       </div>
 
       {/* Understanding Message */}
       <div className="space-y-3">
-        <p className="text-stone-300 leading-relaxed text-center">
+        <p className={`${typography.body} text-stone-300 text-center`}>
           {understanding.message}
         </p>
-        <p className="text-stone-500 text-sm leading-relaxed text-center">
+        <p className={`${typography.body} text-stone-500 text-center`}>
           {understanding.encouragement}
         </p>
       </div>
 
       {/* Reflection Prompt */}
       <div className="bg-stone-900/30 rounded-lg p-6 border border-stone-800/30">
-        <h3 className="text-xs font-medium text-stone-500 uppercase tracking-wider mb-3">
+        <h3 className={`${typography.label} text-stone-500 uppercase tracking-wider mb-3`}>
           Invitation to Reflect
         </h3>
-        <p className="text-stone-300 leading-relaxed italic">
+        <p className={`${typography.body} text-stone-300 italic`}>
           "{reflectionPrompt}"
         </p>
       </div>
@@ -122,7 +123,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
       {/* Category Breakdown */}
       {Object.entries(result.categoryBreakdown).filter(([_, data]) => data.total > 0).length > 1 && (
         <div className="space-y-4">
-          <h3 className="text-sm font-medium text-stone-400">
+          <h3 className={`${typography.label} text-stone-400`}>
             Understanding by Domain
           </h3>
           <div className="space-y-3">
@@ -132,7 +133,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
                 const percentage = Math.round((data.correct / data.total) * 100);
                 return (
                   <div key={category} className="space-y-1">
-                    <div className="flex justify-between text-sm">
+                    <div className={`flex justify-between ${typography.label}`}>
                       <span className="text-stone-400">{categoryLabels[category as ILPGraphCategory]}</span>
                       <span className="text-stone-300">{data.correct}/{data.total}</span>
                     </div>
@@ -157,10 +158,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
       <div className="space-y-3 pt-4">
         <button
           onClick={onReviewAnswers}
-          className="w-full px-6 py-4 rounded-lg font-medium text-sm
-            bg-stone-800 border border-stone-700 text-stone-200
-            hover:bg-stone-700 hover:border-stone-600
-            transition-all duration-200 flex items-center justify-center gap-2"
+          className={`w-full ${getButtonClass('lg', 'primary')} flex items-center justify-center gap-2`}
         >
           <BookOpen size={18} />
           Review Explanations
@@ -168,10 +166,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
 
         <button
           onClick={onRetry}
-          className="w-full px-6 py-4 rounded-lg font-medium text-sm
-            bg-stone-900/40 border border-stone-800/50 text-stone-400
-            hover:bg-stone-800/40 hover:border-stone-700 hover:text-stone-300
-            transition-all duration-200 flex items-center justify-center gap-2"
+          className={`w-full ${getButtonClass('lg', 'secondary')} flex items-center justify-center gap-2`}
         >
           <RefreshCw size={18} />
           Begin New Session
@@ -179,7 +174,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
       </div>
 
       {/* Closing Note */}
-      <p className="text-center text-xs text-stone-600 italic pt-4">
+      <p className={`text-center ${typography.caption} text-stone-600 italic pt-4`}>
         "Understanding deepens through patient inquiry, not rapid accumulation."
       </p>
     </div>

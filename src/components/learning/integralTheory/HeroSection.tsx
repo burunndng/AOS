@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface HeroProps {
   data: {
@@ -97,13 +98,13 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
             <span className="text-sm text-slate-300">{data.subtitle}</span>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+          <h1 className={typography.h1}>
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-200 to-purple-300">
               {data.title}
             </span>
           </h1>
 
-          <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
+          <p className={`${typography.body} text-slate-300 max-w-3xl mx-auto`}>
             {data.body}
           </p>
         </div>
@@ -217,7 +218,7 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
         <div className="text-center">
           <div className="inline-block px-8 py-6 rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm max-w-2xl">
             <div className="text-xs uppercase tracking-widest text-slate-600 mb-2">Koan</div>
-            <p className="text-lg text-slate-300 italic leading-relaxed">
+            <p className={`${typography.body} text-slate-300 italic`}>
               {data.koan}
             </p>
           </div>

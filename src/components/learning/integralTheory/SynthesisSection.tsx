@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, ArrowRight } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface GridItem {
   title: string;
@@ -39,12 +40,12 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
     <section className="space-y-16 pt-12 border-t border-slate-800">
       {/* Section header */}
       <div className="text-center space-y-4">
-        <div className="inline-flex items-center gap-2 text-indigo-400 text-sm uppercase tracking-wider font-semibold">
+        <div className="inline-flex items-center gap-2 text-indigo-400 uppercase tracking-wider font-semibold">
           <Sparkles size={16} />
-          {data.concept}
+          <span className={typography.label}>{data.concept}</span>
         </div>
-        <h2 className="text-5xl md:text-6xl font-bold text-white">{data.title}</h2>
-        <p className="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+        <h2 className={typography.h1}>{data.title}</h2>
+        <p className={`${typography.body} text-slate-300 max-w-3xl mx-auto`}>
           {data.intro}
         </p>
       </div>
@@ -105,20 +106,20 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
                           <div className={`text-4xl font-black mb-2 bg-gradient-to-br ${colors.gradient} bg-clip-text text-transparent`}>
                             {item.title}
                           </div>
-                          <div className="text-xs text-slate-400 font-medium mb-3">
+                          <div className={`${typography.label} text-slate-400 mb-3`}>
                             {item.subtitle}
                           </div>
-                          <p className="text-xs text-slate-300 leading-relaxed">
+                          <p className={`${typography.bodySmall} text-slate-300`}>
                             {item.text}
                           </p>
                         </div>
 
                         {/* Micro-practice */}
                         <div className="mt-4 p-3 rounded-lg bg-slate-950/50 border border-slate-800">
-                          <div className="text-[9px] text-slate-600 uppercase tracking-wide mb-1">
+                          <div className={`${typography.caption} text-slate-600 uppercase mb-1`}>
                             Right Now
                           </div>
-                          <div className="text-xs text-slate-200 font-medium">
+                          <div className={`${typography.label} text-slate-200`}>
                             {item.micro}
                           </div>
                         </div>
@@ -130,10 +131,10 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
                           }`}
                         >
                           <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                            <div className="text-[9px] text-slate-600 uppercase tracking-wide mb-1">
+                            <div className={`${typography.caption} text-slate-600 uppercase mb-1`}>
                               Examples
                             </div>
-                            <p className="text-[10px] text-slate-300 leading-relaxed">
+                            <p className={`${typography.captionSmall} text-slate-300`}>
                               {item.examples}
                             </p>
                           </div>
@@ -190,10 +191,10 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl -z-10" />
 
           <div className="relative text-center space-y-6">
-            <div className="text-3xl font-bold text-white">
+            <div className={typography.h3}>
               One Practice, All Quadrants
             </div>
-            <p className="text-slate-300 leading-relaxed">
+            <p className={`${typography.body} text-slate-300`}>
               When you meditate (I), it changes your brain chemistry (IT), which affects how you show up in relationships (WE), which ripples through the systems you're part of (ITS). Everything touches everything. That's integration.
             </p>
 

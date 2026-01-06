@@ -1,5 +1,6 @@
 import React from 'react';
 import { Lock, FileText, Sparkles } from 'lucide-react';
+import { typography, getButtonClass } from '../../theme';
 
 interface LoreEntry {
     id: string;
@@ -78,8 +79,8 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
             <div className="flex items-center gap-3 mb-8">
                 <FileText className="text-stone-400" size={20} />
                 <div>
-                    <h2 className="text-xl font-serif text-stone-200">The Pioneer Logs</h2>
-                    <p className="text-xs text-stone-500 uppercase tracking-widest mt-1">Archives of the Integral Frontier</p>
+                    <h2 className={`text-stone-200 ${typography.h4}`}>The Pioneer Logs</h2>
+                    <p className={`${typography.label} text-stone-500 uppercase tracking-widest mt-1`}>Archives of the Integral Frontier</p>
                 </div>
             </div>
 
@@ -100,7 +101,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
                             {isLocked && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/20 backdrop-blur-[2px] rounded-xl z-10">
                                     <Lock className="text-stone-600 mb-2" size={24} />
-                                    <span className="text-[10px] font-mono text-stone-500 uppercase tracking-tighter">
+                                    <span className={`${typography.caption} font-mono text-stone-500 uppercase tracking-tighter`}>
                                         Requires Level {entry.levelRequired}
                                     </span>
                                 </div>
@@ -108,7 +109,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
 
                             <div className="flex justify-between items-start mb-4">
                                 <span className={`
-                  text-[10px] uppercase tracking-widest px-2 py-0.5 rounded
+                  ${typography.caption} uppercase tracking-widest px-2 py-0.5 rounded
                   ${entry.category === 'history' ? 'bg-amber-900/20 text-amber-500' :
                                         entry.category === 'philosophy' ? 'bg-blue-900/20 text-blue-500' :
                                             'bg-teal-900/20 text-teal-500'}
@@ -118,12 +119,12 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
                                 {!isLocked && <Sparkles className="text-amber-500/40 group-hover:text-amber-500 transition-colors" size={14} />}
                             </div>
 
-                            <h3 className={`text-lg font-serif mb-2 ${isLocked ? 'text-stone-600' : 'text-stone-200'}`}>
+                            <h3 className={`${typography.h4} mb-2 ${isLocked ? 'text-stone-600' : 'text-stone-200'}`}>
                                 {entry.title}
                             </h3>
 
                             <div className={`
-                text-sm leading-relaxed
+                ${typography.body}
                 ${isLocked ? 'text-stone-700 blur-[3px] select-none' : 'text-stone-400'}
               `}>
                                 {entry.content}
@@ -131,8 +132,8 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
 
                             {!isLocked && (
                                 <div className="mt-4 pt-4 border-t border-stone-800/50 flex justify-between items-center bg-amber">
-                                    <span className="text-[10px] text-stone-600 font-mono italic">#{entry.id}</span>
-                                    <button className="text-[10px] text-amber-500/70 hover:text-amber-500 uppercase tracking-wider font-bold">
+                                    <span className={`${typography.caption} text-stone-600 font-mono italic`}>#{entry.id}</span>
+                                    <button className={`${typography.caption} text-amber-500/70 hover:text-amber-500 uppercase tracking-wider font-bold`}>
                                         Decrypted
                                     </button>
                                 </div>

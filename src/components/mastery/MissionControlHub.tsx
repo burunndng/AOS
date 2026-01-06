@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { typography } from '../../theme';
 import { ModulePod, ModuleMastery } from './ModulePod';
 import {
   BookOpen,
@@ -237,10 +238,10 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
       {/* Header and Level Card */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3 flex-1">
-          <h1 className="text-3xl md:text-4xl font-serif font-medium text-stone-100">
+          <h1 className={typography.h3}>
             Aura Academy
           </h1>
-          <p className="text-sm text-stone-500 max-w-xl leading-relaxed">
+          <p className={typography.body + ' text-stone-500 max-w-xl'}>
             Deepen your understanding of Integral Life Practice through contemplative inquiry and mastery tracking.
           </p>
         </div>
