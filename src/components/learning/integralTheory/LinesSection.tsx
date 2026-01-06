@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TrendingUp } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface Axis {
   label: string;
@@ -66,8 +67,8 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
           <TrendingUp size={16} />
           {data.concept}
         </div>
-        <h2 className="text-4xl md:text-5xl font-bold text-white">{data.title}</h2>
-        <p className="text-lg text-slate-300 leading-relaxed">
+        <h2 className={typography.h2}>{data.title}</h2>
+        <p className={typography.body}>
           {data.description}
         </p>
 

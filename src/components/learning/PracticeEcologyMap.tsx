@@ -9,6 +9,7 @@ import {
   Sprout,
   TrendingUp,
 } from 'lucide-react';
+import { typography } from '../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 
 import {
@@ -94,8 +95,8 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             {icon}
           </div>
           <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">{title}</h2>
-            <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
+            <h2 className={typography.h4}>{title}</h2>
+            <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
         <ChevronDown
@@ -251,13 +252,13 @@ export default function PracticeEcologyMap() {
                   <Network size={24} className="text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white mb-2">Practices are ecosystems</h3>
-                  <p className="text-slate-300 leading-relaxed">
+                  <h3 className={typography.h4 + ' mb-2'}>Practices are ecosystems</h3>
+                  <p className={typography.body}>
                     A practice is never "just" one thing. Strength training changes your body—but also your confidence, your
                     relationships, and your capacity to show up inside systems. Meditation changes your inner world—but also how
                     you communicate, lead, and recover.
                   </p>
-                  <p className="text-slate-400 leading-relaxed mt-3">
+                  <p className={typography.body + ' mt-3'}>
                     <strong className="text-emerald-300">Practice ecology</strong> treats your stack like an ecosystem: 
                     interventions have primary effects, secondary effects, and time-delayed propagation. The goal is not perfection. 
                     It's to reduce blind spots and build a stack whose benefits compound.
@@ -303,9 +304,9 @@ export default function PracticeEcologyMap() {
           <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-900/15 via-slate-900/30 to-teal-900/15 p-6">
             <div className="flex items-center gap-2 mb-3">
               <Leaf size={16} className="text-emerald-400" />
-              <h3 className="text-base font-bold text-slate-200">How to use this map</h3>
+              <h3 className={typography.h4 + ' text-slate-200'}>How to use this map</h3>
             </div>
-            <ul className="space-y-2 text-sm text-slate-300">
+            <ul className={typography.body + ' space-y-2'}>
               <li className="flex items-start gap-2">
                 <span className="text-emerald-500 mt-0.5">1.</span>
                 <span>Start with a practice you already do.</span>
@@ -338,8 +339,8 @@ export default function PracticeEcologyMap() {
           {/* Time horizon toggle */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-white">Time horizon</h3>
-              <p className="text-sm text-slate-400 mt-1">
+              <h3 className={typography.h4 + ' text-white'}>Time horizon</h3>
+              <p className={typography.body + ' mt-1'}>
                 Short-term shows immediate changes. Long-term shows compounding ripple effects.
               </p>
             </div>
@@ -572,7 +573,7 @@ export default function PracticeEcologyMap() {
                     opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   
                   <div className="relative">
-                    <h4 className="text-lg font-bold text-white">{recipe.name}</h4>
+                    <h4 className={typography.h4}>{recipe.name}</h4>
                     <div className="text-sm text-emerald-300/80 mt-1">{recipe.intention}</div>
                     <p className="text-xs text-slate-500 mt-3 leading-relaxed">{recipe.description}</p>
 

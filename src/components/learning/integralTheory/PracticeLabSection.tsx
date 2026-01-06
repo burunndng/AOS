@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Check, RefreshCw, Download } from 'lucide-react';
+import { typography, getButtonClass } from '../../../theme';
 
 interface PracticeModule {
   id: string;
@@ -129,7 +130,7 @@ export const PracticeLabSection: React.FC = () => {
           <Sparkles size={16} className="text-fuchsia-400" />
           <span className="text-sm text-fuchsia-300 font-medium">Design Your Practice</span>
         </div>
-        <h3 className="text-3xl font-bold text-white">
+        <h3 className={typography.h3}>
           Your Integral Practice Lab
         </h3>
         <p className="text-slate-300 max-w-3xl mx-auto leading-relaxed">
@@ -141,14 +142,14 @@ export const PracticeLabSection: React.FC = () => {
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={selectBalanced}
-          className="px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-medium transition-all flex items-center gap-2"
+          className={`${getButtonClass('sm', 'primary')} flex items-center gap-2`}
         >
           <Sparkles size={14} />
           Suggest Balanced
         </button>
         <button
           onClick={clearAll}
-          className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-all flex items-center gap-2"
+          className={`${getButtonClass('sm', 'secondary')} flex items-center gap-2`}
         >
           <RefreshCw size={14} />
           Clear All
@@ -156,7 +157,7 @@ export const PracticeLabSection: React.FC = () => {
         {selectedModules.size > 0 && (
           <button
             onClick={exportPractice}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-all flex items-center gap-2"
+            className={`${getButtonClass('sm', 'success')} flex items-center gap-2`}
           >
             <Download size={14} />
             Export ({selectedModules.size})
@@ -312,7 +313,7 @@ export const PracticeLabSection: React.FC = () => {
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-900/20 to-purple-900/20 border border-fuchsia-500/20 p-8">
           <div className="absolute top-0 right-0 w-64 h-64 bg-fuchsia-600/5 rounded-full blur-3xl" />
           <div className="relative text-center space-y-4">
-            <h4 className="text-2xl font-bold text-white">Start Simple</h4>
+            <h4 className={typography.h4}>Start Simple</h4>
             <p className="text-slate-300 leading-relaxed max-w-2xl mx-auto">
               Don't try to balance everything at once. Start with <span className="text-fuchsia-400 font-semibold">one practice per quadrant</span>. Build consistency before adding complexity. The "Suggest Balanced" button will give you a good starting point.
             </p>
@@ -322,7 +323,7 @@ export const PracticeLabSection: React.FC = () => {
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-900/20 to-purple-900/20 border border-fuchsia-500/20 p-8">
           <div className="absolute top-0 right-0 w-64 h-64 bg-fuchsia-600/5 rounded-full blur-3xl" />
           <div className="relative text-center space-y-4">
-            <h4 className="text-2xl font-bold text-white">You've Built a Practice Stack</h4>
+            <h4 className={typography.h4}>You've Built a Practice Stack</h4>
             <p className="text-slate-300 leading-relaxed max-w-2xl mx-auto">
               {balance && Object.values(balance).every(v => v > 0) ? (
                 <>
@@ -337,7 +338,7 @@ export const PracticeLabSection: React.FC = () => {
             <div className="pt-4">
               <button
                 onClick={exportPractice}
-                className="px-8 py-3 rounded-full bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-700 hover:to-purple-700 text-white font-semibold transition-all shadow-lg shadow-fuchsia-500/30 flex items-center gap-2 mx-auto"
+                className={`${getButtonClass('lg', 'primary')} rounded-full flex items-center gap-2 mx-auto`}
               >
                 <Download size={16} />
                 Export Your Practice

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Users, Ghost, ArrowRight } from 'lucide-react';
+import { typography, getButtonClass } from '../../../theme';
 
 interface ShadowProcess {
   step: string;
@@ -60,7 +61,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
       <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-8 rounded-3xl border border-slate-700/50">
         <div className="flex items-center gap-3 mb-6">
           <Users className="text-teal-400" />
-          <h3 className="text-2xl font-bold text-white">Types</h3>
+          <h3 className={typography.h4}>Types</h3>
         </div>
 
         <div className="space-y-6">
@@ -98,7 +99,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
 
           {/* Lesson */}
           <div className="p-4 rounded-xl bg-slate-950/50 border border-slate-800">
-            <p className="text-sm text-slate-300 leading-relaxed italic text-center">
+            <p className={`${typography.body} italic text-center`}>
               {data.types.lesson}
             </p>
           </div>
@@ -136,10 +137,10 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
 
         <div className="flex items-center gap-3 mb-6">
           <Ghost className="text-purple-400" />
-          <h3 className="text-2xl font-bold text-white">{data.title}</h3>
+          <h3 className={typography.h4}>{data.title}</h3>
         </div>
 
-        <p className="text-sm text-slate-300 leading-relaxed mb-6">
+        <p className={`${typography.body} mb-6`}>
           {data.shadow.intro}
         </p>
 
@@ -163,7 +164,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
             <button
               onClick={handleStart}
               disabled={!shadowInput.trim()}
-              className="w-full px-6 py-3 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold transition-all flex items-center justify-center gap-2 group"
+              className={`${getButtonClass('lg', 'primary')} w-full flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Begin 3-2-1 Process
               <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
@@ -249,14 +250,14 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
                   <>
                     <button
                       onClick={handleReset}
-                      className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors"
+                      className={getButtonClass('sm', 'secondary')}
                     >
                       Reset
                     </button>
                     <button
                       onClick={handleNext}
                       disabled={currentStep > 0 && !responses[currentStep].trim()}
-                      className="flex-1 px-6 py-3 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold transition-all flex items-center justify-center gap-2 group"
+                      className={`${getButtonClass('lg', 'primary')} flex-1 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       Continue to Step {currentStep + 2}
                       <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
@@ -292,7 +293,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
 
                     <button
                       onClick={handleReset}
-                      className="w-full px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-all"
+                      className={`${getButtonClass('lg', 'secondary')} w-full`}
                     >
                       Try Another Shadow
                     </button>
