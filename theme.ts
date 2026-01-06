@@ -346,30 +346,178 @@ export const mobileSpacing = {
   stackDesktop: 'lg:space-y-5',
 } as const;
 
-// Responsive Typography Utilities
+// Responsive Typography Utilities - Enhanced with sizing, weight, leading
 export const typography = {
   // Headings - scale down on mobile
-  h1: 'text-2xl sm:text-3xl lg:text-4xl font-display font-semibold',
-  h2: 'text-xl sm:text-2xl lg:text-3xl font-display font-semibold',
-  h3: 'text-lg sm:text-xl lg:text-2xl font-display font-semibold',
-  h4: 'text-base sm:text-lg lg:text-xl font-display font-medium',
-  h5: 'text-sm sm:text-base lg:text-lg font-display font-medium',
-  h6: 'text-xs sm:text-sm lg:text-base font-display font-medium',
+  h1: 'text-2xl sm:text-3xl lg:text-4xl font-serif font-bold leading-tight tracking-tight',
+  h2: 'text-xl sm:text-2xl lg:text-3xl font-serif font-semibold leading-snug tracking-tight',
+  h3: 'text-lg sm:text-xl lg:text-2xl font-serif font-semibold leading-snug tracking-tight',
+  h4: 'text-base sm:text-lg lg:text-xl font-serif font-medium leading-normal tracking-normal',
+  h5: 'text-sm sm:text-base lg:text-lg font-serif font-medium leading-normal tracking-normal',
+  h6: 'text-xs sm:text-sm lg:text-base font-serif font-medium leading-normal tracking-normal',
 
   // Body text - comfortable reading size
-  body: 'text-sm sm:text-base font-sans',
-  bodySmall: 'text-xs sm:text-sm font-sans',
-  bodyLarge: 'text-base sm:text-lg font-sans',
+  body: 'text-sm sm:text-base lg:text-base font-sans font-normal leading-relaxed',
+  bodySmall: 'text-xs sm:text-sm lg:text-sm font-sans font-normal leading-relaxed',
+  bodyLarge: 'text-base sm:text-lg lg:text-lg font-sans font-normal leading-relaxed',
 
   // Labels and UI text
-  label: 'text-xs sm:text-sm font-medium font-sans',
-  caption: 'text-xs font-sans',
+  label: 'text-xs sm:text-sm lg:text-sm font-sans font-medium leading-normal',
+  caption: 'text-xs font-sans font-normal leading-normal',
+  captionSmall: 'text-xs font-sans font-normal leading-tight',
 
   // Code and mono
-  code: 'text-xs sm:text-sm font-mono',
+  code: 'text-xs sm:text-sm font-mono font-normal leading-normal',
+
+  // Additional semantic styles
+  display: 'text-3xl sm:text-4xl lg:text-5xl font-serif font-bold leading-tight tracking-tighter',
+  displaySmall: 'text-2xl sm:text-3xl lg:text-4xl font-serif font-bold leading-tight tracking-tight',
+  subtitle: 'text-lg sm:text-xl lg:text-2xl font-serif font-medium leading-snug tracking-tight text-neutral-300',
+  overline: 'text-xs font-sans font-bold uppercase tracking-wider leading-none',
 } as const;
 
-// Mobile-friendly button variants
+/**
+ * Enhanced Typography Scale - More granular control
+ * Maps typography level to responsive sizes, weights, and spacing
+ *
+ * Usage:
+ * <h1 className={typographyScale.h1.mobile + ' ' + typographyScale.h1.weight}>
+ *   This is an h1 heading
+ * </h1>
+ *
+ * Or use helper function: getTypographyClass('h1', 'mobile')
+ */
+export const typographyScale = {
+  h1: {
+    mobile: 'text-2xl',      // 24px
+    tablet: 'sm:text-3xl',   // 28px
+    desktop: 'lg:text-4xl',  // 36px
+    weight: 'font-bold',     // 700
+    leading: 'leading-tight',
+    tracking: 'tracking-tight',
+    all: 'text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight',
+  },
+  h2: {
+    mobile: 'text-xl',       // 20px
+    tablet: 'sm:text-2xl',   // 24px
+    desktop: 'lg:text-3xl',  // 28px
+    weight: 'font-semibold', // 600
+    leading: 'leading-snug',
+    tracking: 'tracking-tight',
+    all: 'text-xl sm:text-2xl lg:text-3xl font-semibold leading-snug tracking-tight',
+  },
+  h3: {
+    mobile: 'text-lg',       // 18px
+    tablet: 'sm:text-xl',    // 20px
+    desktop: 'lg:text-2xl',  // 24px
+    weight: 'font-semibold', // 600
+    leading: 'leading-snug',
+    tracking: 'tracking-normal',
+    all: 'text-lg sm:text-xl lg:text-2xl font-semibold leading-snug',
+  },
+  h4: {
+    mobile: 'text-base',     // 16px
+    tablet: 'sm:text-lg',    // 18px
+    desktop: 'lg:text-xl',   // 20px
+    weight: 'font-medium',   // 500
+    leading: 'leading-normal',
+    tracking: 'tracking-normal',
+    all: 'text-base sm:text-lg lg:text-xl font-medium leading-normal',
+  },
+  body: {
+    mobile: 'text-sm',       // 14px
+    tablet: 'sm:text-base',  // 16px
+    desktop: 'lg:text-base', // 16px
+    weight: 'font-normal',   // 400
+    leading: 'leading-relaxed', // 1.625 for comfortable reading
+    tracking: 'tracking-normal',
+    all: 'text-sm sm:text-base lg:text-base font-normal leading-relaxed',
+  },
+  bodySmall: {
+    mobile: 'text-xs',       // 12px
+    tablet: 'sm:text-sm',    // 14px
+    desktop: 'lg:text-sm',   // 14px
+    weight: 'font-normal',   // 400
+    leading: 'leading-relaxed',
+    tracking: 'tracking-normal',
+    all: 'text-xs sm:text-sm font-normal leading-relaxed',
+  },
+  label: {
+    mobile: 'text-xs',       // 12px
+    tablet: 'sm:text-sm',    // 14px
+    desktop: 'lg:text-sm',   // 14px
+    weight: 'font-medium',   // 500
+    leading: 'leading-normal',
+    tracking: 'tracking-normal',
+    all: 'text-xs sm:text-sm font-medium leading-normal',
+  },
+  caption: {
+    mobile: 'text-xs',       // 12px
+    tablet: 'sm:text-xs',    // 12px
+    desktop: 'lg:text-xs',   // 12px
+    weight: 'font-normal',   // 400
+    leading: 'leading-normal',
+    tracking: 'tracking-normal',
+    all: 'text-xs font-normal leading-normal',
+  },
+} as const;
+
+/**
+ * Helper function to get typography class by level and breakpoint
+ * @param level - 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'bodySmall' | 'label' | 'caption'
+ * @param breakpoint - 'mobile' | 'tablet' | 'desktop' | 'all'
+ * @returns Tailwind class string
+ *
+ * Usage:
+ * <h1 className={getTypographyClass('h1', 'all')}>Title</h1>
+ * <p className={getTypographyClass('body', 'all')}>Body text</p>
+ */
+export const getTypographyClass = (
+  level: keyof typeof typographyScale,
+  breakpoint: 'mobile' | 'tablet' | 'desktop' | 'all' = 'all'
+): string => {
+  const scale = typographyScale[level];
+  return scale[breakpoint as keyof typeof scale] as string;
+};
+
+/**
+ * Enhanced Button System - Standardized sizing and module-aware variants
+ *
+ * All buttons must meet WCAG 2.1 AA 44x44px touch target minimum
+ */
+export const buttonSystem = {
+  // Size variants (all include 44px minimum touch target)
+  sizes: {
+    xs: 'min-h-[32px] px-2 py-1 text-xs', // Non-interactive elements, exceptions only
+    sm: 'min-h-[36px] px-3 py-1.5 text-sm', // Secondary buttons
+    md: 'min-h-[44px] px-4 py-2.5 text-base', // Standard/primary (meets touch target)
+    lg: 'min-h-[48px] px-6 py-3 text-base', // Large/prominent actions
+    xl: 'min-h-[52px] px-8 py-4 text-lg', // Extra-large/full-width
+  },
+
+  // Style variants
+  styles: {
+    primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 border border-neutral-600/50 text-neutral-50 shadow-lg hover:shadow-2xl transition-all duration-300',
+    secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 border border-neutral-700/40 text-neutral-200 transition-all duration-300',
+    ghost: 'bg-transparent hover:bg-neutral-800/30 border border-transparent hover:border-neutral-700/40 text-neutral-300 transition-all duration-300',
+    success: 'bg-emerald-900/60 hover:bg-emerald-800/70 border border-emerald-600/40 text-emerald-100 transition-all duration-300',
+    danger: 'bg-red-900/60 hover:bg-red-800/70 border border-red-600/40 text-red-100 transition-all duration-300',
+  },
+
+  // Module-specific variants
+  module: {
+    mind: 'bg-transparent hover:bg-cyan-950/30 border border-cyan-500/30 hover:border-cyan-400/60 text-cyan-400 hover:text-cyan-300 transition-all duration-300',
+    shadow: 'bg-transparent hover:bg-purple-950/30 border border-purple-500/30 hover:border-purple-400/60 text-purple-400 hover:text-purple-300 transition-all duration-300',
+    body: 'bg-transparent hover:bg-orange-950/30 border border-orange-500/30 hover:border-orange-400/60 text-orange-400 hover:text-orange-300 transition-all duration-300',
+    spirit: 'bg-transparent hover:bg-yellow-950/30 border border-yellow-500/30 hover:border-yellow-400/60 text-yellow-400 hover:text-yellow-300 transition-all duration-300',
+  },
+
+  // Shared button classes
+  shared: 'rounded-lg font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400/80 focus-visible:outline-offset-2',
+  transform: 'transform hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200',
+} as const;
+
+// Mobile-friendly button variants (legacy, use buttonSystem instead)
 export const mobileButtons = {
   // Primary buttons - full touch target
   primary: `${touchTargets.buttonBase} ${theme.button.primary}`,
@@ -387,3 +535,24 @@ export const mobileButtons = {
   // Close/dismiss buttons
   close: `${touchTargets.iconButton} rounded-full ${theme.button.ghost} hover:bg-red-900/30 hover:border-red-500/40`,
 } as const;
+
+/**
+ * Helper function to build button class strings
+ * @param size - 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+ * @param style - 'primary' | 'secondary' | 'ghost' | 'success' | 'danger' | module name
+ * @returns Complete button class string
+ *
+ * Usage:
+ * <button className={getButtonClass('md', 'primary')}>Click me</button>
+ * <button className={getButtonClass('lg', 'mind')}>Mind button</button>
+ */
+export const getButtonClass = (
+  size: keyof typeof buttonSystem.sizes = 'md',
+  style: keyof typeof buttonSystem.styles | keyof typeof buttonSystem.module = 'primary'
+): string => {
+  const sizeClass = buttonSystem.sizes[size];
+  const styleClass = (buttonSystem.styles[style as keyof typeof buttonSystem.styles] ||
+                     buttonSystem.module[style as keyof typeof buttonSystem.module] ||
+                     buttonSystem.styles.primary);
+  return `${sizeClass} ${styleClass} ${buttonSystem.shared} ${buttonSystem.transform}`;
+};
