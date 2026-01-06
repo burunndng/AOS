@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Sparkles } from 'lucide-react';
-import { typography } from '../../theme';
+import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import { HeroSection } from './integralTheory/HeroSection';
 import { LevelsSection } from './integralTheory/LevelsSection';
