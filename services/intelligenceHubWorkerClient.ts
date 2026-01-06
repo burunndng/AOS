@@ -33,7 +33,12 @@ function initializeWorker(): Worker {
 
   try {
     // Use ?worker import syntax for Vite
-    const WorkerModule = new URL('../workers/intelligenceHubWorker.ts?worker', import.meta.url);
+    // This is resolved at runtime, not build time
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    const WorkerModule = new URL(
+      /* @vite-ignore */ '../workers/intelligenceHubWorker.ts?worker',
+      import.meta.url
+    );
     worker = new Worker(WorkerModule, { type: 'module' });
 
     worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
