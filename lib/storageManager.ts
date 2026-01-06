@@ -7,6 +7,53 @@ interface StorageQuota {
   percentUsed: number;
 }
 
+// ===== UNBOUNDED HISTORY ARRAY LIMITS =====
+// Prevents memory bloat from accumulating session histories
+const HISTORY_MAX_LENGTH = 75; // Keep most recent 75 sessions per wizard
+
+// Keys that contain history arrays that should be capped
+const HISTORY_KEYS = [
+  STORAGE_KEYS.HISTORY_321,
+  STORAGE_KEYS.HISTORY_IFS,
+  STORAGE_KEYS.HISTORY_BIAS,
+  STORAGE_KEYS.HISTORY_BIAS_FINDER,
+  STORAGE_KEYS.HISTORY_SO,
+  STORAGE_KEYS.HISTORY_PS,
+  STORAGE_KEYS.HISTORY_PM,
+  STORAGE_KEYS.HISTORY_KEGAN,
+  STORAGE_KEYS.HISTORY_RELATIONAL,
+  STORAGE_KEYS.HISTORY_ROLE_ALIGNMENT,
+  STORAGE_KEYS.HISTORY_JHANA,
+  STORAGE_KEYS.HISTORY_MEMORY_RECON,
+  STORAGE_KEYS.HISTORY_EIGHT_ZONES,
+  STORAGE_KEYS.HISTORY_ADAPTIVE_CYCLE,
+  STORAGE_KEYS.HISTORY_ATTACHMENT,
+  STORAGE_KEYS.HISTORY_BIG_MIND,
+  STORAGE_KEYS.SHADOW_SESSIONS,
+  STORAGE_KEYS.SOMATIC_PRACTICE_HISTORY,
+  STORAGE_KEYS.SCHEMA_DETECTIVE_SESSIONS,
+  STORAGE_KEYS.INTEGRAL_BODY_PLAN_HISTORY,
+] as const;
+
+/**
+ * Enforce maxLength caps on history arrays
+ * Prevents unbounded growth of session histories
+ * Keeps most recent N entries, removes oldest
+ */
+function enforceHistoryMaxLength(key: string, value: any): any {
+  if (!HISTORY_KEYS.includes(key as any)) return value; // Not a history key
+  if (!Array.isArray(value)) return value; // Not an array
+
+  if (value.length > HISTORY_MAX_LENGTH) {
+    console.log(
+      `[Storage] History ${key} exceeded max length (${value.length} → ${HISTORY_MAX_LENGTH}), keeping most recent entries`
+    );
+    return value.slice(-HISTORY_MAX_LENGTH); // Keep most recent
+  }
+
+  return value;
+}
+
 // Debounce map for setDebounced calls
 const debouncedWrites = new Map<string, {
   timeout: NodeJS.Timeout | null;
@@ -123,9 +170,12 @@ export class StorageManager {
     value: z.infer<typeof STORAGE_SCHEMAS[K]>
   ): boolean {
     try {
+      // Enforce history array length caps (BEFORE validation)
+      const cappedValue = enforceHistoryMaxLength(key as string, value);
+
       // Validate schema
       const schema = STORAGE_SCHEMAS[key];
-      const result = schema.safeParse(value);
+      const result = schema.safeParse(cappedValue);
       if (!result.success) {
         console.error(`[Storage] Invalid data for ${key}:`, result.error);
         return false;
@@ -135,8 +185,8 @@ export class StorageManager {
       const currentVersion = STORAGE_VERSIONS[key];
       const wrapped =
         currentVersion !== undefined
-          ? { version: currentVersion, data: value }
-          : value;
+          ? { version: currentVersion, data: cappedValue }
+          : cappedValue;
 
       // Serialize
       const json = safeJsonStringify(wrapped, `StorageManager.set.${key}`);
@@ -272,7 +322,10 @@ export class StorageManager {
   // Set untyped value (for keys not in schema registry)
   static setUntyped(key: string, value: any): boolean {
     try {
-      const json = safeJsonStringify(value, `StorageManager.setUntyped.${key}`);
+      // Enforce history array caps even for untyped values
+      const cappedValue = enforceHistoryMaxLength(key, value);
+
+      const json = safeJsonStringify(cappedValue, `StorageManager.setUntyped.${key}`);
       if (!json) return false;
 
       // Check quota
