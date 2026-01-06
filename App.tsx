@@ -27,19 +27,20 @@ import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 import * as geminiService from './services/geminiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
 
-import { 
-  PracticeProvider, 
-  UserProvider, 
-  AIProvider, 
-  WizardProvider, 
-  NavigationProvider, 
+import {
+  PracticeProvider,
+  UserProvider,
+  InsightsProvider,
+  AIProvider,
+  WizardProvider,
+  NavigationProvider,
   ModalProvider,
-  usePracticeContext, 
-  useNavigationContext, 
-  useUserContext, 
+  usePracticeContext,
+  useNavigationContext,
+  useUserContext,
   useInsightsContext,
-  useAIContext, 
-  useWizardContext, 
+  useAIContext,
+  useWizardContext,
   useModalContext
 } from './contexts';
 
@@ -417,13 +418,15 @@ export default function App() {
         <NavigationProvider>
           <PracticeProvider>
             <UserProvider>
-              <AIProvider>
-                <WizardProvider>
-                  <ModalProvider>
-                    <AuraApp />
-                  </ModalProvider>
-                </WizardProvider>
-              </AIProvider>
+              <InsightsProvider>
+                <AIProvider>
+                  <WizardProvider>
+                    <ModalProvider>
+                      <AuraApp />
+                    </ModalProvider>
+                  </WizardProvider>
+                </AIProvider>
+              </InsightsProvider>
             </UserProvider>
           </PracticeProvider>
         </NavigationProvider>
