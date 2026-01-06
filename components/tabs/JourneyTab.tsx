@@ -100,13 +100,13 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         {/* Mobile Backdrop when Sidebar is Open */}
         {sidebarOpen && (
           <div
-            className="absolute inset-0 bg-black/50 z-20 lg:hidden rounded-2xl"
+            className="fixed inset-0 bg-black/50 z-20 lg:hidden rounded-2xl"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         {/* SIDEBAR: The Syllabus - Collapsible */}
-        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900 overflow-y-auto custom-scrollbar absolute lg:relative inset-y-0 left-0 z-30 border-stone-800 ${
+        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-stone-800 lg:inset-auto ${
           sidebarOpen
             ? 'w-64 lg:w-80 border-r shadow-2xl'
             : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
@@ -134,15 +134,15 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                 return (
                   <div key={region.id} className="relative">
                     {/* Region Header - ALWAYS UNLOCKED */}
-                    <button 
-                      onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); }}
-                      className={`flex items-center gap-3 w-full text-left mb-2 group transition-all duration-300`}
+                    <button
+                      onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); window.innerWidth < 1024 && setSidebarOpen(false); }}
+                      className={`flex items-center gap-3 w-full text-left mb-2 group transition-all duration-300 min-h-[44px] py-2`}
                     >
                       <div className={`transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
                         {getRegionIcon(region.id, 18)}
                       </div>
                       <span className={`text-sm font-semibold tracking-tight transition-colors ${
-                        isRegionActive ? 'text-stone-100' : 'text-stone-400 group-hover:text-stone-300'
+                        isRegionActive ? 'text-stone-100' : 'text-stone-200 group-hover:text-stone-100'
                       }`}>
                         {region.name}
                       </span>
@@ -159,16 +159,16 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                           return (
                             <button
                               key={card.id}
-                              onClick={() => { setSelectedCardIndex(cIdx); }}
-                              className={`flex items-center justify-between w-full text-left py-2 px-3 rounded-md text-xs transition-all duration-200 ${
-                                isCardActive 
-                                  ? 'bg-stone-800 text-stone-100 font-medium shadow-sm' 
+                              onClick={() => { setSelectedCardIndex(cIdx); window.innerWidth < 1024 && setSidebarOpen(false); }}
+                              className={`flex items-center justify-between w-full text-left py-3 px-4 rounded-md text-sm min-h-[44px] transition-all duration-200 ${
+                                isCardActive
+                                  ? 'bg-stone-800 text-stone-100 font-medium shadow-sm'
                                   : isCardComplete
-                                    ? 'text-stone-500 hover:text-stone-400'
-                                    : 'text-stone-500 hover:text-stone-300'
+                                    ? 'text-stone-400 hover:text-stone-300'
+                                    : 'text-stone-400 hover:text-stone-200'
                               }`}
                             >
-                              <span className="truncate pr-2">{card.title}</span>
+                              <span className="truncate pr-2 flex-1">{card.title}</span>
                               {isCardComplete && <CheckCircle2 size={10} className="flex-shrink-0 text-emerald-500/40" />}
                             </button>
                           );
@@ -183,7 +183,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         </div>
 
         {/* MAIN CONTENT: The Reader */}
-        <div className="flex-1 overflow-y-auto bg-stone-950 relative custom-scrollbar">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden bg-stone-950 relative custom-scrollbar">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
           {/* Sidebar Toggle Button - shown only when sidebar is closed on mobile */}
@@ -198,12 +198,12 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
           </button>
 
           {currentCard ? (
-            <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-12 lg:py-16 relative z-10">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-10 lg:py-12 relative z-10">
               
               {/* Breadcrumb */}
-              <div className="flex items-center gap-2 text-xs font-mono text-stone-600 mb-8 uppercase tracking-wider">
-                <span className="text-amber-600/80">{currentRegion?.name}</span>
-                <ChevronRight size={10} />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs font-mono text-stone-500 mb-8 uppercase tracking-wider">
+                <span className="text-amber-500/80 font-semibold">{currentRegion?.name}</span>
+                <ChevronRight size={8} className="hidden sm:block" />
                 <span>Part {selectedCardIndex + 1} of {currentRegion?.cards.length}</span>
               </div>
 
@@ -215,7 +215,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
               />
 
               {/* Footer Navigation */}
-              <div className="mt-16 pt-8 border-t border-stone-900 flex justify-between items-center text-sm">
+              <div className="mt-16 pt-8 border-t border-stone-800 flex justify-between items-center gap-4 text-sm">
                 <button 
                   onClick={() => setSelectedCardIndex(i => Math.max(0, i - 1))}
                   disabled={selectedCardIndex === 0}
