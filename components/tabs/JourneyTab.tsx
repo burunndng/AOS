@@ -95,9 +95,9 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
   return (
     <TabShell tab="journey" hideHeader={true}>
       <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl">
-        
+
         {/* SIDEBAR: The Syllabus */}
-        <div className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-stone-800 bg-stone-900/40 overflow-y-auto custom-scrollbar">
+        <div className="w-full lg:w-80 h-[40vh] lg:h-auto border-b lg:border-b-0 lg:border-r border-stone-800 bg-stone-900/40 overflow-y-auto custom-scrollbar flex-shrink-0">
           <div className="p-6">
             <h2 className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-6 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -165,7 +165,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
           
           {currentCard ? (
-            <div className="max-w-3xl mx-auto p-6 lg:p-12 lg:py-16 relative z-10">
+            <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-12 lg:py-16 relative z-10">
               
               {/* Breadcrumb */}
               <div className="flex items-center gap-2 text-xs font-mono text-stone-600 mb-8 uppercase tracking-wider">
