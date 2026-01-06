@@ -17,8 +17,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   // Load integratedInsights from storage on mount
   const [integratedInsights, setIntegratedInsightsState] = useState<any[]>(() => {
-    const stored = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS);
-    return stored || [];
+    console.time('[UserProvider] Loading integratedInsights from storage');
+    try {
+      const stored = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS);
+      console.log('[UserProvider] integratedInsights loaded:', stored?.length || 0, 'items');
+      console.timeEnd('[UserProvider] Loading integratedInsights from storage');
+      return stored || [];
+    } catch (err) {
+      console.error('[UserProvider] Error loading integratedInsights:', err);
+      console.timeEnd('[UserProvider] Loading integratedInsights from storage');
+      return [];
+    }
   });
 
   // Wrapper that persists integratedInsights to storage
