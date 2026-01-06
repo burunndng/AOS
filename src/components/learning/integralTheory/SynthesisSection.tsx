@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, ArrowRight } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface GridItem {
   title: string;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Network, Users, BookMarked } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface Figure {
   name: string;

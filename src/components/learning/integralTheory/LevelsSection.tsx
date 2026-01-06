@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mountain, AlertTriangle } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface Stage {
   color: string;
