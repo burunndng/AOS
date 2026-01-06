@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Calendar, FileText, Building, Sparkles, TrendingUp } from 'lucide-react';
+import { typography, getButtonClass } from '../../../theme';
 
 export interface TimelineEvent {
   year: number;
@@ -58,7 +59,7 @@ export function TimelineSection({ data }: TimelineProps) {
       <div className="space-y-10">
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.4em] text-slate-400 mb-3">{data.subtitle}</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-semibold text-white mb-5">{data.title}</h2>
+          <h2 className={typography.h2}>{data.title}</h2>
         </div>
 
         <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -70,11 +71,7 @@ export function TimelineSection({ data }: TimelineProps) {
                 type="button"
                 onClick={() => setFilterType(type)}
                 aria-pressed={isActive}
-                className={`rounded-full px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 ${
-                  isActive
-                    ? 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/30'
-                    : 'bg-white/10 text-slate-300 hover:bg-white/20'
-                }`}
+                className={isActive ? `${getButtonClass('sm', 'primary')} rounded-full` : `${getButtonClass('sm', 'ghost')} rounded-full`}
               >
                 {type === 'all' ? 'All Events' : type.charAt(0).toUpperCase() + type.slice(1)}
                 {type !== 'all' && <span className="ml-2 opacity-70">({data.events.filter(e => e.type === type).length})</span>}
@@ -114,10 +111,10 @@ export function TimelineSection({ data }: TimelineProps) {
                           <Icon size={20} className="text-white" />
                           <span className="text-2xl font-bold text-white">{event.year}</span>
                         </div>
-                        <p className="text-lg font-semibold text-white mb-2">{event.label}</p>
+                        <p className={`${typography.h4} mb-2`}>{event.label}</p>
                         {isSelected && (
                           <div className="mt-3 pt-3 border-t border-white/20 transition-opacity duration-300">
-                            <p className="text-sm text-white/90 leading-relaxed">{event.description}</p>
+                            <p className={`${typography.body} text-white/90`}>{event.description}</p>
                           </div>
                         )}
                       </button>
@@ -154,29 +151,29 @@ export function TimelineSection({ data }: TimelineProps) {
 
           {filteredEvents.length === 0 && (
             <div className="text-center py-16">
-              <p className="text-slate-400 text-lg">No events found for this filter.</p>
+              <p className={`${typography.body} text-slate-400`}>No events found for this filter.</p>
             </div>
           )}
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-6 text-center">
-            <p className="text-4xl font-bold text-white mb-2">{data.events.length}</p>
+            <p className={`${typography.h1} mb-2`}>{data.events.length}</p>
             <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Total Milestones</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-6 text-center">
-            <p className="text-4xl font-bold text-white mb-2">{maxYear - minYear}</p>
+            <p className={`${typography.h1} mb-2`}>{maxYear - minYear}</p>
             <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Years Spanned</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-6 text-center">
-            <p className="text-4xl font-bold text-white mb-2">{data.events.filter(e => e.type === 'publication').length}</p>
+            <p className={`${typography.h1} mb-2`}>{data.events.filter(e => e.type === 'publication').length}</p>
             <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Major Publications</p>
           </div>
         </div>
 
         <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/10 p-6 text-cyan-100">
-          <p className="text-lg font-semibold text-white mb-2">An Evolving Theory</p>
-          <p className="leading-relaxed">
+          <p className={`${typography.h4} text-white mb-2`}>An Evolving Theory</p>
+          <p className={typography.body}>
             This timeline is not exhaustive—it highlights key moments in Integral Theory's public emergence. The theory continues to evolve through applications in education, therapy, organizational development, ecological design, and personal practice. You are part of this living tradition.
           </p>
         </div>

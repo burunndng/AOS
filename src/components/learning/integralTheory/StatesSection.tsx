@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sun, Cloud, Moon, Eye } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface Card {
   title: string;
@@ -63,8 +64,8 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
     <section className="relative space-y-12">
       {/* Section header */}
       <div className="text-center space-y-4">
-        <h2 className="text-4xl md:text-5xl font-bold text-white">{data.title}</h2>
-        <p className="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+        <h2 className={typography.h2}>{data.title}</h2>
+        <p className={`${typography.body} text-slate-300 max-w-3xl mx-auto`}>
           {data.description}
         </p>
       </div>
@@ -125,14 +126,14 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
 
                     {/* Title */}
                     <div>
-                      <h3 className="text-xl font-bold text-white mb-1">{card.title}</h3>
-                      <p className="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+                      <h3 className={typography.h4}>{card.title}</h3>
+                      <p className={`${typography.label} text-indigo-300`}>
                         {card.subtitle}
                       </p>
                     </div>
 
                     {/* Description */}
-                    <p className="text-sm text-slate-300 leading-relaxed">{card.text}</p>
+                    <p className={`${typography.body} text-slate-300`}>{card.text}</p>
 
                     {/* Practice (shown when active) */}
                     <div
@@ -141,10 +142,10 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
                       }`}
                     >
                       <div className="p-3 rounded-lg bg-slate-950/50 border border-slate-800">
-                        <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-1">
+                        <div className={`${typography.label} text-slate-500 mb-1`}>
                           Practice Now
                         </div>
-                        <p className="text-xs text-slate-200 italic leading-relaxed">
+                        <p className={`${typography.bodySmall} text-slate-200 italic`}>
                           {card.practice}
                         </p>
                       </div>
@@ -183,7 +184,7 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
           <div className="mt-8 text-center">
             <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-slate-900/90 border border-slate-700 backdrop-blur-sm">
               <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-              <span className="text-sm text-slate-300">
+              <span className={typography.body}>
                 Experiencing: <span className="font-semibold text-white">{activeState} State</span>
               </span>
               <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />

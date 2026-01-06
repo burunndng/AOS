@@ -1,6 +1,7 @@
 import React from 'react';
 import { DailyChallenge } from '../../../lib/dailyChallenge';
 import { Flame, Timer, Trophy, Target, Play } from 'lucide-react';
+import { typography } from '../../theme';
 
 interface DailyChallengeCardProps {
     challenge: DailyChallenge;
@@ -23,8 +24,8 @@ export const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({ challeng
                             <Flame className="w-5 h-5 text-white" />
                         </div>
                         <div>
-                            <div className="text-orange-400 text-xs font-bold tracking-wider uppercase mb-0.5">Daily Challenge</div>
-                            <h3 className="text-xl font-display font-bold text-white">{challenge.title}</h3>
+                            <div className={typography.label + ' text-orange-400 mb-0.5'}>Daily Challenge</div>
+                            <h3 className={typography.h4}>{challenge.title}</h3>
                         </div>
                     </div>
                     {isCompleted && (
@@ -35,7 +36,7 @@ export const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({ challeng
                 </div>
 
                 {/* Description */}
-                <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+                <p className={typography.body + ' mb-6'}>
                     {challenge.description}
                 </p>
 

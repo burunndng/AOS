@@ -4,6 +4,7 @@ import { getAllConcepts } from '../../../data/ilpGraphQuizzes';
 import { getConceptMastery, formatConceptName } from '../../../lib/quizGamification';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
 import { Target } from 'lucide-react';
+import { typography, getButtonClass } from '../../theme';
 
 interface ConceptMasteryGridProps {
     category: ILPGraphCategory | 'all';
@@ -19,7 +20,7 @@ export const ConceptMasteryGrid: React.FC<ConceptMasteryGridProps> = ({
 
     if (allConcepts.length === 0) {
         return (
-            <div className="py-8 text-center text-stone-500 text-sm italic">
+            <div className={`py-8 text-center text-stone-500 ${typography.label} italic`}>
                 No concepts found for this domain.
             </div>
         );
@@ -47,14 +48,14 @@ export const ConceptMasteryGrid: React.FC<ConceptMasteryGridProps> = ({
 
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-medium text-stone-300 truncate">
+                                <span className={`${typography.label} text-stone-300 truncate`}>
                                     {formatConceptName(conceptId)}
                                 </span>
                                 {isMastered && (
                                     <Target size={12} className="text-amber-500 shrink-0" />
                                 )}
                             </div>
-                            <div className="text-[10px] text-stone-600 mt-0.5">
+                            <div className={`${typography.caption} text-stone-600 mt-0.5`}>
                                 {totalCount > 0
                                     ? `${totalCount} encounter${totalCount !== 1 ? 's' : ''} · ${masteryScore}% mastery`
                                     : 'Not encountered yet'}

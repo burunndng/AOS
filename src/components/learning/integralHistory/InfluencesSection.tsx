@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Network, Users, BookMarked } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface Figure {
   name: string;
@@ -37,17 +38,17 @@ export function InfluencesSection({ data }: InfluencesProps) {
     <section className="px-4 py-16 sm:px-6 lg:px-10">
       <div className="space-y-10">
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.4em] text-slate-400 mb-3">{data.subtitle}</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-semibold text-white mb-5">{data.title}</h2>
+          <p className={`${typography.label} text-slate-400 mb-3`}>{data.subtitle}</p>
+          <h2 className={typography.h2}>{data.title}</h2>
           <div className="mx-auto max-w-4xl">
-            <p className="text-lg text-slate-300 leading-relaxed">{data.description}</p>
+            <p className={`${typography.body} text-slate-300`}>{data.description}</p>
           </div>
         </div>
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-6 md:p-10 shadow-xl">
           <div className="flex items-center gap-3 mb-8 justify-center">
             <Network size={28} className="text-teal-300" />
-            <h3 className="text-2xl font-semibold text-white">Lineages of Influence</h3>
+            <h3 className={typography.h3}>Lineages of Influence</h3>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
@@ -70,8 +71,8 @@ export function InfluencesSection({ data }: InfluencesProps) {
                   <div className={`inline-block rounded-xl bg-gradient-to-br ${colorClass} px-4 py-2 mb-3 shadow-lg`}>
                     <Users size={20} className="text-white" />
                   </div>
-                  <p className="text-lg font-semibold text-white mb-1">{stream.category}</p>
-                  <p className="text-sm text-slate-400">{stream.figures.length} key {stream.figures.length === 1 ? 'figure' : 'figures'}</p>
+                  <p className={`${typography.h4} text-white mb-1`}>{stream.category}</p>
+                  <p className={`${typography.bodySmall} text-slate-400`}>{stream.figures.length} key {stream.figures.length === 1 ? 'figure' : 'figures'}</p>
                 </button>
               );
             })}
@@ -81,7 +82,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
             <div className="rounded-2xl border-2 border-white/20 bg-gradient-to-br from-slate-800/50 to-slate-900/50 p-6 md:p-8 transition duration-300">
               <div className="flex items-center gap-3 mb-6">
                 <BookMarked size={24} className="text-cyan-300" />
-                <h4 className="text-2xl font-semibold text-white">{selectedStream.category}</h4>
+                <h4 className={typography.h3}>{selectedStream.category}</h4>
               </div>
               <div className="grid gap-4">
                 {selectedStream.figures.map((figure, idx) => {
@@ -100,10 +101,10 @@ export function InfluencesSection({ data }: InfluencesProps) {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-baseline gap-3 mb-2">
-                            <p className="text-xl font-semibold text-white">{figure.name}</p>
-                            <span className="text-xs font-mono text-slate-400">{figure.years}</span>
+                            <p className={typography.h4}>{figure.name}</p>
+                            <span className={`${typography.caption} text-slate-400 font-mono`}>{figure.years}</span>
                           </div>
-                          <p className="text-slate-300 leading-relaxed">{figure.contribution}</p>
+                          <p className={`${typography.body} text-slate-300`}>{figure.contribution}</p>
                         </div>
                         <div
                           className={`flex-shrink-0 w-2 h-2 rounded-full transition-all duration-300 ${

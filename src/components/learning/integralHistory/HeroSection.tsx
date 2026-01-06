@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Compass, Sparkles, Telescope } from 'lucide-react';
+import { typography, getButtonClass } from '../../../theme';
 
 interface HeroProps {
   data: {
@@ -64,37 +65,37 @@ export function HeroSection({ data }: HeroProps) {
 
         <div className="relative z-10 grid gap-12 lg:grid-cols-2 p-8 lg:p-12">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs uppercase tracking-[0.3em] text-slate-200">
+            <div className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 ${typography.label} uppercase tracking-[0.3em] text-slate-200`}>
               <Sparkles size={16} className="text-amber-300" />
               Living Lineage
             </div>
             <div>
-              <p className="text-sm uppercase tracking-[0.4em] text-slate-400 mb-2">{data.subtitle}</p>
-              <h1 className="font-display text-4xl sm:text-5xl font-semibold text-white leading-tight">
+              <p className={`${typography.label} text-slate-400 mb-2`}>{data.subtitle}</p>
+              <h1 className={typography.h2}>
                 {data.title}
               </h1>
             </div>
-            <p className="text-lg text-slate-300 leading-relaxed">
+            <p className={`${typography.body} text-slate-300`}>
               {data.body}
             </p>
             <div className="rounded-2xl border border-cyan-500/40 bg-cyan-500/5 p-5 text-cyan-100 shadow-[0_0_25px_rgba(6,182,212,0.25)]">
-              <p className="text-xs uppercase tracking-[0.3em] text-cyan-300 mb-2">Historical Koan</p>
-              <p className="text-lg font-medium text-white">{data.koan}</p>
+              <p className={`${typography.label} text-cyan-300 mb-2`}>Historical Koan</p>
+              <p className={`${typography.h4} text-white`}>{data.koan}</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
               {heroStats.map(stat => (
                 <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/40">
-                  <p className="text-3xl font-semibold text-white">{stat.value}</p>
-                  <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{stat.label}</p>
-                  <p className="mt-1 text-sm text-slate-400">{stat.detail}</p>
+                  <p className={`text-3xl font-semibold text-white`}>{stat.value}</p>
+                  <p className={`${typography.label} uppercase tracking-[0.3em] text-slate-400`}>{stat.label}</p>
+                  <p className={`mt-1 ${typography.body} text-slate-400`}>{stat.detail}</p>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="space-y-5">
-            <div className="flex items-center gap-3 text-sm uppercase tracking-[0.4em] text-slate-300">
+            <div className={`flex items-center gap-3 ${typography.body} uppercase tracking-[0.4em] text-slate-300`}>
               <Compass size={18} className="text-purple-300" />
               Evolutionary Eras
             </div>
@@ -114,18 +115,18 @@ export function HeroSection({ data }: HeroProps) {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold tracking-[0.2em] text-slate-400">{era.range}</p>
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold tracking-widest ${
+                      <p className={`${typography.label} font-semibold tracking-[0.2em] text-slate-400`}>{era.range}</p>
+                      <span className={`rounded-full px-3 py-1 ${typography.label} font-semibold tracking-widest ${
                         isActive ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-200'
                       }`}>
                         {era.emphasis}
                       </span>
                     </div>
-                    <p className="mt-2 text-xl font-semibold text-white">{era.label}</p>
-                    <p className="mt-2 text-slate-300 leading-relaxed">{era.description}</p>
+                    <p className={`mt-2 ${typography.h4} text-white`}>{era.label}</p>
+                    <p className={`mt-2 ${typography.body} text-slate-300`}>{era.description}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {era.focus.map(item => (
-                        <span key={item} className={`text-xs uppercase tracking-[0.3em] rounded-full border px-3 py-1 ${
+                        <span key={item} className={`${typography.caption} uppercase tracking-[0.3em] rounded-full border px-3 py-1 ${
                           isActive ? 'border-cyan-400/60 text-cyan-200' : 'border-white/15 text-slate-400'
                         }`}>
                           {item}
@@ -139,7 +140,7 @@ export function HeroSection({ data }: HeroProps) {
 
             <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-emerald-100 flex items-start gap-3">
               <Telescope size={32} className="text-emerald-200" />
-              <p className="text-sm leading-relaxed">
+              <p className={typography.body}>
                 Each era is not replaced by the next—it is nested. Integral history is a holarchy: the present contains the past, refined by critical reflection and new capacities.
               </p>
             </div>
