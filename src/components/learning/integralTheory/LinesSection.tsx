@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TrendingUp } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface Axis {
   label: string;

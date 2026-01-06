@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronDown } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface Model {
   name: string;

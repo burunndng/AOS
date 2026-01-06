@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Network, Grid3x3, Sparkles, ChevronDown, BookOpen } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import {
   anchorCategories,

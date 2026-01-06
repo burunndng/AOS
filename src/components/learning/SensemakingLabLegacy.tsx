@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Lightbulb, Trash2, Upload, Brain, Loader, Search, X } from 'lucide-react';
 import { getIntelligentGuidance } from '../../../services/intelligenceHub';
 import type { IntelligenceContext } from '../../../types';
-import { colors, spacing } from '../../../theme';
+import { colors, spacing } from '../../../../theme';
 
 // NOTE: This is intentionally self-contained and uses localStorage keys:
 // - aura-sensemaking-lab-draft
