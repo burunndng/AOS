@@ -106,43 +106,38 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         )}
 
         {/* SIDEBAR: The Syllabus - Collapsible */}
-        <div className={`flex-shrink-0 bg-slate-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-slate-800 lg:inset-auto transition-[width,transform] lg:transition-none duration-300 ease-out ${
+        <div className={`flex-shrink-0 bg-slate-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-slate-800 lg:inset-auto border-0 lg:border-r lg:shadow-2xl transition-all duration-400 ease-out ${
           sidebarOpen
-            ? 'w-64 lg:w-80 border-r shadow-2xl'
-            : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
+            ? 'w-64 lg:w-80 opacity-100 translate-x-0 shadow-2xl border-r'
+            : 'w-0 lg:w-80 opacity-0 lg:opacity-100 -translate-x-full lg:translate-x-0 lg:border-r lg:shadow-none pointer-events-none lg:pointer-events-auto'
         }`}>
-          <div className="p-6 pb-4 border-b border-slate-800">
-            {/* Close Button on Mobile */}
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="absolute top-5 right-5 lg:hidden p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all duration-200"
-              title="Close sidebar"
-            >
-              <X size={20} strokeWidth={1.5} />
-            </button>
-
+          <div className={`p-6 pb-4 border-b border-slate-800 transition-opacity duration-500 ${
+            sidebarOpen ? 'opacity-100' : 'opacity-0 lg:opacity-100'
+          }`}>
             <h2 className="text-xs font-bold text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50"></span>
               The Path
             </h2>
           </div>
 
-          <div className="p-6 pt-4">
+          <div className={`p-6 pt-4 transition-opacity duration-500 ${
+            sidebarOpen ? 'opacity-100' : 'opacity-0 lg:opacity-100'
+          }`}>
             
-            <div className="space-y-6">
+            <div className="space-y-4">
               {journeyRegions.map((region, rIdx) => {
                 const isRegionActive = region.id === selectedRegion;
                 const isRegionComplete = journeyProgress.earnedBadges.includes(`${region.id}-complete`);
-                
+
                 return (
                   <div key={region.id} className="relative">
                     {/* Region Header - ALWAYS UNLOCKED */}
                     <button
                       onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); window.innerWidth < 1024 && setSidebarOpen(false); }}
-                      className={`flex items-center gap-3 w-full text-left mb-2 group rounded-lg px-3 py-2 pr-2 transition-all duration-200 min-h-[44px] ${
+                      className={`flex items-center gap-3 w-full text-left mb-3 group rounded-lg px-3 py-2.5 transition-all duration-300 min-h-[44px] ${
                         isRegionActive
                           ? 'bg-slate-800 shadow-md'
-                          : 'hover:bg-slate-800/50'
+                          : 'hover:bg-slate-800/40'
                       }`}
                     >
                       <div className={`flex-shrink-0 transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
@@ -158,7 +153,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
 
                     {/* Chapter List (Cards) - Always show for active region */}
                     {isRegionActive && (
-                      <div className="ml-[1.1rem] border-l border-slate-800 pl-4 space-y-1 animate-in slide-in-from-left-2 duration-300">
+                      <div className="ml-[1.1rem] border-l border-slate-800 pl-4 space-y-2 animate-in fade-in duration-300">
                         {region.cards.map((card, cIdx) => {
                           const isCardActive = isRegionActive && cIdx === selectedCardIndex;
                           const isCardComplete = journeyProgress.completedCards.includes(card.id);
@@ -167,7 +162,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                             <button
                               key={card.id}
                               onClick={() => { setSelectedCardIndex(cIdx); window.innerWidth < 1024 && setSidebarOpen(false); }}
-                              className={`flex items-center justify-between w-full text-left py-2.5 px-3 rounded-md text-sm min-h-[44px] transition-all duration-150 group ${
+                              className={`flex items-center justify-between w-full text-left py-2.5 px-3 rounded-md text-sm min-h-[44px] transition-all duration-200 group ${
                                 isCardActive
                                   ? 'bg-amber-900/40 text-amber-50 font-medium shadow-sm border-l-2 border-amber-500 pl-2.5'
                                   : isCardComplete
@@ -193,13 +188,17 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         <div className="flex-1 overflow-y-auto overflow-x-hidden bg-stone-950 relative custom-scrollbar">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-          {/* Sidebar Toggle Button - shown only when sidebar is closed on mobile */}
+          {/* Single Unified Sidebar Toggle Button */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`absolute top-6 left-6 z-40 p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-slate-100 transition-all duration-200 shadow-lg hover:shadow-xl ${
-              sidebarOpen ? 'lg:opacity-0 lg:pointer-events-none' : ''
+            className={`fixed lg:hidden top-6 left-6 z-40 p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-slate-100 active:bg-slate-600 transition-all duration-300 shadow-lg hover:shadow-xl ${
+              sidebarOpen
+                ? 'opacity-100 scale-100'
+                : 'opacity-100 scale-100'
             }`}
-            title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+            title={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={sidebarOpen ? 'Close navigation sidebar' : 'Open navigation sidebar'}
+            aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
           </button>
