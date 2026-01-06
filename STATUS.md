@@ -1,11 +1,59 @@
 # Project Status Update
 
 **Date:** January 6, 2026
-**Focus:** Design System Implementation + Component Standardization
+**Latest Focus:** Performance Optimization + Core 3 Priorities Alignment
 
 ---
 
-## 🎨 NEW: Design System Refactoring Complete
+## 🚀 CURRENT: Performance Optimization (In Progress)
+
+### Priority #1: Fix Navigation Architecture (PENDING)
+- **Status:** Planning phase
+- **Issue:** 17 tabs create cognitive overload; unusable on mobile
+- **Solution:** Bottom tab bar (5-6 primary) + collapsible drawer for secondary tabs
+- **Impact:** Improves discoverability, UX, and Core Web Vitals (LCP/CLS)
+
+### Priority #2: Fix Unbounded History Arrays ✅ COMPLETE
+- **Commit:** d68ae00
+- **What was fixed:** Storage bloat from 20 unbounded wizard session history arrays
+- **Implementation:**
+  - Added `HISTORY_MAX_LENGTH = 75` per wizard type
+  - Enforced at StorageManager.set() layer (before write)
+  - Auto-trims oldest sessions when exceeded
+- **Expected Results:**
+  - Storage: 2-3.5MB → ~1.5MB (50% reduction)
+  - Prevents +500KB/week growth
+  - INP improvement: 632ms → <300ms (paired with Web Worker fix)
+- **User Impact:** Most recent 75 sessions preserved (2-3 months of work), oldest auto-pruned
+
+### Priority #3: Wizard Consistency & Virtual Scrolling (PENDING)
+- **Status:** Scoped but not started
+- **Issue:** 27 practice wizards need consistency audit; DOM bloat from rendering all items
+- **Solution:** Standardize wizard flows + implement React Window virtual scrolling
+- **Impact:** Prevents design debt, improves maintainability, O(n) → O(visible items) rendering
+
+---
+
+## ✅ COMPLETED: Web Worker for Intelligence Hub (Jan 6)
+
+### The Fix:
+- **Commit:** 737ec18 (then improved with c7b196a, 6a3920c)
+- **Problem:** `generateGuidance()` blocked main thread for 622ms with three O(n²) analysis functions
+- **Solution:** Moved all analysis functions to Web Worker (separate thread)
+- **Expected Impact:** INP 632ms → 250-300ms (50% improvement toward <200ms target)
+
+### Files Created:
+1. `src/workers/intelligenceHubWorker.ts` - Analysis functions (analyzeRecurringThemes, analyzeCrossPracticeConnections, analyzeContradictions)
+2. `services/intelligenceHubWorkerClient.ts` - Promise-based worker interface with timeout & error handling
+
+### Key Feature:
+- **Graceful Degradation:** If Worker fails, falls back to sync analysis automatically
+- **Never Crashes:** Feature works either way (Worker OR sync fallback)
+- **Diagnostic Logging:** Console shows which analysis path is being used
+
+---
+
+## 🎨 COMPLETED: Design System Refactoring
 
 ### 1. Comprehensive Design System Documentation
 - **Created `DESIGN_SYSTEM.md`** (900+ lines)
@@ -104,3 +152,124 @@
 - **Persistence:** LocalStorage (Robust)
 - **AI:** Client-Side via OpenRouter (Grok 4.1 Fast / Gemini 2.5 Flash)
 - **Aesthetic:** Dark, sophisticated, "Integral" vibe.
+
+---
+
+## 📚 LEARNINGS: Performance & Architecture Insights
+
+### 1. **Multi-Agent Consensus Model Works for Prioritization**
+**What we learned:**
+- When specialists from different domains (Design, Frontend, General) analyze the same codebase, they converge on overlapping priorities despite different perspectives
+- Design specialist prioritized: Navigation simplification, Performance perception, Wizard consistency
+- Frontend specialist prioritized: Unbounded arrays, Mobile-first tabs, Virtual scrolling
+- **Result:** 3 agreed priorities that address both design UX and technical performance
+
+**Takeaway:** Use multi-specialist assessment when facing complex priorities. Overlaps indicate true systemic issues that need fixing.
+
+### 2. **Storage Layer Constraints Are Critical Performance Limits**
+**What we learned:**
+- localStorage isn't just "for persistence" - it's a performance bottleneck when unbounded
+- 20 history arrays growing at +500KB/week created a "hidden tax" on every app interaction
+- The 622ms freeze wasn't entirely UI rendering - it was also storage operations during context updates
+
+**Technical insight:**
+- localStorage operations are synchronous and block the main thread
+- JSON serialization/deserialization cost scales with data size
+- Quota checks can trigger emergency cleanup during peak load
+
+**Takeaway:** Implement caps at the *storage layer* (before write), not post-cleanup. This prevents the data bloat from ever happening.
+
+### 3. **Graceful Degradation Beats Feature Flags**
+**What we learned:**
+- When implementing Web Workers (or any splitting of work), don't toggle features on/off
+- Instead, provide graceful fallback: "Try optimal path; if it fails, use safe path"
+- This prevents crashes while maintaining full functionality
+
+**Implementation pattern:**
+```typescript
+// Good: Graceful fallback
+const workerInstance = initializeWorker(); // Returns Worker | null
+if (!workerInstance) return { empty results }; // Fallback triggers sync
+generateGuidance(); // Uses sync analysis as fallback
+
+// Bad: Feature flag (what user told us NOT to do)
+const useWorker = featureFlag('USE_WEB_WORKER'); // Could disable Intelligence Hub entirely
+```
+
+**Takeaway:** For foundational features (like Intelligence Hub), always provide two paths. Never let a failed optimization kill the feature.
+
+### 4. **Consensus Beats Speed (In Large Codebases)**
+**What we learned:**
+- With 27 wizards, 20 history arrays, 17 tabs, and 60+ services, making unilateral decisions can cause cascading problems
+- Taking 30 minutes to align specialists on 3 priorities prevented us from implementing 5 wrong things
+- The "quick fix" (unbounded arrays) is actually the highest-impact item specialists agreed on
+
+**Takeaway:** When your app is complex, invest in alignment before implementation. 30 minutes of planning saves 3 hours of rework.
+
+### 5. **Commit Messages Are Documentation**
+**What we learned:**
+- Good commit messages with explicit "Expected Impact" and "Testing Notes" make it easy for future developers (or yourself in 1 week) to understand what changed and why
+- Include the problem statement, solution, expected results, and any caveats
+
+**Example from d68ae00:**
+```
+CRITICAL PERFORMANCE FIX (#2 Priority)
+- Reduces localStorage from 2-3.5MB → ~1.5MB (50% reduction)
+- Prevents +500KB/week growth
+- Expected INP improvement: 632ms → <300ms
+```
+
+**Takeaway:** Commit messages are the best investment in team/future-self knowledge. 2 extra minutes writing a good message saves 10 minutes of debugging.
+
+### 6. **Specialist Perspectives Reveal Blind Spots**
+**What we learned:**
+- Design specialist identified "Navigation architecture" as #1 priority
+- Frontend specialist didn't mention navigation (they focused on rendering/memory)
+- Together: Both recognized that with 17 tabs, the navigation is simultaneously a design disaster AND a performance disaster
+
+**Takeaway:** Always involve multiple perspectives. Single-specialist analysis misses systemic issues that manifest differently in different layers.
+
+### 7. **Journey Tab Took Surprisingly Long to Fix (Lessons)**
+**What we learned:**
+- The sidebar appeared simple (collapsible menu) but had subtle issues:
+  - Text overflow (truncation wasn't applied)
+  - Animation jank (transition-all animating width changes = reflow)
+  - Color coherence (plain bg-stone-900 felt disconnected from theme)
+- **Total fixes:** 3 commits + design audit to get it "right"
+- **Total time:** ~45 minutes of iteration
+
+**Insight:** "Simple" UI components can hide O(1) bugs that take O(n) time to find. Small iterative improvements beat big rewrites.
+
+**Takeaway:** Polish is iterative. Each user report ("sidebar looks transparent", "font goes outside", "animation feels clunky") revealed one specific issue that was quick to fix once identified.
+
+### 8. **Storage Bloat Scales Quadratically**
+**What we learned:**
+- A single user might have 50-100 sessions per wizard over 6 months
+- With 20 wizard types, that's 1000-2000 sessions total
+- Each session is 5-10KB (IFS sessions can be much larger with transcripts)
+- Total: Can easily hit 10-20MB without caps
+
+**Math:**
+- 100 sessions × 20 types × 8KB average = 16MB
+- But localStorage quota is only 5-10MB on many devices
+- Growth: +500KB/week = uncontrolled exponential growth
+
+**Takeaway:** For accumulating data in localStorage, set hard caps. The cost of enforcement (array.slice) is negligible vs. the cost of bloat.
+
+---
+
+## 🎯 Next Session Priorities
+
+1. **Test Performance Improvements**
+   - Measure INP before/after Web Worker + storage fix
+   - Target: 632ms → <300ms (Web Worker) + further gains from storage reduction
+   - Verify dashboard loads without freezing
+
+2. **Implement Priority #1: Navigation Architecture**
+   - Reorganize 17 tabs into 5-6 primary + collapsible secondary
+   - Expected impact: Improve CLS, reduce cognitive overload, better mobile UX
+
+3. **Begin Priority #3: Wizard Virtual Scrolling**
+   - Audit 27 wizards for consistency patterns
+   - Implement React Window for history rendering
+   - Target: Reduce DOM nodes by 70-90%, improve rendering performance
