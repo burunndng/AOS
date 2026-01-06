@@ -1,6 +1,8 @@
-import React, { createContext, useContext, ReactNode, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useState, useEffect } from 'react';
 import { useUserSession } from '../hooks/useUserSession';
 import { usePracticeContext } from './PracticeContext';
+import { StorageManager } from '../lib/storageManager';
+import { STORAGE_KEYS } from '../lib/storageSchemas';
 
 const UserContext = createContext<ReturnType<typeof useUserSession> | undefined>(undefined);
 
@@ -12,7 +14,22 @@ const InsightsContext = createContext<{
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const { practiceStack, dailyNotes, completionHistory } = usePracticeContext();
-  const [integratedInsights, setIntegratedInsights] = useState<any[]>([]);
+
+  // Load integratedInsights from storage on mount
+  const [integratedInsights, setIntegratedInsightsState] = useState<any[]>(() => {
+    const stored = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS);
+    return stored || [];
+  });
+
+  // Wrapper that persists integratedInsights to storage
+  const setIntegratedInsights = (value: any[] | ((prev: any[]) => any[])) => {
+    setIntegratedInsightsState(prev => {
+      const newValue = typeof value === 'function' ? value(prev) : value;
+      // Persist to storage (StorageManager will cap to 75)
+      StorageManager.set(STORAGE_KEYS.INTEGRATED_INSIGHTS, newValue);
+      return newValue;
+    });
+  };
 
   // useUserSession expects: integratedInsights, sessionHistory321, practiceStack, historyIFS, memoryReconHistory, dailyNotes, completionHistory
   // We pass empty arrays for histories that aren't available yet to break circular dependency
