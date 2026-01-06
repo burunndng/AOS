@@ -240,14 +240,23 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
   let contradictions: string[] = [];
 
   try {
-    console.log('[IntelligenceHub] Sending analysis to Web Worker');
+    console.log('[IntelligenceHub] Attempting worker analysis for', context.integratedInsights.length, 'insights');
     const workerAnalysis = await analyzeInsights(context.integratedInsights);
-    recurringThemes = workerAnalysis.recurringThemes;
-    crossPracticeConnections = workerAnalysis.crossPracticeConnections;
-    contradictions = workerAnalysis.contradictions;
-    console.log('[IntelligenceHub] Worker analysis complete');
+
+    // If worker returned empty results, it failed - use sync fallback
+    if (workerAnalysis.recurringThemes.length === 0 && context.integratedInsights.length > 0) {
+      console.log('[IntelligenceHub] Worker returned empty, using sync fallback');
+      recurringThemes = analyzeRecurringThemes(context.integratedInsights);
+      crossPracticeConnections = analyzeCrossPracticeConnections(context.integratedInsights);
+      contradictions = analyzeContradictions(context.integratedInsights);
+    } else {
+      recurringThemes = workerAnalysis.recurringThemes;
+      crossPracticeConnections = workerAnalysis.crossPracticeConnections;
+      contradictions = workerAnalysis.contradictions;
+      console.log('[IntelligenceHub] Worker analysis complete');
+    }
   } catch (error) {
-    console.warn('[IntelligenceHub] Worker analysis failed, falling back to sync analysis:', error);
+    console.warn('[IntelligenceHub] Worker analysis error, using sync fallback:', error);
     // Fallback to synchronous analysis if worker fails
     recurringThemes = analyzeRecurringThemes(context.integratedInsights);
     crossPracticeConnections = analyzeCrossPracticeConnections(context.integratedInsights);
