@@ -106,7 +106,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         )}
 
         {/* SIDEBAR: The Syllabus - Collapsible */}
-        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900/40 overflow-y-auto custom-scrollbar absolute lg:relative inset-y-0 left-0 z-30 border-stone-800 ${
+        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900 overflow-y-auto custom-scrollbar absolute lg:relative inset-y-0 left-0 z-30 border-stone-800 ${
           sidebarOpen
             ? 'w-64 lg:w-80 border-r shadow-2xl'
             : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
