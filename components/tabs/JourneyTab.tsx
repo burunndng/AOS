@@ -106,22 +106,22 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         )}
 
         {/* SIDEBAR: The Syllabus - Collapsible */}
-        <div className={`flex-shrink-0 bg-stone-900 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-stone-800 lg:inset-auto transition-[width,transform] lg:transition-none duration-300 ease-out ${
+        <div className={`flex-shrink-0 bg-slate-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-slate-800 lg:inset-auto transition-[width,transform] lg:transition-none duration-300 ease-out ${
           sidebarOpen
             ? 'w-64 lg:w-80 border-r shadow-2xl'
             : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
         }`}>
-          <div className="p-6 pb-4 border-b border-stone-800">
+          <div className="p-6 pb-4 border-b border-slate-800">
             {/* Close Button on Mobile */}
             <button
               onClick={() => setSidebarOpen(false)}
-              className="absolute top-5 right-5 lg:hidden p-2 text-stone-400 hover:text-stone-100 hover:bg-stone-800 rounded-lg transition-all duration-200"
+              className="absolute top-5 right-5 lg:hidden p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all duration-200"
               title="Close sidebar"
             >
               <X size={20} strokeWidth={1.5} />
             </button>
 
-            <h2 className="text-xs font-bold text-stone-300 uppercase tracking-widest flex items-center gap-2">
+            <h2 className="text-xs font-bold text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50"></span>
               The Path
             </h2>
@@ -141,42 +141,42 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                       onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); window.innerWidth < 1024 && setSidebarOpen(false); }}
                       className={`flex items-center gap-3 w-full text-left mb-2 group rounded-lg px-3 py-2 pr-2 transition-all duration-200 min-h-[44px] ${
                         isRegionActive
-                          ? 'bg-stone-800 shadow-md'
-                          : 'hover:bg-stone-800/50'
+                          ? 'bg-slate-800 shadow-md'
+                          : 'hover:bg-slate-800/50'
                       }`}
                     >
                       <div className={`flex-shrink-0 transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
                         {getRegionIcon(region.id, 18)}
                       </div>
                       <span className={`truncate flex-1 text-sm font-semibold tracking-tight transition-colors duration-200 ${
-                        isRegionActive ? 'text-amber-100' : 'text-stone-300 group-hover:text-stone-100'
+                        isRegionActive ? 'text-amber-50' : 'text-slate-300 group-hover:text-slate-100'
                       }`}>
                         {region.name}
                       </span>
-                      {isRegionComplete && <CheckCircle2 size={14} className="flex-shrink-0 text-emerald-500" />}
+                      {isRegionComplete && <CheckCircle2 size={14} className="flex-shrink-0 text-emerald-400" />}
                     </button>
 
                     {/* Chapter List (Cards) - Always show for active region */}
                     {isRegionActive && (
-                      <div className="ml-[1.1rem] border-l border-stone-800 pl-4 space-y-1 animate-in slide-in-from-left-2 duration-300">
+                      <div className="ml-[1.1rem] border-l border-slate-800 pl-4 space-y-1 animate-in slide-in-from-left-2 duration-300">
                         {region.cards.map((card, cIdx) => {
                           const isCardActive = isRegionActive && cIdx === selectedCardIndex;
                           const isCardComplete = journeyProgress.completedCards.includes(card.id);
-                          
+
                           return (
                             <button
                               key={card.id}
                               onClick={() => { setSelectedCardIndex(cIdx); window.innerWidth < 1024 && setSidebarOpen(false); }}
                               className={`flex items-center justify-between w-full text-left py-2.5 px-3 rounded-md text-sm min-h-[44px] transition-all duration-150 group ${
                                 isCardActive
-                                  ? 'bg-amber-900/30 text-amber-100 font-medium shadow-sm border-l-2 border-amber-500 pl-2.5'
+                                  ? 'bg-amber-900/40 text-amber-50 font-medium shadow-sm border-l-2 border-amber-500 pl-2.5'
                                   : isCardComplete
-                                    ? 'text-stone-400 hover:bg-stone-800/40 hover:text-stone-300'
-                                    : 'text-stone-400 hover:bg-stone-800/40 hover:text-stone-200'
+                                    ? 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-300'
+                                    : 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-200'
                               }`}
                             >
                               <span className="truncate pr-2 flex-1">{card.title}</span>
-                              {isCardComplete && <CheckCircle2 size={12} className="flex-shrink-0 text-emerald-500" />}
+                              {isCardComplete && <CheckCircle2 size={12} className="flex-shrink-0 text-emerald-400" />}
                             </button>
                           );
                         })}
@@ -196,7 +196,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
           {/* Sidebar Toggle Button - shown only when sidebar is closed on mobile */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`absolute top-6 left-6 z-40 p-2.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 hover:border-stone-600 text-stone-300 hover:text-stone-100 transition-all duration-200 shadow-lg hover:shadow-xl ${
+            className={`absolute top-6 left-6 z-40 p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-slate-100 transition-all duration-200 shadow-lg hover:shadow-xl ${
               sidebarOpen ? 'lg:opacity-0 lg:pointer-events-none' : ''
             }`}
             title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
