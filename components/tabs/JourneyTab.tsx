@@ -5,7 +5,7 @@ import LearningCard from '../shared/LearningCard.tsx';
 import { TabShell } from '../shared/TabShell';
 import {
   Triangle, Square, Hexagon, Star, Moon, Octagon,
-  CheckCircle2, Circle, ChevronRight, Lock
+  CheckCircle2, Circle, ChevronRight, Lock, Menu, X
 } from 'lucide-react';
 
 interface JourneyTabProps {
@@ -36,6 +36,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
   );
   // Default to 0, will be corrected by effect if needed
   const [selectedCardIndex, setSelectedCardIndex] = useState<number>(0);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
   const currentRegion = useMemo(() => journeyRegions.find((r) => r.id === selectedRegion), [selectedRegion]);
   const currentCard = currentRegion?.cards[selectedCardIndex];
@@ -94,11 +95,32 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
 
   return (
     <TabShell tab="journey" hideHeader={true}>
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl">
+      <div className="flex flex-col lg:flex-row h-[calc(100vh-140px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl relative">
 
-        {/* SIDEBAR: The Syllabus */}
-        <div className="w-full lg:w-80 h-[40vh] lg:h-auto border-b lg:border-b-0 lg:border-r border-stone-800 bg-stone-900/40 overflow-y-auto custom-scrollbar flex-shrink-0">
+        {/* Mobile Backdrop when Sidebar is Open */}
+        {sidebarOpen && (
+          <div
+            className="absolute inset-0 bg-black/50 z-20 lg:hidden rounded-2xl"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* SIDEBAR: The Syllabus - Collapsible */}
+        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900/40 overflow-y-auto custom-scrollbar absolute lg:relative inset-y-0 left-0 z-30 border-stone-800 ${
+          sidebarOpen
+            ? 'w-64 lg:w-80 border-r shadow-2xl'
+            : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
+        }`}>
           <div className="p-6">
+            {/* Close Button on Mobile */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="absolute top-4 right-4 lg:hidden p-1 text-stone-500 hover:text-stone-300 transition-colors"
+              title="Close sidebar"
+            >
+              <X size={20} />
+            </button>
+
             <h2 className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-6 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500"></span>
               The Path
@@ -163,7 +185,18 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         {/* MAIN CONTENT: The Reader */}
         <div className="flex-1 overflow-y-auto bg-stone-950 relative custom-scrollbar">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
-          
+
+          {/* Sidebar Toggle Button - shown only when sidebar is closed on mobile */}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className={`absolute top-6 left-6 z-40 p-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-400 hover:text-stone-200 transition-all duration-300 ${
+              sidebarOpen ? 'lg:opacity-0 lg:pointer-events-none' : ''
+            }`}
+            title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          >
+            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
           {currentCard ? (
             <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-12 lg:py-16 relative z-10">
               
