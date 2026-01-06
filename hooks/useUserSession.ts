@@ -24,6 +24,7 @@ export function useUserSession(
   useEffect(() => {
     const buildProfile = async () => {
       try {
+        console.time('[useUserSession] buildUserProfile');
         setIsProfileLoading(true);
         const today = new Date().toISOString().split('T')[0];
         const completionRecords = Object.entries(completionHistory)
@@ -38,6 +39,7 @@ export function useUserSession(
         if (historyKegan.length > 0) wizardSessions.push({ type: 'keganAssessment', sessionData: historyKegan[0] });
         if (historyAttachment.length > 0) wizardSessions.push({ type: 'attachmentAssessment', sessionData: historyAttachment[0] });
 
+        console.log('[useUserSession] integratedInsights count:', integratedInsights.length);
         const profile = await buildUserProfile(
           completionRecords,
           integratedInsights,
@@ -46,9 +48,11 @@ export function useUserSession(
           wizardSessions,
           dailyNotes
         );
+        console.timeEnd('[useUserSession] buildUserProfile');
         setUserProfile(profile);
       } catch (error) {
         console.error('[App] Error building user profile:', error);
+        console.timeEnd('[useUserSession] buildUserProfile');
       } finally {
         setIsProfileLoading(false);
       }
