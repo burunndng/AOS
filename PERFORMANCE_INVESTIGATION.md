@@ -12,6 +12,31 @@ Users report that the AOS website:
 - Freezes/becomes unresponsive periodically
 - Browser tab sometimes crashes
 
+## Measured Performance Data (2026-01-06)
+
+**Core Web Vitals (Local Testing):**
+
+| Metric | Value | Status | Target |
+|--------|-------|--------|--------|
+| **Largest Contentful Paint (LCP)** | 0.97s | ✅ Good | ≤2.5s |
+| **Cumulative Layout Shift (CLS)** | 0 | ✅ Good | <0.1 |
+| **Interaction to Next Paint (INP)** | **632ms** | ❌ **POOR** | ≤200ms |
+
+### INP (Interaction to Next Paint) Breakdown:
+- **Input delay:** 10ms ✅
+- **Processing duration:** 0ms (underreported)
+- **Presentation delay:** **622ms ❌ CRITICAL**
+
+**🚨 KEY FINDING:** Every user interaction causes **622ms main thread blocking**
+
+When user clicks/interacts:
+1. JavaScript executes and blocks main thread
+2. Browser cannot render for 622ms
+3. User experiences freeze/lag
+4. This is the primary cause of the "slow/frozen" complaint
+
+**Root Cause:** Main thread is blocked by expensive synchronous operations (likely Intelligence Hub generation or storage operations)
+
 ## Known Context
 
 From localStorage diagnostic (see STORAGE_DIAGNOSTICS.md):
@@ -118,16 +143,53 @@ From localStorage diagnostic (see STORAGE_DIAGNOSTICS.md):
 5. `contexts/UserContext.tsx` - Context setup
 6. `hooks/useStorage.ts` - Custom storage hook
 
+## Optimization Strategy for INP (622ms → <200ms target)
+
+The 622ms presentation delay is unacceptable. Need to move blocking work off main thread.
+
+### High-Impact Fixes (Priority Order)
+
+1. **Move Intelligence Hub to Web Worker** (Estimated impact: 300-400ms)
+   - `services/intelligenceHub.ts` - LLM guidance generation
+   - Run in separate thread, post message back to main thread
+   - Prevents guidance generation from blocking UI
+
+2. **Make Storage Operations Async** (Estimated impact: 100-150ms)
+   - `lib/storageManager.ts` - localStorage operations block main thread
+   - Use IndexedDB instead of localStorage for large objects
+   - Batch writes instead of sync operations
+
+3. **Debounce Guidance Generation** (Estimated impact: 50-100ms)
+   - Don't regenerate on every state change
+   - Only generate when user explicitly requests
+   - Cache results aggressively
+
+4. **Fix State Update Cascades** (Estimated impact: 50-100ms)
+   - Reduce number of setState calls per interaction
+   - Use useTransition to defer non-urgent updates
+   - Profile and eliminate unnecessary re-renders
+
+### Implementation Steps
+
+- [ ] Profile with DevTools Performance to confirm which operation takes 622ms
+- [ ] Move top offender to Web Worker
+- [ ] Measure improvement
+- [ ] Repeat for next bottleneck
+- [ ] Get INP below 200ms target
+
 ## Next Steps
 
-1. Run performance profiling (Chrome DevTools)
-2. Identify which of the 4 suspects is the bottleneck
-3. Implement targeted optimizations:
-   - Delta-based cache updates (Fix 2)
-   - Proactive cleanup scheduler (Fix 3)
-   - Move expensive operations to Web Workers
-   - Defer non-critical renders
-   - Implement virtual scrolling for large lists
+1. **Identify exact bottleneck** - Use Chrome DevTools Performance tab
+   - Record interaction that causes freeze
+   - Look for task that takes >600ms
+   - Note: Likely `getIntelligentGuidance()` or storage operation
+
+2. **Implement Web Worker** for identified bottleneck
+   - Move function to worker thread
+   - Use `postMessage()` for communication
+   - Test INP improvement
+
+3. **Repeat for secondary bottlenecks** until INP < 200ms
 
 ## Related Tickets
 
