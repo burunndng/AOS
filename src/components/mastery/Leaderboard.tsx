@@ -1,6 +1,6 @@
 import React from 'react';
 import { Trophy, Medal, Users, ArrowUp } from 'lucide-react';
-import { typography } from '../../theme';
+import { typography } from '../../../theme';
 
 interface Pioneer {
     id: string;

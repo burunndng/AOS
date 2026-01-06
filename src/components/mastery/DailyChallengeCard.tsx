@@ -1,7 +1,7 @@
 import React from 'react';
 import { DailyChallenge } from '../../../lib/dailyChallenge';
 import { Flame, Timer, Trophy, Target, Play } from 'lucide-react';
-import { typography } from '../../theme';
+import { typography } from '../../../theme';
 
 interface DailyChallengeCardProps {
     challenge: DailyChallenge;

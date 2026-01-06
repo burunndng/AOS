@@ -1,7 +1,7 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 export interface ModuleMastery {
   level: number;

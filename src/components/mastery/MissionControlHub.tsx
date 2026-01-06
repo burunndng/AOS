@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { typography } from '../../theme';
+import { typography } from '../../../theme';
 import { ModulePod, ModuleMastery } from './ModulePod';
 import {
   BookOpen,
