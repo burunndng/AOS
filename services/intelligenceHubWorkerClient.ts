@@ -22,14 +22,16 @@ interface AnalysisError {
 
 type AnalysisResponse = AnalysisResult | AnalysisError;
 
-let worker: Worker | null = null;
+// null means worker failed to load, undefined means not initialized yet
+let worker: Worker | null | undefined = undefined;
 const pendingRequests = new Map<string, (result: AnalysisResponse) => void>();
 
 /**
  * Initialize the worker
  */
-function initializeWorker(): Worker {
-  if (worker) return worker;
+function initializeWorker(): Worker | null {
+  if (worker === null) return null; // Worker failed to load previously, use sync fallback
+  if (worker instanceof Worker) return worker; // Worker already initialized
 
   try {
     // Use ?worker import syntax for Vite
@@ -52,6 +54,7 @@ function initializeWorker(): Worker {
 
     worker.onerror = (error: ErrorEvent) => {
       console.error('[IntelligenceHubWorker] Worker error:', error);
+      worker = null; // Mark worker as failed
       // Clear all pending requests on worker error
       for (const [id, resolve] of pendingRequests.entries()) {
         resolve({
@@ -65,8 +68,9 @@ function initializeWorker(): Worker {
     console.log('[IntelligenceHubWorker] Worker initialized');
     return worker;
   } catch (error) {
-    console.error('[IntelligenceHubWorker] Failed to initialize worker:', error);
-    throw error;
+    console.warn('[IntelligenceHubWorker] Failed to initialize worker (will use sync fallback):', error);
+    worker = null; // Mark as failed, will use sync
+    return null;
   }
 }
 
@@ -82,6 +86,15 @@ export async function analyzeInsights(
   contradictions: string[];
 }> {
   const workerInstance = initializeWorker();
+
+  // If worker failed to initialize, return empty results (sync fallback will be used)
+  if (!workerInstance) {
+    return {
+      recurringThemes: [],
+      crossPracticeConnections: [],
+      contradictions: [],
+    };
+  }
 
   // Generate unique request ID
   const id = `analysis-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -126,9 +139,9 @@ export async function analyzeInsights(
  * Terminate the worker (useful for cleanup)
  */
 export function terminateWorker(): void {
-  if (worker) {
+  if (worker instanceof Worker) {
     worker.terminate();
-    worker = null;
+    worker = undefined;
     pendingRequests.clear();
     console.log('[IntelligenceHubWorker] Worker terminated');
   }
@@ -139,10 +152,12 @@ export function terminateWorker(): void {
  */
 export function getWorkerStatus(): {
   initialized: boolean;
+  failed: boolean;
   pendingRequests: number;
 } {
   return {
-    initialized: worker !== null,
+    initialized: worker instanceof Worker,
+    failed: worker === null,
     pendingRequests: pendingRequests.size,
   };
 }
