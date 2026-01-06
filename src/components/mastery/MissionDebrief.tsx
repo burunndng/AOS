@@ -1,7 +1,7 @@
 import React from 'react';
 import { QuizResult, ILPGraphCategory } from '../../../types';
 import { BookOpen, RefreshCw } from 'lucide-react';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 interface MissionDebriefProps {
   result: QuizResult;

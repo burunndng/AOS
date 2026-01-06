@@ -1,7 +1,7 @@
 import React from 'react';
 import { History, Calendar, Target, Zap, ChevronRight } from 'lucide-react';
 import { QuizResult } from '../../../types';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 interface SessionHistoryProps {
     results: QuizResult[];
