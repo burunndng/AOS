@@ -507,6 +507,42 @@ export const JourneyProgressSchema = z.record(z.string(), z.object({
   lastCompletedDate: z.string().optional(),
 }));
 
+// Integrated Insight Schema (generated from wizard sessions)
+export const IntegratedInsightSchema = z.object({
+  id: z.string(),
+  mindToolType: z.string(),
+  mindToolSessionId: z.string(),
+  mindToolName: z.string(),
+  mindToolReport: z.string(),
+  mindToolShortSummary: z.string(),
+  detectedPattern: z.string(),
+  suggestedShadowWork: z.array(z.object({
+    practiceId: z.string(),
+    practiceName: z.string(),
+    rationale: z.string(),
+    microHabit: z.string().optional(),
+  })),
+  suggestedNextSteps: z.array(z.object({
+    practiceId: z.string(),
+    practiceName: z.string(),
+    rationale: z.string(),
+    microHabit: z.string().optional(),
+  })),
+  dateCreated: z.string(),
+  status: z.enum(['pending', 'addressed']),
+  shadowWorkSessionsAddressed: z.array(z.object({
+    shadowToolType: z.string(),
+    shadowSessionId: z.string(),
+    dateCompleted: z.string(),
+  })).optional(),
+  relatedPracticeSessions: z.array(z.object({
+    practiceId: z.string(),
+    completionDates: z.array(z.string()),
+  })).optional(),
+});
+
+export const IntegratedInsightsArraySchema = z.array(IntegratedInsightSchema);
+
 // ===== Storage Key Registry =====
 // Single source of truth for all localStorage keys
 
@@ -573,6 +609,9 @@ export const STORAGE_KEYS = {
   WORKOUT_PROGRAMS: 'workoutPrograms',
   INTEGRAL_BODY_PLAN_HISTORY: 'integralBodyPlanHistory',
   PLAN_PROGRESS_BY_DAY: 'planProgressByDay',
+
+  // Integrated Insights (generated from wizard sessions)
+  INTEGRATED_INSIGHTS: 'integratedInsights',
 
   // Intelligence Hub Cache
   INTELLIGENCE_HUB_CACHE: 'intelligenceHubCache',
@@ -645,6 +684,9 @@ export const STORAGE_SCHEMAS = {
   [STORAGE_KEYS.INTEGRAL_BODY_PLAN_HISTORY]: PlanHistoryArraySchema,
   [STORAGE_KEYS.PLAN_PROGRESS_BY_DAY]: PlanProgressByDaySchema,
 
+  // Integrated Insights
+  [STORAGE_KEYS.INTEGRATED_INSIGHTS]: IntegratedInsightsArraySchema,
+
   // Intelligence Hub Cache
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: z.any(), // Complex nested structure
 } as const;
@@ -707,6 +749,8 @@ export const STORAGE_VERSIONS = {
   [STORAGE_KEYS.WORKOUT_PROGRAMS]: 1,
   [STORAGE_KEYS.INTEGRAL_BODY_PLAN_HISTORY]: 1,
   [STORAGE_KEYS.PLAN_PROGRESS_BY_DAY]: 1,
+
+  [STORAGE_KEYS.INTEGRATED_INSIGHTS]: 1,
 
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: 1,
 } as const;
