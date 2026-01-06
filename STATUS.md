@@ -155,6 +155,33 @@
 
 ---
 
+## 🎯 COMPLETED: Journey Tab Sidebar UX/UI Polish (Jan 6)
+
+### Multiple Iterations to Get It Right:
+1. **Commit b8f8747:** Sidebar color gradient (aesthetic improvement)
+2. **Commit bd1b9a6:** Comprehensive UX/UI polish (transparency, clunkiness, feedback)
+3. **Commit 96b91bf:** Dark sidebar color (nearly black for cohesion)
+
+### Issues Fixed:
+- **Transparency Problem:** Sidebar appeared semi-transparent due to gradient opacity (`/60`, `/70`)
+  - Solution: Changed to solid `bg-stone-900` then `bg-slate-950`
+- **Clunky Animation:** All properties animating caused reflow jank
+  - Solution: Changed `transition-all` → `transition-[width,transform]`, easing `ease-out`
+- **Poor Visual Feedback:** Unclear which region/card was active
+  - Solution: Added background highlights, color changes, left borders on active states
+- **Color Incoherence:** Warm stone sidebar clashed with cool blue main content
+  - Solution: Changed to nearly-black `bg-slate-950` for cohesive aesthetic
+
+### Results:
+- Sidebar is now fully opaque, intentional, not see-through
+- Animations feel responsive and smooth (not clunky)
+- Clear visual feedback for active/hover/completed states
+- Cohesive cool-dark aesthetic across entire Journey tab
+- All text remains visible with improved contrast
+- WCAG 2.1 AA compliance maintained (44px touch targets, color contrast)
+
+---
+
 ## 📚 LEARNINGS: Performance & Architecture Insights
 
 ### 1. **Multi-Agent Consensus Model Works for Prioritization**
@@ -258,18 +285,34 @@ CRITICAL PERFORMANCE FIX (#2 Priority)
 
 ---
 
-## 🎯 Next Session Priorities
+## 🎯 Session Summary & Next Priorities
 
-1. **Test Performance Improvements**
+### Completed This Session:
+1. ✅ **Multi-specialist assessment** → Aligned on top 3 priorities
+2. ✅ **Priority #2: Unbounded history arrays** → Capped to 75 sessions per wizard (50% storage reduction)
+3. ✅ **Journey Tab UX/UI polish** → Fixed transparency, animation clunkiness, visual feedback, color coherence
+4. ✅ **Documentation & learnings** → Updated STATUS.md with 8 key learnings from session
+
+### Next Session Priorities:
+
+1. **Test & Verify Performance Improvements** (HIGH PRIORITY)
    - Measure INP before/after Web Worker + storage fix
    - Target: 632ms → <300ms (Web Worker) + further gains from storage reduction
    - Verify dashboard loads without freezing
+   - Check memory reduction in DevTools
 
-2. **Implement Priority #1: Navigation Architecture**
-   - Reorganize 17 tabs into 5-6 primary + collapsible secondary
+2. **Implement Priority #1: Navigation Architecture** (MEDIUM PRIORITY)
+   - Reorganize 17 tabs into 5-6 primary + collapsible secondary drawer
    - Expected impact: Improve CLS, reduce cognitive overload, better mobile UX
+   - Estimated effort: 1-2 days
 
-3. **Begin Priority #3: Wizard Virtual Scrolling**
+3. **Begin Priority #3: Wizard Consistency & Virtual Scrolling** (ONGOING)
    - Audit 27 wizards for consistency patterns
-   - Implement React Window for history rendering
+   - Implement React Window for history/wizard list rendering
    - Target: Reduce DOM nodes by 70-90%, improve rendering performance
+   - Estimated effort: 2-3 days
+
+### Known Issues to Address:
+- Dashboard may still freeze with large integratedInsights arrays
+- Storage quota checks could trigger during peak load
+- 17 navigation tabs still cause cognitive overload on desktop/mobile
