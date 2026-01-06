@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Lightbulb, TrendingUp } from 'lucide-react';
-import { typography, getButtonClass } from '../../../theme';
+import { typography, getButtonClass } from '../../../../theme';
 
 interface Work {
   year: number;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Compass, Sparkles, Telescope } from 'lucide-react';
-import { typography, getButtonClass } from '../../../theme';
+import { typography, getButtonClass } from '../../../../theme';
 
 interface HeroProps {
   data: {

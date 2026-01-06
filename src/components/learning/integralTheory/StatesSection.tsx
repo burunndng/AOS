@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sun, Cloud, Moon, Eye } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 
 interface Card {
   title: string;

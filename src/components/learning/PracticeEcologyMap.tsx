@@ -9,7 +9,7 @@ import {
   Sprout,
   TrendingUp,
 } from 'lucide-react';
-import { typography } from '../../../theme';
+import { typography } from '../../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 
 import {

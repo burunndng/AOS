@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Users, Ghost, ArrowRight } from 'lucide-react';
-import { typography, getButtonClass } from '../../../theme';
+import { typography, getButtonClass } from '../../../../theme';
 
 interface ShadowProcess {
   step: string;
