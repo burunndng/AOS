@@ -106,7 +106,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         )}
 
         {/* SIDEBAR: The Syllabus - Collapsible */}
-        <div className={`flex-shrink-0 transition-all duration-300 ease-in-out bg-stone-900 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-stone-800 lg:inset-auto ${
+        <div className={`flex-shrink-0 bg-gradient-to-b from-stone-900/60 via-neutral-950/70 to-stone-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-stone-800 lg:inset-auto transition-[transform] lg:transition-none duration-300 ease-in-out ${
           sidebarOpen
             ? 'w-64 lg:w-80 border-r shadow-2xl'
             : 'w-0 border-0 -translate-x-full lg:translate-x-0 lg:w-80 lg:border-r lg:shadow-none'
@@ -136,17 +136,17 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                     {/* Region Header - ALWAYS UNLOCKED */}
                     <button
                       onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); window.innerWidth < 1024 && setSidebarOpen(false); }}
-                      className={`flex items-center gap-3 w-full text-left mb-2 group transition-all duration-300 min-h-[44px] py-2`}
+                      className={`flex items-center gap-3 w-full text-left mb-2 group transition-colors duration-300 min-h-[44px] py-2 pr-2`}
                     >
-                      <div className={`transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
+                      <div className={`flex-shrink-0 transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
                         {getRegionIcon(region.id, 18)}
                       </div>
-                      <span className={`text-sm font-semibold tracking-tight transition-colors ${
+                      <span className={`truncate flex-1 text-sm font-semibold tracking-tight transition-colors ${
                         isRegionActive ? 'text-stone-100' : 'text-stone-200 group-hover:text-stone-100'
                       }`}>
                         {region.name}
                       </span>
-                      {isRegionComplete && <CheckCircle2 size={14} className="ml-auto text-emerald-500/60" />}
+                      {isRegionComplete && <CheckCircle2 size={14} className="flex-shrink-0 text-emerald-500/60" />}
                     </button>
 
                     {/* Chapter List (Cards) - Always show for active region */}
