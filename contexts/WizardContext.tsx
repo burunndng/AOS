@@ -1,6 +1,7 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useWizardSessions } from '../hooks/useWizardSessions';
-import { useUserContext, useInsightsContext } from './UserContext';
+import { useUserContext } from './UserContext';
+import { useInsightsContext } from './InsightsContext';
 import { usePracticeContext } from './PracticeContext';
 import { useAIContext } from './AIContext';
 import { useNavigationContext } from './NavigationContext';
