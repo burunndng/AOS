@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { QuizQuestion, DifficultyLevel } from '../../../types';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 interface EnhancedQuestionCardProps {
   question: QuizQuestion;

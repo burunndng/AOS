@@ -4,7 +4,7 @@ import { getAllConcepts } from '../../../data/ilpGraphQuizzes';
 import { getConceptMastery, formatConceptName } from '../../../lib/quizGamification';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
 import { Target } from 'lucide-react';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 interface ConceptMasteryGridProps {
     category: ILPGraphCategory | 'all';

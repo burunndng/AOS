@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lock, FileText, Sparkles } from 'lucide-react';
-import { typography, getButtonClass } from '../../theme';
+import { typography, getButtonClass } from '../../../theme';
 
 interface LoreEntry {
     id: string;
