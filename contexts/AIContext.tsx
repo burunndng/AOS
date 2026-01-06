@@ -1,7 +1,8 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAIServices } from '../hooks/useAIServices';
 import { usePracticeContext } from './PracticeContext';
-import { useUserContext, useInsightsContext } from './UserContext';
+import { useUserContext } from './UserContext';
+import { useInsightsContext } from './InsightsContext';
 import { practices as corePractices } from '../constants';
 
 const AIContext = createContext<ReturnType<typeof useAIServices> | undefined>(undefined);
