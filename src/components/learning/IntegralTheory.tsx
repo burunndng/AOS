@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Sparkles } from 'lucide-react';
+import { typography } from '../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import { HeroSection } from './integralTheory/HeroSection';
 import { LevelsSection } from './integralTheory/LevelsSection';
@@ -271,8 +272,8 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             {icon}
           </div>
           <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">{title}</h2>
-            <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
+            <h2 className={typography.h4}>{title}</h2>
+            <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
         <ChevronDown 

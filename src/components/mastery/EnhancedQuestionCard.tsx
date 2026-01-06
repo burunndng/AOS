@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { QuizQuestion, DifficultyLevel } from '../../../types';
+import { typography, getButtonClass } from '../../theme';
 
 interface EnhancedQuestionCardProps {
   question: QuizQuestion;
@@ -72,13 +73,13 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
 
       {/* Question */}
       <div className="space-y-6">
-        <h2 className="text-xl md:text-2xl font-serif text-stone-100 leading-relaxed">
+        <h2 className={`${typography.h4} text-stone-100`}>
           {question.question}
         </h2>
 
         {question.description && (
           <div
-            className="p-4 rounded-lg text-sm text-stone-400 leading-relaxed border-l-2"
+            className={`p-4 rounded-lg ${typography.body} text-stone-400 border-l-2`}
             style={{
               background: 'rgba(28, 25, 23, 0.6)',
               borderColor: moduleColor,
@@ -149,7 +150,7 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
                 </div>
 
                 {/* Answer Text */}
-                <span className={`flex-1 pt-1 text-stone-200 leading-relaxed transition-colors duration-200 ${isSelected && isCorrect ? 'text-green-100' : ''}`}>
+                <span className={`flex-1 pt-1 ${typography.body} text-stone-200 transition-colors duration-200 ${isSelected && isCorrect ? 'text-green-100' : ''}`}>
                   {answer.text}
                 </span>
 

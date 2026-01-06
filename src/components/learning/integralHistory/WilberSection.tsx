@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Lightbulb, TrendingUp } from 'lucide-react';
+import { typography, getButtonClass } from '../../../theme';
 
 interface Work {
   year: number;
@@ -35,9 +36,9 @@ export function WilberSection({ data }: WilberProps) {
       <div className="space-y-10">
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.4em] text-slate-400 mb-3">{data.subtitle}</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-semibold text-white mb-5">{data.title}</h2>
+          <h2 className={typography.h2}>{data.title}</h2>
           <div className="mx-auto max-w-4xl">
-            <p className="text-lg text-slate-300 leading-relaxed mb-6">{data.biography}</p>
+            <p className={typography.body}>{data.biography}</p>
           </div>
         </div>
 
@@ -45,22 +46,22 @@ export function WilberSection({ data }: WilberProps) {
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
               <Lightbulb size={24} className="text-yellow-300" />
-              <h3 className="text-2xl font-semibold text-white">The Integral Approach</h3>
+              <h3 className={typography.h4}>The Integral Approach</h3>
             </div>
-            <p className="text-slate-300 leading-relaxed">{data.approach}</p>
+            <p className={typography.body}>{data.approach}</p>
           </div>
 
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
               <TrendingUp size={24} className="text-emerald-300" />
-              <h3 className="text-2xl font-semibold text-white">Evolution of Thought</h3>
+              <h3 className={typography.h4}>Evolution of Thought</h3>
             </div>
-            <p className="text-slate-300 leading-relaxed">{data.evolution}</p>
+            <p className={typography.body}>{data.evolution}</p>
           </div>
         </div>
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
-          <h3 className="text-2xl font-semibold text-white mb-6 text-center">Wilber's Five Phases</h3>
+          <h3 className={`${typography.h4} mb-6 text-center`}>Wilber's Five Phases</h3>
           <div className="grid grid-cols-5 gap-2 mb-8">
             {PHASES.map(phase => {
               const isSelected = phase.id === selectedPhase.id;
@@ -84,8 +85,8 @@ export function WilberSection({ data }: WilberProps) {
             })}
           </div>
           <div className={`rounded-2xl border-2 bg-gradient-to-br p-6 transition-all duration-500 ${selectedPhase.color} border-white/20`}>
-            <p className="text-xl font-semibold text-white mb-2">{selectedPhase.label}: {selectedPhase.theme}</p>
-            <p className="text-white/90 leading-relaxed">
+            <p className={`${typography.h4} mb-2`}>{selectedPhase.label}: {selectedPhase.theme}</p>
+            <p className={`${typography.body} text-white/90`}>
               {selectedPhase.id === 1 && "Early synthesis of Western psychology and Eastern contemplative traditions. Focused on states of consciousness and meditation as therapy."}
               {selectedPhase.id === 2 && "Introduction of developmental stages through the lifespan. Mapped how consciousness evolves from birth through enlightenment."}
               {selectedPhase.id === 3 && "Incorporated systems theory, holarchies, and evolutionary biology. Emphasized nested hierarchies and evolutionary dynamics."}
@@ -98,7 +99,7 @@ export function WilberSection({ data }: WilberProps) {
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
           <div className="flex items-center gap-3 mb-6">
             <BookOpen size={28} className="text-blue-300" />
-            <h3 className="text-2xl font-semibold text-white">Major Works</h3>
+            <h3 className={typography.h4}>Major Works</h3>
           </div>
           <div className="space-y-3">
             {data.works.map((work, idx) => {
@@ -122,12 +123,12 @@ export function WilberSection({ data }: WilberProps) {
                           <span className="inline-block rounded-lg bg-indigo-500/30 px-3 py-1 text-sm font-semibold text-white">
                             {work.year}
                           </span>
-                          <p className="text-lg font-semibold text-white">{work.title}</p>
+                          <p className={`${typography.h4}`}>{work.title}</p>
                         </div>
                         {isExpanded && (
                           <div className="mt-3 pt-3 border-t border-white/10 transition-opacity duration-300">
                             <p className="text-sm uppercase tracking-[0.3em] text-slate-400 mb-2">Significance</p>
-                            <p className="text-slate-300 leading-relaxed">{work.significance}</p>
+                            <p className={typography.body}>{work.significance}</p>
                           </div>
                         )}
                       </div>

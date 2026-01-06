@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronDown } from 'lucide-react';
+import { typography } from '../../../theme';
 
 interface Model {
   name: string;
@@ -190,10 +191,10 @@ export const IntegralModelsSection: React.FC = () => {
           <BookOpen size={16} className="text-orange-400" />
           <span className="text-sm text-orange-300 font-medium">The Integral Family</span>
         </div>
-        <h3 className="text-3xl font-bold text-white">
+        <h3 className={typography.h3}>
           Integral Isn't One Thing
         </h3>
-        <p className="text-slate-300 max-w-3xl mx-auto leading-relaxed">
+        <p className={typography.body}>
           "Integral" describes a family of frameworks that share a common impulse: <span className="text-orange-400 font-semibold">include more, exclude less</span>. Here are the major players—each with unique strengths. Ken Wilber is the most comprehensive, but he's not the only game in town.
         </p>
       </div>
@@ -226,9 +227,9 @@ export const IntegralModelsSection: React.FC = () => {
                     {idx + 1}
                   </div>
                   <div className="flex-1">
-                    <h4 className="text-lg font-bold text-white mb-0.5">{model.name}</h4>
+                    <h4 className={typography.h4 + ' mb-0.5'}>{model.name}</h4>
                     <p className="text-xs text-slate-400 mb-1">{model.author}</p>
-                    <p className="text-sm text-slate-300 italic">"{model.tagline}"</p>
+                    <p className={typography.body + ' italic'}>{`"${model.tagline}"`}</p>
                   </div>
                 </div>
                 <ChevronDown
@@ -249,7 +250,7 @@ export const IntegralModelsSection: React.FC = () => {
                   {/* Core concept */}
                   <div>
                     <div className="text-xs uppercase tracking-wider text-slate-500 mb-2">Core Concept</div>
-                    <p className="text-slate-200 leading-relaxed">{model.core}</p>
+                    <p className={typography.body}>{model.core}</p>
                   </div>
 
                   {/* Key features */}
@@ -259,7 +260,7 @@ export const IntegralModelsSection: React.FC = () => {
                       {model.keyFeatures.map((feature, fidx) => (
                         <li key={fidx} className="flex items-start gap-3">
                           <div className={`mt-1.5 w-1.5 h-1.5 rounded-full bg-gradient-to-br ${model.color} flex-shrink-0`} />
-                          <span className="text-sm text-slate-300 leading-relaxed">{feature}</span>
+                          <span className={typography.body}>{feature}</span>
                         </li>
                       ))}
                     </ul>
@@ -268,13 +269,13 @@ export const IntegralModelsSection: React.FC = () => {
                   {/* Practical use */}
                   <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
                     <div className="text-xs uppercase tracking-wider text-slate-500 mb-2">When to Use This</div>
-                    <p className="text-sm text-slate-200 leading-relaxed">{model.practicalUse}</p>
+                    <p className={typography.body}>{model.practicalUse}</p>
                   </div>
 
                   {/* Quote */}
                   <div className="relative">
                     <div className="absolute -left-2 top-0 text-4xl text-slate-800 font-serif">"</div>
-                    <p className="text-slate-300 italic pl-6 pr-4 text-sm leading-relaxed">
+                    <p className={typography.body + ' italic pl-6 pr-4'}>
                       {model.quote}
                     </p>
                   </div>
@@ -289,8 +290,8 @@ export const IntegralModelsSection: React.FC = () => {
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-900/20 to-amber-900/20 border border-orange-500/20 p-8 mt-12">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-600/5 rounded-full blur-3xl" />
         <div className="relative text-center space-y-4">
-          <h4 className="text-2xl font-bold text-white">Which One Should You Use?</h4>
-          <p className="text-slate-300 leading-relaxed max-w-2xl mx-auto">
+          <h4 className={typography.h4}>Which One Should You Use?</h4>
+          <p className={typography.body + ' max-w-2xl mx-auto'}>
             All of them. Seriously. <span className="text-orange-400 font-semibold">Wilber's AQAL</span> is the master map—start there. Use <span className="text-red-400 font-semibold">Spiral Dynamics</span> for cultural diagnosis. Go deep with <span className="text-blue-400 font-semibold">Kegan</span> for personal development work. Design practices with <span className="text-emerald-400 font-semibold">ILP</span>. Navigate tensions with <span className="text-yellow-400 font-semibold">Polarity Thinking</span>. The integral stance is to <span className="text-white font-semibold">include and integrate</span>, not pick sides.
           </p>
           <div className="pt-4 text-sm text-slate-400 italic">

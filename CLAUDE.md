@@ -143,7 +143,9 @@ components/visualizations/      # D3/Three.js
 
 ## See Also
 
-- [**STATUS.md**](STATUS.md) — Change log of all modifications today
+- [**DESIGN_SYSTEM.md**](DESIGN_SYSTEM.md) — ✨ **NEW**: Complete design system reference with typography, color, spacing, accessibility guidelines
+- [**STATUS.md**](STATUS.md) — Change log of all modifications today (including design system refactoring)
+- [**DESIGN_CHANGES_SUMMARY.md**](DESIGN_CHANGES_SUMMARY.md) — ✨ **NEW**: Detailed design system implementation changelog
 - [**LESSONS_LEARNED.md**](docs/LESSONS_LEARNED.md) — Why mistakes happened + prevention
 - [**PRE_COMMIT_CHECKLIST.md**](PRE_COMMIT_CHECKLIST.md) — 5-minute verification before commit
 - [**AOS_HANDBOOK.md**](AOS_HANDBOOK.md) — Complete operational details
