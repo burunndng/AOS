@@ -15,12 +15,19 @@ const InsightsContext = createContext<{
 export function UserProvider({ children }: { children: ReactNode }) {
   const { practiceStack, dailyNotes, completionHistory } = usePracticeContext();
 
-  // TEMPORARY FIX: Disable loading integratedInsights from storage to test if that's causing the freeze
-  // TODO: Re-enable after fixing the freeze issue
+  // Load integratedInsights from storage on mount
   const [integratedInsights, setIntegratedInsightsState] = useState<any[]>(() => {
-    // Temporarily return empty array instead of loading from storage
-    console.log('[UserProvider] integratedInsights temporarily disabled for diagnostics');
-    return [];
+    console.time('[UserProvider] Loading integratedInsights from storage');
+    try {
+      const stored = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS);
+      console.log('[UserProvider] integratedInsights loaded:', stored?.length || 0, 'items');
+      console.timeEnd('[UserProvider] Loading integratedInsights from storage');
+      return stored || [];
+    } catch (err) {
+      console.error('[UserProvider] Error loading integratedInsights:', err);
+      console.timeEnd('[UserProvider] Loading integratedInsights from storage');
+      return [];
+    }
   });
 
   // Wrapper that persists integratedInsights to storage
