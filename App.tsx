@@ -32,7 +32,7 @@ import {
   UserProvider,
   InsightsProvider,
   AIProvider,
-  LazyWizardProvider,
+  WizardProvider,
   NavigationProvider,
   ModalProvider,
   usePracticeContext,
@@ -420,11 +420,11 @@ export default function App() {
             <UserProvider>
               <InsightsProvider>
                 <AIProvider>
-                  <LazyWizardProvider>
+                  <WizardProvider>
                     <ModalProvider>
                       <AuraApp />
                     </ModalProvider>
-                  </LazyWizardProvider>
+                  </WizardProvider>
                 </AIProvider>
               </InsightsProvider>
             </UserProvider>
