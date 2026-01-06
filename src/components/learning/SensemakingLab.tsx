@@ -9,7 +9,7 @@ import {
   Compass,
   Zap,
 } from 'lucide-react';
-import { colors, spacing } from '../../../theme';
+import { colors, spacing } from '../../../../theme';
 
 // Lazy load heavy components
 const FrameworkEncyclopedia = lazy(() => import('./FrameworkEncyclopedia'));

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Check, RefreshCw, Download } from 'lucide-react';
-import { typography, getButtonClass } from '../../../theme';
+import { typography, getButtonClass } from '../../../../theme';
 
 interface PracticeModule {
   id: string;

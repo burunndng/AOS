@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Calendar, FileText, Building, Sparkles, TrendingUp } from 'lucide-react';
-import { typography, getButtonClass } from '../../../theme';
+import { typography, getButtonClass } from '../../../../theme';
 
 export interface TimelineEvent {
   year: number;
