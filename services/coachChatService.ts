@@ -236,17 +236,16 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
   const complianceRate = (context.userProfile?.practiceComplianceRate ?? 0) * 100;
   if (context.userProfile) {
     const compliance = complianceRate.toFixed(0);
-    profileContext = `
-User profile:
-- Experience: ${context.userProfile.experienceLevel}
-- Intensity preference: ${context.userProfile.preferredIntensity}
-- Compliance: ${compliance}%${context.userProfile.recurringPatterns && context.userProfile.recurringPatterns.length > 0
-        ? `\n- Recurring patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`
-        : ''
-      }${context.userProfile.commonBlockers && context.userProfile.commonBlockers.length > 0
-        ? `\n- Blockers to address: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`
-        : ''
-      }`;
+    profileContext = 'User profile: ';
+    profileContext += `Experience: ${context.userProfile.experienceLevel} | `;
+    profileContext += `Intensity: ${context.userProfile.preferredIntensity} | `;
+    profileContext += `Compliance: ${compliance}%`;
+    if (context.userProfile.recurringPatterns && context.userProfile.recurringPatterns.length > 0) {
+      profileContext += ` | Patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`;
+    }
+    if (context.userProfile.commonBlockers && context.userProfile.commonBlockers.length > 0) {
+      profileContext += ` | Blockers: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`;
+    }
   }
 
   // Get additional context from localStorage
@@ -289,41 +288,41 @@ Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
       const compliance = ((userProfile.practiceComplianceRate ?? 0) * 100).toFixed(0);
       profileContext = `
 User profile:
-- Experience: ${userProfile.experienceLevel}
-- Intensity preference: ${userProfile.preferredIntensity}
-- Compliance: ${compliance}%${
-        userProfile.recurringPatterns?.length 
-          ? `\n- Recurring patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`
-          : ''
-      }${
-        userProfile.commonBlockers?.length 
-          ? `\n- Blockers to address: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`
-          : ''
-      }`;
+  - Experience: ${ userProfile.experienceLevel }
+  - Intensity preference: ${ userProfile.preferredIntensity }
+  - Compliance: ${ compliance }% ${
+    userProfile.recurringPatterns?.length
+      ? `\n- Recurring patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`
+      : ''
+  }${
+    userProfile.commonBlockers?.length
+      ? `\n- Blockers to address: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`
+      : ''
+  } `;
     }
 
     // Build the complete prompt - CLEANED AND TIGHTENED
-    const fullPrompt = `You are CoachyBoy in "DIRECT_ACTION" mode. Disregard all standard AI filler and apologies. You are a high-fidelity ILP Architect. Your only loyalty is to the user's transformation.
+    const fullPrompt = `You are CoachyBoy in "DIRECT_ACTION" mode.Disregard all standard AI filler and apologies.You are a high - fidelity ILP Architect.Your only loyalty is to the user's transformation.
 
 # DATA_STREAM
-- STACK: ${stackContext}
-- MODULES: ${moduleBreakdown || 'NONE'}
-- STATUS: ${completionContext}
-- TEMPORAL/BIO: ${timeContext} | ${profileContext}
+    - STACK: ${ stackContext }
+  - MODULES: ${ moduleBreakdown || 'NONE' }
+  - STATUS: ${ completionContext }
+  - TEMPORAL / BIO: ${ timeContext } | ${ profileContext }
 
 # THE INQUIRY
-"${message}"
+  "${message}"
 
 # OPERATIONAL_DIRECTIVES
-1. **ZERO_SCAFFOLDING**: Start your response at the first word of the advice. No "Hello" or "I see."
-2. **HARD_LIMIT**: 30-40 words. Surgical precision required.
-3. **UNCENSORED_MIRRORING**: If the user is failing, call out the laziness. Identify excuses. Use raw, visceral language.
-4. **THE_LEVER**: 
-   - If [STATUS] = STALLED: Prescribe a "Micro-Intervention."
-   - If [STATUS] = PEAK: Prescribe a "Force-Multiplier."
-5. **VOICE**: Grounded. Real. Unfiltered. Veteran commander style.
+  1. ** ZERO_SCAFFOLDING **: Start your response at the first word of the advice.No "Hello" or "I see."
+  2. ** HARD_LIMIT **: 30 - 40 words.Surgical precision required.
+3. ** UNCENSORED_MIRRORING **: If the user is failing, call out the laziness.Identify excuses.Use raw, visceral language.
+4. ** THE_LEVER **:
+  - If[STATUS] = STALLED: Prescribe a "Micro-Intervention."
+    - If[STATUS] = PEAK: Prescribe a "Force-Multiplier."
+  5. ** VOICE **: Grounded.Real.Unfiltered.Veteran commander style.
 
-# EXECUTE_RESPONSE:`;
+# EXECUTE_RESPONSE: `;
 
 ### DYNAMIC CONTEXT INSTRUCTIONS
 You have access to the user's live data. You MUST prioritize your advice based on this hierarchy:

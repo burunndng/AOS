@@ -107,17 +107,16 @@ export default async function handler(
     let profileContext = '';
     if (userProfile) {
       const compliance = ((userProfile.practiceComplianceRate ?? 0) * 100).toFixed(0);
-      profileContext = `
-User profile:
-- Experience: ${userProfile.experienceLevel}
-- Intensity preference: ${userProfile.preferredIntensity}
-- Compliance: ${compliance}%${userProfile.recurringPatterns && userProfile.recurringPatterns.length > 0
-          ? `\n- Recurring patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`
-          : ''
-        }${userProfile.commonBlockers && userProfile.commonBlockers.length > 0
-          ? `\n- Blockers to address: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`
-          : ''
-        }`;
+      profileContext = 'User profile: ';
+      profileContext += `Experience: ${userProfile.experienceLevel} | `;
+      profileContext += `Intensity: ${userProfile.preferredIntensity} | `;
+      profileContext += `Compliance: ${compliance}%`;
+      if (userProfile.recurringPatterns && userProfile.recurringPatterns.length > 0) {
+        profileContext += ` | Patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`;
+      }
+      if (userProfile.commonBlockers && userProfile.commonBlockers.length > 0) {
+        profileContext += ` | Blockers: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`;
+      }
     }
 
     // Build the complete prompt with strict word limit enforcement
@@ -144,10 +143,10 @@ User profile:
 # EXECUTE_RESPONSE:`;
 
 User's context:
-- ${stackContext}
-- Modules: ${moduleBreakdown || 'None selected'}
-- ${completionContext}
-- ${timeContext}${profileContext}
+      - ${ stackContext }
+    - Modules: ${ moduleBreakdown || 'None selected' }
+    - ${ completionContext }
+    - ${ timeContext }${ profileContext }
 
 User asked: "${message}";
 
