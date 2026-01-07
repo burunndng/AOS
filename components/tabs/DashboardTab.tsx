@@ -1,5 +1,5 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Sparkles, Search } from 'lucide-react';
+import { Sparkles, Search, Cube, FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
@@ -17,6 +17,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioSource, setAudioSource] = useState<string | null>(null);
+  const [show3DVisualization, setShow3DVisualization] = useState(false);
+  const [showPDF, setShowPDF] = useState(false);
 
   // Initialize audio on first interaction
   const initAudio = () => {
@@ -145,14 +147,30 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
-          <div className="rounded-xl overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]" style={{
-            border: '1px solid rgba(96, 165, 250, 0.2)',
-            boxShadow: '0 0 60px rgba(96, 165, 250, 0.08), 0 0 120px rgba(139, 92, 246, 0.05), inset 0 0 40px rgba(0, 0, 0, 0.5)'
-          }}>
-            <Suspense fallback={<LoadingFallback text="Loading visualization..." />}>
-              <AQALQuadrantsVisualization />
-            </Suspense>
-          </div>
+          {!show3DVisualization ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <button
+                onClick={() => setShow3DVisualization(true)}
+                className="group relative btn-luminous font-bold py-4 px-8 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 transform hover:scale-105"
+                style={{
+                  boxShadow: '0 0 20px rgba(96, 165, 250, 0.2), 0 0 40px rgba(139, 92, 246, 0.1)'
+                }}
+              >
+                <Cube size={24} className="group-hover:rotate-12 transition-transform duration-300" />
+                <span>Load 3D Visualization</span>
+              </button>
+              <p className="text-slate-500 text-sm mt-4">Click to load interactive 3D scene</p>
+            </div>
+          ) : (
+            <div className="rounded-xl overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]" style={{
+              border: '1px solid rgba(96, 165, 250, 0.2)',
+              boxShadow: '0 0 60px rgba(96, 165, 250, 0.08), 0 0 120px rgba(139, 92, 246, 0.05), inset 0 0 40px rgba(0, 0, 0, 0.5)'
+            }}>
+              <Suspense fallback={<LoadingFallback text="Initializing 3D scene..." />}>
+                <AQALQuadrantsVisualization />
+              </Suspense>
+            </div>
+          )}
 
           <div className="mt-6 text-center">
             <p className="text-slate-400 text-sm">
@@ -162,9 +180,27 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* The Integral Map PDF Section */}
-        <Suspense fallback={<div className="h-96 flex items-center justify-center"><LoadingFallback text="Loading resources..." size="small" /></div>}>
-          <IntegralMapPDF />
-        </Suspense>
+        {!showPDF ? (
+          <div className="max-w-2xl mx-auto mt-16 text-center">
+            <button
+              onClick={() => setShowPDF(true)}
+              className="group relative font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 mx-auto transition-all duration-300 transform hover:scale-105"
+              style={{
+                background: 'rgba(51, 65, 85, 0.4)',
+                border: '1px solid rgba(34, 197, 233, 0.3)',
+                boxShadow: '0 0 15px rgba(34, 197, 233, 0.1)'
+              }}
+            >
+              <FileText size={18} />
+              <span>Load Integral Map Resources</span>
+            </button>
+            <p className="text-slate-500 text-sm mt-3">View comprehensive integral theory diagrams</p>
+          </div>
+        ) : (
+          <Suspense fallback={<div className="h-96 flex items-center justify-center"><LoadingFallback text="Loading resources..." size="small" /></div>}>
+            <IntegralMapPDF />
+          </Suspense>
+        )}
 
         {/* More spacer after PDF */}
         <div className="h-16"></div>
