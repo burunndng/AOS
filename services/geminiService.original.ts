@@ -448,6 +448,95 @@ Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
   return '';
 }
 
+// PRIMARY: Grok 4.1 via OpenRouter
+// FALLBACK: Gemini 2.5-flash via Google API
+// Generates an AQAL (All Quadrants All Levels) report based on user's practice data
+export async function generateAqalReport(practiceData: {
+  practices: Array<{ name: string; module: string; completedToday?: boolean }>;
+  insights?: string[];
+  keganStage?: string;
+}): Promise<AqalReportData> {
+  const practiceList = practiceData.practices.map(p =>
+    `${p.name} (${p.module})${p.completedToday ? ' - completed' : ''}`
+  ).join('\n');
+
+  const prompt = `You are an Integral Life Practice analyst using Ken Wilber's AQAL framework.
+
+Analyze this user's practice data and generate an AQAL report:
+
+PRACTICES:
+${practiceList}
+
+${practiceData.insights?.length ? `RECENT INSIGHTS:\n${practiceData.insights.join('\n')}` : ''}
+${practiceData.keganStage ? `KEGAN STAGE: ${practiceData.keganStage}` : ''}
+
+Generate a JSON object with:
+1. "summary": A 2-3 sentence overview of their integral practice balance
+2. "quadrantInsights": An object with keys I, It, We, Its - each with a brief insight about their development in that quadrant
+3. "quadrantScores": An object with keys I, It, We, Its - each with a score 0-100 based on practice coverage
+4. "recommendations": An array of 2-3 specific recommendations for improving integral balance
+
+Return ONLY valid JSON.`;
+
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      summary: { type: Type.STRING },
+      quadrantInsights: {
+        type: Type.OBJECT,
+        properties: {
+          I: { type: Type.STRING },
+          It: { type: Type.STRING },
+          We: { type: Type.STRING },
+          Its: { type: Type.STRING }
+        },
+        required: ['I', 'It', 'We', 'Its']
+      },
+      quadrantScores: {
+        type: Type.OBJECT,
+        properties: {
+          I: { type: Type.NUMBER },
+          It: { type: Type.NUMBER },
+          We: { type: Type.NUMBER },
+          Its: { type: Type.NUMBER }
+        },
+        required: ['I', 'It', 'We', 'Its']
+      },
+      recommendations: { type: Type.ARRAY, items: { type: Type.STRING } }
+    },
+    required: ['summary', 'quadrantInsights', 'recommendations']
+  };
+
+  const fallback: AqalReportData = {
+    summary: 'Unable to generate AQAL analysis at this time.',
+    quadrantInsights: {
+      I: 'Individual interior practices support self-awareness.',
+      It: 'Individual exterior practices build physical health.',
+      We: 'Collective interior practices foster connection.',
+      Its: 'Collective exterior practices engage systemic awareness.'
+    },
+    recommendations: ['Continue your current practice to gather more data.'],
+    generatedAt: new Date().toISOString()
+  };
+
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      return await callGrokThenGeminiJson<AqalReportData>(
+        'GenerateAqalReport',
+        prompt,
+        'gemini-2.5-flash',
+        schema
+      );
+    },
+    {
+      context: 'geminiService.generateAqalReport',
+      fallback
+    }
+  );
+
+  return { ...data || fallback, generatedAt: new Date().toISOString() };
+}
+
 // Function used in IFSWizard.tsx for conversational coaching
 // Uses Grok 4.1 Fast via OpenRouter with proper message formatting
 // PRIMARY: Grok 4.1 via OpenRouter
