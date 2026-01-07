@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'robots.txt', '404.html'],
+        includeAssets: ['pwa-64x64.svg', 'robots.txt', '404.html'],
         manifest: {
           name: 'Aura ILP - Integral Life Practice',
           short_name: 'Aura ILP',
