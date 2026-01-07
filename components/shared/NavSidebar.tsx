@@ -4,35 +4,40 @@ import React from 'react';
 import { ActiveTab } from '../../types.ts';
 import { clearAuthData } from '../../utils/auth';
 import {
-    Home,
-    LayoutDashboard,
-    CheckSquare,
-    Zap,
-    Sparkles,
-    BrainCircuit,
-    Shield,
-    BookOpen,
-    Search,
     Download,
     Upload,
     Trash2,
-    Library,
-    Hand,
-    Flame,
-    HelpCircle,
-    Map,
-    Book,
     LogOut,
     LogIn,
-    Globe,
-    FileText,
-    History,
-    Network,
-    Sprout,
     Menu,
     X,
-    Lightbulb,
 } from 'lucide-react';
+import {
+    VesicaPiscisIcon,
+    LabyrinthIcon,
+    OctagramIcon,
+    SquaredCircleIcon,
+    TriquetraIcon,
+    SolarWheelIcon,
+    CompassRoseIcon,
+    IcosahedronIcon,
+    TetrahedronIcon,
+    MerkabaNavIcon,
+    TorusIcon,
+    PentacleIcon,
+    QuaternityIcon,
+    AnkhIcon,
+    EyeOfHorusIcon,
+    SealedDocumentIcon,
+    EndlessKnotIcon,
+    HendecagramIcon,
+    MandalaIcon,
+    ScrollIcon,
+    NetworkNodesIcon,
+    GrowthSpiralIcon,
+    SeedOfLifeIcon,
+    FlowerOfLifeIcon,
+} from './SacredNavIcons';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
 
@@ -61,42 +66,42 @@ const groupToHubMap: Record<string, ActiveTab> = {
 
 const navItems = [
     // 1. Dashboard (Top)
-    { id: 'dashboard', label: 'Dashboard', icon: Home },
+    { id: 'dashboard', label: 'Dashboard', icon: VesicaPiscisIcon },
 
     // 2. Start Here (Onboarding)
-    { id: 'journey', label: 'The Journey', icon: Map, group: 'Start Here' },
-    { id: 'quiz', label: 'ILP Graph Quiz', icon: HelpCircle, group: 'Start Here' },
+    { id: 'journey', label: 'The Journey', icon: LabyrinthIcon, group: 'Start Here' },
+    { id: 'quiz', label: 'ILP Graph Quiz', icon: OctagramIcon, group: 'Start Here' },
 
     // 3. Practice (Daily Actions)
-    { id: 'stack', label: 'My Stack', icon: LayoutDashboard, group: 'Practice' },
-    { id: 'tracker', label: 'Daily Tracker', icon: CheckSquare, group: 'Practice' },
-    { id: 'streaks', label: 'Streaks', icon: Zap, group: 'Practice' },
-    { id: 'browse', label: 'Browse Practices', icon: Search, group: 'Practice' },
+    { id: 'stack', label: 'My Stack', icon: SquaredCircleIcon, group: 'Practice' },
+    { id: 'tracker', label: 'Daily Tracker', icon: TriquetraIcon, group: 'Practice' },
+    { id: 'streaks', label: 'Streaks', icon: SolarWheelIcon, group: 'Practice' },
+    { id: 'browse', label: 'Browse Practices', icon: CompassRoseIcon, group: 'Practice' },
 
     // 4. Toolkits (The 4 Modules)
-    { id: 'mind-tools', label: 'Mind Tools', icon: BrainCircuit, group: 'Toolkits' },
-    { id: 'body-tools', label: 'Body Tools', icon: Hand, group: 'Toolkits' },
-    { id: 'spirit-tools', label: 'Spirit Tools', icon: Flame, group: 'Toolkits' },
-    { id: 'shadow-tools', label: 'Shadow Tools', icon: Shield, group: 'Toolkits' },
-    { id: 'sensemaking-lab', label: 'Sensemaking Lab', icon: Lightbulb, group: 'Toolkits' },
+    { id: 'mind-tools', label: 'Mind Tools', icon: IcosahedronIcon, group: 'Toolkits' },
+    { id: 'body-tools', label: 'Body Tools', icon: TetrahedronIcon, group: 'Toolkits' },
+    { id: 'spirit-tools', label: 'Spirit Tools', icon: MerkabaNavIcon, group: 'Toolkits' },
+    { id: 'shadow-tools', label: 'Shadow Tools', icon: TorusIcon, group: 'Toolkits' },
+    { id: 'sensemaking-lab', label: 'Sensemaking Lab', icon: PentacleIcon, group: 'Toolkits' },
 
     // 5. Insights & Analysis
-    { id: 'aqal', label: 'AQAL Report', icon: BookOpen, group: 'Insights & Analysis' },
-    { id: 'journal', label: 'Insight Journal', icon: Book, group: 'Insights & Analysis' },
-    { id: 'recommendations', label: 'Recommendations', icon: Sparkles, group: 'Insights & Analysis' },
-    { id: 'print-report', label: 'Print Report', icon: FileText, group: 'Insights & Analysis' },
+    { id: 'aqal', label: 'AQAL Report', icon: QuaternityIcon, group: 'Insights & Analysis' },
+    { id: 'journal', label: 'Insight Journal', icon: AnkhIcon, group: 'Insights & Analysis' },
+    { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
+    { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
 
     // 6. Theory & Knowledge (Reference)
-    { id: 'framework-encyclopedia', label: 'Framework Encyclopedia', icon: Book, group: 'Theory & Knowledge' },
-    { id: 'integral-theory', label: 'Integral Theory', icon: BookOpen, group: 'Theory & Knowledge' },
-    { id: 'aqal-learning', label: 'AQAL Explorer', icon: BookOpen, group: 'Theory & Knowledge' },
-    { id: 'integral-history', label: 'Integral History', icon: History, group: 'Theory & Knowledge' },
-    { id: 'metamodern-bridge', label: 'Metamodern Bridge', icon: Network, group: 'Theory & Knowledge' },
-    { id: 'practice-ecology', label: 'Practice Ecology', icon: Sprout, group: 'Theory & Knowledge' },
+    { id: 'framework-encyclopedia', label: 'Framework Encyclopedia', icon: EndlessKnotIcon, group: 'Theory & Knowledge' },
+    { id: 'integral-theory', label: 'Integral Theory', icon: HendecagramIcon, group: 'Theory & Knowledge' },
+    { id: 'aqal-learning', label: 'AQAL Explorer', icon: MandalaIcon, group: 'Theory & Knowledge' },
+    { id: 'integral-history', label: 'Integral History', icon: ScrollIcon, group: 'Theory & Knowledge' },
+    { id: 'metamodern-bridge', label: 'Metamodern Bridge', icon: NetworkNodesIcon, group: 'Theory & Knowledge' },
+    { id: 'practice-ecology', label: 'Practice Ecology', icon: GrowthSpiralIcon, group: 'Theory & Knowledge' },
 
     // 7. Resources (System)
-    { id: 'library', label: 'Library', icon: Library, group: 'Resources' },
-    { id: 'outro', label: 'Outro', icon: Globe, group: 'Resources' },
+    { id: 'library', label: 'Library', icon: SeedOfLifeIcon, group: 'Resources' },
+    { id: 'outro', label: 'Outro', icon: FlowerOfLifeIcon, group: 'Resources' },
 ];
 
 const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => (

@@ -1,6 +1,12 @@
 import React from 'react';
-import { Home, LayoutDashboard, BrainCircuit, Sparkles, GraduationCap } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
+import {
+    VesicaPiscisIcon,
+    SquaredCircleIcon,
+    MetatronsCubeIcon,
+    EyeOfHorusIcon,
+    TreeOfLifeIcon,
+} from './SacredNavIcons';
 
 interface BottomNavBarProps {
     activeTab: ActiveTab;
@@ -8,11 +14,11 @@ interface BottomNavBarProps {
 }
 
 const primaryTabs = [
-    { id: 'dashboard', label: 'Home', icon: Home },
-    { id: 'practice-hub', label: 'Practice', icon: LayoutDashboard },
-    { id: 'tools', label: 'Tools', icon: BrainCircuit },
-    { id: 'insights-hub', label: 'Insights', icon: Sparkles },
-    { id: 'learn-hub', label: 'Learn', icon: GraduationCap },
+    { id: 'dashboard', label: 'Home', Icon: VesicaPiscisIcon },
+    { id: 'practice-hub', label: 'Practice', Icon: SquaredCircleIcon },
+    { id: 'tools', label: 'Tools', Icon: MetatronsCubeIcon },
+    { id: 'insights-hub', label: 'Insights', Icon: EyeOfHorusIcon },
+    { id: 'learn-hub', label: 'Learn', Icon: TreeOfLifeIcon },
 ] as const;
 
 export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarProps) {
@@ -31,7 +37,7 @@ export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarPr
             <div className="flex items-center justify-around h-20 px-2">
                 {primaryTabs.map((tab) => {
                     const isActive = activeTab === tab.id;
-                    const Icon = tab.icon;
+                    const Icon = tab.Icon;
 
                     return (
                         <button
@@ -51,7 +57,7 @@ export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarPr
                             aria-current={isActive ? 'page' : undefined}
                         >
                             <Icon
-                                size={22}
+                                size={24}
                                 className={`mb-1 transition-transform duration-300 ${isActive ? 'scale-110' : ''}`}
                                 style={isActive ? { filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.6))' } : undefined}
                             />
