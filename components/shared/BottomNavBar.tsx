@@ -1,22 +1,21 @@
 import React from 'react';
-import { Home, LayoutDashboard, BrainCircuit, Sparkles, Menu } from 'lucide-react';
+import { Home, LayoutDashboard, BrainCircuit, Sparkles, GraduationCap } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 
 interface BottomNavBarProps {
     activeTab: ActiveTab;
     setActiveTab: (tab: ActiveTab) => void;
-    onOpenDrawer: () => void;
 }
 
 const primaryTabs = [
     { id: 'dashboard', label: 'Home', icon: Home },
-    { id: 'stack', label: 'Practice', icon: LayoutDashboard },
-    { id: 'tools', label: 'Tools', icon: BrainCircuit }, // Goes to Tools Hub with 5 toolkit buttons
-    { id: 'recommendations', label: 'Insights', icon: Sparkles },
-    { id: 'more', label: 'More', icon: Menu, isDrawerTrigger: true },
+    { id: 'practice-hub', label: 'Practice', icon: LayoutDashboard },
+    { id: 'tools', label: 'Tools', icon: BrainCircuit },
+    { id: 'insights-hub', label: 'Insights', icon: Sparkles },
+    { id: 'learn-hub', label: 'Learn', icon: GraduationCap },
 ] as const;
 
-export default function BottomNavBar({ activeTab, setActiveTab, onOpenDrawer }: BottomNavBarProps) {
+export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarProps) {
     return (
         <nav
             className="fixed bottom-0 left-0 right-0 z-40 lg:hidden"
@@ -37,21 +36,11 @@ export default function BottomNavBar({ activeTab, setActiveTab, onOpenDrawer }: 
                     return (
                         <button
                             key={tab.id}
-                            onClick={() => {
-                                if (tab.isDrawerTrigger) {
-                                    console.log('[BottomNav] Opening drawer for:', tab.label);
-                                    onOpenDrawer();
-                                } else {
-                                    console.log('[BottomNav] Navigating to:', tab.id);
-                                    setActiveTab(tab.id as ActiveTab);
-                                }
-                            }}
-                            className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg transition-all duration-300 ${isActive && !tab.isDrawerTrigger
-                                ? 'text-purple-300'
-                                : 'text-neutral-400 hover:text-neutral-200'
+                            onClick={() => setActiveTab(tab.id as ActiveTab)}
+                            className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'text-purple-300' : 'text-neutral-400 hover:text-neutral-200'
                                 }`}
                             style={
-                                isActive && !tab.isDrawerTrigger
+                                isActive
                                     ? {
                                         background: 'radial-gradient(circle at center, rgba(192, 132, 252, 0.15) 0%, transparent 70%)',
                                         boxShadow: '0 0 20px rgba(192, 132, 252, 0.2)',
@@ -59,17 +48,12 @@ export default function BottomNavBar({ activeTab, setActiveTab, onOpenDrawer }: 
                                     : undefined
                             }
                             aria-label={tab.label}
-                            aria-current={isActive && !tab.isDrawerTrigger ? 'page' : undefined}
+                            aria-current={isActive ? 'page' : undefined}
                         >
                             <Icon
                                 size={22}
-                                className={`mb-1 transition-transform duration-300 ${isActive && !tab.isDrawerTrigger ? 'scale-110' : 'group-hover:scale-105'
-                                    }`}
-                                style={
-                                    isActive && !tab.isDrawerTrigger
-                                        ? { filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.6))' }
-                                        : undefined
-                                }
+                                className={`mb-1 transition-transform duration-300 ${isActive ? 'scale-110' : ''}`}
+                                style={isActive ? { filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.6))' } : undefined}
                             />
                             <span className="text-[10px] font-medium font-sans tracking-wide">
                                 {tab.label}

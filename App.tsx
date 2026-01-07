@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 // Core Components (always loaded)
 import NavSidebar from './components/shared/NavSidebar.tsx';
 import BottomNavBar from './components/shared/BottomNavBar.tsx';
+import SettingsFloatingButton from './components/shared/SettingsFloatingButton.tsx';
 import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback } from './components/shared/LoadingFallback.tsx';
 import { OfflineIndicator } from './components/shared/OfflineIndicator';
 import { useVirtualKeyboard } from './hooks/useVirtualKeyboard';
@@ -419,10 +420,12 @@ function AuraApp() {
       <BottomNavBar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        onOpenDrawer={() => {
-          console.log('[App] Opening drawer from BottomNav, sidebarOpen:', sidebarOpen);
-          setSidebarOpen(true);
-        }}
+      />
+
+      {/* Settings Floating Button (Mobile Only) */}
+      <SettingsFloatingButton
+        onExport={handleExport}
+        onImport={handleImport}
       />
     </div>
   );
