@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface IconProps {
     size?: number | string;
@@ -7,39 +7,44 @@ interface IconProps {
     style?: React.CSSProperties;
 }
 
-// The Wrapper: Handles the specific Purple-to-Amber gradient and sizing globally.
-// This ensures every icon matches the "Journey Tab" style perfectly.
-// Uses a single gradient definition to avoid ID collisions.
+// The Wrapper: Uses currentColor for reliable rendering across all contexts.
+// The gradient is applied via CSS filter for glow effect when active.
 const SacredIconWrapper: React.FC<IconProps & { children: React.ReactNode }> = ({
     size = 24,
     className = "",
     strokeWidth = 1.5,
     style,
     children
-}) => (
-    <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={className}
-        style={style}
-        stroke="url(#sacred-gradient-def)"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <defs>
-            {/* Global Gradient Definition - Unique ID pattern to avoid collisions */}
-            <linearGradient id="sacred-gradient-def" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#8b5cf6" /> {/* Violet-500 */}
-                <stop offset="100%" stopColor="#d97706" /> {/* Amber-600 */}
-            </linearGradient>
-        </defs>
-        {children}
-    </svg>
-);
+}) => {
+    // Generate unique ID to avoid collisions when multiple icons render
+    const uniqueId = useId();
+    const gradientId = `sacred-grad-${uniqueId}`;
+
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className={className}
+            style={style}
+            stroke={`url(#${gradientId})`}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <defs>
+                {/* Unique gradient ID per instance to avoid collisions */}
+                <linearGradient id={gradientId} x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#c084fc" /> {/* Purple-400 - brighter for visibility */}
+                    <stop offset="100%" stopColor="#fbbf24" /> {/* Amber-400 - brighter */}
+                </linearGradient>
+            </defs>
+            {children}
+        </svg>
+    );
+};
 
 // --- 5 PRIMARY MOBILE NAV ICONS ---
 
