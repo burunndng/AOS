@@ -191,7 +191,7 @@ export type ShadowExerciseId =
 
 export type ShadowExercisePhase = 'discovery' | 'excavation' | 'dialogue' | 'integration';
 
-export type ShadowExerciseFieldType = 'text' | 'textarea' | 'scale';
+export type ShadowExerciseFieldType = 'text' | 'textarea' | 'scale' | 'list';
 
 export interface ShadowExerciseField {
   id: string;
@@ -232,6 +232,7 @@ export interface ShadowSessionResult {
   crisisLevel: CrisisLevel;
   wordToCarry?: string;
   selfCompassionStatement?: string;
+  linkedInsightId?: string;
 }
 
 export interface ThreeTwoOneSession {
