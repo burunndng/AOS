@@ -11,7 +11,7 @@ export function extractWizardSessions(): WizardSessionSummary[] {
   const sessions: WizardSessionSummary[] = [];
 
   // List of wizard session keys to check in localStorage
-  // These must match the exact keys used in App.tsx
+  // These must match the exact keys used in App.tsx and individual wizards
   const wizardKeys = [
     'historyBias',              // BiasDetectiveSession[]
     'historyBiasFinder',        // BiasFinderSession[]
@@ -25,8 +25,8 @@ export function extractWizardSessions(): WizardSessionSummary[] {
     'memoryReconHistory',       // MemoryReconsolidationSession[]
     'polarityMapperSessions',   // PolarityMap[]
     'historyPS',                // PerspectiveShifterSession[]
-    'eightZonesHistory',        // EightZonesSession[] ← FIX: was 'eightZonesSessions'
-    'adaptiveCycleHistory',     // AdaptiveCycleSession[] ← NEW: added for Adaptive Cycle wizard
+    'eightZonesHistory',        // EightZonesSession[]
+    'adaptiveCycleHistory',     // AdaptiveCycleSession[]
     'insightPracticeMapSession',
     'historyRelational',        // RelationalPatternSession[]
     'roleAlignmentSessions',
@@ -34,6 +34,10 @@ export function extractWizardSessions(): WizardSessionSummary[] {
     'integralBodyArchitectSessions',
     'dynamicWorkoutSessions',
     'schemaDetectiveSessions',  // SchemaSession[] - Schema Detective wizard
+    // NEW: Additional wizards discovered in user exports
+    'aura-immunity-to-change-sessions',  // Immunity to Change wizard
+    'aura-context-ai-sessions',           // Context AI Root Cause wizard
+    'aura-sensemaking-lab-sessions',      // Sensemaking Lab
   ];
 
   for (const key of wizardKeys) {
@@ -87,6 +91,10 @@ function mapKeyToWizardType(key: string): string {
     'integralBodyArchitectSessions': 'integralBodyArchitect',
     'dynamicWorkoutSessions': 'dynamicWorkout',
     'schemaDetectiveSessions': 'schemaDetective',
+    // NEW wizard mappings
+    'aura-immunity-to-change-sessions': 'immunityToChange',
+    'aura-context-ai-sessions': 'contextAI',
+    'aura-sensemaking-lab-sessions': 'sensemakingLab',
   };
 
   return keyMap[key] || key.replace('Sessions', '').replace('Session', '').replace('history', '').replace('History', '');
@@ -306,6 +314,42 @@ function summarizeSession(wizardType: string, session: any): WizardSessionSummar
       }
       break;
 
+    // NEW: Immunity to Change (Kegan/Lahey)
+    case 'immunityToChange':
+      if (session.improvementGoal) {
+        insights.push(`Improvement goal: ${session.improvementGoal.substring(0, 100)}`);
+      }
+      if (session.behaviors && session.behaviors.length > 0) {
+        insights.push(`Behaviors: ${session.behaviors.length} blocking behaviors identified`);
+      }
+      if (session.hiddenCommitments && session.hiddenCommitments.length > 0) {
+        insights.push(`Hidden commitments: ${session.hiddenCommitments.slice(0, 2).join('; ')}`);
+      }
+      if (session.bigAssumptions && session.bigAssumptions.length > 0) {
+        insights.push(`Big assumptions: ${session.bigAssumptions.slice(0, 2).join('; ')}`);
+      }
+      break;
+
+    // NEW: Context AI Root Cause Analysis
+    case 'contextAI':
+      if (session.rootCause) {
+        insights.push(`Root cause identified: ${session.rootCause.substring(0, 100)}`);
+      }
+      if (session.contextFactors && session.contextFactors.length > 0) {
+        insights.push(`Context factors: ${session.contextFactors.join(', ')}`);
+      }
+      break;
+
+    // NEW: Sensemaking Lab
+    case 'sensemakingLab':
+      if (session.topic) {
+        insights.push(`Topic explored: ${session.topic}`);
+      }
+      if (session.keyInsights && session.keyInsights.length > 0) {
+        insights.push(`Key insights: ${session.keyInsights.slice(0, 2).join('; ')}`);
+      }
+      break;
+
     default:
       insights.push(`Completed ${wizardType} session`);
   }
@@ -382,6 +426,10 @@ function formatWizardName(type: string): string {
     integralBodyArchitect: 'Integral Body Architect',
     dynamicWorkout: 'Dynamic Workout Architect',
     schemaDetective: 'Schema Detective (Schema Therapy)',
+    // NEW wizard names
+    immunityToChange: 'Immunity to Change (Kegan/Lahey)',
+    contextAI: 'Context AI Root Cause',
+    sensemakingLab: 'Sensemaking Lab',
   };
 
   return names[type] || type;

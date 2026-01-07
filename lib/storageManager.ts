@@ -112,8 +112,8 @@ export class StorageManager {
       const parsed = safeJsonParse(raw, null, `StorageManager.get.${key}`);
       if (!parsed) return null;
 
-      // Check if versioned
-      const currentVersion = STORAGE_VERSIONS[key];
+      // Check if versioned (not all keys are in STORAGE_VERSIONS)
+      const currentVersion = (STORAGE_VERSIONS as Record<string, number | undefined>)[key as string];
       if (currentVersion !== undefined && parsed.version !== undefined) {
         // Versioned data
         if (parsed.version !== currentVersion) {
@@ -182,8 +182,8 @@ export class StorageManager {
         return false;
       }
 
-      // Wrap with version
-      const currentVersion = STORAGE_VERSIONS[key];
+      // Wrap with version (not all keys are in STORAGE_VERSIONS)
+      const currentVersion = (STORAGE_VERSIONS as Record<string, number | undefined>)[key as string];
       const wrapped =
         currentVersion !== undefined
           ? { version: currentVersion, data: cappedValue }

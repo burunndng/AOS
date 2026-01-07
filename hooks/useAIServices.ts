@@ -29,7 +29,7 @@ export function useAIServices(
       const stackInfo = practiceStack.map(p => `- ${p.name}: ${practiceNotes[p.id] || 'No notes.'}`).join('\n');
       const completionInfo = `Completed today: ${Object.values(completedToday).filter(Boolean).length}/${practiceStack.length}`;
       const context = `Current Stack:\n${stackInfo}\n\n${completionInfo}`;
-      
+
       const recs = await geminiService.generateRecommendations(context);
       setRecommendations(recs);
     } catch (e) {
@@ -46,7 +46,7 @@ export function useAIServices(
       const enhanced = await generateEnhancedRecommendationsForApp(
         practiceStack,
         integratedInsights,
-        Object.values(corePractices).flat(),
+        Object.values(corePractices).flat() as AllPractice[],
         practiceNotes,
         completedToday
       );
@@ -87,7 +87,21 @@ export function useAIServices(
         integratedInsights,
         completedToday
       );
-      const report = await geminiService.generateAqalReport(richContext);
+
+      // Transform IntelligenceContext to the format expected by generateAqalReport
+      const practiceData = {
+        practices: richContext.currentPracticeStack.map(p => ({
+          name: p.name,
+          module: (p as any).module || 'unknown',
+          completedToday: richContext.completionHistory.some(
+            c => c.practiceId === p.id && c.completed
+          )
+        })),
+        insights: richContext.integratedInsights.map(i => i.detectedPattern),
+        keganStage: richContext.developmentalStage
+      };
+
+      const report = await geminiService.generateAqalReport(practiceData);
       setAqalReport(report);
     } catch (e) {
       setAiError(e instanceof Error ? e.message : "Failed to generate AQAL report.");
