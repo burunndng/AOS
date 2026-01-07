@@ -1,5 +1,5 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Sparkles, Search, Cube, FileText } from 'lucide-react';
+import { Sparkles, Search, Box, FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
@@ -156,7 +156,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
                   boxShadow: '0 0 20px rgba(96, 165, 250, 0.2), 0 0 40px rgba(139, 92, 246, 0.1)'
                 }}
               >
-                <Cube size={24} className="group-hover:rotate-12 transition-transform duration-300" />
+                <Box size={24} className="group-hover:rotate-12 transition-transform duration-300" />
                 <span>Load 3D Visualization</span>
               </button>
               <p className="text-slate-500 text-sm mt-4">Click to load interactive 3D scene</p>
