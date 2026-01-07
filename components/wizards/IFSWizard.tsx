@@ -17,50 +17,55 @@ function encode(bytes: Uint8Array) {
 }
 
 function decode(base64: string) {
-    const binaryString = atob(base64);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
-    return bytes;
+  const binaryString = atob(base64);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
   }
-  
-async function decodeAudioData(
-    data: Uint8Array,
-    ctx: AudioContext,
-    sampleRate: number,
-    numChannels: number,
-): Promise<AudioBuffer> {
-    const dataInt16 = new Int16Array(data.buffer);
-    const frameCount = dataInt16.length / numChannels;
-    const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
-  
-    for (let channel = 0; channel < numChannels; channel++) {
-      const channelData = buffer.getChannelData(channel);
-      for (let i = 0; i < frameCount; i++) {
-        channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
-      }
-    }
-    return buffer;
+  return bytes;
 }
-  
-function createBlob(data: Float32Array): Blob {
-    const l = data.length;
-    const int16 = new Int16Array(l);
-    for (let i = 0; i < l; i++) {
-      int16[i] = data[i] * 32768;
+
+async function decodeAudioData(
+  data: Uint8Array,
+  ctx: AudioContext,
+  sampleRate: number,
+  numChannels: number,
+): Promise<AudioBuffer> {
+  const dataInt16 = new Int16Array(data.buffer);
+  const frameCount = dataInt16.length / numChannels;
+  const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
+
+  for (let channel = 0; channel < numChannels; channel++) {
+    const channelData = buffer.getChannelData(channel);
+    for (let i = 0; i < frameCount; i++) {
+      channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
     }
-    return {
-      data: encode(new Uint8Array(int16.buffer)),
-      mimeType: 'audio/pcm;rate=16000',
-    };
+  }
+  return buffer;
+}
+
+// Content type for Gemini system instruction
+interface Content {
+  parts: Array<{ text: string }>;
+}
+
+function createBlob(data: Float32Array): { data: string; mimeType: string } {
+  const l = data.length;
+  const int16 = new Int16Array(l);
+  for (let i = 0; i < l; i++) {
+    int16[i] = data[i] * 32768;
+  }
+  return {
+    data: encode(new Uint8Array(int16.buffer)),
+    mimeType: 'audio/pcm;rate=16000',
+  };
 }
 
 const getDynamicSystemInstruction = (context: IntegratedInsight | null): Content => {
-    let contextText = '';
-    if (context) {
-        contextText = `
+  let contextText = '';
+  if (context) {
+    contextText = `
 ---
 ## IMPORTANT SESSION CONTEXT
 
@@ -74,9 +79,22 @@ The user is starting this session based on an insight from a previous tool. Your
 **Your Opening Move:** Acknowledge this context. Ask the user which part of them holds feelings or beliefs related to this detected pattern. For example: "I see you're here to explore the pattern of '${context.detectedPattern}', which came up in your recent ${context.mindToolType} session. Let's start by connecting with that. When you think about this pattern, which part of you feels it the most? What do you notice inside?"
 ---
         `;
-    }
+  }
 
-    const baseInstruction = `## CORE DIRECTIVE
+  // For fresh sessions, add explicit instruction
+  if (!context) {
+    contextText = `
+---
+## FRESH SESSION (No Prior Context)
+
+This is a **standalone IFS session**. The user has NOT come from a previous tool or insight. Do NOT reference any patterns, previous sessions, or external context.
+
+**Your Opening Move:** Ask a simple open question like: "What's alive in you today?" or "What part is asking for attention right now?" Do NOT mention patterns, insights, or prior work.
+---
+`;
+  }
+
+  const baseInstruction = `## CORE DIRECTIVE
 
 You facilitate IFS self-work. Reflect accurately, ask genuinely, facilitate emergence. Move parts from explaining to experiencing.
 
@@ -265,7 +283,7 @@ Emergence over agenda - follow what appears.
 
 ---
 `;
-    return { parts: [{ text: contextText + baseInstruction }] };
+  return { parts: [{ text: contextText + baseInstruction }] };
 };
 
 interface IFSWizardProps {
@@ -303,15 +321,15 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const nextStartTimeRef = useRef(0);
 
   const handleSaveAndClose = (finalSession: IFSSession) => {
-      onSaveSession(finalSession);
-      if (finalSession.linkedInsightId) {
-        // FIX: Corrected property name from `linkedInsight` to `linkedInsightId`.
-        markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
-      }
-      onClose(null); // Clear draft after saving
+    onSaveSession(finalSession);
+    if (finalSession.linkedInsightId) {
+      // FIX: Corrected property name from `linkedInsight` to `linkedInsightId`.
+      markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
+    }
+    onClose(null); // Clear draft after saving
 
-      // RAG: Generate insights and sync session
-      handleCompleteWithRAG(finalSession);
+    // RAG: Generate insights and sync session
+    handleCompleteWithRAG(finalSession);
   };
 
   const handleCompleteWithRAG = async (finalSession: IFSSession) => {
@@ -440,7 +458,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   const detectAndProgressPhase = (botText: string, currentPhase: WizardPhase): WizardPhase => {
     const lowerText = botText.toLowerCase();
-    
+
     // Detect phase transition signals in bot's response
     const phaseKeywords: Record<WizardPhase, RegExp[]> = {
       'IDENTIFY': [],
@@ -500,19 +518,19 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const updateTranscript = (role: 'user' | 'bot', text: string, phase: WizardPhase) => {
     setSession(prev => {
       if (!prev) return null;
-      
+
       let updatedPhase = phase;
-      
+
       // If this is a bot message, check for phase progression signals
       if (role === 'bot') {
         updatedPhase = detectAndProgressPhase(text, phase);
-        
+
         // Update current phase if it changed
         if (updatedPhase !== phase) {
           setCurrentPhase(updatedPhase);
         }
       }
-      
+
       const newTranscript = [...prev.transcript, { role, text, phase: updatedPhase }];
       return { ...prev, transcript: newTranscript, currentPhase: updatedPhase };
     });
@@ -710,55 +728,55 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     cleanupTTS();
     handleSaveAndClose(finalSession);
   };
-  
-  const getPartInfo = async () => {
-      if (!session || isAnalyzingPartProfile) return;
-      setIsAnalyzingPartProfile(true);
-      setError('');
-      try {
-          const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
-          const info = await extractPartInfo(fullTranscript);
-          setSession(prev => ({ ...prev!, partRole: info.role, partFears: info.fears, partPositiveIntent: info.positiveIntent }));
-          setIsPartProfileAnalyzed(true);
 
-          // Task 1.1: Announce findings in chat
-          updateTranscript(
-            'bot',
-            `Thank you. I'm sensing this part has a role of a **${info.role}**, is concerned about **${info.fears}**, and has a positive intention to **${info.positiveIntent}**. Let's hold that with compassion as we continue.`,
-            currentPhase
-          );
-      } catch (e) {
-          console.error("Error extracting part info:", e);
-          setError("Failed to extract part information.");
-      } finally {
-          setIsAnalyzingPartProfile(false);
-      }
+  const getPartInfo = async () => {
+    if (!session || isAnalyzingPartProfile) return;
+    setIsAnalyzingPartProfile(true);
+    setError('');
+    try {
+      const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
+      const info = await extractPartInfo(fullTranscript);
+      setSession(prev => ({ ...prev!, partRole: info.role, partFears: info.fears, partPositiveIntent: info.positiveIntent }));
+      setIsPartProfileAnalyzed(true);
+
+      // Task 1.1: Announce findings in chat
+      updateTranscript(
+        'bot',
+        `Thank you. I'm sensing this part has a role of a **${info.role}**, is concerned about **${info.fears}**, and has a positive intention to **${info.positiveIntent}**. Let's hold that with compassion as we continue.`,
+        currentPhase
+      );
+    } catch (e) {
+      console.error("Error extracting part info:", e);
+      setError("Failed to extract part information.");
+    } finally {
+      setIsAnalyzingPartProfile(false);
+    }
   };
 
   const summarizeSession = async () => {
-      if (!session || isSaving) return;
-      setIsSaving(true);
+    if (!session || isSaving) return;
+    setIsSaving(true);
+    // FIX: Use setError hook to update error state
+    setError('');
+    try {
+      const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
+      // FIX: Use the correct properties for part info when summarizing.
+      const partInfo = {
+        role: session.partRole || '',
+        fears: session.partFears || '',
+        positiveIntent: session.partPositiveIntent || '',
+      };
+      const { summary, aiIndications } = await summarizeIFSSession(fullTranscript, partInfo);
+      setSummaryData({ summary, aiIndications });
+      setSession(prev => ({ ...prev!, summary, aiIndications, currentPhase: 'CLOSING' }));
+      setCurrentPhase('CLOSING');
+    } catch (e) {
+      console.error("Error summarizing session:", e);
       // FIX: Use setError hook to update error state
-      setError('');
-      try {
-          const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
-          // FIX: Use the correct properties for part info when summarizing.
-          const partInfo = {
-            role: session.partRole || '',
-            fears: session.partFears || '',
-            positiveIntent: session.partPositiveIntent || '',
-          };
-          const { summary, aiIndications } = await summarizeIFSSession(fullTranscript, partInfo);
-          setSummaryData({ summary, aiIndications });
-          setSession(prev => ({ ...prev!, summary, aiIndications, currentPhase: 'CLOSING' }));
-          setCurrentPhase('CLOSING');
-      } catch (e) {
-          console.error("Error summarizing session:", e);
-          // FIX: Use setError hook to update error state
-          setError("Failed to summarize session. Please try again.");
-      } finally {
-          setIsSaving(false);
-      }
+      setError("Failed to summarize session. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderChat = () => (
@@ -829,7 +847,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <header className="p-4 border-b border-neutral-700 flex justify-between items-start">
           <div>
             <h2 className="text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
-              <MerkabaIcon size={28} className="text-cyan-400"/> Internal Family Systems
+              <MerkabaIcon size={28} className="text-cyan-400" /> Internal Family Systems
             </h2>
             <p className="text-xs text-slate-400 mt-1">Phase: {currentPhase.replace('_', ' ')}</p>
           </div>
@@ -840,10 +858,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
         <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {renderChat()}
-          
+
           <aside className="w-full md:w-64 bg-neutral-900/60 border-t md:border-t-0 md:border-l border-neutral-700 p-4 flex-shrink-0 overflow-y-auto space-y-4">
             <h3 className="font-mono text-lg text-slate-300">Session Tools</h3>
-            
+
             {/* FIX: Use error state */}
             {error && (
               <div className="bg-red-900/30 border border-red-700 rounded-md p-2 text-sm text-red-400">
@@ -869,48 +887,48 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
             {session && currentPhase !== 'CLOSING' && (
               <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
-                  <p className="font-semibold mb-2 flex items-center gap-2">
-                    <Sparkles size={16} className="text-cyan-400" />
-                    Part Profile
-                    {isAnalyzingPartProfile && (
-                      <span className="ml-auto text-xs text-cyan-400 flex items-center gap-1">
-                        <div className="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-                        Analyzing...
-                      </span>
-                    )}
-                  </p>
-                  {isAnalyzingPartProfile ? (
-                    <div className="text-slate-400 text-xs italic">
-                      Analyzing the transcript to extract part information...
-                    </div>
-                  ) : (
-                    <>
-                      <p className="font-semibold">Part Name: <span className="text-cyan-300">{session.partName || 'N/A'}</span></p>
-                      <p>Role: {session.partRole || 'N/A'}</p>
-                      <p>Fears: {session.partFears || 'N/A'}</p>
-                      <p>Intent: {session.partPositiveIntent || 'N/A'}</p>
-                    </>
+                <p className="font-semibold mb-2 flex items-center gap-2">
+                  <Sparkles size={16} className="text-cyan-400" />
+                  Part Profile
+                  {isAnalyzingPartProfile && (
+                    <span className="ml-auto text-xs text-cyan-400 flex items-center gap-1">
+                      <div className="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                      Analyzing...
+                    </span>
                   )}
+                </p>
+                {isAnalyzingPartProfile ? (
+                  <div className="text-slate-400 text-xs italic">
+                    Analyzing the transcript to extract part information...
+                  </div>
+                ) : (
+                  <>
+                    <p className="font-semibold">Part Name: <span className="text-cyan-300">{session.partName || 'N/A'}</span></p>
+                    <p>Role: {session.partRole || 'N/A'}</p>
+                    <p>Fears: {session.partFears || 'N/A'}</p>
+                    <p>Intent: {session.partPositiveIntent || 'N/A'}</p>
+                  </>
+                )}
               </div>
             )}
 
             {currentPhase === 'CLOSING' && summaryData && (
-                <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
-                    <p className="font-semibold text-cyan-300">Session Summary:</p>
-                    <p>{summaryData.summary}</p>
-                    <p className="font-semibold text-cyan-300 mt-3">AI Indications:</p>
-                    <ul className="list-disc list-inside ml-2">
-                        {summaryData.aiIndications.map((ind, idx) => <li key={idx}>{ind}</li>)}
-                    </ul>
-                </div>
+              <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
+                <p className="font-semibold text-cyan-300">Session Summary:</p>
+                <p>{summaryData.summary}</p>
+                <p className="font-semibold text-cyan-300 mt-3">AI Indications:</p>
+                <ul className="list-disc list-inside ml-2">
+                  {summaryData.aiIndications.map((ind, idx) => <li key={idx}>{ind}</li>)}
+                </ul>
+              </div>
             )}
-            
+
             {insightContext && (
-                <div className="mt-4 bg-neutral-900/30 border border-neutral-700 rounded-md p-3 text-sm text-neutral-200 space-y-2">
-                    <p className="font-bold flex items-center gap-2"><Lightbulb size={16}/> Context from Insight:</p>
-                    <p className="text-neutral-300">{insightContext.detectedPattern}</p>
-                    <p className="text-xs text-neutral-400">From: {insightContext.mindToolType}</p>
-                </div>
+              <div className="mt-4 bg-neutral-900/30 border border-neutral-700 rounded-md p-3 text-sm text-neutral-200 space-y-2">
+                <p className="font-bold flex items-center gap-2"><Lightbulb size={16} /> Context from Insight:</p>
+                <p className="text-neutral-300">{insightContext.detectedPattern}</p>
+                <p className="text-xs text-neutral-400">From: {insightContext.mindToolType}</p>
+              </div>
             )}
 
           </aside>
@@ -957,14 +975,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </button>
           <div className="flex gap-3">
             {currentPhase === 'CLOSING' && !summaryData && (
-                 <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
-                    <Sparkles size={16} /> Generate Summary
-                 </button>
+              <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
+                <Sparkles size={16} /> Generate Summary
+              </button>
             )}
             {currentPhase === 'CLOSING' && summaryData && (
-                <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
-                    <Save size={16} /> Finish Session
-                </button>
+              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
+                <Save size={16} /> Finish Session
+              </button>
             )}
           </div>
         </footer>
