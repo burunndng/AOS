@@ -63,5 +63,6 @@ export {
   populateCustomPractice,
   refinePractice,
   suggestSubjectObjectExperiments,
-  summarizeIFSSession
+  summarizeIFSSession,
+  getAttachmentExplorationResponse
 } from './geminiService.original';
