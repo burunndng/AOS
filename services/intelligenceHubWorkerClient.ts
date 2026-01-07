@@ -4,8 +4,10 @@
  * Handles message passing, promise-based API, and error handling
  */
 
+import type { IntegratedInsight } from '../types';
+
 interface AnalysisRequest {
-  integratedInsights: any[];
+  integratedInsights: IntegratedInsight[];
 }
 
 interface AnalysisResult {
@@ -38,7 +40,7 @@ function initializeWorker(): Worker | null {
     // This is resolved at runtime, not build time
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     const WorkerModule = new URL(
-      /* @vite-ignore */ '../workers/intelligenceHubWorker.ts?worker',
+      /* @vite-ignore */ '../src/workers/intelligenceHubWorker.ts?worker',
       import.meta.url
     );
     worker = new Worker(WorkerModule, { type: 'module' });
@@ -79,7 +81,7 @@ function initializeWorker(): Worker | null {
  * Returns a promise that resolves when analysis is complete
  */
 export async function analyzeInsights(
-  integratedInsights: any[]
+  integratedInsights: IntegratedInsight[]
 ): Promise<{
   recurringThemes: string[];
   crossPracticeConnections: string[];

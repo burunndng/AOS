@@ -6,11 +6,13 @@
  * This worker processes all O(n²) analysis operations so they don't block the UI
  */
 
+import type { IntegratedInsight } from '../../types';
+
 interface WorkerMessage {
   id: string;
   type: 'analyze';
   payload: {
-    integratedInsights: any[];
+    integratedInsights: IntegratedInsight[];
   };
 }
 
@@ -25,7 +27,7 @@ interface AnalysisResult {
  * Analyze recurring themes across insights
  * Clusters insights by detectedPattern similarity and identifies patterns that appear 2+ times
  */
-function analyzeRecurringThemes(insights: any[]): string[] {
+function analyzeRecurringThemes(insights: IntegratedInsight[]): string[] {
   if (insights.length === 0) return [];
 
   const themes: string[] = [];
@@ -64,7 +66,7 @@ function analyzeRecurringThemes(insights: any[]): string[] {
  * Analyze cross-practice connections
  * Identifies when patterns overlap across different wizard types and finds developmental links
  */
-function analyzeCrossPracticeConnections(insights: any[]): string[] {
+function analyzeCrossPracticeConnections(insights: IntegratedInsight[]): string[] {
   if (insights.length < 2) return [];
 
   const connections: string[] = [];
@@ -140,7 +142,7 @@ function extractKeywords(text: string): string[] {
  * Analyze contradictions and tensions
  * Identifies opposing patterns held simultaneously
  */
-function analyzeContradictions(insights: any[]): string[] {
+function analyzeContradictions(insights: IntegratedInsight[]): string[] {
   if (insights.length < 2) return [];
 
   const tensions: string[] = [];
