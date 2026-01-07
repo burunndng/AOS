@@ -28,15 +28,29 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
         <Target size={32} className="mx-auto text-accent mb-4" />
         <h2 className="text-3xl font-bold tracking-tight text-slate-100">Generate Your Integral Analysis</h2>
         <p className="text-slate-400 my-3 max-w-2xl mx-auto">Aura will review your current practice stack, completion data, and notes to provide insights on your development in the "I", "We", "It", and "Its" quadrants.</p>
-        
-        {/* NEW: AQAL Quadrants Image */}
-        <div className="my-6 max-w-4xl mx-auto">
-          <img 
-            src="https://integraleuropeanconference.com/wp-content/uploads/2019/07/FourQuadrants-Humans.jpg" 
-            alt="AQAL Quadrants Diagram" 
-            className="w-full rounded-lg shadow-md border border-slate-700"
-          />
-          <p className="text-xs text-slate-500 mt-2 italic">The AQAL (All Quadrants All Levels) Framework by Ken Wilber</p>
+
+        {/* NEW: Safe CSS-based AQAL Quadrants Visualization */}
+        <div className="grid grid-cols-2 gap-2 max-w-2xl mx-auto my-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+          <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-blue-900/30 transition-colors">
+            <span className="text-2xl font-bold text-blue-400">I</span>
+            <span className="text-xs text-blue-300 uppercase tracking-wider mt-1">Interior Individual</span>
+            <span className="text-[10px] text-slate-400 mt-2">Intentionality • Psychology</span>
+          </div>
+          <div className="bg-green-900/20 border border-green-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-green-900/30 transition-colors">
+            <span className="text-2xl font-bold text-green-400">It</span>
+            <span className="text-xs text-green-300 uppercase tracking-wider mt-1">Exterior Individual</span>
+            <span className="text-[10px] text-slate-400 mt-2">Behavior • Physiology</span>
+          </div>
+          <div className="bg-amber-900/20 border border-amber-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-amber-900/30 transition-colors">
+            <span className="text-2xl font-bold text-amber-400">We</span>
+            <span className="text-xs text-amber-300 uppercase tracking-wider mt-1">Interior Collective</span>
+            <span className="text-[10px] text-slate-400 mt-2">Culture • Shared Values</span>
+          </div>
+          <div className="bg-red-900/20 border border-red-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-red-900/30 transition-colors">
+            <span className="text-2xl font-bold text-red-400">Its</span>
+            <span className="text-xs text-red-300 uppercase tracking-wider mt-1">Exterior Collective</span>
+            <span className="text-[10px] text-slate-400 mt-2">Systems • Environment</span>
+          </div>
         </div>
 
         <button
