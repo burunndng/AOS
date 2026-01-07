@@ -1,7 +1,64 @@
 # Project Status Update
 
 **Date:** January 7, 2026
-**Latest Focus:** Intelligence Hub Optimization + UI/UX Improvements
+**Latest Focus:** AuraOS Cohesion & Polish - Phase 2: Design Language Propagation
+
+---
+
+## 🚀 CURRENT: Phase 2 - Design Language Propagation ("Alchemical Void" Aesthetic)
+
+### Goal
+Apply the Journey tab's premium "Alchemical Void" aesthetic across all learning tabs for visual coherence and a sophisticated, unified experience.
+
+### Design Language Elements
+- **Stone/Slate color palette** instead of generic slate/neutral
+- **Ambient gradient overlays** (subtle radial from corner)
+- **Serif headings** (`font-serif`) for premium feel
+- **Geometric icons** (Triangle, Hexagon, Octagon, Star, Moon)
+- **Small glowing accent dots** as section markers
+- **Footer ornaments** with typography separators
+- **Icon containers** with border/background treatment
+
+### Progress
+
+| Tab | Status | Changes |
+|-----|--------|---------|
+| LearnHubTab | ✅ COMPLETE | Full redesign with stone palette, geometric icons, category headers, glowing accents |
+| LibraryTab | ✅ COMPLETE | Premium chrome, section headers with icon containers, footer ornament |
+| AQALLearningTab | ✅ COMPLETE | Premium header/footer (mandala preserved), quadrant footer ornament |
+| OutroTab | ✅ COMPLETE | Premium aesthetic with globe visualization wrapper |
+| JourneyTab | ✅ REFERENCE | (Original source of aesthetic - unchanged) |
+
+### Technical Notes
+- Removed `TabShell` wrapper from AQALLearningTab in favor of custom styling
+- All tabs now share consistent design tokens and patterns
+- Serif typography via `font-serif` class (uses Cormorant Garamond per DESIGN_SYSTEM.md)
+
+---
+
+## 🚀 CURRENT: Phase 1 - Wizard UI Standardization (WizardFrame Migration)
+
+### Goal
+Eliminate UI fragmentation by migrating legacy wizards to the enhanced `WizardFrame` component for consistent header, footer, and progress bar across all wizards.
+
+### Progress
+
+| Wizard | Status | Notes |
+|--------|--------|-------|
+| ShadowJournalingWizard | ✅ COMPLETE | Template for migration - 5 phases with purple accent |
+| ThreeTwoOneWizard | ✅ COMPLETE | 7 steps with amber accent, `leftFooterSlot` for "Save Draft" |
+| MeditationWizard | 🔶 DEFERRED | Complex section-based assessment - keep custom UI |
+| RoleAlignmentWizard | 🔶 DEFERRED | Role-by-role iteration with custom sub-navigation |
+| KeganAssessmentWizard | 🔶 DEFERRED | Multi-domain assessment with custom progress |
+| BigMindProcessWizard | 🔶 DEFERRED | Stage-based dialogue with custom stage indicator (already well-designed) |
+
+### Key Changes
+- **ShadowJournalingWizard**: Migrated to WizardFrame with `headerSlot` for insight context banners
+- **ThreeTwoOneWizard**: Migrated with `headerSlot` + `leftFooterSlot` for consistent navigation
+
+### Technical Notes
+- BigMindProcessWizard already uses **gpt-oss-120b** via OpenRouter (no voice/TTS features present)
+- Complex wizards with custom internal navigation deferred to preserve specialized UX
 
 ---
 
