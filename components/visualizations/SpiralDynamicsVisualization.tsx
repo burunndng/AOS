@@ -233,7 +233,7 @@ export const SpiralDynamicsVisualization: React.FC<
 
     // Scene Setup
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x000000, 0.02)
+    scene.fog = new THREE.FogExp2(0x000000, 0.008)
 
     const camera = new THREE.PerspectiveCamera(
       60,
@@ -250,7 +250,7 @@ export const SpiralDynamicsVisualization: React.FC<
     renderer.setSize(window.innerWidth, window.innerHeight)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.2
+    renderer.toneMappingExposure = 1.8
     mountRef.current.appendChild(renderer.domElement)
 
     // --- Starfield ---
