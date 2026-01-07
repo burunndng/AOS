@@ -235,14 +235,18 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
   let profileContext = '';
   const complianceRate = (context.userProfile?.practiceComplianceRate ?? 0) * 100;
   if (context.userProfile) {
-    profileContext = `Experience: ${context.userProfile.experienceLevel} | Intensity: ${context.userProfile.preferredIntensity} | Compliance: ${complianceRate.toFixed(0)}%`;
-
-    if (context.userProfile.recurringPatterns?.length) {
-      profileContext += ` | Patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`;
-    }
-    if (context.userProfile.commonBlockers?.length) {
-      profileContext += ` | Blockers: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`;
-    }
+    const compliance = complianceRate.toFixed(0);
+    profileContext = `
+User profile:
+- Experience: ${context.userProfile.experienceLevel}
+- Intensity preference: ${context.userProfile.preferredIntensity}
+- Compliance: ${compliance}%${context.userProfile.recurringPatterns && context.userProfile.recurringPatterns.length > 0
+        ? `\n- Recurring patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`
+        : ''
+      }${context.userProfile.commonBlockers && context.userProfile.commonBlockers.length > 0
+        ? `\n- Blockers to address: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`
+        : ''
+      }`;
   }
 
   // Get additional context from localStorage
