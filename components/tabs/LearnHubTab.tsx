@@ -1,35 +1,46 @@
 /**
  * LearnHubTab
  * Premium "Alchemical Void" aesthetic - matching Journey tab's design language
- * Earthy stone tones, geometric symbology, sophisticated typography
+ * Earthy stone tones, sacred geometry symbology, sophisticated typography
  */
 
 import React from 'react';
-import {
-    Map, HelpCircle, Book, BookOpen, History, Network, Sprout, Library, Globe,
-    Triangle, Square, Hexagon, Star, Moon, Octagon, Circle
-} from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
+import {
+    LabyrinthIcon,
+    OctagramIcon,
+    EndlessKnotIcon,
+    HendecagramIcon,
+    MandalaIcon,
+    ScrollIcon,
+    NetworkNodesIcon,
+    GrowthSpiralIcon,
+    SeedOfLifeIcon,
+    FlowerOfLifeIcon,
+    TetrahedronIcon,
+    HexagramIcon,
+    DodecahedronIcon,
+} from '../shared/SacredNavIcons';
 
 interface LearnHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
 }
 
-// Alchemical/Geometric Icons matching Journey tab
+// Sacred geometry icons for each item
 const getItemIcon = (iconId: string, className: string = '') => {
-    const props = { size: 24, strokeWidth: 1.5, className };
+    const props = { size: 24, className };
     switch (iconId) {
-        case 'journey': return <Map {...props} />;
-        case 'quiz': return <Triangle {...props} style={{ transform: 'rotate(180deg)' }} />;
-        case 'framework-encyclopedia': return <Octagon {...props} />;
-        case 'integral-theory': return <Hexagon {...props} />;
-        case 'aqal-learning': return <Square {...props} style={{ transform: 'rotate(45deg)' }} />;
-        case 'integral-history': return <Circle {...props} />;
-        case 'metamodern-bridge': return <Network {...props} />;
-        case 'practice-ecology': return <Sprout {...props} />;
-        case 'library': return <Library {...props} />;
-        case 'outro': return <Star {...props} />;
-        default: return <Moon {...props} />;
+        case 'journey': return <LabyrinthIcon {...props} />;
+        case 'quiz': return <OctagramIcon {...props} />;
+        case 'framework-encyclopedia': return <EndlessKnotIcon {...props} />;
+        case 'integral-theory': return <HendecagramIcon {...props} />;
+        case 'aqal-learning': return <MandalaIcon {...props} />;
+        case 'integral-history': return <ScrollIcon {...props} />;
+        case 'metamodern-bridge': return <NetworkNodesIcon {...props} />;
+        case 'practice-ecology': return <GrowthSpiralIcon {...props} />;
+        case 'library': return <SeedOfLifeIcon {...props} />;
+        case 'outro': return <FlowerOfLifeIcon {...props} />;
+        default: return <DodecahedronIcon {...props} />;
     }
 };
 
@@ -131,15 +142,15 @@ const learnItems = [
 
 const categoryMeta: Record<string, { icon: React.ReactNode; subtitle: string }> = {
     'Start Here': {
-        icon: <Triangle size={14} strokeWidth={1.5} className="text-amber-500 rotate-180" />,
+        icon: <TetrahedronIcon size={14} className="text-amber-500" />,
         subtitle: 'Begin your integral journey',
     },
     'Theory': {
-        icon: <Hexagon size={14} strokeWidth={1.5} className="text-sky-400" />,
+        icon: <HexagramIcon size={14} className="text-sky-400" />,
         subtitle: 'Deepen your understanding',
     },
     'Resources': {
-        icon: <Octagon size={14} strokeWidth={1.5} className="text-stone-400" />,
+        icon: <DodecahedronIcon size={14} className="text-stone-400" />,
         subtitle: 'Explore and extend',
     },
 };
@@ -251,11 +262,11 @@ export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
                 <div className="mt-16 flex items-center justify-center gap-4">
                     <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
                     <div className="flex items-center gap-2 text-stone-700">
-                        <Octagon size={12} strokeWidth={1} />
+                        <DodecahedronIcon size={12} />
                         <span className="text-[10px] uppercase tracking-[0.2em]">All Quadrants</span>
                         <span className="text-stone-800">·</span>
                         <span className="text-[10px] uppercase tracking-[0.2em]">All Levels</span>
-                        <Hexagon size={12} strokeWidth={1} />
+                        <HexagramIcon size={12} />
                     </div>
                     <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
                 </div>
