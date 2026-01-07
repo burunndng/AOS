@@ -286,8 +286,8 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                     key={score}
                     onClick={() => handleAnswer(score)}
                     className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${answers[question.id] === score
-                        ? 'bg-purple-600 text-white shadow-lg'
-                        : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
+                      ? 'bg-purple-600 text-white shadow-lg'
+                      : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
                       }`}
                   >
                     {score}
@@ -323,9 +323,8 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     );
   }
 
-  if (step === 'results') {
-    const scores = calculateAttachmentScores(answers);
-    const result = determineAttachmentStyle(scores);
+  if (step === 'results' && completedSession) {
+    const result = determineAttachmentStyle(completedSession.scores);
 
     const styleColors = {
       secure: 'from-green-900 to-emerald-900',
@@ -361,10 +360,10 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               {result.style === 'fearful' && 'Fearful-Avoidant'}
             </h2>
             <p className="text-slate-200 text-sm font-semibold">
-              Anxiety: {result.anxiety.toFixed(1)} ({getScoreLabel(result.anxiety)})
+              Anxiety: {completedSession.scores.anxiety.toFixed(1)} ({getScoreLabel(completedSession.scores.anxiety)})
             </p>
             <p className="text-slate-200 text-sm font-semibold">
-              Avoidance: {result.avoidance.toFixed(1)} ({getScoreLabel(result.avoidance)})
+              Avoidance: {completedSession.scores.avoidance.toFixed(1)} ({getScoreLabel(completedSession.scores.avoidance)})
             </p>
           </div>
 
@@ -377,9 +376,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-orange-300 uppercase tracking-wide">Attachment Anxiety</p>
-              <p className="text-2xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-slate-100">{completedSession.scores.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {result.anxiety < 3.5
+                {completedSession.scores.anxiety < 3.5
                   ? 'You feel relatively secure in relationships'
                   : 'You tend to worry about relationships'}
               </p>
@@ -387,9 +386,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Attachment Avoidance</p>
-              <p className="text-2xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-slate-100">{completedSession.scores.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {result.avoidance < 3.5
+                {completedSession.scores.avoidance < 3.5
                   ? 'You\'re comfortable with closeness'
                   : 'You prefer distance and independence'}
               </p>
@@ -458,8 +457,8 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               >
                 <div
                   className={`max-w-[85%] rounded-xl px-4 py-3 ${msg.role === 'user'
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-neutral-800 border border-neutral-700 text-slate-200'
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-neutral-800 border border-neutral-700 text-slate-200'
                     }`}
                 >
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
