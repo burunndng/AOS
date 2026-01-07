@@ -39,8 +39,10 @@ export default function BottomNavBar({ activeTab, setActiveTab, onOpenDrawer }: 
                             key={tab.id}
                             onClick={() => {
                                 if (tab.isDrawerTrigger) {
+                                    console.log('[BottomNav] Opening drawer for:', tab.label);
                                     onOpenDrawer();
                                 } else {
+                                    console.log('[BottomNav] Navigating to:', tab.id);
                                     setActiveTab(tab.id as ActiveTab);
                                 }
                             }}
