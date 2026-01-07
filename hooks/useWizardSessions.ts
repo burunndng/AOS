@@ -363,8 +363,29 @@ export function useWizardSessions(
         return [...prev, { id: session.partId!, name: session.partName!, role: 'Unknown', fears: '', positiveIntent: '', lastSessionDate: session.date }];
       });
     }
-    const report = `# IFS Session: ${session.partName}`;
-    const summary = `Worked with part "${session.partName}"`;
+
+    // Build rich report from session data
+    const transcriptSummary = session.transcript.slice(-10).map(t => `${t.role}: ${t.text.substring(0, 200)}`).join('\n');
+    const partDetails = session.partRole || session.partFears || session.partPositiveIntent
+      ? `\n## Part Profile
+- Role: ${session.partRole || 'Not identified'}
+- Fears: ${session.partFears || 'Not explored'}
+- Positive Intent: ${session.partPositiveIntent || 'Not uncovered'}`
+      : '';
+    const aiSummarySection = session.summary ? `\n## AI Session Summary\n${session.summary}` : '';
+    const indicationsSection = session.aiIndications?.length ? `\n## Key Indications\n${session.aiIndications.map(i => `- ${i}`).join('\n')}` : '';
+
+    const report = `# IFS Session: ${session.partName || 'Unnamed Part'}
+## Phase Reached: ${session.currentPhase}${partDetails}
+
+## Recent Dialogue (last 10 exchanges)
+${transcriptSummary || 'No dialogue recorded'}${aiSummarySection}${indicationsSection}
+
+## Integration Note
+${session.integrationNote || 'No integration note recorded'}`;
+
+    const summary = `IFS session with "${session.partName}" - explored ${session.partRole || 'unknown role'}, phase: ${session.currentPhase}`;
+
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'IFS Session',
@@ -471,8 +492,33 @@ ${session.focusArea || 'Not specified'}`;
     setHistoryBigMind(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftBigMind(null);
     navigateBack();
-    const report = `# Big Mind Process Session`;
-    const summary = `Explored voices through Big Mind process`;
+
+    // Build rich report from session data
+    const voicesExplored = session.voices.map(v => v.name).join(', ') || 'No voices identified';
+    const dialogueSummary = session.messages.slice(-15).map(m =>
+      `${m.role === 'user' ? (m.voiceName || 'User') : 'Witness'}: ${m.text.substring(0, 250)}`
+    ).join('\n');
+
+    const witnessPerspectiveSection = session.summary?.witnessPerspective
+      ? `\n## Witness Perspective\n${session.summary.witnessPerspective}`
+      : '';
+    const commitmentsSection = session.summary?.integrationCommitments?.length
+      ? `\n## Integration Commitments\n${session.summary.integrationCommitments.map(c => `- ${c}`).join('\n')}`
+      : '';
+    const recommendationsSection = session.summary?.recommendedPractices?.length
+      ? `\n## Recommended Practices\n${session.summary.recommendedPractices.map(p => `- ${p.practiceName}: ${p.rationale}`).join('\n')}`
+      : '';
+
+    const report = `# Big Mind Process Session
+## Stage Reached: ${session.currentStage}
+## Voices Explored: ${voicesExplored}
+
+## Dialogue (last 15 exchanges)
+${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commitmentsSection}${recommendationsSection}`;
+
+    const primaryVoices = session.summary?.primaryVoices?.join(', ') || voicesExplored;
+    const summary = `Big Mind session exploring voices: ${primaryVoices} - reached ${session.currentStage} stage`;
+
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Big Mind Process',
@@ -632,14 +678,14 @@ ${session.focusArea || 'Not specified'}`;
     setBioenergeneticsHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftBioenergetics(null);
     navigateBack();
-        const report = `# Bioenergetic Practice Session\n- Exercise: ${session.practiceName || 'Custom Exercise'}\n- Duration: ${session.durationMinutes || 'Not specified'}`;
-        const summary = `Completed bioenergetic practice: ${session.practiceName || 'Custom Exercise'}`;
-    
-        try {
-          const insight = await generateInsightAndRefreshGuidance({
-            wizardType: 'Bioenergetics',
-            sessionId: session.id,
-            sessionName: `Bioenergetic Practice: ${session.practiceName || 'Custom'}`,
+    const report = `# Bioenergetic Practice Session\n- Exercise: ${session.practiceName || 'Custom Exercise'}\n- Duration: ${session.durationMinutes || 'Not specified'}`;
+    const summary = `Completed bioenergetic practice: ${session.practiceName || 'Custom Exercise'}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Bioenergetics',
+        sessionId: session.id,
+        sessionName: `Bioenergetic Practice: ${session.practiceName || 'Custom'}`,
         sessionReport: report,
         sessionSummary: summary,
         userId,
