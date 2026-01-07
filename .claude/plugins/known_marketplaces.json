@@ -1,0 +1,50 @@
+{
+  "claude-plugins-official": {
+    "source": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/claude-plugins-official",
+    "lastUpdated": "2026-01-03T21:28:33.449Z"
+  },
+  "claude-code-workflows": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/wshobson/agents.git"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/claude-code-workflows",
+    "lastUpdated": "2026-01-06T10:51:54.360Z"
+  },
+  "claude-code-plugins": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/anthropics/claude-code.git"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/claude-code-plugins",
+    "lastUpdated": "2026-01-06T10:52:14.317Z"
+  },
+  "anthropic-agent-skills": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/anthropics/skills.git"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/anthropic-agent-skills",
+    "lastUpdated": "2026-01-01T19:00:54.038Z"
+  },
+  "claude-code-dev-workflows": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/cexll/myclaude.git"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/claude-code-dev-workflows",
+    "lastUpdated": "2026-01-06T10:46:34.911Z"
+  },
+  "vibe-coder": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/timequity/vibe-coder.git"
+    },
+    "installLocation": "/home/trip/.claude/plugins/marketplaces/vibe-coder",
+    "lastUpdated": "2026-01-06T10:51:25.044Z"
+  }
+}
