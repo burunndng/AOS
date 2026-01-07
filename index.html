@@ -1,69 +1,81 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-black">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=0.85, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="description" content="An integral life practice platform for personal development and consciousness exploration" />
-    <meta name="theme-color" content="#8b5cf6" />
 
-    <!-- PWA Support for iOS -->
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Aura ILP" />
-    <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
-    
-    <!-- Permissions Policy for security and browser compatibility -->
-    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=0.85, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description"
+    content="An integral life practice platform for personal development and consciousness exploration" />
+  <meta name="theme-color" content="#8b5cf6" />
 
-        <!-- Resource Hints for Performance -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    
-    <!-- PWA Styles for Mobile -->
-    <style>
-      /* Mobile-optimized layout without fixed positioning (prevents freeze) */
-      html, body {
-        height: 100%;
-        margin: 0;
-        padding: 0;
+  <!-- PWA Support for iOS -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aura ILP" />
+  <link rel="icon" type="image/svg+xml" href="/pwa-64x64.svg" />
+  <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+
+  <!-- Permissions Policy for security and browser compatibility -->
+  <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+
+  <!-- Resource Hints for Performance -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+
+  <!-- PWA Styles for Mobile -->
+  <style>
+    /* Mobile-optimized layout without fixed positioning (prevents freeze) */
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #root {
+      height: 100%;
+      overflow: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    html {
+      /* Prevent browser auto-zoom on mobile */
+      -webkit-text-size-adjust: 100%;
+      -moz-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+
+    /* Ensure modals/forms don't hide behind keyboard */
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      min-height: 44px;
+      font-size: 16px;
+      padding: 12px;
+    }
+
+    /* Safe area for iOS notches */
+    @supports (padding: max(0px)) {
+      .safe-area-inset-bottom {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
       }
 
-      #root {
-        height: 100%;
-        overflow: hidden;
-        -webkit-overflow-scrolling: touch;
+      .safe-area-inset-top {
+        padding-top: max(1rem, env(safe-area-inset-top));
       }
+    }
+  </style>
 
-      html {
-        /* Prevent browser auto-zoom on mobile */
-        -webkit-text-size-adjust: 100%;
-        -moz-text-size-adjust: 100%;
-        -ms-text-size-adjust: 100%;
-      }
-
-      /* Ensure modals/forms don't hide behind keyboard */
-      input:not([type="checkbox"]):not([type="radio"]),
-      textarea,
-      select {
-        min-height: 44px;
-        font-size: 16px;
-        padding: 12px;
-      }
-
-      /* Safe area for iOS notches */
-      @supports (padding: max(0px)) {
-        .safe-area-inset-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-        .safe-area-inset-top { padding-top: max(1rem, env(safe-area-inset-top)); }
-      }
-    </style>
-
-    <title>Aura ILP</title>
-    <!-- Distinctive Typography: Mystical Editorial -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Aura ILP</title>
+  <!-- Distinctive Typography: Mystical Editorial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <script type="importmap">
 {
   "imports": {
@@ -82,8 +94,10 @@
 }
 </script>
 </head>
-  <body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
-    <div id="root" class="h-full"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+
+<body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
+  <div id="root" class="h-full"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
 </html>
