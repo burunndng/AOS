@@ -882,6 +882,41 @@ Return ONLY the JSON object.`;
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
+// Generates research-based information about a practice
+export async function generatePracticeResearch(practiceName: string): Promise<{
+  why: string;
+  evidence: string;
+  roi: 'HIGH' | 'VERY HIGH' | 'EXTREME';
+}> {
+  const prompt = `You are a wellness research specialist. Research the practice: "${practiceName}"
+
+Provide:
+1. "why": A compelling 2-3 sentence explanation of why this practice is valuable for personal development
+2. "evidence": A brief summary of scientific or clinical evidence supporting this practice (cite general sources like "studies show..." or "research indicates...")
+3. "roi": Rate the return on investment as 'HIGH', 'VERY HIGH', or 'EXTREME' based on effort-to-benefit ratio
+
+Return ONLY a JSON object with these keys.`;
+
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      why: { type: Type.STRING },
+      evidence: { type: Type.STRING },
+      roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
+    },
+    required: ['why', 'evidence', 'roi']
+  };
+
+  return await callGrokThenGeminiJson(
+    'GeneratePracticeResearch',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
+}
+
+// PRIMARY: Grok 4.1 via OpenRouter
+// FALLBACK: Gemini 2.5-pro via Google API
 export async function generateShadowPatternInsights(pattern: string): Promise<{ origin: string, framework: string }> {
   const prompt = `A user is creating a shadow work practice for the pattern: "${pattern}".
 Act as a depth psychologist. Suggest a likely "origin" for this pattern (e.g., childhood dynamics, formative experiences) and a relevant psychological "framework" for understanding it (e.g., IFS, Attachment Theory, Jungian archetypes).
