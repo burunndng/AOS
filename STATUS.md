@@ -1,19 +1,39 @@
 # Project Status Update
 
 **Date:** January 7, 2026
-**Latest Focus:** AuraOS Cohesion & Polish - Phase 3: AI Deepening + UX Fixes
+**Latest Focus:** ILP Quiz Mechanics Fix + Journey Tab Overhaul
 
 ---
 
-## 🚀 CURRENT: UX Fixes & Polish
+## 🚀 CURRENT: ILP Quiz & Journey Improvements
+
+### ILP Quiz - Difficulty Filtering Fixed
+- **Problem**: Selecting "advanced" difficulty showed beginner questions (cumulative filtering)
+- **Fix**: Changed to strict matching in `getQuizQuestions()` - each level only shows its own questions
+- **Result**: beginner→beginner only, intermediate→intermediate only, advanced→advanced only, ultra→all mixed
+
+### Journey Tab - Content & Aesthetics Overhaul
+- **Content Upgrade** (`journeyContent.ts`):
+  - Rewrote all MCQs with sophisticated plausible distractors (no more obvious wrong answers)
+  - Elevated tone from didactic/childish to match AOS's contemplative audience
+  - Preserved all IDs and structure for compatibility
+  
+- **Visual Upgrade** (`JourneyTab.tsx`):
+  - Replaced generic lucide icons with custom SVG sacred geometry:
+    - Core: Seed of Life
+    - Body: Platonic Tetrahedron  
+    - Mind: Metatron's Cube
+    - Spirit: **Unicursal Hexagram** (Thelemic symbol)
+    - Shadow: Torus/Ouroboros
+    - Integral: **Hendecagram** (11-pointed star)
+  - Added subtle geometric watermarks and dynamic gradients per region
 
 ### Mobile Scrolling
-- **ToolsHubTab**: Increased bottom padding to `pb-48` - Sensemaking Lab now visible
-- **LearnHubTab**: Increased bottom padding to `pb-48`, removed `min-h-screen` - Outro button now visible
+- **ToolsHubTab/LearnHubTab/AqalTab**: Increased bottom padding to `pb-64` (256px)
 
 ### Visualization Improvements
-- **SpiralDynamicsVisualization**: Zoomed out camera significantly (radius 45→90, z=50→100) for better overview
-- **AqalTab**: Added 3D `AQALQuadrantsVisualization` integration (explore button available)
+- **SpiralDynamicsVisualization**: Zoomed out (radius 45→90), fixed fog density for brightness
+- **AqalTab**: Added AQALQuadrantsVisualization integration
 
 ---
 

@@ -52,6 +52,36 @@
 
 ---
 
-[...Existing content preserved...]
+### 12. Quiz Difficulty Filtering: Cumulative vs. Strict
+**What happened:**
+- User complained that "advanced" difficulty showed easy questions.
+- The filter logic was cumulative: `advanced` included beginner + intermediate + advanced (only excluding ultra).
+- This design was meant for "progressive unlocking" but caused confusion.
 
-**Last Updated:** January 3, 2026 (No-DB Pivot & Journey Redesign)
+**The Fix:**
+- Changed to strict matching: each difficulty level shows ONLY its own questions.
+- `if (difficulty !== 'ultra') { questions = questions.filter(q => q.difficulty === difficulty); }`
+- Ultra mode remains the "challenge mode" with all difficulties mixed.
+
+**How to prevent:**
+- ✅ **Match User Mental Model**: When a user selects "hard," they expect hard—not "everything up to hard."
+- ✅ **Test with Real Users**: Difficulty UX issues are invisible until someone actually uses the quiz.
+
+---
+
+### 13. Content Quality: MCQ Distractors Matter
+**What happened:**
+- Journey tab MCQs had obviously wrong answers like "Ever using logic" or "Fixing other people."
+- Users perceived this as childish and insulting to their intelligence.
+
+**The Fix:**
+- Rewrote all MCQs with plausible distractors that require genuine understanding to reject.
+- Elevated tone from didactic to contemplative/academic.
+
+**How to prevent:**
+- ✅ **Plausible Distractors**: Wrong answers should be things a half-informed person might believe.
+- ✅ **Tone Consistency**: Content quality should match the sophistication of the visual design.
+
+---
+
+**Last Updated:** January 7, 2026 (Quiz Filtering & Content Quality)
