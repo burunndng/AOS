@@ -1,6 +1,11 @@
 import React from 'react';
-import { LayoutDashboard, CheckSquare, Zap, Search } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
+import {
+    SquaredCircleIcon,
+    TriquetraIcon,
+    SolarWheelIcon,
+    CompassRoseIcon,
+} from '../shared/SacredNavIcons';
 
 interface PracticeHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
@@ -11,7 +16,7 @@ const practiceItems = [
         id: 'stack',
         label: 'My Stack',
         description: 'Your curated practice collection',
-        icon: LayoutDashboard,
+        Icon: SquaredCircleIcon,
         color: 'from-violet-500 to-purple-600',
         glowColor: 'rgba(139, 92, 246, 0.3)',
     },
@@ -19,7 +24,7 @@ const practiceItems = [
         id: 'tracker',
         label: 'Daily Tracker',
         description: 'Log completions and track progress',
-        icon: CheckSquare,
+        Icon: TriquetraIcon,
         color: 'from-emerald-500 to-teal-600',
         glowColor: 'rgba(20, 184, 166, 0.3)',
     },
@@ -27,7 +32,7 @@ const practiceItems = [
         id: 'streaks',
         label: 'Streaks',
         description: 'View your consistency and momentum',
-        icon: Zap,
+        Icon: SolarWheelIcon,
         color: 'from-amber-500 to-orange-600',
         glowColor: 'rgba(245, 158, 11, 0.3)',
     },
@@ -35,7 +40,7 @@ const practiceItems = [
         id: 'browse',
         label: 'Browse Practices',
         description: 'Discover new practices to add',
-        icon: Search,
+        Icon: CompassRoseIcon,
         color: 'from-blue-500 to-indigo-600',
         glowColor: 'rgba(99, 102, 241, 0.3)',
     },
@@ -55,7 +60,7 @@ export default function PracticeHubTab({ setActiveTab }: PracticeHubTabProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                 {practiceItems.map((item) => {
-                    const Icon = item.icon;
+                    const Icon = item.Icon;
                     return (
                         <button
                             key={item.id}
