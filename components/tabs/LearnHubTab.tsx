@@ -1,168 +1,266 @@
+/**
+ * LearnHubTab
+ * Premium "Alchemical Void" aesthetic - matching Journey tab's design language
+ * Earthy stone tones, geometric symbology, sophisticated typography
+ */
+
 import React from 'react';
-import { Map, HelpCircle, Book, BookOpen, History, Network, Sprout, Library, Globe } from 'lucide-react';
+import {
+    Map, HelpCircle, Book, BookOpen, History, Network, Sprout, Library, Globe,
+    Triangle, Square, Hexagon, Star, Moon, Octagon, Circle
+} from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 
 interface LearnHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
 }
 
+// Alchemical/Geometric Icons matching Journey tab
+const getItemIcon = (iconId: string, className: string = '') => {
+    const props = { size: 24, strokeWidth: 1.5, className };
+    switch (iconId) {
+        case 'journey': return <Map {...props} />;
+        case 'quiz': return <Triangle {...props} style={{ transform: 'rotate(180deg)' }} />;
+        case 'framework-encyclopedia': return <Octagon {...props} />;
+        case 'integral-theory': return <Hexagon {...props} />;
+        case 'aqal-learning': return <Square {...props} style={{ transform: 'rotate(45deg)' }} />;
+        case 'integral-history': return <Circle {...props} />;
+        case 'metamodern-bridge': return <Network {...props} />;
+        case 'practice-ecology': return <Sprout {...props} />;
+        case 'library': return <Library {...props} />;
+        case 'outro': return <Star {...props} />;
+        default: return <Moon {...props} />;
+    }
+};
+
 const learnItems = [
     // Start Here
     {
         id: 'journey',
         label: 'The Journey',
-        description: 'Interactive onboarding experience',
-        icon: Map,
-        color: 'from-purple-500 to-violet-600',
-        glowColor: 'rgba(139, 92, 246, 0.3)',
+        description: 'Interactive onboarding experience through the integral map',
         category: 'Start Here',
+        colorClass: 'text-amber-500',
+        glowColor: 'shadow-amber-500/20',
+        borderHover: 'hover:border-amber-500/40',
     },
     {
         id: 'quiz',
-        label: 'ILP Graph Quiz',
-        description: 'Assess your integral understanding',
-        icon: HelpCircle,
-        color: 'from-pink-500 to-rose-600',
-        glowColor: 'rgba(236, 72, 153, 0.3)',
+        label: 'ILP Knowledge Quiz',
+        description: 'Assess your understanding of integral life practice',
         category: 'Start Here',
+        colorClass: 'text-rose-400',
+        glowColor: 'shadow-rose-500/20',
+        borderHover: 'hover:border-rose-500/40',
     },
     // Theory & Knowledge
     {
         id: 'framework-encyclopedia',
         label: 'Framework Encyclopedia',
-        description: 'Comprehensive integral reference',
-        icon: Book,
-        color: 'from-blue-500 to-indigo-600',
-        glowColor: 'rgba(99, 102, 241, 0.3)',
+        description: 'Comprehensive reference for integral theory concepts',
         category: 'Theory',
+        colorClass: 'text-sky-400',
+        glowColor: 'shadow-sky-500/20',
+        borderHover: 'hover:border-sky-500/40',
     },
     {
         id: 'integral-theory',
         label: 'Integral Theory',
-        description: 'Core concepts and principles',
-        icon: BookOpen,
-        color: 'from-cyan-500 to-sky-600',
-        glowColor: 'rgba(14, 165, 233, 0.3)',
+        description: 'Core concepts: quadrants, levels, lines, states, and types',
         category: 'Theory',
+        colorClass: 'text-cyan-400',
+        glowColor: 'shadow-cyan-500/20',
+        borderHover: 'hover:border-cyan-500/40',
     },
     {
         id: 'aqal-learning',
         label: 'AQAL Explorer',
-        description: 'Deep dive into AQAL framework',
-        icon: BookOpen,
-        color: 'from-teal-500 to-emerald-600',
-        glowColor: 'rgba(20, 184, 166, 0.3)',
+        description: 'Interactive mandala of the All Quadrants All Levels framework',
         category: 'Theory',
+        colorClass: 'text-emerald-400',
+        glowColor: 'shadow-emerald-500/20',
+        borderHover: 'hover:border-emerald-500/40',
     },
     {
         id: 'integral-history',
         label: 'Integral History',
-        description: 'Evolution of integral thought',
-        icon: History,
-        color: 'from-amber-500 to-orange-600',
-        glowColor: 'rgba(245, 158, 11, 0.3)',
+        description: 'Evolution of integral thought from Gebser to Wilber',
         category: 'Theory',
+        colorClass: 'text-orange-400',
+        glowColor: 'shadow-orange-500/20',
+        borderHover: 'hover:border-orange-500/40',
     },
     {
         id: 'metamodern-bridge',
         label: 'Metamodern Bridge',
-        description: 'Connecting integral and metamodern',
-        icon: Network,
-        color: 'from-violet-500 to-purple-600',
-        glowColor: 'rgba(139, 92, 246, 0.3)',
+        description: 'Connecting integral and metamodern perspectives',
         category: 'Theory',
+        colorClass: 'text-violet-400',
+        glowColor: 'shadow-violet-500/20',
+        borderHover: 'hover:border-violet-500/40',
     },
     {
         id: 'practice-ecology',
         label: 'Practice Ecology',
-        description: 'How practices interconnect',
-        icon: Sprout,
-        color: 'from-green-500 to-emerald-600',
-        glowColor: 'rgba(34, 197, 94, 0.3)',
+        description: 'How practices interconnect and support each other',
         category: 'Theory',
+        colorClass: 'text-green-400',
+        glowColor: 'shadow-green-500/20',
+        borderHover: 'hover:border-green-500/40',
     },
     // Resources
     {
         id: 'library',
         label: 'Library',
-        description: 'Curated resources and readings',
-        icon: Library,
-        color: 'from-slate-500 to-gray-600',
-        glowColor: 'rgba(100, 116, 139, 0.3)',
+        description: 'Curated books, articles, and multimedia resources',
         category: 'Resources',
+        colorClass: 'text-stone-400',
+        glowColor: 'shadow-stone-500/20',
+        borderHover: 'hover:border-stone-500/40',
     },
     {
         id: 'outro',
         label: 'Outro',
-        description: 'Closing thoughts and next steps',
-        icon: Globe,
-        color: 'from-indigo-500 to-blue-600',
-        glowColor: 'rgba(99, 102, 241, 0.3)',
+        description: 'Closing reflections and paths forward',
         category: 'Resources',
+        colorClass: 'text-yellow-300',
+        glowColor: 'shadow-yellow-500/20',
+        borderHover: 'hover:border-yellow-500/40',
     },
 ];
+
+const categoryMeta: Record<string, { icon: React.ReactNode; subtitle: string }> = {
+    'Start Here': {
+        icon: <Triangle size={14} strokeWidth={1.5} className="text-amber-500 rotate-180" />,
+        subtitle: 'Begin your integral journey',
+    },
+    'Theory': {
+        icon: <Hexagon size={14} strokeWidth={1.5} className="text-sky-400" />,
+        subtitle: 'Deepen your understanding',
+    },
+    'Resources': {
+        icon: <Octagon size={14} strokeWidth={1.5} className="text-stone-400" />,
+        subtitle: 'Explore and extend',
+    },
+};
 
 export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
     const categories = ['Start Here', 'Theory', 'Resources'];
 
     return (
-        <div className="max-w-4xl mx-auto pb-32">
-            <div className="text-center mb-10">
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-100 mb-3">
-                    Learn
-                </h1>
-                <p className="text-slate-400 text-lg">
-                    Explore integral theory and deepen your understanding
-                </p>
-            </div>
+        <div className="min-h-screen bg-stone-950">
+            {/* Ambient gradient overlay */}
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-            {categories.map((category) => {
-                const categoryItems = learnItems.filter((item) => item.category === category);
-                return (
-                    <div key={category} className="mb-8">
-                        <h2 className="text-lg font-semibold text-slate-300 mb-4 px-1">{category}</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {categoryItems.map((item) => {
-                                const Icon = item.icon;
-                                return (
+            <div className="relative max-w-4xl mx-auto px-4 py-8 lg:py-12 pb-32">
+
+                {/* Header */}
+                <div className="text-center mb-12">
+                    <div className="inline-flex items-center gap-2 mb-4">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50" />
+                        <span className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Learn Hub</span>
+                    </div>
+
+                    <h1 className="text-4xl md:text-5xl font-serif font-light text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 mb-4">
+                        The Integral Library
+                    </h1>
+
+                    <p className="text-stone-500 text-lg max-w-2xl mx-auto leading-relaxed">
+                        Explore integral theory, deepen your understanding of the AQAL framework,
+                        and discover the interconnected web of developmental practices.
+                    </p>
+                </div>
+
+                {/* Categories */}
+                {categories.map((category) => {
+                    const categoryItems = learnItems.filter((item) => item.category === category);
+                    const meta = categoryMeta[category];
+
+                    return (
+                        <section key={category} className="mb-10">
+                            {/* Category Header */}
+                            <div className="flex items-center gap-3 mb-5 px-1">
+                                <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900/80 border border-stone-800">
+                                    {meta.icon}
+                                </div>
+                                <div>
+                                    <h2 className="text-sm font-semibold text-stone-200 tracking-wide">{category}</h2>
+                                    <p className="text-xs text-stone-600">{meta.subtitle}</p>
+                                </div>
+                            </div>
+
+                            {/* Cards Grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {categoryItems.map((item) => (
                                     <button
                                         key={item.id}
                                         onClick={() => setActiveTab(item.id as ActiveTab)}
-                                        className="group relative p-5 rounded-xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
-                                        style={{
-                                            background: 'linear-gradient(135deg, rgba(30, 30, 40, 0.9), rgba(20, 20, 30, 0.95))',
-                                            border: '1px solid rgba(255, 255, 255, 0.1)',
-                                            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.4)',
-                                        }}
+                                        className={`
+                      group relative p-5 rounded-xl text-left
+                      bg-stone-900/50 border border-stone-800/80
+                      transition-all duration-300 ease-out
+                      hover:bg-stone-900/80 hover:border-stone-700
+                      hover:shadow-lg ${item.glowColor}
+                      active:scale-[0.98]
+                      ${item.borderHover}
+                    `}
                                     >
-                                        <div
-                                            className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                            style={{
-                                                background: `radial-gradient(circle at center, ${item.glowColor} 0%, transparent 70%)`,
-                                            }}
-                                        />
-                                        <div className="relative z-10 flex items-center gap-4">
-                                            <div
-                                                className={`flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}
-                                            >
-                                                <Icon size={24} className="text-white" />
+                                        {/* Content */}
+                                        <div className="flex items-start gap-4">
+                                            {/* Icon container with alchemical styling */}
+                                            <div className={`
+                        flex-shrink-0 w-12 h-12 rounded-lg
+                        bg-stone-950/80 border border-stone-800
+                        flex items-center justify-center
+                        group-hover:border-stone-700
+                        transition-all duration-300
+                        group-hover:shadow-md ${item.glowColor}
+                      `}>
+                                                {getItemIcon(item.id, `${item.colorClass} transition-transform duration-300 group-hover:scale-110`)}
                                             </div>
-                                            <div className="flex-1 min-w-0">
-                                                <h3 className="text-lg font-semibold text-slate-100 group-hover:text-white transition-colors">
+
+                                            <div className="flex-1 min-w-0 pt-0.5">
+                                                <h3 className={`
+                          text-base font-medium text-stone-200
+                          group-hover:text-stone-50
+                          transition-colors duration-200
+                          mb-1
+                        `}>
                                                     {item.label}
                                                 </h3>
-                                                <p className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors">
+                                                <p className="text-sm text-stone-500 group-hover:text-stone-400 transition-colors duration-200 line-clamp-2">
                                                     {item.description}
                                                 </p>
                                             </div>
                                         </div>
+
+                                        {/* Hover glow effect */}
+                                        <div className={`
+                      absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100
+                      pointer-events-none transition-opacity duration-300
+                      bg-gradient-to-br from-transparent via-transparent to-stone-800/20
+                    `} />
                                     </button>
-                                );
-                            })}
-                        </div>
+                                ))}
+                            </div>
+                        </section>
+                    );
+                })}
+
+                {/* Footer ornament */}
+                <div className="mt-16 flex items-center justify-center gap-4">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
+                    <div className="flex items-center gap-2 text-stone-700">
+                        <Octagon size={12} strokeWidth={1} />
+                        <span className="text-[10px] uppercase tracking-[0.2em]">All Quadrants</span>
+                        <span className="text-stone-800">·</span>
+                        <span className="text-[10px] uppercase tracking-[0.2em]">All Levels</span>
+                        <Hexagon size={12} strokeWidth={1} />
                     </div>
-                );
-            })}
+                    <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
+                </div>
+
+            </div>
         </div>
     );
 }

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { TabShell } from '../shared/TabShell';
 
 const MODULES = ['Body', 'Mind', 'Shadow', 'Spirit'];
 const QUADRANTS = ['UL', 'UR', 'LR', 'LL'];
@@ -113,217 +112,217 @@ function IntegralMandala() {
       minHeight: '70vh',
       flexWrap: 'wrap'
     }}>
-        {/* Left: Mandala */}
-        <div style={{
-          flex: '1 1 400px',
-          minWidth: '300px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '20px'
-        }}>
+      {/* Left: Mandala */}
+      <div style={{
+        flex: '1 1 400px',
+        minWidth: '300px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px'
+      }}>
 
-          {/* The Mandala */}
-          <svg width="640" height="640" viewBox="0 0 640 640" style={{ maxWidth: '100%', height: 'auto' }}>
-            <defs>
-              {MODULES.map(mod => (
-                <filter key={`glow-${mod}`} id={`glow-${mod}`} x="-100%" y="-100%" width="300%" height="300%">
-                  <feGaussianBlur stdDeviation="8" result="blur" />
-                  <feFlood floodColor={moduleData[mod as keyof typeof moduleData].color} result="color" />
-                  <feComposite in="color" in2="blur" operator="in" result="glow" />
-                  <feMerge>
-                    <feMergeNode in="glow" />
-                    <feMergeNode in="glow" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              ))}
-              <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="4" />
+        {/* The Mandala */}
+        <svg width="640" height="640" viewBox="0 0 640 640" style={{ maxWidth: '100%', height: 'auto' }}>
+          <defs>
+            {MODULES.map(mod => (
+              <filter key={`glow-${mod}`} id={`glow-${mod}`} x="-100%" y="-100%" width="300%" height="300%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feFlood floodColor={moduleData[mod as keyof typeof moduleData].color} result="color" />
+                <feComposite in="color" in2="blur" operator="in" result="glow" />
+                <feMerge>
+                  <feMergeNode in="glow" />
+                  <feMergeNode in="glow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
               </filter>
-            </defs>
+            ))}
+            <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
+          </defs>
 
-            {/* Ambient particles */}
-            <g>
-              {particles.map(p => {
-                const angle = p.angle + time * p.speed;
-                const wobble = Math.sin(time + p.offset) * 15;
-                const x = cx + Math.cos(angle) * (p.radius + wobble);
-                const y = cy + Math.sin(angle) * (p.radius + wobble);
-                const opacity = 0.25 + Math.sin(time * 0.5 + p.offset) * 0.15;
-                return (
-                  <circle
-                    key={p.id}
-                    cx={x}
-                    cy={y}
-                    r={p.size}
-                    fill={moduleData[p.module as keyof typeof moduleData].color}
-                    opacity={opacity}
-                  />
-                );
-              })}
-            </g>
-
-            {/* Outer rings */}
-            <circle cx={cx} cy={cy} r={290 * breath} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-            <circle cx={cx} cy={cy} r={295 * breath} fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="30" strokeDasharray="2 8" />
-
-            {/* Module rings */}
-            {MODULES.map((mod, i) => {
-              const r = (75 + i * 48) * breath;
-              const pulse = Math.sin(time * 0.6 + i * 0.4) * 0.3 + 0.7;
+          {/* Ambient particles */}
+          <g>
+            {particles.map(p => {
+              const angle = p.angle + time * p.speed;
+              const wobble = Math.sin(time + p.offset) * 15;
+              const x = cx + Math.cos(angle) * (p.radius + wobble);
+              const y = cy + Math.sin(angle) * (p.radius + wobble);
+              const opacity = 0.25 + Math.sin(time * 0.5 + p.offset) * 0.15;
               return (
-                <g key={`ring-${mod}`}>
-                  <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="20" opacity={0.04 * pulse} filter="url(#softGlow)" />
-                  <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="1" opacity={0.3 * pulse} />
-                  <circle cx={cx} cy={cy} r={r - 8} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="0.5" opacity={0.12} strokeDasharray="1 6" />
-                </g>
-              );
-            })}
-
-            {/* Quadrant axes */}
-            {QUADRANTS.map(q => {
-              const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
-              return (
-                <line
-                  key={`axis-${q}`}
-                  x1={cx + Math.cos(angle) * 40}
-                  y1={cy + Math.sin(angle) * 40}
-                  x2={cx + Math.cos(angle) * 280 * breath}
-                  y2={cy + Math.sin(angle) * 280 * breath}
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="1"
+                <circle
+                  key={p.id}
+                  cx={x}
+                  cy={y}
+                  r={p.size}
+                  fill={moduleData[p.module as keyof typeof moduleData].color}
+                  opacity={opacity}
                 />
               );
             })}
+          </g>
 
-            {/* Quadrant labels */}
-            {QUADRANTS.map(q => {
-              const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
-              const r = 268 * breath;
-              const x = cx + Math.cos(angle) * r;
-              const y = cy + Math.sin(angle) * r;
+          {/* Outer rings */}
+          <circle cx={cx} cy={cy} r={290 * breath} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+          <circle cx={cx} cy={cy} r={295 * breath} fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="30" strokeDasharray="2 8" />
+
+          {/* Module rings */}
+          {MODULES.map((mod, i) => {
+            const r = (75 + i * 48) * breath;
+            const pulse = Math.sin(time * 0.6 + i * 0.4) * 0.3 + 0.7;
+            return (
+              <g key={`ring-${mod}`}>
+                <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="20" opacity={0.04 * pulse} filter="url(#softGlow)" />
+                <circle cx={cx} cy={cy} r={r} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="1" opacity={0.3 * pulse} />
+                <circle cx={cx} cy={cy} r={r - 8} fill="none" stroke={moduleData[mod as keyof typeof moduleData].color} strokeWidth="0.5" opacity={0.12} strokeDasharray="1 6" />
+              </g>
+            );
+          })}
+
+          {/* Quadrant axes */}
+          {QUADRANTS.map(q => {
+            const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
+            return (
+              <line
+                key={`axis-${q}`}
+                x1={cx + Math.cos(angle) * 40}
+                y1={cy + Math.sin(angle) * 40}
+                x2={cx + Math.cos(angle) * 280 * breath}
+                y2={cy + Math.sin(angle) * 280 * breath}
+                stroke="rgba(255,255,255,0.08)"
+                strokeWidth="1"
+              />
+            );
+          })}
+
+          {/* Quadrant labels */}
+          {QUADRANTS.map(q => {
+            const angle = quadrantAngles[q as keyof typeof quadrantAngles] * (Math.PI / 180);
+            const r = 268 * breath;
+            const x = cx + Math.cos(angle) * r;
+            const y = cy + Math.sin(angle) * r;
+            return (
+              <g key={`label-${q}`}>
+                <text x={x} y={y - 10} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="8" style={{ letterSpacing: '0.15em' }}>
+                  {quadrantData[q as keyof typeof quadrantData].name.toUpperCase()}
+                </text>
+                <text x={x} y={y + 14} textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="24" fontWeight="200">
+                  {quadrantData[q as keyof typeof quadrantData].label}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Nodes */}
+          {QUADRANTS.map(q =>
+            MODULES.map((mod, mi) => {
+              const pos = getNodePos(q as keyof typeof quadrantAngles, mi);
+              const key = `${q}-${mod}`;
+              const isSelected = selected === key;
+              const isHovered = hovered === key;
+              const data = moduleData[mod as keyof typeof moduleData];
+              const baseR = 14;
+              const r = isSelected ? baseR + 5 : isHovered ? baseR + 2 : baseR;
+
               return (
-                <g key={`label-${q}`}>
-                  <text x={x} y={y - 10} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="8" style={{ letterSpacing: '0.15em' }}>
-                    {quadrantData[q as keyof typeof quadrantData].name.toUpperCase()}
-                  </text>
-                  <text x={x} y={y + 14} textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="24" fontWeight="200">
-                    {quadrantData[q as keyof typeof quadrantData].label}
+                <g
+                  key={key}
+                  onClick={() => setSelected(isSelected ? null : key)}
+                  onMouseEnter={() => setHovered(key)}
+                  onMouseLeave={() => setHovered(null)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {isSelected && (
+                    <circle cx={pos.x} cy={pos.y} r={r + 25} fill={data.colorGlow} filter="url(#softGlow)">
+                      <animate attributeName="r" values={`${r + 20};${r + 35};${r + 20}`} dur="3s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.4;0.2;0.4" dur="3s" repeatCount="indefinite" />
+                    </circle>
+                  )}
+                  {isSelected && (
+                    <>
+                      <circle cx={pos.x} cy={pos.y} r={r + 10} fill="none" stroke={data.color} strokeWidth="1" opacity="0.5" />
+                      <circle cx={pos.x} cy={pos.y} r={r + 18} fill="none" stroke={data.color} strokeWidth="0.5" opacity="0.25" />
+                    </>
+                  )}
+                  {isHovered && !isSelected && (
+                    <circle cx={pos.x} cy={pos.y} r={r + 15} fill={data.colorGlow} opacity="0.3" filter="url(#softGlow)" />
+                  )}
+                  <circle
+                    cx={pos.x}
+                    cy={pos.y}
+                    r={r}
+                    fill={isSelected ? data.color : data.colorDark}
+                    stroke={data.color}
+                    strokeWidth={isSelected ? 2 : 1}
+                    filter={isSelected ? `url(#glow-${mod})` : undefined}
+                    style={{ transition: 'all 0.3s ease' }}
+                  />
+                  <text
+                    x={pos.x}
+                    y={pos.y + 1}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    fill={isSelected ? '#030304' : data.color}
+                    fontSize="11"
+                    fontWeight="600"
+                    style={{ pointerEvents: 'none' }}
+                  >
+                    {mod[0]}
                   </text>
                 </g>
               );
-            })}
-
-            {/* Nodes */}
-            {QUADRANTS.map(q =>
-              MODULES.map((mod, mi) => {
-                const pos = getNodePos(q as keyof typeof quadrantAngles, mi);
-                const key = `${q}-${mod}`;
-                const isSelected = selected === key;
-                const isHovered = hovered === key;
-                const data = moduleData[mod as keyof typeof moduleData];
-                const baseR = 14;
-                const r = isSelected ? baseR + 5 : isHovered ? baseR + 2 : baseR;
-
-                return (
-                  <g
-                    key={key}
-                    onClick={() => setSelected(isSelected ? null : key)}
-                    onMouseEnter={() => setHovered(key)}
-                    onMouseLeave={() => setHovered(null)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    {isSelected && (
-                      <circle cx={pos.x} cy={pos.y} r={r + 25} fill={data.colorGlow} filter="url(#softGlow)">
-                        <animate attributeName="r" values={`${r + 20};${r + 35};${r + 20}`} dur="3s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.4;0.2;0.4" dur="3s" repeatCount="indefinite" />
-                      </circle>
-                    )}
-                    {isSelected && (
-                      <>
-                        <circle cx={pos.x} cy={pos.y} r={r + 10} fill="none" stroke={data.color} strokeWidth="1" opacity="0.5" />
-                        <circle cx={pos.x} cy={pos.y} r={r + 18} fill="none" stroke={data.color} strokeWidth="0.5" opacity="0.25" />
-                      </>
-                    )}
-                    {isHovered && !isSelected && (
-                      <circle cx={pos.x} cy={pos.y} r={r + 15} fill={data.colorGlow} opacity="0.3" filter="url(#softGlow)" />
-                    )}
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={r}
-                      fill={isSelected ? data.color : data.colorDark}
-                      stroke={data.color}
-                      strokeWidth={isSelected ? 2 : 1}
-                      filter={isSelected ? `url(#glow-${mod})` : undefined}
-                      style={{ transition: 'all 0.3s ease' }}
-                    />
-                    <text
-                      x={pos.x}
-                      y={pos.y + 1}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fill={isSelected ? '#030304' : data.color}
-                      fontSize="11"
-                      fontWeight="600"
-                      style={{ pointerEvents: 'none' }}
-                    >
-                      {mod[0]}
-                    </text>
-                  </g>
-                );
-              })
-            )}
-
-            {/* Center */}
-            <g>
-              <circle cx={cx} cy={cy} r={35} fill="rgba(167, 139, 250, 0.05)" filter="url(#softGlow)" />
-              <circle cx={cx} cy={cy} r={28} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
-              <circle cx={cx} cy={cy} r={20} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.5" />
-              <circle cx={cx} cy={cy} r={12} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
-              <circle cx={cx} cy={cy} r={4} fill="rgba(255,255,255,0.3)" />
-              <circle cx={cx} cy={cy} r={2} fill="rgba(255,255,255,0.6)" />
-            </g>
-          </svg>
-
-          {/* Legend */}
-          <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
-            {MODULES.map(mod => (
-              <div key={mod} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  backgroundColor: moduleData[mod as keyof typeof moduleData].color,
-                  boxShadow: `0 0 10px ${moduleData[mod as keyof typeof moduleData].colorGlow}`
-                }} />
-                <span style={{ fontSize: '12px', color: '#666' }}>{mod}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: Panel */}
-        <aside style={{
-          flex: '0 0 320px',
-          width: '100%',
-          maxWidth: '380px',
-          minWidth: '280px',
-          borderLeft: '1px solid rgba(255,255,255,0.05)',
-          backgroundColor: 'rgba(8,8,10,0.9)',
-          backdropFilter: 'blur(20px)',
-          overflowX: 'hidden',
-          overflowY: 'auto'
-        }}>
-          {selected ? (
-            <DetailPanel nodeKey={selected} onClose={() => setSelected(null)} />
-          ) : (
-            <EmptyPanel />
+            })
           )}
-        </aside>
+
+          {/* Center */}
+          <g>
+            <circle cx={cx} cy={cy} r={35} fill="rgba(167, 139, 250, 0.05)" filter="url(#softGlow)" />
+            <circle cx={cx} cy={cy} r={28} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
+            <circle cx={cx} cy={cy} r={20} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.5" />
+            <circle cx={cx} cy={cy} r={12} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+            <circle cx={cx} cy={cy} r={4} fill="rgba(255,255,255,0.3)" />
+            <circle cx={cx} cy={cy} r={2} fill="rgba(255,255,255,0.6)" />
+          </g>
+        </svg>
+
+        {/* Legend */}
+        <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
+          {MODULES.map(mod => (
+            <div key={mod} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                backgroundColor: moduleData[mod as keyof typeof moduleData].color,
+                boxShadow: `0 0 10px ${moduleData[mod as keyof typeof moduleData].colorGlow}`
+              }} />
+              <span style={{ fontSize: '12px', color: '#666' }}>{mod}</span>
+            </div>
+          ))}
+        </div>
       </div>
+
+      {/* Right: Panel */}
+      <aside style={{
+        flex: '0 0 320px',
+        width: '100%',
+        maxWidth: '380px',
+        minWidth: '280px',
+        borderLeft: '1px solid rgba(255,255,255,0.05)',
+        backgroundColor: 'rgba(8,8,10,0.9)',
+        backdropFilter: 'blur(20px)',
+        overflowX: 'hidden',
+        overflowY: 'auto'
+      }}>
+        {selected ? (
+          <DetailPanel nodeKey={selected} onClose={() => setSelected(null)} />
+        ) : (
+          <EmptyPanel />
+        )}
+      </aside>
+    </div>
   );
 }
 
@@ -492,11 +491,48 @@ function EmptyPanel() {
 
 export default function AQALLearningTab() {
   return (
-    <TabShell 
-      tab="aqal-learning"
-      subtitle="Four modules. Four quadrants. Sixteen intersections of practice."
-    >
-      <IntegralMandala />
-    </TabShell>
+    <div className="min-h-screen bg-stone-950">
+      {/* Ambient gradient overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-violet-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
+
+      <div className="relative max-w-7xl mx-auto px-4 py-8 lg:py-12 pb-32">
+        {/* Header */}
+        <header className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 mb-4">
+            <span className="w-2 h-2 rounded-full bg-violet-400 shadow-lg shadow-violet-500/50" />
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.2em]">Framework Explorer</span>
+          </div>
+
+          <h1 className="text-4xl md:text-5xl font-serif font-light text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 mb-4">
+            The AQAL Mandala
+          </h1>
+
+          <p className="text-stone-500 text-lg max-w-2xl mx-auto leading-relaxed">
+            Four modules. Four quadrants. Sixteen intersections of integral practice.<br />
+            <span className="text-stone-600 text-sm">Select any node to explore its territory.</span>
+          </p>
+        </header>
+
+        {/* Mandala */}
+        <div className="bg-stone-900/30 border border-stone-800/60 rounded-xl backdrop-blur-sm">
+          <IntegralMandala />
+        </div>
+
+        {/* Footer ornament */}
+        <div className="mt-12 flex items-center justify-center gap-4">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
+          <div className="flex items-center gap-3 text-stone-700">
+            <span className="text-[10px] uppercase tracking-[0.2em]">I</span>
+            <span className="text-stone-800">·</span>
+            <span className="text-[10px] uppercase tracking-[0.2em]">We</span>
+            <span className="text-stone-800">·</span>
+            <span className="text-[10px] uppercase tracking-[0.2em]">It</span>
+            <span className="text-stone-800">·</span>
+            <span className="text-[10px] uppercase tracking-[0.2em]">Its</span>
+          </div>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
+        </div>
+      </div>
+    </div>
   );
 }
