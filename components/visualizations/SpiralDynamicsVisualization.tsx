@@ -471,7 +471,7 @@ export const SpiralDynamicsVisualization: React.FC<
     pointLight2.position.set(-20, -15, -20)
     scene.add(pointLight2)
 
-    camera.position.set(0, 8, 50)
+    camera.position.set(0, 15, 100)
     camera.lookAt(0, 0, 0)
 
     // --- Interaction ---
@@ -481,7 +481,7 @@ export const SpiralDynamicsVisualization: React.FC<
       prevMouse: { x: 0, y: 0 },
       theta: 0,
       phi: Math.PI / 2,
-      radius: 45,
+      radius: 90,
     }
 
     const onMouseDown = (e: MouseEvent | TouchEvent) => {
@@ -549,8 +549,8 @@ export const SpiralDynamicsVisualization: React.FC<
 
     const onWheel = (e: WheelEvent) => {
       controls.radius = Math.max(
-        20,
-        Math.min(80, controls.radius + e.deltaY * 0.05)
+        40,
+        Math.min(150, controls.radius + e.deltaY * 0.1)
       )
     }
 
@@ -643,7 +643,7 @@ export const SpiralDynamicsVisualization: React.FC<
       renderer.forceContextLoss()
       clearTimeout(hintTimer)
       if (mountRef.current) mountRef.current.innerHTML = ""
-      
+
       // Null refs
       clickableObjectsRef.current = []
     }
