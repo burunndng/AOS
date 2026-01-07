@@ -8,6 +8,7 @@ import { getPendingInsights, getHighImpactPractices } from '../../services/insig
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
 import TransparencyButton from '../shared/TransparencyButton.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
+import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
 
 interface RecommendationsTabProps {
   starterStacks: Record<string, StarterStack>;
@@ -430,9 +431,10 @@ export default function RecommendationsTab({
           </h2>
           <p className="text-slate-400 mb-6">Based on patterns detected in your recent sessions:</p>
 
-          <div className="space-y-6">
-            {pendingInsights.map((insight) => (
-              <div key={insight.id} className="bg-slate-800/60 border border-slate-700/80 rounded-lg p-5">
+          <VirtualizedInsightList
+            items={pendingInsights}
+            renderItem={(insight) => (
+              <div key={insight.id} className="bg-slate-800/60 border border-slate-700/80 rounded-lg p-5 mb-6">
                 {/* Pattern Header */}
                 <div className="mb-4">
                   <div className="flex items-start justify-between mb-2">
@@ -519,8 +521,8 @@ export default function RecommendationsTab({
                   )}
                 </div>
               </div>
-            ))}
-          </div>
+            )}
+          />
         </section>
       )}
 
