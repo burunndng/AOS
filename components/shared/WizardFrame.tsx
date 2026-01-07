@@ -13,6 +13,10 @@ interface WizardFrameProps {
   onNext: () => void;
   accentColor?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'purple' | 'blue' | 'cyan';
   children: ReactNode;
+  /** Optional content to show below the header (e.g., insight context banners) */
+  headerSlot?: ReactNode;
+  /** Optional content for the left side of the footer (e.g., "Save Draft & Close" button) */
+  leftFooterSlot?: ReactNode;
 }
 
 const colorMap = {
@@ -46,14 +50,16 @@ export function WizardFrame({
   onBack,
   onNext,
   accentColor = 'indigo',
-  children
+  children,
+  headerSlot,
+  leftFooterSlot
 }: WizardFrameProps) {
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div className="w-full max-w-4xl h-[90vh] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-slate-800/50">
           <div className="flex items-center gap-3">
@@ -62,7 +68,7 @@ export function WizardFrame({
               Step {currentStep} of {totalSteps}
             </span>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors"
             aria-label="Close wizard"
@@ -73,11 +79,18 @@ export function WizardFrame({
 
         {/* Progress Bar */}
         <div className="h-1 w-full bg-slate-800">
-          <div 
+          <div
             className={`h-full transition-all duration-500 ease-out ${progressColorMap[accentColor]}`}
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
+
+        {/* Optional Header Slot (e.g., context banners) */}
+        {headerSlot && (
+          <div className="px-6 pt-4">
+            {headerSlot}
+          </div>
+        )}
 
         {/* Main Content */}
         <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
@@ -87,7 +100,9 @@ export function WizardFrame({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-slate-700 bg-slate-800/50">
           <div>
-            {showBackButton ? (
+            {leftFooterSlot ? (
+              leftFooterSlot
+            ) : showBackButton ? (
               <button
                 onClick={onBack}
                 disabled={isLoading}
