@@ -408,7 +408,10 @@ function AuraApp() {
       <BottomNavBar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        onOpenDrawer={() => setSidebarOpen(true)}
+        onOpenDrawer={() => {
+          console.log('[App] Opening drawer from BottomNav, sidebarOpen:', sidebarOpen);
+          setSidebarOpen(true);
+        }}
       />
     </div>
   );
