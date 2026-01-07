@@ -782,7 +782,7 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     ---
     ${transcript}
     ---
-    Provide a 2-3 sentence summary of the session. Then, provide 2-3 "AI Indications" - potential themes, connections to other parts, or areas for future exploration.
+    Provide a 2-3 sentence summary of the session. **Avoid all therapist-speak (e.g., 'it takes courage', 'deeply real').** Stick to the raw data of what occurred. Then, provide 2-3 "AI Indications" - potential themes, connections to other parts, or areas for future exploration.
     Return a JSON object with keys: "summary" (string) and "aiIndications" (array of strings).
     Return ONLY the JSON object.`;
 
