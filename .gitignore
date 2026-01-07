@@ -30,3 +30,4 @@ dev-dist
 *.sw?
 *.backup
 .claude/plugins/cache/temp_git_1767696634352_tota4j
+services/geminiService.original.ts
