@@ -11,7 +11,7 @@ interface BottomNavBarProps {
 const primaryTabs = [
     { id: 'dashboard', label: 'Home', icon: Home },
     { id: 'stack', label: 'Practice', icon: LayoutDashboard },
-    { id: 'tools', label: 'Tools', icon: BrainCircuit, isDrawerTrigger: true }, // Opens drawer to show all 4 toolkits
+    { id: 'mind-tools', label: 'Tools', icon: BrainCircuit }, // Goes to Mind Tools (main toolkit), others in drawer
     { id: 'recommendations', label: 'Insights', icon: Sparkles },
     { id: 'more', label: 'More', icon: Menu, isDrawerTrigger: true },
 ] as const;
