@@ -219,27 +219,6 @@ function AuraApp() {
         />
       </div>
 
-      {/* Mobile Drawer Overlay (only when drawer is open) */}
-      {sidebarOpen && (
-        <div className="md:hidden fixed inset-0 bg-black/50 z-30" onClick={() => setSidebarOpen(false)} />
-      )}
-
-      {/* Mobile Drawer (slides in from left) */}
-      <div className="md:hidden fixed top-0 left-0 h-screen w-64 z-40 transform transition-transform duration-300 ease-out" style={{ transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
-        <NavSidebar
-          activeTab={activeTab}
-          setActiveTab={handleMobileTabChange}
-          onSignIn={() => user.setShowAuthModal(true)}
-          onExport={() => modals.setIsExportWizardOpen(true)}
-          onImport={handleImport}
-          onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }}
-          onSummonFlabbergaster={modals.onSummonFlabbergaster}
-          hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster}
-          isOpen={sidebarOpen}
-          onToggle={() => setSidebarOpen(!sidebarOpen)}
-        />
-      </div>
-
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
         <header className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px] lg:flex md:flex hidden">
           <div className="flex items-center gap-2">
