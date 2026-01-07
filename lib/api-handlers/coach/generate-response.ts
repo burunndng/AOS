@@ -79,17 +79,17 @@ export default async function handler(
     const today = new Date().toISOString().split('T')[0];
     const stackContext = practiceStack.length > 0
       ? `Current practice stack:\n${practiceStack
-          .map((p) => {
-            const generalNote = practiceNotes[p.id]
-              ? ` (General note: "${practiceNotes[p.id]}")`
-              : '';
-            const dailyNoteKey = `${p.id}-${today}`;
-            const todayNote = dailyNotes[dailyNoteKey]
-              ? ` (Today's note: "${dailyNotes[dailyNoteKey]}")`
-              : '';
-            return `- ${p.name}${generalNote}${todayNote}`;
-          })
-          .join('\n')}`
+        .map((p) => {
+          const generalNote = practiceNotes[p.id]
+            ? ` (General note: "${practiceNotes[p.id]}")`
+            : '';
+          const dailyNoteKey = `${p.id}-${today}`;
+          const todayNote = dailyNotes[dailyNoteKey]
+            ? ` (Today's note: "${dailyNotes[dailyNoteKey]}")`
+            : '';
+          return `- ${p.name}${generalNote}${todayNote}`;
+        })
+        .join('\n')}`
       : 'User has not selected any practices yet.';
 
     const moduleBreakdown = Object.entries(modules)
@@ -106,19 +106,18 @@ export default async function handler(
     // Build user profile context if available
     let profileContext = '';
     if (userProfile) {
+      const compliance = ((userProfile.practiceComplianceRate ?? 0) * 100).toFixed(0);
       profileContext = `
 User profile:
 - Experience: ${userProfile.experienceLevel}
 - Intensity preference: ${userProfile.preferredIntensity}
-- Compliance: ${(userProfile.practiceComplianceRate ?? 0 * 100).toFixed(0)}%${
-        userProfile.recurringPatterns && userProfile.recurringPatterns.length > 0
+- Compliance: ${compliance}%${userProfile.recurringPatterns && userProfile.recurringPatterns.length > 0
           ? `\n- Recurring patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`
           : ''
-      }${
-        userProfile.commonBlockers && userProfile.commonBlockers.length > 0
+        }${userProfile.commonBlockers && userProfile.commonBlockers.length > 0
           ? `\n- Blockers to address: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`
           : ''
-      }`;
+        }`;
     }
 
     // Build the complete prompt with strict word limit enforcement
