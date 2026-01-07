@@ -223,7 +223,7 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
   ];
 
   const response = await generateOpenRouterResponse(messages, undefined, {
-    model: 'deepseek/deepseek-v3.2-speciale',
+    model: 'x-ai/grok-4.1-fast',
     maxTokens: 2000,
     temperature: 0.7
   });
