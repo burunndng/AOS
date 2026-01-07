@@ -121,6 +121,8 @@ services/geminiService.ts       # LLM service (Client-Side)
 lib/storageManager.ts           # localStorage abstraction
 components/wizards/             # 27 practice wizards
 components/tabs/                # 17 navigation tabs
+components/shared/WizardFrame.tsx           # Reusable wizard UI framework (with headerSlot/leftFooterSlot)
+components/shared/VirtualizedInsightList.tsx # CSS-based virtualization for lists
 components/visualizations/      # D3/Three.js
 .claude/agents/                 # 80+ specialized agent prompts
 ```

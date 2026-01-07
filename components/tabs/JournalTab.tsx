@@ -13,6 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { IntegratedInsight, ActiveTab } from '../../types.ts';
+import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
 
 interface JournalTabProps {
   integratedInsights: IntegratedInsight[];
@@ -33,73 +34,73 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
 
     // Map practiceId to wizard name (if available)
     switch (practiceId) {
-        // Shadow Tools
-        case 'three-two-one':
-            wizardName = '321';
-            break;
-        case 'parts-dialogue':
-            wizardName = 'ifs';
-            break;
-        case 'relational-pattern':
-            wizardName = 'relational';
-            break;
-        case 'big-mind':
-            wizardName = 'bigmind';
-            break;
-        case 'memory-reconsolidation':
-            wizardName = 'memory-reconsolidation';
-            break;
-        // Mind Tools
-        case 'bias-detective':
-            wizardName = 'bias';
-            break;
-        case 'subject-object':
-            wizardName = 'so';
-            break;
-        case 'perspective-shifter':
-            wizardName = 'ps';
-            break;
-        case 'polarity-mapper':
-            wizardName = 'pm';
-            break;
-        case 'kegan-assessment':
-            wizardName = 'kegan';
-            break;
-        case 'role-alignment':
-            wizardName = 'role-alignment';
-            break;
-        // Body Tools
-        case 'somatic-generator':
-            wizardName = 'somatic';
-            break;
-        case 'attachment-assessment':
-            wizardName = 'attachment';
-            break;
-        case 'integral-body-architect':
-            wizardName = 'integral-body';
-            break;
-        case 'workout-architect':
-            wizardName = 'workout';
-            break;
-        // Spirit Tools
-        case 'jhana-tracker':
-            wizardName = 'jhana';
-            break;
-        case 'meditation-finder':
-            wizardName = 'meditation';
-            break;
-        case 'consciousness-graph':
-            wizardName = 'consciousness-graph';
-            break;
-        case 'eight-zones':
-            wizardName = 'eight-zones';
-            break;
-        default:
-            // Practice doesn't have a wizard - open Browse tab with this practice highlighted (Route B)
-            setHighlightPracticeId(practiceId);
-            setLinkedInsightIdForBrowse?.(insightId);
-            setActiveTab('browse');
-            return;
+      // Shadow Tools
+      case 'three-two-one':
+        wizardName = '321';
+        break;
+      case 'parts-dialogue':
+        wizardName = 'ifs';
+        break;
+      case 'relational-pattern':
+        wizardName = 'relational';
+        break;
+      case 'big-mind':
+        wizardName = 'bigmind';
+        break;
+      case 'memory-reconsolidation':
+        wizardName = 'memory-reconsolidation';
+        break;
+      // Mind Tools
+      case 'bias-detective':
+        wizardName = 'bias';
+        break;
+      case 'subject-object':
+        wizardName = 'so';
+        break;
+      case 'perspective-shifter':
+        wizardName = 'ps';
+        break;
+      case 'polarity-mapper':
+        wizardName = 'pm';
+        break;
+      case 'kegan-assessment':
+        wizardName = 'kegan';
+        break;
+      case 'role-alignment':
+        wizardName = 'role-alignment';
+        break;
+      // Body Tools
+      case 'somatic-generator':
+        wizardName = 'somatic';
+        break;
+      case 'attachment-assessment':
+        wizardName = 'attachment';
+        break;
+      case 'integral-body-architect':
+        wizardName = 'integral-body';
+        break;
+      case 'workout-architect':
+        wizardName = 'workout';
+        break;
+      // Spirit Tools
+      case 'jhana-tracker':
+        wizardName = 'jhana';
+        break;
+      case 'meditation-finder':
+        wizardName = 'meditation';
+        break;
+      case 'consciousness-graph':
+        wizardName = 'consciousness-graph';
+        break;
+      case 'eight-zones':
+        wizardName = 'eight-zones';
+        break;
+      default:
+        // Practice doesn't have a wizard - open Browse tab with this practice highlighted (Route B)
+        setHighlightPracticeId(practiceId);
+        setLinkedInsightIdForBrowse?.(insightId);
+        setActiveTab('browse');
+        return;
     }
 
     // If we found a wizard, launch it with insight context
@@ -161,6 +162,22 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
 
     return groups;
   }, [filteredInsights]);
+
+  // Flatten grouped insights for virtualization
+  type ListItem =
+    | { type: 'header'; date: string }
+    | { type: 'insight'; insight: IntegratedInsight };
+
+  const flattenedItems = useMemo(() => {
+    const items: ListItem[] = [];
+    Object.entries(groupedInsights).forEach(([date, insights]) => {
+      items.push({ type: 'header', date });
+      insights.forEach(insight => {
+        items.push({ type: 'insight', insight });
+      });
+    });
+    return items;
+  }, [groupedInsights]);
 
   const toggleExpanded = (insightId: string) => {
     const newExpanded = new Set(expandedInsights);
@@ -238,32 +255,29 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
           <div className="flex gap-2">
             <button
               onClick={() => setFilterStatus('all')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                filterStatus === 'all'
-                  ? 'bg-accent/20 text-accent border border-accent/40'
-                  : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${filterStatus === 'all'
+                ? 'bg-accent/20 text-accent border border-accent/40'
+                : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
+                }`}
             >
               All
             </button>
             <button
               onClick={() => setFilterStatus('pending')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
-                filterStatus === 'pending'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${filterStatus === 'pending'
+                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
+                }`}
             >
               <Clock size={14} />
               Pending
             </button>
             <button
               onClick={() => setFilterStatus('addressed')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
-                filterStatus === 'addressed'
-                  ? 'bg-green-500/20 text-green-300 border border-green-500/40'
-                  : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${filterStatus === 'addressed'
+                ? 'bg-green-500/20 text-green-300 border border-green-500/40'
+                : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
+                }`}
             >
               <CheckCircle size={14} />
               Addressed
@@ -303,148 +317,146 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
           </p>
         </div>
       ) : (
-        <div className="space-y-8">
-          {Object.entries(groupedInsights).map(([date, insights]) => (
-            <div key={date}>
-              {/* Date header */}
-              <div className="flex items-center gap-3 mb-4">
-                <Calendar size={18} className="text-accent" />
-                <h2 className="text-xl font-semibold text-slate-200">{date}</h2>
-                <div className="flex-1 h-px bg-gradient-to-r from-accent/30 to-transparent"></div>
-              </div>
+        <VirtualizedInsightList
+          items={flattenedItems}
+          renderItem={(item) => {
+            if (item.type === 'header') {
+              return (
+                <div className="flex items-center gap-3 mb-4 mt-8 first:mt-0">
+                  <Calendar size={18} className="text-accent" />
+                  <h2 className="text-xl font-semibold text-slate-200">{item.date}</h2>
+                  <div className="flex-1 h-px bg-gradient-to-r from-accent/30 to-transparent"></div>
+                </div>
+              );
+            }
 
-              {/* Insights for this date */}
-              <div className="space-y-3">
-                {insights.map(insight => {
-                  const category = getToolCategory(insight.mindToolType);
-                  const isExpanded = expandedInsights.has(insight.id);
+            const { insight } = item;
+            const category = getToolCategory(insight.mindToolType);
+            const isExpanded = expandedInsights.has(insight.id);
 
-                  return (
-                    <div
-                      key={insight.id}
-                      className="card-glass bg-gradient-to-br from-slate-800/70 to-slate-900/50 border border-slate-700/50 rounded-xl p-5 hover:border-accent/30 transition-all duration-300"
-                    >
-                      {/* Header - always visible */}
-                      <div
-                        className="flex items-start justify-between cursor-pointer"
-                        onClick={() => toggleExpanded(insight.id)}
-                      >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className={`text-xs px-2 py-1 rounded-full border font-semibold ${category.color}`}>
-                              {category.name}
-                            </span>
-                            <span className="text-xs text-slate-500">{insight.mindToolType}</span>
-                            {insight.status === 'pending' ? (
-                              <span className="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                                Pending
-                              </span>
-                            ) : (
-                              <span className="text-xs px-2 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-500/40 flex items-center gap-1">
-                                <CheckCircle size={12} /> Addressed
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="text-lg font-semibold text-slate-100 mb-1">
-                            {insight.mindToolName}
-                          </h3>
-                          <p className="text-sm text-slate-400">{insight.mindToolShortSummary}</p>
-                        </div>
-                        <button className="ml-4 text-slate-400 hover:text-accent transition-colors">
-                          {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                        </button>
-                      </div>
-
-                      {/* Expanded content */}
-                      {isExpanded && (
-                        <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-4">
-                          {/* Detected Pattern */}
-                          <div className="bg-slate-900/60 border border-slate-700/60 rounded-lg p-4">
-                            <p className="font-semibold text-slate-300 flex items-center gap-2 mb-2">
-                              <BrainCircuit size={16} className="text-accent" />
-                              Detected Pattern
-                            </p>
-                            <p className="text-sm text-slate-200">{insight.detectedPattern}</p>
-                          </div>
-
-                          {/* Suggested Shadow Work */}
-                          {insight.suggestedShadowWork && insight.suggestedShadowWork.length > 0 && (
-                            <div>
-                              <p className="font-semibold text-slate-300 mb-2 text-sm">
-                                Suggested Shadow Work
-                              </p>
-                              <div className="space-y-2">
-                                {insight.suggestedShadowWork.map((sw, idx) => (
-                                  <div key={idx} className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/30 flex justify-between items-center">
-                                    <div className="flex-1">
-                                      <p className="text-sm font-medium text-slate-200">{sw.practiceName}</p>
-                                      <p className="text-xs text-slate-400 mt-1">{sw.rationale}</p>
-                                    </div>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleStartPractice(insight.id, sw.practiceId);
-                                      }}
-                                      className="ml-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
-                                      style={{boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)'}}
-                                    >
-                                      <Sparkles size={14} /> Start
-                                    </button>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Suggested Next Steps */}
-                          {insight.suggestedNextSteps && insight.suggestedNextSteps.length > 0 && (
-                            <div>
-                              <p className="font-semibold text-slate-300 mb-2 text-sm">
-                                Suggested Next Steps
-                              </p>
-                              <div className="space-y-2">
-                                {insight.suggestedNextSteps.map((step, idx) => (
-                                  <div key={idx} className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/30 flex justify-between items-center">
-                                    <div className="flex-1">
-                                      <p className="text-sm font-medium text-slate-200">{step.practiceName}</p>
-                                      <p className="text-xs text-slate-400 mt-1">{step.rationale}</p>
-                                    </div>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleStartPractice(insight.id, step.practiceId);
-                                      }}
-                                      className="ml-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
-                                      style={{boxShadow: '0 4px 12px rgba(34, 197, 94, 0.3)'}}
-                                    >
-                                      <Sparkles size={14} /> Start
-                                    </button>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Full Report - collapsible text */}
-                          {insight.mindToolReport && (
-                            <div>
-                              <p className="font-semibold text-slate-300 mb-2 text-sm">Session Report</p>
-                              <div className="bg-slate-900/60 border border-slate-700/60 rounded-lg p-4 max-h-96 overflow-y-auto">
-                                <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans">
-                                  {insight.mindToolReport}
-                                </pre>
-                              </div>
-                            </div>
-                          )}
-                        </div>
+            return (
+              <div
+                key={insight.id}
+                className="card-glass bg-gradient-to-br from-slate-800/70 to-slate-900/50 border border-slate-700/50 rounded-xl p-5 hover:border-accent/30 transition-all duration-300 mb-3"
+              >
+                {/* Header - always visible */}
+                <div
+                  className="flex items-start justify-between cursor-pointer"
+                  onClick={() => toggleExpanded(insight.id)}
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`text-xs px-2 py-1 rounded-full border font-semibold ${category.color}`}>
+                        {category.name}
+                      </span>
+                      <span className="text-xs text-slate-500">{insight.mindToolType}</span>
+                      {insight.status === 'pending' ? (
+                        <span className="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Pending
+                        </span>
+                      ) : (
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-500/40 flex items-center gap-1">
+                          <CheckCircle size={12} /> Addressed
+                        </span>
                       )}
                     </div>
-                  );
-                })}
+                    <h3 className="text-lg font-semibold text-slate-100 mb-1">
+                      {insight.mindToolName}
+                    </h3>
+                    <p className="text-sm text-slate-400">{insight.mindToolShortSummary}</p>
+                  </div>
+                  <button className="ml-4 text-slate-400 hover:text-accent transition-colors">
+                    {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                  </button>
+                </div>
+
+                {/* Expanded content */}
+                {isExpanded && (
+                  <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-4">
+                    {/* Detected Pattern */}
+                    <div className="bg-slate-900/60 border border-slate-700/60 rounded-lg p-4">
+                      <p className="font-semibold text-slate-300 flex items-center gap-2 mb-2">
+                        <BrainCircuit size={16} className="text-accent" />
+                        Detected Pattern
+                      </p>
+                      <p className="text-sm text-slate-200">{insight.detectedPattern}</p>
+                    </div>
+
+                    {/* Suggested Shadow Work */}
+                    {insight.suggestedShadowWork && insight.suggestedShadowWork.length > 0 && (
+                      <div>
+                        <p className="font-semibold text-slate-300 mb-2 text-sm">
+                          Suggested Shadow Work
+                        </p>
+                        <div className="space-y-2">
+                          {insight.suggestedShadowWork.map((sw, idx) => (
+                            <div key={idx} className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/30 flex justify-between items-center">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-slate-200">{sw.practiceName}</p>
+                                <p className="text-xs text-slate-400 mt-1">{sw.rationale}</p>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleStartPractice(insight.id, sw.practiceId);
+                                }}
+                                className="ml-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
+                                style={{ boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)' }}
+                              >
+                                <Sparkles size={14} /> Start
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Suggested Next Steps */}
+                    {insight.suggestedNextSteps && insight.suggestedNextSteps.length > 0 && (
+                      <div>
+                        <p className="font-semibold text-slate-300 mb-2 text-sm">
+                          Suggested Next Steps
+                        </p>
+                        <div className="space-y-2">
+                          {insight.suggestedNextSteps.map((step, idx) => (
+                            <div key={idx} className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/30 flex justify-between items-center">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-slate-200">{step.practiceName}</p>
+                                <p className="text-xs text-slate-400 mt-1">{step.rationale}</p>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleStartPractice(insight.id, step.practiceId);
+                                }}
+                                className="ml-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
+                                style={{ boxShadow: '0 4px 12px rgba(34, 197, 94, 0.3)' }}
+                              >
+                                <Sparkles size={14} /> Start
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Full Report - collapsible text */}
+                    {insight.mindToolReport && (
+                      <div>
+                        <p className="font-semibold text-slate-300 mb-2 text-sm">Session Report</p>
+                        <div className="bg-slate-900/60 border border-slate-700/60 rounded-lg p-4 max-h-96 overflow-y-auto">
+                          <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans">
+                            {insight.mindToolReport}
+                          </pre>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
+            );
+          }}
+        />
       )}
     </div>
   );
