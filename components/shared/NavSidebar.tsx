@@ -37,14 +37,16 @@ import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
 
 interface NavSidebarProps {
-  activeTab: ActiveTab;
-  setActiveTab: (tab: ActiveTab) => void;
-  onSignIn?: () => void;
-  onExport: () => void;
-  onImport: () => void;
-  onReset: () => void;
-  onSummonFlabbergaster: () => void;
-  hasUnlockedFlabbergaster?: boolean;
+    activeTab: ActiveTab;
+    setActiveTab: (tab: ActiveTab) => void;
+    onSignIn?: () => void;
+    onExport: () => void;
+    onImport: () => void;
+    onReset: () => void;
+    onSummonFlabbergaster: () => void;
+    hasUnlockedFlabbergaster?: boolean;
+    isOpen?: boolean; // External control for mobile drawer
+    onToggle?: () => void; // External toggle handler
 }
 
 const navItems = [
@@ -90,17 +92,16 @@ const navItems = [
 const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => (
     <button
         onClick={onClick}
-        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${
-            isActive
+        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${isActive
                 ? 'bg-gradient-to-r from-purple-500/20 via-purple-600/15 to-purple-500/10 text-purple-300 font-semibold border border-purple-400/40 shadow-lg'
                 : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
-        }`}
+            }`}
         style={isActive ? {
-          boxShadow: '0 8px 32px rgba(192, 132, 252, 0.25), 0 0 24px rgba(192, 132, 252, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.1)',
-          backdropFilter: 'blur(16px)'
+            boxShadow: '0 8px 32px rgba(192, 132, 252, 0.25), 0 0 24px rgba(192, 132, 252, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(16px)'
         } : {
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.03)',
-          backdropFilter: 'blur(8px)'
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.03)',
+            backdropFilter: 'blur(8px)'
         }}
     >
         <item.icon size={18} className="group-hover:scale-110 transition-transform duration-500 ease-out" />
@@ -109,7 +110,7 @@ const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, 
         {!isActive && (
             <div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-10 translate-x-[-100%] group-hover:translate-x-[100%] transition-all duration-1000 ease-out"
-                style={{backgroundSize: '200% 100%'}}
+                style={{ backgroundSize: '200% 100%' }}
             />
         )}
         {/* Glow effect when active */}
@@ -126,14 +127,17 @@ const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, 
 );
 
 
-export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false }: NavSidebarProps) {
+export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle }: NavSidebarProps) {
     let lastGroup: string | undefined = undefined;
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
     // Mobile responsiveness
     const isMobile = useIsMobile();
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+    // Use external control if provided, otherwise internal state
+    const [internalMenuOpen, setInternalMenuOpen] = React.useState(false);
+    const isMobileMenuOpen = isOpen !== undefined ? isOpen : internalMenuOpen;
+    const setIsMobileMenuOpen = onToggle || setInternalMenuOpen;
 
     const handleSparkClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -215,9 +219,8 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                 {/* Mobile Drawer */}
                 <aside
-                    className={`fixed top-0 left-0 w-80 max-w-[85vw] h-screen p-4 flex flex-col z-50 transform transition-transform duration-300 ease-out ${
-                        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-                    }`}
+                    className={`fixed top-0 left-0 w-80 max-w-[85vw] h-screen p-4 flex flex-col z-50 transform transition-transform duration-300 ease-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                        }`}
                     style={{
                         background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.98) 0%, rgba(20, 20, 31, 0.95) 50%, rgba(15, 10, 20, 0.98) 100%)',
                         backdropFilter: 'blur(24px)',
@@ -288,7 +291,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             <button
                                 onClick={onExport}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
                                 <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Export Data</span>
@@ -296,7 +299,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             <button
                                 onClick={onImport}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
                                 <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Import Data</span>
@@ -304,7 +307,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             <button
                                 onClick={onReset}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
                                 <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Reset App</span>
@@ -313,7 +316,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 <button
                                     onClick={onSignIn}
                                     className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                    style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                    style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                                 >
                                     <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                     <span>Sign In</span>
@@ -325,7 +328,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                     window.location.href = '/';
                                 }}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                                style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
                                 <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Sign Out</span>
@@ -379,7 +382,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     />
                 </div>
                 <div>
-                    <h1 className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent" style={{filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))'}}>
+                    <h1 className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
                         Aura OS
                     </h1>
                     <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
@@ -410,14 +413,14 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
             </nav>
             {/* App Settings Section */}
             <div className="flex-shrink-0 pt-3 border-t border-purple-500/20">
-                 <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
+                <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
                     App Settings
                 </h2>
                 <div className="space-y-0.5">
                     <button
                         onClick={onExport}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
                         <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Export Data</span>
@@ -425,15 +428,15 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     <button
                         onClick={onImport}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
                         <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Import Data</span>
                     </button>
-                     <button
+                    <button
                         onClick={onReset}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-red-400 hover:bg-red-900/30 hover:border hover:border-red-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
                         <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Reset App</span>
@@ -442,7 +445,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         <button
                             onClick={onSignIn}
                             className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                            style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                            style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                         >
                             <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                             <span>Sign In</span>
@@ -454,7 +457,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             window.location.href = '/';
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                        style={{boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)'}}
+                        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
                         <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Sign Out</span>

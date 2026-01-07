@@ -225,7 +225,18 @@ function AuraApp() {
 
       {/* Mobile Drawer (slides in from left) */}
       <div className="md:hidden fixed top-0 left-0 h-screen w-64 z-40 transform transition-transform duration-300 ease-out" style={{ transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
-        <NavSidebar activeTab={activeTab} setActiveTab={handleMobileTabChange} onSignIn={() => user.setShowAuthModal(true)} onExport={() => modals.setIsExportWizardOpen(true)} onImport={handleImport} onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }} onSummonFlabbergaster={modals.onSummonFlabbergaster} hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster} />
+        <NavSidebar
+          activeTab={activeTab}
+          setActiveTab={handleMobileTabChange}
+          onSignIn={() => user.setShowAuthModal(true)}
+          onExport={() => modals.setIsExportWizardOpen(true)}
+          onImport={handleImport}
+          onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }}
+          onSummonFlabbergaster={modals.onSummonFlabbergaster}
+          hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster}
+          isOpen={sidebarOpen}
+          onToggle={() => setSidebarOpen(!sidebarOpen)}
+        />
       </div>
 
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
