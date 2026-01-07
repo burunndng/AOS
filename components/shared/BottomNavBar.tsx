@@ -11,7 +11,7 @@ interface BottomNavBarProps {
 const primaryTabs = [
     { id: 'dashboard', label: 'Home', icon: Home },
     { id: 'stack', label: 'Practice', icon: LayoutDashboard },
-    { id: 'mind-tools', label: 'Tools', icon: BrainCircuit },
+    { id: 'tools', label: 'Tools', icon: BrainCircuit, isDrawerTrigger: true }, // Opens drawer to show all 4 toolkits
     { id: 'recommendations', label: 'Insights', icon: Sparkles },
     { id: 'more', label: 'More', icon: Menu, isDrawerTrigger: true },
 ] as const;
@@ -45,8 +45,8 @@ export default function BottomNavBar({ activeTab, setActiveTab, onOpenDrawer }: 
                                 }
                             }}
                             className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg transition-all duration-300 ${isActive && !tab.isDrawerTrigger
-                                    ? 'text-purple-300'
-                                    : 'text-neutral-400 hover:text-neutral-200'
+                                ? 'text-purple-300'
+                                : 'text-neutral-400 hover:text-neutral-200'
                                 }`}
                             style={
                                 isActive && !tab.isDrawerTrigger

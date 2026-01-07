@@ -316,10 +316,10 @@ function AuraApp() {
         </div>
       </main>
 
-      <div className="fixed bottom-0 right-0 z-50 pointer-events-none">
+      <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 pointer-events-none">
         <div className="pointer-events-auto">
           <Suspense fallback={
-            <div className="fixed bottom-6 right-6 w-[56px] h-[56px] rounded-full bg-slate-800/60 backdrop-blur-md border border-slate-700 shadow-2xl flex items-center justify-center animate-pulse">
+            <div className="w-[56px] h-[56px] rounded-full bg-slate-800/60 backdrop-blur-md border border-slate-700 shadow-2xl flex items-center justify-center animate-pulse">
               <div className="w-6 h-6 bg-slate-600 rounded-full"></div>
             </div>
           }>
