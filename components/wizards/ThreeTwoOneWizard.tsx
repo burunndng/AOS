@@ -1,11 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, MessageCircle, Heart, Zap, Loader } from 'lucide-react';
+import { Lightbulb, MessageCircle, Heart, Zap, Loader } from 'lucide-react';
 import { summarizeThreeTwoOneSession, generateSocraticProbe, generateReflectiveProbe } from '../../services/geminiService.ts';
 import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
+import { WizardFrame } from '../shared/WizardFrame';
 
 type Step = 'ONBOARDING' | 'TRIGGER' | 'FACE_IT' | 'TALK_TO_IT' | 'BE_IT' | 'INTEGRATE' | 'SUMMARY';
+
+const STEP_ORDER: Step[] = ['ONBOARDING', 'TRIGGER', 'FACE_IT', 'TALK_TO_IT', 'BE_IT', 'INTEGRATE', 'SUMMARY'];
+const TOTAL_STEPS = STEP_ORDER.length;
 
 function getOrdinalSuffix(num: number): string {
   const j = num % 10;
@@ -43,7 +47,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
   // AI-guided probes and reflections
   const [faceItProbe, setFaceItProbe] = useState<string>('');
   const [beItSomaticPrompt, setBeItSomaticPrompt] = useState<string>('');
-  const [userSomaticResponse, setUserSomaticResponse] = useState<string>('');
+
+  // Current step index for WizardFrame
+  const currentStepIndex = STEP_ORDER.indexOf(step) + 1;
 
   useEffect(() => {
     if (draft) {
@@ -61,7 +67,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
       if (draft.integrationPlan) setIntegrationPlan(draft.integrationPlan);
     }
     if (insightContext && session.linkedInsightId !== insightContext.id) {
-        setSession(prev => ({ ...prev, linkedInsightId: insightContext.id }));
+      setSession(prev => ({ ...prev, linkedInsightId: insightContext.id }));
     }
   }, [draft, insightContext]);
 
@@ -139,37 +145,37 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
           const summary = await summarizeThreeTwoOneSession(finalSessionData);
           setSession({ ...finalSessionData, aiSummary: summary });
         } catch (e) {
-            console.error("Error generating summary:", e);
-             setSession({ ...finalSessionData, aiSummary: "Could not generate summary." });
+          console.error("Error generating summary:", e);
+          setSession({ ...finalSessionData, aiSummary: "Could not generate summary." });
         } finally {
-            setIsLoading(false);
-            setStep('SUMMARY');
+          setIsLoading(false);
+          setStep('SUMMARY');
         }
         break;
       case 'SUMMARY':
         const sessionToSave: ThreeTwoOneSession = {
-            id: session.id || `321-${Date.now()}`,
-            date: session.date || new Date().toISOString(),
-            trigger: session.trigger || '',
-            triggerDescription: session.triggerDescription || '',
-            dialogue: session.dialogue || '',
-            embodiment: session.embodiment || '',
-            integration: integrationPlan.reowningStatement || '', // Populate from integration plan
-            faceItAnalysis: faceItAnalysis as FaceItAnalysis,
-            dialogueTranscript,
-            embodimentAnalysis: embodimentAnalysis as EmbodimentAnalysis,
-            integrationPlan: integrationPlan as IntegrationPlan,
-            aiSummary: session.aiSummary,
-            linkedInsightId: session.linkedInsightId
+          id: session.id || `321-${Date.now()}`,
+          date: session.date || new Date().toISOString(),
+          trigger: session.trigger || '',
+          triggerDescription: session.triggerDescription || '',
+          dialogue: session.dialogue || '',
+          embodiment: session.embodiment || '',
+          integration: integrationPlan.reowningStatement || '', // Populate from integration plan
+          faceItAnalysis: faceItAnalysis as FaceItAnalysis,
+          dialogueTranscript,
+          embodimentAnalysis: embodimentAnalysis as EmbodimentAnalysis,
+          integrationPlan: integrationPlan as IntegrationPlan,
+          aiSummary: session.aiSummary,
+          linkedInsightId: session.linkedInsightId
         };
         onSave(sessionToSave);
         if (sessionToSave.linkedInsightId) {
-            markInsightAsAddressed(sessionToSave.linkedInsightId, '3-2-1 Process', sessionToSave.id);
+          markInsightAsAddressed(sessionToSave.linkedInsightId, '3-2-1 Process', sessionToSave.id);
         }
         break;
     }
   };
-  
+
   const handleBack = () => {
     switch (step) {
       case 'TRIGGER': setStep('ONBOARDING'); break;
@@ -180,7 +186,35 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
       case 'SUMMARY': setStep('INTEGRATE'); break;
     }
   };
-  
+
+  const getNextButtonText = (): string => {
+    switch (step) {
+      case 'ONBOARDING': return 'Begin';
+      case 'INTEGRATE': return 'Generate Summary';
+      case 'SUMMARY': return 'Finish & Save';
+      default: return 'Next';
+    }
+  };
+
+  // Insight context banner for headerSlot
+  const headerSlot = insightContext && step !== 'ONBOARDING' ? (
+    <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+      <p className="text-sm text-blue-200">
+        <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+      </p>
+    </div>
+  ) : undefined;
+
+  // Left footer slot for "Save Draft & Close"
+  const leftFooterSlot = (
+    <button
+      onClick={onClose}
+      className="text-sm text-slate-400 hover:text-white transition"
+    >
+      Save Draft & Close
+    </button>
+  );
+
   const renderStep = () => {
     switch (step) {
       case 'ONBOARDING':
@@ -224,18 +258,83 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
           <>
             <h3 className="text-lg font-semibold font-mono text-slate-100">Step 1: Name the Trigger</h3>
             {insightContext && (
-                <div className="bg-blue-900/30 border border-blue-700 rounded-md p-4 my-4 text-sm text-blue-200 space-y-3">
-                    <p className="font-bold flex items-center gap-2"><Lightbulb size={16}/> Starting from an Insight:</p>
-                    <p><strong className="text-blue-300">Session Context:</strong> {insightContext.mindToolShortSummary}</p>
-                    <p><strong className="text-blue-300">Detected Pattern:</strong> "{insightContext.detectedPattern}"</p>
-                    <div className="mt-2">
-                      <p className="text-xs text-blue-400 mb-1">Full context from your {insightContext.mindToolType} session:</p>
-                      <div className="bg-neutral-900/50 p-3 rounded-md max-h-48 overflow-y-auto text-xs whitespace-pre-wrap font-mono">
-                        {insightContext.mindToolReport}
-                      </div>
-                    </div>
-                    <p className="text-xs text-blue-400 mt-2">Use this context to define the quality that triggers you below.</p>
+              <div className="bg-blue-900/30 border border-blue-700 rounded-md p-4 my-4 text-sm text-blue-200 space-y-3">
+                <p className="font-bold flex items-center gap-2"><Lightbulb size={16} /> Starting from an Insight:</p>
+                <p><strong className="text-blue-300">Session Context:</strong> {insightContext.mindToolShortSummary}</p>
+                <p><strong className="text-blue-300">Detected Pattern:</strong> "{insightContext.detectedPattern}"</p>
+                <div className="mt-2">
+                  <p className="text-xs text-blue-400 mb-1">Full context from your {insightContext.mindToolType} session:</p>
+                  <div className="bg-neutral-900/50 p-3 rounded-md max-h-48 overflow-y-auto text-xs whitespace-pre-wrap font-mono">
+                    {insightContext.mindToolReport}
+                  </div>
                 </div>
+                <p className="text-xs text-blue-400 mt-2">Use this context to define the quality that triggers you below.</p>
+              </div>
+            )}
+            {/* Wizard Sequence Context */}
+            {sequenceContext && sequenceContext.sessionCount > 0 && (
+              <div className="mb-6 bg-purple-900/20 border border-purple-700/50 rounded-lg p-5">
+                <h3 className="text-sm font-semibold text-purple-300 mb-3 uppercase tracking-wider flex items-center gap-2">
+                  <span className="text-purple-500">⬢</span>
+                  Your Journey with this Practice
+                </h3>
+
+                {/* Session count */}
+                <p className="text-sm text-slate-300 mb-3">
+                  This is your <strong className="text-purple-200">{sequenceContext.sessionCount + 1}{getOrdinalSuffix(sequenceContext.sessionCount + 1)}</strong> time with the 3-2-1 Process.
+                  {sequenceContext.firstSessionDate && (
+                    <> First session: <strong className="text-purple-200">{new Date(sequenceContext.firstSessionDate).toLocaleDateString()}</strong></>
+                  )}
+                </p>
+
+                {/* Building on narrative */}
+                {sequenceContext.buildingOn && (
+                  <div className="bg-neutral-800/60 border-l-2 border-purple-500 p-3 mb-3">
+                    <p className="text-sm text-purple-200">
+                      <strong className="text-purple-300">Building on:</strong> {sequenceContext.buildingOn}
+                    </p>
+                  </div>
+                )}
+
+                {/* Suggested focus */}
+                {sequenceContext.suggestedFocus && (
+                  <div className="bg-neutral-800/60 border-l-2 border-blue-500 p-3 mb-3">
+                    <p className="text-sm text-blue-200">
+                      <strong className="text-blue-300">Suggested focus:</strong> {sequenceContext.suggestedFocus}
+                    </p>
+                  </div>
+                )}
+
+                {/* Pattern evolution */}
+                {sequenceContext.patternEvolution.length > 0 && (
+                  <details className="mt-3">
+                    <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-300 select-none">
+                      View pattern evolution ({sequenceContext.patternEvolution.length} sessions) ▼
+                    </summary>
+                    <div className="mt-2 space-y-1 pl-4 border-l border-purple-700/50">
+                      {sequenceContext.patternEvolution.map((entry, idx) => (
+                        <p key={idx} className="text-xs text-slate-400">{entry}</p>
+                      ))}
+                    </div>
+                  </details>
+                )}
+
+                {/* Related insights from other wizards */}
+                {sequenceContext.relatedInsights.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-purple-900/50">
+                    <p className="text-xs text-slate-400 mb-2">
+                      Related work from other wizards:
+                    </p>
+                    <div className="space-y-1">
+                      {sequenceContext.relatedInsights.slice(0, 2).map(insight => (
+                        <div key={insight.insightId} className="text-xs text-slate-500">
+                          <span className="text-purple-400">{insight.wizardType}:</span> {insight.pattern}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
             <p className="text-slate-400 mb-2">What person or situation is bothering you? Name the quality that triggers you (1-2 words).</p>
             <input
@@ -315,11 +414,10 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
             <div className="space-y-3 max-h-96 overflow-y-auto mb-4 bg-neutral-900/20 rounded-lg p-4">
               {dialogueTranscript.map((entry, idx) => (
                 <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-xs rounded-lg p-3 ${
-                    entry.role === 'user'
+                  <div className={`max-w-xs rounded-lg p-3 ${entry.role === 'user'
                       ? 'bg-blue-900/50 border border-blue-700 text-blue-100'
                       : 'bg-purple-900/50 border border-purple-700 text-purple-100'
-                  }`}>
+                    }`}>
                     <p className="text-xs font-semibold mb-1">{entry.role === 'user' ? 'You' : 'The Quality'}</p>
                     <p className="text-sm">{entry.text}</p>
                   </div>
@@ -366,7 +464,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   type="text"
                   value={embodimentAnalysis.embodimentStatement || ''}
                   onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, embodimentStatement: e.target.value }))}
-                  placeholder='e.g., "I am confidence. I take charge because I believe in myself and want to lead."'
+                  placeholder='"e.g., "I am confidence. I take charge because I believe in myself and want to lead."'
                   className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
@@ -412,7 +510,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
           </>
         );
       case 'INTEGRATE':
-         return (
+        return (
           <>
             <h3 className="text-lg font-semibold font-mono text-slate-100 flex items-center gap-2">
               Step 5: Integration <Heart className="text-pink-400" size={20} />
@@ -425,7 +523,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
                   type="text"
                   value={integrationPlan.reowningStatement || ''}
                   onChange={(e) => setIntegrationPlan(prev => ({ ...prev, reowningStatement: e.target.value }))}
-                  placeholder='e.g., "I can be confident and decisive while still listening to others."'
+                  placeholder='"e.g., "I can be confident and decisive while still listening to others."'
                   className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
@@ -452,106 +550,36 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: draft, ins
             </div>
           </>
         );
-       case 'SUMMARY':
+      case 'SUMMARY':
         return (
-            <>
-                <h3 className="text-lg font-semibold font-mono text-slate-100">Session Summary</h3>
-                <p className="text-slate-400 mb-4">Here's Aura's summary of your session. Reflect on it before saving.</p>
-                <div className="bg-neutral-700/50 p-4 rounded-md">
-                    <p className="text-slate-300 italic">{session.aiSummary}</p>
-                </div>
-            </>
+          <>
+            <h3 className="text-lg font-semibold font-mono text-slate-100">Session Summary</h3>
+            <p className="text-slate-400 mb-4">Here's Aura's summary of your session. Reflect on it before saving.</p>
+            <div className="bg-neutral-700/50 p-4 rounded-md">
+              <p className="text-slate-300 italic">{session.aiSummary}</p>
+            </div>
+          </>
         );
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
-        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-            <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
-                <h2 className="text-2xl font-bold font-mono tracking-tight text-amber-300">3-2-1 Process Wizard</h2>
-                <button onClick={onClose} className="text-slate-500 hover:text-slate-300"><X size={24} /></button>
-            </header>
-            <main className="p-6 flex-grow overflow-y-auto space-y-4">
-                {/* Wizard Sequence Context */}
-                {sequenceContext && sequenceContext.sessionCount > 0 && step === 'TRIGGER' && (
-                  <div className="mb-6 bg-purple-900/20 border border-purple-700/50 rounded-lg p-5">
-                    <h3 className="text-sm font-semibold text-purple-300 mb-3 uppercase tracking-wider flex items-center gap-2">
-                      <span className="text-purple-500">⬢</span>
-                      Your Journey with this Practice
-                    </h3>
-
-                    {/* Session count */}
-                    <p className="text-sm text-slate-300 mb-3">
-                      This is your <strong className="text-purple-200">{sequenceContext.sessionCount + 1}{getOrdinalSuffix(sequenceContext.sessionCount + 1)}</strong> time with the 3-2-1 Process.
-                      {sequenceContext.firstSessionDate && (
-                        <> First session: <strong className="text-purple-200">{new Date(sequenceContext.firstSessionDate).toLocaleDateString()}</strong></>
-                      )}
-                    </p>
-
-                    {/* Building on narrative */}
-                    {sequenceContext.buildingOn && (
-                      <div className="bg-neutral-800/60 border-l-2 border-purple-500 p-3 mb-3">
-                        <p className="text-sm text-purple-200">
-                          <strong className="text-purple-300">Building on:</strong> {sequenceContext.buildingOn}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Suggested focus */}
-                    {sequenceContext.suggestedFocus && (
-                      <div className="bg-neutral-800/60 border-l-2 border-blue-500 p-3 mb-3">
-                        <p className="text-sm text-blue-200">
-                          <strong className="text-blue-300">Suggested focus:</strong> {sequenceContext.suggestedFocus}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Pattern evolution */}
-                    {sequenceContext.patternEvolution.length > 0 && (
-                      <details className="mt-3">
-                        <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-300 select-none">
-                          View pattern evolution ({sequenceContext.patternEvolution.length} sessions) ▼
-                        </summary>
-                        <div className="mt-2 space-y-1 pl-4 border-l border-purple-700/50">
-                          {sequenceContext.patternEvolution.map((entry, idx) => (
-                            <p key={idx} className="text-xs text-slate-400">{entry}</p>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-
-                    {/* Related insights from other wizards */}
-                    {sequenceContext.relatedInsights.length > 0 && (
-                      <div className="mt-3 pt-3 border-t border-purple-900/50">
-                        <p className="text-xs text-slate-400 mb-2">
-                          Related work from other wizards:
-                        </p>
-                        <div className="space-y-1">
-                          {sequenceContext.relatedInsights.slice(0, 2).map(insight => (
-                            <div key={insight.insightId} className="text-xs text-slate-500">
-                              <span className="text-purple-400">{insight.wizardType}:</span> {insight.pattern}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {renderStep()}
-                {isLoading && <p className="text-slate-400 animate-pulse">Aura is generating your summary...</p>}
-            </main>
-            <footer className="p-4 border-t border-neutral-700 flex justify-between items-center">
-                <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Save Draft & Close</button>
-                <div className="flex gap-4">
-                    {step !== 'ONBOARDING' && <button onClick={handleBack} className="bg-neutral-600 hover:bg-neutral-700 text-white px-4 py-3 rounded-md font-medium touch-target" disabled={isLoading}><ArrowLeft size={16}/></button>}
-                    <button onClick={handleNext} disabled={isLoading} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 touch-target">
-                         {step === 'INTEGRATE' ? 'Generate Summary' : step === 'SUMMARY' ? 'Finish & Save' : 'Next'} <ArrowRight size={16}/>
-                    </button>
-                </div>
-            </footer>
-        </div>
-    </div>
+    <WizardFrame
+      title="3-2-1 Process Wizard"
+      currentStep={currentStepIndex}
+      totalSteps={TOTAL_STEPS}
+      isLoading={isLoading}
+      showBackButton={step !== 'ONBOARDING'}
+      nextButtonText={getNextButtonText()}
+      onClose={onClose}
+      onBack={handleBack}
+      onNext={handleNext}
+      accentColor="amber"
+      headerSlot={headerSlot}
+      leftFooterSlot={leftFooterSlot}
+    >
+      {renderStep()}
+      {isLoading && <p className="text-slate-400 animate-pulse">Aura is generating your summary...</p>}
+    </WizardFrame>
   );
 }

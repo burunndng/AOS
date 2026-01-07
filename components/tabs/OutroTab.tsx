@@ -258,7 +258,7 @@ export function GlobeToMapTransform() {
           .attr("stroke-width", 0.5)
           .attr("opacity", 0.15)
       }
-    } catch (error) {}
+    } catch (error) { }
 
     // Add countries
     svg
@@ -366,7 +366,7 @@ export function GlobeToMapTransform() {
             .attr("stroke-width", 1)
             .attr("opacity", alpha)
         }
-      } catch (error) {}
+      } catch (error) { }
     }
   }, [worldData, progress, rotation, translation])
 
@@ -434,24 +434,63 @@ export function GlobeToMapTransform() {
 
 export default function OutroTab() {
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">Outro</h1>
-        <p className="text-slate-400 mt-2">An interactive exploration of geometric transformation and global connectivity.</p>
-      </header>
+    <div className="min-h-screen bg-stone-950">
+      {/* Ambient gradient overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-      <section>
-        <h2 className="text-2xl font-bold text-slate-100 mb-4 flex items-center gap-3">
-          <span className="text-cyan-500 text-2xl">⬢</span>
-          Globe to Map Transformation
-        </h2>
-        <p className="text-slate-400 text-sm mb-6">
-          Interact with the visualization: drag to rotate, scroll to zoom. Press "Unroll Shape" to see the tetrahedron unfold into a flat map. This represents the journey from three-dimensional understanding to two-dimensional comprehension.
-        </p>
-        <div className="rounded-lg overflow-hidden border border-slate-700 bg-slate-900/50">
-          <GlobeToMapTransform />
+      <div className="relative max-w-5xl mx-auto px-4 py-8 lg:py-12 pb-32">
+        {/* Header */}
+        <header className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 mb-4">
+            <span className="w-2 h-2 rounded-full bg-yellow-300 shadow-lg shadow-yellow-500/50" />
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.2em]">Closing Reflection</span>
+          </div>
+
+          <h1 className="text-4xl md:text-5xl font-serif font-light text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 mb-4">
+            The Outro
+          </h1>
+
+          <p className="text-stone-500 text-lg max-w-2xl mx-auto leading-relaxed">
+            An interactive meditation on geometric transformation and the unfolding of consciousness—
+            from sphere to surface, from depth to breadth.
+          </p>
+        </header>
+
+        {/* Visualization Section */}
+        <section className="mb-10">
+          <div className="flex items-center gap-3 mb-6 px-1">
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900/80 border border-stone-800">
+              <span className="text-cyan-400 text-base">⬢</span>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-stone-200 tracking-wide">Globe to Map Transformation</h2>
+              <p className="text-xs text-stone-600">Drag to rotate · Click "Unroll Shape" to transform</p>
+            </div>
+          </div>
+
+          <div className="bg-stone-900/50 border border-stone-800/80 rounded-xl overflow-hidden backdrop-blur-sm hover:border-stone-700/80 transition-colors">
+            <GlobeToMapTransform />
+          </div>
+
+          <p className="text-sm text-stone-600 mt-4 text-center leading-relaxed max-w-xl mx-auto">
+            This represents the journey from three-dimensional depth to two-dimensional comprehension—
+            a metaphor for the integral project of making the implicit explicit.
+          </p>
+        </section>
+
+        {/* Footer ornament */}
+        <div className="mt-16 flex items-center justify-center gap-4">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
+          <div className="flex items-center gap-2 text-stone-700">
+            <span className="text-[10px] uppercase tracking-[0.2em]">Form</span>
+            <span className="text-stone-800">→</span>
+            <span className="text-[10px] uppercase tracking-[0.2em]">Surface</span>
+            <span className="text-stone-800">→</span>
+            <span className="text-[10px] uppercase tracking-[0.2em]">Integration</span>
+          </div>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
         </div>
-      </section>
+      </div>
     </div>
-  )
+  );
 }
