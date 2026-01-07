@@ -323,8 +323,10 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     );
   }
 
-  if (step === 'results' && completedSession) {
-    const result = determineAttachmentStyle(completedSession.scores);
+  if (step === 'results') {
+    // Use completedSession if available, otherwise calculate from answers (fallback for async state)
+    const scores = completedSession?.scores ?? calculateAttachmentScores(answers);
+    const result = determineAttachmentStyle(scores);
 
     const styleColors = {
       secure: 'from-green-900 to-emerald-900',
@@ -360,10 +362,10 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               {result.style === 'fearful' && 'Fearful-Avoidant'}
             </h2>
             <p className="text-slate-200 text-sm font-semibold">
-              Anxiety: {completedSession.scores.anxiety.toFixed(1)} ({getScoreLabel(completedSession.scores.anxiety)})
+              Anxiety: {scores.anxiety.toFixed(1)} ({getScoreLabel(scores.anxiety)})
             </p>
             <p className="text-slate-200 text-sm font-semibold">
-              Avoidance: {completedSession.scores.avoidance.toFixed(1)} ({getScoreLabel(completedSession.scores.avoidance)})
+              Avoidance: {scores.avoidance.toFixed(1)} ({getScoreLabel(scores.avoidance)})
             </p>
           </div>
 
@@ -376,9 +378,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-orange-300 uppercase tracking-wide">Attachment Anxiety</p>
-              <p className="text-2xl font-bold text-slate-100">{completedSession.scores.anxiety.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-slate-100">{scores.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {completedSession.scores.anxiety < 3.5
+                {scores.anxiety < 3.5
                   ? 'You feel relatively secure in relationships'
                   : 'You tend to worry about relationships'}
               </p>
@@ -386,9 +388,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
               <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Attachment Avoidance</p>
-              <p className="text-2xl font-bold text-slate-100">{completedSession.scores.avoidance.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-slate-100">{scores.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
-                {completedSession.scores.avoidance < 3.5
+                {scores.avoidance < 3.5
                   ? 'You\'re comfortable with closeness'
                   : 'You prefer distance and independence'}
               </p>
