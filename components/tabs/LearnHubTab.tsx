@@ -148,11 +148,11 @@ export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
     const categories = ['Start Here', 'Theory', 'Resources'];
 
     return (
-        <div className="min-h-screen bg-stone-950">
+        <div className="bg-stone-950">
             {/* Ambient gradient overlay */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-            <div className="relative max-w-4xl mx-auto px-4 py-8 lg:py-12 pb-32">
+            <div className="relative max-w-4xl mx-auto px-4 py-8 lg:py-12 pb-48">
 
                 {/* Header */}
                 <div className="text-center mb-12">

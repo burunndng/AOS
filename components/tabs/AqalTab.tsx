@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AqalReportData } from '../../types.ts';
-import { Target, Sparkles, CheckCircle, Zap } from 'lucide-react';
+import { Target, Sparkles, CheckCircle, Zap, Box } from 'lucide-react';
 import { SpiralDynamicsVisualization } from '../visualizations/SpiralDynamicsVisualization';
+import AQALQuadrantsVisualization from '../visualizations/AQALQuadrantsVisualization';
 
 interface AqalTabProps {
   report: AqalReportData | null;
@@ -12,6 +13,11 @@ interface AqalTabProps {
 
 export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTabProps) {
   const [showSpiral, setShowSpiral] = useState(false);
+  const [showAqalViz, setShowAqalViz] = useState(false);
+
+  if (showAqalViz) {
+    return <AQALQuadrantsVisualization onClose={() => setShowAqalViz(false)} />;
+  }
 
   if (showSpiral) {
     return <SpiralDynamicsVisualization onClose={() => setShowSpiral(false)} />;
