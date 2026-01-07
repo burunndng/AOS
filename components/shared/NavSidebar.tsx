@@ -255,6 +255,19 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                         filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.4))',
                                     }}
                                 />
+                                {/* Flabbergaster Spark - Mystical easter egg (mobile) */}
+                                <button
+                                    onClick={handleSparkClick}
+                                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full opacity-90 hover:opacity-100 transition-all duration-300 cursor-pointer animate-float"
+                                    style={{
+                                        background: 'linear-gradient(135deg, rgb(192, 132, 252), rgb(250, 204, 21))',
+                                        animation: 'float 4s ease-in-out infinite',
+                                        boxShadow: '0 0 12px rgba(192, 132, 252, 0.8), 0 0 24px rgba(250, 204, 21, 0.4), inset 0 0 4px rgba(255, 255, 255, 0.6)',
+                                        border: '1.5px solid rgba(255, 255, 255, 0.5)'
+                                    }}
+                                    aria-label="Flabbergaster spark (triple-tap to unlock)"
+                                    title={hasUnlockedFlabbergaster ? "🗝️ Flabbergaster Portal" : ""}
+                                />
                             </div>
                             <div>
                                 <h1 className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent">
