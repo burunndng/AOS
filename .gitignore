@@ -29,3 +29,4 @@ dev-dist
 *.sln
 *.sw?
 *.backup
+.claude/plugins/cache/temp_git_1767696634352_tota4j
