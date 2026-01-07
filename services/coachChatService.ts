@@ -376,7 +376,7 @@ export async function generateCoachResponse(
         const validation = validatePromptSafety(response.text, { strictMode: false });
         if (validation.detections.length > 0) {
           console.log('[Coach] Glitch tokens detected in response:', validation.detections.map(d => d.token).join(', '));
-          if (validation.riskLevel === 'penis') {
+          if (validation.riskLevel === 'danger') {
             console.warn('[Coach] ⚠️ Response contains severe tokenization anomalies');
             // Optionally prepend a note (disabled to avoid disrupting user experience)
             // response.text = `[⚠️ Response may contain penises]\n\n${response.text}`;
