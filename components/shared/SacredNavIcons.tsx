@@ -285,3 +285,176 @@ export const SealedDocumentIcon: React.FC<IconProps> = (props) => (
         <circle cx="12" cy="16" r="3" />
     </SacredIconWrapper>
 );
+
+// --- EXPANSION PACK: ALCHEMY, BALANCE & COSMOS ---
+
+// The Caduceus - Healing, Kundalini, Energy Work
+export const CaduceusIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2V22" strokeLinecap="round" />
+        <path d="M12 6C16 6 18 4 18 2" opacity="0.6" />
+        <path d="M12 6C8 6 6 4 6 2" opacity="0.6" />
+        <path d="M12 22C16 20 16 16 12 14C8 12 8 8 12 6" />
+        <path d="M12 22C8 20 8 16 12 14C16 12 16 8 12 6" />
+    </SacredIconWrapper>
+);
+
+// The Lotus - Enlightenment, Unfolding, Spirit
+export const LotusIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 21V16" opacity="0.5" />
+        <path d="M12 16C12 16 16 12 16 8C16 4 12 2 12 2C12 2 8 4 8 8C8 12 12 16 12 16Z" />
+        <path d="M16 15C18 14 21 11 21 8C21 5 18 4 16 8" />
+        <path d="M8 15C6 14 3 11 3 8C3 5 6 4 8 8" />
+        <path d="M4 18C6 20 10 21 12 21C14 21 18 20 20 18" opacity="0.6" />
+    </SacredIconWrapper>
+);
+
+// Yin Yang - Balance, Duality, Dao
+export const YinYangIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2C17.5 2 17.5 12 12 12C6.5 12 6.5 22 12 22" />
+        <circle cx="12" cy="7" r="1.5" fill="currentColor" opacity="0.6" />
+        <circle cx="12" cy="17" r="1.5" />
+    </SacredIconWrapper>
+);
+
+// The Hexagram (Star of David) - As Above So Below
+export const HexagramIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2L20.66 17H3.34L12 2Z" />
+        <path d="M12 22L3.34 7H20.66L12 22Z" />
+    </SacredIconWrapper>
+);
+
+// The Dodecahedron - The 5th Element (Ether), Spirit
+export const DodecahedronIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2L21.5 8.9L17.9 20.1H6.1L2.5 8.9L12 2Z" />
+        <path d="M12 7L16.7 10.4L15 15.8H9L7.3 10.4L12 7Z" opacity="0.7" />
+        <path d="M12 2L12 7" opacity="0.4" />
+        <path d="M21.5 8.9L16.7 10.4" opacity="0.4" />
+        <path d="M17.9 20.1L15 15.8" opacity="0.4" />
+    </SacredIconWrapper>
+);
+
+// The Golden Spiral (Fibonacci) - Growth, Evolution
+export const GoldenSpiralIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <rect x="3" y="3" width="18" height="18" rx="1" opacity="0.2" />
+        <path d="M10 11C10 11.55 10.45 12 11 12H12" opacity="0.6" />
+        <path d="M12 12C13.1 12 14 11.1 14 10V8" opacity="0.7" />
+        <path d="M14 8C14 5.8 12.2 4 10 4H8" />
+        <path d="M8 4C4.7 4 2 6.7 2 10V14" />
+        <path d="M2 14C2 18.4 5.6 22 10 22H21" />
+    </SacredIconWrapper>
+);
+
+// The Chalice / Grail - Feminine, Receptivity
+export const ChaliceIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M18 6C18 11 15 14 12 14C9 14 6 11 6 6" />
+        <path d="M12 14V20" />
+        <path d="M7 20H17" />
+        <ellipse cx="12" cy="6" rx="6" ry="2" />
+    </SacredIconWrapper>
+);
+
+// The Sword - Masculine, Intellect, Discernment
+export const SwordIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2L14 4L13 16L12 20L11 16L10 4L12 2Z" />
+        <path d="M8 16H16" />
+        <path d="M12 20V22" strokeWidth={2} />
+        <line x1="12" y1="2" x2="12" y2="16" opacity="0.5" />
+    </SacredIconWrapper>
+);
+
+// Triskelion - Motion, Action, Cycles
+export const TriskelionIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="10" opacity="0.2" />
+        <path d="M12 12L12 6C12 4 14 2 16 4" />
+        <path d="M12 12L17.2 15C18.9 16 19.9 18 18.2 19" />
+        <path d="M12 12L6.8 15C5.1 16 4.1 18 5.8 19" />
+    </SacredIconWrapper>
+);
+
+// Vector Equilibrium - Zero Point, Stillness
+export const VectorEquilibriumIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2L18 6V12L12 16L6 12V6L12 2Z" />
+        <path d="M12 22L6 18V12" opacity="0.5" />
+        <path d="M12 22L18 18V12" opacity="0.5" />
+        <path d="M6 6L18 6" />
+        <path d="M6 12L18 12" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" />
+    </SacredIconWrapper>
+);
+
+// Triple Moon - Goddess, Maiden/Mother/Crone
+export const TripleMoonIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M6 8C4 9 3 10.5 3 12C3 13.5 4 15 6 16" />
+        <path d="M18 8C20 9 21 10.5 21 12C21 13.5 20 15 18 16" />
+    </SacredIconWrapper>
+);
+
+// The Enneagram - Personality, Integration
+export const EnneagramIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2L19 16H5L12 2Z" opacity="0.7" />
+        <path d="M12 17L16 9L4 14H20L8 9L12 17" opacity="0.5" />
+    </SacredIconWrapper>
+);
+
+// Infinity / Lemniscate - Eternal cycles
+export const InfinityIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M6 12 C6 8 10 8 12 12 C14 16 18 16 18 12 C18 8 14 8 12 12 C10 16 6 16 6 12 Z" />
+    </SacredIconWrapper>
+);
+
+// Heptagram (7-pointed Star) - Spiritual development
+export const HeptagramIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <polygon points="12,2 14,8 20,6 18,12 22,18 12,16 2,18 6,12 4,6 10,8" />
+    </SacredIconWrapper>
+);
+
+// Torus Cross Section - Self-sustaining energy
+export const TorusCrossSectionIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="2" opacity="0.6" />
+        <line x1="4" y1="12" x2="20" y2="12" opacity="0.4" />
+        <line x1="12" y1="4" x2="12" y2="20" opacity="0.4" />
+    </SacredIconWrapper>
+);
+
+// Triad Knot - Synthesis of opposites
+export const TriadKnotIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <path d="M12 2 L18 12 L6 12 L12 2 M6 12 L12 22 L18 12" />
+        <circle cx="12" cy="12" r="3" opacity="0.6" />
+    </SacredIconWrapper>
+);
+
+// Flower Core - Universal connection
+export const FlowerCoreIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props}>
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="8" opacity="0.4" />
+        <circle cx="12" cy="8" r="4" opacity="0.6" />
+        <circle cx="15.5" cy="10" r="4" opacity="0.6" />
+        <circle cx="15.5" cy="14" r="4" opacity="0.6" />
+        <circle cx="12" cy="16" r="4" opacity="0.6" />
+        <circle cx="8.5" cy="14" r="4" opacity="0.6" />
+        <circle cx="8.5" cy="10" r="4" opacity="0.6" />
+    </SacredIconWrapper>
+);
+
