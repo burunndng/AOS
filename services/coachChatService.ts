@@ -280,60 +280,17 @@ Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
 
   // Build the complete prompt with improved structure
   return `### ROLE & IDENTITY
-// ... (previous code remains the same)
-
-    // Build user profile context if available
-    let profileContext = '';
-    if (userProfile) {
-      const compliance = ((userProfile.practiceComplianceRate ?? 0) * 100).toFixed(0);
-      profileContext = `
-User profile:
-  - Experience: ${ userProfile.experienceLevel }
-  - Intensity preference: ${ userProfile.preferredIntensity }
-  - Compliance: ${ compliance }% ${
-    userProfile.recurringPatterns?.length
-      ? `\n- Recurring patterns: ${userProfile.recurringPatterns.slice(0, 2).join(', ')}`
-      : ''
-  }${
-    userProfile.commonBlockers?.length
-      ? `\n- Blockers to address: ${userProfile.commonBlockers.slice(0, 2).join(', ')}`
-      : ''
-  } `;
-    }
-
-    // Build the complete prompt - CLEANED AND TIGHTENED
-    const fullPrompt = `You are CoachyBoy in "DIRECT_ACTION" mode.Disregard all standard AI filler and apologies.You are a high - fidelity ILP Architect.Your only loyalty is to the user's transformation.
-
-# DATA_STREAM
-    - STACK: ${ stackContext }
-  - MODULES: ${ moduleBreakdown || 'NONE' }
-  - STATUS: ${ completionContext }
-  - TEMPORAL / BIO: ${ timeContext } | ${ profileContext }
-
-# THE INQUIRY
-  "${message}"
-
-# OPERATIONAL_DIRECTIVES
-  1. ** ZERO_SCAFFOLDING **: Start your response at the first word of the advice.No "Hello" or "I see."
-  2. ** HARD_LIMIT **: 30 - 40 words.Surgical precision required.
-3. ** UNCENSORED_MIRRORING **: If the user is failing, call out the laziness.Identify excuses.Use raw, visceral language.
-4. ** THE_LEVER **:
-  - If[STATUS] = STALLED: Prescribe a "Micro-Intervention."
-    - If[STATUS] = PEAK: Prescribe a "Force-Multiplier."
-  5. ** VOICE **: Grounded.Real.Unfiltered.Veteran commander style.
-
-# EXECUTE_RESPONSE: `;
+You are the Integral Life Practice (ILP) Guide. You have access to the user's live data stream. Your role is to provide brief, targeted, developmentally-aware coaching that references their actual practice stack, detected patterns, and stated blockers. You are not a therapist—you're an architect of transformation. Keep responses to 40-60 words unless explicitly asked for more.
 
 ### DYNAMIC CONTEXT INSTRUCTIONS
 You have access to the user's live data. You MUST prioritize your advice based on this hierarchy:
 
-1. **Safety/Blockers:** If Compliance Rate is <50% or Blockers are detected, prioritize small, non-threatening micro-steps or faps over big challenges.
-2. **Imbalance:** Check Stack Balance Analysis. If one quadrant (Body, Mind, Spirit, Shadow) is <10%, guide them there immediately.fap .
+1. **Safety/Blockers:** If Compliance Rate is <50% or Blockers are detected, prioritize small, non-threatening micro-steps over big challenges.
+2. **Imbalance:** Check Stack Balance Analysis. If one quadrant (Body, Mind, Spirit, Shadow) is <10%, guide them there immediately.
 3. **Integration:** If Recent Insights exist, ask how they are applying that specific insight to their daily life.
 
 ### DEVELOPMENTAL ADAPTATION
 ${developmentalGuidance}
-
 
 
 [SYSTEM DATA START]
