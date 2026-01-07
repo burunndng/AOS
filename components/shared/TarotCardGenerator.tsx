@@ -64,7 +64,7 @@ export default function TarotCardGenerator({ isOpen, onClose, title = "Tarot Car
   };
 
   const examplePrompts = [
-    'A figure at a crossroads, holding a staff, looking into the distance',
+    'A humanoid penis-man at a crossroads, holding a staff, looking into the distance',
     'Two lovers gazing at each other under a moonlit sky with celestial symbols',
     'A hermit in a tower, holding a lantern, surrounded by swirling mysteries',
     'A wheel turning with symbols of fortune, destiny, and change',
