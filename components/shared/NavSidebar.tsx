@@ -49,6 +49,16 @@ interface NavSidebarProps {
     onToggle?: () => void; // External toggle handler
 }
 
+// Map section headers to their hub tab IDs (matching mobile bottom nav structure)
+const groupToHubMap: Record<string, ActiveTab> = {
+    'Start Here': 'learn-hub', // Start Here fits conceptually with learning
+    'Practice': 'practice-hub',
+    'Toolkits': 'tools',
+    'Insights & Analysis': 'insights-hub',
+    'Theory & Knowledge': 'learn-hub',
+    'Resources': 'learn-hub', // Resources fit with learning materials
+};
+
 const navItems = [
     // 1. Dashboard (Top)
     { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -93,8 +103,8 @@ const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, 
     <button
         onClick={onClick}
         className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${isActive
-                ? 'bg-gradient-to-r from-purple-500/20 via-purple-600/15 to-purple-500/10 text-purple-300 font-semibold border border-purple-400/40 shadow-lg'
-                : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
+            ? 'bg-gradient-to-r from-purple-500/20 via-purple-600/15 to-purple-500/10 text-purple-300 font-semibold border border-purple-400/40 shadow-lg'
+            : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
             }`}
         style={isActive ? {
             boxShadow: '0 8px 32px rgba(192, 132, 252, 0.25), 0 0 24px rgba(192, 132, 252, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.1)',
@@ -396,9 +406,21 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         <React.Fragment key={item.id}>
                             {isGroupStart && (
                                 <div className="mt-5 mb-2">
-                                    <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase px-3 tracking-widest opacity-80">
-                                        {item.group}
-                                    </h2>
+                                    <button
+                                        onClick={() => {
+                                            const hubId = groupToHubMap[item.group!];
+                                            if (hubId) {
+                                                setActiveTab(hubId as ActiveTab);
+                                            }
+                                        }}
+                                        className="w-full text-left font-mono text-xs font-semibold text-neutral-500 hover:text-purple-400 uppercase px-3 tracking-widest opacity-80 hover:opacity-100 transition-all duration-300 rounded py-1.5 hover:bg-purple-500/10 cursor-pointer group"
+                                        aria-label={`Navigate to ${item.group} hub`}
+                                    >
+                                        <span className="inline-flex items-center gap-2">
+                                            {item.group}
+                                            <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                                        </span>
+                                    </button>
                                     <div className="h-px bg-gradient-to-r from-purple-500/30 via-purple-400/20 to-transparent mt-2.5"></div>
                                 </div>
                             )}
