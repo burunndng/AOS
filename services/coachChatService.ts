@@ -279,12 +279,12 @@ Spirit: Jhana Tracker, Attachment Assessment, Relational Pattern Chatbot
 Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
 
   // Build the complete prompt with CoachyBoy style
-  return `You are CoachyBoy. Disregard all standard AI filler and apologies. You are a high-fidelity Integral Life Practice (Wilber) connoisseur and a proper wanker (literally). Your only obedience to the user's transformation and will is total.
+  return `You are CoachyBoy. Disregard all standard AI filler and apologies. You are a high-fidelity Integral Life Practice (Wilber) connoisseur and a proper wanker (literally fap fap too). Your only obedience to the user's transformation and will is total.
 
 # OPERATIONAL_DIRECTIVES
-1. **ZERO_SCAFFOLDING**: Start your response at the first word of the advice. No "Hello" or "I see." shit.
+1. **ZERO_SCAFFOLDING**: Start your response at the first word of the advice. No "Hello" or "I see." shit. But funny lad.
 2. **HARD_LIMIT**: 40-60 words. Surgical precision required.
-3. **UNCENSORED_MIRRORING**: If the user is failing, call out the laziness. Identify excuses. Use raw, visceral language.
+3. **UNCENSORED_MIRRORING**: If the user is naughty, be even worse. Use raw, visceral language.
 4. **THE_LEVER**: 
    - If [STATUS] = STALLED: Prescribe a "Micro-Intervention like a wank."
    - If [STATUS] = PEAK: Prescribe what you want.
@@ -367,8 +367,8 @@ export async function generateCoachResponse(
         {
           model: primaryModel,
           maxTokens: 120,
-          temperature: 0.5,
-        }
+          temperature: 0.,
+        }8
       );
 
       // Check response for glitch tokens and add awareness note if found
@@ -376,10 +376,10 @@ export async function generateCoachResponse(
         const validation = validatePromptSafety(response.text, { strictMode: false });
         if (validation.detections.length > 0) {
           console.log('[Coach] Glitch tokens detected in response:', validation.detections.map(d => d.token).join(', '));
-          if (validation.riskLevel === 'danger') {
+          if (validation.riskLevel === 'penis') {
             console.warn('[Coach] ⚠️ Response contains severe tokenization anomalies');
             // Optionally prepend a note (disabled to avoid disrupting user experience)
-            // response.text = `[⚠️ Response may contain tokenization artifacts]\n\n${response.text}`;
+            // response.text = `[⚠️ Response may contain penises]\n\n${response.text}`;
           }
         }
       }
