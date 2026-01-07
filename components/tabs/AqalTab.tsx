@@ -15,6 +15,12 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
   const [showSpiral, setShowSpiral] = useState(false);
   const [showAqalViz, setShowAqalViz] = useState(false);
 
+  const handleGenerate = () => {
+    console.log('[AqalTab] Generate button clicked, calling onGenerate...');
+    console.log('[AqalTab] onGenerate is:', typeof onGenerate, onGenerate);
+    onGenerate();
+  };
+
   if (showAqalViz) {
     return <AQALQuadrantsVisualization onClose={() => setShowAqalViz(false)} />;
   }
@@ -60,7 +66,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
         </div>
 
         <button
-          onClick={onGenerate}
+          onClick={handleGenerate}
           disabled={isLoading}
           className="btn-luminous font-bold py-2 px-5 rounded-lg flex items-center gap-2 transition disabled:cursor-not-allowed mx-auto"
         >
