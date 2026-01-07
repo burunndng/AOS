@@ -1746,15 +1746,12 @@ export function getQuizQuestions(
 ): QuizQuestion[] {
   let questions = getQuestionsByCategory(category);
 
-  // Filter by difficulty
-  if (difficulty === 'beginner') {
-    questions = questions.filter((q) => q.difficulty === 'beginner');
-  } else if (difficulty === 'intermediate') {
-    questions = questions.filter((q) => q.difficulty === 'beginner' || q.difficulty === 'intermediate');
-  } else if (difficulty === 'advanced') {
-    questions = questions.filter((q) => q.difficulty !== 'ultra');
+  // Strict difficulty matching - each level gets ONLY its own questions
+  // This ensures "advanced" mode only shows advanced questions, not easy ones
+  if (difficulty !== 'ultra') {
+    questions = questions.filter((q) => q.difficulty === difficulty);
   }
-  // For ultra, include all levels
+  // 'ultra' mode = all difficulties mixed (the real challenge mode with full variety)
 
   const selectedQuestions = shuffleQuestions(questions, Math.min(count, questions.length));
 
