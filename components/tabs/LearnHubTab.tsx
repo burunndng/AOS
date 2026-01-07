@@ -152,7 +152,7 @@ export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
             {/* Ambient gradient overlay */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-            <div className="relative max-w-4xl mx-auto px-4 py-8 lg:py-12 pb-48">
+            <div className="relative max-w-4xl mx-auto px-4 py-8 lg:py-12 pb-64">
 
                 {/* Header */}
                 <div className="text-center mb-12">

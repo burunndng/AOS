@@ -24,7 +24,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8 pb-64">
       <header>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">AQAL Report</h1>
         <p className="text-sm sm:text-base text-slate-400 mt-2">Get a holistic, AI-powered analysis of your practice across all four quadrants of your being.</p>
