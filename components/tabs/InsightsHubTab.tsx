@@ -1,6 +1,11 @@
 import React from 'react';
-import { BookOpen, Book, Sparkles, FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
+import {
+    QuaternityIcon,
+    AnkhIcon,
+    EyeOfHorusIcon,
+    SealedDocumentIcon,
+} from '../shared/SacredNavIcons';
 
 interface InsightsHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
@@ -11,7 +16,7 @@ const insightItems = [
         id: 'aqal',
         label: 'AQAL Report',
         description: 'Comprehensive integral analysis',
-        icon: BookOpen,
+        Icon: QuaternityIcon,
         color: 'from-purple-500 to-violet-600',
         glowColor: 'rgba(139, 92, 246, 0.3)',
     },
@@ -19,7 +24,7 @@ const insightItems = [
         id: 'journal',
         label: 'Insight Journal',
         description: 'Review insights from your practice',
-        icon: Book,
+        Icon: AnkhIcon,
         color: 'from-blue-500 to-indigo-600',
         glowColor: 'rgba(99, 102, 241, 0.3)',
     },
@@ -27,7 +32,7 @@ const insightItems = [
         id: 'recommendations',
         label: 'Recommendations',
         description: 'AI-powered practice suggestions',
-        icon: Sparkles,
+        Icon: EyeOfHorusIcon,
         color: 'from-amber-500 to-orange-600',
         glowColor: 'rgba(245, 158, 11, 0.3)',
     },
@@ -35,7 +40,7 @@ const insightItems = [
         id: 'print-report',
         label: 'Print Report',
         description: 'Generate printable progress report',
-        icon: FileText,
+        Icon: SealedDocumentIcon,
         color: 'from-emerald-500 to-teal-600',
         glowColor: 'rgba(20, 184, 166, 0.3)',
     },
@@ -55,7 +60,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                 {insightItems.map((item) => {
-                    const Icon = item.icon;
+                    const Icon = item.Icon;
                     return (
                         <button
                             key={item.id}
