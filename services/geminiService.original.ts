@@ -757,15 +757,15 @@ const WIZARD_QUADRANT_MAP: Record<string, string> = {
   'relationalPatterns': 'We',
   'roleAlignment': 'We',
   'integralBodyArchitect': 'It',
-  I      roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
+      roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
 },
-  required: ['why', 'evidence', 'roi']
-  };
+required: ['why', 'evidence', 'roi']
+};
 
-return await callGrokThenGeminiJson(
-  'GeneratePracticeResearch',
-  prompt,
-  'gemini-2.5-pro',
+  return await callGrokThenGeminiJson(
+    'GeneratePracticeResearch',
+    prompt,
+    'gemini-2.5-pro',
   schema
 );
 }
