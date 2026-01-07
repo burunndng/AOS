@@ -78,6 +78,7 @@ export function useAIServices(
   }, [practiceStack, practiceNotes, integratedInsights, completedToday, userProfile]);
 
   const generateAqalReport = useCallback(async () => {
+    console.log('[AQAL] Starting report generation...');
     setAiLoading(true);
     setAiError(null);
     try {
@@ -87,6 +88,13 @@ export function useAIServices(
         integratedInsights,
         completedToday
       );
+
+      console.log('[AQAL] Aggregated context:', {
+        practiceCount: richContext.currentPracticeStack.length,
+        insightCount: richContext.integratedInsights.length,
+        completionCount: richContext.completionHistory.length,
+        developmentalStage: richContext.developmentalStage
+      });
 
       // Transform IntelligenceContext to the format expected by generateAqalReport
       const practiceData = {
@@ -101,9 +109,13 @@ export function useAIServices(
         keganStage: richContext.developmentalStage
       };
 
+      console.log('[AQAL] Practice data prepared:', practiceData);
+
       const report = await geminiService.generateAqalReport(practiceData);
+      console.log('[AQAL] Report generated:', report);
       setAqalReport(report);
     } catch (e) {
+      console.error('[AQAL] Error:', e);
       setAiError(e instanceof Error ? e.message : "Failed to generate AQAL report.");
     } finally {
       setAiLoading(false);
