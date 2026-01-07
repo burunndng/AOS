@@ -229,7 +229,7 @@ export async function generateText(prompt: string): Promise<string> {
 
 // FIX: Added missing `explainPractice` function called from `App.tsx`.
 export async function explainPractice(practice: Practice): Promise<string> {
-    const prompt = `Generate a concise explanation of the practice "${practice.name}" for a beginner, formatted using Markdown for clarity. The explanation should be 2-3 *short* paragraphs, providing very clear, condensed information.
+  const prompt = `Generate a concise explanation of the practice "${practice.name}" for a beginner, formatted using Markdown for clarity. The explanation should be 2-3 *short* paragraphs, providing very clear, condensed information.
 
 **Paragraph 1: Introduction and Mechanics**
 Begin with a brief **History/Origin** of the practice, then describe **What it Involves** in simple terms, outlining the basic actions a beginner would take.
@@ -246,103 +246,103 @@ Use the following information as context:
 
 Ensure the language is accessible and encouraging for a beginner.
 Return ONLY the explanation as a string.`;
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 // FIX: Added missing `populateCustomPractice` function called from `CustomPracticeModal.tsx`.
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function populateCustomPractice(practiceName: string): Promise<{ description: string; why: string; how: string[]; }> {
-    const prompt = `A user wants to create a custom practice called "${practiceName}".
+  const prompt = `A user wants to create a custom practice called "${practiceName}".
     Generate a concise description, a compelling "why" (the core benefit), and an array of 3-4 simple "how-to" steps.
     Return a JSON object with keys: "description" (string), "why" (string), and "how" (array of strings).
     Return ONLY the JSON object.`;
 
-    const defaultFallback = {
-        description: 'Could not generate description. Please try again.',
-        why: 'Could not generate rationale.',
-        how: ['Step 1: Set your intention', 'Step 2: Practice consistently']
-    };
+  const defaultFallback = {
+    description: 'Could not generate description. Please try again.',
+    why: 'Could not generate rationale.',
+    how: ['Step 1: Set your intention', 'Step 2: Practice consistently']
+  };
 
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            return await executeWithFallback(
-                'PopulateCustomPractice',
-                'x-ai/grok-4.1-fast',
-                async (primaryModel) => {
-                    try {
-                        const responseText = await callOpenRouterGrokPrimary(prompt);
-                        const parsed = safeJsonParse(responseText, null, 'populateCustomPractice.grok');
-                        if (!parsed) throw new Error('Failed to parse Grok response');
-                        return parsed as { description: string; why: string; how: string[]; };
-                    } catch (error) {
-                        throw error;
-                    }
-                },
-                async (fallbackModel) => {
-                    try {
-                        if (!ai) {
-                            throw new Error('Gemini API not initialized - API key not configured');
-                        }
-                        const response = await ai.models.generateContent({
-                            model: 'gemini-2.5-pro',
-                            contents: prompt,
-                            generationConfig: {
-                                responseMimeType: 'application/json',
-                                responseSchema: {
-                                    type: Type.OBJECT,
-                                    properties: {
-                                        description: { type: Type.STRING },
-                                        why: { type: Type.STRING },
-                                        how: { type: Type.ARRAY, items: { type: Type.STRING } },
-                                    },
-                                    required: ['description', 'why', 'how']
-                                }
-                            }
-                        });
-
-                        if (!response.text) {
-                            throw new Error('API response returned empty text');
-                        }
-
-                        const parsed = safeJsonParse(response.text, null, 'populateCustomPractice.gemini');
-                        if (!parsed) throw new Error('Failed to parse Gemini response');
-                        return parsed as { description: string; why: string; how: string[]; };
-                    } catch (error) {
-                        throw new Error(`Fallback parsing failed: ${error instanceof Error ? error.message : String(error)}`);
-                    }
-                }
-            );
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      return await executeWithFallback(
+        'PopulateCustomPractice',
+        'x-ai/grok-4.1-fast',
+        async (primaryModel) => {
+          try {
+            const responseText = await callOpenRouterGrokPrimary(prompt);
+            const parsed = safeJsonParse(responseText, null, 'populateCustomPractice.grok');
+            if (!parsed) throw new Error('Failed to parse Grok response');
+            return parsed as { description: string; why: string; how: string[]; };
+          } catch (error) {
+            throw error;
+          }
         },
-        {
-            context: 'geminiService.populateCustomPractice',
-            fallback: defaultFallback
-        }
-    );
+        async (fallbackModel) => {
+          try {
+            if (!ai) {
+              throw new Error('Gemini API not initialized - API key not configured');
+            }
+            const response = await ai.models.generateContent({
+              model: 'gemini-2.5-pro',
+              contents: prompt,
+              config: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.OBJECT,
+                  properties: {
+                    description: { type: Type.STRING },
+                    why: { type: Type.STRING },
+                    how: { type: Type.ARRAY, items: { type: Type.STRING } },
+                  },
+                  required: ['description', 'why', 'how']
+                }
+              }
+            });
 
-    return data || defaultFallback;
+            if (!response.text) {
+              throw new Error('API response returned empty text');
+            }
+
+            const parsed = safeJsonParse(response.text, null, 'populateCustomPractice.gemini');
+            if (!parsed) throw new Error('Failed to parse Gemini response');
+            return parsed as { description: string; why: string; how: string[]; };
+          } catch (error) {
+            throw new Error(`Fallback parsing failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }
+      );
+    },
+    {
+      context: 'geminiService.populateCustomPractice',
+      fallback: defaultFallback
+    }
+  );
+
+  return data || defaultFallback;
 }
 
 // FIX: Added missing `getDailyReflection` function called from `TrackerTab.tsx`.
 export async function getDailyReflection(notes: { practiceName: string; note: string; }[]): Promise<string> {
-    const context = notes.map(n => `- ${n.practiceName}: "${n.note}"`).join('\n');
-    const prompt = `Based on a user's daily practice notes, generate a short, encouraging 1-2 sentence reflection.
+  const context = notes.map(n => `- ${n.practiceName}: "${n.note}"`).join('\n');
+  const prompt = `Based on a user's daily practice notes, generate a short, encouraging 1-2 sentence reflection.
     Look for themes or connections.
     Notes:
     ${context}
     
     Return only the reflection as a string.`;
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 // FIX: Added missing `summarizeThreeTwoOneSession` function called from `ThreeTwoOneWizard.tsx`.
 // UPDATED: Now generates a narrative synthesis connecting trigger → dialogue → embodiment → integration
 export async function summarizeThreeTwoOneSession(session: ThreeTwoOneSession): Promise<string> {
-    const dialogueText = session.dialogueTranscript
-        ?.map(entry => `${entry.role === 'user' ? 'You' : 'Quality'}: ${entry.text}`)
-        .join('\n') || session.dialogue || '';
+  const dialogueText = session.dialogueTranscript
+    ?.map(entry => `${entry.role === 'user' ? 'You' : 'Quality'}: ${entry.text}`)
+    .join('\n') || session.dialogue || '';
 
-    const prompt = `Create a narrative synthesis of this 3-2-1 shadow work session. The synthesis should tell the story of transformation from trigger to integration.
+  const prompt = `Create a narrative synthesis of this 3-2-1 shadow work session. The synthesis should tell the story of transformation from trigger to integration.
 
 Structure your response as a coherent narrative (3-4 sentences) that connects:
 1. The initial trigger and what the user observed objectively
@@ -365,7 +365,7 @@ ${dialogueText}
 
 Return ONLY the narrative synthesis as a string. Make it feel like a genuine moment of insight.`;
 
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 /**
@@ -373,11 +373,11 @@ Return ONLY the narrative synthesis as a string. Make it feel like a genuine mom
  * Facilitates dialogue with the projected quality to uncover its positive intention
  */
 export async function generateSocraticProbe(dialogueHistory: Array<{ role: string; text: string }>, trigger: string): Promise<string> {
-    const conversationContext = dialogueHistory
-        .map(entry => `${entry.role === 'user' ? 'User' : 'Quality'}: ${entry.text}`)
-        .join('\n');
+  const conversationContext = dialogueHistory
+    .map(entry => `${entry.role === 'user' ? 'User' : 'Quality'}: ${entry.text}`)
+    .join('\n');
 
-    const prompt = `You are a compassionate Socratic guide helping someone uncover the positive intention and gift hidden within a projected shadow quality.
+  const prompt = `You are a compassionate Socratic guide helping someone uncover the positive intention and gift hidden within a projected shadow quality.
 
 The person is in dialogue with: "${trigger}"
 
@@ -398,7 +398,7 @@ Examples of good probes:
 Ask ONE powerful question that takes the dialogue deeper. Respond in the voice of the quality, as if responding to what the user just said.
 Return ONLY the response from the quality's perspective.`;
 
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 /**
@@ -406,8 +406,8 @@ Return ONLY the response from the quality's perspective.`;
  * Deepens the psychological process at key junctures
  */
 export async function generateReflectiveProbe(step: 'FACE_IT' | 'BE_IT', input: any, trigger: string): Promise<string> {
-    if (step === 'FACE_IT') {
-        const prompt = `A person is doing shadow work on the trigger: "${trigger}"
+  if (step === 'FACE_IT') {
+    const prompt = `A person is doing shadow work on the trigger: "${trigger}"
 
 They've described it objectively as:
 ${input.objectiveDescription}
@@ -426,9 +426,9 @@ This helps them see the trigger as a recurring pattern, not an isolated incident
 Formulate the probe as a warm, conversational question that invites reflection. Keep it to 2-3 sentences.
 Return ONLY the question.`;
 
-        return await generateText(prompt);
-    } else if (step === 'BE_IT') {
-        const prompt = `A person is embodying a shadow quality: "${trigger}"
+    return await generateText(prompt);
+  } else if (step === 'BE_IT') {
+    const prompt = `A person is embodying a shadow quality: "${trigger}"
 
 They've created this "I am..." statement:
 "${input.embodimentStatement}"
@@ -444,10 +444,10 @@ Example tone:
 
 Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
 
-        return await generateText(prompt);
-    }
+    return await generateText(prompt);
+  }
 
-    return '';
+  return '';
 }
 
 // Function used in IFSWizard.tsx for conversational coaching
@@ -462,7 +462,7 @@ export async function getCoachResponse(
     async () => {
       // Extract the system instruction text from the Content object
       const systemText = systemInstruction.parts.map(part => part.text).join('\n');
-      
+
       // Build messages array for OpenRouter
       const messages = [
         {
@@ -478,7 +478,7 @@ As an IFS facilitator, respond to the user's latest message with compassion, cur
           content: msg.content
         }))
       ];
-      
+
       // Call Grok 4.1 via OpenRouter with proper message format
       const response = await getOpenRouterClient().chat.completions.create({
         model: 'x-ai/grok-4.1-fast',
@@ -486,7 +486,7 @@ As an IFS facilitator, respond to the user's latest message with compassion, cur
         temperature: 0.7,
         max_tokens: 2000,
       });
-      
+
       return response.choices[0]?.message?.content || '';
     },
     {
@@ -500,7 +500,7 @@ As an IFS facilitator, respond to the user's latest message with compassion, cur
 
 // Function for PracticeCustomizationModal.tsx
 export async function getPersonalizedHowTo(practice: Practice, userAnswer: string): Promise<string[]> {
-    const prompt = `A user wants to personalize the practice "${practice.name}".
+  const prompt = `A user wants to personalize the practice "${practice.name}".
     Original "how-to" steps:
     - ${practice.how.join('\n- ')}
     
@@ -511,22 +511,22 @@ export async function getPersonalizedHowTo(practice: Practice, userAnswer: strin
     Each step should be actionable and concise.
     Return ONLY the steps, each on a new line. Do not include numbering or bullet points.`;
 
-    const response = await generateText(prompt);
-    return response.split('\n').filter(line => line.trim() !== '');
+  const response = await generateText(prompt);
+  return response.split('\n').filter(line => line.trim() !== '');
 }
 
 // Function for GuidedPracticeGenerator.tsx (Script)
 // MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-flash)
 // PRIMARY: Grok 4.1 via OpenRouter
 export async function generatePracticeScript(userPrompt: string): Promise<{ title: string, script: string }> {
-    const fallback = {
-        title: 'Guided Practice',
-        script: 'We are unable to generate a script at this moment. Please try again or create your own practice.'
-    };
+  const fallback = {
+    title: 'Guided Practice',
+    script: 'We are unable to generate a script at this moment. Please try again or create your own practice.'
+  };
 
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
     The output should be a JSON object with two keys: "title" (a creative and fitting title for the practice) and "script" (the full text of the guided meditation script, around 300-500 words).
     The script should be gentle, guiding, and paced appropriately for a spoken meditation. Include pauses where appropriate, indicated by "(...)"
 
@@ -538,50 +538,50 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
 
     Return ONLY the JSON object.`;
 
-            // Use Grok 4.1 via OpenRouter
-            const responseText = await callOpenRouterGrokPrimary(prompt, 3000);
-            const parsed = safeJsonParse(responseText, null, 'generatePracticeScript');
+      // Use Grok 4.1 via OpenRouter
+      const responseText = await callOpenRouterGrokPrimary(prompt, 3000);
+      const parsed = safeJsonParse(responseText, null, 'generatePracticeScript');
 
-            if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
-                throw new Error('Invalid response structure - missing title or script');
-            }
+      if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
+        throw new Error('Invalid response structure - missing title or script');
+      }
 
-            return parsed as { title: string, script: string };
-        },
-        {
-            context: 'geminiService.generatePracticeScript',
-            fallback
-        }
-    );
+      return parsed as { title: string, script: string };
+    },
+    {
+      context: 'geminiService.generatePracticeScript',
+      fallback
+    }
+  );
 
-    return data || fallback;
+  return data || fallback;
 }
 
 // Function for GuidedPracticeGenerator.tsx (Speech)
 // DISABLED: Gemini API unavailable - TTS requires gemini-2.5-flash-preview-tts
 // No alternative available in Grok 4.1 or other OpenRouter models
 export async function generateSpeechFromText(text: string, voiceName: string = 'Kore'): Promise<string> {
-    throw new Error('Audio generation is temporarily unavailable. Gemini API access is required for text-to-speech features.');
+  throw new Error('Audio generation is temporarily unavailable. Gemini API access is required for text-to-speech features.');
 }
 
 
 // Functions for SubjectObjectWizard.tsx
 export async function articulateSubjectTo(pattern: string, feelings: string): Promise<string> {
-    const prompt = `A user is exploring an unconscious pattern.
+  const prompt = `A user is exploring an unconscious pattern.
     - Pattern: "${pattern}"
     - Feelings/beliefs when in it: "${feelings}"
     
     Based on this, articulate the core belief they are "subject to" in a concise "I am..." or "The world is..." statement.
     Return ONLY the statement as a string.`;
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function suggestSubjectObjectExperiments(pattern: string, subjectToStatement: string, costs: string[]): Promise<string[]> {
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            const prompt = `A user is working on making a pattern object.
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const prompt = `A user is working on making a pattern object.
 - Pattern: "${pattern}"
 - Subject to: "${subjectToStatement}"
 - Costs: "${costs.join(', ')}"
@@ -591,36 +591,36 @@ Return a JSON array of strings.
 Example: ["For one day, what if you acted as if the opposite were true?", "Notice the physical sensation just before the pattern starts."]
 Return ONLY the JSON array.`;
 
-            const schema = {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-            };
+      const schema = {
+        type: Type.ARRAY,
+        items: { type: Type.STRING }
+      };
 
-            const result = await callGrokThenGeminiJson<string[]>(
-                'SuggestSubjectObjectExperiments',
-                prompt,
-                'gemini-2.5-flash-lite',
-                schema
-            );
+      const result = await callGrokThenGeminiJson<string[]>(
+        'SuggestSubjectObjectExperiments',
+        prompt,
+        'gemini-2.5-flash-lite',
+        schema
+      );
 
-            if (!Array.isArray(result)) {
-                throw new Error('Invalid response structure - expected an array');
-            }
+      if (!Array.isArray(result)) {
+        throw new Error('Invalid response structure - expected an array');
+      }
 
-            return result;
-        },
-        {
-            context: 'geminiService.suggestSubjectObjectExperiments',
-            fallback: []
-        }
-    );
-    
-    return data || [];
+      return result;
+    },
+    {
+      context: 'geminiService.suggestSubjectObjectExperiments',
+      fallback: []
+    }
+  );
+
+  return data || [];
 }
 
 // FIX: Add new function to provide AI suggestions for tracing the origin of a pattern.
 export async function exploreOrigin(pattern: string, subjectToStatement: string): Promise<string> {
-    const prompt = `A user is exploring the origin of an unconscious pattern.
+  const prompt = `A user is exploring the origin of an unconscious pattern.
     - Their pattern: "${pattern}"
     - The core belief they are subject to: "${subjectToStatement}"
 
@@ -629,12 +629,12 @@ export async function exploreOrigin(pattern: string, subjectToStatement: string)
     Example: "This belief often forms in environments where expressing needs was seen as demanding. Does that resonate with any part of your past?"
 
     Return ONLY the suggested origin as a string.`;
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 // FIX: Add new function to synthesize user input and generate a final integration insight.
 export async function generateIntegrationInsight(pattern: string, subjectToStatement: string, cost: string, experiment: string): Promise<string> {
-    const prompt = `A user has completed a Subject-Object exploration and is ready for integration.
+  const prompt = `A user has completed a Subject-Object exploration and is ready for integration.
     - Pattern: "${pattern}"
     - Subject To: "${subjectToStatement}"
     - Cost of Pattern: "${cost}"
@@ -644,7 +644,7 @@ export async function generateIntegrationInsight(pattern: string, subjectToState
     Example: "By seeing that you are not your defensiveness, but the one who can compassionately observe it, you can shift from a need to be 'right' to a desire to 'connect'."
 
     Return ONLY the insight as a string.`;
-    return await generateText(prompt);
+  return await generateText(prompt);
 }
 
 
@@ -652,11 +652,11 @@ export async function generateIntegrationInsight(pattern: string, subjectToState
 // MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-flash-lite)
 // PRIMARY: Grok 4.1 via OpenRouter
 export async function extractPartInfo(transcript: string): Promise<{ role: string, fears: string, positiveIntent: string }> {
-    const fallback = { role: 'Part', fears: 'Unknown', positiveIntent: 'Positive Intent' };
+  const fallback = { role: 'Part', fears: 'Unknown', positiveIntent: 'Positive Intent' };
 
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            const prompt = `Analyze this IFS session transcript to identify the part's role, fears, and positive intent.
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const prompt = `Analyze this IFS session transcript to identify the part's role, fears, and positive intent.
     Transcript:
     ---
     ${transcript}
@@ -665,27 +665,27 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
     Be concise.
     Return ONLY the JSON object.`;
 
-            // Use Grok 4.1 via OpenRouter
-            const responseText = await callOpenRouterGrokPrimary(prompt, 2000);
-            return safeJsonParse(responseText, fallback, 'extractPartInfo');
-        },
-        {
-            context: 'geminiService.extractPartInfo',
-            fallback
-        }
-    );
+      // Use Grok 4.1 via OpenRouter
+      const responseText = await callOpenRouterGrokPrimary(prompt, 2000);
+      return safeJsonParse(responseText, fallback, 'extractPartInfo');
+    },
+    {
+      context: 'geminiService.extractPartInfo',
+      fallback
+    }
+  );
 
-    return data || fallback;
+  return data || fallback;
 }
 
 // MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-pro)
 // PRIMARY: Grok 4.1 via OpenRouter
 export async function summarizeIFSSession(transcript: string, partInfo: { role: string, fears: string, positiveIntent: string }): Promise<{ summary: string, aiIndications: string[] }> {
-    const fallback = { summary: 'Session summary unavailable.', aiIndications: [] };
+  const fallback = { summary: 'Session summary unavailable.', aiIndications: [] };
 
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            const prompt = `Analyze this IFS session transcript and part info.
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const prompt = `Analyze this IFS session transcript and part info.
     Part Info:
     - Role: ${partInfo.role}
     - Fears: ${partInfo.fears}
@@ -699,26 +699,26 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     Return a JSON object with keys: "summary" (string) and "aiIndications" (array of strings).
     Return ONLY the JSON object.`;
 
-            // Use Grok 4.1 via OpenRouter
-            const responseText = await callOpenRouterGrokPrimary(prompt, 2500);
-            return safeJsonParse(responseText, fallback, 'summarizeIFSSession');
-        },
-        {
-            context: 'geminiService.summarizeIFSSession',
-            fallback
-        }
-    );
+      // Use Grok 4.1 via OpenRouter
+      const responseText = await callOpenRouterGrokPrimary(prompt, 2500);
+      return safeJsonParse(responseText, fallback, 'summarizeIFSSession');
+    },
+    {
+      context: 'geminiService.summarizeIFSSession',
+      fallback
+    }
+  );
 
-    return data || fallback;
+  return data || fallback;
 }
 
 // Function for RecommendationsTab.tsx
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function generateRecommendations(context: string): Promise<string[]> {
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            const prompt = `Based on the user's current ILP context, provide 3 actionable recommendations.
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      const prompt = `Based on the user's current ILP context, provide 3 actionable recommendations.
 Context:
 ---
 ${context}
@@ -728,25 +728,25 @@ Return a JSON array of strings.
 Example: ["You're doing great with Body practices. Consider adding 'Daily Meditation' to bring in the Spirit module.", "Your notes mention feeling overwhelmed. The '3-2-1 Process' could help you work with that feeling."]
 Return ONLY the JSON array.`;
 
-            const schema = {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-            };
+      const schema = {
+        type: Type.ARRAY,
+        items: { type: Type.STRING }
+      };
 
-            return await callGrokThenGeminiJson<string[]>(
-                'GenerateRecommendations',
-                prompt,
-                'gemini-2.5-flash-lite',
-                schema
-            );
-        },
-        {
-            context: 'geminiService.generateRecommendations',
-            fallback: []
-        }
-    );
-    
-    return data || [];
+      return await callGrokThenGeminiJson<string[]>(
+        'GenerateRecommendations',
+        prompt,
+        'gemini-2.5-flash-lite',
+        schema
+      );
+    },
+    {
+      context: 'geminiService.generateRecommendations',
+      fallback: []
+    }
+  );
+
+  return data || [];
 }
 
 // Wizard to AQAL Quadrant Mapping (MVP)
@@ -770,35 +770,35 @@ const WIZARD_QUADRANT_MAP: Record<string, string> = {
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generateAqalReport(context: IntelligenceContext): Promise<AqalReportData> {
-    const fallback: AqalReportData = {
-        summary: 'Report unavailable due to an error.',
-        quadrantInsights: { I: 'N/A', It: 'N/A', We: 'N/A', Its: 'N/A' },
-        recommendations: [],
-        quadrantScores: { I: 0, It: 0, We: 0, Its: 0 },
-        generatedAt: new Date().toISOString()
-    };
+  const fallback: AqalReportData = {
+    summary: 'Report unavailable due to an error.',
+    quadrantInsights: { I: 'N/A', It: 'N/A', We: 'N/A', Its: 'N/A' },
+    recommendations: [],
+    quadrantScores: { I: 0, It: 0, We: 0, Its: 0 },
+    generatedAt: new Date().toISOString()
+  };
 
-    const { data } = await ErrorHandler.wrapAsync(
-        async () => {
-            // Format rich context for AI
-            const practiceList = context.currentPracticeStack.map(p => `- ${p.name}`).join('\n');
-            const completionCount = context.completionHistory.filter(c => c.completed).length;
-            const wizardSummary = context.wizardSessions.slice(0, 5).map(s =>
-              `${s.type} (${s.date}): ${s.keyInsights.slice(0, 2).join('; ')}`
-            ).join('\n');
-            const insightsSummary = context.integratedInsights.slice(0, 3).map(i => i.detectedPattern).join('; ');
+  const { data } = await ErrorHandler.wrapAsync(
+    async () => {
+      // Format rich context for AI
+      const practiceList = context.currentPracticeStack.map(p => `- ${p.name}`).join('\n');
+      const completionCount = context.completionHistory.filter(c => c.completed).length;
+      const wizardSummary = context.wizardSessions.slice(0, 5).map(s =>
+        `${s.type} (${s.date}): ${s.keyInsights.slice(0, 2).join('; ')}`
+      ).join('\n');
+      const insightsSummary = context.integratedInsights.slice(0, 3).map(i => i.detectedPattern).join('; ');
 
-            // Map wizards to quadrants for balance analysis
-            const quadrantActivity = { I: 0, It: 0, We: 0, Its: 0 };
-            context.wizardSessions.forEach(s => {
-              const quadrant = WIZARD_QUADRANT_MAP[s.type];
-              if (quadrant) quadrantActivity[quadrant as keyof typeof quadrantActivity]++;
-            });
+      // Map wizards to quadrants for balance analysis
+      const quadrantActivity = { I: 0, It: 0, We: 0, Its: 0 };
+      context.wizardSessions.forEach(s => {
+        const quadrant = WIZARD_QUADRANT_MAP[s.type];
+        if (quadrant) quadrantActivity[quadrant as keyof typeof quadrantActivity]++;
+      });
 
-            // Calculate total sessions for prompt
-            const totalSessions = Object.values(quadrantActivity).reduce((a, b) => a + b, 0);
+      // Calculate total sessions for prompt
+      const totalSessions = Object.values(quadrantActivity).reduce((a, b) => a + b, 0);
 
-            const prompt = `Analyze this user's integral practice through the AQAL (All Quadrants, All Levels) lens.
+      const prompt = `Analyze this user's integral practice through the AQAL (All Quadrants, All Levels) lens.
 
 CURRENT PRACTICES:
 ${practiceList || 'No practices in stack yet - encourage building a practice stack'}
@@ -829,8 +829,8 @@ AVAILABLE TOOLS TO RECOMMEND:
 
 INSTRUCTIONS:
 ${totalSessions === 0
-    ? '- This user is just starting. Give encouraging, welcoming insights and suggest 1-2 beginner-friendly tools from each quadrant.'
-    : '- Analyze their quadrant balance. Identify strengths and gaps. Suggest specific tools from the list above for neglected quadrants.'}
+          ? '- This user is just starting. Give encouraging, welcoming insights and suggest 1-2 beginner-friendly tools from each quadrant.'
+          : '- Analyze their quadrant balance. Identify strengths and gaps. Suggest specific tools from the list above for neglected quadrants.'}
 - Be warm, supportive, and specific.
 - If a quadrant has 0 sessions, explicitly note it needs attention and recommend a tool.
 
@@ -841,67 +841,67 @@ Provide:
 
 Return ONLY the JSON object.`;
 
-            const schema = {
-                type: Type.OBJECT,
-                properties: {
-                    summary: { type: Type.STRING },
-                    quadrantInsights: {
-                        type: Type.OBJECT,
-                        properties: {
-                            I: { type: Type.STRING },
-                            It: { type: Type.STRING },
-                            We: { type: Type.STRING },
-                            Its: { type: Type.STRING },
-                        },
-                        required: ['I', 'It', 'We', 'Its']
-                    },
-                    recommendations: {
-                        type: Type.ARRAY,
-                        items: { type: Type.STRING }
-                    }
-                },
-                required: ['summary', 'quadrantInsights', 'recommendations']
-            };
-
-            const report = await callGrokThenGeminiJson<any>(
-                'GenerateAqalReport',
-                prompt,
-                'gemini-2.5-pro',
-                schema
-            );
-
-            // Calculate quadrant scores (0-10) based on wizard activity and practice engagement
-            // Score formula: Base on absolute activity (each session worth ~2-3 points, capped at 10)
-            const calculateScore = (activity: number, totalActivity: number): number => {
-                if (totalActivity === 0) return 0; // No data yet
-                // Give credit for absolute activity (1 session = 2 points, 5+ sessions = 10 points)
-                const absoluteScore = Math.min(10, activity * 2);
-                // Bonus for balanced distribution (penalty if this quadrant is neglected relative to others)
-                const proportion = activity / totalActivity;
-                const balanceBonus = proportion >= 0.15 ? 2 : 0; // Bonus if at least 15% of total activity
-                return Math.min(10, absoluteScore + balanceBonus);
-            };
-
-            const quadrantScores = {
-                I: calculateScore(quadrantActivity.I, totalSessions),
-                It: calculateScore(quadrantActivity.It, totalSessions),
-                We: calculateScore(quadrantActivity.We, totalSessions),
-                Its: calculateScore(quadrantActivity.Its, totalSessions),
-            };
-
-            return {
-                ...report,
-                quadrantScores,
-                generatedAt: new Date().toISOString(),
-            };
+      const schema = {
+        type: Type.OBJECT,
+        properties: {
+          summary: { type: Type.STRING },
+          quadrantInsights: {
+            type: Type.OBJECT,
+            properties: {
+              I: { type: Type.STRING },
+              It: { type: Type.STRING },
+              We: { type: Type.STRING },
+              Its: { type: Type.STRING },
+            },
+            required: ['I', 'It', 'We', 'Its']
+          },
+          recommendations: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING }
+          }
         },
-        {
-            context: 'geminiService.generateAqalReport',
-            fallback
-        }
-    );
-    
-    return data || fallback;
+        required: ['summary', 'quadrantInsights', 'recommendations']
+      };
+
+      const report = await callGrokThenGeminiJson<any>(
+        'GenerateAqalReport',
+        prompt,
+        'gemini-2.5-pro',
+        schema
+      );
+
+      // Calculate quadrant scores (0-10) based on wizard activity and practice engagement
+      // Score formula: Base on absolute activity (each session worth ~2-3 points, capped at 10)
+      const calculateScore = (activity: number, totalActivity: number): number => {
+        if (totalActivity === 0) return 0; // No data yet
+        // Give credit for absolute activity (1 session = 2 points, 5+ sessions = 10 points)
+        const absoluteScore = Math.min(10, activity * 2);
+        // Bonus for balanced distribution (penalty if this quadrant is neglected relative to others)
+        const proportion = activity / totalActivity;
+        const balanceBonus = proportion >= 0.15 ? 2 : 0; // Bonus if at least 15% of total activity
+        return Math.min(10, absoluteScore + balanceBonus);
+      };
+
+      const quadrantScores = {
+        I: calculateScore(quadrantActivity.I, totalSessions),
+        It: calculateScore(quadrantActivity.It, totalSessions),
+        We: calculateScore(quadrantActivity.We, totalSessions),
+        Its: calculateScore(quadrantActivity.Its, totalSessions),
+      };
+
+      return {
+        ...report,
+        quadrantScores,
+        generatedAt: new Date().toISOString(),
+      };
+    },
+    {
+      context: 'geminiService.generateAqalReport',
+      fallback
+    }
+  );
+
+  return data || fallback;
 }
 
 // --- Functions for CustomPracticeModal ---
@@ -909,33 +909,33 @@ Return ONLY the JSON object.`;
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generatePracticeResearch(goal: string): Promise<{ why: string, evidence: string, roi: 'HIGH' | 'VERY HIGH' | 'EXTREME' }> {
-    const prompt = `A user is creating a custom practice for the goal: "${goal}".
+  const prompt = `A user is creating a custom practice for the goal: "${goal}".
 Act as a health and performance researcher. Generate a compelling "why" (the core benefit), plausible "evidence" (citing key concepts or researchers), and an estimated "roi" (Return on Investment).
 Return a JSON object with keys: "why" (string), "evidence" (string), and "roi" ('HIGH', 'VERY HIGH', or 'EXTREME').
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            why: { type: Type.STRING },
-            evidence: { type: Type.STRING },
-            roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
-        },
-        required: ['why', 'evidence', 'roi']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      why: { type: Type.STRING },
+      evidence: { type: Type.STRING },
+      roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
+    },
+    required: ['why', 'evidence', 'roi']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GeneratePracticeResearch',
-        prompt,
-        'gemini-2.5-pro',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GeneratePracticeResearch',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generatePracticeStructure(goal: string, why: string, timePerWeek: number): Promise<{ name: string, description: string, howSteps: string[], difficulty: 'Low' | 'Medium' | 'High', affectsSystem: string[] }> {
-    const prompt = `A user is creating a custom practice.
+  const prompt = `A user is creating a custom practice.
 - Goal: "${goal}"
 - Why it's valuable: "${why}"
 - Time commitment: ${timePerWeek} hours/week.
@@ -944,55 +944,55 @@ Act as a practice designer. Generate a fitting "name", a concise "description" (
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            name: { type: Type.STRING },
-            description: { type: Type.STRING },
-            howSteps: { type: Type.ARRAY, items: { type: Type.STRING } },
-            difficulty: { type: Type.STRING, enum: ['Low', 'Medium', 'High'] },
-            affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
-        },
-        required: ['name', 'description', 'howSteps', 'difficulty', 'affectsSystem']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      name: { type: Type.STRING },
+      description: { type: Type.STRING },
+      howSteps: { type: Type.ARRAY, items: { type: Type.STRING } },
+      difficulty: { type: Type.STRING, enum: ['Low', 'Medium', 'High'] },
+      affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
+    },
+    required: ['name', 'description', 'howSteps', 'difficulty', 'affectsSystem']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GeneratePracticeStructure',
-        prompt,
-        'gemini-2.5-pro',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GeneratePracticeStructure',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generateShadowPatternInsights(pattern: string): Promise<{ origin: string, framework: string }> {
-    const prompt = `A user is creating a shadow work practice for the pattern: "${pattern}".
+  const prompt = `A user is creating a shadow work practice for the pattern: "${pattern}".
 Act as a depth psychologist. Suggest a likely "origin" for this pattern (e.g., childhood dynamics, formative experiences) and a relevant psychological "framework" for understanding it (e.g., IFS, Attachment Theory, Jungian archetypes).
 Return a JSON object with keys: "origin" (string) and "framework" (string).
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            origin: { type: Type.STRING },
-            framework: { type: Type.STRING }
-        },
-        required: ['origin', 'framework']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      origin: { type: Type.STRING },
+      framework: { type: Type.STRING }
+    },
+    required: ['origin', 'framework']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GenerateShadowPatternInsights',
-        prompt,
-        'gemini-2.5-pro',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GenerateShadowPatternInsights',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generateShadowWorkStructure(pattern: string, origin: string): Promise<{ name: string, description: string, inquiryQuestions: string[], affectsSystem: string[] }> {
-    const prompt = `A user is creating a shadow work practice.
+  const prompt = `A user is creating a shadow work practice.
 - Pattern: "${pattern}"
 - Likely Origin: "${origin}"
 
@@ -1000,54 +1000,54 @@ Design a practice structure. Generate a creative "name", a concise "description"
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            name: { type: Type.STRING },
-            description: { type: Type.STRING },
-            inquiryQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
-            affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
-        },
-        required: ['name', 'description', 'inquiryQuestions', 'affectsSystem']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      name: { type: Type.STRING },
+      description: { type: Type.STRING },
+      inquiryQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+      affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
+    },
+    required: ['name', 'description', 'inquiryQuestions', 'affectsSystem']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GenerateShadowWorkStructure',
-        prompt,
-        'gemini-2.5-pro',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GenerateShadowWorkStructure',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
 export async function generateSpiritualContext(aspiration: string): Promise<{ tradition: string, teachings: string }> {
-    const prompt = `A user wants to create a spiritual practice for the aspiration: "${aspiration}".
+  const prompt = `A user wants to create a spiritual practice for the aspiration: "${aspiration}".
 Act as a comparative spirituality expert. Identify the primary contemplative "tradition" this aspiration draws from (e.g., Zen Buddhism, Sufism) and summarize the key "teachings" or principles related to it.
 Return a JSON object with keys: "tradition" (string) and "teachings" (string).
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            tradition: { type: Type.STRING },
-            teachings: { type: Type.STRING }
-        },
-        required: ['tradition', 'teachings']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      tradition: { type: Type.STRING },
+      teachings: { type: Type.STRING }
+    },
+    required: ['tradition', 'teachings']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GenerateSpiritualContext',
-        prompt,
-        'gemini-2.5-flash-lite',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GenerateSpiritualContext',
+    prompt,
+    'gemini-2.5-flash-lite',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-pro via Google API
 export async function generateSpiritualPracticeStructure(aspiration: string, tradition: string): Promise<{ name: string, description: string, stages: string[], consciousnessAspects: string[] }> {
-    const prompt = `A user is creating a spiritual practice.
+  const prompt = `A user is creating a spiritual practice.
 - Aspiration: "${aspiration}"
 - Tradition: "${tradition}"
 
@@ -1055,29 +1055,29 @@ Design a contemplative practice structure. Generate a fitting "name", a poetic "
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-    const schema = {
-        type: Type.OBJECT,
-        properties: {
-            name: { type: Type.STRING },
-            description: { type: Type.STRING },
-            stages: { type: Type.ARRAY, items: { type: Type.STRING } },
-            consciousnessAspects: { type: Type.ARRAY, items: { type: Type.STRING } }
-        },
-        required: ['name', 'description', 'stages', 'consciousnessAspects']
-    };
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      name: { type: Type.STRING },
+      description: { type: Type.STRING },
+      stages: { type: Type.ARRAY, items: { type: Type.STRING } },
+      consciousnessAspects: { type: Type.ARRAY, items: { type: Type.STRING } }
+    },
+    required: ['name', 'description', 'stages', 'consciousnessAspects']
+  };
 
-    return await callGrokThenGeminiJson(
-        'GenerateSpiritualPracticeStructure',
-        prompt,
-        'gemini-2.5-pro',
-        schema
-    );
+  return await callGrokThenGeminiJson(
+    'GenerateSpiritualPracticeStructure',
+    prompt,
+    'gemini-2.5-pro',
+    schema
+  );
 }
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash via Google API
 export async function refinePractice(name: string, description: string, why: string, howSteps: string[], timePerWeek: number, module: ModuleKey): Promise<string[]> {
-    const prompt = `A user has drafted a custom practice for the "${module}" module.
+  const prompt = `A user has drafted a custom practice for the "${module}" module.
 - Name: ${name}
 - Description: ${description}
 - Why: ${why}
@@ -1088,17 +1088,17 @@ Act as a practice design coach. Provide an array of 3 short, actionable suggesti
 Return a JSON array of strings.
 Return ONLY the JSON array.`;
 
-    const schema = {
-        type: Type.ARRAY,
-        items: { type: Type.STRING }
-    };
+  const schema = {
+    type: Type.ARRAY,
+    items: { type: Type.STRING }
+  };
 
-    return await callGrokThenGeminiJson<string[]>(
-        'RefinePractice',
-        prompt,
-        'gemini-2.5-flash',
-        schema
-    );
+  return await callGrokThenGeminiJson<string[]>(
+    'RefinePractice',
+    prompt,
+    'gemini-2.5-flash',
+    schema
+  );
 }
 
 /**
@@ -1183,11 +1183,14 @@ export async function detectPatternsAndSuggestShadowWork(
       schema
     );
 
-    if (!result || !result.detectedPattern || !result.shortSummary || !Array.isArray(result.suggestedShadowWork)) {
-        return null;
+    // Type assertion for the result
+    const typedResult = result as { detectedPattern?: string; shortSummary?: string; suggestedShadowWork?: Array<{ practiceId: string; rationale: string }> } | null;
+
+    if (!typedResult || !typedResult.detectedPattern || !typedResult.shortSummary || !Array.isArray(typedResult.suggestedShadowWork)) {
+      return null;
     }
 
-    const validSuggestions = result.suggestedShadowWork
+    const validSuggestions = typedResult.suggestedShadowWork
       .map((s: any) => {
         const normalizedPracticeId = s.practiceId?.toLowerCase().trim();
         const foundPractice = availableShadowPractices.find(p => p.id === normalizedPracticeId);
@@ -1208,10 +1211,10 @@ export async function detectPatternsAndSuggestShadowWork(
       id: `integrated-insight-${Date.now()}`,
       mindToolType,
       mindToolSessionId,
-      mindToolName: `${mindToolType} session on "${result.shortSummary.substring(0, 50)}${result.shortSummary.length > 50 ? '...' : ''}"`,
+      mindToolName: `${mindToolType} session on "${typedResult.shortSummary.substring(0, 50)}${typedResult.shortSummary.length > 50 ? '...' : ''}"`,
       mindToolReport: mindToolSessionReport,
-      mindToolShortSummary: result.shortSummary,
-      detectedPattern: result.detectedPattern,
+      mindToolShortSummary: typedResult.shortSummary,
+      detectedPattern: typedResult.detectedPattern,
       suggestedShadowWork: validSuggestions as IntegratedInsight['suggestedShadowWork'],
       suggestedNextSteps: [],
       dateCreated: new Date().toISOString(),
@@ -1233,31 +1236,31 @@ export async function analyzeKeganStage(responses: KeganResponse[]): Promise<{
   fullAnalysis: string;
 }> {
   const fallback: {
-      centerOfGravity: KeganStage;
-      confidence: 'Low' | 'Medium' | 'High';
-      domainVariation: Record<KeganDomain, KeganStage>;
-      developmentalEdge: string;
-      recommendations: string[];
-      fullAnalysis: string;
-    } = {
-      centerOfGravity: 'Self-Authoring Mind',
-      confidence: 'Low',
-      domainVariation: {
-        'Relationships': 'Self-Authoring Mind',
-        'Work & Purpose': 'Self-Authoring Mind',
-        'Values & Beliefs': 'Self-Authoring Mind',
-        'Conflict & Feedback': 'Self-Authoring Mind',
-        'Identity & Self': 'Self-Authoring Mind'
-      },
-      fullAnalysis: 'Analysis could not be completed. Please try again.',
-      developmentalEdge: 'Unable to determine at this time.',
-      recommendations: [
-        'Retake the assessment with more detailed responses',
-        'Work with the Subject-Object Explorer tool',
-        'Consider working with a developmental coach or therapist',
-        'Read "Immunity to Change" by Kegan & Lahey'
-      ]
-    };
+    centerOfGravity: KeganStage;
+    confidence: 'Low' | 'Medium' | 'High';
+    domainVariation: Record<KeganDomain, KeganStage>;
+    developmentalEdge: string;
+    recommendations: string[];
+    fullAnalysis: string;
+  } = {
+    centerOfGravity: 'Self-Authoring Mind',
+    confidence: 'Low',
+    domainVariation: {
+      'Relationships': 'Self-Authoring Mind',
+      'Work & Purpose': 'Self-Authoring Mind',
+      'Values & Beliefs': 'Self-Authoring Mind',
+      'Conflict & Feedback': 'Self-Authoring Mind',
+      'Identity & Self': 'Self-Authoring Mind'
+    },
+    fullAnalysis: 'Analysis could not be completed. Please try again.',
+    developmentalEdge: 'Unable to determine at this time.',
+    recommendations: [
+      'Retake the assessment with more detailed responses',
+      'Work with the Subject-Object Explorer tool',
+      'Consider working with a developmental coach or therapist',
+      'Read "Immunity to Change" by Kegan & Lahey'
+    ]
+  };
 
   const { data } = await ErrorHandler.wrapAsync(
     async () => {
@@ -1392,8 +1395,8 @@ export async function generateContradictionProbe(
 
   const analysisContext = assessmentSession.overallInterpretation
     ? `Center of Gravity: ${assessmentSession.overallInterpretation.centerOfGravity}\n` +
-      `Domain Variation: ${JSON.stringify(assessmentSession.overallInterpretation.domainVariation)}\n` +
-      `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
+    `Domain Variation: ${JSON.stringify(assessmentSession.overallInterpretation.domainVariation)}\n` +
+    `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
     : '';
 
   const prompt = `You are a skilled developmental interviewer trained in the Subject-Object Interview method. Your role is to probe for contradictions and nuances to reveal the boundaries of someone's meaning-making system.
@@ -1445,7 +1448,7 @@ export async function generateSubjectByObjectProbe(
 
   const analysisContext = assessmentSession.overallInterpretation
     ? `Center of Gravity: ${assessmentSession.overallInterpretation.centerOfGravity}\n` +
-      `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
+    `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
     : '';
 
   const prompt = `You are a skilled developmental interviewer. Your task is to help someone step back from what they are "subject to" (embedded in, fused with) and begin to see it as "object" (something they can observe and reflect on).
@@ -1504,8 +1507,8 @@ export async function generateAssumptionBoundaryProbe(
 
   const analysisContext = assessmentSession.overallInterpretation
     ? `Center of Gravity: ${assessmentSession.overallInterpretation.centerOfGravity}\n` +
-      `Developmental Edge: ${assessmentSession.overallInterpretation.developmentalEdge}\n` +
-      `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
+    `Developmental Edge: ${assessmentSession.overallInterpretation.developmentalEdge}\n` +
+    `Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
     : '';
 
   const prompt = `You are a skilled developmental interviewer specializing in uncovering "Big Assumptions" - the hidden beliefs that organize someone's current meaning-making system.
@@ -1653,7 +1656,7 @@ export async function generateProbeIntegratedInsights(
 
   const originalAnalysis = assessmentSession.overallInterpretation
     ? `Original Center of Gravity: ${assessmentSession.overallInterpretation.centerOfGravity}\n` +
-      `Original Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
+    `Original Analysis: ${assessmentSession.overallInterpretation.fullAnalysis}`
     : '';
 
   const prompt = `You are completing a developmental assessment that used interactive probing to test the boundaries of someone's meaning-making system.
@@ -1962,15 +1965,15 @@ Return ONLY valid JSON (no markdown, no code blocks):
           : ['Pattern identified across relationships'],
         reactiveSignatures: allReactions.length > 0
           ? Array.from(new Set(allReactions.map(r => {
-              // Extract main reactive signature from reaction text
-              if (r.toLowerCase().includes('withdraw')) return 'Withdrawal/Avoidance';
-              if (r.toLowerCase().includes('defend')) return 'Defensiveness';
-              if (r.toLowerCase().includes('please')) return 'People-pleasing';
-              if (r.toLowerCase().includes('collapse')) return 'Collapse/Shutdown';
-              if (r.toLowerCase().includes('control')) return 'Control/Dominance';
-              if (r.toLowerCase().includes('angry') || r.toLowerCase().includes('anger')) return 'Anger/Reactivity';
-              return 'Reactive Pattern';
-            })))
+            // Extract main reactive signature from reaction text
+            if (r.toLowerCase().includes('withdraw')) return 'Withdrawal/Avoidance';
+            if (r.toLowerCase().includes('defend')) return 'Defensiveness';
+            if (r.toLowerCase().includes('please')) return 'People-pleasing';
+            if (r.toLowerCase().includes('collapse')) return 'Collapse/Shutdown';
+            if (r.toLowerCase().includes('control')) return 'Control/Dominance';
+            if (r.toLowerCase().includes('angry') || r.toLowerCase().includes('anger')) return 'Anger/Reactivity';
+            return 'Reactive Pattern';
+          })))
           : ['Reactive patterns present across relationships'],
         relationshipSpecificPatterns: relationships.reduce((acc, r) => {
           if (r.type) {
@@ -2051,15 +2054,15 @@ Return ONLY the action suggestion as a string.`;
     // Fallback to original template behavior
     const templates = valueScore >= 7
       ? [
-          "Share one win in your next interaction",
-          "Amplify: Celebrate this alignment with someone close",
-          "Document what's working to reinforce it"
-        ]
+        "Share one win in your next interaction",
+        "Amplify: Celebrate this alignment with someone close",
+        "Document what's working to reinforce it"
+      ]
       : [
-          "Try a 5-min boundary: Delegate one task tomorrow",
-          "Identify one small shift you can make this week",
-          "Say 'no' to one request that doesn't align"
-        ];
+        "Try a 5-min boundary: Delegate one task tomorrow",
+        "Identify one small shift you can make this week",
+        "Say 'no' to one request that doesn't align"
+      ];
     return templates[Math.floor(Math.random() * templates.length)];
   }
 }
@@ -2330,3 +2333,94 @@ Be warm, encouraging, and specific to their attachment style.`;
     return `These practices support healing your ${attachmentStyle} attachment patterns by helping you develop a more secure nervous system and healthier relationship skills. Regular practice will help you feel safer in intimacy and more grounded in yourself.`;
   }
 }
+
+/**
+ * Get AI response for attachment exploration dialogue (Phase 3: AI Deepening)
+ * Provides conversational depth for exploring attachment patterns after assessment
+ */
+export async function getAttachmentExplorationResponse(
+  conversationHistory: Array<{ role: 'user' | 'bot'; text: string }>,
+  userMessage: string,
+  attachmentStyle: AttachmentStyle,
+  scores: { anxiety: number; avoidance: number }
+): Promise<{
+  message: string;
+  suggestedQuestions?: string[];
+}> {
+  const conversationContext = conversationHistory
+    .slice(-6) // Last 6 messages for context
+    .map(m => `${m.role === 'user' ? 'User' : 'Coach'}: ${m.text}`)
+    .join('\n');
+
+  const styleDescriptions = {
+    secure: 'comfortable with intimacy and independence, trusting of self and others',
+    anxious: 'sensitive to abandonment cues, seeking closeness and reassurance, may feel not enough',
+    avoidant: 'values independence highly, may suppress needs for connection, protective of autonomy',
+    fearful: 'oscillates between approach and avoidance, fears both abandonment and intimacy'
+  };
+
+  const prompt = `You are a compassionate attachment-aware coach helping someone understand their attachment patterns. You blend psychological insight with warmth.
+
+# Attachment Context
+Style: ${attachmentStyle} (${styleDescriptions[attachmentStyle]})
+Anxiety Score: ${scores.anxiety.toFixed(1)}/7 (${scores.anxiety < 3.5 ? 'low' : 'elevated'})
+Avoidance Score: ${scores.avoidance.toFixed(1)}/7 (${scores.avoidance < 3.5 ? 'low' : 'elevated'})
+
+# Conversation So Far
+${conversationContext || 'This is the start of the conversation.'}
+
+# User's Message
+${userMessage}
+
+# Your Task
+Respond with:
+1. A warm, insightful response (3-5 sentences) that:
+   - Acknowledges their experience
+   - Provides gentle psychoeducation about their attachment pattern
+   - Offers a reframe or perspective shift when helpful
+   - Stays curious and non-judgmental
+   - Uses phrases like "It makes sense that..." or "This pattern often develops when..."
+   
+2. If appropriate, suggest 1-2 follow-up questions they might explore
+
+Keep the tone warm, grounded, and empowering. Avoid clinical jargon. Help them feel understood.
+
+Return JSON:
+{
+  "message": "Your response",
+  "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
+}`;
+
+  try {
+    const schema = {
+      type: Type.OBJECT,
+      properties: {
+        message: { type: Type.STRING },
+        suggestedQuestions: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
+        }
+      },
+      required: ['message']
+    };
+
+    // PRIMARY: Grok 4.1 via OpenRouter
+    // FALLBACK: Gemini 2.5-flash-lite via Google API
+    return await callGrokThenGeminiJson(
+      'GetAttachmentExplorationResponse',
+      prompt,
+      'gemini-2.5-flash-lite',
+      schema
+    );
+  } catch (error) {
+    console.error('Error getting attachment exploration response:', error);
+    return {
+      message: "Thank you for sharing that. Your attachment patterns developed for good reasons—they were adaptive responses to your early environment. Would you like to explore what might have shaped these patterns, or how you notice them showing up in your life today?",
+      suggestedQuestions: [
+        "How do you notice this pattern in your current relationships?",
+        "What helps you feel safe when this pattern gets activated?"
+      ]
+    };
+  }
+}
+
