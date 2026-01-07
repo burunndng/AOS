@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "plugins": {
+    "frontend-design@claude-plugins-official": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-plugins-official/frontend-design/dbc4a7733cd4",
+        "version": "dbc4a7733cd4",
+        "installedAt": "2025-12-24T11:46:47.557Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "context7@claude-plugins-official": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-plugins-official/context7/dbc4a7733cd4",
+        "version": "dbc4a7733cd4",
+        "installedAt": "2025-12-24T11:46:57.366Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "github@claude-plugins-official": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-plugins-official/github/dbc4a7733cd4",
+        "version": "dbc4a7733cd4",
+        "installedAt": "2025-12-24T11:47:40.353Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "vercel@claude-plugins-official": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-plugins-official/vercel/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2025-12-24T12:52:00.267Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "ae067751b4f42c97d13054211657275029ca8b6d",
+        "isLocal": false,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "frontend-design@claude-code-plugins": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-code-plugins/frontend-design/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2025-12-25T23:03:29.912Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "d213a74fc8e3b6efded52729196e0c2d4c3abb3e",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "example-skills@anthropic-agent-skills": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/anthropic-agent-skills/example-skills/69c0b1a06741",
+        "version": "69c0b1a06741",
+        "installedAt": "2026-01-01T19:01:53.800Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "69c0b1a0674149f27b61b2635f935524b6add202",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "debugging-toolkit@claude-code-workflows": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-code-workflows/debugging-toolkit/1.2.0",
+        "version": "1.2.0",
+        "installedAt": "2026-01-03T09:08:10.677Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "playwright@claude-plugins-official": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-plugins-official/playwright/dbc4a7733cd4",
+        "version": "dbc4a7733cd4",
+        "installedAt": "2026-01-03T09:09:49.798Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "gemini-cli@claude-code-dev-workflows": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-code-dev-workflows/gemini-cli/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-01-06T10:50:25.245Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "13465b12e56f21f77cca1c56f184670c0d99a2d0",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "vibe-coder@vibe-coder": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/vibe-coder/vibe-coder/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-01-06T10:50:25.245Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "b8b810407b5a31aea2acc8f84a5131e3f6f86f73",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ],
+    "frontend-mobile-development@claude-code-workflows": [
+      {
+        "scope": "project",
+        "installPath": "/home/trip/.claude/plugins/cache/claude-code-workflows/frontend-mobile-development/1.2.1",
+        "version": "1.2.1",
+        "installedAt": "2026-01-06T10:52:10.386Z",
+        "lastUpdated": "2026-01-06T10:52:10.386Z",
+        "gitCommitSha": "158dafddcb0125a67fd3f0598375deb6caee13f9",
+        "isLocal": true,
+        "projectPath": "/home/trip"
+      }
+    ]
+  }
+}
