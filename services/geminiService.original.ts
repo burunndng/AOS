@@ -123,16 +123,14 @@ async function callGeminiFallback(
   maxTokens: number = 2000
 ): Promise<string> {
   try {
-    if (!ai) {
-      throw new Error('Gemini API not initialized - API key not configured');
-    }
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-    });
-    return response.text || '';
+    // Redirect all Gemini fallbacks through OpenRouter
+    const openRouterModel = model.includes('gemini')
+      ? `google/${model.replace('gemini-2.5-flash-lite', 'gemini-2.5-flash-lite:free')}`
+      : model;
+
+    return await callOpenRouterFallback(prompt, maxTokens);
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -1760,7 +1758,8 @@ Be specific and reference actual content from their responses. The probes should
 export async function getRelationalPatternResponse(
   conversationContext: string,
   userMessage: string,
-  exploredRelationships: RelationshipContext[]
+  exploredRelationships: RelationshipContext[],
+  insightContext?: IntegratedInsight | null
 ): Promise<{
   message: string;
   extractedRelationship?: RelationshipContext;
@@ -1785,6 +1784,19 @@ ${exploredRelationships.map((r, i) => `${i + 1}. ${r.type}: ${r.pattern || 'In p
 - Look for reactivity: withdrawal, anger, people-pleasing, defensiveness, collapse, controlling behavior
 - Be curious, not judgmental
 - Keep responses conversational and under 4 sentences
+
+${insightContext ? `
+# IMPORTANT CONTEXT (from Intelligence Hub)
+The user is starting this session based on an insight:
+- Pattern: "${insightContext.detectedPattern}"
+- Summary: ${insightContext.mindToolShortSummary}
+- Origin: ${insightContext.mindToolType}
+
+Explicitly acknowledge this pattern in your opening/first response if the conversation is just beginning.
+` : conversationContext === '' ? `
+# STANDALONE SESSION
+This is a fresh session with no prior context. Do NOT reference any external patterns or insights. Start by asking: "What relationship dynamic is on your mind today?"
+` : ''}
 
 # Instructions
 1. Respond to their message
@@ -1859,11 +1871,11 @@ export async function analyzeRelationalPatterns(
 }> {
   // Build relationship context from both structured data and conversation
   const relationshipSummaries = relationships.map((r, i) => `
-${i + 1}. **${r.type}**${r.personDescription ? ` (${r.personDescription})` : ''}
-   - Trigger: ${r.triggerSituation || 'Not captured'}
-   - Reaction: ${r.yourReaction || 'Not captured'}
-   - Fear/Need: ${r.underlyingFear || 'Not captured'}
-   - Pattern: ${r.pattern || 'Not captured'}
+${i + 1}. **${r.type}** ${r.personDescription ? ` (${r.personDescription})` : ''}
+  - Trigger: ${r.triggerSituation || 'Not captured'}
+  - Reaction: ${r.yourReaction || 'Not captured'}
+  - Fear / Need: ${r.underlyingFear || 'Not captured'}
+  - Pattern: ${r.pattern || 'Not captured'}
 `).join('\n');
 
   // Include relevant conversation excerpts for additional context
@@ -1884,7 +1896,7 @@ ${conversationContext}
 # Your Analysis Task
 
 Analyze the patterns for:
-1. **Core patterns** - Recurring themes/beliefs that show up across different relationships (2-3 key patterns)
+1. **Core patterns** - Recurring themes / beliefs that show up across different relationships (2-3 key patterns)
 2. **Reactive signatures** - HOW the person reacts when triggered (e.g., withdraws, gets defensive, people-pleases, collapses, controls, etc.) - list 3-5 signature reactions
 3. **Relationship-specific patterns** - Different ways these show up in different contexts
 4. **Developmental hypothesis** - What early experiences might have shaped these patterns? (Early attachment, family dynamics, trauma, cultural messaging, etc.)
@@ -2019,29 +2031,29 @@ export async function generateRoleActionSuggestion(
   const prompt = `You are an integral life coach helping someone align their roles with their deeper values.
 
 # Role Context
-- Role: ${roleName}
-- Why they have this role: ${why}
-- Core goal: ${goal}
-- Value alignment score: ${valueScore}/10
-- Why that score: ${valueNote}
+    - Role: ${roleName}
+  - Why they have this role: ${why}
+  - Core goal: ${goal}
+  - Value alignment score: ${valueScore}/10
+    - Why that score: ${valueNote}
 ${shadowNudge ? `- Shadow work note: ${shadowNudge}` : ''}
 
 # Your Task
 Generate ONE specific, actionable, personalized suggestion for this person to either:
-- If score >= 7: Amplify and celebrate this alignment
-- If score < 7: Make a small shift to increase alignment
+    - If score >= 7: Amplify and celebrate this alignment
+      - If score < 7: Make a small shift to increase alignment
 
-Requirements:
-- Be specific to THEIR role and context (not generic)
-- Make it small and achievable (can be done this week)
-- Frame it positively and encouragingly
-- Keep it to one sentence
-- Start with an action verb
+  Requirements:
+  - Be specific to THEIR role and context(not generic)
+    - Make it small and achievable(can be done this week)
+      - Frame it positively and encouragingly
+        - Keep it to one sentence
+          - Start with an action verb
 
 Examples of good suggestions:
-- "Schedule a 15-minute coffee chat with your team to share one win from this role"
-- "Identify one task this week that doesn't align with your core goal and delegate it"
-- "Write down three ways this role connects to your deeper values and place it where you'll see it daily"
+  - "Schedule a 15-minute coffee chat with your team to share one win from this role"
+    - "Identify one task this week that doesn't align with your core goal and delegate it"
+    - "Write down three ways this role connects to your deeper values and place it where you'll see it daily"
 
 Return ONLY the action suggestion as a string.`;
 
@@ -2080,27 +2092,27 @@ export async function analyzeRoleAlignment(
   const prompt = `You are an integral coach analyzing how someone's role aligns with their values.
 
 # Role
-- Name: ${roleName}
-- Why they have it: ${why}
-- Core goal: ${goal}
-- Alignment score: ${valueScore}/10
-- Why that score: ${valueNote}
+    - Name: ${roleName}
+  - Why they have it: ${why}
+  - Core goal: ${goal}
+  - Alignment score: ${valueScore}/10
+    - Why that score: ${valueNote}
 
 # Your Task
-Provide:
-1. A brief insight (1-2 sentences) about what this alignment pattern reveals
-2. A probing question (1 sentence) to deepen their reflection
+  Provide:
+  1. A brief insight(1 - 2 sentences) about what this alignment pattern reveals
+  2. A probing question(1 sentence) to deepen their reflection
 
 Focus on:
-- What the score reveals about their relationship to this role
-- Any tension between the goal and the alignment
-- Opportunities for growth or celebration
+  - What the score reveals about their relationship to this role
+    - Any tension between the goal and the alignment
+      - Opportunities for growth or celebration
 
 Return a JSON object:
-{
-  "insight": "Your observation about the alignment pattern",
-  "question": "A question to deepen reflection"
-}`;
+  {
+    "insight": "Your observation about the alignment pattern",
+      "question": "A question to deepen reflection"
+  } `;
 
   try {
     const schema = {
@@ -2140,20 +2152,20 @@ export async function generateShadowWorkInsight(
   const prompt = `You are a depth psychologist helping someone explore shadow material in a role that doesn't align with their values.
 
 # Role Context
-- Role: ${roleName}
-- Alignment score: ${valueScore}/10 (low alignment)
-- Why that score: ${valueNote}
+    - Role: ${roleName}
+  - Alignment score: ${valueScore}/10 (low alignment)
+    - Why that score: ${valueNote}
 
 # Your Task
-Generate ONE insightful, compassionate prompt (2 sentences max) that helps them explore what might be underneath this misalignment.
+Generate ONE insightful, compassionate prompt(2 sentences max) that helps them explore what might be underneath this misalignment.
 
-Consider:
-- What might they be avoiding?
-- What need might this role be meeting (even if unconsciously)?
-- What pattern from the past might be playing out?
-- What would it cost them to let go or transform this role?
+    Consider:
+  - What might they be avoiding ?
+    - What need might this role be meeting(even if unconsciously)?
+      - What pattern from the past might be playing out ?
+        - What would it cost them to let go or transform this role ?
 
-Be gentle but direct. Use curious language ("I wonder if...", "What if...").
+          Be gentle but direct.Use curious language("I wonder if...", "What if...").
 
 Return ONLY the insight as a string.`;
 
@@ -2186,13 +2198,13 @@ export async function generateIntegralReflection(
   recommendations: string[];
 }> {
   const rolesContext = roles.map((r, i) => `
-${i + 1}. **${r.name}** (Alignment: ${r.valueScore}/10)
-   - Why: ${r.why}
-   - Goal: ${r.goal}
-   - Alignment note: ${r.valueNote}
+${i + 1}. ** ${r.name}** (Alignment: ${r.valueScore}/10)
+  - Why: ${r.why}
+  - Goal: ${r.goal}
+  - Alignment note: ${r.valueNote}
    ${r.shadowNudge ? `- Shadow note: ${r.shadowNudge}` : ''}
    ${r.action ? `- Action: ${r.action}` : ''}
-`).join('\n');
+  `).join('\n');
 
   const prompt = `You are an integral coach analyzing someone's role ecosystem through the AQAL framework (I, We, It, Its quadrants).
 
@@ -2203,21 +2215,21 @@ ${rolesContext}
 
 Provide an integral analysis:
 
-1. **Integral Insight** (2-3 sentences): What patterns do you see across their roles? How do the high and low scoring roles relate? What does their role ecosystem reveal about their current life structure?
+  1. ** Integral Insight ** (2 - 3 sentences): What patterns do you see across their roles ? How do the high and low scoring roles relate ? What does their role ecosystem reveal about their current life structure ?
 
-2. **Quadrant Connections** (2-3 sentences): How do these Its-quadrant roles (external roles in systems) connect to:
-   - I (interior individual): their inner experience, values, consciousness
-   - We (interior collective): their relationships, culture, sense of belonging
-   - It (exterior individual): their behaviors, practices, health
+    2. ** Quadrant Connections ** (2 - 3 sentences): How do these Its - quadrant roles(external roles in systems) connect to:
+  - I(interior individual): their inner experience, values, consciousness
+    - We(interior collective): their relationships, culture, sense of belonging
+      - It(exterior individual): their behaviors, practices, health
 
-3. **Recommendations** (3-4 specific suggestions): What would create more balance and integration across quadrants?
+  3. ** Recommendations ** (3 - 4 specific suggestions): What would create more balance and integration across quadrants ?
 
-Return JSON:
-{
-  "integralInsight": "Pattern analysis across roles",
-  "quadrantConnections": "How roles connect to I, We, It quadrants",
-  "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
-}`;
+    Return JSON:
+  {
+    "integralInsight": "Pattern analysis across roles",
+      "quadrantConnections": "How roles connect to I, We, It quadrants",
+        "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
+  } `;
 
   try {
     const schema = {
@@ -2266,7 +2278,7 @@ export async function detectAttachmentStyle(
   }
 
   const contextSummary = relationshipContexts.map(ctx =>
-    `Type: ${ctx.type}, Fear: ${ctx.underlyingFear || 'N/A'}, Pattern: ${ctx.pattern || 'N/A'}`
+    `Type: ${ctx.type}, Fear: ${ctx.underlyingFear || 'N/A'}, Pattern: ${ctx.pattern || 'N/A'} `
   ).join('\n');
 
   const prompt = `Based on these relationship patterns, determine the person's primary attachment style. Return ONLY the style name: "secure", "anxious", "avoidant", or "fearful".
@@ -2274,11 +2286,11 @@ export async function detectAttachmentStyle(
 Relationship Contexts:
 ${contextSummary}
 
-Analysis: Look for:
-- Secure: Comfortable with intimacy, healthy boundaries, direct conflict management
-- Anxious: Fears abandonment, seeks reassurance, over-focuses on relationships
-- Avoidant: Values independence, distances from emotional intimacy, suppresses feelings
-- Fearful: Oscillates between clinging and withdrawing, fear and shame present
+  Analysis: Look for:
+    - Secure: Comfortable with intimacy, healthy boundaries, direct conflict management
+      - Anxious: Fears abandonment, seeks reassurance, over - focuses on relationships
+        - Avoidant: Values independence, distances from emotional intimacy, suppresses feelings
+          - Fearful: Oscillates between clinging and withdrawing, fear and shame present
 
 Return only one word: secure | anxious | avoidant | fearful`;
 
@@ -2310,17 +2322,17 @@ export async function explainAttachmentPractices(
     .filter(Boolean);
 
   const practicesInfo = selectedPractices
-    .map((p: any) => `- ${p.name}: ${p.description}`)
+    .map((p: any) => `- ${p.name}: ${p.description} `)
     .join('\n');
 
-  const prompt = `You are a somatic psychology expert. A person with ${attachmentStyle} attachment style is exploring these practices:
+  const prompt = `You are a somatic psychology expert.A person with ${attachmentStyle} attachment style is exploring these practices:
 
 ${practicesInfo}
 
-Explain in 2-3 sentences why these specific practices help heal ${attachmentStyle} attachment patterns. Focus on:
-1. How each practice addresses their specific attachment wound
-2. The mechanism of change (what shifts in their nervous system/mind)
-3. How they'll feel different as they practice
+  Explain in 2 - 3 sentences why these specific practices help heal ${attachmentStyle} attachment patterns.Focus on:
+  1. How each practice addresses their specific attachment wound
+  2. The mechanism of change(what shifts in their nervous system / mind)
+  3. How they'll feel different as they practice
 
 Be warm, encouraging, and specific to their attachment style.`;
 
@@ -2330,7 +2342,7 @@ Be warm, encouraging, and specific to their attachment style.`;
     return await generateText(prompt);
   } catch (error) {
     console.error('Error explaining attachment practices:', error);
-    return `These practices support healing your ${attachmentStyle} attachment patterns by helping you develop a more secure nervous system and healthier relationship skills. Regular practice will help you feel safer in intimacy and more grounded in yourself.`;
+    return `These practices support healing your ${attachmentStyle} attachment patterns by helping you develop a more secure nervous system and healthier relationship skills.Regular practice will help you feel safer in intimacy and more grounded in yourself.`;
   }
 }
 
@@ -2349,7 +2361,7 @@ export async function getAttachmentExplorationResponse(
 }> {
   const conversationContext = conversationHistory
     .slice(-6) // Last 6 messages for context
-    .map(m => `${m.role === 'user' ? 'User' : 'Coach'}: ${m.text}`)
+    .map(m => `${m.role === 'user' ? 'User' : 'Coach'}: ${m.text} `)
     .join('\n');
 
   const styleDescriptions = {
@@ -2359,10 +2371,10 @@ export async function getAttachmentExplorationResponse(
     fearful: 'oscillates between approach and avoidance, fears both abandonment and intimacy'
   };
 
-  const prompt = `You are a compassionate attachment-aware coach helping someone understand their attachment patterns. You blend psychological insight with warmth.
+  const prompt = `You are a compassionate attachment - aware coach helping someone understand their attachment patterns.You blend psychological insight with warmth.
 
 # Attachment Context
-Style: ${attachmentStyle} (${styleDescriptions[attachmentStyle]})
+  Style: ${attachmentStyle} (${styleDescriptions[attachmentStyle]})
 Anxiety Score: ${scores.anxiety.toFixed(1)}/7 (${scores.anxiety < 3.5 ? 'low' : 'elevated'})
 Avoidance Score: ${scores.avoidance.toFixed(1)}/7 (${scores.avoidance < 3.5 ? 'low' : 'elevated'})
 
@@ -2374,22 +2386,22 @@ ${userMessage}
 
 # Your Task
 Respond with:
-1. A warm, insightful response (3-5 sentences) that:
-   - Acknowledges their experience
-   - Provides gentle psychoeducation about their attachment pattern
-   - Offers a reframe or perspective shift when helpful
-   - Stays curious and non-judgmental
-   - Uses phrases like "It makes sense that..." or "This pattern often develops when..."
-   
-2. If appropriate, suggest 1-2 follow-up questions they might explore
+  1. A warm, insightful response(3 - 5 sentences) that:
+  - Acknowledges their experience
+    - Provides gentle psychoeducation about their attachment pattern
+      - Offers a reframe or perspective shift when helpful
+        - Stays curious and non - judgmental
+          - Uses phrases like "It makes sense that..." or "This pattern often develops when..."
 
-Keep the tone warm, grounded, and empowering. Avoid clinical jargon. Help them feel understood.
+  2. If appropriate, suggest 1 - 2 follow - up questions they might explore
+
+Keep the tone warm, grounded, and empowering.Avoid clinical jargon.Help them feel understood.
 
 Return JSON:
-{
-  "message": "Your response",
-  "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
-}`;
+  {
+    "message": "Your response",
+      "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
+  } `;
 
   try {
     const schema = {

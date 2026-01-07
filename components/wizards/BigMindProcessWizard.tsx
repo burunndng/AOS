@@ -135,6 +135,7 @@ export default function BigMindProcessWizard({
       activeVoice: selectedVoice,
       voices: session.voices || [],
       provider: selectedProvider,
+      insightContext,
       onStreamChunk: (chunk) => {
         streamedText += chunk;
         // Update the UI with streaming chunks
@@ -306,11 +307,10 @@ export default function BigMindProcessWizard({
                   <div
                     key={voice.id}
                     onClick={() => setSelectedVoice(voice.name)}
-                    className={`p-3 rounded-md border cursor-pointer transition ${
-                      selectedVoice === voice.name
+                    className={`p-3 rounded-md border cursor-pointer transition ${selectedVoice === voice.name
                         ? 'border-amber-400 bg-amber-400/10'
                         : 'border-neutral-600 bg-neutral-700/30 hover:border-neutral-500'
-                    }`}
+                      }`}
                   >
                     <div className="font-semibold text-slate-100">{voice.name}</div>
                     {voice.description && <div className="text-sm text-slate-400">{voice.description}</div>}
@@ -358,7 +358,7 @@ export default function BigMindProcessWizard({
                   Using {selectedProvider === 'groq' ? 'Groq' : 'Google'} AI
                 </div>
               </div>
-              
+
               {(session.messages || []).length === 0 ? (
                 <p className="text-slate-400 text-center py-8">
                   Start the conversation by sharing what's alive for you...
@@ -370,11 +370,10 @@ export default function BigMindProcessWizard({
                     className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                        msg.role === 'user'
+                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${msg.role === 'user'
                           ? 'bg-amber-600/40 border border-amber-500/50 text-slate-100'
                           : 'bg-neutral-700/60 border border-neutral-600 text-slate-200'
-                      }`}
+                        }`}
                     >
                       {msg.voiceName && msg.role === 'user' && (
                         <div className="text-xs text-slate-400 mb-1">As: {msg.voiceName}</div>
@@ -546,13 +545,12 @@ export default function BigMindProcessWizard({
                     key={provider}
                     onClick={() => available && setSelectedProvider(provider)}
                     disabled={!available}
-                    className={`px-3 py-1 rounded text-sm font-medium transition ${
-                      selectedProvider === provider
+                    className={`px-3 py-1 rounded text-sm font-medium transition ${selectedProvider === provider
                         ? 'bg-amber-500 text-slate-900'
                         : available
-                        ? 'bg-neutral-600 text-slate-200 hover:bg-neutral-500'
-                        : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
-                    }`}
+                          ? 'bg-neutral-600 text-slate-200 hover:bg-neutral-500'
+                          : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
+                      }`}
                     title={error || `${provider === 'groq' ? 'Fast streaming responses' : 'Google AI'}`}
                   >
                     <span className="flex items-center gap-1">
@@ -577,15 +575,14 @@ export default function BigMindProcessWizard({
               <button
                 onClick={() => handleNavigateToStage(idx)}
                 disabled={idx > currentStageIndex && idx !== currentStageIndex + 1}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition ${
-                  idx === currentStageIndex
+                className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition ${idx === currentStageIndex
                     ? 'bg-amber-500/30 border border-amber-400 text-amber-200'
                     : idx < currentStageIndex
-                    ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
-                    : idx === currentStageIndex + 1
-                    ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
-                    : 'bg-neutral-900/50 border border-neutral-700 text-slate-500 cursor-not-allowed'
-                }`}
+                      ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
+                      : idx === currentStageIndex + 1
+                        ? 'bg-neutral-700/50 border border-neutral-600 text-slate-300 hover:border-neutral-500 cursor-pointer'
+                        : 'bg-neutral-900/50 border border-neutral-700 text-slate-500 cursor-not-allowed'
+                  }`}
               >
                 {STAGE_LABELS[stage]}
               </button>
