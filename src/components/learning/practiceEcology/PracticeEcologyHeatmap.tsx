@@ -40,9 +40,9 @@ const MAX_INTENSITY = 5;
 const getIntensityStyles = (intensity: number, isSelected: boolean, isHovered: boolean) => {
   const baseOpacity = intensity === 0 ? 0.05 : 0.15 + (intensity / MAX_INTENSITY) * 0.6;
   const glowIntensity = intensity === 0 ? 0 : Math.min(intensity * 4, 16);
-  
+
   return {
-    backgroundColor: intensity === 0 
+    backgroundColor: intensity === 0
       ? 'rgba(30, 41, 59, 0.4)' // slate-800/40 for empty
       : `rgba(16, 185, 129, ${baseOpacity})`, // emerald-500
     boxShadow: isSelected
@@ -174,181 +174,180 @@ export const PracticeEcologyHeatmap: React.FC<PracticeEcologyHeatmapProps> = ({
           <rect width="100%" height="100%" fill="url(#ecology-grid)" />
         </svg>
         {/* Soft radial glow from center */}
-        <div 
-          className="absolute inset-0" 
+        <div
+          className="absolute inset-0"
           style={{ background: 'radial-gradient(circle at center, rgba(6, 78, 59, 0.1), transparent 70%)' }}
         />
       </div>
 
       {/* Main content */}
       <div className="relative p-5 border border-emerald-500/20 rounded-2xl backdrop-blur-sm">
-        <div
-          role="grid"
-          aria-rowcount={practices.length + 1}
-          aria-colcount={quadrants.length + 1}
-          className="min-w-[600px]"
-        >
-          {/* Header row with quadrant badges */}
-          <div role="row" className="grid gap-3 pb-4" style={{ gridTemplateColumns }}>
-            <div role="columnheader" className="flex items-end px-3 pb-2">
-              <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Practices</span>
-            </div>
-            {quadrants.map((quadrant) => {
-              const accent = quadrantAccents[quadrant.id];
-              return (
-                <div
-                  key={quadrant.id}
-                  role="columnheader"
-                  className="flex flex-col items-center"
-                >
-                  <div 
-                    className={`w-full flex items-center justify-center gap-2 rounded-xl border ${accent.border} bg-slate-900/60 backdrop-blur-sm py-2.5 px-3`}
-                  >
-                    <span className={`w-2 h-2 rounded-full ${accent.dot}`} aria-hidden="true" />
-                    <span className="text-sm font-bold text-white tracking-wide">{quadrant.label}</span>
-                  </div>
-                  <span className="text-[10px] text-slate-500 mt-1.5 text-center leading-tight">
-                    {accent.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Body - practice rows */}
-          <div className="space-y-2">
-            {practices.map((practice, practiceIndex) => {
-              const isSelectedRow = practice.id === selectedPracticeId;
-              const primaryAccent = quadrantAccents[practice.primaryQuadrant];
-
-              return (
-                <div
-                  key={practice.id}
-                  role="row"
-                  className={`grid gap-3 items-stretch transition-all duration-200 ${
-                    isSelectedRow ? 'scale-[1.01]' : ''
-                  }`}
-                  style={{ gridTemplateColumns }}
-                >
-                  {/* Practice name cell with primary quadrant indicator */}
+        {/* Scrollable matrix container */}
+        <div className="overflow-x-auto">
+          <div
+            role="grid"
+            aria-rowcount={practices.length + 1}
+            aria-colcount={quadrants.length + 1}
+            className="min-w-[600px]"
+          >
+            {/* Header row with quadrant badges */}
+            <div role="row" className="grid gap-3 pb-4" style={{ gridTemplateColumns }}>
+              <div role="columnheader" className="flex items-end px-3 pb-2">
+                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Practices</span>
+              </div>
+              {quadrants.map((quadrant) => {
+                const accent = quadrantAccents[quadrant.id];
+                return (
                   <div
-                    role="rowheader"
-                    className={`group px-4 py-3.5 rounded-xl border transition-all duration-200 ${
-                      isSelectedRow
+                    key={quadrant.id}
+                    role="columnheader"
+                    className="flex flex-col items-center"
+                  >
+                    <div
+                      className={`w-full flex items-center justify-center gap-2 rounded-xl border ${accent.border} bg-slate-900/60 backdrop-blur-sm py-2.5 px-3`}
+                    >
+                      <span className={`w-2 h-2 rounded-full ${accent.dot}`} aria-hidden="true" />
+                      <span className="text-sm font-bold text-white tracking-wide">{quadrant.label}</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 mt-1.5 text-center leading-tight">
+                      {accent.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Body - practice rows */}
+            <div className="space-y-2">
+              {practices.map((practice, practiceIndex) => {
+                const isSelectedRow = practice.id === selectedPracticeId;
+                const primaryAccent = quadrantAccents[practice.primaryQuadrant];
+
+                return (
+                  <div
+                    key={practice.id}
+                    role="row"
+                    className={`grid gap-3 items-stretch transition-all duration-200 ${isSelectedRow ? 'scale-[1.01]' : ''
+                      }`}
+                    style={{ gridTemplateColumns }}
+                  >
+                    {/* Practice name cell with primary quadrant indicator */}
+                    <div
+                      role="rowheader"
+                      className={`group px-4 py-3.5 rounded-xl border transition-all duration-200 ${isSelectedRow
                         ? 'border-emerald-500/40 bg-emerald-950/30'
                         : 'border-slate-800/60 bg-slate-900/40 hover:border-slate-700/60'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="leading-snug text-sm font-semibold text-white">
-                        {practice.name}
+                        }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="leading-snug text-sm font-semibold text-white">
+                          {practice.name}
+                        </div>
+                        <span
+                          className={`w-2 h-2 rounded-full ${primaryAccent.dot} shrink-0 mt-1`}
+                          title={`Primary: ${practice.primaryQuadrant}`}
+                        />
                       </div>
-                      <span 
-                        className={`w-2 h-2 rounded-full ${primaryAccent.dot} shrink-0 mt-1`}
-                        title={`Primary: ${practice.primaryQuadrant}`}
-                      />
+                      <div className="flex items-center gap-1.5 mt-2">
+                        {practice.tags.slice(0, 2).map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800/60 text-slate-400"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-2">
-                      {practice.tags.slice(0, 2).map((tag) => (
-                        <span 
-                          key={tag} 
-                          className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800/60 text-slate-400"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
 
-                  {/* Intensity cells */}
-                  {quadrants.map((quadrant, quadrantIndex) => {
-                    const effect = practice.effects[quadrant.id];
-                    const intensity = timeHorizon === 'shortTerm' ? effect.shortTerm : effect.longTerm;
-                    const isSelectedCell = practice.id === selectedPracticeId && quadrant.id === selectedQuadrantId;
-                    const cellKey = `${practice.id}:${quadrant.id}`;
-                    const isHovered = hoveredCell === cellKey;
+                    {/* Intensity cells */}
+                    {quadrants.map((quadrant, quadrantIndex) => {
+                      const effect = practice.effects[quadrant.id];
+                      const intensity = timeHorizon === 'shortTerm' ? effect.shortTerm : effect.longTerm;
+                      const isSelectedCell = practice.id === selectedPracticeId && quadrant.id === selectedQuadrantId;
+                      const cellKey = `${practice.id}:${quadrant.id}`;
+                      const isHovered = hoveredCell === cellKey;
 
-                    const intensityStyles = getIntensityStyles(intensity, isSelectedCell, isHovered);
+                      const intensityStyles = getIntensityStyles(intensity, isSelectedCell, isHovered);
 
-                    return (
-                      <button
-                        key={quadrant.id}
-                        ref={(node) => {
-                          cellRefMap.current[cellKey] = node;
-                        }}
-                        type="button"
-                        role="gridcell"
-                        aria-selected={isSelectedCell}
-                        aria-label={`${practice.name} — ${quadrant.label} — ${
-                          timeHorizon === 'shortTerm' ? 'short-term' : 'long-term'
-                        } intensity ${intensity} of ${MAX_INTENSITY}`}
-                        tabIndex={isSelectedCell ? 0 : -1}
-                        onClick={() => onSelectCell(practice.id, quadrant.id)}
-                        onKeyDown={(e) => handleCellKeyDown(e, practiceIndex, quadrantIndex)}
-                        onMouseEnter={(e) => {
-                          setHoveredCell(cellKey);
-                          showTooltip(
-                            e.currentTarget,
-                            `${practice.name} • ${quadrant.label}`,
-                            `${effect.summary} (Short ${effect.shortTerm}/5 • Long ${effect.longTerm}/5)`
-                          );
-                        }}
-                        onMouseLeave={() => {
-                          setHoveredCell(null);
-                          hideTooltip();
-                        }}
-                        onFocus={(e) => {
-                          showTooltip(
-                            e.currentTarget,
-                            `${practice.name} • ${quadrant.label}`,
-                            `${effect.summary} (Short ${effect.shortTerm}/5 • Long ${effect.longTerm}/5)`
-                          );
-                        }}
-                        onBlur={hideTooltip}
-                        className={`relative rounded-xl border transition-all duration-300 ease-out overflow-hidden 
+                      return (
+                        <button
+                          key={quadrant.id}
+                          ref={(node) => {
+                            cellRefMap.current[cellKey] = node;
+                          }}
+                          type="button"
+                          role="gridcell"
+                          aria-selected={isSelectedCell}
+                          aria-label={`${practice.name} — ${quadrant.label} — ${timeHorizon === 'shortTerm' ? 'short-term' : 'long-term'
+                            } intensity ${intensity} of ${MAX_INTENSITY}`}
+                          tabIndex={isSelectedCell ? 0 : -1}
+                          onClick={() => onSelectCell(practice.id, quadrant.id)}
+                          onKeyDown={(e) => handleCellKeyDown(e, practiceIndex, quadrantIndex)}
+                          onMouseEnter={(e) => {
+                            setHoveredCell(cellKey);
+                            showTooltip(
+                              e.currentTarget,
+                              `${practice.name} • ${quadrant.label}`,
+                              `${effect.summary} (Short ${effect.shortTerm}/5 • Long ${effect.longTerm}/5)`
+                            );
+                          }}
+                          onMouseLeave={() => {
+                            setHoveredCell(null);
+                            hideTooltip();
+                          }}
+                          onFocus={(e) => {
+                            showTooltip(
+                              e.currentTarget,
+                              `${practice.name} • ${quadrant.label}`,
+                              `${effect.summary} (Short ${effect.shortTerm}/5 • Long ${effect.longTerm}/5)`
+                            );
+                          }}
+                          onBlur={hideTooltip}
+                          className={`relative rounded-xl border transition-all duration-300 ease-out overflow-hidden 
                           focus:outline-none focus:ring-2 focus:ring-emerald-400/60 focus:ring-offset-2 focus:ring-offset-slate-950
                           ${isSelectedCell
-                            ? 'border-emerald-400/60 scale-105 z-10'
-                            : 'border-slate-700/40 hover:border-emerald-500/30 hover:scale-[1.02]'
-                          }`}
-                        style={intensityStyles}
-                      >
-                        {/* Inner radial glow for "living node" effect */}
-                        {intensity > 0 && (
-                          <div 
-                            className="absolute inset-0"
-                            style={{ 
-                              background: 'radial-gradient(circle at center, rgba(52, 211, 153, 0.2), transparent 70%)',
-                              opacity: intensity / MAX_INTENSITY 
-                            }}
-                          />
-                        )}
-                        
-                        {/* Intensity number */}
-                        <div className="relative h-full w-full flex items-center justify-center py-4">
-                          <span 
-                            className={`text-sm font-mono font-bold transition-colors duration-200 ${
-                              intensity === 0 
-                                ? 'text-slate-600' 
-                                : isSelectedCell 
-                                  ? 'text-emerald-200' 
-                                  : 'text-emerald-100/90'
+                              ? 'border-emerald-400/60 scale-105 z-10'
+                              : 'border-slate-700/40 hover:border-emerald-500/30 hover:scale-[1.02]'
                             }`}
-                          >
-                            {intensity}
-                          </span>
-                        </div>
+                          style={intensityStyles}
+                        >
+                          {/* Inner radial glow for "living node" effect */}
+                          {intensity > 0 && (
+                            <div
+                              className="absolute inset-0"
+                              style={{
+                                background: 'radial-gradient(circle at center, rgba(52, 211, 153, 0.2), transparent 70%)',
+                                opacity: intensity / MAX_INTENSITY
+                              }}
+                            />
+                          )}
 
-                        {/* Subtle pulse animation for high-intensity selected cells */}
-                        {isSelectedCell && intensity >= 4 && (
-                          <div className="absolute inset-0 rounded-xl animate-pulse bg-emerald-400/10" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                          {/* Intensity number */}
+                          <div className="relative h-full w-full flex items-center justify-center py-4">
+                            <span
+                              className={`text-sm font-mono font-bold transition-colors duration-200 ${intensity === 0
+                                ? 'text-slate-600'
+                                : isSelectedCell
+                                  ? 'text-emerald-200'
+                                  : 'text-emerald-100/90'
+                                }`}
+                            >
+                              {intensity}
+                            </span>
+                          </div>
+
+                          {/* Subtle pulse animation for high-intensity selected cells */}
+                          {isSelectedCell && intensity >= 4 && (
+                            <div className="absolute inset-0 rounded-xl animate-pulse bg-emerald-400/10" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
