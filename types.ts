@@ -91,6 +91,7 @@ export type ActiveTab =
   | 'metamodern-bridge'
   | 'practice-ecology'
   | 'framework-encyclopedia'
+  | 'tools'
   | 'mind-tools'
   | 'shadow-tools'
   | 'body-tools'
@@ -2114,7 +2115,7 @@ export interface ModeProfile {
   };
   overallBalance: string;
   developmentalRecommendations: string[];
-  
+
   // Legacy/Alternate fields
   categoryBreakdown: {       // Scores by mode category
     child: number;
