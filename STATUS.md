@@ -17,11 +17,17 @@
 
 ## 🚀 CURRENT: Navigation Architecture (Next Up)
 
-### Priority #1: Fix Navigation Architecture (PENDING)
-- **Status:** Planning phase
-- **Issue:** 17 tabs create cognitive overload; unusable on mobile
-- **Solution:** Bottom tab bar (5-6 primary) + collapsible drawer for secondary tabs
-- **Impact:** Improves discoverability, UX, and Core Web Vitals (LCP/CLS)
+### Priority #1: Desktop Hub Navigation ✅ COMPLETE
+- **Status:** Implemented (Jan 7, 2026)
+- **What was fixed:** Desktop sidebar had 28 flat navigation items creating cognitive overload
+- **Implementation:**
+  - Made section headers clickable to navigate to hub pages
+  - Added `groupToHubMap` linking sections to hub tabs (Practice → practice-hub, Tools → tools, etc.)
+  - Hover states with → arrow indicator
+  - Proper ARIA labels for accessibility
+  - Matches mobile bottom nav UX (5 primary hubs: Home | Practice | Tools | Insights | Learn)
+- **Result:** Desktop users get same clean hub-based navigation as mobile
+- **User Impact:** Reduced cognitive load, faster navigation to primary sections
 
 ### Priority #2: Fix Unbounded History Arrays ✅ COMPLETE
 - **Commit:** d68ae00
