@@ -4,10 +4,12 @@ import { ModuleKey, AllPractice } from '../types.ts';
 
 // Tab components
 const DashboardTab = lazy(() => import('./tabs/DashboardTab.tsx'));
+const PracticeHubTab = lazy(() => import('./tabs/PracticeHubTab.tsx'));
 const StackTab = lazy(() => import('./tabs/StackTab.tsx'));
 const BrowseTab = lazy(() => import('./tabs/BrowseTab.tsx'));
 const TrackerTab = lazy(() => import('./tabs/TrackerTab.tsx'));
 const StreaksTab = lazy(() => import('./tabs/StreaksTab.tsx'));
+const InsightsHubTab = lazy(() => import('./tabs/InsightsHubTab.tsx'));
 const RecommendationsTab = lazy(() => import('./tabs/RecommendationsTab.tsx'));
 const AqalTab = lazy(() => import('./tabs/AqalTab.tsx'));
 const AQALLearningTab = lazy(() => import('./tabs/AQALLearningTab.tsx'));
@@ -17,6 +19,7 @@ const MetamodernBridgeBuilder = lazy(() => import('../src/components/learning/Me
 const PracticeEcologyMap = lazy(() => import('../src/components/learning/PracticeEcologyMap.tsx'));
 const SensemakingLab = lazy(() => import('../src/components/learning/SensemakingLab.tsx'));
 const FrameworkEncyclopedia = lazy(() => import('../src/components/learning/FrameworkEncyclopedia.tsx'));
+const LearnHubTab = lazy(() => import('./tabs/LearnHubTab.tsx'));
 const ToolsHubTab = lazy(() => import('./tabs/ToolsHubTab.tsx'));
 const MindToolsTab = lazy(() => import('./tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
@@ -189,6 +192,8 @@ export default function TabRoutes(props: TabRoutesProps) {
   switch (activeTab) {
     case 'dashboard':
       return <DashboardTab openGuidedPracticeGenerator={openGuidedPracticeGenerator} setActiveTab={setActiveTab} />;
+    case 'practice-hub':
+      return <PracticeHubTab setActiveTab={setActiveTab} />;
     case 'stack':
       return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={openCustomPracticeModal} openGuidedPracticeGenerator={openGuidedPracticeGenerator} />;
     case 'browse':
@@ -197,12 +202,16 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} />;
     case 'streaks':
       return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
+    case 'insights-hub':
+      return <InsightsHubTab setActiveTab={setActiveTab} />;
     case 'recommendations':
       return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':
       return <AQALLearningTab />;
+    case 'learn-hub':
+      return <LearnHubTab setActiveTab={setActiveTab} />;
     case 'integral-theory':
       return <IntegralTheoryTab onNavigateToBrowse={() => setActiveTab('browse')} />;
     case 'integral-history':
