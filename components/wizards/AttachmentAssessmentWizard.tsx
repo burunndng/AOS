@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
-import { X, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Loader, Send } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
+import { getAttachmentExplorationResponse } from '../../services/geminiService.ts';
 
 interface AttachmentAssessmentWizardProps {
   onClose: () => void;
@@ -12,13 +13,25 @@ interface AttachmentAssessmentWizardProps {
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardStep = 'intro' | 'questions' | 'results';
+type WizardStep = 'intro' | 'questions' | 'results' | 'explore';
+
+interface ChatMessage {
+  role: 'user' | 'bot';
+  text: string;
+}
 
 export default function AttachmentAssessmentWizard({ onClose, onComplete, userId, insightContext, markInsightAsAddressed }: AttachmentAssessmentWizardProps) {
   const [step, setStep] = useState<WizardStep>('intro');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [ragSyncing, setRagSyncing] = useState(false);
+  const [completedSession, setCompletedSession] = useState<AttachmentAssessmentSession | null>(null);
+
+  // AI Exploration Chat state (Phase 3: AI Deepening)
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   // Load draft from localStorage on mount
   useEffect(() => {
@@ -57,6 +70,11 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     };
   }, [step]);
 
+  // Auto-scroll chat to bottom
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
+
   const totalQuestions = attachmentQuestions.length;
   const progress = ((currentQuestion + 1) / totalQuestions) * 100;
 
@@ -90,6 +108,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     // Clear draft on completion
     localStorage.removeItem('aura-draft-attachment');
 
+    setCompletedSession(session);
     onComplete(session);
     handleCompleteWithRAG(session);
 
@@ -134,6 +153,44 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     }
   };
 
+  // AI Exploration Chat Handler
+  const handleChatSubmit = async () => {
+    if (!chatInput.trim() || isAiLoading || !completedSession) return;
+
+    const userMessage = chatInput.trim();
+    setChatInput('');
+    setChatMessages(prev => [...prev, { role: 'user', text: userMessage }]);
+    setIsAiLoading(true);
+
+    try {
+      const response = await getAttachmentExplorationResponse(
+        chatMessages,
+        userMessage,
+        completedSession.style,
+        completedSession.scores
+      );
+
+      setChatMessages(prev => [...prev, { role: 'bot', text: response.message }]);
+    } catch (error) {
+      console.error('[AttachmentExplore] AI response error:', error);
+      setChatMessages(prev => [...prev, {
+        role: 'bot',
+        text: "I'm having trouble connecting right now. Your attachment patterns are valid and worth exploring. Would you like to try asking again?"
+      }]);
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
+  const handleStartExploration = () => {
+    // Initialize with a welcoming AI message
+    setChatMessages([{
+      role: 'bot',
+      text: `I'd love to help you explore your ${completedSession?.style} attachment pattern. This pattern developed for good reasons—it was your nervous system's adaptive response to your early environment. What aspect of your results are you most curious about? Or would you like me to share more about what this pattern typically means in relationships?`
+    }]);
+    setStep('explore');
+  };
+
   if (step === 'intro') {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
@@ -160,7 +217,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                 <li>✓ Your primary attachment style (Secure, Anxious, Avoidant, or Fearful)</li>
                 <li>✓ Your anxiety and avoidance scores</li>
                 <li>✓ Personalized practices to support your attachment healing</li>
-                <li>✓ Insights into your relational patterns</li>
+                <li>✓ AI-guided exploration of your patterns <span className="text-purple-400 text-xs font-semibold">NEW</span></li>
               </ul>
             </div>
 
@@ -228,11 +285,10 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                   <button
                     key={score}
                     onClick={() => handleAnswer(score)}
-                    className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${
-                      answers[question.id] === score
+                    className={`py-2 sm:py-3 px-1 sm:px-2 rounded-lg font-semibold text-xs sm:text-sm transition-all ${answers[question.id] === score
                         ? 'bg-purple-600 text-white shadow-lg'
                         : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
-                    }`}
+                      }`}
                   >
                     {score}
                   </button>
@@ -340,21 +396,147 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             </div>
           </div>
 
-          {/* Next Steps */}
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
-            <p className="text-sm font-semibold text-slate-100">Next Steps:</p>
-            <p className="text-sm text-slate-300">
-              Your assessment is complete! Scroll down to explore practices designed for your attachment style in the "Attachment-Aware Practices" section below.
-            </p>
+          {/* Action Buttons */}
+          <div className="space-y-3">
+            {/* AI Exploration Button */}
+            <button
+              onClick={handleStartExploration}
+              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-purple-500 hover:to-indigo-500 transition shadow-lg flex items-center justify-center gap-2"
+            >
+              <MessageCircle size={20} />
+              Explore My Results with AI Coach
+            </button>
+
+            <button
+              onClick={onClose}
+              className="w-full px-6 py-3 bg-neutral-800 border border-neutral-700 text-slate-200 rounded-lg font-semibold hover:border-neutral-600 transition"
+            >
+              View Recommended Practices
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // AI Exploration Chat Step (Phase 3: AI Deepening)
+  if (step === 'explore' && completedSession) {
+    const result = determineAttachmentStyle(completedSession.scores);
+
+    const styleColors = {
+      secure: 'border-green-500/30',
+      anxious: 'border-orange-500/30',
+      avoidant: 'border-blue-500/30',
+      fearful: 'border-red-500/30',
+    };
+
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full h-[85vh] flex flex-col my-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-neutral-800">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg bg-neutral-800 border ${styleColors[result.style]}`}>
+                <Heart className="text-red-400" size={20} />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-100">Explore Your Attachment Style</h2>
+                <p className="text-xs text-slate-500">AI-guided conversation about your patterns</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+              <X size={24} />
+            </button>
           </div>
 
-          {/* Action Button */}
-          <button
-            onClick={onClose}
-            className="w-full px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
-          >
-            View My Recommended Practices
-          </button>
+          {/* Chat Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {chatMessages.map((msg, idx) => (
+              <div
+                key={idx}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-xl px-4 py-3 ${msg.role === 'user'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-neutral-800 border border-neutral-700 text-slate-200'
+                    }`}
+                >
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                </div>
+              </div>
+            ))}
+
+            {isAiLoading && (
+              <div className="flex justify-start">
+                <div className="bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3 flex items-center gap-2">
+                  <Loader className="animate-spin text-purple-400" size={16} />
+                  <span className="text-sm text-slate-400">Thinking...</span>
+                </div>
+              </div>
+            )}
+
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Chat Input */}
+          <div className="p-4 border-t border-neutral-800">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleChatSubmit()}
+                placeholder="Ask about your attachment pattern..."
+                className="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50"
+                disabled={isAiLoading}
+              />
+              <button
+                onClick={handleChatSubmit}
+                disabled={isAiLoading || !chatInput.trim()}
+                className="px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              >
+                <Send size={20} />
+              </button>
+            </div>
+
+            {/* Quick Suggestions */}
+            {chatMessages.length === 1 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {[
+                  "What caused this pattern?",
+                  "How does this affect relationships?",
+                  "How can I become more secure?"
+                ].map((suggestion, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => {
+                      setChatInput(suggestion);
+                    }}
+                    className="text-xs px-3 py-1.5 bg-neutral-800 border border-neutral-700 rounded-full text-slate-400 hover:text-slate-200 hover:border-neutral-600 transition"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer Actions */}
+          <div className="p-4 border-t border-neutral-800 flex gap-2">
+            <button
+              onClick={() => setStep('results')}
+              className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-300 hover:border-neutral-600 transition text-sm"
+            >
+              Back to Results
+            </button>
+            <button
+              onClick={onClose}
+              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition text-sm"
+            >
+              View Practices
+            </button>
+          </div>
         </div>
       </div>
     );
