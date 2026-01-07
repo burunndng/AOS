@@ -140,15 +140,15 @@ export default async function handler(
    - If [STATUS] = PEAK: Prescribe a "Force-Multiplier."
 5. **VOICE**: Grounded. Real. Unfiltered. Veteran fapping squad commander style.
 
-# EXECUTE_RESPONSE:`;
+# EXECUTE_RESPONSE:
 
 User's context:
-      - ${ stackContext }
-    - Modules: ${ moduleBreakdown || 'None selected' }
-    - ${ completionContext }
-    - ${ timeContext }${ profileContext }
+- ${stackContext}
+- Modules: ${moduleBreakdown || 'None selected'}
+- ${completionContext}
+- ${timeContext}${profileContext}
 
-User asked: "${message}";
+User asked: "${message}"`;
 
 
     // Set up streaming response
