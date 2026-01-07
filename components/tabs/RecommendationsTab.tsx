@@ -301,8 +301,8 @@ export default function RecommendationsTab({
               {intelligentGuidance.recommendations.insightWork && (
                 <div className="bg-slate-800/60 border border-amber-500/30 rounded-lg p-5">
                   <h4 className="text-md font-semibold text-amber-300 mb-2">Pattern to Work With</h4>
-                  <p className="text-slate-200 mb-2"><strong>{intelligentGuidance.recommendations.insightWork.pattern}</strong></p>
-                  <p className="text-slate-300 text-sm">{intelligentGuidance.recommendations.insightWork.approachSuggestion}</p>
+                  <p className="text-slate-200 mb-2"><strong>{stripCitations(intelligentGuidance.recommendations.insightWork.pattern)}</strong></p>
+                  <p className="text-slate-300 text-sm">{stripCitations(intelligentGuidance.recommendations.insightWork.approachSuggestion)}</p>
                 </div>
               )}
             </div>
@@ -316,7 +316,7 @@ export default function RecommendationsTab({
                     <p className="text-slate-400 font-medium mb-1">What I Noticed:</p>
                     <ul className="list-disc list-inside text-slate-300 space-y-1">
                       {intelligentGuidance.reasoning.whatINoticed.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                        <li key={idx}>{stripCitations(item)}</li>
                       ))}
                     </ul>
                   </div>
@@ -326,7 +326,7 @@ export default function RecommendationsTab({
                     <p className="text-slate-400 font-medium mb-1">Connections:</p>
                     <ul className="list-disc list-inside text-slate-300 space-y-1">
                       {intelligentGuidance.reasoning.howItConnects.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                        <li key={idx}>{stripCitations(item)}</li>
                       ))}
                     </ul>
                   </div>
@@ -342,7 +342,7 @@ export default function RecommendationsTab({
                 </h3>
                 <ul className="list-disc list-inside text-amber-200/90 text-sm space-y-1">
                   {intelligentGuidance.cautions.map((caution, idx) => (
-                    <li key={idx}>{caution}</li>
+                    <li key={idx}>{stripCitations(caution)}</li>
                   ))}
                 </ul>
               </div>

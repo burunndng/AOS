@@ -61,7 +61,7 @@ function ReactiveSignatureHeatmap({ analysis }: { analysis: any }) {
     relationshipTypes.forEach(relType => {
       const pattern = analysis.relationshipSpecificPatterns[relType] || '';
       const count = (pattern.toLowerCase().includes(sig.toLowerCase()) ? 1 : 0) +
-                   (pattern.toLowerCase().match(new RegExp(sig.toLowerCase(), 'g')) || []).length;
+        (pattern.toLowerCase().match(new RegExp(sig.toLowerCase(), 'g')) || []).length;
       heatmapData[sig][relType] = Math.min(count, 3); // Cap at 3 for visualization
     });
   });
@@ -193,7 +193,8 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
       const response = await geminiService.getRelationalPatternResponse(
         conversationContext,
         userMessage,
-        session.relationships
+        session.relationships,
+        insightContext
       );
 
       addMessage('bot', response.message);
@@ -493,11 +494,10 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
                 data-relationship={msg.text.includes('Trigger:') ? 'marked' : undefined}
               >
                 <div
-                  className={`max-w-[70%] rounded-lg p-4 ${
-                    msg.role === 'user'
+                  className={`max-w-[70%] rounded-lg p-4 ${msg.role === 'user'
                       ? 'bg-accent/20 border border-accent/30 text-slate-100'
                       : 'bg-neutral-800/50 border border-neutral-700 text-slate-300'
-                  }`}
+                    }`}
                 >
                   <div className="text-sm whitespace-pre-wrap leading-relaxed">
                     {msg.text.split('\n').map((line, i) => {

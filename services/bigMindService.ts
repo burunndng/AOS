@@ -1,9 +1,8 @@
 // services/bigMindService.ts
-import { Type } from "@google/genai";
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindInsightSummary, IntegratedInsight, ModuleKey } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, DEEPSEEK_MODEL } from './openRouterService';
-import { getGeminiClient, getGroqClient } from './apiClientFactory';
+import { getGroqClient } from './apiClientFactory';
 
 // Provider types
 export type BigMindProvider = 'google' | 'groq' | 'openrouter';
@@ -139,9 +138,10 @@ export async function generateBigMindResponse(options: {
   voices: BigMindVoice[];
   onStreamChunk?: (chunk: string) => void;
   provider?: BigMindProvider;
+  insightContext?: IntegratedInsight | null;
 }): Promise<BigMindResponseResult> {
   try {
-    const { conversation, stage, activeVoice, voices, onStreamChunk, provider = 'google' } = options;
+    const { conversation, stage, activeVoice, voices, onStreamChunk, provider = 'google', insightContext } = options;
 
     // Build stage-specific instructions
     const stageInstructions = getStageInstructions(stage, voices, activeVoice);
@@ -157,7 +157,30 @@ export async function generateBigMindResponse(options: {
       })
       .join('\n\n');
 
+    // Build context-aware section
+    let contextSection = '';
+    if (insightContext) {
+      contextSection = `
+---
+SESSION CONTEXT (from Intelligence Hub):
+The user is starting this session based on a pattern detected in a previous tool.
+- Originating Tool: ${insightContext.mindToolType}
+- Detected Pattern: "${insightContext.detectedPattern}"
+- Context: ${insightContext.mindToolShortSummary}
+
+Help them explore this pattern through the Big Mind™ lens. Ask which voice might be connected to this pattern.
+---`;
+    } else if (conversation.length === 0) {
+      // Fresh session - explicit instruction
+      contextSection = `
+---
+FRESH SESSION:
+This is a standalone Big Mind™ session with no prior context. Do NOT reference any patterns, insights, or previous sessions the user may have done. Start fresh with: "What's alive for you right now?"
+---`;
+    }
+
     const userPrompt = `${stageInstructions}
+${contextSection}
 
 Current conversation:
 ${conversationText}
@@ -214,44 +237,44 @@ async function generateGoogleResponse(
       return { success: true, text: response.text };
     }
 
-    // If Grok fails, fall through to Gemini fallback
-    console.warn('Grok via OpenRouter failed, falling back to Gemini:', response.error);
+    // If Grok fails, fall through to Gemini via OpenRouter
+    console.warn('Grok via OpenRouter failed, falling back to Gemini via OpenRouter:', response.error);
   } catch (error) {
-    console.warn('Grok via OpenRouter error, falling back to Gemini:', error);
+    console.warn('Grok via OpenRouter error, falling back to Gemini via OpenRouter:', error);
   }
 
-  // Fallback to Gemini
+  // Fallback to Gemini via OpenRouter
   try {
-    // Use streaming if callback provided
-    if (onStreamChunk) {
-      const stream = await getGoogleAIClient().models.generateContentStream({
-        model: 'gemini-2.5-flash-lite',
-        systemInstruction: BIG_MIND_SYSTEM_PROMPT,
-        contents: userPrompt,
-      });
+    const messages = buildMessagesWithSystem(
+      BIG_MIND_SYSTEM_PROMPT,
+      [{ role: 'user' as const, content: userPrompt }]
+    );
 
-      let fullText = '';
-      for await (const chunk of stream) {
-        const text = chunk.text || '';
-        fullText += text;
-        onStreamChunk(text);
+    const response = await generateOpenRouterResponse(
+      messages,
+      onStreamChunk,
+      {
+        model: 'google/gemini-2.5-flash-lite:free', // Use free version as fallback or standard
+        maxTokens: 1000,
+        temperature: 0.7
       }
-      return { success: true, text: fullText };
-    } else {
-      // Fallback to non-streaming if no callback
-      const response = await getGoogleAIClient().models.generateContent({
-        model: 'gemini-2.5-flash-lite',
-        systemInstruction: BIG_MIND_SYSTEM_PROMPT,
-        contents: userPrompt,
-      });
+    );
+
+    if (response.success) {
       return { success: true, text: response.text };
     }
+
+    return {
+      success: false,
+      text: '',
+      error: `OpenRouter error: ${response.error}`
+    };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     return {
       success: false,
       text: '',
-      error: `Both Grok and Gemini failed: ${errorMessage}`
+      error: `OpenRouter fallback failed: ${errorMessage}`
     };
   }
 }
@@ -474,36 +497,28 @@ Return ONLY valid JSON.`;
           throw new Error(grokResponse.error);
         }
       } catch (grokError) {
-        // Fallback to Gemini if Grok fails
-        console.warn('Grok via OpenRouter failed for summarization, falling back to Gemini:', grokError);
-        const googleResponse = await getGoogleAIClient().models.generateContent({
-          model: 'gemini-2.5-flash-lite',
-          contents: summarizationPrompt,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                primaryVoices: { type: Type.ARRAY, items: { type: Type.STRING } },
-                witnessPerspective: { type: Type.STRING },
-                integrationCommitments: { type: Type.ARRAY, items: { type: Type.STRING } },
-                recommendedPractices: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      practiceName: { type: Type.STRING },
-                      rationale: { type: Type.STRING }
-                    },
-                    required: ['practiceName', 'rationale']
-                  }
-                }
-              },
-              required: ['primaryVoices', 'witnessPerspective', 'integrationCommitments', 'recommendedPractices']
-            }
+        // Fallback to Gemini via OpenRouter if Grok fails
+        console.warn('Grok via OpenRouter failed for summarization, falling back to Gemini via OpenRouter:', grokError);
+        const messages = buildMessagesWithSystem(
+          'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights. Return ONLY valid JSON.',
+          [{ role: 'user' as const, content: summarizationPrompt }]
+        );
+
+        const response = await generateOpenRouterResponse(
+          messages,
+          undefined,
+          {
+            model: 'google/gemini-2.5-flash-lite:free',
+            maxTokens: 1500,
+            temperature: 0.3
           }
-        });
-        responseText = googleResponse.text;
+        );
+
+        if (response.success) {
+          responseText = response.text;
+        } else {
+          throw new Error(response.error);
+        }
       }
     }
 
@@ -588,21 +603,21 @@ export function createBigMindIntegratedInsight(
  */
 export function getAvailableProviders(): { provider: BigMindProvider; available: boolean; error?: string }[] {
   const providers: { provider: BigMindProvider; available: boolean; error?: string }[] = [];
-  
+
   // Check Google provider
   if (process.env.API_KEY) {
     providers.push({ provider: 'google', available: true });
   } else {
     providers.push({ provider: 'google', available: false, error: 'API_KEY environment variable not set' });
   }
-  
+
   // Check Groq provider
   if (process.env.GROQ_API_KEY) {
     providers.push({ provider: 'groq', available: true });
   } else {
     providers.push({ provider: 'groq', available: false, error: 'GROQ_API_KEY environment variable not set' });
   }
-  
+
   return providers;
 }
 
@@ -612,14 +627,14 @@ export function getAvailableProviders(): { provider: BigMindProvider; available:
 export function getBestProvider(): BigMindProvider {
   const providers = getAvailableProviders();
   const available = providers.filter(p => p.available);
-  
+
   // Prefer Groq if available (faster), otherwise use Google
   if (available.some(p => p.provider === 'groq')) {
     return 'groq';
   } else if (available.some(p => p.provider === 'google')) {
     return 'google';
   }
-  
+
   // Fallback to Google even if API key might be missing
   return 'google';
 }
