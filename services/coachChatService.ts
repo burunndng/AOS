@@ -368,7 +368,7 @@ export async function generateCoachResponse(
           model: primaryModel,
           maxTokens: 120,
           temperature: 0.,
-        }8
+        }
       );
 
       // Check response for glitch tokens and add awareness note if found
