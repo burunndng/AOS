@@ -1,7 +1,7 @@
 /**
  * Shadow Memory Reconsolidation API Endpoints
  * Provides stateless endpoints for implicit belief extraction, contradiction mining,
- * and session completion acknowledgements using Grok 4.1 (primary) and Gemini (fallback)
+ * and session completion acknowledgements using Grok 4.1 (primary) and DeepSeek (fallback)
  */
 
 import { GoogleGenAI, Type } from '@google/genai';
@@ -58,16 +58,41 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 4000): Promis
 }
 
 /**
- * Call Gemini as fallback with schema validation
+ * Call DeepSeek as fallback via OpenRouter (JSON parsing)
  */
-async function callGeminiFallback(prompt: string, generationConfig: any): Promise<string> {
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-    generationConfig,
-  } as any);
+async function callDeepSeekFallback(prompt: string): Promise<string> {
+  if (!OPENROUTER_API_KEY) {
+    throw new Error('OpenRouter API key not configured');
+  }
 
-  return response.text;
+  const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': process.env.APP_URL || 'http://localhost:3000',
+      'X-Title': 'AOS Shadow Work',
+    },
+    body: JSON.stringify({
+      model: 'deepseek/deepseek-chat',
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+      max_tokens: 4000,
+      temperature: 0.7,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`DeepSeek API error: ${response.status} - ${errorText}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0]?.message?.content || '';
 }
 
 // ============================================
@@ -151,61 +176,133 @@ Return a JSON object with this exact structure:
       result = parsedResponse as ExtractBeliefsResponse;
       console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
     } catch (grokError) {
-      // Fall back to Gemini with schema validation
-      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+      // Fall back to DeepSeek via OpenRouter
+      console.log('[Memory Reconsolidation] Grok failed, falling back to DeepSeek:', grokError);
 
-      const geminiResponse = await callGeminiFallback(prompt, {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            beliefs: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  id: { type: Type.STRING },
-                  belief: { type: Type.STRING },
-                  emotionalCharge: { type: Type.NUMBER },
-                  bodyLocation: { type: Type.STRING },
-                  originStory: { type: Type.STRING },
-                  limitingPatterns: {
-                    type: Type.ARRAY,
-                    items: { type: Type.STRING },
-                  },
-                  depth: { type: Type.STRING },
-                },
-                required: ['id', 'belief', 'emotionalCharge', 'depth'],
-              },
-            },
-            summary: { type: Type.STRING },
-          },
-          required: ['beliefs', 'summary'],
-        },
-      });
+      const deepseekResponse = await callDeepSeekFallback(prompt);
 
-      result = JSON.parse(geminiResponse) as ExtractBeliefsResponse;
-      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
-    }
+      try {
+        const parsedResponse = JSON.parse(deepseekResponse);
 
-    // Validate and normalize response
-    if (!Array.isArray(result.beliefs)) {
-      throw new Error('Response beliefs is not an array');
-    }
+        // Validate structure
+        if (!parsedResponse.beliefs || !Array.isArray(parsedResponse.beliefs)) {
+          throw new Error('Invalid response structure from DeepSeek');
+        }
 
-    result.beliefs.forEach((belief, index) => {
-      if (!belief.id) {
-        belief.id = `belief-${Date.now()}-${index}`;
+        result = parsedResponse as ExtractBeliefsResponse;
+        console.log('[Memory Reconsolidation] Successfully used DeepSeek');
+      } catch (parseError) {
+        console.error('[Memory Reconsolidation] Failed to parse DeepSeek response:', parseError);
+        throw new Error(`DeepSeek response parsing failed: ${parseError}`);
       }
-      if (!belief.depth) {
-        belief.depth = 'moderate';
-      }
-    });
 
-    console.log(`[Memory Reconsolidation] Extracted ${result.beliefs.length} beliefs`);
-    return result;
+      // Return early to avoid issues with the old schema validation code below
+      return result;
+    }
   } catch (error) {
     console.error('[Memory Reconsolidation] Error extracting beliefs:', error);
+    throw error;
+  }
+}
+
+// Helper function placeholder - old schema approach
+async function callOldGeminiWithSchema(prompt: string, generationConfig: any): Promise<string> {
+  throw new Error('Gemini fallback no longer supported. Use DeepSeek via OpenRouter.');
+}
+
+export interface ExtractContradictionsRequest {
+  beliefs: ImplicitBelief[];
+  additionalContext?: Record<string, any>;
+}
+
+export interface ExtractContradictionsResponse {
+  contradictions: ContradictionInsight[];
+  summary: string;
+}
+
+export async function extractContradictionsFromBeliefs(
+  payload: ExtractContradictionsRequest,
+): Promise<ExtractContradictionsResponse> {
+  console.log('[Memory Reconsolidation] Extracting contradictions from beliefs');
+
+  try {
+    if (!payload.beliefs || payload.beliefs.length === 0) {
+      throw new Error('beliefs array is required and cannot be empty');
+    }
+
+    const beliefsList = payload.beliefs
+      .map((b) => `- "${b.belief}" (emotional charge: ${b.emotionalCharge})`)
+      .join('\n');
+
+    const prompt = `You are analyzing implicit beliefs for internal contradictions.
+
+BELIEFS:
+${beliefsList}
+
+${payload.additionalContext ? `CONTEXT: ${JSON.stringify(payload.additionalContext)}` : ''}
+
+Find contradictions where beliefs conflict with each other or with common values. For each contradiction:
+1. Name the contradiction
+2. Identify which beliefs are in conflict
+3. Suggest integration approach
+
+Return ONLY valid JSON:
+{
+  "contradictions": [
+    {
+      "contradiction": "brief contradiction title",
+      "believingAssertion": "first belief",
+      "contradictingBelief": "second belief",
+      "integration": "how to integrate these beliefs"
+    }
+  ],
+  "summary": "brief summary of contradictions found"
+}`;
+
+    let result: ExtractContradictionsResponse;
+
+    // Try Grok first
+    try {
+      console.log('[Memory Reconsolidation] Attempting with Grok 4.1...');
+      const grokResponse = await callGrokPrimary(prompt, 4000);
+
+      // Parse JSON manually
+      const parsedResponse = JSON.parse(grokResponse);
+
+      // Validate structure
+      if (!parsedResponse.contradictions || !Array.isArray(parsedResponse.contradictions)) {
+        throw new Error('Invalid response structure from Grok');
+      }
+
+      result = parsedResponse as ExtractContradictionsResponse;
+      console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
+    } catch (grokError) {
+      // Fall back to DeepSeek via OpenRouter
+      console.log('[Memory Reconsolidation] Grok failed, falling back to DeepSeek:', grokError);
+
+      const deepseekResponse = await callDeepSeekFallback(prompt);
+
+      try {
+        const parsedResponse = JSON.parse(deepseekResponse);
+
+        // Validate structure
+        if (!parsedResponse.contradictions || !Array.isArray(parsedResponse.contradictions)) {
+          throw new Error('Invalid response structure from DeepSeek');
+        }
+
+        result = parsedResponse as ExtractContradictionsResponse;
+        console.log('[Memory Reconsolidation] Successfully used DeepSeek');
+      } catch (parseError) {
+        console.error('[Memory Reconsolidation] Failed to parse DeepSeek response:', parseError);
+        throw new Error(`DeepSeek response parsing failed: ${parseError}`);
+      }
+
+      return result;
+    }
+
+    return result;
+  } catch (error) {
+    console.error('[Memory Reconsolidation] Error extracting contradictions:', error);
     throw error;
   }
 }
@@ -294,9 +391,42 @@ Return a JSON object with this exact structure:
       result = parsedResponse as MineContradictionsResponse;
       console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
     } catch (grokError) {
-      // Fall back to Gemini with schema validation
-      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+      // Fall back to DeepSeek via OpenRouter
+      console.log('[Memory Reconsolidation] Grok failed, falling back to DeepSeek:', grokError);
 
+      const deepseekResponse = await callDeepSeekFallback(prompt);
+
+      try {
+        const parsedResponse = JSON.parse(deepseekResponse);
+
+        // Validate structure
+        if (!parsedResponse.contradictions || !Array.isArray(parsedResponse.contradictions)) {
+          throw new Error('Invalid response structure from DeepSeek');
+        }
+
+        result = parsedResponse as MineContradictionsResponse;
+        console.log('[Memory Reconsolidation] Successfully used DeepSeek');
+      } catch (parseError) {
+        console.error('[Memory Reconsolidation] Failed to parse DeepSeek response:', parseError);
+        throw new Error(`DeepSeek response parsing failed: ${parseError}`);
+      }
+
+      return result;
+    }
+
+    return result;
+  } catch (error) {
+    console.error('[Memory Reconsolidation] Error mining contradictions:', error);
+    throw error;
+  }
+}
+
+// OLD SCHEMA VALIDATION CODE - REMOVED (was using Gemini)
+// ========================================================
+// The following schema validation code has been removed as it relied on Gemini
+// The new approach uses DeepSeek with manual JSON parsing
+/*
+OLD SCHEMA (for reference only):
       const geminiResponse = await callGeminiFallback(prompt, {
         responseMimeType: 'application/json',
         responseSchema: {
@@ -328,26 +458,7 @@ Return a JSON object with this exact structure:
           required: ['contradictions', 'juxtapositionCyclePrompts', 'integrationGuidance'],
         },
       });
-
-      result = JSON.parse(geminiResponse) as MineContradictionsResponse;
-      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
-    }
-
-    // Validate response
-    if (!Array.isArray(result.contradictions)) {
-      throw new Error('Response contradictions is not an array');
-    }
-    if (!Array.isArray(result.juxtapositionCyclePrompts)) {
-      throw new Error('Response juxtapositionCyclePrompts is not an array');
-    }
-
-    console.log(`[Memory Reconsolidation] Mined ${result.contradictions.length} contradictions`);
-    return result;
-  } catch (error) {
-    console.error('[Memory Reconsolidation] Error mining contradictions:', error);
-    throw error;
-  }
-}
+*/
 
 // ============================================
 // COMPLETE SESSION ENDPOINT
@@ -416,24 +527,25 @@ Make the response warm, affirming, and genuinely supportive.`;
       result = parsedResponse as CompleteSessionResponse;
       console.log('[Memory Reconsolidation] Successfully used Grok 4.1');
     } catch (grokError) {
-      // Fall back to Gemini with schema validation
-      console.log('[Memory Reconsolidation] Grok failed, falling back to Gemini:', grokError);
+      // Fall back to DeepSeek via OpenRouter
+      console.log('[Memory Reconsolidation] Grok failed, falling back to DeepSeek:', grokError);
 
-      const geminiResponse = await callGeminiFallback(prompt, {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            acknowledgement: { type: Type.STRING },
-            closingPrompt: { type: Type.STRING },
-            integrationReminder: { type: Type.STRING },
-          },
-          required: ['acknowledgement', 'closingPrompt', 'integrationReminder'],
-        },
-      });
+      const deepseekResponse = await callDeepSeekFallback(prompt);
 
-      result = JSON.parse(geminiResponse) as CompleteSessionResponse;
-      console.log('[Memory Reconsolidation] Successfully used Gemini fallback');
+      try {
+        const parsedResponse = JSON.parse(deepseekResponse);
+
+        // Validate structure
+        if (!parsedResponse.acknowledgement || !parsedResponse.closingPrompt || !parsedResponse.integrationReminder) {
+          throw new Error('Invalid response structure from DeepSeek');
+        }
+
+        result = parsedResponse as CompleteSessionResponse;
+        console.log('[Memory Reconsolidation] Successfully used DeepSeek');
+      } catch (parseError) {
+        console.error('[Memory Reconsolidation] Failed to parse DeepSeek response:', parseError);
+        throw new Error(`DeepSeek response parsing failed: ${parseError}`);
+      }
     }
 
     // Validate response
