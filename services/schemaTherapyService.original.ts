@@ -36,7 +36,7 @@ import type {
   SchemaSeverity,
   SchemaSeverityLevel
 } from '../types';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 // ============================================================================
 // Question Banks

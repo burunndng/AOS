@@ -313,7 +313,7 @@ function formatConfidence(score: number): string {
  */
 export function createInsightLineage(
   insight: IntegratedInsight,
-  generatedBy: 'grok' | 'gemini'
+  generatedBy: 'grok' | 'qwen'
 ): {
   shadowWorkLineages: RecommendationLineage[];
   nextStepsLineages: RecommendationLineage[];

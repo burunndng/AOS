@@ -203,7 +203,7 @@ export async function generateInsightFromSession(
 
     // Track lineage for transparency
     try {
-      createInsightLineage(insight, insight.generatedBy as 'grok' | 'ai');
+      createInsightLineage(insight, insight.generatedBy as 'grok' | 'qwen');
       insight.lineageId = insightId; // Use insight ID as lineage ID
     } catch (lineageError) {
       console.warn('[InsightGenerator] Failed to create lineage record:', lineageError);

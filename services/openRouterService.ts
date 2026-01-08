@@ -1,6 +1,6 @@
 // services/openRouterService.ts
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 import { validatePromptSafety } from '../lib/promptSafetyValidator';
 
 // Default model for IntegralBodyArchitect

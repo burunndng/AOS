@@ -12,7 +12,7 @@ import {
   BiasFinderMessage
 } from '../types';
 import { getBiasById, getLikelyBiases, BIAS_LIBRARY } from '../data/biasLibrary';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {

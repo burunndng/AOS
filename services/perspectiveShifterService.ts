@@ -1,7 +1,7 @@
 
 import { executeWithFallback } from '../utils/modelFallback';
 import { Perspective } from '../types.ts';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
