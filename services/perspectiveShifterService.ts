@@ -18,10 +18,18 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
 }
 
 async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+
   try {
+
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
-      messages: [{ role: 'user', content: prompt }],
+
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
+
+      messages: [
+
+        {
+
+          role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: maxTokens
     });

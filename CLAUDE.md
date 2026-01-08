@@ -76,7 +76,7 @@ npm run test         # Run tests
 | **AI is Client-Side** | AI logic lives in `services/`, not `api/` |
 | **localStorage keys use `aura-`** | `aura-sessions`, `aura-preferences`, `aura-offline-cache` |
 | Types go in `types.ts` | Single source of truth |
-| LLM calls use `callGrokThenGeminiJson<T>()` | Always with Zod schema |
+| LLM calls use `callGrokThenAIJson<T>()` | Always with Zod schema |
 | Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
 
 ### UI & Aesthetic Standards ("Alchemical Void")
@@ -111,7 +111,7 @@ For "Deep Work" features (Journey, Shadow, Intelligence):
 
 ### Protected Files
 
-Require approval: `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/geminiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel.json`
+Require approval: `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/aiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel.json`
 
 ---
 
@@ -128,7 +128,7 @@ App.tsx                         # Entry, routing, lazy loading
 types.ts                        # All TypeScript interfaces
 services/supabaseClient.ts      # Supabase database client & auth helpers
 services/intelligenceHub.ts     # AI orchestration (Client-Side)
-services/geminiService.ts       # LLM service (Client-Side)
+services/aiService.ts       # LLM service (Client-Side)
 lib/storageManager.ts           # localStorage abstraction (fallback/caching)
 components/wizards/             # 27 practice wizards
 components/tabs/                # 17 navigation tabs

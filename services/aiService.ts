@@ -3,7 +3,7 @@
  *
  * Re-exports all gemini service functions for backward compatibility.
  * The actual implementations have been split into modular files:
- * - gemini/geminiCore.ts: Core LLM functions (Grok, Qwen, Gemini fallbacks)
+ * - ai/aiCore.ts: Core LLM functions (Grok, Qwen, Gemini fallbacks)
  * - gemini/*.ts: Wizard, recommendation, and analysis functions (future splits)
  *
  * This file preserves the original API surface so existing imports continue to work.
@@ -12,14 +12,14 @@
 
 // Core LLM functions
 export {
-  callGrokThenGeminiJson,
+  callGrokThenAIJson,
   generateText,
   getOpenRouterClient,
   callOpenRouterFallback,
   callOpenRouterGrokPrimary,
   callOpenRouterQwenFallback,
   callGeminiFallback
-} from './gemini/geminiCore';
+} from './ai/aiCore';
 
 // Re-export ALL remaining functions from the original service
 // (These will be split in future phases into modular files)
@@ -65,4 +65,4 @@ export {
   suggestSubjectObjectExperiments,
   summarizeIFSSession,
   getAttachmentExplorationResponse
-} from './geminiService.original';
+} from './aiService.original';

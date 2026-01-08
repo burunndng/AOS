@@ -2,7 +2,7 @@
 
 ## Task: Split Large Services for Tree-Shaking
 
-**Requested:** Split `schemaTherapyService.ts` (2949 lines) and `geminiService.ts` (2323 lines) into modular files.
+**Requested:** Split `schemaTherapyService.ts` (2949 lines) and `aiService.ts` (2323 lines) into modular files.
 
 **Goal:** Enable tree-shaking to eliminate unused code at build time (252KB total service code).
 
@@ -28,7 +28,7 @@
 - `services/schema/schemaAnalysis.ts` (stub) - Extract lines 2070-2383, 2700-2949
 
 **Gemini Service:**
-- `services/gemini/geminiCore.ts` (stub) - Extract lines 1-200
+- `services/ai/aiCore.ts` (stub) - Extract lines 1-200
 - `services/gemini/geminiWizards.ts` (stub) - Extract wizard functions
 - `services/gemini/geminiRecommendations.ts` (stub) - Extract recommendation functions
 - `services/gemini/geminiAnalysis.ts` (stub) - Extract analysis functions
@@ -39,7 +39,7 @@
 
 **File sizes exceeded practical limits for automated refactoring:**
 - `schemaTherapyService.ts`: 2949 lines (51,486 tokens)
-- `geminiService.ts`: 2323 lines (25,927 tokens)
+- `aiService.ts`: 2323 lines (25,927 tokens)
 
 **Total:** 5,272 lines of complex TypeScript requiring:
 - Context understanding (function dependencies)
@@ -75,7 +75,7 @@
 1. **Zero breaking changes** - Existing imports continue working
 2. **Gradual migration** - Can refactor one module at a time
 3. **Tree-shaking enabled** - Bundlers can trace imports through re-exports
-4. **Backward compatible** - `from 'services/geminiService'` still works
+4. **Backward compatible** - `from 'services/aiService'` still works
 
 **Example orchestrator:**
 
@@ -122,7 +122,7 @@ import { EMS_QUESTIONS } from 'services/schemaTherapyService';
 
 ### Secondary (Gemini Service - 15 consumers)
 
-1. Extract core (lines 1-200) into `services/gemini/geminiCore.ts` **FIRST**
+1. Extract core (lines 1-200) into `services/ai/aiCore.ts` **FIRST**
 2. Extract wizard functions into `services/gemini/geminiWizards.ts`
 3. Extract recommendation functions into `services/gemini/geminiRecommendations.ts`
 4. Extract analysis functions into `services/gemini/geminiAnalysis.ts`
@@ -213,8 +213,8 @@ import { EMS_QUESTIONS } from 'services/schemaTherapyService';
 mv services/schemaTherapyService.ts services/schemaTherapyService.ts.broken
 mv services/schemaTherapyService.ts.backup services/schemaTherapyService.ts
 
-mv services/geminiService.ts services/geminiService.ts.broken
-mv services/geminiService.ts.backup services/geminiService.ts
+mv services/aiService.ts services/aiService.ts.broken
+mv services/aiService.ts.backup services/aiService.ts
 
 rm -rf services/schema services/gemini
 
@@ -227,7 +227,7 @@ npm run type-check  # Should pass with original files
 
 1. **Orchestrator pattern** for zero breaking changes
 2. **schemaTestData.ts first** as reference implementation
-3. **geminiCore.ts first** because other modules depend on `callGrokThenGeminiJson<T>()`
+3. **geminiCore.ts first** because other modules depend on `callGrokThenAIJson<T>()`
 4. **Manual extraction** for safety (line-by-line verification)
 5. **Preserve all exports** to maintain backward compatibility
 

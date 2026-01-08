@@ -57,12 +57,12 @@ export async function synthesizeSchemaProfile()
 
 ---
 
-## geminiService.ts Exports
+## aiService.ts Exports
 
 ### Core Functions (2) - CRITICAL
 
 ```typescript
-export async function callGrokThenGeminiJson<T>()  // Used by all modules
+export async function callGrokThenAIJson<T>()  // Used by all modules
 export async function generateText()               // Used by many modules
 ```
 
@@ -180,11 +180,11 @@ export async function explainAttachmentPractices()
 | `getTestItems()` | schemaTestData.ts | function | ❌ Missing |
 | `getTestItemCount()` | schemaTestData.ts | function | ❌ Missing |
 
-### geminiService.ts → gemini/ modules
+### aiService.ts → gemini/ modules
 
 | Export | Target Module | Type | Priority |
 |--------|---------------|------|----------|
-| `callGrokThenGeminiJson<T>()` | geminiCore.ts | function | 🔴 CRITICAL |
+| `callGrokThenAIJson<T>()` | geminiCore.ts | function | 🔴 CRITICAL |
 | `generateText()` | geminiCore.ts | function | 🔴 CRITICAL |
 | `explainPractice()` | geminiWizards.ts | function | ⏳ |
 | `populateCustomPractice()` | geminiWizards.ts | function | ⏳ |
@@ -252,11 +252,11 @@ export { analyzeSchemaTestResponses, synthesizeSchemaProfile } from './schema/sc
 export { getTestItems, getTestItemCount } from './schema/schemaTestData';
 ```
 
-### geminiService.ts orchestrator must export:
+### aiService.ts orchestrator must export:
 
 ```typescript
 // From geminiCore.ts (🔴 CRITICAL - extract first)
-export { callGrokThenGeminiJson, generateText } from './gemini/geminiCore';
+export { callGrokThenAIJson, generateText } from './ai/aiCore';
 
 // From geminiWizards.ts (22 functions)
 export {
@@ -295,7 +295,7 @@ export {
 After creating orchestrators:
 
 - [ ] schemaTherapyService exports 24 items (6 types + 4 constants + 14 functions)
-- [ ] geminiService exports 43 items (41 functions + 2 critical core functions)
+- [ ] aiService exports 43 items (41 functions + 2 critical core functions)
 - [ ] All imports in consuming files resolve correctly
 - [ ] `npm run type-check` passes
 - [ ] No circular dependencies detected

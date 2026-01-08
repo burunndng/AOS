@@ -4,7 +4,7 @@ import {
   generateRoleActionSuggestion,
   generateShadowWorkInsight,
   generateIntegralReflection
-} from '../../services/geminiService';
+} from '../../services/aiService';
 
 import type { RoleAlignmentSession, IntegratedInsight } from '../../types.ts';
 

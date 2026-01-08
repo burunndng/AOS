@@ -19,7 +19,7 @@ The codebase has **CRITICAL ISSUES** with API integration error handling, API ke
 ### CRITICAL (Immediate Action Required)
 
 #### 1. Gemini Service - 30+ API Calls Without Error Handling
-- **File:** `/home/user/AOS/services/geminiService.ts`
+- **File:** `/home/user/AOS/services/aiService.ts`
 - **Lines Affected:** 17, 28, 50, 73, 77, 90, 125, 158, 207, 220, 224, 254, 258, 282, 292, 313, 317, 331, and many more
 - **Issue:** Direct API calls without try/catch blocks
 - **Functions Missing Error Handling:**
@@ -88,7 +88,7 @@ The codebase has **CRITICAL ISSUES** with API integration error handling, API ke
 
 #### 4. API Key Validation - Non-null Assertions
 - **Files with unsafe pattern:**
-  - `/home/user/AOS/services/geminiService.ts` line 14
+  - `/home/user/AOS/services/aiService.ts` line 14
   - `/home/user/AOS/services/biasDetectiveService.ts` line 4
   - `/home/user/AOS/services/biasFinderService.ts` line 16
   - `/home/user/AOS/services/perspectiveShifterService.ts` line 5
@@ -109,9 +109,9 @@ const ai = new GoogleGenAI({ apiKey });
 
 #### 5. JSON Parsing Without Error Handling
 - **biasDetectiveService.ts** line 115: `JSON.parse(response.text)`
-- **geminiService.ts** lines 73, 254, 313: Unsafe JSON.parse
+- **aiService.ts** lines 73, 254, 313: Unsafe JSON.parse
 - **biasFinderService.ts** lines 214, 273, 383: Multiple unsafe parse
-- **geminiRecommendationService.ts** line 298: Limited error handling
+- **aiRecommendationService.ts** line 298: Limited error handling
 
 **Each should be wrapped:**
 ```typescript
@@ -167,8 +167,8 @@ try {
 - **Problem:** Returns `success: true` even on partial failures
 
 #### 9. Response Validation Gaps
-- **geminiService.ts:** No validation that `response.text` exists
-- **geminiService.ts:** No validation of `response.candidates` structure
+- **aiService.ts:** No validation that `response.text` exists
+- **aiService.ts:** No validation of `response.candidates` structure
 - **RAG Service:** Assumes response.json() is valid JSON
 - **biasDetectiveService.ts:** No validation of parsed JSON structure
 
@@ -178,7 +178,7 @@ try {
 
 ### Components That Will Crash on API Failure:
 1. **BiasDetectiveWizard** - Calls `generateBiasedDecisionAnalysis()` at line 150
-2. **CustomPracticeModal** - Calls `geminiService` functions at lines 110-122
+2. **CustomPracticeModal** - Calls `aiService` functions at lines 110-122
 3. **ThreeTwoOneWizard** - Calls `generateSocraticProbe()` at lines 80, 93, 106
 4. **GuidedPracticeGenerator** - Calls `generatePracticeScript()` at line 363
 
@@ -198,9 +198,9 @@ try {
 
 | Issue | Severity | Count | Files |
 |-------|----------|-------|-------|
-| Missing try/catch on API calls | CRITICAL | 30+ | geminiService.ts, biasDetectiveService.ts, biasFinderService.ts |
-| Unsafe JSON.parse | HIGH | 10+ | geminiService.ts, biasDetectiveService.ts, biasFinderService.ts |
-| API key non-null assertion | HIGH | 4 | geminiService.ts, biasDetectiveService.ts, biasFinderService.ts, perspectiveShifterService.ts |
+| Missing try/catch on API calls | CRITICAL | 30+ | aiService.ts, biasDetectiveService.ts, biasFinderService.ts |
+| Unsafe JSON.parse | HIGH | 10+ | aiService.ts, biasDetectiveService.ts, biasFinderService.ts |
+| API key non-null assertion | HIGH | 4 | aiService.ts, biasDetectiveService.ts, biasFinderService.ts, perspectiveShifterService.ts |
 | Missing timeout handling | HIGH | 40+ | All services |
 | Unhandled streaming errors | MEDIUM | 2 | openRouterService.ts, biasFinderService.ts |
 | Missing response validation | MEDIUM | 15+ | Multiple services |
@@ -211,7 +211,7 @@ try {
 ## Recommended Action Plan
 
 ### URGENT (Day 1-2):
-1. Add try/catch to geminiService.ts main functions (lines 17, 50, 77, 90, 125, 158, 207, 224, 258, 282, 292, 317, 331+)
+1. Add try/catch to aiService.ts main functions (lines 17, 50, 77, 90, 125, 158, 207, 224, 258, 282, 292, 317, 331+)
 2. Add try/catch to biasDetectiveService.ts functions (lines 25, 69)
 3. Fix unsafe JSON.parse at biasDetectiveService.ts:115
 4. Add validation for API keys in initialization (lines 4, 14, 16 of respective files)
@@ -235,13 +235,13 @@ try {
 ## Files Requiring Changes
 
 ### Priority 1 (Critical):
-- `/home/user/AOS/services/geminiService.ts`
+- `/home/user/AOS/services/aiService.ts`
 - `/home/user/AOS/services/biasDetectiveService.ts`
 - `/home/user/AOS/services/biasFinderService.ts`
 
 ### Priority 2 (High):
 - `/home/user/AOS/services/openRouterService.ts`
-- `/home/user/AOS/services/geminiRecommendationService.ts`
+- `/home/user/AOS/services/aiRecommendationService.ts`
 - `/home/user/AOS/services/perspectiveShifterService.ts`
 - `/home/user/AOS/components/BiasDetectiveWizard.tsx`
 - `/home/user/AOS/components/CustomPracticeModal.tsx`

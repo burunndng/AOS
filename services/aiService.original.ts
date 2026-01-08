@@ -1,9 +1,8 @@
 
 
 
-// services/geminiService.ts
+// services/aiService.ts
 // FIX: Add `ThreeTwoOneSession` and `CustomPractice` to type imports.
-import { GoogleGenAI, Type, Modality, Blob, Content } from "@google/genai";
 import OpenAI from 'openai';
 import { ErrorHandler } from '../lib/errorHandler';
 import { safeJsonParse } from '../lib/safeJson';
@@ -12,14 +11,6 @@ import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 
-
-// Initialize the Google AI client
-// FIX: Initialize GoogleGenAI with apiKey from environment variables as per guidelines.
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
-if (!apiKey) {
-  console.warn('VITE_GEMINI_API_KEY or VITE_OPENROUTER_API_KEY not set - some features may not work');
-}
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 // Initialize OpenRouter client for fallback (lazy initialization)
 let openRouter: OpenAI | null = null;
@@ -48,21 +39,17 @@ function getOpenRouterClient(): OpenAI {
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await (getOpenRouterClient().chat.completions as any).create({
-      model: 'openai/gpt-oss-120b:exacto',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: {
-        quantizations: ['bf16']
-      }
-    });
-    return response.choices[0]?.message?.content || '';
+          const response = await (getOpenRouterClient().chat.completions as any).create({
+            model: 'openai/gpt-oss-120b:exacto',
+            messages: [
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: maxTokens
+          });    return response.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -98,7 +85,7 @@ async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 200
 async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
       messages: [
         {
           role: 'user',
@@ -115,19 +102,15 @@ async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 20
 }
 
 /**
- * Helper function for Gemini fallback (DEPRECATED - use Qwen instead)
+ * Helper function for Gemini fallback (Redirected to Qwen)
  */
 async function callGeminiFallback(
   model: string,
   prompt: string,
   maxTokens: number = 2000
 ): Promise<string> {
-  try {
-    // Redirect all Gemini fallbacks to Qwen via OpenRouter
-    return await callOpenRouterQwenFallback(prompt, maxTokens);
-  } catch (error) {
-    throw new Error(`Fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  // Redirect all Gemini fallbacks to Qwen via OpenRouter
+  return await callOpenRouterQwenFallback(prompt, maxTokens);
 }
 
 /**
@@ -136,10 +119,10 @@ async function callGeminiFallback(
  * (Gemini deprecated in favor of Qwen for better reliability)
  * @exported for use by wizards requiring structured JSON responses
  */
-export async function callGrokThenGeminiJson<T>(
+export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
-  geminiModel: string = 'gemini-2.5-pro',  // Kept for backward compatibility but unused
+  geminiModel: string = 'qwen-fallback-default',  // Kept for backward compatibility but unused
   responseSchema?: any
 ): Promise<T> {
   try {
@@ -178,17 +161,6 @@ async function safeQwenCall(
     wizardName,
     model,
     async (primaryModel) => {
-      // If the primary model is a Gemini model, we still use the client
-      // but the instruction is to move AWAY from Gemini fallbacks.
-      if (primaryModel.includes('gemini')) {
-        if (!ai) throw new Error('Gemini API not initialized');
-        const response = await ai.models.generateContent({
-          model: primaryModel,
-          contents: prompt,
-        });
-        return response.text || '';
-      }
-      
       // Default to Grok primary if not specified or not Gemini
       return await callOpenRouterGrokPrimary(prompt, maxTokens);
     },
@@ -219,7 +191,7 @@ export async function generateText(prompt: string): Promise<string> {
       );
     },
     {
-      context: 'geminiService.generateText',
+      context: 'aiService.generateText',
       fallback: ''
     }
   );
@@ -292,7 +264,7 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
       );
     },
     {
-      context: 'geminiService.populateCustomPractice',
+      context: 'aiService.populateCustomPractice',
       fallback: defaultFallback
     }
   );
@@ -500,15 +472,15 @@ Return ONLY valid JSON.`;
 
   const { data } = await ErrorHandler.wrapAsync(
     async () => {
-      return await callGrokThenGeminiJson<AqalReportData>(
+      return await callGrokThenAIJson<AqalReportData>(
         'GenerateAqalReport',
         prompt,
-        'gemini-2.5-flash',
+        'qwen/qwen3-30b-a3b-instruct-2507',
         schema
       );
     },
     {
-      context: 'geminiService.generateAqalReport',
+      context: 'aiService.generateAqalReport',
       fallback
     }
   );
@@ -556,7 +528,7 @@ As an IFS facilitator, respond to the user's latest message with compassion, cur
       return response.choices[0]?.message?.content || '';
     },
     {
-      context: 'geminiService.getCoachResponse',
+      context: 'aiService.getCoachResponse',
       fallback: ''
     }
   );
@@ -615,7 +587,7 @@ export async function generatePracticeScript(userPrompt: string): Promise<{ titl
       return parsed as { title: string, script: string };
     },
     {
-      context: 'geminiService.generatePracticeScript',
+      context: 'aiService.generatePracticeScript',
       fallback
     }
   );
@@ -662,10 +634,10 @@ Return ONLY the JSON array.`;
         items: { type: Type.STRING }
       };
 
-      const result = await callGrokThenGeminiJson<string[]>(
+      const result = await callGrokThenAIJson<string[]>(
         'SuggestSubjectObjectExperiments',
         prompt,
-        'gemini-2.5-flash-lite',
+        'qwen/qwen3-30b-a3b-instruct-2507',
         schema
       );
 
@@ -676,7 +648,7 @@ Return ONLY the JSON array.`;
       return result;
     },
     {
-      context: 'geminiService.suggestSubjectObjectExperiments',
+      context: 'aiService.suggestSubjectObjectExperiments',
       fallback: []
     }
   );
@@ -736,7 +708,7 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
       return safeJsonParse(responseText, fallback, 'extractPartInfo');
     },
     {
-      context: 'geminiService.extractPartInfo',
+      context: 'aiService.extractPartInfo',
       fallback
     }
   );
@@ -770,7 +742,7 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
       return safeJsonParse(responseText, fallback, 'summarizeIFSSession');
     },
     {
-      context: 'geminiService.summarizeIFSSession',
+      context: 'aiService.summarizeIFSSession',
       fallback
     }
   );
@@ -799,15 +771,15 @@ Return ONLY the JSON array.`;
         items: { type: Type.STRING }
       };
 
-      return await callGrokThenGeminiJson<string[]>(
+      return await callGrokThenAIJson<string[]>(
         'GenerateRecommendations',
         prompt,
-        'gemini-2.5-flash-lite',
+        'qwen/qwen3-30b-a3b-instruct-2507',
         schema
       );
     },
     {
-      context: 'geminiService.generateRecommendations',
+      context: 'aiService.generateRecommendations',
       fallback: []
     }
   );
@@ -851,10 +823,10 @@ Return ONLY the JSON object.`;
     required: ['name', 'description', 'howSteps', 'difficulty', 'affectsSystem']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GeneratePracticeStructure',
     prompt,
-    'gemini-2.5-pro',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -886,10 +858,10 @@ Return ONLY a JSON object with these keys.`;
     required: ['why', 'evidence', 'roi']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GeneratePracticeResearch',
     prompt,
-    'gemini-2.5-pro',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -911,10 +883,10 @@ Return ONLY the JSON object.`;
     required: ['origin', 'framework']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GenerateShadowPatternInsights',
     prompt,
-    'gemini-2.5-pro',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -941,10 +913,10 @@ Return ONLY the JSON object.`;
     required: ['name', 'description', 'inquiryQuestions', 'affectsSystem']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GenerateShadowWorkStructure',
     prompt,
-    'gemini-2.5-pro',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -966,10 +938,10 @@ Return ONLY the JSON object.`;
     required: ['tradition', 'teachings']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GenerateSpiritualContext',
     prompt,
-    'gemini-2.5-flash-lite',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -996,10 +968,10 @@ Return ONLY the JSON object.`;
     required: ['name', 'description', 'stages', 'consciousnessAspects']
   };
 
-  return await callGrokThenGeminiJson(
+  return await callGrokThenAIJson(
     'GenerateSpiritualPracticeStructure',
     prompt,
-    'gemini-2.5-pro',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -1023,10 +995,10 @@ Return ONLY the JSON array.`;
     items: { type: Type.STRING }
   };
 
-  return await callGrokThenGeminiJson<string[]>(
+  return await callGrokThenAIJson<string[]>(
     'RefinePractice',
     prompt,
-    'gemini-2.5-flash',
+    'qwen/qwen3-30b-a3b-instruct-2507',
     schema
   );
 }
@@ -1106,10 +1078,10 @@ export async function detectPatternsAndSuggestShadowWork(
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-pro via Google API
-    const result = await callGrokThenGeminiJson(
+    const result = await callGrokThenAIJson(
       'DetectPatternsAndSuggestShadowWork',
       prompt,
-      'gemini-2.5-pro',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
 
@@ -1288,15 +1260,15 @@ Important:
 
       // PRIMARY: Grok 4.1 via OpenRouter
       // FALLBACK: Gemini 2.5-flash-lite via Google API
-      return await callGrokThenGeminiJson(
+      return await callGrokThenAIJson(
         'AnalyzeKeganStage',
         prompt,
-        'gemini-2.5-flash-lite',
+        'qwen/qwen3-30b-a3b-instruct-2507',
         schema
       );
     },
     {
-      context: 'geminiService.analyzeKeganStage',
+      context: 'aiService.analyzeKeganStage',
       fallback
     }
   );
@@ -1549,10 +1521,10 @@ Return a JSON object:
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'AnalyzeProbeResponse',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
@@ -1662,10 +1634,10 @@ Be specific and reference actual content from their responses. The probes should
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'GenerateProbeIntegratedInsights',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
@@ -1774,10 +1746,10 @@ Return JSON:
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'GetRelationalPatternResponse',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
@@ -1870,10 +1842,10 @@ Return ONLY valid JSON (no markdown, no code blocks):
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    const result = await callGrokThenGeminiJson(
+    const result = await callGrokThenAIJson(
       'AnalyzeRelationalPatterns',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
 
@@ -2058,10 +2030,10 @@ Return a JSON object:
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'AnalyzeRoleAlignment',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
@@ -2179,10 +2151,10 @@ Provide an integral analysis:
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'GenerateIntegralReflection',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
@@ -2350,10 +2322,10 @@ Return JSON:
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    return await callGrokThenGeminiJson(
+    return await callGrokThenAIJson(
       'GetAttachmentExplorationResponse',
       prompt,
-      'gemini-2.5-flash-lite',
+      'qwen/qwen3-30b-a3b-instruct-2507',
       schema
     );
   } catch (error) {
