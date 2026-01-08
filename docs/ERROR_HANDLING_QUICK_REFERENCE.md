@@ -3,7 +3,7 @@
 
 ### CRITICAL FILES NEEDING FIXES
 
-#### 1. `/home/user/AOS/services/geminiService.ts` - HIGHEST PRIORITY
+#### 1. `/home/user/AOS/services/aiService.ts` - HIGHEST PRIORITY
 **Status:** 14+ functions without error handling
 
 **Functions without try/catch (in order of severity):**
@@ -139,12 +139,12 @@ Review these for missing error handling:
 ### PRIORITY 1: CRITICAL (Must fix before production)
 
 1. **Fix generateText() function**
-   - File: `/home/user/AOS/services/geminiService.ts` line 17
+   - File: `/home/user/AOS/services/aiService.ts` line 17
    - Time: 5 minutes
    - Impact: Fixes cascading failures for 15+ functions
 
 2. **Protect all JSON.parse() calls**
-   - File: `/home/user/AOS/services/geminiService.ts`
+   - File: `/home/user/AOS/services/aiService.ts`
    - Count: 8+ locations
    - Time: 30 minutes
    - Pattern: Try/catch with typed fallback
@@ -159,7 +159,7 @@ Review these for missing error handling:
 ### PRIORITY 2: HIGH (Do within sprint)
 
 4. **Add error handling to remaining service functions**
-   - File: `/home/user/AOS/services/geminiService.ts`
+   - File: `/home/user/AOS/services/aiService.ts`
    - Count: 14+ functions
    - Time: 2-3 hours
 
@@ -191,7 +191,7 @@ Review these for missing error handling:
 ### Services with Error Handling Gaps
 
 **Main culprit:**
-- `/home/user/AOS/services/geminiService.ts` (1975 lines, multiple failures)
+- `/home/user/AOS/services/aiService.ts` (1975 lines, multiple failures)
 
 **Other services to review:**
 - `/home/user/AOS/services/intelligenceHub.ts`

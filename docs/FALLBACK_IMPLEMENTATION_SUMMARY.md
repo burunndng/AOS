@@ -56,7 +56,7 @@ Successfully implemented comprehensive model fallback logic across all wizard se
 
 ### Phase 2: Gemini Services (Gemini → OpenRouter Fallback)
 
-#### 1. **geminiService.ts** (Primary Gemini Hub - 2000+ lines)
+#### 1. **aiService.ts** (Primary Gemini Hub - 2000+ lines)
 - **Added Imports:**
   - `OpenAI` for OpenRouter fallback
   - `executeWithFallback`, `getFallbackModel`, `shouldUseFallback`, `logFallbackAttempt` from fallback utility
@@ -71,7 +71,7 @@ Successfully implemented comprehensive model fallback logic across all wizard se
   - `populateCustomPractice()` - Custom practice generation with fallback
   - All downstream functions benefit from fallback support
 
-- **Impact:** All services using geminiService inherit fallback capability
+- **Impact:** All services using aiService inherit fallback capability
 
 #### 2. **biasDetectiveService.ts**
 - **Added Imports:** OpenAI, executeWithFallback, helper functions
@@ -110,16 +110,16 @@ Successfully implemented comprehensive model fallback logic across all wizard se
 - **Status:** Infrastructure ready for function wrapping
 
 #### 6. **adaptiveCycleService.ts**
-- **Status:** Delegates to `geminiService.generateText()` - inherits fallback automatically
+- **Status:** Delegates to `aiService.generateText()` - inherits fallback automatically
 
 #### 7. **memoryReconsolidationService.ts**
-- **Status:** Delegates to `geminiService.generateText()` - inherits fallback automatically
+- **Status:** Delegates to `aiService.generateText()` - inherits fallback automatically
 
 #### 8. **eightZonesService.ts**
-- **Status:** Delegates to `geminiService.generateText()` - inherits fallback automatically
+- **Status:** Delegates to `aiService.generateText()` - inherits fallback automatically
 
-#### 9. **geminiRecommendationService.ts**
-- **Status:** Delegates to `geminiService.generateText()` - inherits fallback automatically
+#### 9. **aiRecommendationService.ts**
+- **Status:** Delegates to `aiService.generateText()` - inherits fallback automatically
 
 ### Phase 3: Multi-Provider Services
 
@@ -222,7 +222,7 @@ All services use the centralized fallback utility from `/utils/modelFallback.ts`
 Modified Services (9 total):
 ├── openRouterService.ts (primary OpenRouter hub)
 ├── dynamicWorkoutArchitectService.ts
-├── geminiService.ts (primary Gemini hub)
+├── aiService.ts (primary Gemini hub)
 ├── biasDetectiveService.ts
 ├── biasFinderService.ts
 ├── somaticPracticeService.ts
@@ -231,10 +231,10 @@ Modified Services (9 total):
 └── coachChatService.ts (inherits via OpenRouter)
 
 Already Supported (4 services delegate):
-├── adaptiveCycleService.ts (uses geminiService)
-├── memoryReconsolidationService.ts (uses geminiService)
-├── eightZonesService.ts (uses geminiService)
-└── geminiRecommendationService.ts (uses geminiService)
+├── adaptiveCycleService.ts (uses aiService)
+├── memoryReconsolidationService.ts (uses aiService)
+├── eightZonesService.ts (uses aiService)
+└── aiRecommendationService.ts (uses aiService)
 
 Already Multi-Provider (2 services):
 ├── bigMindService.ts (Google, Groq, OpenRouter)
@@ -248,7 +248,7 @@ Already Multi-Provider (2 services):
 grep -c "executeWithFallback" services/openRouterService.ts
 
 # Verify Gemini service has fallback
-grep -c "executeWithFallback" services/geminiService.ts
+grep -c "executeWithFallback" services/aiService.ts
 
 # Verify Dynamic Workout has fallback
 grep -c "executeWithFallback" services/dynamicWorkoutArchitectService.ts

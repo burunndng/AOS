@@ -78,7 +78,7 @@
   - **Fix**: Refactored the results view to use the persisted `completedSession` state instead of volatile `answers` state.
 
 ### Technical Integrity
-- **geminiService.original.ts**:
+- **aiService.original.ts**:
   - Resolved multiple syntax errors related to template literal termination.
   - Removed duplicated code blocks in `analyzeRelationalPatterns` that were causing TypeScript compilation failures.
   - Unified `getRelationalPatternResponse` signature to ensure type safety.
@@ -122,7 +122,7 @@ Add LLM-powered conversational dialogue to wizards that benefit from deeper AI i
 | AttachmentAssessmentWizard | ✅ COMPLETE | Added "Explore My Results with AI Coach" dialogue step after assessment results |
 
 ### Implementation Details
-- **New Service Function**: `getAttachmentExplorationResponse()` in `geminiService.original.ts`
+- **New Service Function**: `getAttachmentExplorationResponse()` in `aiService.original.ts`
   - Uses Grok 4.1 primary / Gemini 2.5-flash-lite fallback
   - Attachment-aware coaching with psychoeducation
   - Suggests follow-up questions for deeper exploration
@@ -133,9 +133,9 @@ Add LLM-powered conversational dialogue to wizards that benefit from deeper AI i
   - Maintains completed session context throughout dialogue
 
 ### Technical Notes
-- Fixed pre-existing TypeScript errors in geminiService.original.ts:
+- Fixed pre-existing TypeScript errors in aiService.original.ts:
   - Changed `generationConfig` to `config` for Google GenAI API compatibility
-  - Added type assertions for `callGrokThenGeminiJson` results
+  - Added type assertions for `callGrokThenAIJson` results
 
 ---
 

@@ -1,8 +1,7 @@
-import { Type } from "@google/genai";
 import { executeWithFallback } from '../utils/modelFallback';
 import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, SomaticPracticeType } from "../types.ts";
 import { PRACTICE_TYPES } from "../constants.ts";
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 interface SomaticScriptSegment {
     instruction: string;
@@ -133,31 +132,6 @@ export async function generateSomaticScript(
     Return ONLY the JSON object.
     `;
     
-    const responseSchema = {
-        type: Type.OBJECT,
-        properties: {
-            title: { type: Type.STRING },
-            total_duration_minutes: { type: Type.NUMBER },
-            script: {
-                type: Type.ARRAY,
-                items: {
-                    type: Type.OBJECT,
-                    properties: {
-                        instruction: { type: Type.STRING },
-                        duration_seconds: { type: Type.NUMBER },
-                    },
-                    required: ['instruction', 'duration_seconds'],
-                },
-            },
-            safety_notes: { // Add safety notes to the schema
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
-                nullable: true,
-            },
-        },
-        required: ['title', 'total_duration_minutes', 'script'],
-    };
-
     const responseText = await executeWithFallback(
         'SomaticPracticeGenerator',
         'x-ai/grok-4.1-fast',
@@ -171,9 +145,11 @@ export async function generateSomaticScript(
             return response.choices[0]?.message?.content || '';
         },
         async (fallbackModel) => {
-            const response = await getOpenRouterClient().chat.completions.create({
-                model: 'qwen/qwen-2.5-72b-instruct',
-                messages: [{ role: 'user', content: prompt }],
+                const response = await getOpenRouterClient().chat.completions.create({
+                  model: 'qwen/qwen3-30b-a3b-instruct-2507',
+                  messages: [
+                    {
+                      role: 'user', content: prompt }],
                 temperature: 0.7,
                 max_tokens: 2000,
             });

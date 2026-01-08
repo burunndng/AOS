@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../../types.ts';
 import { Lightbulb, MessageCircle, Heart } from 'lucide-react';
-import { summarizeThreeTwoOneSession, generateSocraticProbe, generateReflectiveProbe } from '../../services/geminiService.ts';
+import { summarizeThreeTwoOneSession, generateSocraticProbe, generateReflectiveProbe } from '../../services/aiService.ts';
 import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { WizardLoadingOverlay } from '../shared/WizardLoadingOverlay';

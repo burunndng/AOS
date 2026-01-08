@@ -4,7 +4,7 @@
  *
  * This service:
  * 1. Takes any wizard session and converts to standardized format
- * 2. Uses Grok-4.1-Fast (primary) or Gemini (fallback) to detect patterns
+ * 2. Uses Grok 4.1 (primary) or AI (fallback) to detect patterns
  * 3. Suggests both shadow work (reflection) and next steps (action)
  * 4. Tailors recommendations based on user profile (Phase 2)
  * 5. Tracks outcomes to show pattern improvement over time
@@ -12,7 +12,7 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import type { IntegratedInsight } from '../types.ts';
-import { generateText } from './geminiService.ts';
+import { generateText } from './aiService.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService.ts';
 import { createInsightLineage } from './synthesisLineageService.ts';
 import type { UserProfile } from '../utils/contextAggregator.ts';
@@ -63,7 +63,7 @@ interface InsightGenerationInput {
 
 /**
  * Generate a comprehensive insight from any wizard session
- * Uses Grok-4-Fast (primary) with Gemini fallback (Phase 2)
+ * Uses Grok 4.1 (primary) with AI fallback (Phase 2)
  * Incorporates user profile for adaptive recommendations
  */
 export async function generateInsightFromSession(
@@ -108,9 +108,9 @@ export async function generateInsightFromSession(
     let response: string;
     let usedGrok = false;
 
-    // Try Grok-4-Fast first (primary)
+    // Try Grok 4.1 first (primary)
     try {
-      console.log('[InsightGenerator] Attempting Grok-4-Fast for insight generation');
+      console.log('[InsightGenerator] Attempting Grok 4.1 for insight generation');
       const messages = buildMessagesWithSystem(
         'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
         [{ role: 'user' as const, content: prompt }]
@@ -123,27 +123,23 @@ export async function generateInsightFromSession(
           model: 'x-ai/grok-4.1-fast',
           maxTokens: 3000,
           temperature: 0.3,
-          reasoning: { enabled: true },
-          provider: {
-            quantizations: ['bf16'],
-            sort: 'throughput'
-          }
+          reasoning: { enabled: true }
         }
       );
 
       if (grokResponse.success && grokResponse.text) {
         response = grokResponse.text;
         usedGrok = true;
-        console.log('[InsightGenerator] Successfully used Grok-4-Fast');
+        console.log('[InsightGenerator] Successfully used Grok 4.1');
       } else {
         throw new Error('Grok response was not successful');
       }
     } catch (grokError) {
-      console.warn('[InsightGenerator] Grok-4-Fast failed, falling back to Qwen:', grokError);
+      console.warn('[InsightGenerator] Grok 4.1 failed, falling back to Qwen:', grokError);
 
-      // Fallback to Qwen 2.5 72B Instruct via OpenRouter
+      // Fallback to Qwen 3 30B via OpenRouter
       try {
-        console.log('[InsightGenerator] Using Qwen 2.5 72B Instruct fallback');
+        console.log('[InsightGenerator] Using Qwen 3 30B fallback');
         const messages = buildMessagesWithSystem(
           'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
           [{ role: 'user' as const, content: prompt }]
@@ -153,7 +149,7 @@ export async function generateInsightFromSession(
           messages,
           undefined,
           {
-            model: 'qwen/qwen-2.5-72b-instruct',
+            model: 'qwen/qwen3-30b-a3b-instruct-2507',
             maxTokens: 3000,
             temperature: 0.3
           }
@@ -207,7 +203,7 @@ export async function generateInsightFromSession(
 
     // Track lineage for transparency
     try {
-      createInsightLineage(insight, insight.generatedBy as 'grok' | 'gemini');
+      createInsightLineage(insight, insight.generatedBy as 'grok' | 'ai');
       insight.lineageId = insightId; // Use insight ID as lineage ID
     } catch (lineageError) {
       console.warn('[InsightGenerator] Failed to create lineage record:', lineageError);
@@ -215,7 +211,7 @@ export async function generateInsightFromSession(
     }
 
     console.log(
-      `[InsightGenerator] Successfully generated insight with ${shadowWork.length} shadow work and ${nextSteps.length} next steps (${usedGrok ? 'Grok' : 'Gemini'})`
+      `[InsightGenerator] Successfully generated insight with ${shadowWork.length} shadow work and ${nextSteps.length} next steps (${usedGrok ? 'Grok' : 'AI'})`
     );
 
     return insight;
@@ -326,7 +322,7 @@ NEXT STEPS:
 }
 
 /**
- * Parse Gemini response into structured insight components
+ * Parse AI response into structured insight components
  */
 function parseInsightResponse(
   response: string,

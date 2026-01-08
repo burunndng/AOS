@@ -236,7 +236,7 @@ reportData = JSON.parse(jsonMatch[0]);
 **Issue**: `jsonMatch[0]` accessed without null check
 **Fix**: Check array bounds first
 
-#### services/geminiRecommendationService.ts:298
+#### services/aiRecommendationService.ts:298
 ```typescript
 const parsed = JSON.parse(jsonString);
 ```
@@ -350,7 +350,7 @@ export function debounce<T extends (...args: any[]) => any>(
 
 ### HIGH PRIORITY (Security/Correctness)
 1. **Remove all `as any` assertions** - 25+ instances
-   - Especially in geminiService.ts and biasFinderService.ts
+   - Especially in aiService.ts and biasFinderService.ts
    
 2. **Add proper error typing in catch blocks** - 30+ instances
    - Critical for error handling reliability

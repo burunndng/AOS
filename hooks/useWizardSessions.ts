@@ -1,11 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useStorage as useLocalStorage } from './useStorage';
 import * as coreTypes from '../types';
 import { practices as corePractices } from '../constants';
 import { generateInsightFromSession } from '../services/insightGenerator';
+import { syncUserSession } from '../services/ragService';
 import { getIntelligentGuidance } from '../services/intelligenceHub';
 import { aggregateUserContext } from '../utils/contextAggregator';
 import { logPlanDayFeedback, calculatePlanAggregates } from '../utils/planHistoryUtils';
+import { wizardSessionService } from '../services/wizardSessionService';
 
 export function useWizardSessions(
   userId: string,
@@ -70,6 +72,85 @@ export function useWizardSessions(
   const [immunityToChangeHistory, setImmunityToChangeHistory] = useLocalStorage<any[]>('aura-immunity-to-change-sessions', []);
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
 
+  // --- Initial Sync from Supabase ---
+  useEffect(() => {
+    if (!userId) return;
+
+    const loadHistoryFromSupabase = async () => {
+      console.log('[useWizardSessions] Syncing history from Supabase for user:', userId);
+      
+      const typeMap: Record<string, [any[], (val: any) => void, string]> = {
+        'three_two_one': [history321, setHistory321, 'history321'],
+        'ifs_session': [historyIFS, setHistoryIFS, 'historyIFS'],
+        'bias_detective': [historyBias, setHistoryBias, 'historyBias'],
+        'bias_finder': [historyBiasFinder, setHistoryBiasFinder, 'historyBiasFinder'],
+        'subject_object_explorer': [historySO, setHistorySO, 'historySO'],
+        'perspective_shifter': [historyPS, setHistoryPS, 'historyPS'],
+        'polarity_mapper': [historyPM, setHistoryPM, 'historyPM'],
+        'kegan_assessment': [historyKegan, setHistoryKegan, 'historyKegan'],
+        'relational_pattern': [historyRelational, setHistoryRelational, 'historyRelational'],
+        'role_alignment': [historyRoleAlignment, setHistoryRoleAlignment, 'historyRoleAlignment'],
+        'memory_reconsolidation': [memoryReconHistory, setMemoryReconHistory, 'memoryReconHistory'],
+        'eight_zones': [eightZonesHistory, setEightZonesHistory, 'eightZonesHistory'],
+        'adaptive_cycle': [adaptiveCycleHistory, setAdaptiveCycleHistory, 'adaptiveCycleHistory'],
+        'somatic_practice': [somaticPracticeHistory, setSomaticPracticeHistory, 'somaticPracticeHistory'],
+        'attachment_assessment': [historyAttachment, setHistoryAttachment, 'historyAttachment'],
+        'big_mind_process': [historyBigMind, setHistoryBigMind, 'historyBigMind'],
+        'shadow_journaling': [shadowSessionHistory, setShadowSessionHistory, 'shadowSessionHistory'],
+        'integral_body_plan': [integralBodyPlans, setIntegralBodyPlans, 'integralBodyPlans'],
+        'workout_program': [workoutPrograms, setWorkoutPrograms, 'workoutPrograms'],
+        'schema_detective': [schemaDetectiveSessions, setSchemaDetectiveSessions, 'schemaDetectiveSessions'],
+        'bioenergetics': [bioenergeneticsHistory, setBioenergeneticsHistory, 'bioenergeneticsHistory'],
+        'meditation_finder': [meditationWizardHistory, setMeditationWizardHistory, 'meditationWizardHistory'],
+        'immunity_to_change': [immunityToChangeHistory, setImmunityToChangeHistory, 'immunityToChangeHistory'],
+        'context_ai_root_cause': [contextAIHistory, setContextAIHistory, 'contextAIHistory'],
+      };
+
+      for (const [dbType, [localHistory, setter, name]] of Object.entries(typeMap)) {
+        try {
+          const dbSessions = await wizardSessionService.getSessionsByType(userId, dbType);
+          if (dbSessions && dbSessions.length > 0) {
+            // Simple merge: DB is source of truth for history
+            setter(dbSessions);
+            
+            // Initial migration: If local has sessions NOT in DB, upload them
+            const dbIds = new Set(dbSessions.map(s => s.id));
+            const unsynced = localHistory.filter(s => !dbIds.has(s.id));
+            
+            if (unsynced.length > 0) {
+              console.log(`[useWizardSessions] Migrating ${unsynced.length} ${name} sessions to Supabase`);
+              for (const session of unsynced) {
+                await wizardSessionService.saveSession({
+                  user_id: userId,
+                  session_id: session.id || `migrated-${Date.now()}`,
+                  type: dbType,
+                  content: session,
+                  created_at: session.date || new Date().toISOString()
+                });
+              }
+            }
+          } else if (localHistory.length > 0) {
+            // DB empty but local has data -> upload all
+            console.log(`[useWizardSessions] Initial migration of ${localHistory.length} ${name} sessions to Supabase`);
+            for (const session of localHistory) {
+              await wizardSessionService.saveSession({
+                user_id: userId,
+                session_id: session.id || `migrated-${Date.now()}`,
+                type: dbType,
+                content: session,
+                created_at: session.date || new Date().toISOString()
+              });
+            }
+          }
+        } catch (err) {
+          console.warn(`[useWizardSessions] Failed to sync ${dbType}:`, err);
+        }
+      }
+    };
+
+    loadHistoryFromSupabase();
+  }, [userId]);
+
   // --- Helper: Insight Refresh ---
   const generateInsightAndRefreshGuidance = useCallback(async (
     input: Parameters<typeof generateInsightFromSession>[0]
@@ -102,6 +183,17 @@ export function useWizardSessions(
     setHistoryBias(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftBias(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'bias_detective',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# Bias Detective: ${session.decisionText}\n- Diagnosis: ${session.diagnosis}\n- Takeaway: ${session.oneThingToRemember}`;
     const summary = `Identified bias in decision: ${session.decisionText}`;
     try {
@@ -125,6 +217,17 @@ export function useWizardSessions(
     setHistoryBiasFinder(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftBiasFinder(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'bias_finder',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const biasesSummary = session.hypotheses.filter(h => h.confidence).map(h => `${h.biasName} (${h.confidence}%)`).join(', ');
     const report = `# Bias Finder: ${session.targetDecision}\n- Biases Identified: ${biasesSummary}\n- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'N/A'}`;
     const summary = `Found ${session.hypotheses.filter(h => h.confidence).length} biases in decision`;
@@ -149,6 +252,17 @@ export function useWizardSessions(
     setHistorySO(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftSO(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'subject_object_explorer',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# S-O Explorer: ${session.pattern}\n- Subject to: ${session.subjectToStatement}\n- Insight: ${session.integrationShift}`;
     const summary = `Pattern identified: ${session.pattern}`;
     try {
@@ -172,6 +286,17 @@ export function useWizardSessions(
     setHistoryPS(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftPS(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'perspective_shifter',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# P-S Shifter: ${session.stuckSituation}\n- Synthesis: ${session.synthesis}\n- Action Plan: ${session.realityCheckRefinement}`;
     const summary = `Shifted perspective on: ${session.stuckSituation}`;
     try {
@@ -195,6 +320,17 @@ export function useWizardSessions(
     setHistoryPM(prev => [...prev.filter(m => m.id !== map.id), map]);
     setDraftPM(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: map.id,
+        type: 'polarity_mapper',
+        content: map,
+        created_at: map.date
+      });
+    }
+
     const report = `# Polarity Map: ${map.dilemma}\n- Pole A: ${map.poleA_name}\n- Pole B: ${map.poleB_name}`;
     const summary = `Mapped dilemma: ${map.dilemma}`;
     try {
@@ -218,6 +354,17 @@ export function useWizardSessions(
     setHistoryKegan(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftKegan(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'kegan_assessment',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# Kegan Assessment\n- Stage: ${session.overallInterpretation?.centerOfGravity || 'Pending'}\n- Key Insights: ${JSON.stringify(session.responses).substring(0, 200)}`;
     const summary = `Development stage assessed: ${session.overallInterpretation?.centerOfGravity || 'Assessment completed'}`;
     try {
@@ -241,6 +388,17 @@ export function useWizardSessions(
     setHistoryAttachment(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftAttachment(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'attachment_assessment',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# Attachment Assessment\n- Style: ${session.style}\n- Anxiety Score: ${session.scores.anxiety}\n- Avoidance Score: ${session.scores.avoidance}\n- Assessment Notes: ${session.notes || session.description}`;
     const summary = `Attachment style assessed: ${session.style} (anxiety: ${session.scores.anxiety}, avoidance: ${session.scores.avoidance})`;
     try {
@@ -264,6 +422,17 @@ export function useWizardSessions(
     setHistoryRelational(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftRelational(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'relational_pattern',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# Relational Pattern\n- Context: ${session.conversation.slice(-3).map(m => m.text).join(' ')}`;
     const summary = `Relational pattern explored through dialogue`;
     try {
@@ -287,6 +456,17 @@ export function useWizardSessions(
     setHistoryRoleAlignment(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftRoleAlignment(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'role_alignment',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const avgScore = session.roles.filter(r => r.name.trim()).reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, session.roles.filter(r => r.name.trim()).length);
     const report = `# Role Alignment\n- Roles: ${session.roles.length}\n- Avg Score: ${avgScore.toFixed(1)}`;
     const summary = `Assessed role alignment across ${session.roles.filter(r => r.name.trim()).length} life roles`;
@@ -310,6 +490,17 @@ export function useWizardSessions(
   const handleSaveJhanaSession = useCallback(async (session: coreTypes.JhanaSession) => {
     setHistoryJhana(prev => [...prev.filter(s => s.id !== session.id), session]);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'jhana_tracker',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# Jhana Guide: ${session.practice}\n- Jhana Level: ${session.jhanaLevel}`;
     const summary = `Meditated on ${session.practice}, reached ${session.jhanaLevel} jhana`;
     try {
@@ -333,6 +524,17 @@ export function useWizardSessions(
     setHistory321(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraft321(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'three_two_one',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     const report = `# 3-2-1 Reflection: ${session.trigger}`;
     const summary = `Reflected on trigger: ${session.trigger}`;
     try {
@@ -356,6 +558,17 @@ export function useWizardSessions(
     setHistoryIFS(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftIFS(null);
     navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'ifs_session',
+        content: session,
+        created_at: session.date
+      });
+    }
+
     if (session.partId && session.partName) {
       setPartsLibrary(prev => {
         const existing = prev.find(p => p.id === session.partId);
@@ -405,6 +618,16 @@ ${session.integrationNote || 'No integration note recorded'}`;
 
   const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
     setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'somatic_practice',
+        content: session,
+        created_at: session.date
+      });
+    }
 
     // Enhanced report with somatic findings (cross-modal validation)
     let report = `# Somatic Practice: ${session.title}
@@ -462,6 +685,17 @@ ${session.focusArea || 'Not specified'}`;
 
   const handleSaveIntegralBodyPlan = useCallback(async (plan: coreTypes.IntegralBodyPlan) => {
     setIntegralBodyPlans(prev => [...prev.filter(p => p.id !== plan.id), plan]);
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: plan.id,
+        type: 'integral_body_plan',
+        content: plan,
+        created_at: plan.date
+      });
+    }
+
     setIntegralBodyPlanHistory(prev => {
       const existingEntry = prev.find(entry => entry.planId === plan.id);
       if (existingEntry) return prev;

@@ -1,10 +1,10 @@
 import { AdaptiveCycleDiagnosticAnswers, AdaptiveCycleSession, AdaptiveCycleQuadrantAnalysis } from '../types.ts';
-import { generateText } from './geminiService.ts';
+import { generateText } from './aiService.ts';
 
 /**
  * Generate full four-quadrant Adaptive Cycle landscape
  * Creates a comprehensive map showing all phases specific to the user's system
- * Uses gemini-2.5-pro for high-quality, context-aware generation
+ * Uses Grok 4.1 or Qwen via OpenRouter for high-quality, context-aware generation
  */
 export const generateFullAdaptiveCycleLandscape = async (
   systemToAnalyze: string,

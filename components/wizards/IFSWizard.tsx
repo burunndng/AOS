@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Mic, MicOff, Sparkles, Save, Lightbulb } from 'lucide-react';
-import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/geminiService.ts';
+import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
