@@ -4,11 +4,14 @@
 
 ## 30-Second Onboarding
 
-1. **Setup**:  `npm install && cp .env.example .env` (add API keys to `.env`)
-2. **Run**: `npm run dev` (Pure Frontend architecture).
-3. **Understand**: Read "Core Rules" + "Decision Authority" below.
+1. **Setup**: `npm install && cp .env.example .env`
+   - Get Supabase keys from Vercel Environment Variables (or Supabase dashboard)
+   - Get OpenRouter API key from https://openrouter.ai/keys
+   - Fill `.env` with actual values (never commit `.env` files)
+2. **Run**: `npm run dev` (Pure Frontend architecture, port 3000).
+3. **Understand**: Read "Core Rules" + "Decision Authority" + "Database: Supabase PostgreSQL" sections.
 4. **Find your task**: Check `.claude/agents/` for specialized agents.
-5. **Before commit**: Run `npm run type-check` + `PRE_COMMIT_CHECKLIST.md`.
+5. **Before commit**: Run `npm run type-check` + verify `npm run build` succeeds.
 
 ---
 
@@ -97,6 +100,33 @@ npm run test         # Run tests
 - ✅ Use `supabase` client directly in services
 - ❌ Do NOT use Prisma (removed entirely)
 - ❌ Do NOT make DB calls from components (use service layer)
+
+### Environment Setup & Secrets
+
+**Local Development (.env file)**:
+1. Copy `.env.example` to `.env.local` (git-ignored, won't be committed)
+2. Fill in required variables:
+   ```
+   VITE_SUPABASE_URL=https://[PROJECT_ID].supabase.co
+   VITE_SUPABASE_ANON_KEY=[from Supabase dashboard]
+   VITE_OPENROUTER_API_KEY=sk-or-v1-[your-actual-key]
+   ```
+3. Optional: `VITE_LMNT_API_KEY` for text-to-speech
+
+**Vercel Production**:
+1. Go to: `vercel.com/[TEAM]/[PROJECT]/settings/environment-variables`
+2. Add the same variables for production environment:
+   - `VITE_SUPABASE_URL` (from Supabase Project Settings → API)
+   - `VITE_SUPABASE_ANON_KEY` (from Supabase Project Settings → API)
+   - `VITE_OPENROUTER_API_KEY` (your OpenRouter API key)
+3. Vercel automatically exposes `VITE_*` variables to the browser
+4. Deploy with `git push origin [branch]`
+
+**Secret Management**:
+- ✅ Supabase keys: Safe to expose (scoped by Row-Level Security)
+- ✅ Supabase Anon Key: Public, RLS enforces user privacy
+- ⚠️ OpenRouter API Key: KEEP SECRET (rate limits tied to your account)
+- ⚠️ Never commit `.env` or `.env.local` to git
 
 ### UI & Aesthetic Standards ("Alchemical Void")
 
