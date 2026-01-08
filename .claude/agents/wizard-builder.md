@@ -11,7 +11,7 @@ When creating a new wizard:
 
 1. **Scout existing patterns**
    - Read `/components/wizards/IFSWizard.tsx` as reference
-   - Check `/services/geminiService.ts` for LLM patterns
+   - Check `/services/aiService.ts` for LLM patterns
    - Review `/types.ts` for existing wizard types
 
 2. **Create the wizard**
@@ -21,7 +21,7 @@ When creating a new wizard:
    - Add loading states with `WizardLoadingFallback`
 
 3. **Add LLM integration if needed**
-   - Use `callGrokThenGeminiJson<T>()` for JSON responses
+   - Use `callGrokThenAIJson<T>()` for JSON responses
    - Use `generateText()` for text responses
    - Handle errors with user-friendly fallbacks
 

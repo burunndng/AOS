@@ -422,7 +422,7 @@ High-level overview of implementation
 - [ ] Modify RecommendationsTab.tsx to use RAG endpoints
 - [ ] Modify BiasDetectiveWizard.tsx for insight generation + sync
 - [ ] Modify PracticeCustomizationModal.tsx for personalization
-- [ ] Add RAG wrappers to geminiService.ts
+- [ ] Add RAG wrappers to aiService.ts
 - [ ] Deploy backend API server
 - [ ] Test end-to-end workflows
 - [ ] Monitor analytics and improve
@@ -459,7 +459,7 @@ See `RAG_INTEGRATION_GUIDE.md` for detailed integration instructions for:
 - RecommendationsTab
 - BiasDetectiveWizard
 - PracticeCustomizationModal
-- geminiService
+- aiService
 
 ### 4. Environment Configuration
 

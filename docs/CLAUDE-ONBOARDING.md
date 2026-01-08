@@ -68,7 +68,7 @@ AOS/
 │   └── shared/               # Shared components (ErrorBoundary, LoadingFallback, etc.)
 ├── services/
 │   ├── intelligenceHub.ts    # Central AI orchestration (27KB)
-│   ├── geminiService.ts      # LLM service (93KB, 2,323 lines)
+│   ├── aiService.ts      # LLM service (93KB, 2,323 lines)
 │   ├── openRouterService.ts  # OpenRouter/Grok integration
 │   ├── lmntService.ts        # Text-to-speech
 │   └── [50+ other services]
@@ -97,7 +97,7 @@ User Interaction
     ↓
 Component (Tab/Wizard/Modal)
     ↓
-Service Layer (intelligenceHub.ts, geminiService.ts, etc.)
+Service Layer (intelligenceHub.ts, aiService.ts, etc.)
     ↓
 LLM API (Grok → Gemini fallback)
     ↓
@@ -181,7 +181,7 @@ These files are **protected** and require approval before editing:
 | **types.ts** | 2,439 lines | All TypeScript interfaces and types | Single source of truth for types |
 | **constants.ts** | 50KB+ | App-wide constants, practice definitions | Large, curated data |
 | **services/intelligenceHub.ts** | 27KB | Central AI synthesis, caching, JSON output | Core AI orchestration |
-| **services/geminiService.ts** | 93KB, 2,323 lines | LLM orchestration, heavy logic | Complex, mission-critical |
+| **services/aiService.ts** | 93KB, 2,323 lines | LLM orchestration, heavy logic | Complex, mission-critical |
 | **lib/storageManager.ts** | - | localStorage abstraction with validation | Ensures data integrity |
 | **CLAUDE.md** | - | Primary policy document | Must be adhered to |
 
@@ -203,7 +203,7 @@ These files are **protected** and require approval before editing:
 
 **Core AI Services**:
 - `intelligenceHub.ts` - Central AI orchestration
-- `geminiService.ts` - LLM service (Gemini)
+- `aiService.ts` - LLM service (Gemini)
 - `openRouterService.ts` - OpenRouter/Grok integration
 - `apiClientFactory.ts` - API client factory pattern
 
@@ -409,13 +409,13 @@ const success = StorageManager.set('aura-sessions', newSessions);
 
 ### 5.2 Key Functions
 
-#### `callGrokThenGeminiJson<T>()`
-**Location**: `services/geminiService.ts`  
+#### `callGrokThenAIJson<T>()`
+**Location**: `services/aiService.ts`  
 **Purpose**: Mandatory pattern for structured JSON outputs  
 **Pattern**: Calls Grok first, falls back to Gemini if Grok fails or returns invalid JSON
 
 ```typescript
-const result = await callGrokThenGeminiJson<MyResponseType>(
+const result = await callGrokThenAIJson<MyResponseType>(
   'WizardName',
   prompt,
   'gemini-2.5-flash',
@@ -424,7 +424,7 @@ const result = await callGrokThenGeminiJson<MyResponseType>(
 ```
 
 #### `generateText()`
-**Location**: `services/geminiService.ts`  
+**Location**: `services/aiService.ts`  
 **Purpose**: Simple text generation without schema validation
 
 ```typescript
@@ -456,7 +456,7 @@ const guidance = await getIntelligentGuidance({
 ```
 1. Wizard constructs prompt & optional schema (Zod)
    ↓
-2. Call callGrokThenGeminiJson<T>() with schema
+2. Call callGrokThenAIJson<T>() with schema
    ↓
 3. Service calls Grok (OpenRouter) first
    ↓
@@ -682,7 +682,7 @@ Spawn component-refactor agent. Never change behavior.
 
 ### 9.2 Protected Files (Ask Before Editing)
 
-App.tsx, services/intelligenceHub.ts, services/geminiService.ts, lib/storageManager.ts, vercel.json, package.json, tsconfig.json, vite.config.ts
+App.tsx, services/intelligenceHub.ts, services/aiService.ts, lib/storageManager.ts, vercel.json, package.json, tsconfig.json, vite.config.ts
 
 ### 9.3 Security Rules
 
@@ -742,7 +742,7 @@ Standard wizard structure with localStorage, LLM integration, steps.
 Standard tab structure with data loading from localStorage.
 
 ### 12.3 LLM Integration Pattern
-Using callGrokThenGeminiJson with Zod schema.
+Using callGrokThenAIJson with Zod schema.
 
 ### 12.4 localStorage Pattern
 Using StorageManager with validation.
@@ -804,7 +804,7 @@ All agent prompts in `.claude/agents/`
 3. ATOMIC_DEV
 4. DELEGATE_ALWAYS
 5. aura-* prefix
-6. callGrokThenGeminiJson<T>()
+6. callGrokThenAIJson<T>()
 7. Protected files
 8. Green/Yellow/Red authority
 

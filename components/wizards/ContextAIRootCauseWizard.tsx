@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, Download, Edit2, Plus, Trash2, Check } from 'lucide-react';
-// Note: callGrokThenGeminiJson uses Grok 4.1 → Qwen fallback (not Gemini)
-import { callGrokThenGeminiJson } from '../../services/geminiService.ts';
+// Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
+import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
 
 interface ContextAIRootCauseWizardProps {
@@ -154,7 +154,7 @@ Return a JSON object with this exact structure:
 
 Make the causes specific, actionable, and insightful. Ensure each quadrant has 2-3 causes.`;
 
-      const result = await callGrokThenGeminiJson<AIGeneratedCauses>(
+      const result = await callGrokThenAIJson<AIGeneratedCauses>(
         'ContextAIRootCauseWizard',
         prompt
       );
@@ -223,7 +223,7 @@ Return JSON:
   "recommendations": "Numbered list of concrete actions..."
 }`;
 
-      const result = await callGrokThenGeminiJson<{ keyInsights: string; recommendations: string }>(
+      const result = await callGrokThenAIJson<{ keyInsights: string; recommendations: string }>(
         'ContextAIRootCauseWizard',
         prompt
       );

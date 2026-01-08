@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import * as geminiService from '../services/geminiService';
+import * as aiService from '../services/aiService';
 import { generateEnhancedRecommendationsForApp } from '../services/enhancedRecommendationHelper';
 import { getIntelligentGuidance, clearGuidanceCache } from '../services/intelligenceHub';
 import { aggregateUserContext } from '../utils/contextAggregator';
@@ -30,7 +30,7 @@ export function useAIServices(
       const completionInfo = `Completed today: ${Object.values(completedToday).filter(Boolean).length}/${practiceStack.length}`;
       const context = `Current Stack:\n${stackInfo}\n\n${completionInfo}`;
 
-      const recs = await geminiService.generateRecommendations(context);
+      const recs = await aiService.generateRecommendations(context);
       setRecommendations(recs);
     } catch (e) {
       setAiError(e instanceof Error ? e.message : "Failed to get recommendations.");
@@ -111,7 +111,7 @@ export function useAIServices(
 
       console.log('[AQAL] Practice data prepared:', practiceData);
 
-      const report = await geminiService.generateAqalReport(practiceData);
+      const report = await aiService.generateAqalReport(practiceData);
       console.log('[AQAL] Report generated:', report);
       setAqalReport(report);
     } catch (e) {

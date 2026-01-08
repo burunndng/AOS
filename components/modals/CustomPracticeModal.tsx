@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { CustomPractice, ModuleKey, Practice } from '../../types.ts';
 import { modules } from '../../constants.ts';
 import { X, Save, Sparkles, AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 import { practices as corePractices } from '../../constants.ts';
 
 interface CustomPracticeModalProps {
@@ -107,16 +107,16 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
     setIsLoading(true);
     try {
       if (module === 'shadow') {
-        const research = await geminiService.generateShadowPatternInsights(goal);
+        const research = await aiService.generateShadowPatternInsights(goal);
         setWhy(research.origin);
         setEvidence(research.framework);
       } else if (module === 'spirit') {
-        const research = await geminiService.generateSpiritualContext(goal);
+        const research = await aiService.generateSpiritualContext(goal);
         setWhy(research.tradition);
         setEvidence(research.teachings);
         setRoi('EXTREME');
       } else {
-        const research = await geminiService.generatePracticeResearch(goal);
+        const research = await aiService.generatePracticeResearch(goal);
         setWhy(research.why);
         setEvidence(research.evidence);
         setRoi(research.roi);
@@ -140,19 +140,19 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
     setIsLoading(true);
     try {
       if (module === 'shadow') {
-        const structure = await geminiService.generateShadowWorkStructure(goal, why);
+        const structure = await aiService.generateShadowWorkStructure(goal, why);
         setName(structure.name);
         setDescription(structure.description);
         setHowSteps(structure.inquiryQuestions);
         setAffectsSystem(['weekly', ...structure.affectsSystem]);
       } else if (module === 'spirit') {
-        const structure = await geminiService.generateSpiritualPracticeStructure(goal, why);
+        const structure = await aiService.generateSpiritualPracticeStructure(goal, why);
         setName(structure.name);
         setDescription(structure.description);
         setHowSteps(structure.stages);
         setAffectsSystem(['meditation', ...structure.consciousnessAspects]);
       } else {
-        const structure = await geminiService.generatePracticeStructure(goal, why, timePerWeek);
+        const structure = await aiService.generatePracticeStructure(goal, why, timePerWeek);
         setName(structure.name);
         setDescription(structure.description);
         setHowSteps(structure.howSteps);
@@ -184,7 +184,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
   const handleGetRefinementSuggestions = async () => {
     setIsLoading(true);
     try {
-      const suggestions = await geminiService.refinePractice(name, description, why, howSteps, timePerWeek, module);
+      const suggestions = await aiService.refinePractice(name, description, why, howSteps, timePerWeek, module);
       setAiSuggestions(suggestions);
       setError('');
     } catch (err) {

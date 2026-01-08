@@ -55,7 +55,7 @@ Use this checklist to track progress through the refactor.
 - [ ] Copy function: `analyzeSchemaTestResponses()` (lines 2211-2383) ← EXPORT
 - [ ] Copy function: `analyzeEMSAResponses()` (if exists, check line 2227 reference)
 - [ ] Copy function: `synthesizeSchemaProfile()` (lines 2721-2949) ← EXPORT
-- [ ] Update imports: `import { callGrokThenGeminiJson } from '../geminiService';`
+- [ ] Update imports: `import { callGrokThenAIJson } from '../aiService';`
 - [ ] Update imports: `import { SCHEMA_TESTS } from './schemaTestData';`
 - [ ] Verify: `npm run type-check`
 
@@ -86,14 +86,14 @@ Use this checklist to track progress through the refactor.
 ## Phase 2: Gemini Service Split
 
 ### 2.1 geminiCore.ts (CRITICAL - Do First)
-- [ ] Create file: `/services/gemini/geminiCore.ts`
+- [ ] Create file: `/services/ai/aiCore.ts`
 - [ ] Copy imports: GoogleGenAI, OpenAI, utils (lines 1-14)
 - [ ] Copy API client initialization (lines 16-22)
 - [ ] Copy function: `getOpenRouterClient()` (lines ~27-44)
 - [ ] Copy function: `callOpenRouterGrokPrimary()` (lines ~75-92)
 - [ ] Copy function: `callOpenRouterQwenFallback()` (lines ~98-115)
 - [ ] Copy function: `callGeminiFallback()` (lines ~120-137)
-- [ ] Copy function: `callGrokThenGeminiJson<T>()` (lines 145-171) ← CRITICAL EXPORT
+- [ ] Copy function: `callGrokThenAIJson<T>()` (lines 145-171) ← CRITICAL EXPORT
 - [ ] Copy function: `safeGeminiCall()` (lines ~177-200)
 - [ ] Copy function: `generateText()` (lines 205-228) ← EXPORT
 - [ ] Verify: `npm run type-check`
@@ -101,7 +101,7 @@ Use this checklist to track progress through the refactor.
 
 ### 2.2 geminiWizards.ts
 - [ ] Create file: `/services/gemini/geminiWizards.ts`
-- [ ] Update imports: `import { generateText, callGrokThenGeminiJson } from './geminiCore';`
+- [ ] Update imports: `import { generateText, callGrokThenAIJson } from './geminiCore';`
 - [ ] Copy function: `explainPractice()` (lines 231-250)
 - [ ] Copy function: `populateCustomPractice()` (lines 255-324)
 - [ ] Copy function: `getDailyReflection()` (lines 327-336)
@@ -126,7 +126,7 @@ Use this checklist to track progress through the refactor.
 
 ### 2.3 geminiRecommendations.ts
 - [ ] Create file: `/services/gemini/geminiRecommendations.ts`
-- [ ] Update imports: `import { callGrokThenGeminiJson } from './geminiCore';`
+- [ ] Update imports: `import { callGrokThenAIJson } from './geminiCore';`
 - [ ] Copy constant: `WIZARD_QUADRANT_MAP` (lines ~752-767)
 - [ ] Copy function: `generateRecommendations()` (lines 718-750)
 - [ ] Copy function: `generateAqalReport()` (lines 772-905)
@@ -142,7 +142,7 @@ Use this checklist to track progress through the refactor.
 
 ### 2.4 geminiAnalysis.ts
 - [ ] Create file: `/services/gemini/geminiAnalysis.ts`
-- [ ] Update imports: `import { generateText, callGrokThenGeminiJson } from './geminiCore';`
+- [ ] Update imports: `import { generateText, callGrokThenAIJson } from './geminiCore';`
 - [ ] Copy function: `analyzeProbeResponse()` (lines 1550-1628)
 - [ ] Copy function: `generateProbeIntegratedInsights()` (lines 1629-1748)
 - [ ] Copy function: `getRelationalPatternResponse()` (lines 1749-1837)
@@ -156,15 +156,15 @@ Use this checklist to track progress through the refactor.
 - [ ] Verify: `npm run type-check`
 
 ### 2.5 Create Orchestrator
-- [ ] Create file: `/services/geminiService.ts.new`
+- [ ] Create file: `/services/aiService.ts.new`
 - [ ] Add header comment explaining orchestrator pattern
 - [ ] Re-export from `geminiCore.ts` (2 critical functions)
 - [ ] Re-export from `geminiWizards.ts` (22 functions)
 - [ ] Re-export from `geminiRecommendations.ts` (11 functions)
 - [ ] Re-export from `geminiAnalysis.ts` (10 functions)
 - [ ] Verify all 43 exports present (see `EXPORT_MANIFEST.md`)
-- [ ] Backup original: `mv services/geminiService.ts services/geminiService.ts.backup`
-- [ ] Replace: `mv services/geminiService.ts.new services/geminiService.ts`
+- [ ] Backup original: `mv services/aiService.ts services/aiService.ts.backup`
+- [ ] Replace: `mv services/aiService.ts.new services/aiService.ts`
 - [ ] Verify: `npm run type-check`
 
 ### 2.6 Test Gemini Service (15 consumers)
@@ -233,9 +233,9 @@ If any phase fails critically:
   rm -rf services/schema
 
 # Rollback gemini service
-[ -f services/geminiService.ts.backup ] && \
-  mv services/geminiService.ts services/geminiService.ts.broken && \
-  mv services/geminiService.ts.backup services/geminiService.ts && \
+[ -f services/aiService.ts.backup ] && \
+  mv services/aiService.ts services/aiService.ts.broken && \
+  mv services/aiService.ts.backup services/aiService.ts && \
   rm -rf services/gemini
 
 # Verify rollback

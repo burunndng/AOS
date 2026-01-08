@@ -10,7 +10,7 @@ import {
   IntegratedInsight
 } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Sparkles, Brain, Users, Target, MessageSquare, User, Download } from 'lucide-react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import KeganPostDialogueProbe from '../shared/KeganPostDialogueProbe.tsx';
 
@@ -369,7 +369,7 @@ ${session.selfReflection || 'Not yet completed'}
     setIsAnalyzing(true);
     setAnalysisError(null);
     try {
-      const interpretation = await geminiService.analyzeKeganStage(session.responses); 
+      const interpretation = await aiService.analyzeKeganStage(session.responses); 
       setSession(prev => ({
         ...prev,
         overallInterpretation: interpretation

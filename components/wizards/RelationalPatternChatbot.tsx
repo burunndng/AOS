@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext, RelationshipType, IntegratedInsight } from '../../types.ts';
 import { X, Send, Download, Sparkles, Users, RotateCcw } from 'lucide-react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 import { attachmentProfiles } from '../../data/attachmentMappings.ts';
 
 interface RelationalPatternChatbotProps {
@@ -190,7 +190,7 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
         `${m.role === 'user' ? 'User' : 'Bot'}: ${m.text}`
       ).join('\n\n');
 
-      const response = await geminiService.getRelationalPatternResponse(
+      const response = await aiService.getRelationalPatternResponse(
         conversationContext,
         userMessage,
         session.relationships,
@@ -212,7 +212,7 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
       // Detect attachment style after 2+ relationships
       if (updatedSession.relationships.length >= 2 && !updatedSession.attachmentStyle) {
         try {
-          const style = await geminiService.detectAttachmentStyle(updatedSession.relationships);
+          const style = await aiService.detectAttachmentStyle(updatedSession.relationships);
           setSession(prev => ({
             ...prev,
             attachmentStyle: style
@@ -255,7 +255,7 @@ Type "analyze" when you're ready to see the analysis, or keep exploring more rel
     addMessage('bot', 'Analyzing your relational patterns across all the relationships we explored...');
 
     try {
-      const analysis = await geminiService.analyzeRelationalPatterns(
+      const analysis = await aiService.analyzeRelationalPatterns(
         session.relationships,
         session.conversation
       );

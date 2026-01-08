@@ -74,8 +74,8 @@ When creating tests:
    });
    
    // Mock fetch/LLM calls
-   vi.mock('../services/geminiService', () => ({
-     callGrokThenGeminiJson: vi.fn().mockResolvedValue({ data: 'mocked' }),
+   vi.mock('../services/aiService', () => ({
+     callGrokThenAIJson: vi.fn().mockResolvedValue({ data: 'mocked' }),
    }));
    ```
 

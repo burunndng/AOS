@@ -5,6 +5,8 @@
  */
 
 import type { IntegratedInsight } from '../types';
+// @ts-ignore - Vite handled worker import
+import IntelligenceWorker from '../src/workers/intelligenceHubWorker.ts?worker';
 
 interface AnalysisRequest {
   integratedInsights: IntegratedInsight[];
@@ -36,14 +38,8 @@ function initializeWorker(): Worker | null {
   if (worker instanceof Worker) return worker; // Worker already initialized
 
   try {
-    // Use ?worker import syntax for Vite
-    // This is resolved at runtime, not build time
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    const WorkerModule = new URL(
-      /* @vite-ignore */ '../src/workers/intelligenceHubWorker.ts?worker',
-      import.meta.url
-    );
-    worker = new Worker(WorkerModule, { type: 'module' });
+    // Standard Vite worker initialization
+    worker = new IntelligenceWorker();
 
     worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
       const { id } = event.data;

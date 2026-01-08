@@ -254,7 +254,7 @@ async function generateGoogleResponse(
           messages,
           onStreamChunk,
           {
-            model: 'qwen/qwen-2.5-72b-instruct',
+            model: 'qwen/qwen3-30b-a3b-instruct-2507',
             maxTokens: 1000,
             temperature: 0.7
           }
@@ -507,7 +507,7 @@ Return ONLY valid JSON.`;
           messages,
           undefined,
           {
-            model: 'qwen/qwen-2.5-72b-instruct',
+            model: 'qwen/qwen3-30b-a3b-instruct-2507',
             maxTokens: 1500,
             temperature: 0.3
           }

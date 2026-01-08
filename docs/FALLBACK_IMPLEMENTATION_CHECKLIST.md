@@ -44,7 +44,7 @@
 
 ### Phase 2: Gemini Services (Gemini → OpenRouter)
 
-#### geminiService.ts
+#### aiService.ts
 - [x] Add OpenAI import for OpenRouter
 - [x] Add fallback utility imports
 - [x] Create getOpenRouterClient() function
@@ -55,7 +55,7 @@
 - [x] Ensure JSON parsing in fallback flow
 - [x] Verify all dependent functions inherit fallback
 
-**Files:** `/Users/jmartinnavas/Documents/Claudio/x4tb0t/AOS-main/services/geminiService.ts`
+**Files:** `/Users/jmartinnavas/Documents/Claudio/x4tb0t/AOS-main/services/aiService.ts`
 **Lines Modified:** ~95 lines added, 0 lines removed (backward compatible)
 
 #### biasDetectiveService.ts
@@ -96,19 +96,19 @@
 **Files:** `/Users/jmartinnavas/Documents/Claudio/x4tb0t/AOS-main/services/perspectiveShifterService.ts`
 
 #### adaptiveCycleService.ts
-- [x] Verified - uses geminiService.generateText()
+- [x] Verified - uses aiService.generateText()
 - [x] Inherits fallback automatically
 
 #### memoryReconsolidationService.ts
-- [x] Verified - uses geminiService.generateText()
+- [x] Verified - uses aiService.generateText()
 - [x] Inherits fallback automatically
 
 #### eightZonesService.ts
-- [x] Verified - uses geminiService.generateText()
+- [x] Verified - uses aiService.generateText()
 - [x] Inherits fallback automatically
 
-#### geminiRecommendationService.ts
-- [x] Verified - uses geminiService.generateText()
+#### aiRecommendationService.ts
+- [x] Verified - uses aiService.generateText()
 - [x] Inherits fallback automatically
 
 ### Phase 3: Multi-Provider Services
@@ -219,7 +219,7 @@
 | Service | Status | Changes | Fallback Support |
 |---------|--------|---------|------------------|
 | openRouterService.ts | ✓ Complete | 95 lines added | Gemini |
-| geminiService.ts | ✓ Complete | 95 lines added | OpenRouter |
+| aiService.ts | ✓ Complete | 95 lines added | OpenRouter |
 | dynamicWorkoutArchitectService.ts | ✓ Complete | 45 lines added | Gemini |
 | biasDetectiveService.ts | ✓ Complete | 50 lines added | OpenRouter |
 | biasFinderService.ts | ✓ Complete | 35 lines added | Infrastructure |
@@ -230,7 +230,7 @@
 | adaptiveCycleService.ts | ✓ Complete | 0 lines | Inherited |
 | memoryReconsolidationService.ts | ✓ Complete | 0 lines | Inherited |
 | eightZonesService.ts | ✓ Complete | 0 lines | Inherited |
-| geminiRecommendationService.ts | ✓ Complete | 0 lines | Inherited |
+| aiRecommendationService.ts | ✓ Complete | 0 lines | Inherited |
 | bigMindService.ts | ✓ Complete | 0 lines | Enhanced |
 | integralBodyArchitectService.ts | ✓ Complete | 0 lines | Enhanced |
 
@@ -249,8 +249,8 @@
 
 ### Fully Implemented (Ready to Use)
 - openRouterService (DeepSeek/Grok → Gemini)
-- geminiService.generateText() (Gemini → OpenRouter)
-- geminiService.populateCustomPractice() (Gemini → OpenRouter)
+- aiService.generateText() (Gemini → OpenRouter)
+- aiService.populateCustomPractice() (Gemini → OpenRouter)
 - dynamicWorkoutArchitectService (Grok → Gemini)
 - biasDetectiveService.generateBiasedDecisionAnalysis() (Gemini → OpenRouter)
 - All services delegating to above
@@ -324,7 +324,7 @@ Run these commands to verify implementation:
 
 ```bash
 # Check all services have fallback imports
-grep -l "executeWithFallback" services/openRouterService.ts services/geminiService.ts services/dynamicWorkoutArchitectService.ts services/biasDetectiveService.ts services/biasFinderService.ts services/somaticPracticeService.ts services/perspectiveShifterService.ts
+grep -l "executeWithFallback" services/openRouterService.ts services/aiService.ts services/dynamicWorkoutArchitectService.ts services/biasDetectiveService.ts services/biasFinderService.ts services/somaticPracticeService.ts services/perspectiveShifterService.ts
 
 # Count fallback implementations
 grep -r "executeWithFallback" services/ | wc -l

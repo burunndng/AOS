@@ -29,10 +29,18 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
 }
 
 async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+
   try {
+
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
-      messages: [{ role: 'user', content: prompt }],
+
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
+
+      messages: [
+
+        {
+
+          role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: maxTokens
     });
@@ -716,29 +724,10 @@ export async function generateAudioForBiasFinder(
   text: string,
   voiceName: string = 'Kore'
 ): Promise<string> {
-  try {
-    const response = await (getGeminiClient().models as any).generateContent({
-      model: 'gemini-2.5-flash-preview-tts',
-      contents: [{ parts: [{ text }] }],
-      generationConfig: {
-        responseModalities: ['audio'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName },
-          },
-        },
-      },
-    });
-
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!base64Audio) {
-      throw new Error('Failed to generate audio - no audio data in response');
-    }
-    return base64Audio;
-  } catch (error) {
-    console.error('Audio generation error:', error);
-    throw new Error(`Failed to generate audio for response: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  // MIGRATION: Voice features temporarily disabled during move from Gemini
+  // Previously used: gemini-2.5-flash-preview-tts
+  console.warn('Audio generation temporarily unavailable during migration.');
+  return '';
 }
 
 /**

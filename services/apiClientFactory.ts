@@ -9,11 +9,9 @@
  */
 
 import OpenAI from 'openai';
-import { GoogleGenAI } from '@google/genai';
 
 // Lazy-initialized clients (singleton pattern)
 let openRouterClient: OpenAI | null = null;
-let geminiClient: GoogleGenAI | null = null;
 let groqClient: OpenAI | null = null;
 
 /**
@@ -39,20 +37,6 @@ export function getOpenRouterClient(): OpenAI {
 }
 
 /**
- * Get or create Google Gemini client
- */
-export function getGeminiClient(): GoogleGenAI {
-  if (!geminiClient) {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY || process.env.API_KEY || process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not set. Please configure your API key in .env.local as VITE_GEMINI_API_KEY.');
-    }
-    geminiClient = new GoogleGenAI({ apiKey });
-  }
-  return geminiClient;
-}
-
-/**
  * Get or create Groq client
  */
 export function getGroqClient(): OpenAI {
@@ -75,6 +59,5 @@ export function getGroqClient(): OpenAI {
  */
 export function resetClients(): void {
   openRouterClient = null;
-  geminiClient = null;
   groqClient = null;
 }

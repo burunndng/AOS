@@ -26,13 +26,13 @@ const data = raw ? JSON.parse(raw) : defaultValue;
 
 ## LLM Integration
 
-All LLM calls use `callGrokThenGeminiJson<T>()` with Zod validation:
+All LLM calls use `callGrokThenAIJson<T>()` with Zod validation:
 
 ```typescript
-import { callGrokThenGeminiJson } from '@/services/intelligenceHub';
+import { callGrokThenAIJson } from '@/services/intelligenceHub';
 import { ComponentResponseSchema } from './schemas';
 
-const result = await callGrokThenGeminiJson<ComponentResponse>(
+const result = await callGrokThenAIJson<ComponentResponse>(
   'ComponentName',  // Wizard name for logging
   prompt,           // User or system prompt
   'gemini-2.5-flash',
@@ -91,7 +91,7 @@ export const MyWizard: React.FC = () => {
   const handleLLMCall = async () => {
     setLoading(true);
     try {
-      const result = await callGrokThenGeminiJson<ResponseType>(
+      const result = await callGrokThenAIJson<ResponseType>(
         'MyWizard',
         prompt,
         'gemini-2.5-flash',

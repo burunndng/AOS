@@ -64,7 +64,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, Home } from 'lucide-react';
 
 // 2. Internal services
-import { generateText } from '../../services/geminiService';
+import { generateText } from '../../services/aiService';
 
 // 3. Components
 import { LoadingFallback } from '../shared/LoadingFallback';

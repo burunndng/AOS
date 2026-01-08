@@ -15,7 +15,7 @@ Provider chain:
 When debugging LLM issues:
 
 1. **Identify the call path**
-   - Check `services/geminiService.ts` (120KB master service)
+   - Check `services/aiService.ts` (120KB master service)
    - Check `services/openRouterService.ts` for Grok calls
    - Check `services/intelligenceHub.ts` for synthesis issues
 
@@ -26,7 +26,7 @@ When debugging LLM issues:
    - Fallback not triggering correctly
 
 3. **Key helper functions**
-   - `callGrokThenGeminiJson<T>()` - JSON with fallback
+   - `callGrokThenAIJson<T>()` - JSON with fallback
    - `callOpenRouterGrokPrimary()` - Grok-only calls
    - `callGeminiFallback()` - Direct Gemini calls
 

@@ -1,6 +1,3 @@
--- SQL for creating the integrated_insights table in Supabase
--- Run this in your Supabase SQL Editor
-
 -- 1. Create the table
 CREATE TABLE IF NOT EXISTS public.integrated_insights (
     id TEXT PRIMARY KEY,
@@ -22,8 +19,8 @@ CREATE TABLE IF NOT EXISTS public.integrated_insights (
     lineage_id TEXT,
     generated_by TEXT,
     confidence_score FLOAT,
-    updated_at TIMESTAMPTZ DEFAULT NOW(),
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+    -- removed duplicate created_at column to avoid confusion
 );
 
 -- 2. Add indexes for performance
@@ -34,32 +31,73 @@ CREATE INDEX IF NOT EXISTS idx_insights_status ON public.integrated_insights(sta
 -- 3. Enable Row Level Security (RLS)
 ALTER TABLE public.integrated_insights ENABLE ROW LEVEL SECURITY;
 
--- 4. Create Policies (assuming you'll use Supabase Auth eventually)
--- For now, if you are using the 'anon' key with the custom userId, you might need broader policies
--- or specific filters in your queries.
+-- 4. Create Policies (Anonymous / No-Auth Mode)
+-- These allow the frontend to manage data using the local userId
+-- Note: Security depends on the VITE_SUPABASE_ANON_KEY remaining private.
 
--- Allow users to see only their own insights
-CREATE POLICY "Users can view their own insights" 
-ON public.integrated_insights FOR SELECT 
-USING (true); -- In production with auth: USING (auth.uid()::text = user_id)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'integrated_insights'
+      AND policyname = 'Anonymous access - select'
+  ) THEN
+    CREATE POLICY "Anonymous access - select"
+      ON public.integrated_insights
+      FOR SELECT
+      USING (true); 
+  END IF;
+END$$;
 
--- Allow users to insert their own insights
-CREATE POLICY "Users can insert their own insights" 
-ON public.integrated_insights FOR INSERT 
-WITH CHECK (true); -- In production with auth: WITH CHECK (auth.uid()::text = user_id)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'integrated_insights'
+      AND policyname = 'Anonymous access - insert'
+  ) THEN
+    CREATE POLICY "Anonymous access - insert"
+      ON public.integrated_insights
+      FOR INSERT
+      WITH CHECK (true);
+  END IF;
+END$$;
 
--- Allow users to update their own insights
-CREATE POLICY "Users can update their own insights" 
-ON public.integrated_insights FOR UPDATE 
-USING (true); -- In production with auth: USING (auth.uid()::text = user_id)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'integrated_insights'
+      AND policyname = 'Anonymous access - update'
+  ) THEN
+    CREATE POLICY "Anonymous access - update"
+      ON public.integrated_insights
+      FOR UPDATE
+      USING (true)
+      WITH CHECK (true);
+  END IF;
+END$$;
 
--- Allow users to delete their own insights
-CREATE POLICY "Users can delete their own insights" 
-ON public.integrated_insights FOR DELETE 
-USING (true); -- In production with auth: USING (auth.uid()::text = user_id)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'integrated_insights'
+      AND policyname = 'Anonymous access - delete'
+  ) THEN
+    CREATE POLICY "Anonymous access - delete"
+      ON public.integrated_insights
+      FOR DELETE
+      USING (true);
+  END IF;
+END$$;
 
 -- 5. Create a function to update the updated_at timestamp
-CREATE OR REPLACE FUNCTION update_updated_at_column()
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
     NEW.updated_at = NOW();
@@ -67,7 +105,17 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
-CREATE TRIGGER update_integrated_insights_updated_at
-    BEFORE UPDATE ON public.integrated_insights
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at_column();
+-- Create trigger only if it doesn't already exist
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'update_integrated_insights_updated_at'
+      AND tgrelid = 'public.integrated_insights'::regclass
+  ) THEN
+    CREATE TRIGGER update_integrated_insights_updated_at
+      BEFORE UPDATE ON public.integrated_insights
+      FOR EACH ROW
+      EXECUTE FUNCTION public.update_updated_at_column();
+  END IF;
+END$$;

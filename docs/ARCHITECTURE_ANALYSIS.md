@@ -10,7 +10,7 @@
 │   ├── Modals/                # Info & customization modals
 │   └── Utils/                 # Helper components
 ├── services/                   # 5 API service modules
-│   ├── geminiService.ts       # Google GenAI integration (primary)
+│   ├── aiService.ts       # Google GenAI integration (primary)
 │   ├── biasDetectiveService.ts
 │   ├── somaticPracticeService.ts
 │   ├── meditationRecommender.ts
@@ -85,7 +85,7 @@
 
 ### Services Directory (5 services)
 
-1. **geminiService.ts** (70KB - Primary AI integration)
+1. **aiService.ts** (70KB - Primary AI integration)
    - Uses: Google GenAI API (@google/genai)
    - Model: gemini-2.5-flash-lite, gemini-2.5-pro
    - Functions: generateText, explainPractice, generateRecommendations, generateAqalReport, etc.
@@ -194,7 +194,7 @@ const handleNext = async () => {
 // 6. Completion & Integration
 const handleSave = () => {
   onSave(completeSession) // Parent handles saving to history
-  // Parent may call geminiService.detectPatternsAndSuggestShadowWork()
+  // Parent may call aiService.detectPatternsAndSuggestShadowWork()
   // to create IntegratedInsight
 }
 ```
@@ -358,7 +358,7 @@ const handleSaveBiasSession = async (session: BiasDetectiveSession) => {
   
   // 3. Generate report & detect patterns
   const report = `# Bias Detective: ${session.decisionText}\n- Diagnosis: ${session.diagnosis}\n- Takeaway: ${session.oneThingToRemember}`
-  const insight = await geminiService.detectPatternsAndSuggestShadowWork(
+  const insight = await aiService.detectPatternsAndSuggestShadowWork(
     'Bias Detective', session.id, report, Object.values(corePractices.shadow)
   )
   
@@ -454,7 +454,7 @@ interface CustomPractice extends Omit<Practice, 'how'> {
 
 // Creation flow:
 1. CustomPracticeModal.tsx -> user enters practice name
-2. geminiService.populateCustomPractice() -> AI generates description, why, how
+2. aiService.populateCustomPractice() -> AI generates description, why, how
 3. handleSaveCustomPractice() -> adds to practiceStack with module
 ```
 
@@ -462,7 +462,7 @@ interface CustomPractice extends Omit<Practice, 'how'> {
 
 ### Implementation Details
 
-**Service:** `geminiService.ts`
+**Service:** `aiService.ts`
 
 **Initialization:**
 ```typescript
@@ -541,7 +541,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! })
 
 4. **Integration Points:**
 
-   **a) App.tsx functions that call geminiService:**
+   **a) App.tsx functions that call aiService:**
    ```typescript
    - generateRecommendations() -> RecommendationsTab
    - generateAqalReport() -> AqalTab
@@ -718,7 +718,7 @@ const handleSave = () => {
 | types.ts | 593 | Type definitions for entire app |
 | constants.ts | 666 | Practice library & module definitions |
 | App.tsx | 695 | Root component, state management, routing |
-| geminiService.ts | 70KB | AI integration, text & JSON generation |
+| aiService.ts | 70KB | AI integration, text & JSON generation |
 | components/ | 43 files | React components (wizards, tabs, modals) |
 | services/ | 5 files | Business logic for wizards & AI |
 | data/ | 8 files | Static data (practices, quizzes, etc.) |

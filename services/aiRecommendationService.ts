@@ -1,10 +1,10 @@
 /**
- * Gemini-Powered Recommendation Service
- * Generates practice recommendations using Gemini AI without external databases
+ * AI-Powered Recommendation Service
+ * Generates practice recommendations using AI models (Grok/Qwen) without external databases
  * Uses local practice data to create personalized, sequenced guidance
  */
 
-import { generateText } from './geminiService';
+import { generateText } from './aiService';
 import { practices as allPractices } from '../constants';
 import type { Practice, AllPractice } from '../types';
 
@@ -328,7 +328,7 @@ Generate recommendations in this JSON format:
       confidence: 0.95,
     };
   } catch (error) {
-    console.error('[Gemini Recommendations] Error generating recommendations:', error);
+    console.error('[AI Recommendations] Error generating recommendations:', error);
     throw new Error('Failed to generate practice recommendations');
   }
 }

@@ -4,7 +4,7 @@ import { attachmentPracticeSequences, calculatePhaseCompletion } from '../../dat
 import { Practice, AllPractice } from '../../types.ts';
 import { practices } from '../../constants.ts';
 import { Heart, Sparkles, Check, Lock } from 'lucide-react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 import PracticeChatbot from './PracticeChatbot.tsx';
 
 interface AttachmentRecommendationsProps {
@@ -55,7 +55,7 @@ export default function AttachmentRecommendations({
     const generateExplanation = async () => {
       setLoading(true);
       const allRecommendedIds = Array.isArray(phases) ? phases.flatMap(p => p?.practiceIds || []) : [];
-      const exp = await geminiService.explainAttachmentPractices(attachmentStyle, allRecommendedIds);
+      const exp = await aiService.explainAttachmentPractices(attachmentStyle, allRecommendedIds);
       setExplanation(exp);
       setLoading(false);
     };

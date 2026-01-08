@@ -26,7 +26,7 @@ Swarm Lead → Worker-2:
    - Calculate BMR using Mifflin-St Jeor equation
    - Calculate TDEE based on activity level
    - Generate macro breakdown via Grok API
-   - Use callGrokThenGeminiJson<MacroBreakdown>()
+   - Use callGrokThenAIJson<MacroBreakdown>()
    - Return type: Promise<NutritionResult> (defined by worker-3)"
 ```
 
@@ -76,11 +76,11 @@ Swarm Lead → Worker-2:
 
 ## LLM Integration Patterns
 
-### Using callGrokThenGeminiJson
+### Using callGrokThenAIJson
 
 For structured JSON responses:
 ```typescript
-import { callGrokThenGeminiJson } from '@/services/geminiService';
+import { callGrokThenAIJson } from '@/services/aiService';
 import type { MacroBreakdown } from '@/types'; // worker-3 defines this
 
 export async function calculateMacros(
@@ -100,7 +100,7 @@ export async function calculateMacros(
 Return JSON with: protein_g, carbs_g, fat_g, calories, rationale`;
 
   try {
-    const result = await callGrokThenGeminiJson<MacroBreakdown>(prompt);
+    const result = await callGrokThenAIJson<MacroBreakdown>(prompt);
     
     // Transform if needed to match interface
     return {
@@ -190,7 +190,7 @@ export async function processUserData(data: UserInput): Promise<Result> {
   }
 
   try {
-    const llmResult = await callGrokThenGeminiJson<ProcessedData>(
+    const llmResult = await callGrokThenAIJson<ProcessedData>(
       buildPrompt(data)
     );
     

@@ -1289,7 +1289,7 @@ async function callQwenFallback(
 ): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
       messages: [
         {
           role: 'user',

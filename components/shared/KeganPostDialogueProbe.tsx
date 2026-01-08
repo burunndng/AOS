@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../../types.ts';
 import { X, Send, Download, Brain, ChevronRight } from 'lucide-react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 
 interface KeganPostDialogueProbeProps {
   assessmentSession: KeganAssessmentSession;
@@ -91,13 +91,13 @@ export default function KeganPostDialogueProbe({
       // Generate the appropriate probe based on type
       switch (probeType) {
         case 'CONTRADICTION':
-          question = await geminiService.generateContradictionProbe(assessmentSession);
+          question = await aiService.generateContradictionProbe(assessmentSession);
           break;
         case 'SUBJECT_OBJECT':
-          question = await geminiService.generateSubjectByObjectProbe(assessmentSession);
+          question = await aiService.generateSubjectByObjectProbe(assessmentSession);
           break;
         case 'ASSUMPTIONS':
-          question = await geminiService.generateAssumptionBoundaryProbe(assessmentSession);
+          question = await aiService.generateAssumptionBoundaryProbe(assessmentSession);
           break;
       }
 
@@ -145,7 +145,7 @@ export default function KeganPostDialogueProbe({
       currentExchange.userResponse = userResponse;
 
       // Analyze the response
-      const analysis = await geminiService.analyzeProbeResponse(currentExchange, assessmentSession);
+      const analysis = await aiService.analyzeProbeResponse(currentExchange, assessmentSession);
       currentExchange.aiAnalysis = analysis;
 
       setProbeSession(prev => ({
@@ -201,7 +201,7 @@ export default function KeganPostDialogueProbe({
     ]);
 
     try {
-      const integratedInsights = await geminiService.generateProbeIntegratedInsights(
+      const integratedInsights = await aiService.generateProbeIntegratedInsights(
         assessmentSession,
         probeSession
       );
