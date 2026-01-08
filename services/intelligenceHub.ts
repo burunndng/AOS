@@ -28,6 +28,7 @@ import {
 } from './predictiveGuidanceEngine';
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
 import { analyzeInsights } from './intelligenceHubWorkerClient';
+import { guidanceDatabaseService } from './guidanceDatabaseService';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -36,11 +37,12 @@ const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
  * Get intelligent guidance with caching
  */
 export async function getIntelligentGuidance(
+  userId: string,
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
   // Check cache first
-  const cached = getCachedGuidance(context);
+  const cached = await getCachedGuidance(userId, context);
   if (cached) {
     console.log('[IntelligenceHub] Returning cached guidance');
     return cached;
@@ -51,9 +53,87 @@ export async function getIntelligentGuidance(
   const guidance = await generateGuidance(context, userProfile);
 
   // Cache the result
-  cacheGuidance(context, guidance);
+  await cacheGuidance(userId, context, guidance);
 
   return guidance;
+}
+
+// ... (rest of the file)
+
+/**
+ * Get cached guidance if valid
+ */
+async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
+  try {
+    const contextHash = hashContext(context);
+    
+    // Try Supabase first (primary source of truth)
+    if (userId) {
+      const dbGuidance = await guidanceDatabaseService.getGuidance(userId, contextHash);
+      if (dbGuidance) {
+        return dbGuidance;
+      }
+    }
+
+    // Fallback to localStorage
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
+
+    const parsedCache: CachedGuidance = JSON.parse(cached);
+
+    // Check if cache is still valid
+    const now = Date.now();
+    const cacheAge = now - parsedCache.cachedAt;
+
+    if (cacheAge > CACHE_DURATION_MS) {
+      console.log('[IntelligenceHub] Cache expired');
+      return null;
+    }
+
+    // Check if context has changed
+    if (contextHash !== parsedCache.contextHash) {
+      console.log('[IntelligenceHub] Context changed, cache invalid');
+      return null;
+    }
+
+    const cachedGuidance = parsedCache.guidance;
+    return {
+      ...cachedGuidance,
+      recommendations: {
+        ...(cachedGuidance.recommendations || {}),
+        predictiveAlerts: cachedGuidance.recommendations?.predictiveAlerts || [],
+      },
+    };
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to read cache:', error);
+    return null;
+  }
+}
+
+/**
+ * Cache guidance
+ */
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
+  try {
+    const contextHash = hashContext(context);
+    
+    // Save to Supabase
+    if (userId) {
+      await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+    }
+
+    // Save to localStorage (fallback/offline)
+    const cache: CachedGuidance = {
+      guidance,
+      cachedAt: Date.now(),
+      contextHash,
+    };
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    console.log('[IntelligenceHub] Guidance cached');
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to cache guidance:', error);
+  }
 }
 
 /**
@@ -877,8 +957,19 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
 /**
  * Get cached guidance if valid
  */
-function getCachedGuidance(context: IntelligenceContext): IntelligentGuidance | null {
+async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
   try {
+    const contextHash = hashContext(context);
+    
+    // Try Supabase first (primary source of truth)
+    if (userId) {
+      const dbGuidance = await guidanceDatabaseService.getGuidance(userId, contextHash);
+      if (dbGuidance) {
+        return dbGuidance;
+      }
+    }
+
+    // Fallback to localStorage
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) return null;
 
@@ -894,8 +985,7 @@ function getCachedGuidance(context: IntelligenceContext): IntelligentGuidance | 
     }
 
     // Check if context has changed
-    const currentHash = hashContext(context);
-    if (currentHash !== parsedCache.contextHash) {
+    if (contextHash !== parsedCache.contextHash) {
       console.log('[IntelligenceHub] Context changed, cache invalid');
       return null;
     }
@@ -917,12 +1007,20 @@ function getCachedGuidance(context: IntelligenceContext): IntelligentGuidance | 
 /**
  * Cache guidance
  */
-function cacheGuidance(context: IntelligenceContext, guidance: IntelligentGuidance): void {
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
   try {
+    const contextHash = hashContext(context);
+    
+    // Save to Supabase
+    if (userId) {
+      await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+    }
+
+    // Save to localStorage (fallback/offline)
     const cache: CachedGuidance = {
       guidance,
       cachedAt: Date.now(),
-      contextHash: hashContext(context),
+      contextHash,
     };
 
     localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
