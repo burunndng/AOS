@@ -58,19 +58,6 @@ export async function getIntelligentGuidance(
   return guidance;
 }
 
-// ... (rest of the file)
-
-/**
- * Clear cached guidance (useful when user wants fresh analysis)
- */
-export function clearGuidanceCache(): void {
-  localStorage.removeItem(CACHE_KEY);
-  console.log('[IntelligenceHub] Cache cleared');
-}
-
-async function generatePredictiveAlerts(context: IntelligenceContext): Promise<PredictiveAlert[]> {
-
-
 /**
  * Analyze recurring themes across insights
  * Clusters insights by detectedPattern similarity and identifies patterns that appear 2+ times
@@ -897,7 +884,6 @@ export function clearGuidanceCache(): void {
   console.log('[IntelligenceHub] Cache cleared');
 }
 
-async function generatePredictiveAlerts(context: IntelligenceContext): Promise<PredictiveAlert[]> {
   try {
     const insights = context.integratedInsights || [];
     const sessions = context.wizardSessions || [];
