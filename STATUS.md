@@ -42,10 +42,25 @@
 - **Table Stability**: ✅ VERIFIED (`integrated_insights` table is operational for reads/writes).
 - **Fallback Models**: ✅ UPDATED (Gemini removed as fallback; using DeepSeek/Qwen via OpenRouter).
 
+### Supabase Integration Test Results (Jan 8, 2026)
+- **Status**: ✅ **5/7 TESTS PASSING** - Core tables operational
+- **Test Command**: `VITE_SUPABASE_URL=https://vrrfrceogwjgsuddknjw.supabase.co VITE_SUPABASE_ANON_KEY=sb_publishable_2dnl62QKux-CIVa5hJ6nFg_bm_nWwuq npx ts-node test-supabase-integration.ts`
+- **Results**:
+  - ✅ Connection to Supabase: WORKING
+  - ✅ `integrated_insights` table: EXISTS + Read/Write operational
+  - ✅ `wizard_sessions` table: EXISTS + Write operational
+  - ❌ `intelligent_guidance` table: MISSING (requires SQL migration)
+- **Action Required**: Run SQL migration to create `intelligent_guidance` table
+  - See: `SUPABASE_MIGRATION_GUIDE.md` for step-by-step instructions
+  - SQL script location: `supabase_schema_guidance.sql`
+  - Time to execute: < 1 minute via Supabase SQL Editor
+
 ### Next Steps
-1. **Complete Schema Migration**: Create remaining tables for `wizard_sessions` and `user_preferences`.
-2. **Data Migration Script**: Formalize the move from `aura-` localStorage keys to Supabase.
-3. **Refine Navigation**: Address the 17-tab cognitive overload (Medium Priority).
+1. **Create intelligent_guidance Table**: Run SQL from SUPABASE_MIGRATION_GUIDE.md (HIGH PRIORITY)
+2. **Re-run Test**: Verify all 7/7 tests pass after migration
+3. **Complete Schema Migration**: Create `user_preferences` table (if needed)
+4. **Data Migration Script**: Formalize the move from `aura-` localStorage keys to Supabase (OPTIONAL)
+5. **Refine Navigation**: Address the 17-tab cognitive overload (Medium Priority)
 
 ---
 
