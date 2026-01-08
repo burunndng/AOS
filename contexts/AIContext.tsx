@@ -9,7 +9,7 @@ const AIContext = createContext<ReturnType<typeof useAIServices> | undefined>(un
 
 export function AIProvider({ children }: { children: ReactNode }) {
   const { practiceStack, practiceNotes, completedToday } = usePracticeContext();
-  const { userProfile } = useUserContext();
+  const { userProfile, userId } = useUserContext();
   const { integratedInsights } = useInsightsContext();
 
   const aiServices = useAIServices(
@@ -18,7 +18,8 @@ export function AIProvider({ children }: { children: ReactNode }) {
     corePractices,
     practiceNotes,
     completedToday,
-    userProfile
+    userProfile,
+    userId
   );
 
   return (
