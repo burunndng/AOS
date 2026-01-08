@@ -5,7 +5,7 @@
 ## 30-Second Onboarding
 
 1. **Setup**:  `npm install && cp .env.example .env` (add API keys to `.env`)
-2. **Run**: `npm run dev` (Frontend only). **Do NOT run `dev:api`** (Backend is deprecated/stubbed).
+2. **Run**: `npm run dev` (Pure Frontend architecture).
 3. **Understand**: Read "Core Rules" + "Decision Authority" below.
 4. **Find your task**: Check `.claude/agents/` for specialized agents.
 5. **Before commit**: Run `npm run type-check` + `PRE_COMMIT_CHECKLIST.md`.
@@ -19,31 +19,29 @@
 | **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
 | **Persistence** | **Supabase PostgreSQL** (primary) + localStorage (fallback/caching) |
 | **Database** | Supabase PostgreSQL with Row-Level Security (RLS) |
-| **AI** | **Client-Side Only** via OpenRouter (Grok) + Gemini 2.5 (fallback) |
+| **AI** | **Client-Side Only** via OpenRouter (Grok/Qwen/DeepSeek) |
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 83 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2026-01-08 (Supabase Integration) |
+| **Last Updated** | 2026-01-08 (Architectural Cleanup) |
 | **Status** | Production-ready (Vercel + Supabase) |
 
 ---
 
 ## Project Summary
 
-React 19 + TypeScript + Vite personal development platform integrated with **Supabase PostgreSQL** for robust data persistence.
+React 19 + TypeScript + Vite personal development platform. **Pure client-side architecture** with direct Supabase PostgreSQL integration.
 
-**Architecture (Jan 2026):**
-- **Database**: Supabase PostgreSQL (primary persistence) with Row-Level Security
-- **Client SDK**: `@supabase/supabase-js` for database queries and real-time subscriptions
-- **Service**: `services/supabaseClient.ts` provides clean API for database operations
-- **Fallback**: localStorage for offline caching and local-first features
-- **Backend API**: Deprecated - All data operations flow through Supabase client SDK
-- **AI**: Client-side via OpenRouter (Grok 4.1 Fast) + Gemini 2.5 fallback
+**Architecture:**
+- **Database**: Supabase PostgreSQL (primary persistence).
+- **Client SDK**: `@supabase/supabase-js` used directly in frontend services.
+- **AI**: Client-side orchestration via OpenRouter (Grok 4.1 Fast primary, Qwen/DeepSeek fallbacks).
+- **Backend**: **None**. All legacy `/api` code has been deleted.
+- **Fallback**: localStorage for offline caching.
 
 ```bash
 npm run dev          # Frontend (port 3000)
-# npm run dev:api    # DEPRECATED: Do not use
-npm run type-check   # TypeScript validation
+npm run type-check   # TypeScript validation (Build MUST be clean)
 npm run build        # Production build
 npm run test         # Run tests
 ```
