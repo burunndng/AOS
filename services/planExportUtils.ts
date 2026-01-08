@@ -42,28 +42,20 @@ export const formatIntegralBodyPlanAsText = (plan: IntegralBodyPlan): string => 
     lines.push('');
 
     // Workout
-    if (day.workout) {
-      lines.push('>>> WORKOUT <<<');
-      lines.push(`Name: ${day.workout.name}`);
-      lines.push(`Duration: ${day.workout.duration} minutes`);
-      if (day.workout.warmup) {
-        lines.push(`Warmup: ${day.workout.warmup}`);
+    const workout: any = day.workout;
+    if (workout) {
+      lines.push(`Workout: ${workout.name}`);
+      if (workout.warmup) {
+        lines.push(`Warmup: ${workout.warmup}`);
       }
-      lines.push('');
-      lines.push('Exercises:');
-      day.workout.exercises.forEach((ex, i) => {
-        lines.push(`  ${i + 1}. ${ex.name}`);
-        if (ex.sets && ex.reps) lines.push(`     ${ex.sets} sets × ${ex.reps} reps`);
-        if (ex.duration) lines.push(`     Duration: ${ex.duration} seconds`);
+      workout.exercises.forEach((ex: any) => {
+        lines.push(`  - ${ex.name}: ${ex.sets}x${ex.reps}`);
         if (ex.notes) lines.push(`     Notes: ${ex.notes}`);
+        if (ex.duration) lines.push(`     Duration: ${ex.duration} seconds`);
       });
-      if (day.workout.cooldown) {
-        lines.push(`Cooldown: ${day.workout.cooldown}`);
+      if (workout.cooldown) {
+        lines.push(`Cooldown: ${workout.cooldown}`);
       }
-      if (day.workout.notes) {
-        lines.push(`\nWorkout Notes: ${day.workout.notes}`);
-      }
-      lines.push('');
     }
 
     // Yin Practices

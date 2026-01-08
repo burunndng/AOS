@@ -315,8 +315,8 @@ export interface DiscoveryAnswers {
 
 export interface IdentifiedBias {
   name: string;
-  description: string;
-  relevance: string;
+  description?: string;
+  relevance?: string;
 }
 
 export interface BiasScenario {
@@ -436,7 +436,8 @@ export interface IntegratedInsight {
   | 'Schema Detective'
   | 'Bioenergetics'
   | 'Context AI Root Cause'
-  | 'Immunity to Change';
+  | 'Immunity to Change'
+  | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
   mindToolReport: string;
@@ -466,7 +467,7 @@ export interface IntegratedInsight {
   relatedPracticeSessions?: {
     practiceId: string;
     completionDates: string[];
-    frequency: number;
+    frequency?: number;
   }[];
   practiceOutcome?: {
     practiceId: string;
@@ -478,7 +479,7 @@ export interface IntegratedInsight {
 
   // Transparency & Lineage Tracking
   lineageId?: string; // Reference to synthesisLineageService lineage record
-  generatedBy?: 'grok' | 'gemini'; // Which AI model generated this insight
+  generatedBy?: 'grok' | 'gemini' | 'qwen'; // Which AI model generated this insight
   confidenceScore?: number; // 0-1 confidence in the insight
 }
 
@@ -641,6 +642,7 @@ export interface KeganAssessmentSession {
   };
   selfReflection?: string; // After seeing results, what does the user think?
   notes?: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 export type KeganAssessmentStep =
@@ -1504,6 +1506,7 @@ export interface EightZonesSession {
   focalQuestion: string; // The main topic/issue being analyzed
   focalQuestionContext?: string; // Additional context about the topic
   currentStep: EightZonesStep;
+  linkedInsightId?: string; // Intelligence Hub integration
 
   // Analyses for each zone
   zoneAnalyses: Record<number, ZoneAnalysis>; // Key: zone number 1-8, Value: analysis data
@@ -1531,6 +1534,7 @@ export interface EightZonesSession {
 export interface EightZonesDraft extends Partial<EightZonesSession> {
   id?: string;
   userId: string;
+  linkedInsightId?: string; // Intelligence Hub integration
 }
 
 // ============================================================================

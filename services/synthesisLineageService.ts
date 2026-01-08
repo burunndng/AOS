@@ -44,7 +44,7 @@ export interface RecommendationLineage {
 
   // Metadata
   generatedAt: string;
-  generatedBy: 'grok' | 'gemini';
+  generatedBy: 'grok' | 'gemini' | 'qwen';
   confidenceScore: number; // 0-1
   supportingDataPoints?: string[];
 }
@@ -72,7 +72,7 @@ export interface SynthesisLineage {
 
   // Metadata
   generatedAt: string;
-  generatedBy: 'grok' | 'gemini';
+  generatedBy: 'grok' | 'gemini' | 'qwen';
 
   // Traceability
   rawInput?: {
@@ -110,7 +110,7 @@ export function recordRecommendationLineage(
     recommendationType: 'shadow-work' | 'next-step' | 'high-impact' | 'sequential';
     sequenceOrder?: number;
     integrationTiming?: 'immediate' | 'after-shadow' | 'after-foundation' | 'ongoing';
-    generatedBy: 'grok' | 'gemini';
+    generatedBy: 'grok' | 'gemini' | 'qwen';
     confidenceScore?: number;
     supportingDataPoints?: string[];
   }
@@ -150,7 +150,7 @@ export function recordSynthesisLineage(
     synthesisReasoning: string;
     overallContext: string;
     developmentalEdge: string;
-    generatedBy: 'grok' | 'gemini';
+    generatedBy: 'grok' | 'gemini' | 'qwen';
     rawInput?: {
       insightSummaries: string[];
       userProfileContext?: string;

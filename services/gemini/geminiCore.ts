@@ -166,7 +166,7 @@ export async function callGrokThenGeminiJson<T>(
 
 // Helper function to generate text
 // PRIMARY: Grok 4.1 via OpenRouter
-// FALLBACK: Gemini 2.5-flash-lite via Google API
+// FALLBACK: Qwen 2.5 72B Instruct via OpenRouter
 export async function generateText(prompt: string): Promise<string> {
   const { data, error } = await ErrorHandler.wrapAsync(
     async () => {
@@ -178,8 +178,8 @@ export async function generateText(prompt: string): Promise<string> {
           return await callOpenRouterGrokPrimary(prompt);
         },
         async (fallbackModel) => {
-          // Fallback to Gemini
-          return await callGeminiFallback('gemini-2.5-flash-lite', prompt);
+          // Fallback to Qwen (was Gemini)
+          return await callOpenRouterQwenFallback(prompt);
         }
       );
     },

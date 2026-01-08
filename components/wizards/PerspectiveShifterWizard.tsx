@@ -196,17 +196,16 @@ export default function PerspectiveShifterWizard({
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: session.id,
+        sessionId: session.id,
         userId: userId,
         type: 'perspective_shifter',
         content: {
-          stuckSituation: session.stuckSituation,
-          perspectiveCount: Object.keys(perspectives).length,
+          situation: session.stuckSituation,
+          perspectives: session.perspectives.map(p => p.type),
           synthesis: session.synthesis,
-          actionPlan: session.realityCheckRefinement,
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

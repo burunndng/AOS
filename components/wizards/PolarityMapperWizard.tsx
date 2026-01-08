@@ -168,18 +168,15 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: finalMap.id,
+        sessionId: finalMap.id,
         userId: userId,
         type: 'polarity_mapper',
         content: {
           dilemma: finalMap.dilemma,
-          poles: [
-            { name: finalMap.poleA_name, upside: finalMap.poleA_upside, downside: finalMap.poleA_downside },
-            { name: finalMap.poleB_name, upside: finalMap.poleB_upside, downside: finalMap.poleB_downside },
-          ],
+          poles: [finalMap.poleA_name, finalMap.poleB_name],
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

@@ -243,24 +243,23 @@ async function generateGoogleResponse(
     console.warn('Grok via OpenRouter error, falling back to Gemini via OpenRouter:', error);
   }
 
-  // Fallback to Gemini via OpenRouter
-  try {
-    const messages = buildMessagesWithSystem(
-      BIG_MIND_SYSTEM_PROMPT,
-      [{ role: 'user' as const, content: userPrompt }]
-    );
-
-    const response = await generateOpenRouterResponse(
-      messages,
-      onStreamChunk,
-      {
-        model: 'google/gemini-2.5-flash-lite:free', // Use free version as fallback or standard
-        maxTokens: 1000,
-        temperature: 0.7
-      }
-    );
-
-    if (response.success) {
+      // Fallback to Qwen via OpenRouter
+      try {
+        const messages = buildMessagesWithSystem(
+          BIG_MIND_SYSTEM_PROMPT,
+          [{ role: 'user' as const, content: userPrompt }]
+        );
+  
+        const response = await generateOpenRouterResponse(
+          messages,
+          onStreamChunk,
+          {
+            model: 'qwen/qwen-2.5-72b-instruct',
+            maxTokens: 1000,
+            temperature: 0.7
+          }
+        );
+      if (response.success) {
       return { success: true, text: response.text };
     }
 
@@ -497,8 +496,8 @@ Return ONLY valid JSON.`;
           throw new Error(grokResponse.error);
         }
       } catch (grokError) {
-        // Fallback to Gemini via OpenRouter if Grok fails
-        console.warn('Grok via OpenRouter failed for summarization, falling back to Gemini via OpenRouter:', grokError);
+        // Fallback to Qwen via OpenRouter if Grok fails
+        console.warn('Grok via OpenRouter failed for summarization, falling back to Qwen via OpenRouter:', grokError);
         const messages = buildMessagesWithSystem(
           'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights. Return ONLY valid JSON.',
           [{ role: 'user' as const, content: summarizationPrompt }]
@@ -508,7 +507,7 @@ Return ONLY valid JSON.`;
           messages,
           undefined,
           {
-            model: 'google/gemini-2.5-flash-lite:free',
+            model: 'qwen/qwen-2.5-72b-instruct',
             maxTokens: 1500,
             temperature: 0.3
           }
