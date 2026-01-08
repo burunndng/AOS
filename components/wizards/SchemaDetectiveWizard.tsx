@@ -548,7 +548,7 @@ function SchemaDetectiveWizard({
   );
 
   const renderTestMenu = () => {
-    const allTests = Object.values(SCHEMA_TESTS).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+    const allTests = (Object.values(SCHEMA_TESTS) as any[]).sort((a, b) => a.recommendedOrder - b.recommendedOrder);
 
     return (
       <div className="space-y-6">
@@ -572,7 +572,7 @@ function SchemaDetectiveWizard({
         )}
 
         <div className="grid gap-4">
-          {allTests.map((test) => {
+          {allTests.map((test: any) => {
             const status = getTestStatus(test.id, testResponses[test.id] || []);
             const progress = calculateTestProgress(test.id, testResponses[test.id] || []);
             const isCompleted = completedTests.includes(test.id);

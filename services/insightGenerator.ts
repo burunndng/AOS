@@ -139,12 +139,37 @@ export async function generateInsightFromSession(
         throw new Error('Grok response was not successful');
       }
     } catch (grokError) {
-      console.warn('[InsightGenerator] Grok-4-Fast failed, falling back to Gemini:', grokError);
+      console.warn('[InsightGenerator] Grok-4-Fast failed, falling back to Qwen:', grokError);
 
-      // Fallback to Gemini-2.5-flash-lite
-      console.log('[InsightGenerator] Using Gemini-2.5-flash-lite fallback');
-      response = await generateText(prompt);
-      usedGrok = false;
+      // Fallback to Qwen 2.5 72B Instruct via OpenRouter
+      try {
+        console.log('[InsightGenerator] Using Qwen 2.5 72B Instruct fallback');
+        const messages = buildMessagesWithSystem(
+          'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
+          [{ role: 'user' as const, content: prompt }]
+        );
+
+        const qwenResponse = await generateOpenRouterResponse(
+          messages,
+          undefined,
+          {
+            model: 'qwen/qwen-2.5-72b-instruct',
+            maxTokens: 3000,
+            temperature: 0.3
+          }
+        );
+
+        if (qwenResponse.success && qwenResponse.text) {
+          response = qwenResponse.text;
+          usedGrok = false; // Using Qwen
+          console.log('[InsightGenerator] Successfully used Qwen fallback');
+        } else {
+          throw new Error('Qwen fallback failed');
+        }
+      } catch (qwenError) {
+        console.error('[InsightGenerator] Both Grok and Qwen failed:', qwenError);
+        throw new Error('Failed to generate insight with available models');
+      }
     }
 
     // Parse response
@@ -164,7 +189,7 @@ export async function generateInsightFromSession(
       suggestedNextSteps: nextSteps,
       dateCreated: new Date().toISOString(),
       status: 'pending',
-      generatedBy: usedGrok ? 'grok' : 'gemini',
+      generatedBy: usedGrok ? 'grok' : 'qwen',
       confidenceScore: dataConfidence, // Use calculated confidence from data volume
     };
 

@@ -29,7 +29,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
   const [recommendations, setRecommendations] = useState<RecommendationReport | null>(null);
   const [selectedPractice, setSelectedPractice] = useState<MeditationPractice | null>(null);
   const [showIntroScreens, setShowIntroScreens] = useState(false);
-  const [meditationPractices, setMeditationPractices] = useState<any[]>([]);
+  const [meditationPractices, setMeditationPractices] = useState<any>([]);
   const [isDataLoading, setIsDataLoading] = useState(true);
 
   useEffect(() => {

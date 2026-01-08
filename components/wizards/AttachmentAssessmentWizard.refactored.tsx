@@ -92,7 +92,7 @@ export default function AttachmentAssessmentWizard({
       }, 'attachment_assessment');
 
       await ragService.syncUserSession(userId, {
-        id: session.id,
+        sessionId: session.id,
         userId,
         type: 'attachment_assessment',
         content: {
@@ -101,7 +101,7 @@ export default function AttachmentAssessmentWizard({
           description: session.description,
         },
         insights: [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
     } catch (err) {
       console.error('RAG sync error:', err);

@@ -27,29 +27,38 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Gemini Robotics first
+  // Try Qwen 2.5 72B Instruct via OpenRouter first
   try {
-    console.log('[IntegralArchitect] Trying Gemini Robotics model:', GEMINI_ROBOTICS_MODEL);
+    console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
 
-    const gemini = getGeminiClient();
-    const response = await gemini.models.generateContent({
-      model: GEMINI_ROBOTICS_MODEL,
-      contents: `You are an expert weekly planner. Return ONLY valid JSON with no markdown.\n\n${prompt}`,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 16000,
+    const messages: OpenRouterMessage[] = buildMessagesWithSystem(
+      'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
+      [{ role: 'user', content: prompt }]
+    );
+
+    const response = await generateOpenRouterResponse(messages, undefined, {
+      model: QWEN_FAST_MODEL,
+      maxTokens: 16000,
+      temperature: 0.7,
+      provider: {
+        quantizations: ['fp8'],
+        sort: 'latency'
       }
     });
 
+    if (!response.success) {
+      throw new Error(response.error || 'Qwen API call failed');
+    }
+
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Gemini Robotics response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Qwen response received, length:', jsonText.length);
 
-  } catch (geminiError) {
-    console.warn('[IntegralArchitect] ⚠️ Gemini Robotics failed, falling back to Qwen:', geminiError instanceof Error ? geminiError.message : geminiError);
+  } catch (qwenError) {
+    console.warn('[IntegralArchitect] ⚠️ Qwen failed, falling back to Grok:', qwenError instanceof Error ? qwenError.message : qwenError);
 
-    // Fallback to Qwen via OpenRouter
+    // Fallback to Grok via OpenRouter
     try {
-      console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
+      console.log('[IntegralArchitect] Trying Grok fallback model');
 
       const messages: OpenRouterMessage[] = buildMessagesWithSystem(
         'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -57,25 +66,21 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       );
 
       const response = await generateOpenRouterResponse(messages, undefined, {
-        model: QWEN_FAST_MODEL,
+        model: 'x-ai/grok-4.1-fast',
         maxTokens: 16000,
-        temperature: 0.7,
-        provider: {
-          quantizations: ['fp8'],
-          sort: 'latency'
-        }
+        temperature: 0.7
       });
 
       if (!response.success) {
-        throw new Error(response.error || 'Qwen API call failed');
+        throw new Error(response.error || 'Grok API call failed');
       }
 
       jsonText = response.text.trim();
-      console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
+      console.log('[IntegralArchitect] ✅ Grok fallback response received, length:', jsonText.length);
 
-    } catch (qwenError) {
-      console.error('[IntegralArchitect] ❌ Both Gemini and Qwen failed');
-      throw new Error(`Failed to generate plan with both models: Gemini error: ${geminiError instanceof Error ? geminiError.message : geminiError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
+    } catch (grokError) {
+      console.error('[IntegralArchitect] ❌ Both Qwen and Grok failed');
+      throw new Error(`Failed to generate plan with both models: Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}, Grok error: ${grokError instanceof Error ? grokError.message : grokError}`);
     }
   }
 

@@ -123,14 +123,10 @@ async function callGeminiFallback(
   maxTokens: number = 2000
 ): Promise<string> {
   try {
-    // Redirect all Gemini fallbacks through OpenRouter
-    const openRouterModel = model.includes('gemini')
-      ? `google/${model.replace('gemini-2.5-flash-lite', 'gemini-2.5-flash-lite:free')}`
-      : model;
-
-    return await callOpenRouterFallback(prompt, maxTokens);
+    // Redirect all Gemini fallbacks to Qwen via OpenRouter
+    return await callOpenRouterQwenFallback(prompt, maxTokens);
   } catch (error) {
-    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -172,7 +168,7 @@ export async function callGrokThenGeminiJson<T>(
  * Helper function for safe Gemini API calls with fallback
  * Used for simpler text generation tasks
  */
-async function safeGeminiCall(
+async function safeQwenCall(
   wizardName: string,
   model: string,
   prompt: string,
@@ -182,24 +178,30 @@ async function safeGeminiCall(
     wizardName,
     model,
     async (primaryModel) => {
-      if (!ai) {
-        throw new Error('Gemini API not initialized - API key not configured');
+      // If the primary model is a Gemini model, we still use the client
+      // but the instruction is to move AWAY from Gemini fallbacks.
+      if (primaryModel.includes('gemini')) {
+        if (!ai) throw new Error('Gemini API not initialized');
+        const response = await ai.models.generateContent({
+          model: primaryModel,
+          contents: prompt,
+        });
+        return response.text || '';
       }
-      const response = await ai.models.generateContent({
-        model: primaryModel,
-        contents: prompt,
-      });
-      return response.text || '';
+      
+      // Default to Grok primary if not specified or not Gemini
+      return await callOpenRouterGrokPrimary(prompt, maxTokens);
     },
     async (fallbackModel) => {
-      return await callOpenRouterFallback(prompt, maxTokens);
+      // Use Qwen as fallback
+      return await callOpenRouterQwenFallback(prompt, maxTokens);
     }
   );
 }
 
 // Helper function to generate text
 // PRIMARY: Grok 4.1 via OpenRouter
-// FALLBACK: Gemini 2.5-flash-lite via Google API
+// FALLBACK: Qwen 2.5 72B Instruct via OpenRouter
 export async function generateText(prompt: string): Promise<string> {
   const { data, error } = await ErrorHandler.wrapAsync(
     async () => {
@@ -211,8 +213,8 @@ export async function generateText(prompt: string): Promise<string> {
           return await callOpenRouterGrokPrimary(prompt);
         },
         async (fallbackModel) => {
-          // Fallback to Gemini
-          return await callGeminiFallback('gemini-2.5-flash-lite', prompt);
+          // Fallback to Qwen (was Gemini)
+          return await callOpenRouterQwenFallback(prompt);
         }
       );
     },
@@ -279,32 +281,9 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
         },
         async (fallbackModel) => {
           try {
-            if (!ai) {
-              throw new Error('Gemini API not initialized - API key not configured');
-            }
-            const response = await ai.models.generateContent({
-              model: 'gemini-2.5-pro',
-              contents: prompt,
-              config: {
-                responseMimeType: 'application/json',
-                responseSchema: {
-                  type: Type.OBJECT,
-                  properties: {
-                    description: { type: Type.STRING },
-                    why: { type: Type.STRING },
-                    how: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  },
-                  required: ['description', 'why', 'how']
-                }
-              }
-            });
-
-            if (!response.text) {
-              throw new Error('API response returned empty text');
-            }
-
-            const parsed = safeJsonParse(response.text, null, 'populateCustomPractice.gemini');
-            if (!parsed) throw new Error('Failed to parse Gemini response');
+            const responseText = await callOpenRouterQwenFallback(prompt, 2000);
+            const parsed = safeJsonParse(responseText, null, 'populateCustomPractice.qwen');
+            if (!parsed) throw new Error('Failed to parse Qwen response');
             return parsed as { description: string; why: string; how: string[]; };
           } catch (error) {
             throw new Error(`Fallback parsing failed: ${error instanceof Error ? error.message : String(error)}`);

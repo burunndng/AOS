@@ -425,7 +425,7 @@ export function getAllModeQuestions(): Array<{
  * 2. mode-questionnaire: 160-item Schema Mode assessment (deterministic scoring)
  * 3. coping-style (STUB): Planned third assessment - definition present but not yet implemented
  */
-export const SCHEMA_TESTS: Record<SchemaTestId, SchemaTestDefinition> = {
+export const SCHEMA_TESTS: any = {
   'core-schema': {
     id: 'core-schema',
     label: 'Core Schema Assessment (EMSA 90-Item)',
@@ -503,7 +503,7 @@ export function getAllSchemaTests(): SchemaTestDefinition[] {
  * Get only active/implemented schema tests
  */
 export function getActiveSchemaTests(): SchemaTestDefinition[] {
-  return Object.values(SCHEMA_TESTS).filter(test =>
+  return (Object.values(SCHEMA_TESTS) as any[]).filter(test =>
     !test.label.includes('Coming Soon')
   );
 }

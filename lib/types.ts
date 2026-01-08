@@ -39,12 +39,31 @@ export interface FrameworkDocument {
 
 export interface UserSessionDocument {
   sessionId: string;
+  id?: string; // Backward compatibility
   userId: string;
-  type: 'bias_detective' | 'ifs_work' | 'practice' | 'framework_assessment';
+  type: 
+    | 'bias_detective' 
+    | 'ifs_work' 
+    | 'practice' 
+    | 'framework_assessment'
+    | 'attachment_assessment'
+    | 'big_mind'
+    | 'kegan_assessment'
+    | 'perspective_shifter'
+    | 'polarity_mapper'
+    | 'subject_object'
+    | 'bias_finder'
+    | 'shadow_journaling'
+    | 'eight_zones'
+    | 'adaptive_cycle'
+    | 'role_alignment'
+    | 'bioenergetics'
+    | 'jhana_guide'
+    | string; // Fallback for extensibility
   content: Record<string, any>;
   insights?: string[];
-  createdAt?: Date;
-  completedAt?: Date;
+  createdAt?: Date | string;
+  completedAt?: Date | string;
 }
 
 // ============================================

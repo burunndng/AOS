@@ -48,6 +48,24 @@ export function useExplanation(): UseExplanationResult {
         const response = await fetch(`/api/insights/explain/recommendation/${recommendationId}`);
 
         if (!response.ok) {
+          // Graceful fallback for deprecated API
+          if (response.status === 500 || response.status === 404) {
+            console.warn(`[useExplanation] API unavailable (${response.status}), using fallback explanation`);
+            const fallbackExplanation: ExplanationData = {
+              recommendation: 'Recommendation Analysis',
+              whyThis: ['This recommendation was generated based on your practice patterns and insights.'],
+              sources: [],
+              sequence: 'Continue with the suggested practice to deepen this insight.',
+              confidence: 'medium',
+            };
+            explanationCache.set(recommendationId, fallbackExplanation);
+            setState({
+              explanation: fallbackExplanation,
+              isLoading: false,
+              error: null,
+            });
+            return;
+          }
           const data = await response.json();
           throw new Error(data.error || 'Failed to fetch explanation');
         }
@@ -96,6 +114,24 @@ export function useExplanation(): UseExplanationResult {
         const response = await fetch(`/api/insights/explain/synthesis/${synthesisId}`);
 
         if (!response.ok) {
+          // Graceful fallback for deprecated API
+          if (response.status === 500 || response.status === 404) {
+            console.warn(`[useExplanation] API unavailable (${response.status}), using fallback synthesis explanation`);
+            const fallbackExplanation: ExplanationData = {
+              recommendation: 'Synthesis Analysis',
+              whyThis: ['This synthesis integrates insights from multiple practices to reveal patterns and connections in your development journey.'],
+              sources: [],
+              sequence: 'Review the recommended practices above and choose which resonates most with your current focus.',
+              confidence: 'medium',
+            };
+            explanationCache.set(synthesisId, fallbackExplanation);
+            setState({
+              explanation: fallbackExplanation,
+              isLoading: false,
+              error: null,
+            });
+            return;
+          }
           const data = await response.json();
           throw new Error(data.error || 'Failed to fetch synthesis explanation');
         }

@@ -188,22 +188,25 @@ const WORKOUT_RESPONSE_SCHEMA = {
 };
 
 /**
- * Helper function to call Gemini API for fallback from OpenRouter (Grok models)
+ * Helper function to call Qwen as fallback via OpenRouter
  */
-async function callGeminiFallback(prompt: string): Promise<string> {
+async function callQwenFallback(prompt: string): Promise<string> {
   try {
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 8000,
-      }
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: 8000,
     });
 
-    return response.text || '';
+    return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -302,10 +305,10 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
     },
     async (fallbackModel) => {
       try {
-        console.log('[DynamicWorkoutArchitect] Attempting fallback to Gemini:', fallbackModel);
-        return await callGeminiFallback(prompt);
+        console.log('[DynamicWorkoutArchitect] Attempting fallback to Qwen:', fallbackModel);
+        return await callQwenFallback(prompt);
       } catch (error) {
-        throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
   );

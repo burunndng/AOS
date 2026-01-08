@@ -54,10 +54,7 @@ function createBlob(data: Float32Array): Blob {
     for (let i = 0; i < l; i++) {
       int16[i] = data[i] * 32768;
     }
-    return {
-      data: encode(new Uint8Array(int16.buffer)),
-      mimeType: 'audio/pcm;rate=16000',
-    };
+    return new Blob([int16.buffer], { type: 'audio/pcm;rate=16000' });
 }
 
 // System Instruction Helper (Keep)
