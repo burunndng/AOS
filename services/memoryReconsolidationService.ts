@@ -1,5 +1,5 @@
 import { ContradictionInsight, ImplicitBelief } from '../types.ts';
-import { generateText } from './geminiService.ts';
+import { generateText } from './aiService.ts';
 
 const BASE_URL = '/api/shadow/memory-reconsolidation';
 

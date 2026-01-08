@@ -73,7 +73,7 @@ Previous notes/feedback
 CODE STYLE & CONVENTIONS
 Naming Conventions
 Components: PascalCase (e.g., Coach.tsx, BiasFinderWizard.tsx)
-Services: camelCase with Service suffix (e.g., geminiService.ts, ragService.ts)
+Services: camelCase with Service suffix (e.g., aiService.ts, ragService.ts)
 Utilities: camelCase (e.g., apiErrors.ts, modelFallback.ts)
 Hooks: useXXX pattern (e.g., useExplanation.ts)
 Constants: UPPER_SNAKE_CASE or PascalCase for objects (e.g., constants.ts)

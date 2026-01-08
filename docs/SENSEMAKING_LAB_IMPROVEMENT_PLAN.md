@@ -562,12 +562,12 @@ interface LearningProgress {
 **Files to Create:**
 1. `src/services/questionAnalysisService.ts`
    ```typescript
-   import { callGrokThenGeminiJson } from './geminiService';
+   import { callGrokThenAIJson } from './aiService';
    import type { QuestionAnalysis } from '../lib/sensemaking-types';
 
    export async function analyzeQuestionQuality(question: string): Promise<QuestionAnalysis> {
      const prompt = `Analyze this question for quality...`;
-     return await callGrokThenGeminiJson<QuestionAnalysis>({...});
+     return await callGrokThenAIJson<QuestionAnalysis>({...});
    }
    ```
 

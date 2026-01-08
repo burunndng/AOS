@@ -92,7 +92,7 @@ const handleSaveBiasSession = async (session: BiasDetectiveSession) => {
   setHistoryBias(prev => [...prev, session]);
 
   const report = `# Bias Detective: ${session.decisionText}...`;
-  const insight = await geminiService.detectPatternsAndSuggestShadowWork(
+  const insight = await aiService.detectPatternsAndSuggestShadowWork(
     'Bias Detective', session.id, report, Object.values(corePractices.shadow)
   );
 

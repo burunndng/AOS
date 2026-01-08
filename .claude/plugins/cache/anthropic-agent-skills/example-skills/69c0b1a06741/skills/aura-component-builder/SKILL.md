@@ -74,7 +74,7 @@ See [COMPONENT_TYPES.md](references/component-types.md) for detailed patterns fo
 This skill enforces AOS conventions from CLAUDE.md:
 - React 19 + TypeScript 5.6
 - localStorage keys with `aura-` prefix
-- LLM calls via `callGrokThenGeminiJson<T>(schema)` with Zod validation
+- LLM calls via `callGrokThenAIJson<T>(schema)` with Zod validation
 - Lazy loading for components >50KB
 - Type definitions in central `types.ts`
 - Professional, concise code (no emojis unless requested)

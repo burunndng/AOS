@@ -26,7 +26,7 @@ import { practices as corePractices, starterStacks, modules } from './constants.
 import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 
 // Services
-import * as geminiService from './services/geminiService.ts';
+import * as aiService from './services/aiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
 
 import {
@@ -92,7 +92,7 @@ function AuraApp() {
   const handleExplainPractice = async (practice: any) => {
     modals.setExplanationModal({ isOpen: true, title: practice.name, explanation: "Aura is thinking..." });
     try {
-      const explanation = await geminiService.explainPractice(practice);
+      const explanation = await aiService.explainPractice(practice);
       modals.setExplanationModal({ isOpen: true, title: practice.name, explanation });
     } catch (e) {
       modals.setExplanationModal({ isOpen: true, title: practice.name, explanation: "Sorry, I couldn't generate an explanation." });

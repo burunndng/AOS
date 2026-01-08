@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import * as geminiService from '../../services/geminiService.ts';
+import * as aiService from '../../services/aiService.ts';
 import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
@@ -372,8 +372,8 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
     audioBufferRef.current = null;
 
     try {
-      // Step 1: Generate practice text using gemini-2.5-flash
-      const { title, script } = await geminiService.generatePracticeScript(enhancedPrompt);
+      // Step 1: Generate practice text using aiService (Grok/Qwen)
+      const { title, script } = await aiService.generatePracticeScript(enhancedPrompt);
 
       // Step 2: Store practice WITHOUT audio initially
       // Audio will be generated on-demand when user clicks Play

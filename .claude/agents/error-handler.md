@@ -55,7 +55,7 @@ Error handling patterns:
 3. **LLM call error handling**
    ```typescript
    try {
-     const response = await callGrokThenGeminiJson<ResponseType>(prompt, schema);
+     const response = await callGrokThenAIJson<ResponseType>(prompt, schema);
      return response;
    } catch (err) {
      console.error('[LLM] Failed to get response', err);

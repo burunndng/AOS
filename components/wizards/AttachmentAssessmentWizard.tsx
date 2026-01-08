@@ -3,7 +3,7 @@ import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
 import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Loader, Send } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
-import { getAttachmentExplorationResponse } from '../../services/geminiService.ts';
+import { getAttachmentExplorationResponse } from '../../services/aiService.ts';
 
 interface AttachmentAssessmentWizardProps {
   onClose: () => void;
@@ -132,12 +132,12 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        sessionId: completedSession.id,
+        sessionId: session.id,
         userId: userId,
         type: 'attachment_assessment',
         content: {
-          scores: completedSession.scores,
-          style: completedSession.style,
+          scores: session.scores,
+          style: session.style,
         },
         insights: insights.metadata?.insights || [],
         createdAt: new Date().toISOString(),

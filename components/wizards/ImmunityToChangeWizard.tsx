@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check } from 'lucide-react';
-// Note: callGrokThenGeminiJson uses Grok 4.1 → Qwen fallback (not Gemini)
-import { callGrokThenGeminiJson } from '../../services/geminiService.ts';
+// Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
+import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
 
 interface ImmunityToChangeWizardProps {
@@ -145,7 +145,7 @@ Return JSON:
 
 Be specific, insightful, and compassionate. The goal is breakthrough awareness, not judgment.`;
 
-      const result = await callGrokThenGeminiJson<AIRevealedData>(
+      const result = await callGrokThenAIJson<AIRevealedData>(
         'ImmunityToChangeWizard',
         prompt
       );

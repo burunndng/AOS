@@ -1,5 +1,5 @@
 import { ZoneAnalysis, DialogueEntry } from '../types.ts';
-import { generateText } from './geminiService.ts';
+import { generateText } from './aiService.ts';
 
 /**
  * Generate AI-facilitated connection dialogue between zones

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 // FIX: Correct import paths for types and services.
 import { Practice } from '../../types.ts';
-import { getPersonalizedHowTo } from '../../services/geminiService.ts';
+import { getPersonalizedHowTo } from '../../services/aiService.ts';
 import { X, Sparkles, AlertCircle } from 'lucide-react';
 
 interface PracticeCustomizationModalProps {

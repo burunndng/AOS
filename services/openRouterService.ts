@@ -48,7 +48,7 @@ async function callQwenFallback(
 ): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
+      model: QWEN_FAST_MODEL,
       messages,
       max_tokens: maxTokens,
       temperature,
@@ -100,7 +100,7 @@ export async function generateOpenRouterResponse(
         console.log('[OpenRouter] Max tokens:', maxTokens);
 
         // Check if OpenRouter API key is available
-        if (!process.env.OPENROUTER_API_KEY) {
+        if (!import.meta.env.VITE_OPENROUTER_API_KEY) {
           console.error('[OpenRouter] API key is missing!');
           return {
             success: false,

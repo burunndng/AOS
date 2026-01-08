@@ -52,7 +52,7 @@ export const MyWizard: React.FC = () => {
     setLoading(true);
     try {
       // Call LLM for analysis
-      const analysis = await callGrokThenGeminiJson(
+      const analysis = await callGrokThenAIJson(
         'MyWizard',
         createPrompt(currentStep, userInput),
         'gemini-2.5-flash',

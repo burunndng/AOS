@@ -56,7 +56,7 @@ const result = await executeWithFallback(
 ## Common Patterns in This Codebase
 
 ### Pattern 1: Simple Text Generation
-Used in: `geminiService.generateText()`, `biasDetectiveService`
+Used in: `aiService.generateText()`, `biasDetectiveService`
 
 ```typescript
 return await executeWithFallback(
@@ -76,7 +76,7 @@ return await executeWithFallback(
 ```
 
 ### Pattern 2: JSON Generation with Schema
-Used in: `geminiService.populateCustomPractice()`
+Used in: `aiService.populateCustomPractice()`
 
 ```typescript
 return await executeWithFallback(
@@ -138,7 +138,7 @@ async function callGeminiFallback(
 ): Promise<string>
 ```
 
-### In geminiService.ts
+### In aiService.ts
 ```typescript
 // Already set up - call OpenRouter for fallback
 async function callOpenRouterFallback(prompt: string, maxTokens?: number): Promise<string>
@@ -259,7 +259,7 @@ export async function myFunction(param: string): Promise<string> {
 
 ### Complete Implementation (Ready to Use)
 - ✅ openRouterService.ts
-- ✅ geminiService.ts (generateText, populateCustomPractice)
+- ✅ aiService.ts (generateText, populateCustomPractice)
 - ✅ dynamicWorkoutArchitectService.ts
 - ✅ biasDetectiveService.ts (generateBiasedDecisionAnalysis)
 
@@ -272,7 +272,7 @@ export async function myFunction(param: string): Promise<string> {
 - ↗️ adaptiveCycleService.ts
 - ↗️ memoryReconsolidationService.ts
 - ↗️ eightZonesService.ts
-- ↗️ geminiRecommendationService.ts
+- ↗️ aiRecommendationService.ts
 - ↗️ flabbergasterChatService.ts
 - ↗️ coachChatService.ts
 
@@ -304,5 +304,5 @@ console.log(config); // Should show: gpt-oss-120b:exacto on OpenRouter
 For questions about implementation:
 1. Check FALLBACK_IMPLEMENTATION_SUMMARY.md for detailed docs
 2. Review the utils/modelFallback.ts source code
-3. Look at implementations in openRouterService.ts and geminiService.ts
+3. Look at implementations in openRouterService.ts and aiService.ts
 4. Check logs for `[Model Fallback]` entries

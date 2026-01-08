@@ -22,7 +22,7 @@ The AOS codebase has **significant error handling gaps** in critical data paths,
 
 ### 1. CRITICAL: Services Layer - Missing Error Handling
 
-#### File: `/home/user/AOS/services/geminiService.ts`
+#### File: `/home/user/AOS/services/aiService.ts`
 
 **Functions WITHOUT try/catch blocks on API calls or JSON parsing:**
 
@@ -142,7 +142,7 @@ Occurrences:
 - populateCustomPractice() [line 56]
 - generatePracticeScript() [line 238]
 - suggestSubjectObjectExperiments() [line 302]
-- And 20+ more in geminiService.ts
+- And 20+ more in aiService.ts
 
 ---
 
@@ -200,7 +200,7 @@ Component
 
 ### Example 1: Unhandled JSON.parse in populateCustomPractice()
 
-**File:** `/home/user/AOS/services/geminiService.ts` lines 50-74
+**File:** `/home/user/AOS/services/aiService.ts` lines 50-74
 
 **Current code (UNSAFE):**
 ```typescript
@@ -227,13 +227,13 @@ export async function populateCustomPractice(practiceName: string) {
 **Component:** `/home/user/AOS/components/CustomPracticeModal.tsx` line 110
 
 ```typescript
-const research = await geminiService.generateShadowPatternInsights(goal);
+const research = await aiService.generateShadowPatternInsights(goal);
 // ↑ If this rejects, component may not catch it properly
 // ↑ isLoading state may remain true
 // ↑ No response validation
 ```
 
-But in the service (geminiService.ts):
+But in the service (aiService.ts):
 ```typescript
 export async function generateShadowPatternInsights(pattern: string) {
     const response = await ai.models.generateContent({...}); // ← No try/catch
@@ -248,11 +248,11 @@ export async function generateShadowPatternInsights(pattern: string) {
 ### Priority 1: CRITICAL (Do First)
 
 1. **Wrap generateText() in try/catch** [5 min]
-   - File: `/home/user/AOS/services/geminiService.ts` line 17
+   - File: `/home/user/AOS/services/aiService.ts` line 17
    - Impact: Fixes cascading failures for 15+ functions
 
 2. **Add error handling to all JSON.parse() calls** [30 min]
-   - File: `/home/user/AOS/services/geminiService.ts` (8+ locations)
+   - File: `/home/user/AOS/services/aiService.ts` (8+ locations)
    - Pattern: Try/catch with typed fallback
 
 3. **Add Error Boundary to App.tsx** [15 min]
@@ -289,7 +289,7 @@ export async function generateShadowPatternInsights(pattern: string) {
 
 **Critical files needing fixes:**
 
-1. `/home/user/AOS/services/geminiService.ts`
+1. `/home/user/AOS/services/aiService.ts`
    - 17+ functions without error handling
    - 8+ unprotected JSON.parse() calls
    - Single point of failure: generateText()

@@ -31,7 +31,7 @@ When fixing type errors:
    - Use `as const` for literal arrays
 
 4. **LLM response types**
-   - Define schemas for `callGrokThenGeminiJson<T>()`
+   - Define schemas for `callGrokThenAIJson<T>()`
    - Match Zod schemas when present
 
 5. **Avoid**

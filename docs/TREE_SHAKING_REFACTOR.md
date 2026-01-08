@@ -5,7 +5,7 @@
 This document guides the modular split of two large service files (252KB total) into tree-shakeable modules:
 
 - **schemaTherapyService.ts** (2949 lines) → 4 modules
-- **geminiService.ts** (2323 lines) → 4 modules
+- **aiService.ts** (2323 lines) → 4 modules
 
 **Goal:** Enable bundlers to eliminate unused code when components only need specific functionality.
 
@@ -29,7 +29,7 @@ This document guides the modular split of two large service files (252KB total) 
 
 | File | Status | Size | Purpose |
 |------|--------|------|---------|
-| `services/gemini/geminiCore.ts` | ⏳ Stub | Target: ~200 lines | Core LLM calls, API clients |
+| `services/ai/aiCore.ts` | ⏳ Stub | Target: ~200 lines | Core LLM calls, API clients |
 | `services/gemini/geminiWizards.ts` | ⏳ Stub | Target: ~800 lines | Wizard-specific functions |
 | `services/gemini/geminiRecommendations.ts` | ⏳ Stub | Target: ~500 lines | Recommendation generation |
 | `services/gemini/geminiAnalysis.ts` | ⏳ Stub | Target: ~800 lines | Analysis/insights |
@@ -85,7 +85,7 @@ This document guides the modular split of two large service files (252KB total) 
   - `analyzeEMSAResponses()` (if exists, referenced in line 2227)
   - `synthesizeSchemaProfile()` ← EXPORTED
 - **Imports needed:**
-  - `import { callGrokThenGeminiJson } from '../geminiService';`
+  - `import { callGrokThenAIJson } from '../aiService';`
   - `import { SCHEMA_TESTS } from './schemaTestData';`
 
 ### Gemini Service Split
@@ -93,7 +93,7 @@ This document guides the modular split of two large service files (252KB total) 
 **1. geminiCore.ts** ⏳ TODO
 - **Source lines:** 1-200 (core infrastructure)
 - **Critical exports:**
-  - `callGrokThenGeminiJson<T>()` ← Used by ALL other modules
+  - `callGrokThenAIJson<T>()` ← Used by ALL other modules
   - `generateText()`
   - `getOpenRouterClient()`
   - `callOpenRouterGrokPrimary()`
@@ -126,7 +126,7 @@ This document guides the modular split of two large service files (252KB total) 
   - `generateSubjectByObjectProbe()` (lines 1431-1485)
   - `generateAssumptionBoundaryProbe()` (lines 1490+)
 - **Imports needed:**
-  - `import { generateText, callGrokThenGeminiJson } from './geminiCore';`
+  - `import { generateText, callGrokThenAIJson } from './geminiCore';`
 
 **3. geminiRecommendations.ts** ⏳ TODO
 - **Source lines:** Multiple ranges
@@ -142,7 +142,7 @@ This document guides the modular split of two large service files (252KB total) 
   - `refinePractice()` (lines 1079-1102)
   - `detectPatternsAndSuggestShadowWork()` (lines 1112-1223)
 - **Imports needed:**
-  - `import { callGrokThenGeminiJson } from './geminiCore';`
+  - `import { callGrokThenAIJson } from './geminiCore';`
 
 **4. geminiAnalysis.ts** ⏳ TODO
 - **Source lines:** Lines 1550+ (remainder of file)
@@ -158,7 +158,7 @@ This document guides the modular split of two large service files (252KB total) 
   - `detectAttachmentStyle()`
   - `explainAttachmentPractices()`
 - **Imports needed:**
-  - `import { generateText, callGrokThenGeminiJson } from './geminiCore';`
+  - `import { generateText, callGrokThenAIJson } from './geminiCore';`
 
 ---
 
@@ -183,7 +183,7 @@ This document guides the modular split of two large service files (252KB total) 
 # 3. Extract schemaAnalysis.ts
 # Copy lines 2070-2383 and 2700-2949 → services/schema/schemaAnalysis.ts
 # Update imports to use:
-#   import { callGrokThenGeminiJson } from '../geminiService';
+#   import { callGrokThenAIJson } from '../aiService';
 #   import { SCHEMA_TESTS } from './schemaTestData';
 
 # 4. Create orchestrator
@@ -205,28 +205,28 @@ npm run type-check
 
 ```bash
 # 1. Extract geminiCore.ts FIRST (other modules depend on it)
-# Copy lines 1-200 → services/gemini/geminiCore.ts
-# Ensure callGrokThenGeminiJson<T>() and generateText() work
+# Copy lines 1-200 → services/ai/aiCore.ts
+# Ensure callGrokThenAIJson<T>() and generateText() work
 
 # 2. Extract geminiWizards.ts
 # Copy wizard functions → services/gemini/geminiWizards.ts
-# Update imports: import { generateText, callGrokThenGeminiJson } from './geminiCore';
+# Update imports: import { generateText, callGrokThenAIJson } from './geminiCore';
 
 # 3. Extract geminiRecommendations.ts
 # Copy recommendation functions → services/gemini/geminiRecommendations.ts
-# Update imports: import { callGrokThenGeminiJson } from './geminiCore';
+# Update imports: import { callGrokThenAIJson } from './geminiCore';
 
 # 4. Extract geminiAnalysis.ts
 # Copy analysis functions → services/gemini/geminiAnalysis.ts
-# Update imports: import { generateText, callGrokThenGeminiJson } from './geminiCore';
+# Update imports: import { generateText, callGrokThenAIJson } from './geminiCore';
 
 # 5. Create orchestrator
 # Copy stub from scripts/split-gemini-service.sh output
 # Update with all actual exports
 
 # 6. Backup and replace
-mv services/geminiService.ts services/geminiService.ts.backup
-mv services/geminiService.ts.new services/geminiService.ts
+mv services/aiService.ts services/aiService.ts.backup
+mv services/aiService.ts.new services/aiService.ts
 
 # 7. Verify
 npm run type-check
@@ -243,17 +243,17 @@ npm run type-check
 |------|---------------|----------------|--------|
 | `components/wizards/SchemaDetectiveWizard.tsx` | `from '../../services/schemaTherapyService'` | No change (orchestrator) | ✅ Should work |
 
-### geminiService consumers (15 files)
+### aiService consumers (15 files)
 
 | File | Current Import | After Refactor | Status |
 |------|---------------|----------------|--------|
-| `App.tsx` | `from './services/geminiService'` | No change | ✅ |
-| `components/modals/CustomPracticeModal.tsx` | `from '../../services/geminiService'` | No change | ✅ |
-| `components/modals/GuidedPracticeGenerator.tsx` | `from '../../services/geminiService'` | No change | ✅ |
-| `components/modals/PracticeCustomizationModal.tsx` | `from '../../services/geminiService'` | No change | ✅ |
-| `components/shared/AttachmentRecommendations.tsx` | `from '../../services/geminiService'` | No change | ✅ |
-| `components/shared/KeganPostDialogueProbe.tsx` | `from '../../services/geminiService'` | No change | ✅ |
-| `components/wizards/*.tsx` (10 files) | `from '../../services/geminiService'` | No change | ✅ |
+| `App.tsx` | `from './services/aiService'` | No change | ✅ |
+| `components/modals/CustomPracticeModal.tsx` | `from '../../services/aiService'` | No change | ✅ |
+| `components/modals/GuidedPracticeGenerator.tsx` | `from '../../services/aiService'` | No change | ✅ |
+| `components/modals/PracticeCustomizationModal.tsx` | `from '../../services/aiService'` | No change | ✅ |
+| `components/shared/AttachmentRecommendations.tsx` | `from '../../services/aiService'` | No change | ✅ |
+| `components/shared/KeganPostDialogueProbe.tsx` | `from '../../services/aiService'` | No change | ✅ |
+| `components/wizards/*.tsx` (10 files) | `from '../../services/aiService'` | No change | ✅ |
 
 **Note:** All imports continue working because orchestrator re-exports everything!
 
@@ -319,8 +319,8 @@ mv services/schemaTherapyService.ts services/schemaTherapyService.ts.new-broken
 mv services/schemaTherapyService.ts.backup services/schemaTherapyService.ts
 
 # Gemini service
-mv services/geminiService.ts services/geminiService.ts.new-broken
-mv services/geminiService.ts.backup services/geminiService.ts
+mv services/aiService.ts services/aiService.ts.new-broken
+mv services/aiService.ts.backup services/aiService.ts
 
 # Clean up
 rm -rf services/schema services/gemini
@@ -336,7 +336,7 @@ npm run type-check
 1. **Orchestrator pattern** maintains backward compatibility - no import changes needed in consuming components
 2. **Internal imports** within schema/gemini modules use relative paths (e.g., `'./geminiCore'`)
 3. **Circular dependency risk:** geminiAnalysis imports from schemaTherapyService - may need careful ordering
-4. **CRITICAL:** `callGrokThenGeminiJson<T>()` in geminiCore must be extracted FIRST - all other modules depend on it
+4. **CRITICAL:** `callGrokThenAIJson<T>()` in geminiCore must be extracted FIRST - all other modules depend on it
 5. **Testing priority:** Schema service first (1 consumer), then Gemini (15 consumers)
 
 ---

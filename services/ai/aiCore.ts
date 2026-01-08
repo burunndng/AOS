@@ -1,35 +1,27 @@
-// services/gemini/geminiCore.ts
-// Core LLM functions extracted from geminiService.ts
+// services/ai/aiCore.ts
+// Core LLM functions extracted from aiService.ts
 // Primary: Grok 4.1 via OpenRouter
-// Fallback: Qwen 2.5 72B Instruct
-import { GoogleGenAI } from "@google/genai";
+// Fallback: Qwen 3 30B Instruct
 import OpenAI from 'openai';
 import { ErrorHandler } from '../../lib/errorHandler';
 import { safeJsonParse } from '../../lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
-
-// Initialize the Google AI client
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_OPENROUTER_API_KEY;
-if (!apiKey) {
-  console.warn('VITE_GEMINI_API_KEY or VITE_OPENROUTER_API_KEY not set - some features may not work');
-}
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 // Initialize OpenRouter client for fallback (lazy initialization)
 let openRouter: OpenAI | null = null;
 
 export function getOpenRouterClient(): OpenAI {
   if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    const openRouterKey = import.meta.env.VITE_OPENROUTER_API_KEY;
     if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
+      throw new Error('VITE_OPENROUTER_API_KEY is not set. Please configure your API key.');
     }
     openRouter = new OpenAI({
       apiKey: openRouterKey,
       baseURL: 'https://openrouter.ai/api/v1',
       dangerouslyAllowBrowser: true,
       defaultHeaders: {
-        "HTTP-Referer": process.env.SITE_URL || "https://auraos.app",
+        "HTTP-Referer": import.meta.env.VITE_SITE_URL || "https://auraos.app",
         "X-Title": "Aura OS - Integral Life Practice"
       }
     });
@@ -51,10 +43,7 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
         }
       ],
       temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: {
-        quantizations: ['bf16']
-      }
+      max_tokens: maxTokens
     });
     return response.choices[0]?.message?.content || '';
   } catch (error) {
@@ -92,7 +81,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
 export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen-2.5-72b-instruct',
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
       messages: [
         {
           role: 'user',
@@ -116,18 +105,8 @@ export async function callGeminiFallback(
   prompt: string,
   maxTokens: number = 2000
 ): Promise<string> {
-  try {
-    if (!ai) {
-      throw new Error('Gemini API not initialized - API key not configured');
-    }
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-    });
-    return response.text || '';
-  } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  // Redirect all Gemini fallbacks to Qwen via OpenRouter
+  return await callOpenRouterQwenFallback(prompt, maxTokens);
 }
 
 /**
@@ -136,10 +115,10 @@ export async function callGeminiFallback(
  * (Gemini deprecated in favor of Qwen for better reliability)
  * @exported for use by wizards requiring structured JSON responses
  */
-export async function callGrokThenGeminiJson<T>(
+export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
-  geminiModel: string = 'gemini-2.5-pro',  // Kept for backward compatibility but unused
+  geminiModel: string = 'qwen-fallback-default',  // Kept for backward compatibility but unused
   responseSchema?: any
 ): Promise<T> {
   try {
@@ -184,7 +163,7 @@ export async function generateText(prompt: string): Promise<string> {
       );
     },
     {
-      context: 'geminiService.generateText',
+      context: 'aiService.generateText',
       fallback: ''
     }
   );

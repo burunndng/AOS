@@ -108,7 +108,7 @@ const personalizeSteps = async () => {
 };
 ```
 
-### 5. geminiService.ts - Add RAG Wrappers (Optional)
+### 5. aiService.ts - Add RAG Wrappers (Optional)
 
 **Changes:**
 - Add RAG-aware wrappers around Gemini calls
@@ -298,7 +298,7 @@ User sessions are indexed in Pinecone, enabling:
 
 ## Next Steps
 
-1. **Integrate with geminiService.ts** for enhanced generation
+1. **Integrate with aiService.ts** for enhanced generation
 2. **Add analytics** to track which recommendations are followed
 3. **Implement user preferences UI** to let users customize recommendations
 4. **Add practice progress tracking** to measure outcomes

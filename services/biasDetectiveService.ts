@@ -1,7 +1,6 @@
 // services/biasDetectiveService.ts
-import { Type } from "@google/genai";
 import { executeWithFallback } from '../utils/modelFallback';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
@@ -72,19 +71,21 @@ export async function generateBiasedDecisionAnalysis(
 
   return await executeWithFallback(
     'BiasDetective',
-    'gemini-2.5-flash',
+    'x-ai/grok-4.1-fast',
     async (primaryModel) => {
       try {
-        const response = await getGeminiClient().models.generateContent({
+        const response = await getOpenRouterClient().chat.completions.create({
           model: primaryModel,
-          contents: prompt,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          max_tokens: 2000,
         });
 
-        if (!response.text) {
+        if (!response.choices[0]?.message?.content) {
           throw new Error('API response returned empty text');
         }
 
-        return response.text;
+        return response.choices[0].message.content;
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         throw new Error(`Failed to generate biased decision analysis: ${errorMessage}`);
@@ -126,34 +127,35 @@ export async function generateBiasScenarios(
     Return ONLY the JSON array.
     `;
 
-    // @ts-ignore - pre-existing type mismatch in generationConfig
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      // @ts-ignore - pre-existing type mismatch
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              biasName: { type: Type.STRING },
-              howItInfluenced: { type: Type.STRING },
-              scenario: { type: Type.STRING },
-              alternativeDecision: { type: Type.STRING },
-            },
-            required: ['biasName', 'howItInfluenced', 'scenario', 'alternativeDecision']
-          }
-        }
+    const responseText = await executeWithFallback(
+      'BiasDetective_Scenarios',
+      'x-ai/grok-4.1-fast',
+      async (primaryModel) => {
+        const response = await getOpenRouterClient().chat.completions.create({
+          model: primaryModel,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          max_tokens: 2000,
+        });
+        return response.choices[0]?.message?.content || '';
+      },
+      async (fallbackModel) => {
+        // Fallback to Qwen via OpenRouter
+        const response = await getOpenRouterClient().chat.completions.create({
+          model: 'qwen/qwen3-30b-a3b-instruct-2507',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          max_tokens: 2000,
+        });
+        return response.choices[0]?.message?.content || '';
       }
-    });
+    );
 
-    if (!response.text) {
+    if (!responseText) {
       throw new Error('API response returned empty text');
     }
 
-    const cleanJson = response.text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const cleanJson = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
     const parsed = JSON.parse(cleanJson);
 
     if (!Array.isArray(parsed)) {

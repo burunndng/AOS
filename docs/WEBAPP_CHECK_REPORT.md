@@ -11,7 +11,7 @@
 Successfully completed comprehensive validation of the Aura ILP webapp. The application builds, runs, and all major features are functional. Made three critical fixes to enable proper operation:
 
 1. Fixed TypeScript error in `openRouterService.ts`
-2. Fixed API key initialization in `geminiService.ts`
+2. Fixed API key initialization in `aiService.ts`
 3. Modified database connection handling in `lib/db.ts`
 
 **Result:** Webapp is fully functional with 89% test pass rate and all manual tests passing.
@@ -56,7 +56,7 @@ Successfully completed comprehensive validation of the Aura ILP webapp. The appl
 + config: { temperature, maxOutputTokens }
 ```
 
-### 2. geminiService.ts (Lines 18-22, 126-130, 186-190, 283-287)
+### 2. aiService.ts (Lines 18-22, 126-130, 186-190, 283-287)
 ```typescript
 // Fixed API key loading with graceful fallback
 - const apiKey = process.env.API_KEY;
@@ -151,7 +151,7 @@ async initialize(): Promise<void> {
 - ⚠️ Auth disabled (per design)
 
 ### Services
-- ✅ geminiService.ts - LLM calls
+- ✅ aiService.ts - LLM calls
 - ✅ openRouterService.ts - Grok/fallback
 - ✅ intelligenceHub.ts - AI synthesis
 - ✅ lmntService.ts - TTS

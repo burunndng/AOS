@@ -63,7 +63,7 @@ npm run test         # Run tests
 |------|---------|
 | localStorage keys use `aura-` prefix | `aura-sessions`, `aura-preferences` |
 | Types go in `types.ts` | Single source of truth |
-| LLM calls use `callGrokThenGeminiJson<T>()` | Always with Zod schema |
+| LLM calls use `callGrokThenAIJson<T>()` | Always with Zod schema |
 | Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite. config.ts` manual chunks |
 | localStorage quota errors MUST be handled | Catch `QuotaExceededError` gracefully |
 
@@ -125,7 +125,7 @@ npm run test         # Run tests
 
 ### Protected Files
 
-Require approval:  `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/geminiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel[...]
+Require approval:  `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceHub.ts`, `services/aiService.ts`, `lib/storageManager.ts`, `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel[...]
 
 ---
 
@@ -297,7 +297,7 @@ Recovery action:
 App.tsx                         # Entry, routing, lazy loading
 types.ts                        # All TypeScript interfaces
 services/intelligenceHub.ts     # AI orchestration (27KB)
-services/geminiService. ts       # LLM service (93KB)
+services/aiService. ts       # LLM service (93KB)
 lib/storageManager.ts           # localStorage abstraction
 components/wizards/             # 27 practice wizards
 components/tabs/                # 17 navigation tabs
@@ -366,7 +366,7 @@ try {
 ### LLM Call Failures (Grok/Gemini timeout)
 
 ```typescript
-// callGrokThenGeminiJson already has retry logic
+// callGrokThenAIJson already has retry logic
 // If it still fails: 
 // 1. Check . env:  VITE_OPENROUTER_API_KEY and VITE_GEMINI_API_KEY set? 
 // 2. Check network:  API endpoints reachable?
@@ -375,7 +375,7 @@ try {
 
 const fallback = { data: defaultValue, cached: true };
 try {
-  return await callGrokThenGeminiJson<T>(wizard, prompt, schema);
+  return await callGrokThenAIJson<T>(wizard, prompt, schema);
 } catch (e) {
   console.error('LLM call failed, using fallback', e);
   return fallback;
@@ -418,7 +418,7 @@ npm run test          # Catch logic errors
 
 ### LLM Integration
 ```typescript
-const result = await callGrokThenGeminiJson<ResponseType>(
+const result = await callGrokThenAIJson<ResponseType>(
   'WizardName',
   prompt,
   'gemini-2.5-flash',
@@ -483,7 +483,7 @@ useEffect(() => {
 | `any` types | Defeats TypeScript type safety | Use `unknown` + type guard, or generics |
 | `as` assertions for data | Bypasses validation, causes runtime errors | Validate first, then assert safely |
 | Direct `localStorage` calls | No error handling for quota exceeded | Use `lib/storageManager.ts` wrapper |
-| Raw `fetch` for LLM | No retry logic, no schema validation | Use `callGrokThenGeminiJson<T>(schema)` |
+| Raw `fetch` for LLM | No retry logic, no schema validation | Use `callGrokThenAIJson<T>(schema)` |
 | `setTimeout` for polling | Memory leaks, can't cancel | Use `useEffect` with proper cleanup |
 | Both named + default exports | Inconsistent import styles | Pick one style per module |
 | Inline event handlers | New function on every render | Use `useCallback` or extract method |
@@ -504,7 +504,7 @@ Before completing any task:
 
 - [ ] `npm run type-check` passes
 - [ ] New localStorage keys use `aura-` prefix
-- [ ] LLM calls use `callGrokThenGeminiJson<T>()` with schema
+- [ ] LLM calls use `callGrokThenAIJson<T>()` with schema
 - [ ] Components > 50KB are lazy loaded
 - [ ] No hardcoded secrets or API keys
 - [ ] Protected files unchanged (or approved)

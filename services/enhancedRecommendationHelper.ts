@@ -1,12 +1,12 @@
 /**
  * Enhanced Recommendation Helper for RecommendationsTab
- * Converts geminiRecommendationService output to UI-ready format
+ * Converts aiRecommendationService output to UI-ready format
  * Integrates with App.tsx state management
  */
 
 import { v4 as uuidv4 } from 'uuid';
 import type { EnhancedRecommendationSet, EnhancedRecommendation, AllPractice, IntegratedInsight } from '../types';
-import { generateGeminiRecommendations } from './geminiRecommendationService';
+import { generateAIRecommendations } from './aiRecommendationService';
 
 /**
  * Generate enhanced recommendations for the App
@@ -37,15 +37,15 @@ export async function generateEnhancedRecommendationsForApp(
       completedToday
     );
 
-    // Generate recommendations using Gemini
-    const geminiRecs = await generateGeminiRecommendations(
+    // Generate recommendations using AI
+    const aiRecs = await generateAIRecommendations(
       wizardType,
       sessionData,
       detectedPattern
     );
 
     // Convert to EnhancedRecommendationSet format
-    const recommendations: EnhancedRecommendation[] = geminiRecs.selectedPractices
+    const recommendations: EnhancedRecommendation[] = aiRecs.selectedPractices
       .map((rec: any, index: number) => {
         // Find the practice object
         const practice = allPractices.find(p => p.name === rec.name);
@@ -69,10 +69,10 @@ export async function generateEnhancedRecommendationsForApp(
 
     return {
       recommendations,
-      overallGuidance: geminiRecs.integratedGuidance,
-      practiceSequence: geminiRecs.practiceSequence,
+      overallGuidance: aiRecs.integratedGuidance,
+      practiceSequence: aiRecs.practiceSequence,
       estimatedTimeToNoticeBenefit: '2-3 weeks of consistent practice',
-      confidence: geminiRecs.confidence,
+      confidence: aiRecs.confidence,
       generatedAt: new Date()
     };
   } catch (error) {

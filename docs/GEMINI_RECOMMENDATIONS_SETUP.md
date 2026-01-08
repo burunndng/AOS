@@ -73,7 +73,7 @@ setInsightGuidance(prev => ({
 ### Option 3: Use New Recommendation Service Directly
 
 ```typescript
-import { generateGeminiRecommendations } from '../services/geminiRecommendationService';
+import { generateGeminiRecommendations } from '../services/aiRecommendationService';
 
 // Get rich AI-powered recommendations:
 const recommendations = await generateGeminiRecommendations(
@@ -239,7 +239,7 @@ try {
 ## Testing
 
 ```typescript
-import { generateGeminiRecommendations } from '../services/geminiRecommendationService';
+import { generateGeminiRecommendations } from '../services/aiRecommendationService';
 
 // Test with sample wizard data:
 const result = await generateGeminiRecommendations(
