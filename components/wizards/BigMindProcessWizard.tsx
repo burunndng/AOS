@@ -252,17 +252,15 @@ export default function BigMindProcessWizard({
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: finalSession.id || `big-mind-${Date.now()}`,
+        sessionId: finalSession.id,
         userId: userId,
         type: 'big_mind',
         content: {
-          voicesIdentified: finalSession.voices?.length || 0,
-          voiceNames: finalSession.voices?.map(v => v.name) || [],
-          messageCount: finalSession.messages?.length || 0,
-          summary: finalSession.summary,
+          voicesIdentified: finalSession.voices.map(v => v.name),
+          witnessInsights: finalSession.summary?.witnessPerspective || '',
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

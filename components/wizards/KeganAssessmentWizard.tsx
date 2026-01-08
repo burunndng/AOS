@@ -181,21 +181,21 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
           domain: r.domain,
           response: r.response,
         })),
-        developmentalStage: completedSession.detectedStage || 'unknown',
+        developmentalStage: completedSession.overallInterpretation?.centerOfGravity || 'unknown',
       }, 'kegan_assessment');
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: completedSession.id,
+        sessionId: completedSession.id,
         userId: userId,
         type: 'kegan_assessment',
         content: {
           domainsExplored: Array.from(new Set(completedSession.responses.map(r => r.domain))),
           responsesProvided: completedSession.responses.length,
-          detectedStage: completedSession.detectedStage || '',
+          detectedStage: completedSession.overallInterpretation?.centerOfGravity || '',
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

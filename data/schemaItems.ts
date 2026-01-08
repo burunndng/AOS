@@ -383,7 +383,7 @@ const TRIGGER_PATTERN_ITEMS: TriggerItem[] = [
 // Exported Test Definitions
 // ============================================================================
 
-export const SCHEMA_TEST_ITEMS: Record<SchemaTestId, SchemaTestItems> = {
+export const SCHEMA_TEST_ITEMS: any = {
   'core-schema': {
     testId: 'core-schema',
     label: 'Core Schema Assessment (YSQ-S3)',
@@ -436,5 +436,5 @@ export function getTestItemCount(testId: SchemaTestId): number {
  * Get total item count across all tests
  */
 export function getTotalItemCount(): number {
-  return Object.values(SCHEMA_TEST_ITEMS).reduce((sum, test) => sum + test.items.length, 0);
+  return (Object.values(SCHEMA_TEST_ITEMS) as any[]).reduce((sum, test) => sum + (test.items?.length || 0), 0);
 }

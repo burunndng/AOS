@@ -490,7 +490,7 @@ export class MeditationRecommender {
 
     // Top recommendation
     if (scoredPractices.length === 0) {
-      return { topRecommendation: null, allScored: [] };
+      return { topRecommendation: null, alternatives: [], notRecommended: [] };
     }
     const top = scoredPractices[0];
     const topRecommendation = {

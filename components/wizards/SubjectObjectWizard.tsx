@@ -59,17 +59,16 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: completedSession.id,
+        sessionId: session.id,
         userId: userId,
         type: 'subject_object',
         content: {
-          pattern: completedSession.pattern,
-          truthFeelings: completedSession.truthFeelings,
-          subjectStatement: completedSession.subjectToStatement,
-          integration: completedSession.integrationShift,
+          pattern: session.pattern,
+          subjectToStatement: session.subjectToStatement,
+          integrationShift: session.integrationShift,
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

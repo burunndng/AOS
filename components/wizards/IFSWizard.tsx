@@ -216,7 +216,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: finalSession.id,
+        sessionId: finalSession.id,
         userId: userId,
         type: 'ifs_work',
         content: {
@@ -226,7 +226,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           summary: summaryData?.summary || '',
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       console.log('[IFSWizard] Session synced and indexed');
