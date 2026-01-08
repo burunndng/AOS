@@ -17,20 +17,28 @@
 | Aspect | Details |
 |--------|---------|
 | **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
-| **Persistence** | **localStorage only** (Database removed/stubbed) |
+| **Persistence** | **Supabase PostgreSQL** (primary) + localStorage (fallback/caching) |
+| **Database** | Supabase PostgreSQL with Row-Level Security (RLS) |
 | **AI** | **Client-Side Only** via OpenRouter (Grok) + Gemini 2.5 (fallback) |
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 83 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2026-01-03 (No-DB Pivot & Journey Tab Overhaul) |
-| **Status** | Production-ready (Vercel) |
+| **Last Updated** | 2026-01-08 (Supabase Integration) |
+| **Status** | Production-ready (Vercel + Supabase) |
 
 ---
 
 ## Project Summary
 
-React 19 + TypeScript + Vite personal development platform.
-**Crucial Architectural Change (Jan 2026):** The backend API (`api/server.ts`) and Database (Prisma) have been removed/stubbed to ensure Vercel serverless stability. All persistence is handled via `localStorage` abstractions. All AI calls happen directly from the client (`dangerouslyAllowBrowser: true` for OpenAI SDK).
+React 19 + TypeScript + Vite personal development platform integrated with **Supabase PostgreSQL** for robust data persistence.
+
+**Architecture (Jan 2026):**
+- **Database**: Supabase PostgreSQL (primary persistence) with Row-Level Security
+- **Client SDK**: `@supabase/supabase-js` for database queries and real-time subscriptions
+- **Service**: `services/supabaseClient.ts` provides clean API for database operations
+- **Fallback**: localStorage for offline caching and local-first features
+- **Backend API**: Deprecated - All data operations flow through Supabase client SDK
+- **AI**: Client-side via OpenRouter (Grok 4.1 Fast) + Gemini 2.5 fallback
 
 ```bash
 npm run dev          # Frontend (port 3000)
@@ -41,6 +49,8 @@ npm run test         # Run tests
 ```
 
 **Environment** (create `.env` from `.env.example`):
+- `VITE_SUPABASE_URL` - Required (Supabase project URL)
+- `VITE_SUPABASE_ANON_KEY` - Required (Supabase anonymous key)
 - `VITE_OPENROUTER_API_KEY` - Required (Grok)
 - `VITE_GEMINI_API_KEY` - Required (fallback)
 - `VITE_LMNT_API_KEY` - Optional (TTS)
@@ -62,9 +72,11 @@ npm run test         # Run tests
 
 | Rule | Example |
 |------|---------|
-| **Persistence is Local** | Use `localStorage` wrapper, NEVER import `prisma` |
+| **Persistence Layer** | Use Supabase (primary) with `services/supabaseClient.ts` |
+| **Fallback Caching** | Use `localStorage` for offline mode and optimization |
+| **Database Imports** | Import `supabase` from `services/supabaseClient`, NEVER `prisma` |
 | **AI is Client-Side** | AI logic lives in `services/`, not `api/` |
-| localStorage keys use `aura-` | `aura-sessions`, `aura-preferences` |
+| **localStorage keys use `aura-`** | `aura-sessions`, `aura-preferences`, `aura-offline-cache` |
 | Types go in `types.ts` | Single source of truth |
 | LLM calls use `callGrokThenGeminiJson<T>()` | Always with Zod schema |
 | Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
@@ -116,15 +128,16 @@ Require approval: `App.tsx`, `types.ts`, `constants.ts`, `services/intelligenceH
 ```
 App.tsx                         # Entry, routing, lazy loading
 types.ts                        # All TypeScript interfaces
+services/supabaseClient.ts      # Supabase database client & auth helpers
 services/intelligenceHub.ts     # AI orchestration (Client-Side)
 services/geminiService.ts       # LLM service (Client-Side)
-lib/storageManager.ts           # localStorage abstraction
+lib/storageManager.ts           # localStorage abstraction (fallback/caching)
 components/wizards/             # 27 practice wizards
 components/tabs/                # 17 navigation tabs
 components/shared/WizardFrame.tsx           # Reusable wizard UI framework (with headerSlot/leftFooterSlot)
 components/shared/VirtualizedInsightList.tsx # CSS-based virtualization for lists
 components/visualizations/      # D3/Three.js
-.claude/agents/                 # 80+ specialized agent prompts
+.claude/agents/                 # 83 specialized agent prompts
 ```
 
 ---
