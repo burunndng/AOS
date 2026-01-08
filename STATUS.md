@@ -1,11 +1,34 @@
 # Project Status Update
 
-**Date:** January 8, 2026 (Supabase Integration)
-**Latest Focus:** Database Persistence Upgrade + Relational Pattern Deepening
+**Date:** January 8, 2026 (Architectural Cleanup & Build Stability)
+**Latest Focus:** Legacy API Removal + Project-Wide Type Safety
 
 ---
 
-## 🚀 CURRENT: Supabase PostgreSQL Integration
+## 🚀 CURRENT: Client-Side Pivot & Build Stability
+
+### Architectural Cleanup (Jan 8, 2026)
+- **Status**: ✅ COMPLETE
+- **Actions**:
+  - **Deleted Legacy Backend**: Removed `/api/`, `/lib/api-handlers/`, and `lib/db.ts`.
+  - **Dependency Pruning**: Uninstalled `express`, `cors`, `ts-node`, and removed `dev:api` script.
+  - **Refactored `ragService.ts`**: Re-wired all frontend wizards to use client-side Supabase and AI services.
+  - **Resolved Type Debt**: Fixed 40+ type errors across wizards (IFS, Kegan, Attachment, Bias Detective, etc.).
+- **Build Status**: 🏆 **PASSING** (`npm run type-check` returns 0 errors).
+
+### Supabase Integration Progress
+- **Connectivity**: ✅ VERIFIED (Successful connection to `vrrfrceogwjgsuddknjw.supabase.co`).
+- **Table Stability**: ✅ VERIFIED (`integrated_insights` table is operational for reads/writes).
+- **Fallback Models**: ✅ UPDATED (Gemini removed as fallback; using DeepSeek/Qwen via OpenRouter).
+
+### Next Steps
+1. **Complete Schema Migration**: Create remaining tables for `wizard_sessions` and `user_preferences`.
+2. **Data Migration Script**: Formalize the move from `aura-` localStorage keys to Supabase.
+3. **Refine Navigation**: Address the 17-tab cognitive overload (Medium Priority).
+
+---
+
+## 🚀 PREVIOUS: Supabase PostgreSQL Integration
 
 ### Architectural Pivot (Jan 8, 2026)
 - **Status**: ✅ COMPLETE - Supabase client service deployed
