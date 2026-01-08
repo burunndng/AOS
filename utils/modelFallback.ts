@@ -4,10 +4,10 @@
  *
  * Updated Model Hierarchy:
  * PRIMARY: Grok 4.1 (x-ai/grok-4.1-fast) via OpenRouter
- * FALLBACK: Gemini 2.5 (gemini-2.5-flash/pro) via Google API
+ * FALLBACK: DeepSeek Chat (deepseek/deepseek-chat) via OpenRouter
  *
  * Fallback Rules:
- * - Grok 4.1 --> Fallback to: Gemini 2.5-flash (Google API)
+ * - Grok 4.1 --> Fallback to: DeepSeek Chat (OpenRouter)
  * - DeepSeek --> Fallback to: Grok 4.1 (as before)
  * - Gemini Model --> Fallback to: Grok 4.1 (reversed from original)
  */
@@ -49,7 +49,7 @@ export function isGeminiModel(model: string): boolean {
  * Get the fallback model for a given primary model
  *
  * Updated Rules:
- * - Grok 4.1 (x-ai/grok-4.1-fast) --> gemini-2.5-flash (Google API)
+ * - Grok 4.1 (x-ai/grok-4.1-fast) --> deepseek/deepseek-chat (OpenRouter)
  * - DeepSeek / Grok (other) --> xai/grok-4.1-fast (OpenRouter)
  * - Gemini --> xai/grok-4.1-fast (OpenRouter) [reversed from original]
  * - Other --> returns the original model
@@ -57,13 +57,13 @@ export function isGeminiModel(model: string): boolean {
 export function getFallbackModel(primaryModel: string): FallbackConfig {
   const lowerModel = primaryModel.toLowerCase();
 
-  // Grok 4.1 as primary --> fallback to Gemini
+  // Grok 4.1 as primary --> fallback to DeepSeek (OpenRouter)
   if (lowerModel.includes('grok-4.1') || lowerModel.includes('grok-4')) {
     return {
       model: primaryModel,
       provider: 'openrouter',
-      fallbackModel: 'gemini-2.5-flash',
-      fallbackProvider: 'google',
+      fallbackModel: 'deepseek/deepseek-chat',
+      fallbackProvider: 'openrouter',
     };
   }
 
