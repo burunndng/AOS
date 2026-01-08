@@ -430,30 +430,30 @@ Generate a JSON object with:
 Return ONLY valid JSON.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      summary: { type: Type.STRING },
+      summary: { type: "string" as const },
       quadrantInsights: {
-        type: Type.OBJECT,
+        type: "object" as const,
         properties: {
-          I: { type: Type.STRING },
-          It: { type: Type.STRING },
-          We: { type: Type.STRING },
-          Its: { type: Type.STRING }
+          I: { type: "string" as const },
+          It: { type: "string" as const },
+          We: { type: "string" as const },
+          Its: { type: "string" as const }
         },
         required: ['I', 'It', 'We', 'Its']
       },
       quadrantScores: {
-        type: Type.OBJECT,
+        type: "object" as const,
         properties: {
-          I: { type: Type.NUMBER },
-          It: { type: Type.NUMBER },
-          We: { type: Type.NUMBER },
-          Its: { type: Type.NUMBER }
+          I: { type: "number" as const },
+          It: { type: "number" as const },
+          We: { type: "number" as const },
+          Its: { type: "number" as const }
         },
         required: ['I', 'It', 'We', 'Its']
       },
-      recommendations: { type: Type.ARRAY, items: { type: Type.STRING } }
+      recommendations: { type: "array" as const, items: { type: "string" as const } }
     },
     required: ['summary', 'quadrantInsights', 'recommendations']
   };
@@ -492,7 +492,7 @@ Return ONLY valid JSON.`;
 // Uses Grok 4.1 Fast via OpenRouter with proper message formatting
 // PRIMARY: Grok 4.1 via OpenRouter
 export async function getCoachResponse(
-  systemInstruction: Content,
+  systemInstruction: { parts: Array<{ text: string }> },
   conversationHistory: Array<{ role: string; content: string }>,
   currentPhase: string
 ): Promise<string> {
@@ -630,8 +630,8 @@ Example: ["For one day, what if you acted as if the opposite were true?", "Notic
 Return ONLY the JSON array.`;
 
       const schema = {
-        type: Type.ARRAY,
-        items: { type: Type.STRING }
+        type: "array" as const,
+        items: { type: "string" as const }
       };
 
       const result = await callGrokThenAIJson<string[]>(
@@ -767,8 +767,8 @@ Example: ["You're doing great with Body practices. Consider adding 'Daily Medita
 Return ONLY the JSON array.`;
 
       const schema = {
-        type: Type.ARRAY,
-        items: { type: Type.STRING }
+        type: "array" as const,
+        items: { type: "string" as const }
       };
 
       return await callGrokThenAIJson<string[]>(
@@ -812,13 +812,13 @@ Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      name: { type: Type.STRING },
-      description: { type: Type.STRING },
-      howSteps: { type: Type.ARRAY, items: { type: Type.STRING } },
-      difficulty: { type: Type.STRING, enum: ['Low', 'Medium', 'High'] },
-      affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
+      name: { type: "string" as const },
+      description: { type: "string" as const },
+      howSteps: { type: "array" as const, items: { type: "string" as const } },
+      difficulty: { type: "string" as const, enum: ['Low', 'Medium', 'High'] },
+      affectsSystem: { type: "array" as const, items: { type: "string" as const } }
     },
     required: ['name', 'description', 'howSteps', 'difficulty', 'affectsSystem']
   };
@@ -849,11 +849,11 @@ Provide:
 Return ONLY a JSON object with these keys.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      why: { type: Type.STRING },
-      evidence: { type: Type.STRING },
-      roi: { type: Type.STRING, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
+      why: { type: "string" as const },
+      evidence: { type: "string" as const },
+      roi: { type: "string" as const, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
     },
     required: ['why', 'evidence', 'roi']
   };
@@ -875,10 +875,10 @@ Return a JSON object with keys: "origin" (string) and "framework" (string).
 Return ONLY the JSON object.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      origin: { type: Type.STRING },
-      framework: { type: Type.STRING }
+      origin: { type: "string" as const },
+      framework: { type: "string" as const }
     },
     required: ['origin', 'framework']
   };
@@ -903,12 +903,12 @@ Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      name: { type: Type.STRING },
-      description: { type: Type.STRING },
-      inquiryQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
-      affectsSystem: { type: Type.ARRAY, items: { type: Type.STRING } }
+      name: { type: "string" as const },
+      description: { type: "string" as const },
+      inquiryQuestions: { type: "array" as const, items: { type: "string" as const } },
+      affectsSystem: { type: "array" as const, items: { type: "string" as const } }
     },
     required: ['name', 'description', 'inquiryQuestions', 'affectsSystem']
   };
@@ -930,10 +930,10 @@ Return a JSON object with keys: "tradition" (string) and "teachings" (string).
 Return ONLY the JSON object.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      tradition: { type: Type.STRING },
-      teachings: { type: Type.STRING }
+      tradition: { type: "string" as const },
+      teachings: { type: "string" as const }
     },
     required: ['tradition', 'teachings']
   };
@@ -958,12 +958,12 @@ Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
   const schema = {
-    type: Type.OBJECT,
+    type: "object" as const,
     properties: {
-      name: { type: Type.STRING },
-      description: { type: Type.STRING },
-      stages: { type: Type.ARRAY, items: { type: Type.STRING } },
-      consciousnessAspects: { type: Type.ARRAY, items: { type: Type.STRING } }
+      name: { type: "string" as const },
+      description: { type: "string" as const },
+      stages: { type: "array" as const, items: { type: "string" as const } },
+      consciousnessAspects: { type: "array" as const, items: { type: "string" as const } }
     },
     required: ['name', 'description', 'stages', 'consciousnessAspects']
   };
@@ -991,8 +991,8 @@ Return a JSON array of strings.
 Return ONLY the JSON array.`;
 
   const schema = {
-    type: Type.ARRAY,
-    items: { type: Type.STRING }
+    type: "array" as const,
+    items: { type: "string" as const }
   };
 
   return await callGrokThenAIJson<string[]>(
@@ -1055,19 +1055,19 @@ export async function detectPatternsAndSuggestShadowWork(
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       nullable: true,
       properties: {
-        shortSummary: { type: Type.STRING },
-        detectedPattern: { type: Type.STRING },
+        shortSummary: { type: "string" as const },
+        detectedPattern: { type: "string" as const },
         suggestedShadowWork: {
-          type: Type.ARRAY,
+          type: "array" as const,
           items: {
-            type: Type.OBJECT,
+            type: "object" as const,
             properties: {
-              practiceId: { type: Type.STRING },
-              practiceName: { type: Type.STRING },
-              rationale: { type: Type.STRING },
+              practiceId: { type: "string" as const },
+              practiceName: { type: "string" as const },
+              rationale: { type: "string" as const },
             },
             required: ['practiceId', 'practiceName', 'rationale'],
           },
@@ -1234,25 +1234,25 @@ Important:
 - If responses show inconsistency, note lower confidence.`;
 
       const schema = {
-        type: Type.OBJECT,
+        type: "object" as const,
         properties: {
-          centerOfGravity: { type: Type.STRING },
-          confidence: { type: Type.STRING },
+          centerOfGravity: { type: "string" as const },
+          confidence: { type: "string" as const },
           domainVariation: {
-            type: Type.OBJECT,
+            type: "object" as const,
             properties: {
-              'Relationships': { type: Type.STRING },
-              'Work & Purpose': { type: Type.STRING },
-              'Values & Beliefs': { type: Type.STRING },
-              'Conflict & Feedback': { type: Type.STRING },
-              'Identity & Self': { type: Type.STRING }
+              'Relationships': { type: "string" as const },
+              'Work & Purpose': { type: "string" as const },
+              'Values & Beliefs': { type: "string" as const },
+              'Conflict & Feedback': { type: "string" as const },
+              'Identity & Self': { type: "string" as const }
             }
           },
-          fullAnalysis: { type: Type.STRING },
-          developmentalEdge: { type: Type.STRING },
+          fullAnalysis: { type: "string" as const },
+          developmentalEdge: { type: "string" as const },
           recommendations: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING }
+            type: "array" as const,
+            items: { type: "string" as const }
           }
         },
         required: ['centerOfGravity', 'confidence', 'domainVariation', 'fullAnalysis', 'developmentalEdge', 'recommendations']
@@ -1510,11 +1510,11 @@ Return a JSON object:
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        subjectObjectReveal: { type: Type.STRING },
-        developmentalInsight: { type: Type.STRING },
-        nextProbe: { type: Type.STRING }
+        subjectObjectReveal: { type: "string" as const },
+        developmentalInsight: { type: "string" as const },
+        nextProbe: { type: "string" as const }
       },
       required: ['subjectObjectReveal', 'developmentalInsight']
     };
@@ -1607,26 +1607,26 @@ Be specific and reference actual content from their responses. The probes should
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        confirmedStage: { type: Type.STRING },
-        refinedAnalysis: { type: Type.STRING },
-        edgeOfDevelopment: { type: Type.STRING },
+        confirmedStage: { type: "string" as const },
+        refinedAnalysis: { type: "string" as const },
+        edgeOfDevelopment: { type: "string" as const },
         bigAssumptions: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         },
         subjectStructure: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         },
         objectStructure: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         },
         recommendations: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         }
       },
       required: ['confirmedStage', 'refinedAnalysis', 'edgeOfDevelopment', 'bigAssumptions', 'subjectStructure', 'objectStructure', 'recommendations']
@@ -1724,22 +1724,22 @@ Return JSON:
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        message: { type: Type.STRING },
+        message: { type: "string" as const },
         extractedRelationship: {
-          type: Type.OBJECT,
+          type: "object" as const,
           properties: {
-            type: { type: Type.STRING },
-            personDescription: { type: Type.STRING },
-            triggerSituation: { type: Type.STRING },
-            yourReaction: { type: Type.STRING },
-            underlyingFear: { type: Type.STRING },
-            pattern: { type: Type.STRING }
+            type: { type: "string" as const },
+            personDescription: { type: "string" as const },
+            triggerSituation: { type: "string" as const },
+            yourReaction: { type: "string" as const },
+            underlyingFear: { type: "string" as const },
+            pattern: { type: "string" as const }
           },
           nullable: true
         },
-        shouldOfferAnalysis: { type: Type.BOOLEAN }
+        shouldOfferAnalysis: { type: "boolean" as const }
       },
       required: ['message', 'shouldOfferAnalysis']
     };
@@ -1825,17 +1825,17 @@ Return ONLY valid JSON (no markdown, no code blocks):
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        corePatterns: { type: Type.ARRAY, items: { type: Type.STRING } },
-        reactiveSignatures: { type: Type.ARRAY, items: { type: Type.STRING } },
+        corePatterns: { type: "array" as const, items: { type: "string" as const } },
+        reactiveSignatures: { type: "array" as const, items: { type: "string" as const } },
         relationshipSpecificPatterns: {
-          type: Type.OBJECT,
-          additionalProperties: { type: Type.STRING }
+          type: "object" as const,
+          additionalProperties: { type: "string" as const }
         },
-        developmentalHypothesis: { type: Type.STRING },
-        shadowWork: { type: Type.STRING },
-        recommendations: { type: Type.ARRAY, items: { type: Type.STRING } }
+        developmentalHypothesis: { type: "string" as const },
+        shadowWork: { type: "string" as const },
+        recommendations: { type: "array" as const, items: { type: "string" as const } }
       },
       required: ['corePatterns', 'reactiveSignatures', 'relationshipSpecificPatterns', 'developmentalHypothesis', 'shadowWork', 'recommendations']
     };
@@ -2020,10 +2020,10 @@ Return a JSON object:
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        insight: { type: Type.STRING },
-        question: { type: Type.STRING }
+        insight: { type: "string" as const },
+        question: { type: "string" as const }
       },
       required: ['insight', 'question']
     };
@@ -2137,13 +2137,13 @@ Provide an integral analysis:
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        integralInsight: { type: Type.STRING },
-        quadrantConnections: { type: Type.STRING },
+        integralInsight: { type: "string" as const },
+        quadrantConnections: { type: "string" as const },
         recommendations: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         }
       },
       required: ['integralInsight', 'quadrantConnections', 'recommendations']
@@ -2309,12 +2309,12 @@ Return JSON:
 
   try {
     const schema = {
-      type: Type.OBJECT,
+      type: "object" as const,
       properties: {
-        message: { type: Type.STRING },
+        message: { type: "string" as const },
         suggestedQuestions: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
+          type: "array" as const,
+          items: { type: "string" as const }
         }
       },
       required: ['message']
