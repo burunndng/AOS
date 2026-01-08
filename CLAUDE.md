@@ -19,11 +19,11 @@
 | **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
 | **Persistence** | **Supabase PostgreSQL** (primary) + localStorage (fallback/caching) |
 | **Database** | Supabase PostgreSQL with Row-Level Security (RLS) |
-| **AI** | **Client-Side Only** via OpenRouter (Grok/Qwen/DeepSeek) |
+| **AI** | **Client-Side Only** via OpenRouter (Grok 4.1 Fast primary, Qwen 3 30B fallback) |
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 83 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2026-01-08 (Architectural Cleanup) |
+| **Last Updated** | 2026-01-08 (Supabase + Type Fixes) |
 | **Status** | Production-ready (Vercel + Supabase) |
 
 ---
@@ -47,10 +47,9 @@ npm run test         # Run tests
 ```
 
 **Environment** (create `.env` from `.env.example`):
-- `VITE_SUPABASE_URL` - Required (Supabase project URL)
+- `VITE_SUPABASE_URL` - Required (Supabase PostgreSQL project URL)
 - `VITE_SUPABASE_ANON_KEY` - Required (Supabase anonymous key)
-- `VITE_OPENROUTER_API_KEY` - Required (Grok)
-- `VITE_GEMINI_API_KEY` - Required (fallback)
+- `VITE_OPENROUTER_API_KEY` - Required (Grok 4.1 Fast + Qwen 3 30B via OpenRouter)
 - `VITE_LMNT_API_KEY` - Optional (TTS)
 
 ---
@@ -76,8 +75,28 @@ npm run test         # Run tests
 | **AI is Client-Side** | AI logic lives in `services/`, not `api/` |
 | **localStorage keys use `aura-`** | `aura-sessions`, `aura-preferences`, `aura-offline-cache` |
 | Types go in `types.ts` | Single source of truth |
-| LLM calls use `callGrokThenAIJson<T>()` | Always with Zod schema |
+| LLM calls use OpenRouter | Grok 4.1 Fast (primary) + Qwen 3 30B (fallback), always with Zod schema |
 | Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
+
+### Database: Supabase PostgreSQL
+
+**Architecture:**
+- **Primary Storage**: Supabase PostgreSQL (all persistent data)
+- **Client SDK**: `@supabase/supabase-js` imported as `supabase` from `services/supabaseClient.ts`
+- **Service Layer**: `services/guidanceDatabaseService.ts` handles intelligent guidance caching
+- **Caching Strategy**: 24-hour TTL on `intelligent_guidance` table + context hash for deduplication
+- **Row-Level Security (RLS)**: Enabled on all tables (user-scoped access via Supabase auth)
+- **Offline Fallback**: localStorage caches critical data when Supabase is unreachable
+
+**Key Tables:**
+- `integrated_insights` - User wizard session outputs + detected patterns
+- `intelligent_guidance` - Cached AI guidance (24h TTL, keyed by context hash)
+- `user_preferences` - User settings + practice stack configuration (planned)
+
+**Important**:
+- ✅ Use `supabase` client directly in services
+- ❌ Do NOT use Prisma (removed entirely)
+- ❌ Do NOT make DB calls from components (use service layer)
 
 ### UI & Aesthetic Standards ("Alchemical Void")
 
