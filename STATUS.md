@@ -73,7 +73,7 @@
 
 ### Implementation
 - **Package**: Installed `@supabase/supabase-js@2.90.0`
-- **Service**: Created `src/services/supabaseClient.ts` with:
+- **Service**: Created `services/supabaseClient.ts` with:
   - Supabase client initialization with environment validation
   - Auth helpers: `getCurrentUser()`, `signOutUser()`, `onAuthStateChange()`
   - Database query interface via `supabase` client
