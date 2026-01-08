@@ -39,31 +39,24 @@ interface ChatResponse {
 }
 
 /**
- * Helper function to call Gemini API for fallback from OpenRouter
+ * Helper function to call Qwen as fallback via OpenRouter
  */
-async function callGeminiFallback(
+async function callQwenFallback(
   messages: OpenRouterMessage[],
   maxTokens: number = 1000,
   temperature: number = 0.7
 ): Promise<string> {
   try {
-    const geminiMessages = messages.map(msg => ({
-      role: msg.role,
-      parts: [{ text: msg.content }]
-    }));
-
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: geminiMessages,
-      config: {
-        temperature,
-        maxOutputTokens: maxTokens,
-      }
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages,
+      max_tokens: maxTokens,
+      temperature,
     });
 
-    return response.text || '';
+    return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -177,12 +170,12 @@ export async function generateOpenRouterResponse(
     },
     async (fallbackModel) => {
       try {
-        console.log('[OpenRouter] Attempting fallback to Gemini:', fallbackModel);
-        const text = await callGeminiFallback(messages, maxTokens, temperature);
-        console.log('[OpenRouter] Gemini fallback succeeded. Length:', text.length);
+        console.log('[OpenRouter] Attempting fallback to Qwen:', fallbackModel);
+        const text = await callQwenFallback(messages, maxTokens, temperature);
+        console.log('[OpenRouter] Qwen fallback succeeded. Length:', text.length);
         return { success: true, text };
       } catch (error) {
-        console.error('OpenRouter Gemini fallback error:', error);
+        console.error('OpenRouter Qwen fallback error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
         return {
           success: false,

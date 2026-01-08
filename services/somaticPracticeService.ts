@@ -171,15 +171,13 @@ export async function generateSomaticScript(
             return response.choices[0]?.message?.content || '';
         },
         async (fallbackModel) => {
-            const response = await getGeminiClient().models.generateContent({
-                model: fallbackModel,
-                contents: prompt,
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema,
-                },
+            const response = await getOpenRouterClient().chat.completions.create({
+                model: 'qwen/qwen-2.5-72b-instruct',
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.7,
+                max_tokens: 2000,
             });
-            return response.text || '';
+            return response.choices[0]?.message?.content || '';
         }
     );
 

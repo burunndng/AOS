@@ -132,16 +132,15 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: session.id,
+        sessionId: completedSession.id,
         userId: userId,
         type: 'attachment_assessment',
         content: {
-          attachmentStyle: session.style,
-          scores: session.scores,
-          description: session.description,
+          scores: completedSession.scores,
+          style: completedSession.style,
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       console.log('[AttachmentAssessmentWizard] Session synced and indexed');

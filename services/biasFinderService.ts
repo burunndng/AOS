@@ -28,15 +28,17 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
   }
 }
 
-async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
+      max_tokens: maxTokens
     });
-    return response.text || '';
+    return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -135,7 +137,7 @@ Keep it concise, clear, and analytical. Do NOT use markdown formatting - plain t
   try {
     return await callGrokPrimary(prompt);
   } catch (error) {
-    return await callGeminiFallback(prompt);
+    return await callQwenFallback(prompt);
   }
 }
 
@@ -156,7 +158,7 @@ Keep it brief and analytical. Do NOT use markdown formatting - plain text only.`
   try {
     return await callGrokPrimary(prompt);
   } catch (error) {
-    return await callGeminiFallback(prompt);
+    return await callQwenFallback(prompt);
   }
 }
 
@@ -178,7 +180,7 @@ Briefly explain why these parameters matter for accurate bias detection. Keep it
   try {
     return await callGrokPrimary(prompt);
   } catch (error) {
-    return await callGeminiFallback(prompt);
+    return await callQwenFallback(prompt);
   }
 }
 
@@ -237,7 +239,7 @@ Be conversational, transparent, and curious. Do NOT use markdown formatting - pl
   try {
     message = await callGrokPrimary(prompt);
   } catch (error) {
-    message = await callGeminiFallback(prompt);
+    message = await callQwenFallback(prompt);
   }
 
   return {
@@ -297,7 +299,7 @@ Do NOT use markdown formatting - plain text only.`;
   try {
     return await callGrokPrimary(prompt);
   } catch (error) {
-    return await callGeminiFallback(prompt);
+    return await callQwenFallback(prompt);
   }
 }
 
@@ -349,7 +351,7 @@ MESSAGE: [full message to user including reasoning and concurrence request]`;
   try {
     text = await callGrokPrimary(prompt);
   } catch (error) {
-    text = await callGeminiFallback(prompt);
+    text = await callQwenFallback(prompt);
   }
 
   // Parse the response
@@ -412,7 +414,7 @@ Return your response as a JSON object with this structure:
   try {
     responseText = await callGrokPrimary(prompt);
   } catch (error) {
-    responseText = await callGeminiFallback(prompt);
+    responseText = await callQwenFallback(prompt);
   }
 
   // Parse JSON from response
@@ -506,20 +508,9 @@ Be conversational, transparent, and curious. Do NOT use markdown formatting - pl
     yield message;
     return { message, hypotheses };
   } catch (error) {
-    // Fallback to Gemini streaming
-    const result = await ai.models.generateContentStream({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-    });
-
-    let fullMessage = '';
-    for await (const chunk of result) {
-      if (chunk.text) {
-        fullMessage += chunk.text;
-        yield chunk.text;
-      }
-    }
-
+    // Fallback to Qwen (non-streaming for reliability)
+    const fullMessage = await callQwenFallback(prompt);
+    yield fullMessage;
     return { message: fullMessage, hypotheses };
   }
 }
@@ -578,20 +569,9 @@ Do NOT use markdown formatting - plain text only.`;
     yield message;
     return message;
   } catch (error) {
-    // Fallback to Gemini streaming
-    const result = await ai.models.generateContentStream({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-    });
-
-    let fullMessage = '';
-    for await (const chunk of result) {
-      if (chunk.text) {
-        fullMessage += chunk.text;
-        yield chunk.text;
-      }
-    }
-
+    // Fallback to Qwen (non-streaming for reliability)
+    const fullMessage = await callQwenFallback(prompt);
+    yield fullMessage;
     return fullMessage;
   }
 }
@@ -646,19 +626,9 @@ MESSAGE: [full message to user including reasoning and concurrence request]`;
     fullMessage = await callGrokPrimary(prompt);
     yield fullMessage;
   } catch (error) {
-    // Fallback to Gemini streaming
-    const result = await ai.models.generateContentStream({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-    });
-
-    fullMessage = '';
-    for await (const chunk of result) {
-      if (chunk.text) {
-        fullMessage += chunk.text;
-        yield chunk.text;
-      }
-    }
+    // Fallback to Qwen (non-streaming for reliability)
+    fullMessage = await callQwenFallback(prompt);
+    yield fullMessage;
   }
 
   // Parse the response
@@ -732,17 +702,9 @@ Stay analytical but warm. You're a guide, not a robot. Do NOT use markdown forma
     const message = await callGrokPrimary(prompt);
     yield message;
   } catch (error) {
-    // Fallback to Gemini streaming
-    const result = await ai.models.generateContentStream({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-    });
-
-    for await (const chunk of result) {
-      if (chunk.text) {
-        yield chunk.text;
-      }
-    }
+    // Fallback to Qwen (non-streaming for reliability)
+    const message = await callQwenFallback(prompt);
+    yield message;
   }
 }
 
@@ -755,7 +717,7 @@ export async function generateAudioForBiasFinder(
   voiceName: string = 'Kore'
 ): Promise<string> {
   try {
-    const response = await (ai.models as any).generateContent({
+    const response = await (getGeminiClient().models as any).generateContent({
       model: 'gemini-2.5-flash-preview-tts',
       contents: [{ parts: [{ text }] }],
       generationConfig: {
@@ -846,7 +808,7 @@ Write the complete script now.`;
   try {
     script = await callGrokPrimary(prompt, 4000);
   } catch (error) {
-    script = await callGeminiFallback(prompt, 4000);
+    script = await callQwenFallback(prompt, 4000);
   }
 
   // Estimate duration (roughly 150 words per minute for spoken content)

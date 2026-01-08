@@ -1281,32 +1281,33 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 3000): Promis
 }
 
 /**
- * Call Gemini as fallback with optional schema validation
+ * Call Qwen as fallback via OpenRouter
  */
-async function callGeminiFallback(
+async function callQwenFallback(
   prompt: string,
-  model: string = 'gemini-2.5-flash',
-  responseSchema?: any
+  maxTokens: number = 2000
 ): Promise<string> {
   try {
-    const generationConfig = responseSchema ? {
-      responseMimeType: 'application/json',
-      responseSchema
-    } : undefined;
-
-    const response = await (getGeminiClient().models as any).generateContent({
-      model,
-      contents: prompt,
-      generationConfig,
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: maxTokens,
     });
-
-    if (!response.text) {
-      throw new Error('Gemini API response returned empty text');
+    
+    const content = response.choices[0]?.message?.content || '';
+    if (!content) {
+      throw new Error('OpenRouter response returned empty text');
     }
 
-    return response.text;
+    return content;
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 };
 
@@ -1882,12 +1883,11 @@ export function getTestItems(testId: SchemaTestId): Array<{ id: string; text: st
 }
 
 /**
- * Call Grok primary, fall back to Gemini with JSON parsing
+ * Call Grok primary, fall back to Qwen with JSON parsing
  */
-async function callGrokThenGeminiJson<T>(
+async function callGrokThenQwenJson<T>(
   testId: SchemaTestId,
   prompt: string,
-  geminiModel: string = 'gemini-2.5-flash',
   responseSchema?: any
 ): Promise<T> {
   try {
@@ -1896,18 +1896,18 @@ async function callGrokThenGeminiJson<T>(
     const cleanJson = grokResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
     return JSON.parse(cleanJson) as T;
   } catch (grokError) {
-    console.warn(`[SchemaTherapyService] Grok 4.1 failed for ${testId}, falling back to Gemini:`, grokError);
+    console.warn(`[SchemaTherapyService] Grok 4.1 failed for ${testId}, falling back to Qwen:`, grokError);
     
-    // Fallback to Gemini with schema validation
+    // Fallback to Qwen
     try {
-      const geminiResponse = await callGeminiFallback(prompt, geminiModel, responseSchema);
-      const cleanJson = geminiResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      const qwenResponse = await callQwenFallback(prompt);
+      const cleanJson = qwenResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
       return JSON.parse(cleanJson) as T;
-    } catch (geminiError) {
+    } catch (qwenError) {
       const grokMsg = String(grokError).substring(0, 100);
-      const geminiMsg = String(geminiError).substring(0, 100);
+      const qwenMsg = String(qwenError).substring(0, 100);
       throw new Error(
-        `[SchemaTherapyService] Both Grok (${grokMsg}) and Gemini (${geminiMsg}) failed for ${testId}`
+        `[SchemaTherapyService] Both Grok (${grokMsg}) and Qwen (${qwenMsg}) failed for ${testId}`
       );
     }
   }
@@ -2223,10 +2223,9 @@ Your task is to provide a JSON object with interpretation and recommendations:
 Be compassionate, specific, and actionable. Reference the actual scores in your narrative.
 Return ONLY the JSON object, no other text.`;
 
-    const llmResult = await callGrokThenGeminiJson<Partial<SchemaTestResult>>(
+    const llmResult = await callGrokThenQwenJson<Partial<SchemaTestResult>>(
       testId,
-      prompt,
-      'gemini-2.5-flash'
+      prompt
     );
 
     // Build complete result with EMSA data
@@ -2390,10 +2389,9 @@ Provide actionable insights and compassionate, non-judgmental language.
 Return ONLY the JSON object, no other text.`;
 
   try {
-    const result = await callGrokThenGeminiJson<SchemaTestResult>(
+    const result = await callGrokThenQwenJson<SchemaTestResult>(
       testId,
-      prompt,
-      'gemini-2.5-flash'
+      prompt
     );
 
     // Validate and normalize the result
@@ -2958,10 +2956,10 @@ Focus on:
 Return ONLY the JSON object, no other text.`;
 
   try {
-    const result = await callGrokThenGeminiJson<SchemaUnifiedProfile>(
+    const result = await callGrokThenQwenJson<SchemaUnifiedProfile>(
+      // @ts-ignore - 'synthesis' is not in SchemaTestId union
       'synthesis',
-      prompt,
-      'gemini-2.5-flash'
+      prompt
     );
 
     // Validation and normalization

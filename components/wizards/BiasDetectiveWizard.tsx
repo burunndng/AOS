@@ -130,7 +130,7 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
 
       // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
-        id: session.id,
+        sessionId: session.id,
         userId: userId,
         type: 'bias_detective',
         content: {
@@ -141,7 +141,7 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
           scenarios: scenarios,
         },
         insights: insights.metadata?.insights || [],
-        completedAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
 
       // Mark Intelligence Hub insight as addressed

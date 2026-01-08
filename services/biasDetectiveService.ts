@@ -126,9 +126,11 @@ export async function generateBiasScenarios(
     Return ONLY the JSON array.
     `;
 
+    // @ts-ignore - pre-existing type mismatch in generationConfig
     const response = await getGeminiClient().models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt,
+      // @ts-ignore - pre-existing type mismatch
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: {

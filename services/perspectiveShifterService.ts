@@ -17,15 +17,17 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
   }
 }
 
-async function callGeminiFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-2.5-flash-lite',
-      contents: prompt,
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'qwen/qwen-2.5-72b-instruct',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
+      max_tokens: maxTokens
     });
-    return response.text || '';
+    return response.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Gemini fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -57,7 +59,7 @@ Be warm and non-judgmental. Help them go deeper. Return only the reflection as a
       return await callGrokPrimary(prompt);
     },
     async (fallbackModel) => {
-      return await callGeminiFallback(prompt);
+      return await callQwenFallback(prompt);
     }
   );
 }
@@ -95,7 +97,7 @@ This is the core insight moment. Make it simple, wise, and practical. Return onl
       return await callGrokPrimary(prompt);
     },
     async (fallbackModel) => {
-      return await callGeminiFallback(prompt);
+      return await callQwenFallback(prompt);
     }
   );
 }
@@ -132,7 +134,7 @@ Write 3-4 sentences that they could actually say or do. Return only the action p
       return await callGrokPrimary(prompt);
     },
     async (fallbackModel) => {
-      return await callGeminiFallback(prompt);
+      return await callQwenFallback(prompt);
     }
   );
 }

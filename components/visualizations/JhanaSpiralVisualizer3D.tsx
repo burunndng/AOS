@@ -404,9 +404,6 @@ export default function JhanaSpiralVisualizer3D({ selectedJhana, onSelectJhana }
       camera.aspect = newWidth / newHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(newWidth, newHeight);
-      if (controlsRef.current) {
-        controlsRef.current.handleResize?.();
-      }
     };
 
     window.addEventListener('resize', handleResize);
