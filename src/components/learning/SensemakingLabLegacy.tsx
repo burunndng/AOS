@@ -192,7 +192,7 @@ export default function SensemakingLab(props: {
         primaryChallenges: [draft.focalQuestion],
       };
 
-      const guidance = await getIntelligentGuidance(context);
+      const guidance = await getIntelligentGuidance('sensemaking-lab-user', context);
 
       const insight: SensemakingLabInsight = {
         focalQuestion: draft.focalQuestion,

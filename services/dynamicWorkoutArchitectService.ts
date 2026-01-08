@@ -1,5 +1,5 @@
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-import { getOpenRouterClient, getGeminiClient } from './apiClientFactory';
+import { getOpenRouterClient } from './apiClientFactory';
 
 export interface WorkoutExercise {
   name: string;

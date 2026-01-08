@@ -6,7 +6,7 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import type { EnhancedRecommendationSet, EnhancedRecommendation, AllPractice, IntegratedInsight } from '../types';
-import { generateAIRecommendations } from './aiRecommendationService';
+import { generateGeminiRecommendations } from './aiRecommendationService';
 
 /**
  * Generate enhanced recommendations for the App
@@ -38,7 +38,7 @@ export async function generateEnhancedRecommendationsForApp(
     );
 
     // Generate recommendations using AI
-    const aiRecs = await generateAIRecommendations(
+    const aiRecs = await generateGeminiRecommendations(
       wizardType,
       sessionData,
       detectedPattern

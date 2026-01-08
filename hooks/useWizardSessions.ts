@@ -165,7 +165,7 @@ export function useWizardSessions(
             [...integratedInsights, insight],
             completedToday
           );
-          const guidance = await getIntelligentGuidance(context, userProfile);
+          const guidance = await getIntelligentGuidance(userId, context, userProfile);
           setIntelligentGuidance(guidance);
         } catch (err) {
           console.warn('[Wizard Integration] Failed to refresh Intelligence Hub:', err);

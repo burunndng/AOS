@@ -34,6 +34,35 @@ const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 /**
+ * Get cached guidance from Supabase
+ */
+async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
+  const contextHash = hashContext(context);
+  const cached = await guidanceDatabaseService.getGuidance(userId, contextHash);
+
+  if (!cached) {
+    return null;
+  }
+
+  // Check if cache is still valid (within CACHE_DURATION_MS)
+  const cacheAge = Date.now() - new Date(cached.generatedAt).getTime();
+  if (cacheAge > CACHE_DURATION_MS) {
+    console.log('[IntelligenceHub] Cache expired');
+    return null;
+  }
+
+  return cached;
+}
+
+/**
+ * Cache guidance to Supabase
+ */
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
+  const contextHash = hashContext(context);
+  await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+}
+
+/**
  * Get intelligent guidance with caching
  */
 export async function getIntelligentGuidance(
@@ -884,6 +913,7 @@ export function clearGuidanceCache(): void {
   console.log('[IntelligenceHub] Cache cleared');
 }
 
+async function generatePredictiveAlerts(context: IntelligenceContext): Promise<PredictiveAlert[]> {
   try {
     const insights = context.integratedInsights || [];
     const sessions = context.wizardSessions || [];
