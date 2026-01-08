@@ -1,11 +1,45 @@
 # Project Status Update
 
-**Date:** January 7, 2026 (Part 2)
-**Latest Focus:** Relational Pattern Deepening + AI Context Precision
+**Date:** January 8, 2026 (Supabase Integration)
+**Latest Focus:** Database Persistence Upgrade + Relational Pattern Deepening
 
 ---
 
-## 🚀 CURRENT: Relational Patterns & AI Context Precision
+## 🚀 CURRENT: Supabase PostgreSQL Integration
+
+### Architectural Pivot (Jan 8, 2026)
+- **Status**: ✅ COMPLETE - Supabase client service deployed
+- **Commit**: `4e2d917` - `feat: add Supabase client service for database and auth integration`
+- **Change**: Upgraded from localStorage-only to **Supabase PostgreSQL (primary) + localStorage (fallback)**
+
+### Implementation
+- **Package**: Installed `@supabase/supabase-js@2.90.0`
+- **Service**: Created `src/services/supabaseClient.ts` with:
+  - Supabase client initialization with environment validation
+  - Auth helpers: `getCurrentUser()`, `signOutUser()`, `onAuthStateChange()`
+  - Database query interface via `supabase` client
+  - Health check: `testSupabaseConnection()`
+- **Configuration**:
+  - Added `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env`
+  - Environment variables validated with graceful error messages
+- **Documentation**: Updated CLAUDE.md and STATUS.md to reflect Supabase as primary persistence
+
+### Benefits
+- **Scalability**: PostgreSQL handles unbounded wizard sessions (vs. 5-10MB localStorage limit)
+- **Real-Time**: Supabase enables real-time data sync for collaborative features
+- **Row-Level Security**: Built-in RLS for multi-user privacy
+- **Offline Fallback**: localStorage continues to work for offline mode
+- **No Backend API**: Client SDK connects directly to Supabase (serverless-friendly)
+
+### Next Steps (High Priority)
+1. **Schema Definition**: Create Supabase tables for wizard sessions, insights, user preferences
+2. **Data Migration**: Move existing localStorage data to Supabase (backwards-compatible)
+3. **Offline Sync**: Implement conflict resolution for offline→online sync
+4. **Type Safety**: Generate TypeScript types from Supabase schema
+
+---
+
+## 🚀 PREVIOUS: Relational Patterns & AI Context Precision
 
 ### Context-Aware AI (Intelligence Hub Integration)
 - **Problem**: Wizards weren't consistently "hearing" the insight that triggered them from the Intelligence Hub, leading to generic "hallucinated" starts or missed context.
