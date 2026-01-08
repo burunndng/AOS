@@ -1,11 +1,32 @@
 # Project Status Update
 
-**Date:** January 8, 2026 (Architectural Cleanup & Build Stability)
-**Latest Focus:** Legacy API Removal + Project-Wide Type Safety
+**Date:** January 8, 2026 (Build Stability & API Configuration)
+**Latest Focus:** OpenRouter API Key Configuration + Supabase Upsert Type Safety
 
 ---
 
-## 🚀 CURRENT: Client-Side Pivot & Build Stability
+## 🚀 CURRENT: Build Stability & Environment Configuration
+
+### OpenRouter API Key Configuration (Jan 8, 2026)
+- **Status**: ✅ FIXED
+- **Issue**: Build was logging "[OpenRouter] API key is missing!" despite models responding
+- **Root Cause**:
+  - Vercel had `OPENROUTER_API_KEY` (without `VITE_` prefix)
+  - Vite only exposes variables with `VITE_` prefix to browser
+  - Fixed by adding `VITE_OPENROUTER_API_KEY` to Vercel environment variables
+- **Solution**:
+  - User added `VITE_OPENROUTER_API_KEY` with value `[REDACTED-OPENROUTER-KEY]` to Vercel
+  - Updated `.env` to remove legacy backend references (PORT, REACT_APP_API_BASE, JWT_SECRET, DATABASE_URL)
+  - Clarified Vercel deployment instructions in `.env`
+- **Build Status**: 🏆 **PASSING** (`npm run type-check` + `npm run build` both clean)
+
+### Supabase Type Safety (Jan 8, 2026)
+- **Status**: ✅ FIXED
+- **Issue**: `wizardSessionService.ts` had Supabase client type error
+  - Error: `onConflict` property not recognized in `.insert()` overload
+- **Fix**: Changed from `.insert([dbRow], { onConflict: 'id' })` to `.upsert([dbRow], { onConflict: 'id' })`
+  - Supabase upsert method is the correct way to handle conflict resolution
+  - Uses primary key `id` for conflict detection
 
 ### Architectural Cleanup (Jan 8, 2026)
 - **Status**: ✅ COMPLETE
