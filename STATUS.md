@@ -15,7 +15,7 @@
   - Vite only exposes variables with `VITE_` prefix to browser
   - Fixed by adding `VITE_OPENROUTER_API_KEY` to Vercel environment variables
 - **Solution**:
-  - User added `VITE_OPENROUTER_API_KEY` with value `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` to Vercel
+  - User added `VITE_OPENROUTER_API_KEY` to Vercel environment variables.
   - Updated `.env` to remove legacy backend references (PORT, REACT_APP_API_BASE, JWT_SECRET, DATABASE_URL)
   - Clarified Vercel deployment instructions in `.env`
 - **Build Status**: 🏆 **PASSING** (`npm run type-check` + `npm run build` both clean)
