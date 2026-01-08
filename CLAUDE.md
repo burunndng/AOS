@@ -78,7 +78,7 @@ npm run test         # Run tests
 | **AI is Client-Side** | AI logic lives in `services/`, not `api/` |
 | **localStorage keys use `aura-`** | `aura-sessions`, `aura-preferences`, `aura-offline-cache` |
 | Types go in `types.ts` | Single source of truth |
-| LLM calls use OpenRouter | Grok 4.1 Fast (primary) + Qwen 3 30B (fallback), always with Zod schema |
+| LLM calls use OpenRouter | Grok 4.1 Fast (primary) + Qwen 3 30B (fallback) |
 | Components > 50KB MUST be lazy loaded | `React.lazy()` + `vite.config.ts` manual chunks |
 
 ### Database: Supabase PostgreSQL
