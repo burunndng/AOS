@@ -1,4 +1,4 @@
-import { supabase } from '../src/services/supabaseClient';
+import { supabase } from './supabaseClient';
 import { IntegratedInsight } from '../types';
 
 /**

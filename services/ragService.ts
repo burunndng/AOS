@@ -5,7 +5,7 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
-import { supabase } from '../src/services/supabaseClient';
+import { supabase } from './supabaseClient';
 import { generateInsightFromSession } from './insightGenerator';
 import { generateText } from './aiService.original';
 import type {
