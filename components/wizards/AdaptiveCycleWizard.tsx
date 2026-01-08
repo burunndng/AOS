@@ -60,6 +60,12 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
           };
           console.log('🔄 [AdaptiveCycle Wizard] Saving session:', session);
           await onSave(session);
+          
+          // Mark Intelligence Hub insight as addressed
+          if (insightContext?.id && markInsightAsAddressed) {
+            markInsightAsAddressed(insightContext.id, 'Adaptive Cycle', session.id);
+          }
+          
           console.log('✅ [AdaptiveCycle Wizard] onSave completed');
         }
         break;

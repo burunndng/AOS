@@ -1,5 +1,6 @@
 import { AdaptiveCycleDiagnosticAnswers, AdaptiveCycleSession, AdaptiveCycleQuadrantAnalysis } from '../types.ts';
 import { generateText } from './aiService.ts';
+import { safeJsonParse } from '../lib/safeJson.ts';
 
 /**
  * Generate full four-quadrant Adaptive Cycle landscape
@@ -107,59 +108,57 @@ Return ONLY valid JSON, no markdown code blocks, no additional commentary.`;
 
   const responseText = await generateText(prompt);
 
-  try {
-    // Remove markdown code blocks if present
-    const cleanJson = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    const parsed = JSON.parse(cleanJson);
-
-    // Validate structure
-    if (!parsed.r || !parsed.K || !parsed.Ω || !parsed.α) {
-      throw new Error('Missing required quadrants in response');
+  // Fallback structure
+  const fallback = {
+    r: {
+      phase: 'r',
+      title: 'Growth / Exploitation (r)',
+      points: [
+        `Exploring new possibilities within ${systemToAnalyze}`,
+        'Experimenting with different approaches',
+        'High energy and potential for expansion'
+      ]
+    },
+    K: {
+      phase: 'K',
+      title: 'Conservation (K)',
+      points: [
+        `Established patterns and structures in ${systemToAnalyze}`,
+        'Optimized systems that may resist change',
+        'Stability with potential rigidity'
+      ]
+    },
+    Ω: {
+      phase: 'Ω',
+      title: 'Release / Collapse (Ω)',
+      points: [
+        `What might need to be released in ${systemToAnalyze}`,
+        'Patterns that are breaking down or completing',
+        'Creating space through letting go'
+      ]
+    },
+    α: {
+      phase: 'α',
+      title: 'Reorganization (α)',
+      points: [
+        `Opportunities for renewal in ${systemToAnalyze}`,
+        'Space for emergence and innovation',
+        'Recombining resources in new ways'
+      ]
     }
+  } as AdaptiveCycleSession['cycleMap'];
 
-    return parsed as AdaptiveCycleSession['cycleMap'];
-  } catch (error) {
-    console.error('Failed to parse Adaptive Cycle landscape JSON:', error);
-    console.error('Response text:', responseText);
-
-    // Return a fallback structure
-    return {
-      r: {
-        phase: 'r',
-        title: 'Growth / Exploitation (r)',
-        points: [
-          `Exploring new possibilities within ${systemToAnalyze}`,
-          'Experimenting with different approaches',
-          'High energy and potential for expansion'
-        ]
-      },
-      K: {
-        phase: 'K',
-        title: 'Conservation (K)',
-        points: [
-          `Established patterns and structures in ${systemToAnalyze}`,
-          'Optimized systems that may resist change',
-          'Stability with potential rigidity'
-        ]
-      },
-      Ω: {
-        phase: 'Ω',
-        title: 'Release / Collapse (Ω)',
-        points: [
-          `What might need to be released in ${systemToAnalyze}`,
-          'Patterns that are breaking down or completing',
-          'Creating space through letting go'
-        ]
-      },
-      α: {
-        phase: 'α',
-        title: 'Reorganization (α)',
-        points: [
-          `Opportunities for renewal in ${systemToAnalyze}`,
-          'Space for emergence and innovation',
-          'Recombining resources in new ways'
-        ]
-      }
-    };
+  if (!responseText) {
+    return fallback;
   }
+
+  const parsed = safeJsonParse(responseText, fallback, 'AdaptiveCycleLandscape');
+
+  // Validate structure
+  if (!parsed.r || !parsed.K || !parsed.Ω || !parsed.α) {
+    return fallback;
+  }
+
+  return parsed as AdaptiveCycleSession['cycleMap'];
 };
+
