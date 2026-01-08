@@ -7,10 +7,9 @@ import {
   PersonalizationSummary
 } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
-import { getGeminiClient } from './apiClientFactory';
 
-// Gemini Robotics model (primary)
-const GEMINI_ROBOTICS_MODEL = 'models/gemini-robotics-er-1.5-preview';
+// Using Grok 4.1 Fast via OpenRouter (Gemini removed - no client-side Gemini)
+const PRIMARY_MODEL = 'x-ai/grok-4.1-fast';
 
 interface GeneratePlanInput {
   goalStatement: string;
