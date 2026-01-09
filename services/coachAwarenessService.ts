@@ -171,8 +171,8 @@ class CoachAwarenessService {
     // Atmospheric inquiries have a score of 50, so we check if it's the only one
     const winner = validScores[0];
     if (winner.suggestedAction.type === 'atmospheric_inquiry') {
-      // 10% chance to show an atmospheric inquiry every check (approx 3 mins if checking every 30s)
-      return Math.random() < 0.1 ? winner : null;
+      // 5% chance to show an atmospheric inquiry every check (approx 10 mins if checking every 30s)
+      return Math.random() < 0.05 ? winner : null;
     }
 
     return winner.score >= 70 ? winner : null;
@@ -183,21 +183,36 @@ class CoachAwarenessService {
    */
   private checkAtmosphere(context: AwarenessContext): InterventionScore | null {
     const inquiries: Array<{ module?: ModuleKey; text: string; tab?: string[] }> = [
-      { text: "How is your focus shifted after today's sessions?", module: 'mind' },
-      { text: "Take a moment to feel the weight of your body on the seat.", module: 'body' },
-      { text: "What disowned quality did you notice in someone else today?", module: 'shadow' },
-      { text: "Is there a sense of spaciousness behind your thoughts right now?", module: 'spirit' },
-      { text: "Which quadrant feels most neglected in your current life?", tab: ['aqal', 'dashboard'] },
-      { text: "Ready to descend into the shadow work for a few minutes?", module: 'shadow', tab: ['shadow-tools'] },
-      { text: "The field is active. What are we exploring next?", module: 'spirit' },
+      // --- Serious Probes ---
       { text: "Notice any tension in your jaw? Let it release.", module: 'body' },
-      { text: "Does your practice stack still feel aligned with your core values?", tab: ['stack'] },
-      { text: "Which practice gave you the highest ROI this week?", tab: ['streaks', 'tracker'] },
-      { text: "I'm detecting deep patterns. Ready to analyze?", module: 'mind' },
-      { text: "Remember: The goal is wholeness, not perfection.", module: 'spirit' },
-      { text: "What would the most 'Integral' version of you do in this situation?", tab: ['aqal', 'learn-hub'] },
+      { text: "What disowned quality did you notice in someone else today?", module: 'shadow' },
+      { text: "Is there a sense of spaciousness behind your thoughts?", module: 'spirit' },
+      { text: "Which quadrant feels most neglected right now?", tab: ['dashboard', 'aqal'] },
       { text: "Is your inner critic quiet today, or just hiding?", module: 'shadow' },
-      { text: "Your consistency is your superpower. Keep building the momentum.", tab: ['streaks'] },
+      { text: "Who is the one observing these thoughts?", module: 'spirit' },
+      
+      // --- Light / Playful ---
+      { text: "Still human? Good. Just checking." },
+      { text: "Remember to drink some water. Biological units need fuel." },
+      { text: "A 1% shift is still a shift. Don't overthink it." },
+      { text: "You're doing better than your mind tells you you are." },
+      { text: "Take a deep breath. Yes, right now." },
+      
+      // --- Pithy Quotes & Zen ---
+      { text: "Be here now. (Ram Dass)" },
+      { text: "Chop wood, carry water." },
+      { text: "The obstacle is the way." },
+      { text: "Look within." },
+      { text: "Rest is a practice." },
+      { text: "Everything changes." },
+      { text: "No mud, no lotus." },
+      { text: "Silence is also an answer." },
+      { text: "One breath at a time." },
+      
+      // --- Contextual ---
+      { text: "The field is active. Ready to dive back in?", tab: ['dashboard'] },
+      { text: "Does this stack still reflect your highest values?", tab: ['stack'] },
+      { text: "Patterns are emerging. Can you see the thread?", tab: ['insights'] }
     ];
 
     // Filter by current tab if applicable

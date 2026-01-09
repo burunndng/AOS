@@ -22,9 +22,9 @@
   - **Mind**: Cyan/Blue
   - **Spirit**: Yellow/Teal
   - **Shadow**: Purple/Violet
-- **Atmospheric Inquiries**: Expanded the proactive speech bubble system with a pool of 15 context-aware probes (e.g., "Take a moment to feel the weight of your body").
-  - **Frequency Control**: Randomized 10% display probability during checks to prevent annoyance.
-  - **Themed UI**: Proactive bubbles now use module-specific icons and colors from the Alchemical Void palette.
+- **Atmospheric Inquiries**: Expanded the proactive speech bubble system with a pool of 25+ context-aware probes, Zen quotes (e.g., "Chop wood, carry water"), and light check-ins.
+  - **Refined Frequency**: Reduced trigger probability from 10% → 5% for a more spontaneous feel.
+  - **Hub-Only Proactivity**: Atmospheric inquiries now only trigger on primary Hub tabs (Dashboard, Stack, Tools, etc.) to ensure zero interruption during deep practice or wizards.
 - **Initial Greeting**: Added a persistent "How can I guide your practice today?" bubble for first-time discoverability.
 
 #### 2. Performance Optimization (INP Lag Fix)
