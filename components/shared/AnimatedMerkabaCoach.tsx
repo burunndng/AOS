@@ -204,6 +204,8 @@ interface AnimatedMerkabaCoachProps {
   onShowCelebration?: () => void;
 }
 
+type AnimationState = 'idle' | 'thinking' | 'speaking' | 'alert' | 'celebration' | 'concerned';
+
 export default function AnimatedMerkabaCoach({
   userId,
   practiceStack,
@@ -241,6 +243,11 @@ export default function AnimatedMerkabaCoach({
     return () => {
       if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
     };
+  }, []);
+
+  const handleClearChat = useCallback(() => {
+    setCoachResponses([]);
+    setAnimationState('idle');
   }, []);
 
   const triggerCelebration = useCallback(() => {
