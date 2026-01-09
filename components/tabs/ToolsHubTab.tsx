@@ -26,7 +26,7 @@ const toolCategories = [
         label: 'Body Tools',
         description: 'Somatic practices, movement, bodywork',
         Icon: TetrahedronIcon,
-        color: 'from-emerald-500 to-teal-600',
+        color: 'from-emerald-950 to-teal-900',
         glowColor: 'rgba(20, 184, 166, 0.3)',
     },
     {
@@ -34,7 +34,7 @@ const toolCategories = [
         label: 'Spirit Tools',
         description: 'Meditation, contemplation, presence practices',
         Icon: MerkabaNavIcon,
-        color: 'from-amber-500 to-orange-600',
+        color: 'from-amber-950 to-orange-900',
         glowColor: 'rgba(245, 158, 11, 0.3)',
     },
     {
@@ -42,7 +42,7 @@ const toolCategories = [
         label: 'Shadow Tools',
         description: 'IFS, 3-2-1 process, shadow integration',
         Icon: TorusIcon,
-        color: 'from-purple-500 to-violet-600',
+        color: 'from-purple-950 to-violet-900',
         glowColor: 'rgba(139, 92, 246, 0.3)',
     },
     {
@@ -50,7 +50,7 @@ const toolCategories = [
         label: 'Sensemaking Lab',
         description: 'Pattern recognition, synthesis, insight mapping',
         Icon: PentacleIcon,
-        color: 'from-cyan-500 to-sky-600',
+        color: 'from-cyan-950 to-sky-900',
         glowColor: 'rgba(14, 165, 233, 0.3)',
     },
 ];
