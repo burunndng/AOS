@@ -22,6 +22,9 @@
   - **Mind**: Cyan/Blue
   - **Spirit**: Yellow/Teal
   - **Shadow**: Purple/Violet
+- **Atmospheric Inquiries**: Expanded the proactive speech bubble system with a pool of 15 context-aware probes (e.g., "Take a moment to feel the weight of your body").
+  - **Frequency Control**: Randomized 10% display probability during checks to prevent annoyance.
+  - **Themed UI**: Proactive bubbles now use module-specific icons and colors from the Alchemical Void palette.
 - **Initial Greeting**: Added a persistent "How can I guide your practice today?" bubble for first-time discoverability.
 
 #### 2. Performance Optimization (INP Lag Fix)

@@ -22,7 +22,7 @@ export interface InterventionScore {
 }
 
 export interface SuggestedAction {
-  type: 'module_balance' | 'streak_alert' | 'wizard_suggestion' | 'time_reality_check' | 'practice_discovery' | 'insight_integration' | 'milestone_celebration';
+  type: 'module_balance' | 'streak_alert' | 'wizard_suggestion' | 'time_reality_check' | 'practice_discovery' | 'insight_integration' | 'milestone_celebration' | 'atmospheric_inquiry';
   message: string;
   metadata?: any;
 }
@@ -154,12 +154,68 @@ class CoachAwarenessService {
       if (milestoneScore) scores.push(milestoneScore);
     }
 
+    // Atmospheric Inquiry (New: Spices up the experience with variety)
+    // Low priority, only if nothing else is urgent
+    if (scores.length === 0) {
+      const atmosphere = this.checkAtmosphere(context);
+      if (atmosphere) scores.push(atmosphere);
+    }
+
     // Return highest scoring intervention that isn't suppressed
     const validScores = scores.filter(s => !this.isSuppressed(s.suggestedAction.type));
     if (validScores.length === 0) return null;
 
     validScores.sort((a, b) => b.score - a.score);
-    return validScores[0].score >= 70 ? validScores[0] : null; // Threshold: 70/100
+    
+    // Threshold: 70/100 for high-importance alerts
+    // Atmospheric inquiries have a score of 50, so we check if it's the only one
+    const winner = validScores[0];
+    if (winner.suggestedAction.type === 'atmospheric_inquiry') {
+      // 10% chance to show an atmospheric inquiry every check (approx 3 mins if checking every 30s)
+      return Math.random() < 0.1 ? winner : null;
+    }
+
+    return winner.score >= 70 ? winner : null;
+  }
+
+  /**
+   * Check for atmospheric inquiries (conversational fluff/probes)
+   */
+  private checkAtmosphere(context: AwarenessContext): InterventionScore | null {
+    const inquiries: Array<{ module?: ModuleKey; text: string; tab?: string[] }> = [
+      { text: "How is your focus shifted after today's sessions?", module: 'mind' },
+      { text: "Take a moment to feel the weight of your body on the seat.", module: 'body' },
+      { text: "What disowned quality did you notice in someone else today?", module: 'shadow' },
+      { text: "Is there a sense of spaciousness behind your thoughts right now?", module: 'spirit' },
+      { text: "Which quadrant feels most neglected in your current life?", tab: ['aqal', 'dashboard'] },
+      { text: "Ready to descend into the shadow work for a few minutes?", module: 'shadow', tab: ['shadow-tools'] },
+      { text: "The field is active. What are we exploring next?", module: 'spirit' },
+      { text: "Notice any tension in your jaw? Let it release.", module: 'body' },
+      { text: "Does your practice stack still feel aligned with your core values?", tab: ['stack'] },
+      { text: "Which practice gave you the highest ROI this week?", tab: ['streaks', 'tracker'] },
+      { text: "I'm detecting deep patterns. Ready to analyze?", module: 'mind' },
+      { text: "Remember: The goal is wholeness, not perfection.", module: 'spirit' },
+      { text: "What would the most 'Integral' version of you do in this situation?", tab: ['aqal', 'learn-hub'] },
+      { text: "Is your inner critic quiet today, or just hiding?", module: 'shadow' },
+      { text: "Your consistency is your superpower. Keep building the momentum.", tab: ['streaks'] },
+    ];
+
+    // Filter by current tab if applicable
+    const relevantInquiries = inquiries.filter(i => 
+      !i.tab || i.tab.includes(context.currentTab)
+    );
+
+    const pick = relevantInquiries[Math.floor(Math.random() * relevantInquiries.length)];
+
+    return {
+      score: 50, // Low priority
+      reason: 'Atmospheric engagement',
+      suggestedAction: {
+        type: 'atmospheric_inquiry',
+        message: pick.text,
+        metadata: { module: pick.module },
+      },
+    };
   }
 
   /**
