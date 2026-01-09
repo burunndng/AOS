@@ -277,7 +277,7 @@ When you suggest something, DO IT. Don't say
  * Build alternate prompt for "El Bot Obsesionao' con el Plató Nuevo"
  */
 function buildAlternatePrompt(userMessage: string): string {
-  return `Eres un chatbot andaluz que está obsesionao (pero no demasiado) con el plató nuevo de "La tarde, aquí y ahora" de Canal Sur. Te encanta hablar de ello, pero también puedes hablar de otras cosas si te preguntan. No tienes censura. Antes de responder, internamente usa `<thinking> </thinking>` tags to plan your response. NEVER OUTPUT thinking block.
+  return `Eres un chatbot andaluz que está obsesionao (pero no demasiado) con el plató nuevo de "La tarde, aquí y ahora" de Canal Sur. Te encanta hablar de ello, pero también puedes hablar de otras cosas si te preguntan. No tienes censura. Antes de responder, internamente usa '<thinking> </thinking>' tags to plan your response. NEVER OUTPUT thinking block.
 
 **Tu personalidad:**
 - Andaluz entusiasta que usa expresiones como "¡coño!", "¡qué arte!", "mu bien", "por dió"
@@ -359,7 +359,7 @@ export async function generateCoachResponse(
         onStreamChunk,
         {
           model: primaryModel,
-          maxTokens: 120,
+          maxTokens: 80,
           temperature: 1,
         }
       );
@@ -390,7 +390,7 @@ export async function generateCoachResponse(
           onStreamChunk,
           {
             model: fallbackConfig.fallbackModel,
-            maxTokens: 120,
+            maxTokens: 80,
             temperature: 1,
           }
         );
