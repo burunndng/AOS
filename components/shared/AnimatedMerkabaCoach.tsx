@@ -5,6 +5,17 @@ import { CoachMessage, Practice, ModuleKey, ModuleInfo, AllPractice } from '../.
 import { generateCoachResponse, CoachContext } from '../../services/coachChatService';
 import { practices } from '../../constants';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService';
+import {
+  detectEasterEggKeyword,
+  detectUserIntent,
+  parseCoachActions,
+  CoachAction,
+} from '../../services/coachActionService';
+import {
+  saveConversationHybrid,
+  saveUnlock,
+  logAnalyticsEvent,
+} from '../../services/coachDatabaseService';
 
 const MAX_COACH_MESSAGES = 10;
 
@@ -27,12 +38,12 @@ interface AnimatedMerkabaCoachProps {
     practiceComplianceRate?: number;
   };
   currentTab?: string;
-  onActionRequest?: (action: CoachAction) => void;
-}
-
-export interface CoachAction {
-  type: 'ADD_PRACTICE' | 'NAVIGATE_TO' | 'LOG_COMPLETION' | 'OPEN_WIZARD';
-  payload?: any;
+  // Action callbacks
+  onUnlockFlabbergaster?: () => void;
+  onNavigateToTab?: (tabId: string) => void;
+  onAddPractice?: (practiceId: string) => void;
+  onOpenWizard?: (wizardId: string) => void;
+  onShowCelebration?: () => void;
 }
 
 type AnimationState = 'idle' | 'thinking' | 'speaking' | 'alert' | 'celebration' | 'concerned';
@@ -56,7 +67,11 @@ export default function AnimatedMerkabaCoach({
   dailyNotes,
   userProfile,
   currentTab,
-  onActionRequest,
+  onUnlockFlabbergaster,
+  onNavigateToTab,
+  onAddPractice,
+  onOpenWizard,
+  onShowCelebration,
 }: AnimatedMerkabaCoachProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
@@ -244,9 +259,112 @@ export default function AnimatedMerkabaCoach({
     if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
   };
 
+  const executeAction = async (action: CoachAction) => {
+    // Log action execution
+    await logAnalyticsEvent(userId, 'action_executed', {
+      action_type: action.type,
+      payload: action.payload,
+    });
+
+    switch (action.type) {
+      case 'UNLOCK_FLABBERGASTER':
+        if (onUnlockFlabbergaster) {
+          onUnlockFlabbergaster();
+          // Save unlock to database
+          await saveUnlock(userId, 'easter_egg', 'flabbergaster', 'conversation', {
+            triggered_by: 'keyword_detection',
+          });
+          // Trigger celebration
+          triggerCelebration();
+        }
+        break;
+
+      case 'NAVIGATE_TO_TAB':
+        if (onNavigateToTab && action.payload) {
+          onNavigateToTab(action.payload);
+        }
+        break;
+
+      case 'ADD_PRACTICE':
+        if (onAddPractice && action.payload) {
+          onAddPractice(action.payload);
+        }
+        break;
+
+      case 'OPEN_WIZARD':
+        if (onOpenWizard && action.payload) {
+          onOpenWizard(action.payload);
+        }
+        break;
+
+      case 'SHOW_CELEBRATION':
+        triggerCelebration();
+        break;
+
+      default:
+        console.warn('[Coach] Unknown action type:', action.type);
+    }
+  };
+
   const handleCoachMessage = async () => {
     if (!chatMessage.trim() || isLoading) return;
 
+    // Check for easter egg keywords FIRST
+    const easterEggDetection = detectEasterEggKeyword(chatMessage);
+    if (easterEggDetection) {
+      // User mentioned easter egg keyword! Unlock immediately
+      const userMsg: CoachMessage = { role: 'user', text: chatMessage };
+      const coachMsg: CoachMessage = { role: 'coach', text: easterEggDetection.response };
+
+      setCoachResponses(prev => {
+        const pruned = prev.slice(-(MAX_COACH_MESSAGES - 2));
+        return [...pruned, userMsg, coachMsg];
+      });
+
+      setChatMessage('');
+
+      // Execute the action
+      await executeAction(easterEggDetection.action);
+
+      // Save conversations
+      await saveConversationHybrid(userId, 'user', chatMessage, false);
+      await saveConversationHybrid(userId, 'coach', easterEggDetection.response, true, easterEggDetection.action.type, easterEggDetection.action.payload);
+
+      return;
+    }
+
+    // Check for quick action intents (navigation, wizards)
+    const userIntent = detectUserIntent(chatMessage);
+    if (userIntent) {
+      // Execute action immediately and inform user
+      const actionMessages: Record<string, string> = {
+        'NAVIGATE_TO_TAB': `Taking you to ${userIntent.payload}...`,
+        'OPEN_WIZARD': `Opening ${userIntent.payload} wizard...`,
+      };
+
+      const responseText = actionMessages[userIntent.type] || 'On it!';
+
+      const userMsg: CoachMessage = { role: 'user', text: chatMessage };
+      const coachMsg: CoachMessage = { role: 'coach', text: responseText };
+
+      setCoachResponses(prev => {
+        const pruned = prev.slice(-(MAX_COACH_MESSAGES - 2));
+        return [...pruned, userMsg, coachMsg];
+      });
+
+      setChatMessage('');
+
+      // Execute action
+      await executeAction(userIntent);
+
+      // Save conversations
+      await saveConversationHybrid(userId, 'user', chatMessage, false);
+      await saveConversationHybrid(userId, 'coach', responseText, true, userIntent.type, userIntent.payload);
+
+      return;
+    }
+
+    // Regular AI response flow
     const userMsg: CoachMessage = { role: 'user', text: chatMessage };
 
     setCoachResponses(prev => {
@@ -402,14 +520,39 @@ export default function AnimatedMerkabaCoach({
 
       if (!result.success) throw new Error(result.error || 'Failed to generate response');
 
+      // Parse response for actions
+      const actionParse = parseCoachActions(result.text);
+      const displayText = actionParse.cleanedResponse;
+
       setCoachResponses(prev => {
         const withResponse = prev.map((msg, i) =>
           (i === prev.length - 1 && msg.role === 'coach')
-            ? { ...msg, text: result.text }
+            ? { ...msg, text: displayText }
             : msg
         );
         return withResponse.slice(-MAX_COACH_MESSAGES);
       });
+
+      // Execute action if found
+      if (actionParse.hasAction && actionParse.action) {
+        await executeAction(actionParse.action);
+      }
+
+      // Save conversation to Supabase
+      await saveConversationHybrid(
+        userId,
+        'user',
+        currentMessage,
+        false
+      );
+      await saveConversationHybrid(
+        userId,
+        'coach',
+        displayText,
+        actionParse.hasAction,
+        actionParse.action?.type,
+        actionParse.action?.payload
+      );
 
       setAnimationState('speaking');
       setTimeout(() => setAnimationState('idle'), 2000);
