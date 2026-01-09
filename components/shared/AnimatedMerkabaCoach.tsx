@@ -268,7 +268,7 @@ export default function AnimatedMerkabaCoach({
   const [isLoading, setIsLoading] = useState(false);
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
-  const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
+  const [currentSuggestion, setCurrentSuggestion] = useState<{ text: string; module?: ModuleKey } | null>(null);
   const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(() => {
     return localStorage.getItem('aura-coach-opened') === 'true';
@@ -305,8 +305,8 @@ export default function AnimatedMerkabaCoach({
     setTimeout(() => setAnimationState('idle'), 3000);
   }, []);
 
-  const showProactiveSuggestion = useCallback((suggestion: string) => {
-    setCurrentSuggestion(suggestion);
+  const showProactiveSuggestion = useCallback((text: string, module?: ModuleKey) => {
+    setCurrentSuggestion({ text, module });
     setShowSuggestionBadge(true);
     setAnimationState('alert');
 
@@ -496,8 +496,8 @@ export default function AnimatedMerkabaCoach({
       };
 
       const intervention = coachAwarenessService.calculateInterventionScore(awarenessContext);
-      if (intervention && intervention.score >= 70) {
-        showProactiveSuggestion(intervention.suggestedAction.message);
+      if (intervention) {
+        showProactiveSuggestion(intervention.suggestedAction.message, intervention.suggestedAction.metadata?.module);
       }
     };
 
@@ -535,6 +535,20 @@ export default function AnimatedMerkabaCoach({
 
   const themeColors = getThemeColors();
 
+  // Aesthetic Constants
+  const PRIMARY_COLOR = '#fb923c';
+  const SECONDARY_COLOR = '#a855f7';
+
+  const getModuleColor = (module?: ModuleKey) => {
+    switch (module) {
+      case 'mind': return { text: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/10', shadow: 'shadow-cyan-500/20' };
+      case 'body': return { text: 'text-emerald-400', border: 'border-emerald-500/30', bg: 'bg-emerald-500/10', shadow: 'shadow-emerald-500/20' };
+      case 'spirit': return { text: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/10', shadow: 'shadow-amber-500/20' };
+      case 'shadow': return { text: 'text-purple-400', border: 'border-purple-500/30', bg: 'bg-purple-500/10', shadow: 'shadow-purple-500/20' };
+      default: return { text: 'text-amber-500', border: 'border-amber-500/30', bg: 'bg-amber-500/10', shadow: 'shadow-amber-500/20' };
+    }
+  };
+
   const getRotationDuration = () => {
     switch (animationState) {
       case 'thinking': return 2;
@@ -546,6 +560,8 @@ export default function AnimatedMerkabaCoach({
   };
 
   if (!isOpen) {
+    const sugColor = getModuleColor(currentSuggestion?.module);
+    
     return (
       <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
         <AnimatePresence>
@@ -555,15 +571,21 @@ export default function AnimatedMerkabaCoach({
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} border border-amber-500/30 rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
+              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} ${sugColor.border} rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
             >
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20 flex-shrink-0 animate-pulse-slow">
-                  <Sparkles size={14} className="text-amber-500" />
+                <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 animate-pulse-slow`}>
+                  {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'body' ? <Zap size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'spirit' ? <Heart size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'shadow' ? <Ghost size={14} className={sugColor.text} /> :
+                   <Sparkles size={14} className={sugColor.text} />}
                 </div>
                 <div className="flex-1">
-                  <p className={`${typography.label} text-amber-500 mb-1 uppercase tracking-wider`}>Insight Available</p>
-                  <p className={`${typography.caption} text-stone-200 leading-relaxed`}>{currentSuggestion}</p>
+                  <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider`}>
+                    {currentSuggestion.module ? `${currentSuggestion.module} Insight` : 'Insight Available'}
+                  </p>
+                  <p className={`${typography.caption} text-stone-200 leading-relaxed`}>{currentSuggestion.text}</p>
                 </div>
                 <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1"><X size={14} /></button>
               </div>
