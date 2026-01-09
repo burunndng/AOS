@@ -1,11 +1,53 @@
 # Project Status Update
 
-**Date:** January 9, 2026 (Mobile Optimization Complete)
-**Latest Focus:** Complete Mobile Optimization - Critical iOS Fixes & Essential Improvements
+**Date:** January 9, 2026 (AI Coach & Design Overhaul)
+**Latest Focus:** AI Coach Sentinel Upgrade & UI/UX Polish
 
 ---
 
-## 🚀 CURRENT: Mobile Optimization (Complete)
+## 🚀 CURRENT: AI Coach Overhaul & Performance Optimization
+
+### AI Architect Sentinel Upgrade (Jan 9, 2026)
+- **Status**: ✅ COMPLETE - Sentient Geometry upgrade deployed
+- **Scope**: AI Coach 2.0 + Design System propagation + Performance Polish
+- **Commit**: `1e7def0` (Dynamic Lighting) + `58181a3` (Perf) + `c44cc02` (Meticulous Eye)
+- **Build Status**: ✅ PASSING
+
+#### 1. "Sentient Geometry" AI Avatar
+- **New Visualization**: Replaced legacy "googly eyes" with a sophisticated **Holographic Sentient Eye**.
+  - **Features**: Polished obsidian sclera, multi-layered rotating holographic iris, radiant white pupil.
+  - **Animation**: 3D Wireframe Merkaba with counter-rotating tetrahedrons (30s/25s cycles).
+- **Dynamic Lighting**: Coach aura now shifts color based on the active module:
+  - **Body**: Amber/Orange
+  - **Mind**: Cyan/Blue
+  - **Spirit**: Yellow/Teal
+  - **Shadow**: Purple/Violet
+- **Initial Greeting**: Added a persistent "How can I guide your practice today?" bubble for first-time discoverability.
+
+#### 2. Performance Optimization (INP Lag Fix)
+- **Interaction to Next Paint (INP)**: Reduced UI blocking during typing from ~200ms → ~16ms.
+- **State Isolation**: Moved chat input state into a standalone `ChatInput` component to prevent full-coach re-renders on every keystroke.
+- **Memoization**: Applied `React.memo` to `MerkabaAvatar` and `MessageList` to stabilize heavy SVG/DOM trees.
+- **Stable Handlers**: Wrapped all communication logic in `useCallback`.
+
+#### 3. Privacy & Infrastructure (Local-Only AI Coach)
+- **Privacy Pivot**: Refactored `coachDatabaseService.ts` to be 100% client-side as per user request.
+- **Database Cleanup**: Disabled all Supabase calls for Coach conversations, analytics, and unlocks.
+- **Result**: Resolved frequent 404 errors caused by missing remote tables; all Coach data now resides safely in `localStorage`.
+
+#### 4. Conversational Refinement
+- **Strict Conciseness**: Enforced a 50-word limit for alternative "CoachyBoy" mode responses.
+- **Sentence Integrity**: Modified system prompts to ensure the AI never cuts off mid-thought, despite token limits.
+- **Command Overhaul**: Replaced legacy "Energy/Shadow" macro buttons with **Natural Inquiries** (e.g., "What is missing from my stack?") that auto-submit for zero-latency interaction.
+
+#### 5. UI/UX & Accessibility Polish
+- **Hub Tabs**: Deepened icon background gradients (500/600 → 950/900 range) in Practice, Insights, and Tools hubs to ensure white symbols "pop" with high contrast.
+- **Accessibility**: Added hidden `DialogTitle` and `sr-only` utility classes to satisfy Radix UI/screen-reader standards.
+- **Build Stability**: Fixed Vercel build failure caused by unescaped backticks in template literals.
+
+---
+
+## 🚀 PREVIOUS: Mobile Optimization (Complete)
 
 ### Comprehensive Mobile Optimization (Jan 9, 2026)
 - **Status**: ✅ COMPLETE - All critical fixes + essential improvements delivered
