@@ -290,7 +290,7 @@ When you suggest something, DO IT. Don't say "you should try the 3-2-1 process" 
 [SYSTEM DATA]
 ${keganStage ? `Kegan Stage: ${keganStage}` : 'Kegan Stage: Unknown'}
 Stack Balance: Body ${bodyPct.toFixed(0)}% | Mind ${mindPct.toFixed(0)}% | Spirit ${spiritPct.toFixed(0)}% | Shadow ${shadowPct.toFixed(0)}%
-Completion Rate: ${complianceRate.toFixed(0)}%
+Completion Rate: ${complianceRate01.toFixed(0)}%
 ${context.userProfile?.commonBlockers?.length ? `Common Blockers: ${context.userProfile.commonBlockers.join(', ')}` : ''}
 ${recentInsights.length > 0 ? `Recent Insight: "${recentInsights[0].detectedPattern || 'Pattern detected'}"` : ''}
 
