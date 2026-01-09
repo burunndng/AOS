@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
-import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost } from 'lucide-react';
+import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CoachMessage, ModuleKey, ModuleInfo, AllPractice } from '../../types.ts';
+import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
 import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
 import { practices } from '../../constants.ts';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
@@ -72,6 +72,16 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           </motion.g>
         </g>
       </motion.svg>
+
+      {/* Extra pulses for "Thinking" state */}
+      {animationState === 'thinking' && (
+        <motion.div
+          className="absolute z-0 border border-amber-500/20 rounded-full"
+          initial={{ width: '40px', height: '40px', opacity: 0.5 }}
+          animate={{ width: '120px', height: '120px', opacity: 0 }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+        />
+      )}
 
       <motion.div
         className="absolute z-20 rounded-full bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)]"
@@ -196,7 +206,7 @@ interface AnimatedMerkabaCoachProps {
     commonBlockers?: string[];
     practiceComplianceRate?: number;
   };
-  currentTab?: string;
+  currentTab?: ActiveTab;
   onUnlockFlabbergaster?: () => void;
   onNavigateToTab?: (tabId: string) => void;
   onAddPractice?: (practice: AllPractice) => void;
@@ -229,6 +239,9 @@ export default function AnimatedMerkabaCoach({
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
   const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
+  const [hasEverOpened, setHasEverOpened] = useState(() => {
+    return localStorage.getItem('aura-coach-opened') === 'true';
+  });
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -243,6 +256,12 @@ export default function AnimatedMerkabaCoach({
     return () => {
       if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
     };
+  }, []);
+
+  const handleOpen = useCallback(() => {
+    setIsOpen(true);
+    setHasEverOpened(true);
+    localStorage.setItem('aura-coach-opened', 'true');
   }, []);
 
   const handleClearChat = useCallback(() => {
@@ -442,7 +461,7 @@ export default function AnimatedMerkabaCoach({
           return acc;
         }, {} as Record<ModuleKey, { name: string; count: number }>),
         sessionDuration: 0,
-        timeOfDay: 'morning', // Simplified for this effect
+        timeOfDay: 'morning', 
       };
 
       const intervention = coachAwarenessService.calculateInterventionScore(awarenessContext);
@@ -455,9 +474,35 @@ export default function AnimatedMerkabaCoach({
     return () => clearInterval(interval);
   }, [isOpen, showSuggestionBadge, currentTab, practiceStack, completedCount, completionRate, modules, showProactiveSuggestion]);
 
-  // Aesthetic Constants
-  const PRIMARY_COLOR = '#fb923c';
-  const SECONDARY_COLOR = '#a855f7';
+  // --- Dynamic Lighting Mapping ---
+  const getThemeColors = useCallback(() => {
+    // Default Alchemical Void colors
+    let primary = '#fb923c'; // Orange (Body)
+    let secondary = '#a855f7'; // Purple (Shadow)
+
+    if (!currentTab) return { primary, secondary };
+
+    if (currentTab.includes('body')) {
+      primary = '#fb923c'; // Orange
+      secondary = '#f97316';
+    } else if (currentTab.includes('mind')) {
+      primary = '#22d3ee'; // Cyan
+      secondary = '#0ea5e9';
+    } else if (currentTab.includes('spirit')) {
+      primary = '#facc15'; // Yellow
+      secondary = '#14b8a6';
+    } else if (currentTab.includes('shadow')) {
+      primary = '#c084fc'; // Purple
+      secondary = '#a855f7';
+    } else if (currentTab === 'dashboard' || currentTab === 'stack') {
+      primary = '#fb923c'; // Balanced/Mixed
+      secondary = '#c084fc';
+    }
+
+    return { primary, secondary };
+  }, [currentTab]);
+
+  const themeColors = getThemeColors();
 
   const getRotationDuration = () => {
     switch (animationState) {
@@ -473,12 +518,13 @@ export default function AnimatedMerkabaCoach({
     return (
       <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
         <AnimatePresence>
-          {showSuggestionBadge && currentSuggestion && (
+          {/* Initial Greeting Bubble or Proactive Suggestion */}
+          {(showSuggestionBadge && currentSuggestion) ? (
             <motion.div
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} border border-amber-500/30 rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl`}
+              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} border border-amber-500/30 rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
             >
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20 flex-shrink-0 animate-pulse-slow">
@@ -491,30 +537,46 @@ export default function AnimatedMerkabaCoach({
                 <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1"><X size={14} /></button>
               </div>
               <div className="mt-3 flex gap-2">
-                <button onClick={() => { setIsOpen(true); dismissSuggestion(false); }} className={`${buttonSystem.styles.primary} !py-1.5 flex-1 text-xs`}>Connect</button>
+                <button onClick={() => { handleOpen(); dismissSuggestion(false); }} className={`${buttonSystem.styles.primary} !py-1.5 flex-1 text-xs`}>Connect</button>
                 <button onClick={() => dismissSuggestion(true)} className={`${buttonSystem.styles.ghost} !py-1.5 flex-1 text-xs`}>Later</button>
               </div>
+            </motion.div>
+          ) : !hasEverOpened && (
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 5 }}
+              className={`absolute bottom-1/2 right-full mr-4 whitespace-nowrap ${effects.glassDark} border border-stone-700/50 rounded-full px-4 py-2 ${effects.shadowMedium} backdrop-blur-md pointer-events-auto`}
+            >
+              <p className={`${typography.caption} text-stone-300 font-medium flex items-center gap-2`}>
+                <Orbit size={14} className="text-amber-500 animate-spin-slow" />
+                How can I guide your practice today?
+              </p>
             </motion.div>
           )}
         </AnimatePresence>
 
         <motion.button
-          onClick={() => setIsOpen(true)}
+          onClick={handleOpen}
           className="relative group outline-none"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{ width: '120px', height: '120px' }}
           aria-label="Open AI Coach"
         >
-          <div className="absolute inset-0 rounded-full bg-accent-purple-500/20 blur-3xl group-hover:bg-accent-purple-500/30 transition-all duration-700" />
+          <motion.div 
+            className="absolute inset-0 rounded-full blur-3xl transition-all duration-700 opacity-20 group-hover:opacity-40" 
+            style={{ backgroundColor: themeColors.primary }}
+          />
           <MerkabaAvatar 
             animationState={animationState} 
-            primaryColor={PRIMARY_COLOR} 
-            secondaryColor={SECONDARY_COLOR} 
+            primaryColor={themeColors.primary} 
+            secondaryColor={themeColors.secondary} 
             rotationDuration={getRotationDuration()} 
           />
           <motion.div
-            className="absolute inset-0 rounded-full border border-amber-500/30"
+            className="absolute inset-0 rounded-full border"
+            style={{ borderColor: `${themeColors.primary}30` }}
             initial={{ scale: 0.8, opacity: 0 }}
             whileHover={{ scale: 1.1, opacity: 1 }}
             transition={{ duration: 0.3 }}
