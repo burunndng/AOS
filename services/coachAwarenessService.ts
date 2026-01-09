@@ -60,6 +60,7 @@ const STORAGE_KEYS = {
   LAST_INTERVENTION: 'aura-coach-last-intervention',
   PREFERENCES: 'aura-coach-preferences',
   ANALYTICS: 'aura-coach-analytics',
+  CELEBRATED_MILESTONES: 'aura-coach-milestones',
 };
 
 const DEFAULT_PREFERENCES: CoachPreferences = {
@@ -302,39 +303,50 @@ class CoachAwarenessService {
 
   /**
    * Check for milestone celebrations
+   * Uses >= instead of === to catch milestones even if app not opened on exact day
+   * Tracks celebrated milestones to ensure each is only celebrated once
    */
   private checkMilestones(context: AwarenessContext): InterventionScore | null {
     const { practiceStack } = context;
     const streaksData = this.getStreaksData();
+    const celebratedMilestones = this.getCelebratedMilestones();
 
-    // Check for 30-day streak milestone
-    const thirtyDayPractices = practiceStack.filter(p => (streaksData[p.id] || 0) === 30);
-    if (thirtyDayPractices.length > 0) {
-      const practiceName = thirtyDayPractices[0].name;
-      return {
-        score: 90,
-        reason: '30-day streak milestone achieved',
-        suggestedAction: {
-          type: 'milestone_celebration',
-          message: `🎉 30 days of ${practiceName}! Your brain is rewiring. This is real transformation.`,
-          metadata: { practiceName, milestone: 30 },
-        },
-      };
-    }
+    // Define milestone thresholds
+    const milestones = [
+      { threshold: 100, emoji: '🔥', message: (name: string) => `🔥 100 DAYS of ${name}! You're in the top 1% of practitioners. Legendary.`, score: 95 },
+      { threshold: 30, emoji: '🎉', message: (name: string) => `🎉 30 days of ${name}! Your brain is rewiring. This is real transformation.`, score: 90 },
+      { threshold: 7, emoji: '⭐', message: (name: string) => `⭐ 7 days of ${name}! You're building momentum. Keep it going.`, score: 85 },
+    ];
 
-    // Check for 100-day streak milestone
-    const hundredDayPractices = practiceStack.filter(p => (streaksData[p.id] || 0) === 100);
-    if (hundredDayPractices.length > 0) {
-      const practiceName = hundredDayPractices[0].name;
-      return {
-        score: 95,
-        reason: '100-day streak milestone achieved',
-        suggestedAction: {
-          type: 'milestone_celebration',
-          message: `🔥 100 DAYS of ${practiceName}! You're in the top 1% of practitioners. Legendary.`,
-          metadata: { practiceName, milestone: 100 },
-        },
-      };
+    // Check each milestone (highest to lowest)
+    for (const milestone of milestones) {
+      const eligiblePractices = practiceStack.filter(p => {
+        const streak = streaksData[p.id] || 0;
+        const milestoneKey = `${p.id}-${milestone.threshold}`;
+        const alreadyCelebrated = celebratedMilestones.has(milestoneKey);
+
+        // Practice has reached milestone AND we haven't celebrated it yet
+        return streak >= milestone.threshold && !alreadyCelebrated;
+      });
+
+      if (eligiblePractices.length > 0) {
+        const practice = eligiblePractices[0];
+        const practiceName = practice.name;
+        const milestoneKey = `${practice.id}-${milestone.threshold}`;
+
+        // Mark this milestone as celebrated
+        this.recordMilestoneCelebration(milestoneKey);
+
+        return {
+          score: milestone.score,
+          reason: `${milestone.threshold}-day streak milestone achieved`,
+          suggestedAction: {
+            type: 'milestone_celebration',
+            message: milestone.message(practiceName),
+            metadata: { practiceName, milestone: milestone.threshold, practiceId: practice.id },
+          },
+        };
+      }
     }
 
     return null;
@@ -414,6 +426,38 @@ class CoachAwarenessService {
     } catch {
       return {};
     }
+  }
+
+  /**
+   * Get celebrated milestones from localStorage
+   * Format: Set of "practiceId-threshold" keys (e.g., "meditation-30", "exercise-100")
+   */
+  private getCelebratedMilestones(): Set<string> {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.CELEBRATED_MILESTONES);
+      if (!data) return new Set();
+      const array = JSON.parse(data);
+      return new Set(array);
+    } catch {
+      return new Set();
+    }
+  }
+
+  /**
+   * Record a milestone celebration
+   */
+  private recordMilestoneCelebration(milestoneKey: string): void {
+    const milestones = this.getCelebratedMilestones();
+    milestones.add(milestoneKey);
+    this.saveCelebratedMilestones(milestones);
+  }
+
+  /**
+   * Save celebrated milestones to localStorage
+   */
+  private saveCelebratedMilestones(milestones: Set<string>): void {
+    const array = Array.from(milestones);
+    localStorage.setItem(STORAGE_KEYS.CELEBRATED_MILESTONES, JSON.stringify(array));
   }
 
   /**

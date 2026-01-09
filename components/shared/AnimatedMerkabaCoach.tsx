@@ -79,13 +79,16 @@ export default function AnimatedMerkabaCoach({
   const [isLoading, setIsLoading] = useState(false);
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
   const [eyePosition, setEyePosition] = useState({ x: 0, y: 0 });
+  const [autonomousEyePosition, setAutonomousEyePosition] = useState({ x: 0, y: 0 });
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
+  const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const merkabaRef = useRef<HTMLDivElement>(null);
   const blinkIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const eyeMovementIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -106,6 +109,26 @@ export default function AnimatedMerkabaCoach({
     startBlinking();
     return () => {
       if (blinkIntervalRef.current) clearInterval(blinkIntervalRef.current);
+    };
+  }, []);
+
+  // Autonomous eye movement - eyes look around constantly
+  useEffect(() => {
+    const moveEyes = () => {
+      eyeMovementIntervalRef.current = setInterval(() => {
+        // Random direction with constant movement
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 7; // Max 7px movement
+        setAutonomousEyePosition({
+          x: Math.cos(angle) * distance,
+          y: Math.sin(angle) * distance,
+        });
+      }, 800 + Math.random() * 1200); // Every 0.8-2 seconds (more constant)
+    };
+
+    moveEyes();
+    return () => {
+      if (eyeMovementIntervalRef.current) clearInterval(eyeMovementIntervalRef.current);
     };
   }, []);
 
@@ -400,100 +423,8 @@ export default function AnimatedMerkabaCoach({
         practiceNotes,
         dailyNotes,
         userProfile,
-        appStructure: {
-          overview: 'AOS (Aura Operating System) is an Integral Life Practice platform combining 4 modules (Body/Mind/Spirit/Shadow) with 23+ wizards, 15+ tabs, AI coaching, and developmental frameworks',
-          tabs: {
-            dashboard: 'Daily overview with practice completion tracking, quick access to wizards, and progress indicators',
-            stack: 'Your active practice list - add, remove, customize practices from 100+ options across all modules',
-            browse: 'Discover practices by module (Body/Mind/Spirit/Shadow) with detailed descriptions, evidence, and time commitments',
-            tracker: 'Daily practice completion logging with calendar view and completion history',
-            streaks: 'Consistency tracking showing current streaks and longest streaks for each practice',
-            recommendations: 'AI-powered practice suggestions based on your history, gaps, and developmental needs',
-            aqal: 'AQAL (All Quadrants All Levels) analysis - understand your development across Ken Wilber\'s integral framework',
-            mindTools: 'Cognitive tools: 8 Zones of Consciousness, Bias Detective, Kegan Assessment, perspective shifting',
-            shadowTools: '3-2-1 Process, IFS (Internal Family Systems), shadow integration, polarity mapping, bias detection',
-            bodyTools: 'Somatic practices: Body Architect, Bioenergetics, workout generation, nutrition, movement patterns',
-            spiritTools: 'Spiritual practices: Jhana meditation tracking, transcendent experiences, consciousness work',
-            library: 'Searchable database of all 100+ practices with filtering by module, difficulty, time, and ROI',
-            journal: 'Integrated insights from wizard sessions - patterns detected, shadow work suggestions, growth tracking',
-            quiz: 'ILP Knowledge Quiz to test understanding of integral theory, practices, and developmental frameworks',
-            journey: 'Onboarding journey explaining the platform, modules, and how to start your integral practice',
-            aqalLearning: 'Deep dive into AQAL theory - quadrants, levels, lines, states, and types explained',
-            outro: 'Export your practice data, generate reports, and review your integral development journey',
-          },
-          wizards: {
-            shadowWork: {
-              'threeTwoOne': '3-2-1 Process - Shadow integration: Face It (3rd person), Talk To It (2nd person), Be It (1st person) for reclaiming projections',
-              'ifs': 'Internal Family Systems - Dialogue with your parts (protectors, exiles, self) to heal internal conflicts',
-              'biasDetective': 'Bias Detective - Analyze decisions for cognitive biases (confirmation, sunk cost, availability, etc.) with scenario generation',
-              'biasFinder': 'Bias Finder - Quick bias detection tool for everyday decisions and thought patterns',
-              'subjectObject': 'Subject-Object Interview - Explore what you\'re subject to vs. can reflect on (Kegan\'s developmental stages)',
-              'perspectiveShifter': 'Perspective Shifter - Practice taking multiple viewpoints on situations (1st/2nd/3rd person, interior/exterior)',
-              'polarityMapper': 'Polarity Mapper - Map competing values/polarities and find integration rather than compromise',
-              'memoryRecon': 'Memory Reconsolidation - Guided process to update emotional memories and release trauma patterns',
-              'bigMind': 'Big Mind Process - Voice dialogue exploring different aspects of self (controller, seeker, wounded child, etc.)',
-            },
-            mind: {
-              'kegan': 'Kegan Assessment - Determine your center of gravity across 5 developmental stages (Impulsive → Socialized → Self-Authoring → Self-Transforming)',
-              'eightZones': '8 Zones of Consciousness - Explore Timothy Leary\'s 8 neurological circuits from survival to non-dual awareness',
-              'contextAI': 'Context AI Root Cause - Deep analysis of problems using AI to identify root causes and systemic patterns',
-              'meditation': 'Meditation Finder - Get personalized meditation recommendations based on your goals and experience',
-            },
-            body: {
-              'bodyArchitect': 'Integral Body Architect - Comprehensive body optimization: movement, nutrition, sleep, recovery',
-              'bioenergetics': 'Bioenergetics - Wilhelm Reich\'s character structure analysis and somatic release exercises',
-              'workoutArchitect': 'Dynamic Workout Architect - AI-generated workouts based on your goals, equipment, and time',
-              'somatic': 'Somatic Practice Generator - Create custom embodied practices for emotional release and body awareness',
-            },
-            spirit: {
-              'jhana': 'Jhana Tracker - Track meditative absorption states (1st-8th jhanas) with detailed factor analysis',
-              'attachmentAssessment': 'Attachment Assessment - ECR-R questionnaire to identify your attachment style and get practice recommendations',
-              'relational': 'Relational Pattern Chatbot - Explore relationship dynamics and attachment patterns through AI dialogue',
-            },
-            developmental: {
-              'roleAlignment': 'Role Alignment - Examine your life roles (parent, professional, friend) and align them with your values',
-              'immunityToChange': 'Immunity to Change - Kegan & Lahey\'s process for uncovering hidden commitments blocking your growth',
-              'adaptiveCycle': 'Adaptive Cycle Wizard - Navigate change using Holling\'s adaptive cycle: Growth → Conservation → Release → Reorganization',
-            },
-            visualization: {
-              'consciousnessGraph': 'Consciousness Graph - Interactive D3 visualization of your consciousness development and practice patterns',
-            },
-          },
-          modules: {
-            body: 'Physical practices: exercise (strength, cardio, flexibility), nutrition, sleep optimization, cold/heat exposure, breathwork, somatic experiencing',
-            mind: 'Cognitive practices: meditation, mindfulness, learning systems, decision-making frameworks, bias detection, perspective-taking, developmental assessment',
-            spirit: 'Spiritual practices: jhana meditation, non-dual awareness, transcendent experiences, meaning-making, purpose exploration, consciousness work',
-            shadow: 'Shadow work: 3-2-1 process, IFS dialogue, trauma processing, bias detection, projection reclamation, polarity integration, memory reconsolidation',
-          },
-          frameworks: {
-            wilberAQAL: 'All Quadrants All Levels - 4 quadrants (I/We/It/Its = Interior-Individual/Interior-Collective/Exterior-Individual/Exterior-Collective) × developmental levels',
-            wilberStages: 'Developmental stages: Archaic → Magic → Mythic → Rational → Pluralistic → Integral → Super-Integral (each transcends and includes previous)',
-            learyCircuits: '8 neurological circuits: C1-Survival → C2-Emotional → C3-Semantic → C4-Social → C5-Somatic → C6-Metaprogramming → C7-Archetypal → C8-Non-Dual',
-            keganStages: 'Subject-Object Theory: Impulsive (2) → Imperial (2) → Socialized (3) → Self-Authoring (4) → Self-Transforming (5) - what you\'re subject to becomes object',
-            attachmentTheory: 'Attachment styles: Secure, Anxious-Preoccupied, Dismissive-Avoidant, Fearful-Avoidant - based on ECR-R (anxiety × avoidance dimensions)',
-            ifs: 'Internal Family Systems: Self + Parts (Managers, Firefighters, Exiles) - all parts have positive intent, no bad parts',
-            jhanas: 'Buddhist meditative absorptions: 1st-4th jhanas (form realm) with factors: applied attention, sustained attention, joy, happiness, equanimity + 5th-8th (formless)',
-          },
-          dataModel: {
-            storage: 'All data stored in localStorage with aura-* keys - practiceStack, completionHistory, wizard sessions, drafts, integrated insights',
-            wizardSessions: 'Each wizard saves completed sessions to history (history321, historyIFS, etc.) and can have drafts (draft321, draftIFS, etc.)',
-            integratedInsights: 'AI detects patterns across wizard sessions and suggests relevant shadow work or practices - displayed in Journal tab',
-            practiceCustomization: 'Every practice can be customized with AI-generated personalized instructions based on your situation',
-          },
-          aiIntegration: {
-            primaryModel: 'DeepSeek v3.2 via OpenRouter for coaching (this chat)',
-            geminiFlash: 'Gemini 2.5 Flash for quick generations (practice explanations, recommendations, wizard analysis)',
-            geminiPro: 'Gemini 2.5 Pro for complex tasks (AQAL reports, pattern detection, structured data generation)',
-            intelligenceHub: 'Grok 4.1 + Gemini fallback for high-confidence guidance with 24h caching',
-            capabilities: 'Text generation, JSON schema output, streaming responses, practice recommendations, bias analysis, developmental assessment',
-          },
-          userGuidance: {
-            gettingStarted: '1) Take the Journey tour to understand the platform, 2) Add 3-5 practices to your Stack from Browse, 3) Use Tracker to log completions daily, 4) Try a wizard to explore deeper (start with Bias Detective or 3-2-1)',
-            dailyWorkflow: 'Dashboard → see today\'s practices → complete them → log in Tracker → check Streaks for motivation → explore Recommendations for growth areas',
-            wizardWorkflow: 'Wizards are step-by-step guided experiences - they save drafts automatically, generate insights, and create entries in your Journal for pattern tracking',
-            developmentalTracking: 'Use AQAL tab to see your integral development, Kegan Assessment for cognitive stage, Attachment Assessment for relational patterns, Journal for growth over time',
-          },
-        },
+        // Note: appStructure removed - was sending 400+ tokens per message
+        // Static app info is already in the system prompt (wizard list, module descriptions)
       };
 
       let streamedText = '';
@@ -513,7 +444,8 @@ export default function AnimatedMerkabaCoach({
               return [...prev, { role: 'coach', text: streamedText }];
             }
           });
-        }
+        },
+        useAlternatePrompt
       );
 
       if (!result.success) throw new Error(result.error || 'Failed to generate response');
@@ -562,12 +494,16 @@ export default function AnimatedMerkabaCoach({
     }
   };
 
-  const getTimeOfDayColor = () => {
-    const hour = new Date().getHours();
-    if (hour >= 6 && hour < 12) return 'from-amber-500 to-yellow-500'; // Morning
-    if (hour >= 12 && hour < 17) return 'from-rose-400 to-pink-500'; // Afternoon
-    if (hour >= 17 && hour < 21) return 'from-emerald-500 to-teal-500'; // Evening
-    return 'from-purple-600 to-indigo-700'; // Night
+  const getModuleColors = () => {
+    // Cycle through AOS module colors for sophisticated look
+    const colors = [
+      { primary: '#22d3ee', secondary: '#0ea5e9', name: 'mind' }, // Cyan
+      { primary: '#c084fc', secondary: '#a855f7', name: 'shadow' }, // Purple
+      { primary: '#fb923c', secondary: '#f97316', name: 'body' }, // Orange
+      { primary: '#facc15', secondary: '#14b8a6', name: 'spirit' }, // Yellow
+    ];
+    const index = Math.floor(Date.now() / 3000) % colors.length;
+    return colors[index];
   };
 
   const getAnimationClass = () => {
@@ -589,7 +525,7 @@ export default function AnimatedMerkabaCoach({
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50">
+      <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
         <AnimatePresence>
           {showSuggestionBadge && currentSuggestion && (
             <motion.div
@@ -647,124 +583,297 @@ export default function AnimatedMerkabaCoach({
           ref={merkabaRef}
           onClick={() => setIsOpen(true)}
           className="relative cursor-pointer"
-          whileHover={{ scale: 1.1 }}
+          whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{
-            width: '64px',
-            height: '64px',
-            minWidth: '64px',
-            minHeight: '64px',
+            width: '130px',
+            height: '130px',
+            minWidth: '130px',
+            minHeight: '130px',
             touchAction: 'manipulation' // Prevent zoom on double-tap
           }}
           aria-label="Open AI Coach"
           role="button"
           tabIndex={0}
         >
-          {/* Merkaba Container */}
-          <div className="absolute inset-0 flex items-center justify-center perspective-1000">
-            {/* Outer Tetrahedron (pointing up) */}
-            <div
-              className={`absolute w-12 h-12 ${getAnimationClass()}`}
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-30 clip-triangle-up shadow-2xl shadow-accent/20`}
-                style={{
-                  transform: 'rotateX(0deg) translateZ(0px)',
-                  filter: animationState === 'celebration' ? 'hue-rotate(90deg)' : 'none',
-                }}
-              />
-            </div>
-
-            {/* Inner Tetrahedron (pointing down) */}
-            <div
-              className={`absolute w-10 h-10 ${getAnimationClass()}`}
+          {/* Sophisticated Merkaba with SVG */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            {/* Animated Glow Background */}
+            <motion.div
+              className="absolute inset-0"
+              animate={{
+                scale: animationState === 'celebration' ? [1, 1.4, 1] : [1, 1.15, 1],
+                opacity: [0.3, 0.6, 0.3],
+              }}
+              transition={{
+                duration: animationState === 'celebration' ? 1 : 3,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
               style={{
-                transformStyle: 'preserve-3d',
-                animationDirection: 'reverse',
-                animationDuration: '8s',
+                background: `radial-gradient(circle, ${getModuleColors().primary}40 0%, transparent 70%)`,
+                filter: 'blur(20px)',
+              }}
+            />
+
+            {/* 3D Merkaba SVG - Proper Interlocking Tetrahedrons */}
+            <motion.svg
+              width="120"
+              height="120"
+              viewBox="0 0 100 100"
+              className={`relative z-10 ${getAnimationClass()}`}
+              style={{
+                filter: `drop-shadow(0 0 20px ${getModuleColors().primary}80)`,
+              }}
+              animate={{
+                rotateZ: animationState === 'celebration' ? 360 : 0,
+                scale: animationState === 'speaking' ? [1, 1.05, 1] : 1,
+              }}
+              transition={{
+                duration: animationState === 'celebration' ? 2 : animationState === 'speaking' ? 1.5 : 20,
+                repeat: animationState === 'celebration' || animationState === 'speaking' ? Infinity : 0,
+                ease: 'linear',
               }}
             >
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-50 clip-triangle-down shadow-xl shadow-accent/30`}
-                style={{
-                  transform: 'rotateX(180deg) translateZ(0px)',
-                  filter: animationState === 'celebration' ? 'hue-rotate(180deg)' : 'none',
+              <defs>
+                <linearGradient id="merkaba-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.9" />
+                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.6" />
+                </linearGradient>
+                <linearGradient id="merkaba-gradient-2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().secondary} stopOpacity="0.8" />
+                  <stop offset="100%" stopColor={getModuleColors().primary} stopOpacity="0.5" />
+                </linearGradient>
+                <linearGradient id="merkaba-gradient-3" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.4" />
+                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.2" />
+                </linearGradient>
+                <filter id="glass-effect">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
+                  <feOffset dx="0" dy="1" result="offsetblur" />
+                  <feComponentTransfer>
+                    <feFuncA type="linear" slope="0.3" />
+                  </feComponentTransfer>
+                  <feMerge>
+                    <feMergeNode />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* UPWARD-POINTING TETRAHEDRON */}
+              {/* Front face */}
+              <motion.path
+                d="M50 15 L30 65 L70 65 Z"
+                fill="url(#merkaba-gradient-1)"
+                fillOpacity="0.35"
+                stroke={getModuleColors().primary}
+                strokeWidth="2"
+                filter="url(#glass-effect)"
+                animate={{
+                  fillOpacity: animationState === 'speaking' ? [0.35, 0.5, 0.35] : 0.35,
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: animationState === 'speaking' ? Infinity : 0,
                 }}
               />
-            </div>
+              {/* Left face */}
+              <path
+                d="M50 15 L30 65 L20 50 Z"
+                fill={getModuleColors().primary}
+                fillOpacity="0.25"
+                stroke={getModuleColors().primary}
+                strokeWidth="2"
+              />
+              {/* Right face */}
+              <path
+                d="M50 15 L70 65 L80 50 Z"
+                fill={getModuleColors().primary}
+                fillOpacity="0.3"
+                stroke={getModuleColors().primary}
+                strokeWidth="2"
+              />
+              {/* Edges */}
+              <path d="M50 15 L30 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L70 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M30 65 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M70 65 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              {/* Horizontal connecting line */}
+              <path d="M20 50 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
 
-            {/* Googly Eyes */}
-            <div className="absolute inset-0 flex items-center justify-center gap-3 z-10">
+              {/* DOWNWARD-POINTING TETRAHEDRON (interlocking) */}
+              {/* Front face */}
+              <motion.path
+                d="M50 85 L30 35 L70 35 Z"
+                fill="url(#merkaba-gradient-2)"
+                fillOpacity="0.35"
+                stroke={getModuleColors().secondary}
+                strokeWidth="2"
+                filter="url(#glass-effect)"
+                animate={{
+                  fillOpacity: animationState === 'speaking' ? [0.5, 0.35, 0.5] : 0.35,
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: animationState === 'speaking' ? Infinity : 0,
+                  delay: 0.75,
+                }}
+              />
+              {/* Left face */}
+              <path
+                d="M50 85 L30 35 L20 50 Z"
+                fill={getModuleColors().secondary}
+                fillOpacity="0.25"
+                stroke={getModuleColors().secondary}
+                strokeWidth="2"
+              />
+              {/* Right face */}
+              <path
+                d="M50 85 L70 35 L80 50 Z"
+                fill={getModuleColors().secondary}
+                fillOpacity="0.3"
+                stroke={getModuleColors().secondary}
+                strokeWidth="2"
+              />
+              {/* Edges */}
+              <path d="M50 85 L30 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L70 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M30 35 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M70 35 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+
+              {/* Base triangles - emphasize interlocking */}
+              <path
+                d="M30 35 L70 35 L30 65 Z"
+                stroke={getModuleColors().primary}
+                strokeWidth="1"
+                strokeOpacity="0.4"
+                fill="none"
+              />
+              <path
+                d="M70 35 L70 65 L30 65 Z"
+                stroke={getModuleColors().secondary}
+                strokeWidth="1"
+                strokeOpacity="0.4"
+                fill="none"
+              />
+            </motion.svg>
+
+            {/* Particle Effects */}
+            {animationState === 'celebration' && (
+              <>
+                {[...Array(6)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-1.5 h-1.5 rounded-full"
+                    style={{
+                      background: getModuleColors().primary,
+                      boxShadow: `0 0 8px ${getModuleColors().primary}`,
+                    }}
+                    initial={{ scale: 0, x: 0, y: 0 }}
+                    animate={{
+                      scale: [0, 1, 0],
+                      x: [0, Math.cos((i * Math.PI * 2) / 6) * 40],
+                      y: [0, Math.sin((i * Math.PI * 2) / 6) * 40],
+                      opacity: [1, 0],
+                    }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      delay: i * 0.1,
+                    }}
+                  />
+                ))}
+              </>
+            )}
+
+            {/* Googly Eyes 👀 */}
+            <div className="absolute inset-0 flex items-center justify-center gap-2 z-20 pointer-events-none">
               {/* Left Eye */}
               <motion.div
-                className="relative w-5 h-5 bg-white rounded-full shadow-md"
+                className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
+                  y: isBlinking ? 1 : 0,
                 }}
-                transition={{ duration: 0.1 }}
+                transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                <motion.div
-                  className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2"
-                  animate={{
-                    x: eyePosition.x - 10,
-                    y: eyePosition.y - 10,
-                  }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  style={{
-                    opacity: animationState === 'celebration' ? 0 : 1,
-                  }}
-                />
-                {animationState === 'celebration' && (
-                  <div className="absolute inset-0 flex items-center justify-center text-xs">
-                    ✨
-                  </div>
-                )}
+                {/* Eye White */}
+                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
+                }}>
+                  {/* Pupil */}
+                  {animationState !== 'celebration' && (
+                    <motion.div
+                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
+                      style={{
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                      animate={{
+                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
+                      }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                    >
+                      {/* Tiny highlight */}
+                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
+                    </motion.div>
+                  )}
+                  {animationState === 'celebration' && (
+                    <div className="absolute inset-0 flex items-center justify-center text-xs">
+                      ✨
+                    </div>
+                  )}
+                </div>
               </motion.div>
 
               {/* Right Eye */}
               <motion.div
-                className="relative w-5 h-5 bg-white rounded-full shadow-md"
+                className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
+                  y: isBlinking ? 1 : 0,
                 }}
-                transition={{ duration: 0.1 }}
+                transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                <motion.div
-                  className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2"
-                  animate={{
-                    x: eyePosition.x - 10,
-                    y: eyePosition.y - 10,
-                  }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  style={{
-                    opacity: animationState === 'celebration' ? 0 : 1,
-                  }}
-                />
-                {animationState === 'celebration' && (
-                  <div className="absolute inset-0 flex items-center justify-center text-xs">
-                    ✨
-                  </div>
-                )}
+                {/* Eye White */}
+                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
+                }}>
+                  {/* Pupil */}
+                  {animationState !== 'celebration' && (
+                    <motion.div
+                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
+                      style={{
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                      animate={{
+                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
+                      }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                    >
+                      {/* Tiny highlight */}
+                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
+                    </motion.div>
+                  )}
+                  {animationState === 'celebration' && (
+                    <div className="absolute inset-0 flex items-center justify-center text-xs">
+                      ✨
+                    </div>
+                  )}
+                </div>
               </motion.div>
             </div>
           </div>
-
-          {/* Glow Effect */}
-          {(animationState === 'alert' || animationState === 'celebration') && (
-            <motion.div
-              className={`absolute inset-0 rounded-full bg-gradient-to-br ${getTimeOfDayColor()} opacity-30 blur-xl`}
-              animate={{
-                scale: [1, 1.3, 1],
-                opacity: [0.3, 0.6, 0.3],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            />
-          )}
         </motion.div>
       </div>
     );
@@ -774,9 +883,25 @@ export default function AnimatedMerkabaCoach({
     <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 sm:max-w-md w-full h-[50vh] max-h-[600px] sm:h-[65vh] sm:rounded-lg rounded-t-2xl pb-safe bg-slate-900/90 backdrop-blur-md border border-accent/20 overflow-hidden flex flex-col z-[60] shadow-2xl shadow-accent/10 animate-fade-in-up">
       <div className="bg-slate-900/50 p-3 sm:p-4 flex items-center justify-between gap-3 shadow-md border-b border-accent/20">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="relative w-6 h-6 flex-shrink-0">
-            <div className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-40 clip-triangle-up`} />
-            <div className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-60 clip-triangle-down`} />
+          <div className="relative w-7 h-7 flex-shrink-0">
+            <svg width="28" height="28" viewBox="0 0 100 100" style={{
+              filter: `drop-shadow(0 0 6px ${getModuleColors().primary}40)`,
+            }}>
+              <polygon
+                points="50,15 20,65 80,65"
+                fill={getModuleColors().primary}
+                opacity="0.7"
+                stroke={getModuleColors().primary}
+                strokeWidth="2"
+              />
+              <polygon
+                points="50,85 20,35 80,35"
+                fill={getModuleColors().secondary}
+                opacity="0.6"
+                stroke={getModuleColors().secondary}
+                strokeWidth="2"
+              />
+            </svg>
           </div>
           <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
         </div>
@@ -804,7 +929,14 @@ export default function AnimatedMerkabaCoach({
               <Sparkles className="text-accent" size={32} />
             </div>
             <p className="text-slate-400 text-sm">Ask about your practices, motivation, or what to add next.</p>
-            <p className="text-slate-500 text-xs">Powered by DeepSeek v3.2 via OpenRouter</p>
+            <button
+              onClick={() => setUseAlternatePrompt(!useAlternatePrompt)}
+              className="text-slate-500 hover:text-amber-400 text-xs flex items-center gap-1 mx-auto transition-colors"
+              title={useAlternatePrompt ? "Switch to CoachyBoy mode" : "Switch to Canal Sur mode"}
+            >
+              <span className="text-base">{useAlternatePrompt ? '🎬' : '⚠️'}</span>
+              <span className="text-[10px] opacity-70">{useAlternatePrompt ? 'Plató mode active' : 'Click me'}</span>
+            </button>
           </div>
         )}
         {coachResponses.map((msg, idx) => (
