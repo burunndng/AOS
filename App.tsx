@@ -327,6 +327,17 @@ function AuraApp() {
               dailyNotes={dailyNotes}
               userProfile={user.userProfile}
               currentTab={activeTab}
+              onUnlockFlabbergaster={modals.onSummonFlabbergaster}
+              onNavigateToTab={(tabId: string) => setActiveTab(tabId as any)}
+              onAddPractice={(practiceId: string) => {
+                const practice = Object.values(corePractices).flat().find(p => p.id === practiceId);
+                if (practice) addToStack(practice);
+              }}
+              onOpenWizard={(wizardId: string) => setActiveWizard(wizardId as any)}
+              onShowCelebration={() => {
+                // Could trigger a global celebration animation here
+                console.log('🎉 Celebration triggered by Coach!');
+              }}
             />
           </Suspense>
         </div>
