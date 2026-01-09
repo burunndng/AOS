@@ -111,18 +111,18 @@ export default function AnimatedMerkabaCoach({
     };
   }, []);
 
-  // Autonomous eye movement - eyes look around naturally
+  // Autonomous eye movement - eyes look around constantly
   useEffect(() => {
     const moveEyes = () => {
       eyeMovementIntervalRef.current = setInterval(() => {
-        // Random direction with preference for center
+        // Random direction with constant movement
         const angle = Math.random() * Math.PI * 2;
-        const distance = Math.random() * 6; // Max 6px movement
+        const distance = Math.random() * 7; // Max 7px movement
         setAutonomousEyePosition({
           x: Math.cos(angle) * distance,
           y: Math.sin(angle) * distance,
         });
-      }, 2000 + Math.random() * 2000); // Every 2-4 seconds
+      }, 800 + Math.random() * 1200); // Every 0.8-2 seconds (more constant)
     };
 
     moveEyes();
@@ -584,10 +584,10 @@ export default function AnimatedMerkabaCoach({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{
-            width: '110px',
-            height: '110px',
-            minWidth: '110px',
-            minHeight: '110px',
+            width: '130px',
+            height: '130px',
+            minWidth: '130px',
+            minHeight: '130px',
             touchAction: 'manipulation' // Prevent zoom on double-tap
           }}
           aria-label="Open AI Coach"
@@ -616,12 +616,12 @@ export default function AnimatedMerkabaCoach({
 
             {/* 3D Merkaba SVG - Proper Interlocking Tetrahedrons */}
             <motion.svg
-              width="100"
-              height="100"
+              width="120"
+              height="120"
               viewBox="0 0 100 100"
               className={`relative z-10 ${getAnimationClass()}`}
               style={{
-                filter: `drop-shadow(0 0 16px ${getModuleColors().primary}70)`,
+                filter: `drop-shadow(0 0 20px ${getModuleColors().primary}80)`,
               }}
               animate={{
                 rotateZ: animationState === 'celebration' ? 360 : 0,
@@ -664,12 +664,12 @@ export default function AnimatedMerkabaCoach({
               <motion.path
                 d="M50 15 L30 65 L70 65 Z"
                 fill="url(#merkaba-gradient-1)"
-                fillOpacity="0.15"
+                fillOpacity="0.35"
                 stroke={getModuleColors().primary}
-                strokeWidth="1.5"
+                strokeWidth="2"
                 filter="url(#glass-effect)"
                 animate={{
-                  fillOpacity: animationState === 'speaking' ? [0.15, 0.25, 0.15] : 0.15,
+                  fillOpacity: animationState === 'speaking' ? [0.35, 0.5, 0.35] : 0.35,
                 }}
                 transition={{
                   duration: 1.5,
@@ -680,17 +680,17 @@ export default function AnimatedMerkabaCoach({
               <path
                 d="M50 15 L30 65 L20 50 Z"
                 fill={getModuleColors().primary}
-                fillOpacity="0.08"
+                fillOpacity="0.25"
                 stroke={getModuleColors().primary}
-                strokeWidth="1.5"
+                strokeWidth="2"
               />
               {/* Right face */}
               <path
                 d="M50 15 L70 65 L80 50 Z"
                 fill={getModuleColors().primary}
-                fillOpacity="0.12"
+                fillOpacity="0.3"
                 stroke={getModuleColors().primary}
-                strokeWidth="1.5"
+                strokeWidth="2"
               />
               {/* Edges */}
               <path d="M50 15 L30 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
@@ -707,12 +707,12 @@ export default function AnimatedMerkabaCoach({
               <motion.path
                 d="M50 85 L30 35 L70 35 Z"
                 fill="url(#merkaba-gradient-2)"
-                fillOpacity="0.15"
+                fillOpacity="0.35"
                 stroke={getModuleColors().secondary}
-                strokeWidth="1.5"
+                strokeWidth="2"
                 filter="url(#glass-effect)"
                 animate={{
-                  fillOpacity: animationState === 'speaking' ? [0.25, 0.15, 0.25] : 0.15,
+                  fillOpacity: animationState === 'speaking' ? [0.5, 0.35, 0.5] : 0.35,
                 }}
                 transition={{
                   duration: 1.5,
@@ -724,17 +724,17 @@ export default function AnimatedMerkabaCoach({
               <path
                 d="M50 85 L30 35 L20 50 Z"
                 fill={getModuleColors().secondary}
-                fillOpacity="0.08"
+                fillOpacity="0.25"
                 stroke={getModuleColors().secondary}
-                strokeWidth="1.5"
+                strokeWidth="2"
               />
               {/* Right face */}
               <path
                 d="M50 85 L70 35 L80 50 Z"
                 fill={getModuleColors().secondary}
-                fillOpacity="0.12"
+                fillOpacity="0.3"
                 stroke={getModuleColors().secondary}
-                strokeWidth="1.5"
+                strokeWidth="2"
               />
               {/* Edges */}
               <path d="M50 85 L30 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
@@ -790,7 +790,7 @@ export default function AnimatedMerkabaCoach({
             )}
 
             {/* Googly Eyes 👀 */}
-            <div className="absolute inset-0 flex items-center justify-center gap-2.5 z-20 pointer-events-none">
+            <div className="absolute inset-0 flex items-center justify-center gap-2 z-20 pointer-events-none">
               {/* Left Eye */}
               <motion.div
                 className="relative"
@@ -801,30 +801,30 @@ export default function AnimatedMerkabaCoach({
                 transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
                 {/* Eye White */}
-                <div className="relative w-5 h-5 bg-white rounded-full shadow-md" style={{
+                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
                   boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
                 }}>
                   {/* Pupil */}
                   {animationState !== 'celebration' && (
                     <motion.div
-                      className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full"
+                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
                       style={{
                         top: '50%',
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: (eyePosition.x * 0.3) + autonomousEyePosition.x,
-                        y: (eyePosition.y * 0.3) + autonomousEyePosition.y,
+                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
                       }}
                       transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
                       {/* Tiny highlight */}
-                      <div className="absolute w-1 h-1 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
+                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
                     </motion.div>
                   )}
                   {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-sm">
+                    <div className="absolute inset-0 flex items-center justify-center text-xs">
                       ✨
                     </div>
                   )}
@@ -841,30 +841,30 @@ export default function AnimatedMerkabaCoach({
                 transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
                 {/* Eye White */}
-                <div className="relative w-5 h-5 bg-white rounded-full shadow-md" style={{
+                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
                   boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
                 }}>
                   {/* Pupil */}
                   {animationState !== 'celebration' && (
                     <motion.div
-                      className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full"
+                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
                       style={{
                         top: '50%',
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: (eyePosition.x * 0.3) + autonomousEyePosition.x,
-                        y: (eyePosition.y * 0.3) + autonomousEyePosition.y,
+                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
                       }}
                       transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
                       {/* Tiny highlight */}
-                      <div className="absolute w-1 h-1 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
+                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
                     </motion.div>
                   )}
                   {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-sm">
+                    <div className="absolute inset-0 flex items-center justify-center text-xs">
                       ✨
                     </div>
                   )}
