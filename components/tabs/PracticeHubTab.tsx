@@ -17,7 +17,7 @@ const practiceItems = [
         label: 'My Stack',
         description: 'Your curated practice collection',
         Icon: SquaredCircleIcon,
-        color: 'from-violet-500 to-purple-600',
+        color: 'from-violet-950 to-purple-900',
         glowColor: 'rgba(139, 92, 246, 0.3)',
     },
     {
@@ -25,7 +25,7 @@ const practiceItems = [
         label: 'Daily Tracker',
         description: 'Log completions and track progress',
         Icon: TriquetraIcon,
-        color: 'from-emerald-500 to-teal-600',
+        color: 'from-emerald-950 to-teal-900',
         glowColor: 'rgba(20, 184, 166, 0.3)',
     },
     {
@@ -33,7 +33,7 @@ const practiceItems = [
         label: 'Streaks',
         description: 'View your consistency and momentum',
         Icon: SolarWheelIcon,
-        color: 'from-amber-500 to-orange-600',
+        color: 'from-amber-950 to-orange-900',
         glowColor: 'rgba(245, 158, 11, 0.3)',
     },
     {
@@ -41,7 +41,7 @@ const practiceItems = [
         label: 'Browse Practices',
         description: 'Discover new practices to add',
         Icon: CompassRoseIcon,
-        color: 'from-blue-500 to-indigo-600',
+        color: 'from-blue-950 to-indigo-900',
         glowColor: 'rgba(99, 102, 241, 0.3)',
     },
 ];
@@ -67,9 +67,9 @@ export default function PracticeHubTab({ setActiveTab }: PracticeHubTabProps) {
                             onClick={() => setActiveTab(item.id as ActiveTab)}
                             className="group relative p-6 rounded-2xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
                             style={{
-                                background: 'linear-gradient(135deg, rgba(30, 30, 40, 0.9), rgba(20, 20, 30, 0.95))',
-                                border: '1px solid rgba(255, 255, 255, 0.1)',
-                                boxShadow: '0 4px 24px rgba(0, 0, 0, 0.4)',
+                                background: 'linear-gradient(135deg, rgba(10, 10, 15, 0.95), rgba(5, 5, 10, 0.98))',
+                                border: '1px solid rgba(255, 255, 255, 0.08)',
+                                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.03)',
                             }}
                         >
                             <div

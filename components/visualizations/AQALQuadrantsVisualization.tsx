@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react"
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 import { X, RotateCcw, Maximize2 } from "lucide-react"
+import { useResponsive } from "../../hooks/useResponsive"
 
 // ============================================================================
 // AQAL Quadrants Data
@@ -106,8 +107,8 @@ const quadrantFragmentShader = `
 // Energy Flow Particle System
 // ============================================================================
 
-function createEnergyFlowSystem(scene: THREE.Scene) {
-  const particleCount = 2000
+function createEnergyFlowSystem(scene: THREE.Scene, isMobile: boolean = false) {
+  const particleCount = isMobile ? 1000 : 2000
   const geometry = new THREE.BufferGeometry()
   const positions = new Float32Array(particleCount * 3)
   const colors = new Float32Array(particleCount * 3)
@@ -349,6 +350,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
   const [selectedQuadrant, setSelectedQuadrant] = useState<(typeof AQAL_QUADRANTS)[number] | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [hoveredQuadrant, setHoveredQuadrant] = useState<string | null>(null)
+  const { isMobile } = useResponsive()
 
   const sceneRef = useRef<THREE.Scene | null>(null)
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
@@ -531,7 +533,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
     })
 
     // ========== ENERGY FLOW PARTICLES ==========
-    const energySystem = createEnergyFlowSystem(scene)
+    const energySystem = createEnergyFlowSystem(scene, isMobile)
 
     // ========== CONNECTION LINES ==========
     createConnectionLines(scene)
@@ -700,7 +702,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
         container.removeChild(renderer.domElement)
       }
     }
-  }, [])
+  }, [isMobile])
 
   return (
     <div ref={containerRef} className="relative w-full h-full overflow-hidden" style={{ background: 'radial-gradient(ellipse at 50% 50%, #0c1929 0%, #060a12 40%, #020305 100%)' }}>
