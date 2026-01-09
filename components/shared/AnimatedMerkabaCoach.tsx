@@ -75,41 +75,45 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         {/* The Sentient Eye (Now inside SVG) */}
         <motion.g
           style={{ transformOrigin: '50% 50%' }}
-          animate={{ scale: animationState === 'thinking' ? 1.1 : 1 }}
+          animate={{ scale: animationState === 'thinking' ? 1.15 : 1 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
         >
-          {/* Obsidian Sclera (Background) */}
-          <circle cx="50" cy="50" r="8" fill="#050505" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.5" />
+          {/* Obsidian Sclera (Background) - Deep polished finish */}
+          <circle cx="50" cy="50" r="14" fill="#030303" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.3" />
           
-          {/* Holographic Iris (Rotating Layers) */}
-          <motion.g animate={{ rotate: 360 }} transition={{ duration: 20, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
-            <circle cx="50" cy="50" r="5" fill="none" stroke={`url(#wireGradient)`} strokeWidth="1.5" strokeDasharray="1 2" opacity="0.8" />
+          {/* Holographic Iris (Rotating Layers) - More complex pattern */}
+          <motion.g animate={{ rotate: 360 }} transition={{ duration: 25, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
+            <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2" strokeDasharray="2 4" opacity="0.6" />
+            <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="0.5" strokeDasharray="1 8" opacity="0.4" />
           </motion.g>
-          <motion.g animate={{ rotate: -360 }} transition={{ duration: 15, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
-            <circle cx="50" cy="50" r="3.5" fill="none" stroke={secondaryColor} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+          
+          <motion.g animate={{ rotate: -360 }} transition={{ duration: 18, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
+            <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.2" strokeDasharray="4 4" opacity="0.5" />
+            <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.3" />
           </motion.g>
 
-          {/* Radiant Pupil (The Core) */}
+          {/* Radiant Pupil (The Core) - Stronger presence */}
           <motion.circle
             cx="50" 
             cy="50" 
-            r="2" 
+            r="4" 
             fill="white"
             animate={{
-              r: animationState === 'thinking' ? [2, 2.5, 2] : 
-                 animationState === 'speaking' ? [2, 2.2, 2] : 2,
+              r: animationState === 'thinking' ? [4, 5.5, 4] : 
+                 animationState === 'speaking' ? [4, 4.8, 4] : [4, 4.2, 4],
               opacity: [0.9, 1, 0.9],
-              filter: `drop-shadow(0 0 ${animationState === 'thinking' ? '8px' : '4px'} ${primaryColor})`
+              filter: `drop-shadow(0 0 ${animationState === 'thinking' ? '12px' : '6px'} ${primaryColor})`
             }}
             transition={{
-              duration: animationState === 'thinking' ? 0.6 : 2,
+              duration: animationState === 'thinking' ? 0.6 : 2.5,
               repeat: Infinity,
               ease: "easeInOut"
             }}
           />
           
-          {/* Crystal Lens Reflection */}
-          <path d="M48 48 Q 50 46 52 48" stroke="white" strokeWidth="0.5" strokeOpacity="0.4" fill="none" />
+          {/* Crystal Lens Reflection - Meticulous highlights */}
+          <path d="M46 46 Q 50 42 54 46" stroke="white" strokeWidth="0.8" strokeOpacity="0.5" fill="none" />
+          <circle cx="54" cy="54" r="1" fill="white" fillOpacity="0.3" />
         </motion.g>
       </motion.svg>
 
