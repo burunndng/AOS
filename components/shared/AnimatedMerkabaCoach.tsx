@@ -326,8 +326,7 @@ export default function AnimatedMerkabaCoach({
       // Execute the action
       await executeAction(easterEggDetection.action);
 
-      // Save conversations
-      await saveConversationHybrid(userId, 'user', chatMessage, false);
+      // Only save important conversations (with actions)
       await saveConversationHybrid(userId, 'coach', easterEggDetection.response, true, easterEggDetection.action.type, easterEggDetection.action.payload);
 
       return;
@@ -357,8 +356,7 @@ export default function AnimatedMerkabaCoach({
       // Execute action
       await executeAction(userIntent);
 
-      // Save conversations
-      await saveConversationHybrid(userId, 'user', chatMessage, false);
+      // Only save important conversations (with actions)
       await saveConversationHybrid(userId, 'coach', responseText, true, userIntent.type, userIntent.payload);
 
       return;
@@ -536,23 +534,17 @@ export default function AnimatedMerkabaCoach({
       // Execute action if found
       if (actionParse.hasAction && actionParse.action) {
         await executeAction(actionParse.action);
-      }
 
-      // Save conversation to Supabase
-      await saveConversationHybrid(
-        userId,
-        'user',
-        currentMessage,
-        false
-      );
-      await saveConversationHybrid(
-        userId,
-        'coach',
-        displayText,
-        actionParse.hasAction,
-        actionParse.action?.type,
-        actionParse.action?.payload
-      );
+        // Only save conversations with actions (not every chat message)
+        await saveConversationHybrid(
+          userId,
+          'coach',
+          displayText,
+          true,
+          actionParse.action.type,
+          actionParse.action.payload
+        );
+      }
 
       setAnimationState('speaking');
       setTimeout(() => setAnimationState('idle'), 2000);
@@ -597,14 +589,14 @@ export default function AnimatedMerkabaCoach({
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50">
         <AnimatePresence>
           {showSuggestionBadge && currentSuggestion && (
             <motion.div
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className="absolute bottom-full right-0 mb-3 w-64 bg-slate-800/95 backdrop-blur-md border border-accent/30 rounded-lg p-3 shadow-2xl"
+              className="absolute bottom-full right-0 mb-3 w-64 sm:w-72 max-w-[calc(100vw-2rem)] bg-slate-800/95 backdrop-blur-md border border-accent/30 rounded-lg p-3 shadow-2xl"
             >
               <div className="flex items-start gap-2">
                 <Sparkles size={14} className="text-accent flex-shrink-0 mt-0.5" />
@@ -654,10 +646,19 @@ export default function AnimatedMerkabaCoach({
         <motion.div
           ref={merkabaRef}
           onClick={() => setIsOpen(true)}
-          className="relative cursor-pointer touch-target"
+          className="relative cursor-pointer"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
-          style={{ width: '72px', height: '72px' }}
+          style={{
+            width: '64px',
+            height: '64px',
+            minWidth: '64px',
+            minHeight: '64px',
+            touchAction: 'manipulation' // Prevent zoom on double-tap
+          }}
+          aria-label="Open AI Coach"
+          role="button"
+          tabIndex={0}
         >
           {/* Merkaba Container */}
           <div className="absolute inset-0 flex items-center justify-center perspective-1000">
@@ -770,7 +771,7 @@ export default function AnimatedMerkabaCoach({
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 sm:max-w-md w-full h-[40vh] max-h-[500px] sm:h-[60vh] sm:rounded-lg rounded-t-2xl pb-safe bg-slate-900/70 backdrop-blur-md border border-accent/20 overflow-hidden flex flex-col z-50 shadow-2xl shadow-accent/10 animate-fade-in-up">
+    <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 sm:max-w-md w-full h-[50vh] max-h-[600px] sm:h-[65vh] sm:rounded-lg rounded-t-2xl pb-safe bg-slate-900/90 backdrop-blur-md border border-accent/20 overflow-hidden flex flex-col z-[60] shadow-2xl shadow-accent/10 animate-fade-in-up">
       <div className="bg-slate-900/50 p-3 sm:p-4 flex items-center justify-between gap-3 shadow-md border-b border-accent/20">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="relative w-6 h-6 flex-shrink-0">
@@ -833,15 +834,17 @@ export default function AnimatedMerkabaCoach({
           onChange={(e) => setChatMessage(e.target.value)}
           onKeyPress={(e) => e.key === 'Enter' && handleCoachMessage()}
           placeholder="Ask the coach..."
-          className="flex-1 bg-slate-800 text-slate-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent transition border border-slate-700"
+          className="flex-1 bg-slate-800 text-slate-100 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent transition border border-slate-700 min-h-[44px]"
+          style={{ fontSize: '16px' }}
           disabled={isLoading}
         />
         <button
           onClick={handleCoachMessage}
           disabled={isLoading}
-          className="bg-accent/80 text-white rounded-md px-2.5 sm:px-3 py-2 hover:bg-accent transition disabled:bg-slate-600 disabled:cursor-not-allowed flex-shrink-0 touch-target"
+          className="bg-accent/80 text-white rounded-md px-4 py-3 hover:bg-accent transition disabled:bg-slate-600 disabled:cursor-not-allowed flex-shrink-0 min-w-[48px] min-h-[48px] flex items-center justify-center touch-target"
+          aria-label="Send message"
         >
-          <Send size={16} />
+          <Send size={18} />
         </button>
       </div>
     </div>
