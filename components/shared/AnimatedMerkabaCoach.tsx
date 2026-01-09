@@ -629,12 +629,11 @@ export default function AnimatedMerkabaCoach({
                             { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
                             { icon: Sparkles, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
                           ].map((item, i) => (
-                            <button
-                              key={i}
-                              onClick={() => handleSendMessage(item.cmd)}
-                              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-900/40 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-800/60 transition-all group text-left"
-                            >
-                              <item.icon size={16} className="text-stone-500 group-hover:text-amber-500/80 transition-colors shrink-0" />
+                                                            <button
+                                                              key={i}
+                                                              onClick={() => handleSendMessage(item.cmd)}
+                                                              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-950/90 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-900 transition-all group text-left shadow-lg"
+                                                            >                              <item.icon size={16} className="text-stone-500 group-hover:text-amber-500/80 transition-colors shrink-0" />
                               <span className="text-xs text-stone-400 group-hover:text-stone-200 font-serif italic tracking-wide">{item.label}</span>
                             </button>
                           ))}

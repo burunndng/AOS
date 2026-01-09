@@ -667,7 +667,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               }
             }}
             placeholder="Type your message..."
-            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-3 py-2 text-base resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
             rows={2}
             disabled={isSending || isSaving}
           />

@@ -177,7 +177,7 @@ function extractKeganStage(keganInfo: string): string {
 
 /**
  * CoachyBoy system prompt (kept spicy, but no jailbreak / hidden-CoT instructions)
- *
+ * 
  * Note: we do NOT ask the model to output chain-of-thought. DeepSeek Thinking Mode
  * will provide reasoning in `reasoning_content` automatically (server-side),
  * while user only sees `content`.
@@ -359,7 +359,7 @@ export async function generateCoachResponse(
         onStreamChunk,
         {
           model: primaryModel,
-          maxTokens: 80,
+          maxTokens: 150,
           temperature: 1,
         }
       );
@@ -390,7 +390,7 @@ export async function generateCoachResponse(
           onStreamChunk,
           {
             model: fallbackConfig.fallbackModel,
-            maxTokens: 80,
+            maxTokens: 150,
             temperature: 1,
           }
         );
