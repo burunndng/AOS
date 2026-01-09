@@ -159,14 +159,17 @@ Phase 3 (design system migration for 31 wizards + 21 tabs) is a polish/consisten
 
 **Commit**: `90f2a07` - Fix wizard scrolling issues
 
-**Results**:
-- ✅ Close button always visible while scrolling
-- ✅ No content cutoff at top or bottom
-- ✅ Smooth scrolling on iOS with momentum
-- ✅ No horizontal scroll issues
-- ✅ Modal properly sized on all devices
+#### 7. Mobile UX: Sticky Headers & Dynamic Viewport Fixes
+- **Sticky Close Buttons**: Refactored Coach, BigMind, and IFS wizards to use true sticky headers (direct flex children) ensuring the "X" button is always visible on Android/mobile.
+- **Viewport Optimization**: Switched `vh` → `dvh` (Dynamic Viewport Height) across all major modals to prevent address bar occlusion.
+- **Edge-to-Edge Mobile**: Implemented `p-0` on small screens for wizards to maximize usable practice space.
+- **Backdrop Blur**: Added `backdrop-blur-md` to sticky headers for improved content separation during scroll.
+
+**Commit**: `00999cf` - Refine AI Coach proactivity
+**Commit**: [Next] - Sticky headers & dvh fixes
 
 ---
+
 
 ## 🚀 PREVIOUS: Build Stability & Environment Configuration
 

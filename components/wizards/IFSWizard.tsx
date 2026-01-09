@@ -685,19 +685,24 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   );
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
-        <header className="sticky top-0 z-10 p-4 border-b border-neutral-700 flex justify-between items-start bg-neutral-800">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
+      <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
+        <header className="p-4 border-b border-neutral-700 flex justify-between items-start bg-neutral-800/90 backdrop-blur-md">
           <div>
-            <h2 className="text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
-              <MerkabaIcon size={28} className="text-cyan-400" /> Internal Family Systems
+            <h2 className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
+              <MerkabaIcon size={28} className="text-cyan-400 shrink-0" /> <span className="truncate">IFS Session</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">Phase: {currentPhase.replace('_', ' ')}</p>
+            <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-widest">Phase: {currentPhase.replace('_', ' ')}</p>
           </div>
-          <button onClick={() => handleClose(session)} className="text-slate-500 hover:text-slate-300">
+          <button 
+            onClick={() => handleClose(session)} 
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            aria-label="Close"
+          >
             <X size={24} />
           </button>
         </header>
+
 
         <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {renderChat()}
