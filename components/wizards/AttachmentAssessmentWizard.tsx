@@ -109,7 +109,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     localStorage.removeItem('aura-draft-attachment');
 
     setCompletedSession(session);
-    onComplete(session);
+    // DON'T call onComplete yet - let user view results first
     handleCompleteWithRAG(session);
 
     // Mark insight as addressed in Intelligence Hub
@@ -118,6 +118,14 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     }
 
     setStep('results');
+  };
+
+  const handleClose = () => {
+    // Call onComplete when user is actually closing (after viewing results)
+    if (completedSession) {
+      onComplete(completedSession);
+    }
+    onClose();
   };
 
   const handleCompleteWithRAG = async (session: AttachmentAssessmentSession) => {
@@ -199,7 +207,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               <Heart className="text-red-500" size={32} />
               <h1 className="text-3xl font-bold text-slate-100">Attachment Assessment</h1>
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
               <X size={24} />
             </button>
           </div>
@@ -227,7 +235,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
           <div className="flex gap-3">
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition"
             >
               Cancel
@@ -255,7 +263,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             <div className="text-sm text-slate-400">
               Question {currentQuestion + 1} of {totalQuestions}
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
               <X size={24} />
             </button>
           </div>
@@ -346,7 +354,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
         <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 max-h-[90vh] overflow-y-auto my-auto">
           {/* Close Button */}
           <div className="flex justify-end">
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
               <X size={24} />
             </button>
           </div>
@@ -408,7 +416,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             </button>
 
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="w-full px-6 py-3 bg-neutral-800 border border-neutral-700 text-slate-200 rounded-lg font-semibold hover:border-neutral-600 transition"
             >
               View Recommended Practices
@@ -444,7 +452,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                 <p className="text-xs text-slate-500">AI-guided conversation about your patterns</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
               <X size={24} />
             </button>
           </div>
@@ -531,7 +539,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               Back to Results
             </button>
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition text-sm"
             >
               View Practices
