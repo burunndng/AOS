@@ -516,7 +516,7 @@ export default function BigMindProcessWizard({
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
       <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
+        <header className="sticky top-0 z-10 p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold font-mono tracking-tight text-amber-300">Big Mind Process</h2>
             <button
