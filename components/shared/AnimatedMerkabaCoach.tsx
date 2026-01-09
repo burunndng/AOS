@@ -519,7 +519,8 @@ export default function AnimatedMerkabaCoach({
   }
 
   return (
-    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85vh] sm:h-[700px] max-h-[85vh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} animate-fade-in-up overflow-hidden`}>
+    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85vh] sm:h-[700px] max-h-[85vh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} animate-fade-in-up overflow-hidden`} role="dialog" aria-labelledby="coach-dialog-title">
+      <h2 id="coach-dialog-title" className="sr-only">AI Practice Coach</h2>
       <div className="bg-neutral-900/50 p-4 flex items-center justify-between border-b border-stone-800/60">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-gradient-to-br from-neutral-800 to-neutral-900 border border-white/10 shadow-inner">
