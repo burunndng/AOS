@@ -614,7 +614,7 @@ export default function AnimatedMerkabaCoach({
               }}
             />
 
-            {/* 3D Merkaba SVG - Detailed Geometry */}
+            {/* 3D Merkaba SVG - Proper Interlocking Tetrahedrons */}
             <motion.svg
               width="100"
               height="100"
@@ -625,10 +625,11 @@ export default function AnimatedMerkabaCoach({
               }}
               animate={{
                 rotateZ: animationState === 'celebration' ? 360 : 0,
+                scale: animationState === 'speaking' ? [1, 1.05, 1] : 1,
               }}
               transition={{
-                duration: animationState === 'celebration' ? 2 : 20,
-                repeat: animationState === 'celebration' ? Infinity : 0,
+                duration: animationState === 'celebration' ? 2 : animationState === 'speaking' ? 1.5 : 20,
+                repeat: animationState === 'celebration' || animationState === 'speaking' ? Infinity : 0,
                 ease: 'linear',
               }}
             >
@@ -658,31 +659,60 @@ export default function AnimatedMerkabaCoach({
                 </filter>
               </defs>
 
-              {/* Upper Tetrahedron (Star of David upper) */}
-              <motion.polygon
-                points="50,10 15,68 85,68"
+              {/* UPWARD-POINTING TETRAHEDRON */}
+              {/* Front face */}
+              <motion.path
+                d="M50 15 L30 65 L70 65 Z"
                 fill="url(#merkaba-gradient-1)"
+                fillOpacity="0.15"
                 stroke={getModuleColors().primary}
-                strokeWidth="2"
+                strokeWidth="1.5"
                 filter="url(#glass-effect)"
                 animate={{
-                  opacity: animationState === 'speaking' ? [0.7, 1, 0.7] : 0.85,
+                  fillOpacity: animationState === 'speaking' ? [0.15, 0.25, 0.15] : 0.15,
                 }}
                 transition={{
                   duration: 1.5,
                   repeat: animationState === 'speaking' ? Infinity : 0,
                 }}
               />
+              {/* Left face */}
+              <path
+                d="M50 15 L30 65 L20 50 Z"
+                fill={getModuleColors().primary}
+                fillOpacity="0.08"
+                stroke={getModuleColors().primary}
+                strokeWidth="1.5"
+              />
+              {/* Right face */}
+              <path
+                d="M50 15 L70 65 L80 50 Z"
+                fill={getModuleColors().primary}
+                fillOpacity="0.12"
+                stroke={getModuleColors().primary}
+                strokeWidth="1.5"
+              />
+              {/* Edges */}
+              <path d="M50 15 L30 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L70 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M50 15 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M30 65 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              <path d="M70 65 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
+              {/* Horizontal connecting line */}
+              <path d="M20 50 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
 
-              {/* Lower Tetrahedron (Star of David lower) */}
-              <motion.polygon
-                points="50,90 15,32 85,32"
+              {/* DOWNWARD-POINTING TETRAHEDRON (interlocking) */}
+              {/* Front face */}
+              <motion.path
+                d="M50 85 L30 35 L70 35 Z"
                 fill="url(#merkaba-gradient-2)"
+                fillOpacity="0.15"
                 stroke={getModuleColors().secondary}
-                strokeWidth="2"
+                strokeWidth="1.5"
                 filter="url(#glass-effect)"
                 animate={{
-                  opacity: animationState === 'speaking' ? [1, 0.7, 1] : 0.75,
+                  fillOpacity: animationState === 'speaking' ? [0.25, 0.15, 0.25] : 0.15,
                 }}
                 transition={{
                   duration: 1.5,
@@ -690,41 +720,44 @@ export default function AnimatedMerkabaCoach({
                   delay: 0.75,
                 }}
               />
+              {/* Left face */}
+              <path
+                d="M50 85 L30 35 L20 50 Z"
+                fill={getModuleColors().secondary}
+                fillOpacity="0.08"
+                stroke={getModuleColors().secondary}
+                strokeWidth="1.5"
+              />
+              {/* Right face */}
+              <path
+                d="M50 85 L70 35 L80 50 Z"
+                fill={getModuleColors().secondary}
+                fillOpacity="0.12"
+                stroke={getModuleColors().secondary}
+                strokeWidth="1.5"
+              />
+              {/* Edges */}
+              <path d="M50 85 L30 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L70 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M50 85 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M30 35 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
+              <path d="M70 35 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
 
-              {/* Inner geometric details - connecting lines */}
-              <line x1="50" y1="10" x2="50" y2="90" stroke={getModuleColors().primary} strokeWidth="0.5" opacity="0.3" />
-              <line x1="15" y1="32" x2="85" y2="68" stroke={getModuleColors().secondary} strokeWidth="0.5" opacity="0.3" />
-              <line x1="85" y1="32" x2="15" y2="68" stroke={getModuleColors().primary} strokeWidth="0.5" opacity="0.3" />
-
-              {/* Center hexagon */}
-              <polygon
-                points="50,42 60,48 60,52 50,58 40,52 40,48"
-                fill="none"
+              {/* Base triangles - emphasize interlocking */}
+              <path
+                d="M30 35 L70 35 L30 65 Z"
                 stroke={getModuleColors().primary}
                 strokeWidth="1"
-                opacity="0.4"
-              />
-
-              {/* Center core */}
-              <circle
-                cx="50"
-                cy="50"
-                r="6"
-                fill={getModuleColors().primary}
-                opacity="0.4"
-                filter="url(#glass-effect)"
-              />
-
-              {/* Outer ring detail */}
-              <circle
-                cx="50"
-                cy="50"
-                r="28"
+                strokeOpacity="0.4"
                 fill="none"
+              />
+              <path
+                d="M70 35 L70 65 L30 65 Z"
                 stroke={getModuleColors().secondary}
-                strokeWidth="0.5"
-                opacity="0.2"
-                strokeDasharray="4,4"
+                strokeWidth="1"
+                strokeOpacity="0.4"
+                fill="none"
               />
             </motion.svg>
 
