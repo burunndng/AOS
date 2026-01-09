@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, X, Trash2, Sparkles, Bot } from 'lucide-react';
+import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice } from '../../types.ts';
 import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
@@ -39,7 +39,6 @@ interface AnimatedMerkabaCoachProps {
     practiceComplianceRate?: number;
   };
   currentTab?: string;
-  // Action callbacks
   onUnlockFlabbergaster?: () => void;
   onNavigateToTab?: (tabId: string) => void;
   onAddPractice?: (practice: AllPractice) => void;
@@ -70,17 +69,12 @@ export default function AnimatedMerkabaCoach({
   const [coachResponses, setCoachResponses] = useState<CoachMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
-  const [eyePosition, setEyePosition] = useState({ x: 0, y: 0 });
-  const [autonomousEyePosition, setAutonomousEyePosition] = useState({ x: 0, y: 0 });
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
-  const [isBlinking, setIsBlinking] = useState(false);
   const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const merkabaRef = useRef<HTMLDivElement>(null);
-  const blinkIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const eyeMovementIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -89,46 +83,17 @@ export default function AnimatedMerkabaCoach({
     }
   }, [coachResponses]);
 
-  // Blinking animation
+  // Clean up timeouts on unmount
   useEffect(() => {
-    const startBlinking = () => {
-      blinkIntervalRef.current = setInterval(() => {
-        setIsBlinking(true);
-        setTimeout(() => setIsBlinking(false), 150);
-      }, 3000 + Math.random() * 2000);
-    };
-
-    startBlinking();
     return () => {
-      if (blinkIntervalRef.current) clearInterval(blinkIntervalRef.current);
-    };
-  }, []);
-
-  // Autonomous eye movement - eyes look around constantly
-  useEffect(() => {
-    const moveEyes = () => {
-      eyeMovementIntervalRef.current = setInterval(() => {
-        // Random direction with constant movement
-        const angle = Math.random() * Math.PI * 2;
-        const distance = Math.random() * 7; // Max 7px movement
-        setAutonomousEyePosition({
-          x: Math.cos(angle) * distance,
-          y: Math.sin(angle) * distance,
-        });
-      }, 800 + Math.random() * 1200); // Every 0.8-2 seconds (more constant)
-    };
-
-    moveEyes();
-    return () => {
-      if (eyeMovementIntervalRef.current) clearInterval(eyeMovementIntervalRef.current);
+      if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
     };
   }, []);
 
   // Proactive Awareness System
   useEffect(() => {
-    // Check for intervention opportunities every 30 seconds
     const checkForInterventions = () => {
-      if (isOpen || showSuggestionBadge) return; // Don't interrupt if chat is open or suggestion already showing
+      if (isOpen || showSuggestionBadge) return;
 
       const timeOfDay = (() => {
         const hour = new Date().getHours();
@@ -154,18 +119,16 @@ export default function AnimatedMerkabaCoach({
           if (count > 0) acc[key as ModuleKey] = { name: mod.name, count };
           return acc;
         }, {} as Record<ModuleKey, { name: string; count: number }>),
-        sessionDuration: 0, // Could track this if needed
+        sessionDuration: 0,
         timeOfDay,
       };
 
       const intervention = coachAwarenessService.calculateInterventionScore(awarenessContext);
 
       if (intervention && intervention.score >= 70) {
-        // Show proactive suggestion
         showProactiveSuggestion(intervention.suggestedAction.message);
         coachAwarenessService.recordIntervention(intervention.suggestedAction.type, false);
 
-        // Set appropriate animation state
         if (intervention.suggestedAction.type === 'milestone_celebration') {
           triggerCelebration();
         } else if (intervention.suggestedAction.type === 'streak_alert') {
@@ -178,10 +141,7 @@ export default function AnimatedMerkabaCoach({
       }
     };
 
-    // Initial check after 10 seconds
     const initialTimeout = setTimeout(checkForInterventions, 10000);
-
-    // Then check every 30 seconds
     const intervalId = setInterval(checkForInterventions, 30000);
 
     return () => {
@@ -189,34 +149,6 @@ export default function AnimatedMerkabaCoach({
       clearInterval(intervalId);
     };
   }, [isOpen, showSuggestionBadge, currentTab, practiceStack, completedCount, completionRate, modules]);
-
-  // Eye tracking
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!merkabaRef.current || isOpen) return;
-
-      const rect = merkabaRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      const deltaX = e.clientX - centerX;
-      const deltaY = e.clientY - centerY;
-      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-
-      // Only track if within 300px
-      if (distance < 300) {
-        const maxOffset = 8;
-        const x = Math.max(-maxOffset, Math.min(maxOffset, deltaX / 20));
-        const y = Math.max(-maxOffset, Math.min(maxOffset, deltaY / 20));
-        setEyePosition({ x, y });
-      } else {
-        setEyePosition({ x: 0, y: 0 });
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [isOpen]);
 
   // Set animation state based on loading/speaking
   useEffect(() => {
@@ -243,7 +175,6 @@ export default function AnimatedMerkabaCoach({
     setShowSuggestionBadge(true);
     setAnimationState('alert');
 
-    // Auto-dismiss after 60 seconds
     if (suggestionTimeoutRef.current) clearTimeout(suggestionTimeoutRef.current);
     suggestionTimeoutRef.current = setTimeout(() => {
       setShowSuggestionBadge(false);
@@ -254,20 +185,8 @@ export default function AnimatedMerkabaCoach({
 
   const dismissSuggestion = (recordDismissal: boolean = true) => {
     if (recordDismissal && currentSuggestion) {
-      // Extract suggestion type from message (simple heuristic)
-      let suggestionType = 'unknown';
-      if (currentSuggestion.includes('stack') || currentSuggestion.includes('Shadow work') || currentSuggestion.includes('balance')) {
-        suggestionType = 'module_balance';
-      } else if (currentSuggestion.includes('streak')) {
-        suggestionType = 'streak_alert';
-      } else if (currentSuggestion.includes('hrs/week') || currentSuggestion.includes('time')) {
-        suggestionType = 'time_reality_check';
-      } else if (currentSuggestion.includes('days') && (currentSuggestion.includes('🎉') || currentSuggestion.includes('🔥'))) {
-        suggestionType = 'milestone_celebration';
-      }
-      coachAwarenessService.recordDismissal(suggestionType);
+      coachAwarenessService.recordDismissal('user_dismissed');
     }
-
     setShowSuggestionBadge(false);
     setCurrentSuggestion(null);
     setAnimationState('idle');
@@ -275,7 +194,6 @@ export default function AnimatedMerkabaCoach({
   };
 
   const executeAction = async (action: CoachAction) => {
-    // Log action execution
     await logAnalyticsEvent(userId, 'action_executed', {
       action_type: action.type,
       payload: action.payload,
@@ -285,143 +203,92 @@ export default function AnimatedMerkabaCoach({
       case 'UNLOCK_FLABBERGASTER':
         if (onUnlockFlabbergaster) {
           onUnlockFlabbergaster();
-          // Save unlock to database
-          await saveUnlock(userId, 'easter_egg', 'flabbergaster', 'conversation', {
-            triggered_by: 'keyword_detection',
-          });
-          // Trigger celebration
+          await saveUnlock(userId, 'easter_egg', 'flabbergaster', 'conversation', { triggered_by: 'keyword_detection' });
           triggerCelebration();
         }
         break;
-
       case 'NAVIGATE_TO_TAB':
-        if (onNavigateToTab && action.payload) {
-          onNavigateToTab(action.payload);
-        }
+        if (onNavigateToTab && action.payload) onNavigateToTab(action.payload);
         break;
-
       case 'ADD_PRACTICE':
         if (onAddPractice && action.payload) {
           const practice = Object.values(practices).flat().find(p => p.id === action.payload);
-          if (practice) {
-            onAddPractice(practice);
-          }
+          if (practice) onAddPractice(practice);
         }
         break;
-
       case 'OPEN_WIZARD':
-        if (onOpenWizard && action.payload) {
-          onOpenWizard(action.payload);
-        }
+        if (onOpenWizard && action.payload) onOpenWizard(action.payload);
         break;
-
       case 'SHOW_CELEBRATION':
         triggerCelebration();
         break;
-
-      default:
-        console.warn('[Coach] Unknown action type:', action.type);
     }
   };
 
   const handleCoachMessage = async () => {
     if (!chatMessage.trim() || isLoading) return;
 
-    // Check for easter egg keywords FIRST
-    const easterEggDetection = detectEasterEggKeyword(chatMessage);
-    if (easterEggDetection) {
-      // User mentioned easter egg keyword! Unlock immediately
-      const userMsg: CoachMessage = { role: 'user', text: chatMessage };
-      const coachMsg: CoachMessage = { role: 'coach', text: easterEggDetection.response };
-
-      setCoachResponses(prev => {
-        const pruned = prev.slice(-(MAX_COACH_MESSAGES - 2));
-        return [...pruned, userMsg, coachMsg];
-      });
-
-      setChatMessage('');
-
-      // Execute the action
-      await executeAction(easterEggDetection.action);
-
-      // Only save important conversations (with actions)
-      await saveConversationHybrid(userId, 'coach', easterEggDetection.response, true, easterEggDetection.action.type, easterEggDetection.action.payload);
-
-      return;
-    }
-
-    // Check for quick action intents (navigation, wizards)
-    const userIntent = detectUserIntent(chatMessage);
-    if (userIntent) {
-      // Execute action immediately and inform user
-      const actionMessages: Record<string, string> = {
-        'NAVIGATE_TO_TAB': `Taking you to ${userIntent.payload}...`,
-        'OPEN_WIZARD': `Opening ${userIntent.payload} wizard...`,
-      };
-
-      const responseText = actionMessages[userIntent.type] || 'On it!';
-
-      const userMsg: CoachMessage = { role: 'user', text: chatMessage };
-      const coachMsg: CoachMessage = { role: 'coach', text: responseText };
-
-      setCoachResponses(prev => {
-        const pruned = prev.slice(-(MAX_COACH_MESSAGES - 2));
-        return [...pruned, userMsg, coachMsg];
-      });
-
-      setChatMessage('');
-
-      // Execute action
-      await executeAction(userIntent);
-
-      // Only save important conversations (with actions)
-      await saveConversationHybrid(userId, 'coach', responseText, true, userIntent.type, userIntent.payload);
-
-      return;
-    }
-
-    // Regular AI response flow
     const userMsg: CoachMessage = { role: 'user', text: chatMessage };
 
-    setCoachResponses(prev => {
-      const pruned = prev.slice(-(MAX_COACH_MESSAGES - 1));
-      return [...pruned, userMsg];
-    });
+    // Easter Egg Check
+    const easterEggDetection = detectEasterEggKeyword(chatMessage);
+    if (easterEggDetection) {
+      const coachMsg: CoachMessage = { role: 'coach', text: easterEggDetection.response };
+      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 2)), userMsg, coachMsg]);
+      setChatMessage('');
+      await executeAction(easterEggDetection.action);
+      await saveConversationHybrid(userId, 'coach', easterEggDetection.response, true, easterEggDetection.action.type, easterEggDetection.action.payload);
+      return;
+    }
 
+    // Intent Check
+    const userIntent = detectUserIntent(chatMessage);
+    if (userIntent) {
+      const responseText = 'One moment...'; 
+      const coachMsg: CoachMessage = { role: 'coach', text: responseText };
+      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 2)), userMsg, coachMsg]);
+      setChatMessage('');
+      await executeAction(userIntent);
+      await saveConversationHybrid(userId, 'coach', responseText, true, userIntent.type, userIntent.payload);
+      return;
+    }
+
+    // Standard AI Flow
+    setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 1)), userMsg]);
+    
     const currentMessage = chatMessage;
     setChatMessage('');
     setIsLoading(true);
     setAnimationState('thinking');
 
     try {
-      const context: CoachContext = {
-        practiceStack: practiceStack.map(p => ({
-          id: p.id,
-          name: p.name,
-          module: 'isCustom' in p && p.isCustom ? p.module : undefined,
-        })),
-        completedCount,
-        completionRate,
-        timeCommitment: practiceStack.reduce((sum, p) => sum + p.timePerWeek, 0),
-        timeIndicator: 'Balanced',
-        modules: Object.entries(modules).reduce((acc, [key, mod]) => {
-          const count = practiceStack.filter(p => {
-            if ('isCustom' in p && p.isCustom) return p.module === key;
-            const practiceModule = (Object.keys(practices) as ModuleKey[]).find(mKey =>
-              practices[mKey].some(pr => pr.id === p.id)
-            );
-            return practiceModule === key;
-          }).length;
-          if (count > 0) acc[key] = { name: mod.name, count };
-          return acc;
-        }, {} as Record<string, { name: string; count: number }>),
-        practiceNotes,
-        dailyNotes,
-        userProfile,
-      };
+        const context: CoachContext = {
+            practiceStack: practiceStack.map(p => ({
+              id: p.id,
+              name: p.name,
+              module: 'isCustom' in p && p.isCustom ? p.module : undefined,
+            })),
+            completedCount,
+            completionRate,
+            timeCommitment: practiceStack.reduce((sum, p) => sum + p.timePerWeek, 0),
+            timeIndicator: 'Balanced',
+            modules: Object.entries(modules).reduce((acc, [key, mod]) => {
+              const count = practiceStack.filter(p => {
+                if ('isCustom' in p && p.isCustom) return p.module === key;
+                const practiceModule = (Object.keys(practices) as ModuleKey[]).find(mKey =>
+                  practices[mKey].some(pr => pr.id === p.id)
+                );
+                return practiceModule === key;
+              }).length;
+              acc[key] = { name: mod.name, count };
+              return acc;
+            }, {} as Record<string, { name: string; count: number }>),
+            practiceNotes,
+            dailyNotes,
+            userProfile,
+          };
 
       let streamedText = '';
-
       const result = await generateCoachResponse(
         context,
         currentMessage,
@@ -431,562 +298,338 @@ export default function AnimatedMerkabaCoach({
           setCoachResponses(prev => {
             if (prev.length === 0) return [{ role: 'coach', text: streamedText }];
             const lastMessage = prev[prev.length - 1];
-            if (lastMessage?.role === 'coach') {
-              return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
-            } else {
-              return [...prev, { role: 'coach', text: streamedText }];
-            }
+            if (lastMessage?.role === 'coach') return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
+            else return [...prev, { role: 'coach', text: streamedText }];
           });
-        }
+        },
+        useAlternatePrompt
       );
 
-      if (!result.success) throw new Error(result.error || 'Failed to generate response');
-
-      // Parse response for actions
+      if (!result.success) throw new Error(result.error || 'Failed');
+      
       const actionParse = parseCoachActions(result.text);
-      const displayText = actionParse.cleanedResponse;
-
       setCoachResponses(prev => {
         const withResponse = prev.map((msg, i) =>
           (i === prev.length - 1 && msg.role === 'coach')
-            ? { ...msg, text: displayText }
+            ? { ...msg, text: actionParse.cleanedResponse }
             : msg
         );
         return withResponse.slice(-MAX_COACH_MESSAGES);
       });
 
-      // Execute action if found
       if (actionParse.hasAction && actionParse.action) {
         await executeAction(actionParse.action);
-
-        // Only save conversations with actions (not every chat message)
-        await saveConversationHybrid(
-          userId,
-          'coach',
-          displayText,
-          true,
-          actionParse.action.type,
-          actionParse.action.payload
-        );
+        await saveConversationHybrid(userId, 'coach', actionParse.cleanedResponse, true, actionParse.action.type, actionParse.action.payload);
       }
 
       setAnimationState('speaking');
       setTimeout(() => setAnimationState('idle'), 2000);
     } catch (error) {
       console.error('Coach error:', error);
-      const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 1)), {
-        role: 'coach',
-        text: `Sorry, I'm having trouble connecting. ${errorMessage}`
-      }]);
+      setCoachResponses(prev => [...prev, { role: 'coach', text: "I'm having trouble connecting to the field right now." }]);
       setAnimationState('concerned');
-      setTimeout(() => setAnimationState('idle'), 2000);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const getModuleColors = () => {
-    // Cycle through AOS module colors for sophisticated look
-    const colors = [
-      { primary: '#22d3ee', secondary: '#0ea5e9', name: 'mind' }, // Cyan
-      { primary: '#c084fc', secondary: '#a855f7', name: 'shadow' }, // Purple
-      { primary: '#fb923c', secondary: '#f97316', name: 'body' }, // Orange
-      { primary: '#facc15', secondary: '#14b8a6', name: 'spirit' }, // Yellow
-    ];
-    const index = Math.floor(Date.now() / 3000) % colors.length;
-    return colors[index];
-  };
-
-  const getAnimationClass = () => {
-    switch (animationState) {
-      case 'thinking':
-        return 'animate-spin-slow';
-      case 'speaking':
-        return 'animate-pulse-gentle';
-      case 'alert':
-        return 'animate-bounce-subtle';
-      case 'celebration':
-        return 'animate-spin-fast';
-      case 'concerned':
-        return 'animate-pulse-slow';
-      default:
-        return 'animate-rotate-slow';
-    }
-  };
-
+  // Aesthetic Constants
+  const PRIMARY_COLOR = '#fb923c'; // Orange-400
+  const SECONDARY_COLOR = '#a855f7'; // Purple-500
+  
   if (!isOpen) {
     return (
-      <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
+      <div className="fixed bottom-24 right-4 sm:bottom-10 sm:right-10 z-50 flex items-end gap-4 pointer-events-none">
+        
+        {/* Modern Toast Suggestion */}
         <AnimatePresence>
           {showSuggestionBadge && currentSuggestion && (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className={`absolute bottom-full right-0 mb-3 w-64 sm:w-72 max-w-[calc(100vw-2rem)] ${effects.glassDark} border border-amber-500/30 rounded-xl p-4 ${effects.shadowLarge}`}
+              initial={{ opacity: 0, x: 20, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 20, scale: 0.95 }}
+              className={`pointer-events-auto max-w-[280px] ${effects.glassDark} border border-amber-500/30 rounded-2xl p-4 ${effects.shadowLarge} relative overflow-hidden group backdrop-blur-2xl`}
             >
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20 flex-shrink-0">
-                  <Sparkles size={14} className="text-amber-500" />
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 to-purple-500/5 opacity-50" />
+              
+              <div className="relative flex flex-col gap-2">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 mt-0.5 shrink-0 animate-pulse-slow">
+                    <Sparkles size={12} className="text-white" />
+                  </div>
+                  <p className={`${typography.bodySmall} font-medium text-stone-200 leading-relaxed`}>{currentSuggestion}</p>
                 </div>
-                <p className={`${typography.caption} text-stone-200 flex-1 leading-relaxed`}>{currentSuggestion}</p>
-                <button
-                  onClick={() => dismissSuggestion(true)}
-                  className="text-stone-500 hover:text-stone-100 transition-colors flex-shrink-0 p-1"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-              <div className="mt-3 flex gap-2">
-                <button
-                  onClick={() => {
-                    // Record as acknowledged (not dismissed)
-                    if (currentSuggestion) {
-                      let suggestionType = 'unknown';
-                      if (currentSuggestion.includes('stack') || currentSuggestion.includes('Shadow work') || currentSuggestion.includes('balance')) {
-                        suggestionType = 'module_balance';
-                      } else if (currentSuggestion.includes('streak')) {
-                        suggestionType = 'streak_alert';
-                      } else if (currentSuggestion.includes('hrs/week') || currentSuggestion.includes('time')) {
-                        suggestionType = 'time_reality_check';
-                      } else if (currentSuggestion.includes('days') && (currentSuggestion.includes('🎉') || currentSuggestion.includes('🔥'))) {
-                        suggestionType = 'milestone_celebration';
-                      }
-                      coachAwarenessService.recordIntervention(suggestionType, true); // Acknowledged
-                    }
-                    setIsOpen(true);
-                    dismissSuggestion(false); // Don't record dismissal
-                  }}
-                  className={`${buttonSystem.styles.primary} !min-h-[32px] !py-1 flex-1 text-xs rounded-lg`}
-                >
-                  Chat
-                </button>
-                <button
-                  onClick={() => dismissSuggestion(true)}
-                  className={`${buttonSystem.styles.secondary} !min-h-[32px] !py-1 flex-1 text-xs rounded-lg`}
-                >
-                  Dismiss
-                </button>
+                
+                <div className="flex gap-2 pl-9 mt-1">
+                  <button
+                    onClick={() => {
+                        setIsOpen(true);
+                        dismissSuggestion(false);
+                    }}
+                    className="text-[10px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 px-3 py-1.5 rounded-lg transition-colors border border-amber-500/20 uppercase tracking-widest font-bold"
+                  >
+                    Connect
+                  </button>
+                  <button
+                    onClick={() => dismissSuggestion(true)}
+                    className="text-[10px] text-stone-500 hover:text-stone-300 px-2 py-1.5 transition-colors uppercase tracking-widest font-medium"
+                  >
+                    Dismiss
+                  </button>
+                </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <motion.div
-          ref={merkabaRef}
+        {/* THE AI AVATAR */}
+        <motion.button
           onClick={() => setIsOpen(true)}
-          className="relative cursor-pointer"
-          whileHover={{ scale: 1.05 }}
+          className="pointer-events-auto relative group outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 rounded-full"
+          whileHover="hover"
           whileTap={{ scale: 0.95 }}
-          style={{
-            width: '130px',
-            height: '130px',
-            minWidth: '130px',
-            minHeight: '130px',
-            touchAction: 'manipulation' // Prevent zoom on double-tap
-          }}
-          aria-label="Open AI Coach"
-          role="button"
-          tabIndex={0}
+          aria-label="Open AI Assistant"
         >
-          {/* Sophisticated Merkaba with SVG */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            {/* Animated Glow Background */}
-            <motion.div
-              className="absolute inset-0"
-              animate={{
-                scale: animationState === 'celebration' ? [1, 1.4, 1] : [1, 1.15, 1],
-                opacity: [0.3, 0.6, 0.3],
-              }}
-              transition={{
-                duration: animationState === 'celebration' ? 1 : 3,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              style={{
-                background: `radial-gradient(circle, ${getModuleColors().primary}40 0%, transparent 70%)`,
-                filter: 'blur(20px)',
-              }}
-            />
+          {/* External Glow / Aura */}
+          <motion.div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: `radial-gradient(circle, ${PRIMARY_COLOR}30 0%, ${SECONDARY_COLOR}00 70%)`,
+              filter: 'blur(15px)',
+            }}
+            animate={{
+              scale: animationState === 'thinking' ? [1, 1.2, 1] : [1, 1.1, 1],
+              opacity: [0.5, 0.8, 0.5],
+            }}
+            transition={{
+              duration: animationState === 'thinking' ? 1 : 4,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
 
-            {/* 3D Merkaba SVG - Proper Interlocking Tetrahedrons */}
-            <motion.svg
-              width="120"
-              height="120"
-              viewBox="0 0 100 100"
-              className={`relative z-10 ${getAnimationClass()}`}
-              style={{
-                filter: `drop-shadow(0 0 20px ${getModuleColors().primary}80)`,
-              }}
-              animate={{
-                rotateZ: animationState === 'celebration' ? 360 : 0,
-                scale: animationState === 'speaking' ? [1, 1.05, 1] : 1,
-              }}
-              transition={{
-                duration: animationState === 'celebration' ? 2 : animationState === 'speaking' ? 1.5 : 20,
-                repeat: animationState === 'celebration' || animationState === 'speaking' ? Infinity : 0,
-                ease: 'linear',
-              }}
-            >
+          {/* SVG Container */}
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+            
+            {/* 3D Merkaba Wireframe */}
+            <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_8px_rgba(251,146,60,0.5)]">
               <defs>
-                <linearGradient id="merkaba-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.9" />
-                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.6" />
+                <linearGradient id="wireGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={PRIMARY_COLOR} stopOpacity="1" />
+                  <stop offset="100%" stopColor={SECONDARY_COLOR} stopOpacity="0.8" />
                 </linearGradient>
-                <linearGradient id="merkaba-gradient-2" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor={getModuleColors().secondary} stopOpacity="0.8" />
-                  <stop offset="100%" stopColor={getModuleColors().primary} stopOpacity="0.5" />
-                </linearGradient>
-                <linearGradient id="merkaba-gradient-3" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.4" />
-                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.2" />
-                </linearGradient>
-                <filter id="glass-effect">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
-                  <feOffset dx="0" dy="1" result="offsetblur" />
-                  <feComponentTransfer>
-                    <feFuncA type="linear" slope="0.3" />
-                  </feComponentTransfer>
-                  <feMerge>
-                    <feMergeNode />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
               </defs>
 
-              {/* UPWARD-POINTING TETRAHEDRON */}
-              <motion.path
-                d="M50 15 L30 65 L70 65 Z"
-                fill="url(#merkaba-gradient-1)"
-                fillOpacity="0.35"
-                stroke={getModuleColors().primary}
-                strokeWidth="2"
-                filter="url(#glass-effect)"
+              {/* Upward Tetrahedron - Counter Clockwise Rotation */}
+              <motion.g
+                style={{ transformOrigin: '50% 50%' }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+              >
+                <path
+                    d="M50 15 L80 65 L20 65 Z"
+                    fill="none"
+                    stroke="url(#wireGradient)"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                    className="opacity-90"
+                />
+                <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" stroke={PRIMARY_COLOR} strokeWidth="0.5" strokeOpacity="0.5" />
+              </motion.g>
+
+              {/* Downward Tetrahedron - Clockwise Rotation */}
+              <motion.g
+                style={{ transformOrigin: '50% 50%' }}
+                animate={{ rotate: -360 }}
+                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+              >
+                <path
+                    d="M50 85 L20 35 L80 35 Z"
+                    fill="none"
+                    stroke={SECONDARY_COLOR}
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                    className="opacity-80"
+                />
+                 <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" stroke={SECONDARY_COLOR} strokeWidth="0.5" strokeOpacity="0.5" />
+              </motion.g>
+            </svg>
+
+            {/* The "Sentient Core" (Singularity) */}
+            <motion.div
+                className="absolute w-4 h-4 rounded-full bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)] z-10"
                 animate={{
-                  fillOpacity: animationState === 'speaking' ? [0.35, 0.5, 0.35] : 0.35,
+                    scale: animationState === 'thinking' ? [0.8, 1.3, 0.8] : 
+                           animationState === 'speaking' ? [0.9, 1.1, 0.9] : [0.9, 1, 0.9],
+                    opacity: animationState === 'thinking' ? [0.8, 1, 0.8] : 0.9,
+                    boxShadow: animationState === 'thinking' ? 
+                      [`0 0 10px ${PRIMARY_COLOR}`, `0 0 25px ${PRIMARY_COLOR}`, `0 0 10px ${PRIMARY_COLOR}`] : 
+                      `0 0 15px rgba(255,255,255,0.8)`
                 }}
                 transition={{
-                  duration: 1.5,
-                  repeat: animationState === 'speaking' ? Infinity : 0,
+                    duration: animationState === 'thinking' ? 0.6 : 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
                 }}
-              />
-              <path
-                d="M50 15 L30 65 L20 50 Z"
-                fill={getModuleColors().primary}
-                fillOpacity="0.25"
-                stroke={getModuleColors().primary}
-                strokeWidth="2"
-              />
-              <path
-                d="M50 15 L70 65 L80 50 Z"
-                fill={getModuleColors().primary}
-                fillOpacity="0.3"
-                stroke={getModuleColors().primary}
-                strokeWidth="2"
-              />
-              <path d="M50 15 L30 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M50 15 L70 65" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M50 15 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M50 15 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M30 65 L20 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M70 65 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
-              <path d="M20 50 L80 50" stroke={getModuleColors().primary} strokeWidth="1.5" />
-
-              {/* DOWNWARD-POINTING TETRAHEDRON (interlocking) */}
-              <motion.path
-                d="M50 85 L30 35 L70 35 Z"
-                fill="url(#merkaba-gradient-2)"
-                fillOpacity="0.35"
-                stroke={getModuleColors().secondary}
-                strokeWidth="2"
-                filter="url(#glass-effect)"
-                animate={{
-                  fillOpacity: animationState === 'speaking' ? [0.5, 0.35, 0.5] : 0.35,
+            />
+            
+            {/* Interactive "Unlock" Ring on Hover */}
+            <motion.div
+                className="absolute inset-0 rounded-full border border-amber-500/30"
+                initial={{ scale: 0.8, opacity: 0 }}
+                variants={{
+                    hover: { scale: 1.1, opacity: 1 }
                 }}
-                transition={{
-                  duration: 1.5,
-                  repeat: animationState === 'speaking' ? Infinity : 0,
-                  delay: 0.75,
-                }}
-              />
-              <path
-                d="M50 85 L30 35 L20 50 Z"
-                fill={getModuleColors().secondary}
-                fillOpacity="0.25"
-                stroke={getModuleColors().secondary}
-                strokeWidth="2"
-              />
-              <path
-                d="M50 85 L70 35 L80 50 Z"
-                fill={getModuleColors().secondary}
-                fillOpacity="0.3"
-                stroke={getModuleColors().secondary}
-                strokeWidth="2"
-              />
-              <path d="M50 85 L30 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-              <path d="M50 85 L70 35" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-              <path d="M50 85 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-              <path d="M50 85 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-              <path d="M30 35 L20 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-              <path d="M70 35 L80 50" stroke={getModuleColors().secondary} strokeWidth="1.5" />
-
-              {/* Base triangles - emphasize interlocking */}
-              <path
-                d="M30 35 L70 35 L30 65 Z"
-                stroke={getModuleColors().primary}
-                strokeWidth="1"
-                strokeOpacity="0.4"
-                fill="none"
-              />
-              <path
-                d="M70 35 L70 65 L30 65 Z"
-                stroke={getModuleColors().secondary}
-                strokeWidth="1"
-                strokeOpacity="0.4"
-                fill="none"
-              />
-            </motion.svg>
-
-            {/* Particle Effects */}
-            {animationState === 'celebration' && (
-              <>
-                {[...Array(6)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    className="absolute w-1.5 h-1.5 rounded-full"
-                    style={{
-                      background: getModuleColors().primary,
-                      boxShadow: `0 0 8px ${getModuleColors().primary}`,
-                    }}
-                    initial={{ scale: 0, x: 0, y: 0 }}
-                    animate={{
-                      scale: [0, 1, 0],
-                      x: [0, Math.cos((i * Math.PI * 2) / 6) * 40],
-                      y: [0, Math.sin((i * Math.PI * 2) / 6) * 40],
-                      opacity: [1, 0],
-                    }}
-                    transition={{
-                      duration: 1.5,
-                      repeat: Infinity,
-                      delay: i * 0.1,
-                    }}
-                  />
-                ))}
-              </>
-            )}
-
-            {/* Googly Eyes 👀 */}
-            <div className="absolute inset-0 flex items-center justify-center gap-2 z-20 pointer-events-none">
-              {/* Left Eye */}
-              <motion.div
-                className="relative"
-                animate={{
-                  scaleY: isBlinking ? 0.1 : 1,
-                  y: isBlinking ? 1 : 0,
-                }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
-              >
-                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
-                }}>
-                  {animationState !== 'celebration' && (
-                    <motion.div
-                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
-                      style={{
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                      animate={{
-                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
-                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-                    >
-                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
-                    </motion.div>
-                  )}
-                  {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-xs">
-                      ✨
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-
-              {/* Right Eye */}
-              <motion.div
-                className="relative"
-                animate={{
-                  scaleY: isBlinking ? 0.1 : 1,
-                  y: isBlinking ? 1 : 0,
-                }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
-              >
-                <div className="relative w-4 h-4 bg-white rounded-full shadow-md" style={{
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
-                }}>
-                  {animationState !== 'celebration' && (
-                    <motion.div
-                      className="absolute w-2 h-2 bg-slate-900 rounded-full"
-                      style={{
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                      animate={{
-                        x: (eyePosition.x * 0.25) + autonomousEyePosition.x,
-                        y: (eyePosition.y * 0.25) + autonomousEyePosition.y,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-                    >
-                      <div className="absolute w-0.5 h-0.5 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
-                    </motion.div>
-                  )}
-                  {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-xs">
-                      ✨
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </div>
+                transition={{ duration: 0.3 }}
+            />
           </div>
-        </motion.div>
+        </motion.button>
       </div>
     );
   }
 
+  // OPEN STATE (CHAT WINDOW)
   return (
-    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[400px] sm:max-w-md w-full h-[85vh] sm:h-[650px] max-h-[85vh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] ${effects.glassCard} ${effects.shadowLarge} animate-fade-in-up border-stone-800`}>
+    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85vh] sm:h-[700px] max-h-[85vh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} animate-fade-in-up overflow-hidden`}>
+      
       {/* Header */}
-      <div className="bg-neutral-900/60 p-4 flex items-center justify-between border-b border-stone-800/60 backdrop-blur-md rounded-t-2xl">
+      <div className="bg-neutral-900/50 p-4 flex items-center justify-between border-b border-stone-800/60">
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 flex-shrink-0">
-            <svg width="40" height="40" viewBox="0 0 100 100" style={{
-              filter: `drop-shadow(0 0 8px ${getModuleColors().primary}40)`,
-            }}>
-              <polygon
-                points="50,15 20,65 80,65"
-                fill={getModuleColors().primary}
-                opacity="0.7"
-                stroke={getModuleColors().primary}
-                strokeWidth="2"
-              />
-              <polygon
-                points="50,85 20,35 80,35"
-                fill={getModuleColors().secondary}
-                opacity="0.6"
-                stroke={getModuleColors().secondary}
-                strokeWidth="2"
-              />
-            </svg>
+          <div className="relative w-8 h-8 flex items-center justify-center rounded-lg bg-gradient-to-br from-neutral-800 to-neutral-900 border border-white/10 shadow-inner">
+             <Bot size={18} className="text-stone-300 relative z-10" />
           </div>
           <div>
-            <h3 className={`${typography.h4} text-stone-200 tracking-wide`}>AI Architect</h3>
+            <h3 className={`${typography.h5} text-stone-100 font-serif tracking-wide`}>Construct</h3>
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] text-stone-400 uppercase tracking-wider font-medium">Online</span>
+              <span className={`w-1.5 h-1.5 rounded-full ${animationState === 'thinking' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-500'} `} />
+              <span className="text-[10px] text-stone-400 uppercase tracking-widest font-medium">
+                {animationState === 'thinking' ? 'Syncing...' : 'Field Active'}
+              </span>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            onClick={handleClearChat}
-            className="p-2 text-stone-400 hover:text-red-400 hover:bg-stone-800/50 rounded-lg transition-colors"
-            title="Clear Chat"
-          >
-            <Trash2 size={18} />
-          </button>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="p-2 text-stone-400 hover:text-stone-100 hover:bg-stone-800/50 rounded-lg transition-colors"
-          >
-            <X size={18} />
-          </button>
+            <button
+                onClick={handleClearChat}
+                className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5"
+                title="Clear Cache"
+            >
+                <Trash2 size={16} />
+            </button>
+            <button
+                onClick={() => setIsOpen(false)}
+                className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/10"
+            >
+                <X size={18} />
+            </button>
         </div>
       </div>
 
       {/* Chat Area */}
-      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-stone-800 scrollbar-track-transparent">
+      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-5 space-y-6 scrollbar-thin scrollbar-thumb-stone-800 scrollbar-track-transparent">
         {coachResponses.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center space-y-4 px-6 opacity-80">
-            <div className="w-16 h-16 rounded-full bg-stone-800/30 flex items-center justify-center border border-stone-700/30">
-              <Bot className="text-stone-500" size={32} />
+          <div className="flex flex-col items-center justify-center h-full text-center px-6 opacity-60 space-y-6">
+            <div className="w-20 h-20 relative">
+                 <motion.div 
+                    className="absolute inset-0 border border-stone-700/50 rounded-full"
+                    animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
+                    transition={{ duration: 4, repeat: Infinity }}
+                 />
+                 <motion.div 
+                    className="absolute inset-2 border border-stone-600/50 rounded-full"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                    style={{ borderStyle: 'dashed' }}
+                 />
+                 <div className="absolute inset-0 flex items-center justify-center">
+                    <Brain className="text-stone-500" size={24} />
+                 </div>
             </div>
             <div>
-              <p className={`${typography.body} text-stone-300 mb-1`}>Ready to deepen your practice?</p>
-              <p className={`${typography.caption} text-stone-500`}>Ask about your stack, blocks, or insights.</p>
+                <p className={`${typography.body} text-stone-300 mb-2`}>How can I support your practice?</p>
+                <p className={`${typography.caption} text-stone-500 max-w-[240px] leading-relaxed mx-auto`}>
+                    I can analyze your streaks, suggest shadow work, or guide you through the AQAL model.
+                </p>
             </div>
-            <div className="flex flex-wrap gap-2 justify-center max-w-xs">
-              {['Analyze my streaks', 'Suggest a shadow practice', 'Explain Jhana'].map((suggestion) => (
+
+            <div className="grid grid-cols-2 gap-2 w-full max-w-xs pt-4">
+              {[
+                { icon: Zap, label: 'Energy', cmd: 'Analyze my stack' },
+                { icon: Ghost, label: 'Shadow', cmd: 'Suggest a shadow practice' },
+                { icon: Heart, label: 'Deepen', cmd: 'How do I deepen Jhana?' },
+                { icon: Sparkles, label: 'Evolve', cmd: 'Give me a challenge' },
+              ].map((item, i) => (
                 <button
-                  key={suggestion}
-                  onClick={() => setChatMessage(suggestion)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-stone-800/50 border border-stone-700/50 text-stone-400 hover:border-amber-500/30 hover:text-amber-500/80 transition-all cursor-pointer"
+                  key={i}
+                  onClick={() => setChatMessage(item.cmd)}
+                  className="flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-stone-900/50 border border-stone-800 hover:border-stone-600 hover:bg-stone-800 transition-all group"
                 >
-                  {suggestion}
+                  <item.icon size={16} className="text-stone-500 group-hover:text-stone-200 transition-colors" />
+                  <span className="text-[10px] text-stone-400 group-hover:text-stone-300 uppercase tracking-widest font-bold">{item.label}</span>
                 </button>
               ))}
             </div>
+            
             <button
               onClick={() => setUseAlternatePrompt(!useAlternatePrompt)}
-              className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4"
+              className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4 font-bold"
             >
               {useAlternatePrompt ? 'Normal Mode' : 'Alternate Tuning'}
             </button>
           </div>
         )}
+        
         {coachResponses.map((msg, idx) => (
-          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}>
-            <div className={`
-              max-w-[85%] px-4 py-3 text-sm leading-relaxed shadow-sm
-              ${msg.role === 'user' 
-                ? 'bg-stone-800 text-stone-100 rounded-2xl rounded-tr-sm border border-stone-700/50' 
-                : 'bg-neutral-900/60 text-stone-300 rounded-2xl rounded-tl-sm border border-stone-800/50 backdrop-blur-sm'}
-            `}>
-              {msg.text}
-            </div>
-          </div>
-        ))}
-        {isLoading && (
-          <div className="flex justify-start animate-fade-in">
-            <div className="bg-neutral-900/60 border border-stone-800/50 rounded-2xl rounded-tl-sm px-4 py-3">
-              <div className="flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 bg-stone-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                <span className="w-1.5 h-1.5 bg-stone-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                <span className="w-1.5 h-1.5 bg-stone-500 rounded-full animate-bounce"></span>
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            key={idx} 
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div className={`max-w-[85%] ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
+              <div className={`
+                px-4 py-3 text-sm leading-relaxed shadow-sm
+                ${msg.role === 'user' 
+                  ? 'bg-stone-800/80 text-stone-100 rounded-2xl rounded-tr-sm border border-stone-700/50 backdrop-blur-sm' 
+                  : 'bg-transparent text-stone-300 border-l-2 border-stone-600 pl-4'}
+              `}>
+                {msg.text}
               </div>
+              {msg.role === 'coach' && <span className="text-[10px] text-stone-600 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
             </div>
+          </motion.div>
+        ))}
+        
+        {isLoading && (
+          <div className="flex justify-start pl-4 border-l-2 border-stone-700/50 py-2">
+             <div className="flex gap-1.5">
+                <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0 }} />
+                <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.2 }} />
+                <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.4 }} />
+             </div>
           </div>
         )}
       </div>
 
       {/* Input Area */}
       <div className="p-4 bg-neutral-900/80 backdrop-blur-xl border-t border-stone-800/60 rounded-b-2xl">
-        <div className="flex gap-2 relative">
+        <div className="relative flex items-center">
           <input
             type="text"
             value={chatMessage}
             onChange={(e) => setChatMessage(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleCoachMessage()}
-            placeholder="Type your message..."
-            className="flex-1 bg-stone-950/50 text-stone-200 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-stone-500/50 focus:border-stone-700/50 transition border border-stone-800/50 shadow-inner"
+            onKeyDown={(e) => e.key === 'Enter' && handleCoachMessage()}
+            placeholder="Input command..."
+            className="w-full bg-stone-950/50 text-stone-200 placeholder-stone-600 text-sm px-4 py-3.5 rounded-xl border border-stone-800 focus:border-stone-500 focus:ring-0 transition-all pr-12 font-mono"
             disabled={isLoading}
           />
           <button 
             onClick={handleCoachMessage} 
             disabled={isLoading || !chatMessage.trim()} 
-            className={`
-              ${buttonSystem.styles.primary}
-              !px-3 !py-2 rounded-xl flex items-center justify-center
-              disabled:opacity-50 disabled:cursor-not-allowed min-w-[48px]
-            `}
+            className="absolute right-2 p-2 bg-stone-800 hover:bg-stone-700 text-amber-500 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-stone-700 shadow-lg"
+            aria-label="Send"
           >
-            {!isLoading ? <Send size={18} /> : (
-              <div className="w-4 h-4 border-2 border-stone-400 border-t-transparent rounded-full animate-spin" />
-            )}
+            {isLoading ? <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" /> : <Send size={16} />}
           </button>
         </div>
       </div>
