@@ -1,9 +1,10 @@
 /**
- * Coach Database Service
- * Stores Coach conversations, unlock states, and analytics in Supabase
+ * Coach Database Service (Client-Side Only)
+ * Stores Coach conversations, unlock states, and analytics in localStorage
+ * Supabase integration is disabled as per user request to keep AI Coach data local.
  */
 
-import { supabase } from './supabaseClient';
+import { supabase } from './supabaseClient'; // Kept for types if needed, but not used for queries
 
 export interface CoachConversation {
   id?: string;
@@ -14,14 +15,14 @@ export interface CoachConversation {
   had_action: boolean;
   action_type?: string;
   action_payload?: any;
-  session_id?: string; // Optional: group conversations by session
+  session_id?: string;
 }
 
 export interface CoachUnlock {
   id?: string;
   user_id: string;
-  unlock_type: string; // 'flabbergaster', 'hidden_mode', 'achievement', etc.
-  unlock_key: string; // Specific identifier
+  unlock_type: string;
+  unlock_key: string;
   unlocked_at: string;
   unlocked_via: 'conversation' | 'manual' | 'milestone' | 'easter_egg';
   metadata?: any;
@@ -30,73 +31,26 @@ export interface CoachUnlock {
 export interface CoachAnalytics {
   id?: string;
   user_id: string;
-  event_type: string; // 'message_sent', 'action_executed', 'suggestion_shown', etc.
+  event_type: string;
   event_data?: any;
   timestamp: string;
 }
 
+const LOCAL_STORAGE_KEYS = {
+  HISTORY: (userId: string) => `aura-coach-history-${userId}`,
+  UNLOCKS: (userId: string) => `aura-coach-unlocks-${userId}`,
+  ANALYTICS: (userId: string) => `aura-coach-analytics-${userId}`,
+};
+
 /**
- * Initialize database tables (run once)
- * These should be created via Supabase migrations in production
+ * No-op for table initialization
  */
 export async function initializeCoachTables() {
-  // Note: In production, create these tables via Supabase migrations
-  // This is just for reference/documentation
-  const schema = `
-    -- Coach Conversations Table
-    CREATE TABLE IF NOT EXISTS coach_conversations (
-      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-      user_id TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('user', 'coach')),
-      message TEXT NOT NULL,
-      timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      had_action BOOLEAN DEFAULT FALSE,
-      action_type TEXT,
-      action_payload JSONB,
-      session_id TEXT,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_coach_conversations_user_id ON coach_conversations(user_id);
-    CREATE INDEX IF NOT EXISTS idx_coach_conversations_timestamp ON coach_conversations(timestamp DESC);
-    CREATE INDEX IF NOT EXISTS idx_coach_conversations_session ON coach_conversations(session_id);
-
-    -- Coach Unlocks Table
-    CREATE TABLE IF NOT EXISTS coach_unlocks (
-      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-      user_id TEXT NOT NULL,
-      unlock_type TEXT NOT NULL,
-      unlock_key TEXT NOT NULL,
-      unlocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      unlocked_via TEXT NOT NULL CHECK (unlocked_via IN ('conversation', 'manual', 'milestone', 'easter_egg')),
-      metadata JSONB,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      UNIQUE(user_id, unlock_key)
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_coach_unlocks_user_id ON coach_unlocks(user_id);
-    CREATE INDEX IF NOT EXISTS idx_coach_unlocks_type ON coach_unlocks(unlock_type);
-
-    -- Coach Analytics Table
-    CREATE TABLE IF NOT EXISTS coach_analytics (
-      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-      user_id TEXT NOT NULL,
-      event_type TEXT NOT NULL,
-      event_data JSONB,
-      timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_coach_analytics_user_id ON coach_analytics(user_id);
-    CREATE INDEX IF NOT EXISTS idx_coach_analytics_timestamp ON coach_analytics(timestamp DESC);
-    CREATE INDEX IF NOT EXISTS idx_coach_analytics_event_type ON coach_analytics(event_type);
-  `;
-
-  console.log('Coach database schema (run via Supabase migrations):', schema);
+  console.log('[CoachDB] Initialized in local-only mode.');
 }
 
 /**
- * Save a conversation message to Supabase
+ * Save a conversation message to LocalStorage
  */
 export async function saveConversation(
   userId: string,
@@ -108,36 +62,33 @@ export async function saveConversation(
   sessionId?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { data, error } = await supabase
-      .from('coach_conversations')
-      .insert([
-        {
-          user_id: userId,
-          role,
-          message,
-          timestamp: new Date().toISOString(),
-          had_action: hadAction,
-          action_type: actionType,
-          action_payload: actionPayload,
-          session_id: sessionId,
-        },
-      ])
-      .select();
+    const key = LOCAL_STORAGE_KEYS.HISTORY(userId);
+    const stored = localStorage.getItem(key);
+    const history = stored ? JSON.parse(stored) : [];
 
-    if (error) {
-      console.error('[CoachDB] Error saving conversation:', error);
-      return { success: false, error: error.message };
-    }
+    history.push({
+      user_id: userId,
+      role,
+      message,
+      timestamp: new Date().toISOString(),
+      had_action: hadAction,
+      action_type: actionType,
+      action_payload: actionPayload,
+      session_id: sessionId,
+    });
 
+    // Keep last 100 messages
+    const trimmed = history.slice(-100);
+    localStorage.setItem(key, JSON.stringify(trimmed));
     return { success: true };
   } catch (err) {
-    console.error('[CoachDB] Unexpected error saving conversation:', err);
+    console.error('[CoachDB] Error saving to localStorage:', err);
     return { success: false, error: String(err) };
   }
 }
 
 /**
- * Get conversation history for a user
+ * Get conversation history for a user from LocalStorage
  */
 export async function getConversationHistory(
   userId: string,
@@ -145,33 +96,23 @@ export async function getConversationHistory(
   sessionId?: string
 ): Promise<{ success: boolean; conversations: CoachConversation[]; error?: string }> {
   try {
-    let query = supabase
-      .from('coach_conversations')
-      .select('*')
-      .eq('user_id', userId)
-      .order('timestamp', { ascending: true })
-      .limit(limit);
+    const key = LOCAL_STORAGE_KEYS.HISTORY(userId);
+    const stored = localStorage.getItem(key);
+    let history = stored ? JSON.parse(stored) : [];
 
     if (sessionId) {
-      query = query.eq('session_id', sessionId);
+      history = history.filter((m: any) => m.session_id === sessionId);
     }
 
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('[CoachDB] Error fetching conversation history:', error);
-      return { success: false, conversations: [], error: error.message };
-    }
-
-    return { success: true, conversations: data || [] };
+    return { success: true, conversations: history.slice(-limit) };
   } catch (err) {
-    console.error('[CoachDB] Unexpected error fetching conversation history:', err);
+    console.error('[CoachDB] Error reading history from localStorage:', err);
     return { success: false, conversations: [], error: String(err) };
   }
 }
 
 /**
- * Save an unlock event
+ * Save an unlock event to LocalStorage
  */
 export async function saveUnlock(
   userId: string,
@@ -181,97 +122,68 @@ export async function saveUnlock(
   metadata?: any
 ): Promise<{ success: boolean; error?: string; alreadyUnlocked?: boolean }> {
   try {
-    // Check if already unlocked
-    const { data: existing, error: checkError } = await supabase
-      .from('coach_unlocks')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('unlock_key', unlockKey)
-      .single();
+    const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
+    const stored = localStorage.getItem(key);
+    const unlocks = stored ? JSON.parse(stored) : [];
 
-    if (existing) {
+    if (unlocks.find((u: any) => u.unlock_key === unlockKey)) {
       return { success: true, alreadyUnlocked: true };
     }
 
-    const { data, error } = await supabase
-      .from('coach_unlocks')
-      .insert([
-        {
-          user_id: userId,
-          unlock_type: unlockType,
-          unlock_key: unlockKey,
-          unlocked_at: new Date().toISOString(),
-          unlocked_via: unlockedVia,
-          metadata,
-        },
-      ])
-      .select();
+    unlocks.push({
+      user_id: userId,
+      unlock_type: unlockType,
+      unlock_key: unlockKey,
+      unlocked_at: new Date().toISOString(),
+      unlocked_via: unlockedVia,
+      metadata,
+    });
 
-    if (error) {
-      console.error('[CoachDB] Error saving unlock:', error);
-      return { success: false, error: error.message };
-    }
-
+    localStorage.setItem(key, JSON.stringify(unlocks));
     return { success: true, alreadyUnlocked: false };
   } catch (err) {
-    console.error('[CoachDB] Unexpected error saving unlock:', err);
+    console.error('[CoachDB] Error saving unlock to localStorage:', err);
     return { success: false, error: String(err) };
   }
 }
 
 /**
- * Check if user has an unlock
+ * Check if user has an unlock in LocalStorage
  */
 export async function hasUnlock(
   userId: string,
   unlockKey: string
 ): Promise<{ hasUnlock: boolean; unlock?: CoachUnlock }> {
   try {
-    const { data, error } = await supabase
-      .from('coach_unlocks')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('unlock_key', unlockKey)
-      .single();
+    const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
+    const stored = localStorage.getItem(key);
+    const unlocks = stored ? JSON.parse(stored) : [];
+    const unlock = unlocks.find((u: any) => u.unlock_key === unlockKey);
 
-    if (error || !data) {
-      return { hasUnlock: false };
-    }
-
-    return { hasUnlock: true, unlock: data };
+    return { hasUnlock: !!unlock, unlock };
   } catch (err) {
-    console.error('[CoachDB] Error checking unlock:', err);
     return { hasUnlock: false };
   }
 }
 
 /**
- * Get all unlocks for a user
+ * Get all unlocks for a user from LocalStorage
  */
 export async function getUserUnlocks(
   userId: string
 ): Promise<{ success: boolean; unlocks: CoachUnlock[]; error?: string }> {
   try {
-    const { data, error } = await supabase
-      .from('coach_unlocks')
-      .select('*')
-      .eq('user_id', userId)
-      .order('unlocked_at', { ascending: false });
-
-    if (error) {
-      console.error('[CoachDB] Error fetching unlocks:', error);
-      return { success: false, unlocks: [], error: error.message };
-    }
-
-    return { success: true, unlocks: data || [] };
+    const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
+    const stored = localStorage.getItem(key);
+    const unlocks = stored ? JSON.parse(stored) : [];
+    return { success: true, unlocks };
   } catch (err) {
-    console.error('[CoachDB] Unexpected error fetching unlocks:', err);
     return { success: false, unlocks: [], error: String(err) };
   }
 }
 
 /**
- * Log an analytics event
+ * Log an analytics event to LocalStorage
  */
 export async function logAnalyticsEvent(
   userId: string,
@@ -279,35 +191,32 @@ export async function logAnalyticsEvent(
   eventData?: any
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { error } = await supabase
-      .from('coach_analytics')
-      .insert([
-        {
-          user_id: userId,
-          event_type: eventType,
-          event_data: eventData,
-          timestamp: new Date().toISOString(),
-        },
-      ]);
+    const key = LOCAL_STORAGE_KEYS.ANALYTICS(userId);
+    const stored = localStorage.getItem(key);
+    const analytics = stored ? JSON.parse(stored) : [];
 
-    if (error) {
-      console.error('[CoachDB] Error logging analytics:', error);
-      return { success: false, error: error.message };
-    }
+    analytics.push({
+      user_id: userId,
+      event_type: eventType,
+      event_data: eventData,
+      timestamp: new Date().toISOString(),
+    });
 
+    // Keep last 200 events
+    const trimmed = analytics.slice(-200);
+    localStorage.setItem(key, JSON.stringify(trimmed));
     return { success: true };
   } catch (err) {
-    console.error('[CoachDB] Unexpected error logging analytics:', err);
+    console.error('[CoachDB] Error saving analytics to localStorage:', err);
     return { success: false, error: String(err) };
   }
 }
 
 /**
- * Get analytics summary for a user
+ * Get analytics summary from LocalStorage
  */
 export async function getAnalyticsSummary(
-  userId: string,
-  since?: Date
+  userId: string
 ): Promise<{
   success: boolean;
   summary: {
@@ -319,101 +228,44 @@ export async function getAnalyticsSummary(
   error?: string;
 }> {
   try {
-    // Total messages
-    let messagesQuery = supabase
-      .from('coach_conversations')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
+    const histKey = LOCAL_STORAGE_KEYS.HISTORY(userId);
+    const unlockKey = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
+    const analyticKey = LOCAL_STORAGE_KEYS.ANALYTICS(userId);
 
-    if (since) {
-      messagesQuery = messagesQuery.gte('timestamp', since.toISOString());
-    }
+    const history = JSON.parse(localStorage.getItem(histKey) || '[]');
+    const unlocks = JSON.parse(localStorage.getItem(unlockKey) || '[]');
+    const events = JSON.parse(localStorage.getItem(analyticKey) || '[]');
 
-    const { count: totalMessages } = await messagesQuery;
-
-    // Total actions
-    const { count: totalActions } = await supabase
-      .from('coach_conversations')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('had_action', true);
-
-    // Total unlocks
-    const { count: totalUnlocks } = await supabase
-      .from('coach_unlocks')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
-
-    // Common event types
-    const { data: events } = await supabase
-      .from('coach_analytics')
-      .select('event_type')
-      .eq('user_id', userId);
-
-    const eventCounts = (events || []).reduce((acc, event) => {
+    const eventCounts = (events || []).reduce((acc: any, event: any) => {
       acc[event.event_type] = (acc[event.event_type] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
 
     const commonEventTypes = Object.entries(eventCounts)
-      .map(([event_type, count]) => ({ event_type, count }))
+      .map(([event_type, count]) => ({ event_type, count: count as number }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
     return {
       success: true,
       summary: {
-        totalMessages: totalMessages || 0,
-        totalActions: totalActions || 0,
-        totalUnlocks: totalUnlocks || 0,
+        totalMessages: history.length,
+        totalActions: history.filter((m: any) => m.had_action).length,
+        totalUnlocks: unlocks.length,
         commonEventTypes,
       },
     };
   } catch (err) {
-    console.error('[CoachDB] Error getting analytics summary:', err);
     return {
       success: false,
-      summary: {
-        totalMessages: 0,
-        totalActions: 0,
-        totalUnlocks: 0,
-        commonEventTypes: [],
-      },
+      summary: { totalMessages: 0, totalActions: 0, totalUnlocks: 0, commonEventTypes: [] },
       error: String(err),
     };
   }
 }
 
 /**
- * Fallback: Store in localStorage if Supabase unavailable
- */
-export function saveConversationLocal(
-  userId: string,
-  role: 'user' | 'coach',
-  message: string
-): void {
-  try {
-    const key = `aura-coach-history-${userId}`;
-    const stored = localStorage.getItem(key);
-    const history = stored ? JSON.parse(stored) : [];
-
-    history.push({
-      role,
-      message,
-      timestamp: new Date().toISOString(),
-    });
-
-    // Keep only last 100 messages
-    const trimmed = history.slice(-100);
-    localStorage.setItem(key, JSON.stringify(trimmed));
-  } catch (err) {
-    console.error('[CoachDB] Error saving to localStorage:', err);
-  }
-}
-
-/**
  * Hybrid save: Only use localStorage for conversations as per user request.
- * Supabase logging for conversations is disabled.
  */
 export async function saveConversationHybrid(
   userId: string,
@@ -423,6 +275,5 @@ export async function saveConversationHybrid(
   actionType?: string,
   actionPayload?: any
 ): Promise<void> {
-  // Supabase logging disabled for conversations
-  saveConversationLocal(userId, role, message);
+  await saveConversation(userId, role, message, !!hadAction, actionType, actionPayload);
 }
