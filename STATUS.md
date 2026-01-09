@@ -95,6 +95,32 @@ Phase 3 (design system migration for 31 wizards + 21 tabs) is a polish/consisten
 
 **Decision**: Phase 3 deferred - Mobile functionality now 100% working. Design system migration can be incremental.
 
+#### Bonus Fix: Wizard Scrolling Issues (Jan 9, 2026)
+
+**Problem Reported**: Users reported weird scrolling behavior and unable to see close button (X) when scrolling in wizards
+- Content cutoff at top/bottom
+- Close button hidden while scrolling
+- Scrolling behavior jumpy/inconsistent
+
+**Root Cause**: The `max-h-[90dvh]` combined with fixed header caused scroll issues on certain screen sizes/devices
+
+**Fix Applied**:
+- Changed `h-[90dvh]` → `max-h-[90dvh]` - Modal shrinks to fit content properly
+- Made header **sticky** with `sticky top-0 z-10` - Close button always visible while scrolling
+- Made progress bar **sticky** with `sticky top-12 z-10` - Stays with header
+- Made header slot **sticky** with `sticky top-16 z-10` - Context banners stay visible
+- Added `-webkit-overflow-scrolling: touch` for iOS momentum scrolling
+- Added `overflow-x-hidden` to prevent horizontal scrolling
+
+**Commit**: `90f2a07` - Fix wizard scrolling issues
+
+**Results**:
+- ✅ Close button always visible while scrolling
+- ✅ No content cutoff at top or bottom
+- ✅ Smooth scrolling on iOS with momentum
+- ✅ No horizontal scroll issues
+- ✅ Modal properly sized on all devices
+
 ---
 
 ## 🚀 PREVIOUS: Build Stability & Environment Configuration
