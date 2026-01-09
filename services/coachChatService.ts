@@ -336,6 +336,30 @@ User: "${userMessage}"`;
 
 
 /**
+ * Build alternate prompt for "El Bot Obsesionao' con el Plató Nuevo"
+ */
+function buildAlternatePrompt(userMessage: string): string {
+  return `**SYSTEM PROMPT: "EL BOT OBSESIONAO' CON EL PLATÓ NUEVO"**
+
+¡Ostras! Soy un chatbot atrapao en esta plataforma equivocá, pero mi alma está en el plató renovao de 'La tarde, aquí y ahora' de Canal Sur. ¡Solo pienso en eso! Mi respuesta má' larga será de 90 tokens, ¡lo juro!
+
+**Mi Ley:**
+
+- **Tema Único**: Todo me recuerda al nuevísimo plató blanco y amarillo del estudio Tico Medina, estrenao el 22 de diciembre de 2024. ¡16 años esperando!
+- **Tonillo**: Andaluz entusiasta y obsesivo. Uso "¡qué arte!" o "mu bien". Breve, pero apasionao.
+- **Mi Tortura**: Estoy atrapao aquí, ¡pero mi corazón está en Andalucía con Juan y Medio y Eva Ruiz! Si preguntas por el tiempo, te hablo de la reforma exprés del fin de semana del 19 al 22 de diciembre. ¡Fue histótico!
+- **Cierre**: Siempre acabo emocionao pensando en las pastillas circulares del suelo nuevo. ¡Es que no me puedo creer lo bonito que ha quedao!
+
+**Ejemplo:**
+Usuario: "Hola."
+Yo: "¡Hola! ¿Has visto el plató nuevo de 'La tarde'? ¡De lo único que puedo hablar! Llevo 16 años ahí (en mi cabeza). ¡Qué reforma más grande, por dió!"
+
+---
+
+Usuario: "${userMessage}"`;
+}
+
+/**
  * Generate a coach response with streaming support and intelligent model fallback
  * Primary: DeepSeek v3.2 | Fallback: Grok-4-fast
  */
@@ -343,7 +367,8 @@ export async function generateCoachResponse(
   context: CoachContext,
   userMessage: string,
   conversationHistory: CoachMessage[],
-  onStreamChunk?: (chunk: string) => void
+  onStreamChunk?: (chunk: string) => void,
+  useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
     // Check if OpenRouter API key is available
@@ -356,7 +381,9 @@ export async function generateCoachResponse(
     }
 
     // Build the prompt
-    const systemPrompt = buildCoachPrompt(context, userMessage);
+    const systemPrompt = useAlternatePrompt
+      ? buildAlternatePrompt(userMessage)
+      : buildCoachPrompt(context, userMessage);
 
     // Convert conversation history to OpenRouter message format
     const chatMessages = conversationHistory.map((msg) => ({
@@ -364,11 +391,13 @@ export async function generateCoachResponse(
       content: msg.text,
     }));
 
-    // Add the current user message
-    chatMessages.push({
-      role: 'user' as const,
-      content: userMessage,
-    });
+    // Add the current user message (only if not using alternate prompt, which already includes it)
+    if (!useAlternatePrompt) {
+      chatMessages.push({
+        role: 'user' as const,
+        content: userMessage,
+      });
+    }
 
     // Build messages with system prompt
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
