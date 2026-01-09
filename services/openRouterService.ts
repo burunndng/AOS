@@ -3,10 +3,10 @@ import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAt
 import { getOpenRouterClient } from './apiClientFactory';
 import { validatePromptSafety } from '../lib/promptSafetyValidator';
 
-// Default model for IntegralBodyArchitect
-export const DEFAULT_MODEL = 'qwen/qwen3-235b-a22b-2507';
+// Default model - Qwen3-30b fast (optimized for low latency)
+export const DEFAULT_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
 
-// Fast Qwen model optimized for low latency
+// Fast Qwen model optimized for low latency (alias for consistency)
 export const QWEN_FAST_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
 
 // Default DeepSeek model (kept for backward compatibility)

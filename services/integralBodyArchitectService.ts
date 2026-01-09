@@ -26,9 +26,9 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Qwen 2.5 72B Instruct via OpenRouter first
+  // Try Grok 4.1 Fast via OpenRouter first (per user requirement)
   try {
-    console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
+    console.log('[IntegralArchitect] Trying Grok 4.1 Fast (primary):', PRIMARY_MODEL);
 
     const messages: OpenRouterMessage[] = buildMessagesWithSystem(
       'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -36,28 +36,24 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
     );
 
     const response = await generateOpenRouterResponse(messages, undefined, {
-      model: QWEN_FAST_MODEL,
+      model: PRIMARY_MODEL,
       maxTokens: 16000,
-      temperature: 0.7,
-      provider: {
-        quantizations: ['fp8'],
-        sort: 'latency'
-      }
+      temperature: 0.7
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'Qwen API call failed');
+      throw new Error(response.error || 'Grok API call failed');
     }
 
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Qwen response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Grok response received, length:', jsonText.length);
 
-  } catch (qwenError) {
-    console.warn('[IntegralArchitect] ⚠️ Qwen failed, falling back to Grok:', qwenError instanceof Error ? qwenError.message : qwenError);
+  } catch (grokError) {
+    console.warn('[IntegralArchitect] ⚠️ Grok failed, falling back to Qwen:', grokError instanceof Error ? grokError.message : grokError);
 
-    // Fallback to Grok via OpenRouter
+    // Fallback to Qwen via OpenRouter
     try {
-      console.log('[IntegralArchitect] Trying Grok fallback model');
+      console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
 
       const messages: OpenRouterMessage[] = buildMessagesWithSystem(
         'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -65,21 +61,25 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       );
 
       const response = await generateOpenRouterResponse(messages, undefined, {
-        model: 'x-ai/grok-4.1-fast',
+        model: QWEN_FAST_MODEL,
         maxTokens: 16000,
-        temperature: 0.7
+        temperature: 0.7,
+        provider: {
+          quantizations: ['fp8'],
+          sort: 'latency'
+        }
       });
 
       if (!response.success) {
-        throw new Error(response.error || 'Grok API call failed');
+        throw new Error(response.error || 'Qwen API call failed');
       }
 
       jsonText = response.text.trim();
-      console.log('[IntegralArchitect] ✅ Grok fallback response received, length:', jsonText.length);
+      console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
 
-    } catch (grokError) {
-      console.error('[IntegralArchitect] ❌ Both Qwen and Grok failed');
-      throw new Error(`Failed to generate plan with both models: Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}, Grok error: ${grokError instanceof Error ? grokError.message : grokError}`);
+    } catch (qwenError) {
+      console.error('[IntegralArchitect] ❌ Both Grok and Qwen failed');
+      throw new Error(`Failed to generate plan with both models: Grok error: ${grokError instanceof Error ? grokError.message : grokError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
     }
   }
 
