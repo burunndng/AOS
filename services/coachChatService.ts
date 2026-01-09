@@ -1,15 +1,19 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: DeepSeek v3.2
- * Fallback Model: Grok-4-fast
+ * Primary Model: DeepSeek v3.2 (Thinking Mode enabled)
+ * Fallback Model: Grok-4.1-fast
  */
 
 import {
   generateOpenRouterResponse,
   buildMessagesWithSystem,
 } from './openRouterService';
-import { getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import {
+  getFallbackModel,
+  shouldUseFallback,
+  logFallbackAttempt,
+} from '../utils/modelFallback';
 import { validatePromptSafety } from '../lib/promptSafetyValidator';
 
 export interface CoachMessage {
@@ -73,7 +77,7 @@ export interface CoachContext {
     preferredIntensity: 'low' | 'moderate' | 'high' | 'variable';
     recurringPatterns?: string[];
     commonBlockers?: string[];
-    practiceComplianceRate?: number;
+    practiceComplianceRate?: number; // 0..1
   };
   appStructure?: AppStructure;
 }
@@ -84,19 +88,33 @@ interface ChatResponse {
   error?: string;
 }
 
+// Minimal shape if your OpenRouter wrapper returns extra fields (DeepSeek thinking mode)
+type MaybeDeepSeekThinkingMessage = {
+  reasoning_content?: string;
+};
+
+function isBrowser(): boolean {
+  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+}
+
 /**
  * Get recent insights from localStorage
  */
 function getRecentInsights(): any[] {
   try {
-    const stored = localStorage.getItem('integratedInsights');
+    if (!isBrowser()) return [];
+    const stored = window.localStorage.getItem('integratedInsights');
     if (!stored) return [];
     const insights = JSON.parse(stored);
-    // Return last 3 insights sorted by date
     return Array.isArray(insights)
-      ? insights.sort((a: any, b: any) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()).slice(0, 3)
+      ? insights
+          .sort(
+            (a: any, b: any) =>
+              new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()
+          )
+          .slice(0, 3)
       : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -106,22 +124,22 @@ function getRecentInsights(): any[] {
  */
 function getKeganStageInfo(): string {
   try {
-    const stored = localStorage.getItem('historyKegan');
+    if (!isBrowser()) return '';
+    const stored = window.localStorage.getItem('historyKegan');
     if (!stored) return '';
     const history = JSON.parse(stored);
     if (!Array.isArray(history) || history.length === 0) return '';
     const latest = history[history.length - 1];
     if (!latest?.report?.centerOfGravity) return '';
     return `Developmental stage: ${latest.report.centerOfGravity}. `;
-  } catch (e) {
+  } catch {
     return '';
   }
 }
 
-/**
- * Calculate stack balance (body/mind/spirit/shadow percentages)
- */
-function calculateStackBalance(modules: Record<string, { name: string; count: number }>): string {
+function calculateStackBalance(
+  modules: Record<string, { name: string; count: number }>
+): string {
   const counts = {
     body: modules.body?.count || 0,
     mind: modules.mind?.count || 0,
@@ -131,133 +149,97 @@ function calculateStackBalance(modules: Record<string, { name: string; count: nu
   const total = counts.body + counts.mind + counts.spirit + counts.shadow;
   if (total === 0) return 'Stack balance: No practices selected yet.';
 
-  return `Stack balance: Body ${((counts.body / total) * 100).toFixed(0)}% | Mind ${((counts.mind / total) * 100).toFixed(0)}% | Spirit ${((counts.spirit / total) * 100).toFixed(0)}% | Shadow ${((counts.shadow / total) * 100).toFixed(0)}%.`;
+  return `Stack balance: Body ${((counts.body / total) * 100).toFixed(0)}% | Mind ${(
+    (counts.mind / total) *
+    100
+  ).toFixed(0)}% | Spirit ${((counts.spirit / total) * 100).toFixed(0)}% | Shadow ${(
+    (counts.shadow / total) *
+    100
+  ).toFixed(0)}%.`;
 }
 
-/**
- * Build comprehensive Integral Theory context
- */
-function buildIntegralTheoryContext(): string {
-  return `
-INTEGRAL THEORY FRAMEWORKS:
-- AQAL (All Quadrants, All Levels): I-space (individual consciousness), We-space (collective values), It-space (objective reality), Its-space (systems/structures)
-- Kegan Stages: Socialized Mind → Self-Authoring → Self-Transforming (developmental capacities)
-- 8 Zones of Knowing: Subjective experience, psychological structures, neurobiology, objective data, cultural meaning, social norms, system dynamics, macro structures
-- Leary's 8 Circuits: Survival, emotional-territorial, semantic, bonding, somatic, metaprogramming, archetypal, non-dual
-- IFS (Internal Family Systems): Multiple parts/sub-personalities, Self as leader, exiles, managers, firefighters
-- Bioenergetics: Character structures held in the body (Schizoid, Oral, Rigid, Masochistic, Psychopathic patterns)`;
-}
-
-/**
- * Build recent insights context
- */
 function buildInsightsContext(insights: any[]): string {
-  if (insights.length === 0) return 'Recent insights: None yet. Insights emerge from doing wizards (shadow work, mind tools, body practices, etc.).';
+  if (insights.length === 0)
+    return 'Recent insights: None yet. Insights emerge from doing wizards (shadow work, mind tools, body practices, etc.).';
 
-  const insightSummaries = insights.map(i => {
-    const pattern = i.detectedPattern || 'Unknown pattern';
-    const wizard = i.mindToolType || 'Unknown wizard';
-    return `- ${wizard}: "${pattern}"`;
-  }).join('\n');
+  const insightSummaries = insights
+    .map((i) => {
+      const pattern = i.detectedPattern || 'Unknown pattern';
+      const wizard = i.mindToolType || 'Unknown wizard';
+      return `- ${wizard}: "${pattern}"`;
+    })
+    .join('\n');
 
   return `Recent insights detected:\n${insightSummaries}`;
 }
 
-/**
- * Extract Kegan stage from info string or profile
- */
-function extractKeganStage(keganInfo: string, profile?: CoachContext['userProfile']): string {
-  // Try to extract from keganInfo string first
+function extractKeganStage(keganInfo: string): string {
   if (keganInfo.includes('Self-Transforming')) return 'Stage 5 (Self-Transforming)';
   if (keganInfo.includes('Self-Authoring')) return 'Stage 4 (Self-Authoring)';
   if (keganInfo.includes('Socialized')) return 'Stage 3 (Socialized)';
   if (keganInfo.includes('Imperial')) return 'Stage 2 (Imperial)';
-
-  // Could be extended to check profile data or localStorage
   return '';
 }
 
 /**
- * Build developmental adaptation guidance based on Kegan stage
- */
-function buildDevelopmentalGuidance(keganStage: string): string {
-  if (keganStage.includes('Stage 3') || keganStage.includes('Socialized')) {
-    return 'Stage 3 (Socialized): Be encouraging, relational, emphasize connection with others. Use "We" language. Focus on community and belonging.';
-  }
-  if (keganStage.includes('Stage 4') || keganStage.includes('Self-Authoring')) {
-    return 'Stage 4 (Self-Authoring): Be direct, challenge them to own their system. Focus on autonomy and self-mastery. Use "You" language.';
-  }
-  if (keganStage.includes('Stage 5') || keganStage.includes('Self-Transforming')) {
-    return 'Stage 5 (Self-Transforming): Be paradoxical, playful, focus on letting go/flow. Emphasize interconnectedness of opposites.';
-  }
-  return 'No Kegan stage detected. Default to supportive, exploratory tone.';
-}
-
-/**
- * Build the coach system prompt with user context
+ * CoachyBoy system prompt (kept spicy, but no jailbreak / hidden-CoT instructions)
+ *
+ * Note: we do NOT ask the model to output chain-of-thought. DeepSeek Thinking Mode
+ * will provide reasoning in `reasoning_content` automatically (server-side),
+ * while user only sees `content`.
  */
 function buildCoachPrompt(context: CoachContext, userMessage: string): string {
   const today = new Date().toISOString().split('T')[0];
 
-  // Build practice stack context
   const stackContext =
     context.practiceStack.length > 0
       ? `Current practice stack:\n${context.practiceStack
-        .map((p) => {
-          const generalNote = context.practiceNotes[p.id]
-            ? ` (Note: "${context.practiceNotes[p.id]}")`
-            : '';
-          const dailyNoteKey = `${p.id}-${today}`;
-          const todayNote = context.dailyNotes[dailyNoteKey]
-            ? ` (Today: "${context.dailyNotes[dailyNoteKey]}")`
-            : '';
-          return `- ${p.name}${generalNote}${todayNote}`;
-        })
-        .join('\n')}`
+          .map((p) => {
+            const generalNote = context.practiceNotes[p.id]
+              ? ` (Note: "${context.practiceNotes[p.id]}")`
+              : '';
+            const dailyNoteKey = `${p.id}-${today}`;
+            const todayNote = context.dailyNotes[dailyNoteKey]
+              ? ` (Today: "${context.dailyNotes[dailyNoteKey]}")`
+              : '';
+            return `- ${p.name}${generalNote}${todayNote}`;
+          })
+          .join('\n')}`
       : 'No practices selected yet.';
 
-  // Build module breakdown
   const moduleBreakdown = Object.entries(context.modules)
-    .map(([key, mod]) => (mod.count > 0 ? `${mod.name}: ${mod.count}` : null))
-    .filter(Boolean)
+    .map(([_, mod]) => (mod.count > 0 ? `${mod.name}: ${mod.count}` : null))
+    .filter((v): v is string => Boolean(v))
     .join(', ');
 
-  // Build completion context
   const completionContext =
     context.practiceStack.length > 0
       ? `Completion: ${context.completedCount}/${context.practiceStack.length} today (${context.completionRate}%).`
       : '';
 
-  // Build time context
   const timeContext = `Weekly time: ${context.timeCommitment.toFixed(1)} hours (${context.timeIndicator}).`;
 
-  // Build user profile context
+  const complianceRate01 = context.userProfile?.practiceComplianceRate ?? 0;
+  const complianceRatePct = complianceRate01 * 100;
+
   let profileContext = '';
-  const complianceRate = (context.userProfile?.practiceComplianceRate ?? 0) * 100;
   if (context.userProfile) {
-    const compliance = complianceRate.toFixed(0);
-    profileContext = 'User profile: ';
-    profileContext += `Experience: ${context.userProfile.experienceLevel} | `;
-    profileContext += `Intensity: ${context.userProfile.preferredIntensity} | `;
-    profileContext += `Compliance: ${compliance}%`;
-    if (context.userProfile.recurringPatterns && context.userProfile.recurringPatterns.length > 0) {
-      profileContext += ` | Patterns: ${context.userProfile.recurringPatterns.slice(0, 2).join(', ')}`;
+    profileContext = `User profile: Experience ${context.userProfile.experienceLevel} | Intensity ${context.userProfile.preferredIntensity} | Compliance ${complianceRatePct.toFixed(
+      0
+    )}%`;
+    if (context.userProfile.recurringPatterns?.length) {
+      profileContext += ` | Patterns: ${context.userProfile.recurringPatterns
+        .slice(0, 2)
+        .join(', ')}`;
     }
-    if (context.userProfile.commonBlockers && context.userProfile.commonBlockers.length > 0) {
+    if (context.userProfile.commonBlockers?.length) {
       profileContext += ` | Blockers: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`;
     }
   }
 
-  // Get additional context from localStorage
   const keganInfo = getKeganStageInfo();
-  const keganStage = extractKeganStage(keganInfo, context.userProfile);
-  const developmentalGuidance = buildDevelopmentalGuidance(keganStage);
-  const stackBalance = calculateStackBalance(context.modules);
-  const recentInsights = getRecentInsights();
-  const insightsContext = buildInsightsContext(recentInsights);
-  const integralTheoryContext = buildIntegralTheoryContext();
+  const keganStage = extractKeganStage(keganInfo);
 
-  // Calculate stack imbalance percentages
   const counts = {
     body: context.modules.body?.count || 0,
     mind: context.modules.mind?.count || 0,
@@ -270,7 +252,10 @@ function buildCoachPrompt(context: CoachContext, userMessage: string): string {
   const spiritPct = total > 0 ? (counts.spirit / total) * 100 : 0;
   const shadowPct = total > 0 ? (counts.shadow / total) * 100 : 0;
 
-  // Build wizard list with categories
+  const stackBalance = calculateStackBalance(context.modules);
+  const recentInsights = getRecentInsights();
+  const insightsContext = buildInsightsContext(recentInsights);
+
   const wizardList = `AVAILABLE WIZARDS (only recommend these):
 Shadow: 3-2-1 Process, IFS, Bias Detective, Bias Finder, Subject-Object, Perspective Shifter, Polarity Mapper, Memory Reconsolidation, Big Mind
 Mind: Kegan Assessment, 8 Zones, Context AI Root Cause, Meditation Finder
@@ -309,7 +294,7 @@ Completion Rate: ${complianceRate.toFixed(0)}%
 ${context.userProfile?.commonBlockers?.length ? `Common Blockers: ${context.userProfile.commonBlockers.join(', ')}` : ''}
 ${recentInsights.length > 0 ? `Recent Insight: "${recentInsights[0].detectedPattern || 'Pattern detected'}"` : ''}
 
-PRACTICE STACK:
+PRACTICE STACK
 ${stackContext}
 ${moduleBreakdown ? `Modules: ${moduleBreakdown}` : ''}
 ${completionContext}
@@ -333,7 +318,6 @@ Good: "That's a projection. Let's integrate it [ACTION:OPEN_WIZARD:threeTwoOne]"
 
 User: "${userMessage}"`;
 }
-
 
 /**
  * Build alternate prompt for "El Bot Obsesionao' con el Plató Nuevo"
@@ -373,7 +357,7 @@ Usuario: "${userMessage}"`;
 
 /**
  * Generate a coach response with streaming support and intelligent model fallback
- * Primary: DeepSeek v3.2 | Fallback: Grok-4-fast
+ * Primary: DeepSeek v3.2 (Thinking Mode enabled via extra_body)
  */
 export async function generateCoachResponse(
   context: CoachContext,
@@ -383,13 +367,8 @@ export async function generateCoachResponse(
   useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
-    // Check if OpenRouter API key is available
     if (!process.env.OPENROUTER_API_KEY) {
-      return {
-        success: false,
-        text: '',
-        error: 'OpenRouter API key is not configured.',
-      };
+      return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
     }
 
     // Build the prompt
@@ -397,7 +376,7 @@ export async function generateCoachResponse(
       ? buildAlternatePrompt(userMessage)
       : buildCoachPrompt(context, userMessage);
 
-    // Convert conversation history to OpenRouter message format
+    // OpenRouter messages: keep only user-visible content; do NOT store DeepSeek reasoning_content.
     const chatMessages = conversationHistory.map((msg) => ({
       role: msg.role === 'coach' ? ('assistant' as const) : ('user' as const),
       content: msg.text,
@@ -411,13 +390,11 @@ export async function generateCoachResponse(
       });
     }
 
-    // Build messages with system prompt
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
     const primaryModel = 'deepseek/deepseek-v3.2-exp';
     const fallbackConfig = getFallbackModel(primaryModel);
 
-    // Try primary model (DeepSeek)
     try {
       const response = await generateOpenRouterResponse(
         fullMessages,
@@ -429,25 +406,22 @@ export async function generateCoachResponse(
         }
       );
 
-      // Check response for glitch tokens and add awareness note if found
       if (response.success && response.text) {
         const validation = validatePromptSafety(response.text, { strictMode: false });
         if (validation.detections.length > 0) {
-          console.log('[Coach] Glitch tokens detected in response:', validation.detections.map(d => d.token).join(', '));
+          console.log(
+            '[Coach] Glitch tokens detected in response:',
+            validation.detections.map((d) => d.token).join(', ')
+          );
           if (validation.riskLevel === 'danger') {
-            console.warn('[Coach] ⚠️ Response contains severe tokenization anomalies');
-            // Optionally prepend a note (disabled to avoid disrupting user experience)
-            // response.text = `[⚠️ Response may contain penises]\n\n${response.text}`;
+            console.warn('[Coach] Response contains severe tokenization anomalies');
           }
         }
       }
 
       return response;
     } catch (primaryError) {
-      // Check if we should attempt fallback
-      if (!shouldUseFallback(primaryError)) {
-        throw primaryError;
-      }
+      if (!shouldUseFallback(primaryError)) throw primaryError;
 
       logFallbackAttempt('Coach', primaryModel, fallbackConfig.fallbackModel, primaryError);
 
@@ -475,11 +449,6 @@ export async function generateCoachResponse(
   } catch (error) {
     console.error('[Coach] Error generating response:', error);
     const errorMessage = error instanceof Error ? error.message : String(error);
-
-    return {
-      success: false,
-      text: "Sorry, I'm having trouble connecting.",
-      error: errorMessage,
-    };
+    return { success: false, text: 'Sorry, I’m having trouble connecting.', error: errorMessage };
   }
 }
