@@ -83,18 +83,45 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         />
       )}
 
-      <motion.div
-        className="absolute z-20 rounded-full bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)]"
-        style={{ width: '12px', height: '12px' }}
-        animate={{
-          scale: animationState === 'thinking' ? [0.8, 1.3, 0.8] : [0.9, 1, 0.9],
-          opacity: [0.8, 1, 0.8],
-          boxShadow: animationState === 'thinking' ? 
-            [`0 0 10px ${primaryColor}`, `0 0 25px ${primaryColor}`, `0 0 10px ${primaryColor}`] : 
-            `0 0 15px rgba(255,255,255,0.8)`
-        }}
-        transition={{ duration: animationState === 'thinking' ? 0.6 : 2, repeat: Infinity }}
-      />
+      {/* The Sentient Eye (Replaces simple core) */}
+      <motion.g
+        style={{ transformOrigin: '50% 50%' }}
+        animate={{ scale: animationState === 'thinking' ? 1.1 : 1 }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
+      >
+        {/* Obsidian Sclera (Background) */}
+        <circle cx="50" cy="50" r="8" fill="#050505" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.5" />
+        
+        {/* Holographic Iris (Rotating Layers) */}
+        <motion.g animate={{ rotate: 360 }} transition={{ duration: 20, ease: "linear", repeat: Infinity }}>
+          <circle cx="50" cy="50" r="5" fill="none" stroke={`url(#wireGradient)`} strokeWidth="1.5" strokeDasharray="1 2" opacity="0.8" />
+        </motion.g>
+        <motion.g animate={{ rotate: -360 }} transition={{ duration: 15, ease: "linear", repeat: Infinity }}>
+          <circle cx="50" cy="50" r="3.5" fill="none" stroke={secondaryColor} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+        </motion.g>
+
+        {/* Radiant Pupil (The Core) */}
+        <motion.circle
+          cx="50" 
+          cy="50" 
+          r="2" 
+          fill="white"
+          animate={{
+            r: animationState === 'thinking' ? [2, 2.5, 2] : 
+               animationState === 'speaking' ? [2, 2.2, 2] : 2,
+            opacity: [0.9, 1, 0.9],
+            filter: `drop-shadow(0 0 ${animationState === 'thinking' ? '8px' : '4px'} ${primaryColor})`
+          }}
+          transition={{
+            duration: animationState === 'thinking' ? 0.6 : 2,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+        
+        {/* Crystal Lens Reflection */}
+        <path d="M48 48 Q 50 46 52 48" stroke="white" strokeWidth="0.5" strokeOpacity="0.4" fill="none" />
+      </motion.g>
 
       {[0, 90, 180, 270].map((deg, i) => (
         <motion.div
