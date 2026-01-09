@@ -70,13 +70,27 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                 {toolCategories.map((tool) => {
                     const Icon = tool.Icon;
+
+                    const getModuleStyles = (id: string) => {
+                        switch(id) {
+                            case 'mind-tools': return 'border-blue-500/30 bg-stone-950 text-blue-400 shadow-blue-900/20';
+                            case 'body-tools': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
+                            case 'spirit-tools': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
+                            case 'shadow-tools': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
+                            case 'sensemaking-lab': return 'border-cyan-500/30 bg-stone-950 text-cyan-400 shadow-cyan-900/20';
+                            default: return 'border-stone-700 bg-stone-950 text-stone-400';
+                        }
+                    };
+
+                    const moduleStyles = getModuleStyles(tool.id);
+
                     return (
                         <button
                             key={tool.id}
                             onClick={() => setActiveTab(tool.id as ActiveTab)}
                             className="group relative p-6 rounded-2xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
                             style={{
-                                background: 'linear-gradient(135deg, rgba(10, 10, 15, 0.95), rgba(5, 5, 10, 0.98))',
+                                background: 'linear-gradient(135deg, rgba(15, 15, 20, 0.95), rgba(5, 5, 10, 0.98))',
                                 border: '1px solid rgba(255, 255, 255, 0.08)',
                                 boxShadow: `0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.05)`,
                             }}
@@ -90,12 +104,12 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
                             />
                             <div className="relative z-10 flex items-start gap-4">
                                 <div
-                                    className={`flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                                    className={`flex-shrink-0 w-14 h-14 rounded-xl border flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 ${moduleStyles}`}
                                 >
                                     <Icon size={28} className="text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1">
+                                    <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif italic">
                                         {tool.label}
                                     </h3>
                                     <p className="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
