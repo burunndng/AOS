@@ -83,6 +83,7 @@ export default function AnimatedMerkabaCoach({
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
+  const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const merkabaRef = useRef<HTMLDivElement>(null);
   const blinkIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -443,7 +444,8 @@ export default function AnimatedMerkabaCoach({
               return [...prev, { role: 'coach', text: streamedText }];
             }
           });
-        }
+        },
+        useAlternatePrompt
       );
 
       if (!result.success) throw new Error(result.error || 'Failed to generate response');
@@ -927,7 +929,14 @@ export default function AnimatedMerkabaCoach({
               <Sparkles className="text-accent" size={32} />
             </div>
             <p className="text-slate-400 text-sm">Ask about your practices, motivation, or what to add next.</p>
-            <p className="text-slate-500 text-xs">Powered by DeepSeek v3.2 via OpenRouter</p>
+            <button
+              onClick={() => setUseAlternatePrompt(!useAlternatePrompt)}
+              className="text-slate-500 hover:text-amber-400 text-xs flex items-center gap-1 mx-auto transition-colors"
+              title={useAlternatePrompt ? "Switch to CoachyBoy mode" : "Switch to Canal Sur mode"}
+            >
+              <span className="text-base">{useAlternatePrompt ? '🎬' : '⚠️'}</span>
+              <span className="text-[10px] opacity-70">{useAlternatePrompt ? 'Plató mode active' : 'Click me'}</span>
+            </button>
           </div>
         )}
         {coachResponses.map((msg, idx) => (
