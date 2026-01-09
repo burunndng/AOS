@@ -14,7 +14,7 @@ import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx
 import { StorageManager } from './lib/storageManager';
 
 // Lazy-loaded Core Enhancements
-const Coach = lazy(() => import('./components/shared/Coach.tsx'));
+const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
 
 // Routing Components
 import TabRoutes from './components/TabRoutes.tsx';
@@ -314,7 +314,7 @@ function AuraApp() {
               <div className="w-6 h-6 bg-slate-600 rounded-full"></div>
             </div>
           }>
-            <Coach
+            <AnimatedMerkabaCoach
               userId={user.userId}
               practiceStack={practiceStack}
               completedCount={Object.values(completedToday).filter(Boolean).length}
@@ -326,6 +326,12 @@ function AuraApp() {
               practiceNotes={practiceNotes}
               dailyNotes={dailyNotes}
               userProfile={user.userProfile}
+              currentTab={activeTab}
+              onUnlockFlabbergaster={modals.onSummonFlabbergaster}
+              onNavigateToTab={handleTabChange}
+              onAddPractice={addToStack}
+              onOpenWizard={(id) => setActiveWizard(id as any)}
+              onShowCelebration={() => {}}
             />
           </Suspense>
         </div>
