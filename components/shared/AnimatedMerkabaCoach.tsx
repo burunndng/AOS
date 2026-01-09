@@ -562,12 +562,16 @@ export default function AnimatedMerkabaCoach({
     }
   };
 
-  const getTimeOfDayColor = () => {
-    const hour = new Date().getHours();
-    if (hour >= 6 && hour < 12) return 'from-amber-500 to-yellow-500'; // Morning
-    if (hour >= 12 && hour < 17) return 'from-rose-400 to-pink-500'; // Afternoon
-    if (hour >= 17 && hour < 21) return 'from-emerald-500 to-teal-500'; // Evening
-    return 'from-purple-600 to-indigo-700'; // Night
+  const getModuleColors = () => {
+    // Cycle through AOS module colors for sophisticated look
+    const colors = [
+      { primary: '#22d3ee', secondary: '#0ea5e9', name: 'mind' }, // Cyan
+      { primary: '#c084fc', secondary: '#a855f7', name: 'shadow' }, // Purple
+      { primary: '#fb923c', secondary: '#f97316', name: 'body' }, // Orange
+      { primary: '#facc15', secondary: '#14b8a6', name: 'spirit' }, // Yellow
+    ];
+    const index = Math.floor(Date.now() / 3000) % colors.length;
+    return colors[index];
   };
 
   const getAnimationClass = () => {
@@ -660,111 +664,225 @@ export default function AnimatedMerkabaCoach({
           role="button"
           tabIndex={0}
         >
-          {/* Merkaba Container */}
-          <div className="absolute inset-0 flex items-center justify-center perspective-1000">
-            {/* Outer Tetrahedron (pointing up) */}
-            <div
-              className={`absolute w-12 h-12 ${getAnimationClass()}`}
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-30 clip-triangle-up shadow-2xl shadow-accent/20`}
-                style={{
-                  transform: 'rotateX(0deg) translateZ(0px)',
-                  filter: animationState === 'celebration' ? 'hue-rotate(90deg)' : 'none',
-                }}
-              />
-            </div>
-
-            {/* Inner Tetrahedron (pointing down) */}
-            <div
-              className={`absolute w-10 h-10 ${getAnimationClass()}`}
+          {/* Sophisticated Merkaba with SVG */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            {/* Animated Glow Background */}
+            <motion.div
+              className="absolute inset-0"
+              animate={{
+                scale: animationState === 'celebration' ? [1, 1.4, 1] : [1, 1.15, 1],
+                opacity: [0.3, 0.6, 0.3],
+              }}
+              transition={{
+                duration: animationState === 'celebration' ? 1 : 3,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
               style={{
-                transformStyle: 'preserve-3d',
-                animationDirection: 'reverse',
-                animationDuration: '8s',
+                background: `radial-gradient(circle, ${getModuleColors().primary}40 0%, transparent 70%)`,
+                filter: 'blur(20px)',
+              }}
+            />
+
+            {/* 3D Merkaba SVG */}
+            <motion.svg
+              width="56"
+              height="56"
+              viewBox="0 0 100 100"
+              className={`relative z-10 ${getAnimationClass()}`}
+              style={{
+                filter: `drop-shadow(0 0 12px ${getModuleColors().primary}60)`,
+              }}
+              animate={{
+                rotateZ: animationState === 'celebration' ? 360 : 0,
+              }}
+              transition={{
+                duration: animationState === 'celebration' ? 2 : 20,
+                repeat: animationState === 'celebration' ? Infinity : 0,
+                ease: 'linear',
               }}
             >
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-50 clip-triangle-down shadow-xl shadow-accent/30`}
-                style={{
-                  transform: 'rotateX(180deg) translateZ(0px)',
-                  filter: animationState === 'celebration' ? 'hue-rotate(180deg)' : 'none',
+              <defs>
+                <linearGradient id="merkaba-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.9" />
+                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.6" />
+                </linearGradient>
+                <linearGradient id="merkaba-gradient-2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().secondary} stopOpacity="0.8" />
+                  <stop offset="100%" stopColor={getModuleColors().primary} stopOpacity="0.5" />
+                </linearGradient>
+                <filter id="glass-effect">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
+                  <feOffset dx="0" dy="1" result="offsetblur" />
+                  <feComponentTransfer>
+                    <feFuncA type="linear" slope="0.3" />
+                  </feComponentTransfer>
+                  <feMerge>
+                    <feMergeNode />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* Upper Tetrahedron (Star of David upper) */}
+              <motion.polygon
+                points="50,15 20,65 80,65"
+                fill="url(#merkaba-gradient-1)"
+                stroke={getModuleColors().primary}
+                strokeWidth="1.5"
+                filter="url(#glass-effect)"
+                animate={{
+                  opacity: animationState === 'speaking' ? [0.7, 1, 0.7] : 0.85,
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: animationState === 'speaking' ? Infinity : 0,
                 }}
               />
-            </div>
 
-            {/* Googly Eyes */}
-            <div className="absolute inset-0 flex items-center justify-center gap-3 z-10">
+              {/* Lower Tetrahedron (Star of David lower) */}
+              <motion.polygon
+                points="50,85 20,35 80,35"
+                fill="url(#merkaba-gradient-2)"
+                stroke={getModuleColors().secondary}
+                strokeWidth="1.5"
+                filter="url(#glass-effect)"
+                animate={{
+                  opacity: animationState === 'speaking' ? [1, 0.7, 1] : 0.75,
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: animationState === 'speaking' ? Infinity : 0,
+                  delay: 0.75,
+                }}
+              />
+
+              {/* Center Highlight */}
+              <circle
+                cx="50"
+                cy="50"
+                r="8"
+                fill={getModuleColors().primary}
+                opacity="0.3"
+                filter="url(#glass-effect)"
+              />
+            </motion.svg>
+
+            {/* Particle Effects */}
+            {animationState === 'celebration' && (
+              <>
+                {[...Array(6)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-1.5 h-1.5 rounded-full"
+                    style={{
+                      background: getModuleColors().primary,
+                      boxShadow: `0 0 8px ${getModuleColors().primary}`,
+                    }}
+                    initial={{ scale: 0, x: 0, y: 0 }}
+                    animate={{
+                      scale: [0, 1, 0],
+                      x: [0, Math.cos((i * Math.PI * 2) / 6) * 40],
+                      y: [0, Math.sin((i * Math.PI * 2) / 6) * 40],
+                      opacity: [1, 0],
+                    }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      delay: i * 0.1,
+                    }}
+                  />
+                ))}
+              </>
+            )}
+
+            {/* Sophisticated Googly Eyes */}
+            <div className="absolute inset-0 flex items-center justify-center gap-4 z-20 pointer-events-none">
               {/* Left Eye */}
               <motion.div
-                className="relative w-5 h-5 bg-white rounded-full shadow-md"
+                className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
+                  y: isBlinking ? 2 : 0,
                 }}
-                transition={{ duration: 0.1 }}
+                transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                <motion.div
-                  className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2"
-                  animate={{
-                    x: eyePosition.x - 10,
-                    y: eyePosition.y - 10,
-                  }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  style={{
-                    opacity: animationState === 'celebration' ? 0 : 1,
-                  }}
-                />
-                {animationState === 'celebration' && (
-                  <div className="absolute inset-0 flex items-center justify-center text-xs">
-                    ✨
-                  </div>
-                )}
+                {/* Eye White with Shadow */}
+                <div className="relative w-7 h-7 bg-white rounded-full shadow-lg" style={{
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8)',
+                }}>
+                  {/* Iris */}
+                  {animationState !== 'celebration' && (
+                    <motion.div
+                      className="absolute w-5 h-5 rounded-full top-1/2 left-1/2"
+                      style={{
+                        background: `radial-gradient(circle at 35% 35%, ${getModuleColors().secondary}, ${getModuleColors().primary})`,
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                      animate={{
+                        x: eyePosition.x * 0.35,
+                        y: eyePosition.y * 0.35,
+                      }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                    >
+                      {/* Pupil */}
+                      <div className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                      {/* Highlight */}
+                      <div className="absolute w-1.5 h-1.5 bg-white rounded-full top-[20%] left-[25%] opacity-90" />
+                      <div className="absolute w-1 h-1 bg-white rounded-full top-[50%] right-[20%] opacity-60" />
+                    </motion.div>
+                  )}
+                  {animationState === 'celebration' && (
+                    <div className="absolute inset-0 flex items-center justify-center text-lg">
+                      ✨
+                    </div>
+                  )}
+                </div>
               </motion.div>
 
               {/* Right Eye */}
               <motion.div
-                className="relative w-5 h-5 bg-white rounded-full shadow-md"
+                className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
+                  y: isBlinking ? 2 : 0,
                 }}
-                transition={{ duration: 0.1 }}
+                transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                <motion.div
-                  className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2"
-                  animate={{
-                    x: eyePosition.x - 10,
-                    y: eyePosition.y - 10,
-                  }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  style={{
-                    opacity: animationState === 'celebration' ? 0 : 1,
-                  }}
-                />
-                {animationState === 'celebration' && (
-                  <div className="absolute inset-0 flex items-center justify-center text-xs">
-                    ✨
-                  </div>
-                )}
+                {/* Eye White with Shadow */}
+                <div className="relative w-7 h-7 bg-white rounded-full shadow-lg" style={{
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8)',
+                }}>
+                  {/* Iris */}
+                  {animationState !== 'celebration' && (
+                    <motion.div
+                      className="absolute w-5 h-5 rounded-full top-1/2 left-1/2"
+                      style={{
+                        background: `radial-gradient(circle at 35% 35%, ${getModuleColors().secondary}, ${getModuleColors().primary})`,
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                      animate={{
+                        x: eyePosition.x * 0.35,
+                        y: eyePosition.y * 0.35,
+                      }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                    >
+                      {/* Pupil */}
+                      <div className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                      {/* Highlight */}
+                      <div className="absolute w-1.5 h-1.5 bg-white rounded-full top-[20%] left-[25%] opacity-90" />
+                      <div className="absolute w-1 h-1 bg-white rounded-full top-[50%] right-[20%] opacity-60" />
+                    </motion.div>
+                  )}
+                  {animationState === 'celebration' && (
+                    <div className="absolute inset-0 flex items-center justify-center text-lg">
+                      ✨
+                    </div>
+                  )}
+                </div>
               </motion.div>
             </div>
           </div>
-
-          {/* Glow Effect */}
-          {(animationState === 'alert' || animationState === 'celebration') && (
-            <motion.div
-              className={`absolute inset-0 rounded-full bg-gradient-to-br ${getTimeOfDayColor()} opacity-30 blur-xl`}
-              animate={{
-                scale: [1, 1.3, 1],
-                opacity: [0.3, 0.6, 0.3],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            />
-          )}
         </motion.div>
       </div>
     );
@@ -774,9 +892,25 @@ export default function AnimatedMerkabaCoach({
     <div className="fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-96 sm:max-w-md w-full h-[50vh] max-h-[600px] sm:h-[65vh] sm:rounded-lg rounded-t-2xl pb-safe bg-slate-900/90 backdrop-blur-md border border-accent/20 overflow-hidden flex flex-col z-[60] shadow-2xl shadow-accent/10 animate-fade-in-up">
       <div className="bg-slate-900/50 p-3 sm:p-4 flex items-center justify-between gap-3 shadow-md border-b border-accent/20">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="relative w-6 h-6 flex-shrink-0">
-            <div className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-40 clip-triangle-up`} />
-            <div className={`absolute inset-0 bg-gradient-to-br ${getTimeOfDayColor()} opacity-60 clip-triangle-down`} />
+          <div className="relative w-7 h-7 flex-shrink-0">
+            <svg width="28" height="28" viewBox="0 0 100 100" style={{
+              filter: `drop-shadow(0 0 6px ${getModuleColors().primary}40)`,
+            }}>
+              <polygon
+                points="50,15 20,65 80,65"
+                fill={getModuleColors().primary}
+                opacity="0.7"
+                stroke={getModuleColors().primary}
+                strokeWidth="2"
+              />
+              <polygon
+                points="50,85 20,35 80,35"
+                fill={getModuleColors().secondary}
+                opacity="0.6"
+                stroke={getModuleColors().secondary}
+                strokeWidth="2"
+              />
+            </svg>
           </div>
           <h3 className="font-bold font-mono text-slate-50 text-sm sm:text-base truncate">AI Practice Coach</h3>
         </div>
