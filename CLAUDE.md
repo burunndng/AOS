@@ -26,7 +26,7 @@
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 83 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2026-01-08 (Supabase + Type Fixes) |
+| **Last Updated** | 2026-01-09 (AI Coach Overhaul) |
 | **Status** | Production-ready (Vercel + Supabase) |
 
 ---
@@ -86,6 +86,7 @@ npm run test         # Run tests
 **Architecture:**
 - **Primary Storage**: Supabase PostgreSQL (all persistent data)
 - **Client SDK**: `@supabase/supabase-js` imported as `supabase` from `services/supabaseClient.ts`
+- **AI Coach Exception**: All AI Coach data (conversations, analytics, unlocks) is **Local-Only** (`localStorage`) as per user request to ensure maximum privacy and stop unnecessary remote overhead.
 - **Service Layer**: `services/guidanceDatabaseService.ts` handles intelligent guidance caching
 - **Caching Strategy**: 24-hour TTL on `intelligent_guidance` table + context hash for deduplication
 - **Row-Level Security (RLS)**: Enabled on all tables (user-scoped access via Supabase auth)
@@ -100,6 +101,12 @@ npm run test         # Run tests
 - ✅ Use `supabase` client directly in services
 - ❌ Do NOT use Prisma (removed entirely)
 - ❌ Do NOT make DB calls from components (use service layer)
+
+### Performance Standards
+
+- **Input Components**: State for text inputs MUST be isolated into sub-components (e.g., `ChatInput`) to prevent full-parent re-renders on every keystroke (fixes INP lag).
+- **Heavy UI**: Use `React.memo` for complex SVG structures or long lists to stabilize frame rates.
+- **Background Tasks**: All O(n²) analysis MUST run in Web Workers.
 
 ### Environment Setup & Secrets
 
