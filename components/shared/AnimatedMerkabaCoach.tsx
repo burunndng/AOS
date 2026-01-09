@@ -79,6 +79,7 @@ export default function AnimatedMerkabaCoach({
   const [isLoading, setIsLoading] = useState(false);
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
   const [eyePosition, setEyePosition] = useState({ x: 0, y: 0 });
+  const [autonomousEyePosition, setAutonomousEyePosition] = useState({ x: 0, y: 0 });
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<string | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
@@ -86,6 +87,7 @@ export default function AnimatedMerkabaCoach({
   const merkabaRef = useRef<HTMLDivElement>(null);
   const blinkIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const eyeMovementIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -106,6 +108,26 @@ export default function AnimatedMerkabaCoach({
     startBlinking();
     return () => {
       if (blinkIntervalRef.current) clearInterval(blinkIntervalRef.current);
+    };
+  }, []);
+
+  // Autonomous eye movement - eyes look around naturally
+  useEffect(() => {
+    const moveEyes = () => {
+      eyeMovementIntervalRef.current = setInterval(() => {
+        // Random direction with preference for center
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 6; // Max 6px movement
+        setAutonomousEyePosition({
+          x: Math.cos(angle) * distance,
+          y: Math.sin(angle) * distance,
+        });
+      }, 2000 + Math.random() * 2000); // Every 2-4 seconds
+    };
+
+    moveEyes();
+    return () => {
+      if (eyeMovementIntervalRef.current) clearInterval(eyeMovementIntervalRef.current);
     };
   }, []);
 
@@ -501,7 +523,7 @@ export default function AnimatedMerkabaCoach({
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50">
+      <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
         <AnimatePresence>
           {showSuggestionBadge && currentSuggestion && (
             <motion.div
@@ -559,13 +581,13 @@ export default function AnimatedMerkabaCoach({
           ref={merkabaRef}
           onClick={() => setIsOpen(true)}
           className="relative cursor-pointer"
-          whileHover={{ scale: 1.1 }}
+          whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{
-            width: '64px',
-            height: '64px',
-            minWidth: '64px',
-            minHeight: '64px',
+            width: '110px',
+            height: '110px',
+            minWidth: '110px',
+            minHeight: '110px',
             touchAction: 'manipulation' // Prevent zoom on double-tap
           }}
           aria-label="Open AI Coach"
@@ -592,14 +614,14 @@ export default function AnimatedMerkabaCoach({
               }}
             />
 
-            {/* 3D Merkaba SVG */}
+            {/* 3D Merkaba SVG - Detailed Geometry */}
             <motion.svg
-              width="80"
-              height="80"
+              width="100"
+              height="100"
               viewBox="0 0 100 100"
               className={`relative z-10 ${getAnimationClass()}`}
               style={{
-                filter: `drop-shadow(0 0 12px ${getModuleColors().primary}60)`,
+                filter: `drop-shadow(0 0 16px ${getModuleColors().primary}70)`,
               }}
               animate={{
                 rotateZ: animationState === 'celebration' ? 360 : 0,
@@ -619,6 +641,10 @@ export default function AnimatedMerkabaCoach({
                   <stop offset="0%" stopColor={getModuleColors().secondary} stopOpacity="0.8" />
                   <stop offset="100%" stopColor={getModuleColors().primary} stopOpacity="0.5" />
                 </linearGradient>
+                <linearGradient id="merkaba-gradient-3" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stopColor={getModuleColors().primary} stopOpacity="0.4" />
+                  <stop offset="100%" stopColor={getModuleColors().secondary} stopOpacity="0.2" />
+                </linearGradient>
                 <filter id="glass-effect">
                   <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
                   <feOffset dx="0" dy="1" result="offsetblur" />
@@ -634,10 +660,10 @@ export default function AnimatedMerkabaCoach({
 
               {/* Upper Tetrahedron (Star of David upper) */}
               <motion.polygon
-                points="50,15 20,65 80,65"
+                points="50,10 15,68 85,68"
                 fill="url(#merkaba-gradient-1)"
                 stroke={getModuleColors().primary}
-                strokeWidth="1.5"
+                strokeWidth="2"
                 filter="url(#glass-effect)"
                 animate={{
                   opacity: animationState === 'speaking' ? [0.7, 1, 0.7] : 0.85,
@@ -650,10 +676,10 @@ export default function AnimatedMerkabaCoach({
 
               {/* Lower Tetrahedron (Star of David lower) */}
               <motion.polygon
-                points="50,85 20,35 80,35"
+                points="50,90 15,32 85,32"
                 fill="url(#merkaba-gradient-2)"
                 stroke={getModuleColors().secondary}
-                strokeWidth="1.5"
+                strokeWidth="2"
                 filter="url(#glass-effect)"
                 animate={{
                   opacity: animationState === 'speaking' ? [1, 0.7, 1] : 0.75,
@@ -665,14 +691,40 @@ export default function AnimatedMerkabaCoach({
                 }}
               />
 
-              {/* Center Highlight */}
+              {/* Inner geometric details - connecting lines */}
+              <line x1="50" y1="10" x2="50" y2="90" stroke={getModuleColors().primary} strokeWidth="0.5" opacity="0.3" />
+              <line x1="15" y1="32" x2="85" y2="68" stroke={getModuleColors().secondary} strokeWidth="0.5" opacity="0.3" />
+              <line x1="85" y1="32" x2="15" y2="68" stroke={getModuleColors().primary} strokeWidth="0.5" opacity="0.3" />
+
+              {/* Center hexagon */}
+              <polygon
+                points="50,42 60,48 60,52 50,58 40,52 40,48"
+                fill="none"
+                stroke={getModuleColors().primary}
+                strokeWidth="1"
+                opacity="0.4"
+              />
+
+              {/* Center core */}
               <circle
                 cx="50"
                 cy="50"
-                r="8"
+                r="6"
                 fill={getModuleColors().primary}
-                opacity="0.3"
+                opacity="0.4"
                 filter="url(#glass-effect)"
+              />
+
+              {/* Outer ring detail */}
+              <circle
+                cx="50"
+                cy="50"
+                r="28"
+                fill="none"
+                stroke={getModuleColors().secondary}
+                strokeWidth="0.5"
+                opacity="0.2"
+                strokeDasharray="4,4"
               />
             </motion.svg>
 
@@ -729,8 +781,8 @@ export default function AnimatedMerkabaCoach({
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: eyePosition.x * 0.3,
-                        y: eyePosition.y * 0.3,
+                        x: (eyePosition.x * 0.3) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.3) + autonomousEyePosition.y,
                       }}
                       transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
@@ -769,8 +821,8 @@ export default function AnimatedMerkabaCoach({
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: eyePosition.x * 0.3,
-                        y: eyePosition.y * 0.3,
+                        x: (eyePosition.x * 0.3) + autonomousEyePosition.x,
+                        y: (eyePosition.y * 0.3) + autonomousEyePosition.y,
                       }}
                       transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
