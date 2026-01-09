@@ -412,7 +412,8 @@ export function saveConversationLocal(
 }
 
 /**
- * Hybrid save: Try Supabase first, fallback to localStorage
+ * Hybrid save: Only use localStorage for conversations as per user request.
+ * Supabase logging for conversations is disabled.
  */
 export async function saveConversationHybrid(
   userId: string,
@@ -422,11 +423,6 @@ export async function saveConversationHybrid(
   actionType?: string,
   actionPayload?: any
 ): Promise<void> {
-  const result = await saveConversation(userId, role, message, hadAction, actionType, actionPayload);
-
-  if (!result.success) {
-    // Fallback to localStorage
-    console.warn('[CoachDB] Supabase unavailable, using localStorage fallback');
-    saveConversationLocal(userId, role, message);
-  }
+  // Supabase logging disabled for conversations
+  saveConversationLocal(userId, role, message);
 }

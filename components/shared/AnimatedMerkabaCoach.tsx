@@ -492,7 +492,6 @@ export default function AnimatedMerkabaCoach({
         </AnimatePresence>
 
         <motion.button
-          ref={merkabaRef}
           onClick={() => setIsOpen(true)}
           className="relative group outline-none"
           whileHover={{ scale: 1.05 }}
