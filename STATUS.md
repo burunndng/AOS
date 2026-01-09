@@ -48,12 +48,6 @@
 - **Accessibility**: Added hidden `DialogTitle` and `sr-only` utility classes to satisfy Radix UI/screen-reader standards.
 - **Build Stability**: Fixed Vercel build failure caused by unescaped backticks in template literals.
 
-#### 6. "The Ouroboros of Insight" Overhaul
-- **Advanced Geometry**: Replaced the static circle with a **3D Lemniscate (Infinity Loop)** to represent the recursive nature of contemplative progress.
-- **Crystalline Nodes**: Implemented **Icosahedron crystal nodes** with phase-specific emissive glows.
-- **Dynamic Particle Flow**: Added a "River of Insight" with 1,000 particles that shift velocity and color based on the current phase (e.g., turbulent in Dark Night, stable in Equanimity).
-- **Alchemical HUD**: Implemented a deep glassmorphism side panel with serif typography and semantic iconography (Compass, Zap, Target, Timer).
-
 ---
 
 ## 🚀 PREVIOUS: Mobile Optimization (Complete)
