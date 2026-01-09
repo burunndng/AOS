@@ -57,11 +57,11 @@ export function WizardFrame({
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-4xl max-h-[90dvh] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+      <div className="w-full max-w-4xl h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
-        {/* Header - Sticky to always show close button */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-slate-800/50">
+        {/* Header - Truly sticky because it is a direct flex child */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold text-slate-100">{title}</h2>
             <span className="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-1 rounded-full border border-slate-700">
@@ -77,8 +77,8 @@ export function WizardFrame({
           </button>
         </div>
 
-        {/* Progress Bar - Sticky with header */}
-        <div className="sticky top-12 z-10 h-1 w-full bg-slate-800">
+        {/* Progress Bar */}
+        <div className="h-1 w-full bg-slate-800">
           <div
             className={`h-full transition-all duration-500 ease-out ${progressColorMap[accentColor]}`}
             style={{ width: `${progressPercentage}%` }}
@@ -87,10 +87,11 @@ export function WizardFrame({
 
         {/* Optional Header Slot (e.g., context banners) */}
         {headerSlot && (
-          <div className="sticky top-16 z-10 px-6 pt-4 bg-slate-900">
+          <div className="px-6 pt-4 bg-slate-900 border-b border-slate-800/50 pb-4">
             {headerSlot}
           </div>
         )}
+
 
         {/* Main Content - Improved scrolling for iOS */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-8 custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
