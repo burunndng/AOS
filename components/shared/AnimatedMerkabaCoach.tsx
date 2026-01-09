@@ -594,8 +594,8 @@ export default function AnimatedMerkabaCoach({
 
             {/* 3D Merkaba SVG */}
             <motion.svg
-              width="56"
-              height="56"
+              width="80"
+              height="80"
               viewBox="0 0 100 100"
               className={`relative z-10 ${getAnimationClass()}`}
               style={{
@@ -704,44 +704,42 @@ export default function AnimatedMerkabaCoach({
               </>
             )}
 
-            {/* Sophisticated Googly Eyes */}
-            <div className="absolute inset-0 flex items-center justify-center gap-4 z-20 pointer-events-none">
+            {/* Googly Eyes 👀 */}
+            <div className="absolute inset-0 flex items-center justify-center gap-2.5 z-20 pointer-events-none">
               {/* Left Eye */}
               <motion.div
                 className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
-                  y: isBlinking ? 2 : 0,
+                  y: isBlinking ? 1 : 0,
                 }}
                 transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                {/* Eye White with Shadow */}
-                <div className="relative w-7 h-7 bg-white rounded-full shadow-lg" style={{
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8)',
+                {/* Eye White */}
+                <div className="relative w-5 h-5 bg-white rounded-full shadow-md" style={{
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
                 }}>
-                  {/* Iris */}
+                  {/* Pupil */}
                   {animationState !== 'celebration' && (
                     <motion.div
-                      className="absolute w-5 h-5 rounded-full top-1/2 left-1/2"
+                      className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full"
                       style={{
-                        background: `radial-gradient(circle at 35% 35%, ${getModuleColors().secondary}, ${getModuleColors().primary})`,
+                        top: '50%',
+                        left: '50%',
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: eyePosition.x * 0.35,
-                        y: eyePosition.y * 0.35,
+                        x: eyePosition.x * 0.3,
+                        y: eyePosition.y * 0.3,
                       }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
-                      {/* Pupil */}
-                      <div className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                      {/* Highlight */}
-                      <div className="absolute w-1.5 h-1.5 bg-white rounded-full top-[20%] left-[25%] opacity-90" />
-                      <div className="absolute w-1 h-1 bg-white rounded-full top-[50%] right-[20%] opacity-60" />
+                      {/* Tiny highlight */}
+                      <div className="absolute w-1 h-1 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
                     </motion.div>
                   )}
                   {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-lg">
+                    <div className="absolute inset-0 flex items-center justify-center text-sm">
                       ✨
                     </div>
                   )}
@@ -753,37 +751,35 @@ export default function AnimatedMerkabaCoach({
                 className="relative"
                 animate={{
                   scaleY: isBlinking ? 0.1 : 1,
-                  y: isBlinking ? 2 : 0,
+                  y: isBlinking ? 1 : 0,
                 }}
                 transition={{ duration: 0.15, ease: 'easeInOut' }}
               >
-                {/* Eye White with Shadow */}
-                <div className="relative w-7 h-7 bg-white rounded-full shadow-lg" style={{
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8)',
+                {/* Eye White */}
+                <div className="relative w-5 h-5 bg-white rounded-full shadow-md" style={{
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.25), inset 0 0.5px 1px rgba(255,255,255,0.9)',
                 }}>
-                  {/* Iris */}
+                  {/* Pupil */}
                   {animationState !== 'celebration' && (
                     <motion.div
-                      className="absolute w-5 h-5 rounded-full top-1/2 left-1/2"
+                      className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full"
                       style={{
-                        background: `radial-gradient(circle at 35% 35%, ${getModuleColors().secondary}, ${getModuleColors().primary})`,
+                        top: '50%',
+                        left: '50%',
                         transform: 'translate(-50%, -50%)',
                       }}
                       animate={{
-                        x: eyePosition.x * 0.35,
-                        y: eyePosition.y * 0.35,
+                        x: eyePosition.x * 0.3,
+                        y: eyePosition.y * 0.3,
                       }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     >
-                      {/* Pupil */}
-                      <div className="absolute w-2.5 h-2.5 bg-slate-900 rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                      {/* Highlight */}
-                      <div className="absolute w-1.5 h-1.5 bg-white rounded-full top-[20%] left-[25%] opacity-90" />
-                      <div className="absolute w-1 h-1 bg-white rounded-full top-[50%] right-[20%] opacity-60" />
+                      {/* Tiny highlight */}
+                      <div className="absolute w-1 h-1 bg-white rounded-full top-[20%] left-[25%] opacity-80" />
                     </motion.div>
                   )}
                   {animationState === 'celebration' && (
-                    <div className="absolute inset-0 flex items-center justify-center text-lg">
+                    <div className="absolute inset-0 flex items-center justify-center text-sm">
                       ✨
                     </div>
                   )}
