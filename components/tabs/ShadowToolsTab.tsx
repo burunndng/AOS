@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
-import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye } from 'lucide-react';
+import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye, Volume2, VolumeX } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 
 interface ShadowToolsTabProps {
@@ -142,12 +142,42 @@ export default function ShadowToolsTab({
   draftMemoryRecon,
   onOpenEnergyWorkGuide,
 }: ShadowToolsTabProps) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggleAudio = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch(e => console.warn('Autoplay blocked:', e));
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  useEffect(() => {
+    // Attempt cleanup
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
+
   return (
     <div className="relative min-h-screen">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <SpiralWebPattern />
       </div>
+
+      <audio 
+        ref={audioRef}
+        src="https://files.catbox.moe/16woc8.mp3"
+        loop
+        onEnded={() => setIsPlaying(false)}
+      />
 
       {/* Ambient Glow Effects */}
       <div className="absolute top-0 left-1/3 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -164,9 +194,25 @@ export default function ShadowToolsTab({
 
         <SectionDivider />
 
-        <div className="flex justify-center my-6">
-          <img src="https://files.catbox.moe/sjd9bx.gif" alt="Shadow Tools" className="w-full max-w-2xl rounded-lg border border-purple-500/20" />
+        <div className="flex justify-center my-6 relative group cursor-pointer" onClick={toggleAudio}>
+          <div className={`absolute inset-0 bg-purple-500/20 blur-2xl rounded-full transition-all duration-1000 ${isPlaying ? 'opacity-100 animate-pulse' : 'opacity-0'}`} />
+          <img 
+            src="https://files.catbox.moe/sjd9bx.gif" 
+            alt="Shadow Tools" 
+            className={`relative z-10 w-full max-w-2xl rounded-lg border transition-all duration-500 ${isPlaying ? 'border-purple-400 shadow-[0_0_30px_rgba(168,85,247,0.3)]' : 'border-purple-500/20 shadow-none'}`} 
+          />
+          <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-md p-2 rounded-full border border-white/10 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
+            {isPlaying ? <Volume2 size={20} /> : <VolumeX size={20} />}
+          </div>
+          {!isPlaying && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+              <div className="bg-purple-600/80 backdrop-blur-sm px-4 py-2 rounded-full text-white text-xs font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
+                <Volume2 size={14} /> Click to Play Field Atmosphere
+              </div>
+            </div>
+          )}
         </div>
+
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <ShadowToolCard

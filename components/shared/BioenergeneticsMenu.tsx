@@ -48,25 +48,24 @@ export default function BioenergeneticsMenu({
   });
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-slate-900/90 rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden border border-slate-800 shadow-2xl flex flex-col">
+    <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-xl flex items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-300">
+      <div className="bg-stone-900 border-x border-stone-800 sm:border rounded-none sm:rounded-3xl max-w-7xl w-full h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 bg-gradient-to-b from-slate-800/50 to-slate-900/50 border-b border-slate-700/50 p-6 sm:p-8 flex items-start justify-between relative overflow-hidden">
+        <div className="flex-shrink-0 bg-stone-900/90 backdrop-blur-md border-b border-stone-800 p-6 sm:p-8 flex items-start justify-between relative overflow-hidden">
           {/* Decorative background element */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
           <div className="relative z-10">
-            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-4xl font-bold text-stone-100 tracking-tight mb-2 font-serif italic">
               Bioenergetics & Breathing
             </h1>
-            <p className="text-slate-400 max-w-2xl text-lg">
-              Explore Reichian-Lowenian bodywork practices to release chronic tension,
-              increase energy flow, and integrate mind and body.
+            <p className="text-stone-400 max-w-2xl text-sm sm:text-lg leading-relaxed italic">
+              Explore Reichian-Lowenian bodywork to release chronic tension and increase energy flow.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white transition-colors p-2 hover:bg-slate-800 rounded-full z-10"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors hover:bg-stone-800 rounded-full z-10"
             aria-label="Close"
           >
             <X size={28} />
@@ -74,27 +73,27 @@ export default function BioenergeneticsMenu({
         </div>
 
         {/* Practice Grid */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+        <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-stone-800">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sortedPractices.map((practice) => (
               <button
                 key={practice.id}
                 onClick={() => onSelectPractice(practice)}
-                className="group relative flex flex-col text-left bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 hover:border-accent/30 rounded-xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-black/20 hover:-translate-y-1"
+                className="group relative flex flex-col text-left bg-stone-950/40 hover:bg-stone-800/40 border border-stone-800/60 hover:border-amber-500/30 rounded-2xl p-6 transition-all duration-500 hover:shadow-2xl hover:shadow-black/40"
               >
                 {/* Card Header */}
                 <div className="flex items-start justify-between mb-4 w-full">
-                  <div className="p-3 bg-slate-900/50 rounded-xl group-hover:scale-110 transition-transform duration-300 border border-slate-700/30 group-hover:border-slate-600/50 shadow-inner">
+                  <div className="p-3 bg-stone-900 rounded-xl group-hover:scale-110 transition-transform duration-500 border border-stone-800 shadow-inner">
                     {getIconForPractice(practice.id)}
                   </div>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 items-end">
                     {practice.id === 'standing-meditation' && (
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      <span className="text-[9px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         ⭐ Start Here
                       </span>
                     )}
                     <span
-                      className={`text-xs font-semibold px-3 py-1 rounded-full border ${getDifficultyColor(
+                      className={`text-[9px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-full border ${getDifficultyColor(
                         practice.difficulty
                       )}`}
                     >
@@ -105,40 +104,39 @@ export default function BioenergeneticsMenu({
 
                 {/* Content */}
                 <div className="flex-grow">
-                  <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-accent transition-colors">
+                  <h3 className="text-lg font-bold text-stone-100 mb-2 group-hover:text-amber-400 transition-colors font-serif italic">
                     {practice.name}
                   </h3>
-                  <p className="text-slate-400 text-sm leading-relaxed mb-4 line-clamp-3">
+                  <p className="text-stone-500 text-xs leading-relaxed mb-4 line-clamp-3 italic">
                     {practice.intention}
                   </p>
                 </div>
 
                 {/* Footer */}
-                <div className="mt-4 pt-4 border-t border-slate-700/30 flex items-center justify-between text-sm text-slate-400 w-full">
+                <div className="mt-4 pt-4 border-t border-stone-800/60 flex items-center justify-between text-[10px] uppercase tracking-widest font-bold text-stone-500 w-full">
                   <div className="flex items-center gap-1.5">
-                    <Clock size={14} />
+                    <Clock size={12} className="text-stone-600" />
                     <span>{practice.duration.min}-{practice.duration.max} min</span>
                   </div>
                   
-                  <div className="flex items-center gap-1 text-accent font-medium opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0">
-                    Begin <ArrowRight size={14} />
+                  <div className="flex items-center gap-1 text-amber-500 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                    Begin Practice <ArrowRight size={12} />
                   </div>
                 </div>
-                
-                {/* Active state indicator */}
-                <div className="absolute inset-0 border-2 border-accent/0 rounded-xl group-hover:border-accent/20 transition-colors pointer-events-none" />
               </button>
             ))}
           </div>
         </div>
 
         {/* Footer Info */}
-        <div className="flex-shrink-0 bg-slate-900/80 border-t border-slate-700/50 p-4">
-          <p className="text-sm text-slate-300 max-w-3xl mx-auto">
-            <strong className="text-emerald-400">New to bioenergetics?</strong> Start with Standing Meditation (⭐ Start Here), then explore Heel Drops and Forward Bend to build foundational grounding before trying intermediate or advanced charge/discharge techniques.
+        <div className="flex-shrink-0 bg-stone-900/90 backdrop-blur-md border-t border-stone-800 p-5">
+          <p className="text-[11px] text-stone-400 max-w-3xl mx-auto leading-relaxed border-l-2 border-amber-500/30 pl-4 italic">
+            <strong className="text-amber-500 uppercase tracking-widest font-bold not-italic mr-2">Guidance:</strong> 
+            Start with Standing Meditation to build foundational grounding before exploring intermediate or advanced charge/discharge techniques.
           </p>
         </div>
       </div>
     </div>
   );
+
 }
