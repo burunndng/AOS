@@ -475,6 +475,10 @@ export default function AnimatedMerkabaCoach({
     const checkForInterventions = () => {
       if (isOpen || showSuggestionBadge) return;
 
+      // Only trigger proactivity on Hub-level tabs to avoid interrupting deep work
+      const hubTabs = ['dashboard', 'stack', 'practice-hub', 'learn-hub', 'tools', 'insights', 'journal'];
+      if (currentTab && !hubTabs.includes(currentTab)) return;
+
       const awarenessContext: AwarenessContext = {
         currentTab: currentTab || 'dashboard',
         practiceStack,
