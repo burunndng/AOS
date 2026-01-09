@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
-import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit } from 'lucide-react';
+import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
 import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
@@ -622,19 +622,23 @@ export default function AnimatedMerkabaCoach({
                 <p className={`${typography.body} text-stone-300 mb-2`}>How can I support your practice?</p>
                 <p className={`${typography.caption} text-stone-500 max-w-[240px] leading-relaxed mx-auto`}>I can analyze your streaks, suggest shadow work, or guide you through the AQAL model.</p>
             </div>
-            <div className="grid grid-cols-2 gap-2 w-full max-w-xs pt-4">
-              {[
-                { icon: Zap, label: 'Energy', cmd: 'Analyze my stack' },
-                { icon: Ghost, label: 'Shadow', cmd: 'Suggest a shadow practice' },
-                { icon: Heart, label: 'Deepen', cmd: 'How do I deepen Jhana?' },
-                { icon: Sparkles, label: 'Evolve', cmd: 'Give me a challenge' },
-              ].map((item, i) => (
-                <button key={i} onClick={() => handleSendMessage(item.cmd)} className="flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-stone-900/50 border border-stone-800 hover:border-stone-600 hover:bg-stone-800 transition-all group">
-                  <item.icon size={16} className="text-stone-500 group-hover:text-stone-200 transition-colors" />
-                  <span className="text-[10px] text-stone-400 group-hover:text-stone-300 uppercase tracking-widest font-bold">{item.label}</span>
-                </button>
-              ))}
-            </div>
+                        <div className="grid grid-cols-1 gap-2 w-full max-w-[280px] pt-4">
+                          {[
+                            { icon: History, label: 'How is my consistency?', cmd: 'How is my practice consistency and streak history looking?' },
+                            { icon: Layout, label: 'What is missing from my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack?' },
+                            { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
+                            { icon: Sparkles, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
+                          ].map((item, i) => (
+                            <button
+                              key={i}
+                              onClick={() => handleSendMessage(item.cmd)}
+                              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-900/40 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-800/60 transition-all group text-left"
+                            >
+                              <item.icon size={16} className="text-stone-500 group-hover:text-amber-500/80 transition-colors shrink-0" />
+                              <span className="text-xs text-stone-400 group-hover:text-stone-200 font-serif italic tracking-wide">{item.label}</span>
+                            </button>
+                          ))}
+                        </div>
             <button onClick={() => setUseAlternatePrompt(!useAlternatePrompt)} className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4 font-bold">
               {useAlternatePrompt ? 'Normal Mode' : 'Alternate Tuning'}
             </button>
