@@ -513,12 +513,12 @@ export default function BigMindProcessWizard({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <header className="sticky top-0 z-10 p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
+      <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
+        {/* Header - Truly sticky because it is a direct flex child */}
+        <header className="p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800/90 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-bold font-mono tracking-tight text-amber-300">Big Mind Process</h2>
+            <h2 className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-amber-300">Big Mind</h2>
             <button
               onClick={() => setShowProviderSettings(!showProviderSettings)}
               className="text-slate-400 hover:text-slate-200 p-1 rounded hover:bg-neutral-700/50 transition"
@@ -527,7 +527,11 @@ export default function BigMindProcessWizard({
               <Settings size={18} />
             </button>
           </div>
-          <button onClick={() => onClose(session)} className="text-slate-500 hover:text-slate-300">
+          <button 
+            onClick={() => onClose(session)} 
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            aria-label="Close"
+          >
             <X size={24} />
           </button>
         </header>
@@ -535,6 +539,7 @@ export default function BigMindProcessWizard({
         {/* Provider Settings */}
         {showProviderSettings && (
           <div className="px-4 py-3 bg-neutral-700/30 border-b border-neutral-600">
+
             <div className="flex items-center gap-4">
               <span className="text-sm font-medium text-slate-300">AI Provider:</span>
               <div className="flex gap-2">
