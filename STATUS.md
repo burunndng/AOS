@@ -163,10 +163,12 @@ Phase 3 (design system migration for 31 wizards + 21 tabs) is a polish/consisten
 - **Sticky Close Buttons**: Refactored Coach, BigMind, and IFS wizards to use true sticky headers (direct flex children) ensuring the "X" button is always visible on Android/mobile.
 - **Viewport Optimization**: Switched `vh` → `dvh` (Dynamic Viewport Height) across all major modals to prevent address bar occlusion.
 - **Edge-to-Edge Mobile**: Implemented `p-0` on small screens for wizards to maximize usable practice space.
-- **Backdrop Blur**: Added `backdrop-blur-md` to sticky headers for improved content separation during scroll.
+- **BigMind Theme Overhaul**: Full migration to 'Alchemical Void' aesthetic—Stone/Slate palette, Amber/Emerald accents, and serif typography for a premium, contemplative feel.
+- **Sticky Wizard Headers**: Extended sticky header/footer refactor to Memory Reconsolidation and Bioenergetics wizards to ensure close buttons are always accessible on Android/mobile.
+- **Viewport Resilience**: Applied `dvh` units and `max-h-[100dvh]` to all remaining major wizards to prevent address-bar cutoff.
 
-**Commit**: `00999cf` - Refine AI Coach proactivity
-**Commit**: [Next] - Sticky headers & dvh fixes
+**Commit**: `e03f15e` - Mobile sticky headers & dvh fixes
+**Commit**: [Next] - BigMind theme & further mobile wizard polish
 
 ---
 

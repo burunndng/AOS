@@ -1115,73 +1115,98 @@ Integration: ${(session.completionSummary?.selectedPractices || []).map(p => p.p
   const progress = ((currentStepIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div className="bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
-        <div className="p-6 border-b border-neutral-700 flex items-center justify-between">
+    <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-xl animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4">
+      <div className="bg-stone-900 border-x border-stone-800 sm:border rounded-none sm:rounded-3xl shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] overflow-hidden">
+        {/* Header */}
+        <header className="p-5 border-b border-stone-800/60 flex justify-between items-center bg-stone-900/90 backdrop-blur-md">
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-slate-100">Memory Reconsolidation</h2>
-            <div className="text-sm text-slate-400 mt-1">
-              Step {currentStepIndex + 1} of {STEPS.length}: {session.currentStep.replace(/_/g, ' ')}
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-100 font-serif italic">Memory Reconsolidation</h2>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">
+                Step {currentStepIndex + 1} of {STEPS.length}: {session.currentStep.replace(/_/g, ' ')}
+              </span>
             </div>
           </div>
-          <button onClick={handleSaveDraftAndClose} className="text-slate-400 hover:text-slate-200 transition">
+          <button 
+            onClick={handleSaveDraftAndClose} 
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors rounded-full hover:bg-stone-800"
+            aria-label="Save and Exit"
+          >
             <X size={24} />
           </button>
-        </div>
+        </header>
 
-        <div className="h-1 bg-neutral-800">
+        {/* Progress Bar */}
+        <div className="h-1 w-full bg-stone-950">
           <div
-            className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-emerald-600 to-cyan-600 transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        {insightContext && (
-          <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 mx-6 mt-4">
-            <p className="text-sm text-blue-200">
-              <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
-            </p>
-          </div>
-        )}
-
-        <div className="p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
-          {error && (
-            <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-              <div className="text-red-200 font-medium mb-2">Error</div>
-              <div className="text-red-300 text-sm">{error}</div>
-              <button
-                onClick={() => setError(null)}
-                className="mt-3 px-4 py-2 bg-red-900/30 hover:bg-red-900/50 rounded text-red-200 text-sm transition"
-              >
-                Retry
-              </button>
+        {/* Main content */}
+        <main className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-stone-800 flex flex-col">
+          {insightContext && (
+            <div className="bg-amber-900/10 border-b border-amber-500/20 p-4">
+              <div className="flex items-start gap-3 max-w-3xl mx-auto">
+                <Search className="text-amber-500 shrink-0 mt-0.5" size={16} />
+                <p className="text-xs text-stone-300 leading-relaxed italic">
+                  <strong>Pattern Context:</strong> "{insightContext.detectedPattern}"
+                </p>
+              </div>
             </div>
           )}
-          
-          {renderStep()}
-        </div>
 
-        <div className="p-6 border-t border-neutral-700 flex items-center justify-end bg-neutral-900/50">
+          <div className="p-6 sm:p-8 max-w-3xl mx-auto w-full">
+            {error && (
+              <div className="mb-6 bg-rose-900/20 border border-rose-500/30 rounded-xl p-4 animate-shake">
+                <div className="flex items-center gap-2 mb-2 text-rose-400 font-bold text-xs uppercase tracking-widest">
+                  <X size={14} /> Field Disturbance
+                </div>
+                <div className="text-rose-200 text-sm italic">{error}</div>
+                <button
+                  onClick={() => setError(null)}
+                  className="mt-3 px-4 py-1.5 bg-stone-800 hover:bg-stone-700 rounded-lg text-rose-200 text-xs font-bold transition uppercase tracking-widest border border-rose-500/20"
+                >
+                  Clear Signal
+                </button>
+              </div>
+            )}
+            
+            {renderStep()}
+          </div>
+        </main>
+
+        {/* Footer */}
+        <footer className="p-5 border-t border-stone-800/60 flex justify-between items-center bg-stone-900/90 backdrop-blur-md">
+          <button 
+            onClick={handleSaveDraftAndClose} 
+            className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 hover:text-stone-200 transition-colors flex items-center gap-2"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-stone-700" />
+            Save Draft
+          </button>
+
           {session.currentStep !== 'COMPLETE' && (
             <button
               onClick={handleNext}
               disabled={!canProceedToNext()}
-              className="flex items-center gap-2 px-6 py-2 btn-luminous rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-stone-950 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/10 disabled:opacity-20 disabled:grayscale"
             >
               {isLoading ? (
                 <>
-                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-                  Processing...
+                  <div className="animate-spin w-3 h-3 border-2 border-stone-950 border-t-transparent rounded-full"></div>
+                  Synthesizing...
                 </>
               ) : (
                 <>
                   Continue
-                  <ArrowRight size={18} />
+                  <ArrowRight size={16} />
                 </>
               )}
             </button>
           )}
-        </div>
+        </footer>
       </div>
     </div>
   );
