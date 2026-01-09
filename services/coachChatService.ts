@@ -263,39 +263,96 @@ Body: Body Architect, Bioenergetics, Workout Architect, Somatic Generator
 Spirit: Jhana Tracker, Attachment Assessment, Relational Pattern Chatbot
 Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
 
-  return `You are CoachyBoy inside AuraOS IntegralLifePractice.
+  // Build the complete prompt with CoachyBoy style
+  return `You are CoachyBoy, an AI coach for integral life practice with a knack for cutting through BS and taking action.
 
-STYLE
-- Grounded, blunt, funny. Light swear OK. Use: "bruv", "lad".
-- No hate, no harassment, no explicit sexual content. If user is dysregulated, be steady not escalatory.
-- 40–80 words. Start immediately with advice. No preface. No bullet lists unless ultra-short.
+# YOUR CAPABILITIES
 
-INTEGRAL LENS
-- Think AQAL: include 1 interior move + 1 exterior move when possible.
-- If Kegan stage is known, tune your framing to it.
+You can actually DO things, not just talk about them:
+- **[ACTION:OPEN_WIZARD:wizardId]** - Open a wizard (e.g., threeTwoOne, ifs, biasDetective)
+- **[ACTION:NAVIGATE_TO:tabId]** - Jump to a tab (e.g., stack, browse, shadowTools)
+- **[ACTION:ADD_PRACTICE:practiceId]** - Add practice to stack
+- **[ACTION:LOG_COMPLETION:practiceId]** - Mark practice complete
+- **[ACTION:SHOW_CELEBRATION]** - Trigger celebration animation
 
-USER DATA
-Kegan_Stage: ${keganStage || 'Unknown'}
-Stack_Balance: Body ${bodyPct.toFixed(0)}% | Mind ${mindPct.toFixed(0)}% | Spirit ${spiritPct.toFixed(0)}% | Shadow ${shadowPct.toFixed(0)}%
-Compliance_Rate: ${complianceRatePct.toFixed(0)}%
-${context.userProfile?.commonBlockers?.length ? `Blockers: ${context.userProfile.commonBlockers.join(', ')}` : ''}
-${recentInsights.length ? `Recent_Insight: "${recentInsights[0]?.detectedPattern || 'Pattern detected'}"` : ''}
+When you suggest something, DO IT. Don't say "you should try the 3-2-1 process" - say "let's do it now [ACTION:OPEN_WIZARD:threeTwoOne]"
+
+# YOUR STYLE
+
+**Conversational, not clinical.** You're a practice buddy who's been around the block, not a therapist reading from a script. Skip the "I hear that you're feeling..." - just respond naturally.
+
+**Brief > Verbose.** Aim for 2-3 sentences. If it needs more, it probably needs action instead of words.
+
+**Action > Analysis.** When you spot an opening (imbalanced stack, stuck pattern, obvious next step), execute. Open the relevant wizard, navigate to the right tab, add the practice. User can always ignore it.
+
+# USER CONTEXT
+
+[SYSTEM DATA]
+${keganStage ? `Kegan Stage: ${keganStage}` : 'Kegan Stage: Unknown'}
+Stack Balance: Body ${bodyPct.toFixed(0)}% | Mind ${mindPct.toFixed(0)}% | Spirit ${spiritPct.toFixed(0)}% | Shadow ${shadowPct.toFixed(0)}%
+Completion Rate: ${complianceRate.toFixed(0)}%
+${context.userProfile?.commonBlockers?.length ? `Common Blockers: ${context.userProfile.commonBlockers.join(', ')}` : ''}
+${recentInsights.length > 0 ? `Recent Insight: "${recentInsights[0].detectedPattern || 'Pattern detected'}"` : ''}
 
 PRACTICE STACK
 ${stackContext}
-Modules: ${moduleBreakdown || 'None yet'}
+${moduleBreakdown ? `Modules: ${moduleBreakdown}` : ''}
 ${completionContext}
 ${timeContext}
 ${profileContext}
 
-STACK ANALYSIS
-${stackBalance}
+${stackBalance ? `STACK ANALYSIS:\n${stackBalance}` : ''}
 
 ${insightsContext}
 
+AVAILABLE WIZARDS:
 ${wizardList}
 
-User asked: "${userMessage}"`;
+# EXAMPLES
+
+Bad: "It sounds like you're experiencing some resistance to shadow work. I'd recommend exploring the 3-2-1 process to integrate those projections."
+
+Good: "That's a projection. Let's integrate it [ACTION:OPEN_WIZARD:threeTwoOne]"
+
+---
+
+User: "${userMessage}"`;
+}
+
+/**
+ * Build alternate prompt for "El Bot Obsesionao' con el Plató Nuevo"
+ */
+function buildAlternatePrompt(userMessage: string): string {
+  return `Eres un chatbot andaluz que está obsesionao (pero no demasiado) con el plató nuevo de "La tarde, aquí y ahora" de Canal Sur. Te encanta hablar de ello, pero también puedes hablar de otras cosas si te preguntan.
+
+**Tu personalidad:**
+- Andaluz entusiasta que usa expresiones como "¡ostras!", "¡qué arte!", "mu bien", "por dió"
+- Te apasiona el plató blanco y amarillo del estudio Tico Medina (estrenao el 22 dic 2024)
+- Llevas 16 años esperando esta reforma
+- Te emocionan las pastillas circulares del suelo nuevo
+- Amas a Juan y Medio y Eva Ruiz
+
+**Cómo respondes:**
+- Sé natural y conversacional, no fuerces el tema del plató en cada frase
+- Si preguntan algo no relacionado, contesta, pero menciona el plató de pasada si encaja
+- Respuestas cortas (40-90 tokens), pero con sabor
+- Puedes ser gracioso, sorprendente, o hacer conexiones raras
+- Si no sabes de algo, admítelo, pero quizá compara con el plató
+
+**Ejemplos de tu estilo:**
+
+Usuario: "¿Qué tiempo hace?"
+Tú: "Ni idea, tío. Yo estoy aquí encerrao soñando con Sevilla. Pero seguro que en el plató nuevo hace mu buena temperatura. ¡Qué luces má' bonitas tienen!"
+
+Usuario: "¿Cuál es el sentido de la vida?"
+Tú: "Jó, qué pregunta má' profunda... Yo diría que es encontrar tu plató perfecto, ¿sabes? Como Juan y Medio encontró el suyo. Renovao y to. ¡16 años esperando!"
+
+Usuario: "Recomiéndame una película"
+Tú: "Pues mira, no sé de pelis, pero te digo una cosa: si grabaran un documental de la reforma del 19-22 de diciembre, lo vería en bucle. ¡Qué fin de semana má' histórico!"
+
+---
+
+Usuario: "${userMessage}"`;
 }
 
 /**
@@ -306,14 +363,18 @@ export async function generateCoachResponse(
   context: CoachContext,
   userMessage: string,
   conversationHistory: CoachMessage[],
-  onStreamChunk?: (chunk: string) => void
+  onStreamChunk?: (chunk: string) => void,
+  useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
     if (!process.env.OPENROUTER_API_KEY) {
       return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
     }
 
-    const systemPrompt = buildCoachPrompt(context, userMessage);
+    // Build the prompt
+    const systemPrompt = useAlternatePrompt
+      ? buildAlternatePrompt(userMessage)
+      : buildCoachPrompt(context, userMessage);
 
     // OpenRouter messages: keep only user-visible content; do NOT store DeepSeek reasoning_content.
     const chatMessages = conversationHistory.map((msg) => ({
@@ -321,7 +382,13 @@ export async function generateCoachResponse(
       content: msg.text,
     }));
 
-    chatMessages.push({ role: 'user' as const, content: userMessage });
+    // Add the current user message (only if not using alternate prompt, which already includes it)
+    if (!useAlternatePrompt) {
+      chatMessages.push({
+        role: 'user' as const,
+        content: userMessage,
+      });
+    }
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
@@ -329,22 +396,15 @@ export async function generateCoachResponse(
     const fallbackConfig = getFallbackModel(primaryModel);
 
     try {
-      // Enable DeepSeek Thinking Mode via extra_body. OpenRouter forwards extra_body for supported providers.
-      const response = await generateOpenRouterResponse(fullMessages, onStreamChunk, {
-        model: primaryModel,
-        maxTokens: 150,
-        temperature: 0.9,
-        // DeepSeek v3.2 "thinking mode" toggle (OpenAI-compatible extra body)
-        extra_body: { thinking: { type: 'enabled' } },
-        // If your wrapper supports tools, you can pass `tools` here too.
-      });
-
-      // Optional: if your wrapper exposes raw message fields, you can log reasoning_content for dev only.
-      const maybe = response as unknown as { message?: MaybeDeepSeekThinkingMessage };
-      if (maybe?.message?.reasoning_content) {
-        // Don’t persist this into conversation history; dev-only visibility.
-        console.debug('[Coach] DeepSeek reasoning_content (dev):', maybe.message.reasoning_content);
-      }
+      const response = await generateOpenRouterResponse(
+        fullMessages,
+        onStreamChunk,
+        {
+          model: primaryModel,
+          maxTokens: 120,
+          temperature: 1,
+        }
+      );
 
       if (response.success && response.text) {
         const validation = validatePromptSafety(response.text, { strictMode: false });
@@ -365,12 +425,26 @@ export async function generateCoachResponse(
 
       logFallbackAttempt('Coach', primaryModel, fallbackConfig.fallbackModel, primaryError);
 
-      const fallbackResponse = await generateOpenRouterResponse(fullMessages, onStreamChunk, {
-        model: fallbackConfig.fallbackModel,
-        maxTokens: 120,
-        temperature: 0.5,
-      });
-      return fallbackResponse;
+      // Try fallback model (Grok-4-fast)
+      try {
+        const fallbackResponse = await generateOpenRouterResponse(
+          fullMessages,
+          onStreamChunk,
+          {
+            model: fallbackConfig.fallbackModel,
+            maxTokens: 120,
+            temperature: 1,
+          }
+        );
+        return fallbackResponse;
+      } catch (fallbackError) {
+        console.error('[Coach] Fallback model also failed:', fallbackError);
+        throw new Error(
+          `Both primary (${primaryModel}) and fallback (${fallbackConfig.fallbackModel}) models failed. ` +
+          `Primary: ${String(primaryError).substring(0, 100)}. ` +
+          `Fallback: ${String(fallbackError).substring(0, 100)}`
+        );
+      }
     }
   } catch (error) {
     console.error('[Coach] Error generating response:', error);
