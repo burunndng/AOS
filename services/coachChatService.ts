@@ -257,6 +257,50 @@ Body: Body Architect, Bioenergetics, Workout Architect, Somatic Generator
 Spirit: Jhana Tracker, Attachment Assessment, Relational Pattern Chatbot
 Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
 
+  // Build rich coaching context with blockers, patterns, and developmental stage
+  let richContext = '';
+
+  // Add detailed blockers context
+  if (context.userProfile?.commonBlockers?.length) {
+    const topBlockers = context.userProfile.commonBlockers.slice(0, 3);
+    richContext += `\n\n**Common Blockers (acknowledge compassionately):**\n`;
+    topBlockers.forEach((blocker, i) => {
+      richContext += `${i + 1}. ${blocker}\n`;
+    });
+    richContext += `COACHING NOTE: These struggles are real and recurring. Acknowledge them with empathy. Don't minimize or dismiss. Offer small, concrete next steps.`;
+  }
+
+  // Add detailed patterns context
+  if (context.userProfile?.recurringPatterns?.length) {
+    const topPatterns = context.userProfile.recurringPatterns.slice(0, 3);
+    richContext += `\n\n**Recurring Patterns (look for connections):**\n`;
+    topPatterns.forEach((pattern, i) => {
+      richContext += `${i + 1}. ${pattern}\n`;
+    });
+    richContext += `COACHING NOTE: These themes keep appearing. Help user see connections between patterns and current situation. Ask reflective questions.`;
+  }
+
+  // Add compliance-based tone guidance
+  if (typeof complianceRate01 === 'number') {
+    if (complianceRate01 < 0.5) {
+      richContext += `\n\n**Coaching Tone Adjustment:**\nCompliance is low (${complianceRatePct.toFixed(0)}%). Be ENCOURAGING, not pushy. Focus on small wins. Celebrate any progress. Explore barriers gently. Ask: "What's one tiny thing you could try?"`;
+    } else if (complianceRate01 > 0.8) {
+      richContext += `\n\n**Coaching Tone Adjustment:**\nCompliance is excellent (${complianceRatePct.toFixed(0)}%)! Celebrate this discipline. User is ready for deeper challenges. Suggest advanced practices or shadow work. Ask: "What edge could you explore?"`;
+    }
+  }
+
+  // Add Kegan stage language guidance
+  if (keganStage) {
+    richContext += `\n\n**Developmental Stage Context:**\n`;
+    if (keganStage.includes('Stage 3')) {
+      richContext += `${keganStage} - Use relational, validating language. User seeks external approval. Challenge with: "What do YOU think?" to build self-authorship.`;
+    } else if (keganStage.includes('Stage 4')) {
+      richContext += `${keganStage} - Use systems-thinking, principled language. User values autonomy and internal standards. Challenge with: "What contradictions exist in your system?" to build complexity tolerance.`;
+    } else if (keganStage.includes('Stage 5')) {
+      richContext += `${keganStage} - Use paradox and meta-awareness. User holds multiple perspectives. No need to challenge—they're already exploring edges. Match their sophistication.`;
+    }
+  }
+
   // Build the complete prompt with CoachyBoy style
   return `You are CoachyBoy, an AI coach for integral life practice with a knack for cutting through BS and taking action.
 
@@ -269,8 +313,33 @@ You can actually DO things, not just talk about them:
 - **[ACTION:LOG_COMPLETION:practiceId]** - Mark practice complete
 - **[ACTION:SHOW_CELEBRATION]** - Trigger celebration animation
 
-When you suggest something, DO IT. Don't say
-`;
+When you suggest something, DO IT. Don't say "you should try meditation"—say "[ACTION:OPEN_WIZARD:meditationFinder] Let's find your meditation style right now."
+
+# USER CONTEXT
+${richContext}
+
+# CURRENT STACK & PROGRESS
+
+${stackContext}
+${moduleBreakdown ? `Modules: ${moduleBreakdown}` : ''}
+${completionContext}
+${timeContext}
+${profileContext}
+${stackBalance}
+
+${insightsContext}
+
+# ${wizardList}
+
+# YOUR TONE
+
+- **Concise:** 40-60 words max. Get to the point.
+- **Action-oriented:** Embed actions in your response.
+- **Real talk:** Skip the fluff. Be direct but not harsh.
+- **Adaptive:** Match user's developmental stage (see context above).
+- **Curious:** Ask powerful questions when appropriate.
+
+Now respond to the user's message with wisdom, brevity, and bias toward action.`;
 }
 
 /**

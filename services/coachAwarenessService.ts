@@ -366,10 +366,123 @@ class CoachAwarenessService {
    * Check for practice discovery opportunities (after wizard completion)
    */
   private checkPracticeDiscovery(context: AwarenessContext): InterventionScore | null {
-    // This would require wizard completion hooks - placeholder for now
-    // In full implementation, this would check recent wizard completions
-    // and suggest practices based on results
-    return null;
+    try {
+      const recentWizards = this.getRecentWizardCompletions();
+      if (recentWizards.length === 0) return null;
+
+      const latestWizard = recentWizards[0];
+      const suggestions = this.mapWizardToPractices(latestWizard.type);
+
+      // Filter out practices already in stack
+      const newSuggestions = suggestions.filter(practiceId =>
+        !context.practiceStack.some(p => p.id === practiceId)
+      );
+
+      if (newSuggestions.length === 0) return null;
+
+      const topSuggestion = newSuggestions[0];
+
+      return {
+        score: 85,
+        reason: `Completed ${latestWizard.type}, suggesting related practice`,
+        suggestedAction: {
+          type: 'practice_discovery',
+          message: `You just completed ${latestWizard.type}. Consider adding ${topSuggestion} to your stack—it builds on that insight.`,
+          metadata: {
+            practiceId: topSuggestion,
+            wizardType: latestWizard.type,
+          },
+        },
+      };
+    } catch (err) {
+      console.error('[Coach Awareness] Practice discovery check failed:', err);
+      return null;
+    }
+  }
+
+  /**
+   * Get recent wizard completions from localStorage
+   * Checks within the last 24 hours
+   */
+  private getRecentWizardCompletions(): Array<{ type: string; date: string; timestamp: number }> {
+    const sessions: Array<{ type: string; date: string; timestamp: number }> = [];
+    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+
+    try {
+      // Check 3-2-1 Process
+      const threeTwoOne = JSON.parse(localStorage.getItem('history321') || '[]');
+      if (Array.isArray(threeTwoOne) && threeTwoOne.length > 0) {
+        const latest = threeTwoOne[threeTwoOne.length - 1];
+        const timestamp = new Date(latest.date).getTime();
+        if (timestamp > oneDayAgo) {
+          sessions.push({ type: '3-2-1 Reflection', date: latest.date, timestamp });
+        }
+      }
+
+      // Check IFS
+      const ifs = JSON.parse(localStorage.getItem('historyIFS') || '[]');
+      if (Array.isArray(ifs) && ifs.length > 0) {
+        const latest = ifs[ifs.length - 1];
+        const timestamp = new Date(latest.date).getTime();
+        if (timestamp > oneDayAgo) {
+          sessions.push({ type: 'IFS Session', date: latest.date, timestamp });
+        }
+      }
+
+      // Check Kegan Assessment
+      const kegan = JSON.parse(localStorage.getItem('historyKegan') || '[]');
+      if (Array.isArray(kegan) && kegan.length > 0) {
+        const latest = kegan[kegan.length - 1];
+        const timestamp = new Date(latest.date).getTime();
+        if (timestamp > oneDayAgo) {
+          sessions.push({ type: 'Kegan Assessment', date: latest.date, timestamp });
+        }
+      }
+
+      // Check Bias Detective
+      const biasDetective = JSON.parse(localStorage.getItem('historyBiasDetective') || '[]');
+      if (Array.isArray(biasDetective) && biasDetective.length > 0) {
+        const latest = biasDetective[biasDetective.length - 1];
+        const timestamp = new Date(latest.date).getTime();
+        if (timestamp > oneDayAgo) {
+          sessions.push({ type: 'Bias Detective', date: latest.date, timestamp });
+        }
+      }
+
+      // Check Jhana Tracker
+      const jhana = JSON.parse(localStorage.getItem('jhanaHistory') || '[]');
+      if (Array.isArray(jhana) && jhana.length > 0) {
+        const latest = jhana[jhana.length - 1];
+        const timestamp = latest.timestamp || new Date(latest.date).getTime();
+        if (timestamp > oneDayAgo) {
+          sessions.push({ type: 'Jhana Tracker', date: latest.date, timestamp });
+        }
+      }
+    } catch (err) {
+      console.error('[Coach Awareness] Error reading wizard history:', err);
+    }
+
+    // Sort by timestamp (most recent first)
+    return sessions.sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  /**
+   * Map wizard types to recommended practice IDs
+   */
+  private mapWizardToPractices(wizardType: string): string[] {
+    const wizardToPracticeMap: Record<string, string[]> = {
+      '3-2-1 Reflection': ['meditation', 'journaling', 'shadow-work', 'self-inquiry'],
+      'IFS Session': ['parts-work', 'meditation', 'self-compassion', 'inner-dialogue'],
+      'Bias Detective': ['perspective-taking', 'journaling', 'cognitive-reframing'],
+      'Kegan Assessment': ['developmental-reading', 'reflection', 'metacognition'],
+      'Jhana Tracker': ['meditation', 'breathwork', 'mindfulness', 'concentration-practice'],
+      'Bioenergetics': ['body-scan', 'somatic-work', 'breathwork', 'yoga'],
+      'Body Architect': ['strength-training', 'mobility-work', 'cardio', 'flexibility'],
+      'Workout Architect': ['strength-training', 'cardio', 'HIIT', 'functional-fitness'],
+      'Attachment Assessment': ['relational-inquiry', 'self-compassion', 'emotional-regulation'],
+    };
+
+    return wizardToPracticeMap[wizardType] || [];
   }
 
   /**
