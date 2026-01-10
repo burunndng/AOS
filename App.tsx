@@ -45,6 +45,7 @@ import {
   useWizardContext,
   useModalContext
 } from './contexts';
+import { AuthProvider } from './contexts/AuthContext';
 
 function AuraApp() {
   useVirtualKeyboard();
@@ -421,21 +422,23 @@ export default function App() {
     <ToastProvider>
       <ErrorBoundary>
         <StorageQuotaWarning />
-        <NavigationProvider>
-          <PracticeProvider>
-            <UserProvider>
-              <InsightsProvider>
-                <AIProvider>
-                  <WizardProvider>
-                    <ModalProvider>
-                      <AuraApp />
-                    </ModalProvider>
-                  </WizardProvider>
-                </AIProvider>
-              </InsightsProvider>
-            </UserProvider>
-          </PracticeProvider>
-        </NavigationProvider>
+        <AuthProvider>
+          <NavigationProvider>
+            <PracticeProvider>
+              <UserProvider>
+                <InsightsProvider>
+                  <AIProvider>
+                    <WizardProvider>
+                      <ModalProvider>
+                        <AuraApp />
+                      </ModalProvider>
+                    </WizardProvider>
+                  </AIProvider>
+                </InsightsProvider>
+              </UserProvider>
+            </PracticeProvider>
+          </NavigationProvider>
+        </AuthProvider>
       </ErrorBoundary>
     </ToastProvider>
   );
