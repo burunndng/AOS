@@ -10,12 +10,16 @@ export function useUserSession(
   historyKegan: any[],
   historyAttachment: any[],
   dailyNotes: Record<string, string>,
-  completionHistory: Record<string, string[]>
+  completionHistory: Record<string, string[]>,
+  authUserId?: string // If authenticated, use auth.user.id instead of localStorage
 ) {
-  const [userId] = useLocalStorage<string>('userId', (() => {
+  const [localUserId] = useLocalStorage<string>('userId', (() => {
     const newId = `user-${Math.random().toString(36).substr(2, 9)}`;
     return newId;
   })());
+
+  // Use authenticated user ID if available, otherwise fall back to localStorage
+  const userId = authUserId || localUserId;
 
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
