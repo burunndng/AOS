@@ -4,6 +4,10 @@
  * Enables Coach to control the webapp (navigation, unlocks, practice management)
  */
 
+import Fuse from 'fuse.js';
+import { practices } from '../constants';
+import type { AllPractice } from '../types';
+
 export interface CoachAction {
   type:
     | 'UNLOCK_FLABBERGASTER'
@@ -291,4 +295,100 @@ export function detectUserIntent(userMessage: string): CoachAction | null {
   }
 
   return null;
+}
+
+/**
+ * Fuzzy match practice ID or name to actual practice
+ * Uses Fuse.js for intelligent matching with typo tolerance
+ *
+ * @param query - Practice ID or name (potentially misspelled or partial)
+ * @returns Matched practice with confidence score, or null if no match
+ */
+export function findPracticeFuzzy(query: string): {
+  practice: AllPractice;
+  confidence: number;
+  exactMatch: boolean;
+} | null {
+  if (!query || query.trim().length === 0) return null;
+
+  // Flatten all practices into a single searchable array
+  const allPractices = Object.values(practices).flat();
+
+  // First try exact ID match (fastest path)
+  const exactMatch = allPractices.find(p => p.id === query);
+  if (exactMatch) {
+    return {
+      practice: exactMatch,
+      confidence: 1.0,
+      exactMatch: true,
+    };
+  }
+
+  // Try fuzzy matching on both name and ID
+  const fuse = new Fuse(allPractices, {
+    keys: [
+      { name: 'id', weight: 0.7 },      // Prioritize ID matches
+      { name: 'name', weight: 0.3 },    // But also consider name
+    ],
+    threshold: 0.4,                     // 0 = exact, 1 = anything matches
+    includeScore: true,
+    minMatchCharLength: 2,              // Require at least 2 chars to match
+  });
+
+  const results = fuse.search(query);
+
+  if (results.length === 0) return null;
+
+  // Return best match (lowest score = best match)
+  const bestMatch = results[0];
+
+  return {
+    practice: bestMatch.item,
+    confidence: 1 - (bestMatch.score || 0), // Convert Fuse score to confidence (lower score = higher confidence)
+    exactMatch: false,
+  };
+}
+
+/**
+ * Get all practice IDs and names for Coach prompts
+ * Returns a formatted string listing all available practices
+ */
+export function getAllPracticesList(): string {
+  const allPractices = Object.values(practices).flat();
+
+  const practicesByModule: Record<string, AllPractice[]> = {
+    body: [],
+    mind: [],
+    spirit: [],
+    shadow: [],
+  };
+
+  // Group practices by module
+  allPractices.forEach(practice => {
+    if ('isCustom' in practice && practice.isCustom && practice.module) {
+      practicesByModule[practice.module].push(practice);
+    } else {
+      // Determine module by checking which key contains this practice
+      Object.entries(practices).forEach(([module, pracList]) => {
+        if (pracList.some(p => p.id === practice.id)) {
+          practicesByModule[module as keyof typeof practicesByModule].push(practice);
+        }
+      });
+    }
+  });
+
+  // Format output
+  let output = '**AVAILABLE PRACTICES (use exact ID for [ACTION:ADD_PRACTICE:id]):**\n\n';
+
+  Object.entries(practicesByModule).forEach(([module, pracList]) => {
+    if (pracList.length > 0) {
+      output += `${module.charAt(0).toUpperCase() + module.slice(1)}:\n`;
+      pracList.forEach(p => {
+        output += `  - ${p.name} (id: "${p.id}")\n`;
+      });
+      output += '\n';
+    }
+  });
+
+  return output;
 }
