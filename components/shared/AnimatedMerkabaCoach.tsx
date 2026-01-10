@@ -10,6 +10,7 @@ import {
   detectUserIntent,
   parseCoachActions,
   CoachAction,
+  findPracticeFuzzy,
 } from '../../services/coachActionService.ts';
 import {
   saveConversationHybrid,
@@ -22,12 +23,15 @@ const MAX_COACH_MESSAGES = 10;
 
 // --- Sub-components for Optimization ---
 
-const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rotationDuration }: { 
-  animationState: string, 
-  primaryColor: string, 
+const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rotationDuration }: {
+  animationState: string,
+  primaryColor: string,
   secondaryColor: string,
   rotationDuration: number
 }) => {
+  // Respect user's motion preferences for accessibility
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       <motion.svg
@@ -35,8 +39,8 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         height="100"
         viewBox="0 0 100 100"
         className="relative z-10"
-        animate={{ rotate: 360 }}
-        transition={{ duration: rotationDuration, ease: "linear", repeat: Infinity }}
+        animate={prefersReducedMotion ? {} : { rotate: 360 }}
+        transition={prefersReducedMotion ? {} : { duration: rotationDuration, ease: "linear", repeat: Infinity }}
       >
         <defs>
           <linearGradient id="wireGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -55,8 +59,8 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="1.5" fill="none">
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            animate={prefersReducedMotion ? {} : { rotate: 360 }}
+            transition={prefersReducedMotion ? {} : { duration: 30, repeat: Infinity, ease: "linear" }}
           >
             <path d="M50 15 L80 65 L20 65 Z" strokeLinejoin="round" />
             <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.3" strokeWidth="0.5" />
@@ -64,8 +68,8 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
 
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
-            animate={{ rotate: -360 }}
-            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+            animate={prefersReducedMotion ? {} : { rotate: -360 }}
+            transition={prefersReducedMotion ? {} : { duration: 25, repeat: Infinity, ease: "linear" }}
           >
             <path d="M50 85 L20 35 L80 35 Z" strokeLinejoin="round" />
             <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.3" strokeWidth="0.5" />
@@ -75,36 +79,44 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         {/* The Sentient Eye (Now inside SVG) */}
         <motion.g
           style={{ transformOrigin: '50% 50%' }}
-          animate={{ scale: animationState === 'thinking' ? 1.15 : 1 }}
-          transition={{ duration: 0.5, ease: "easeInOut" }}
+          animate={prefersReducedMotion ? {} : { scale: animationState === 'thinking' ? 1.15 : 1 }}
+          transition={prefersReducedMotion ? {} : { duration: 0.5, ease: "easeInOut" }}
         >
           {/* Obsidian Sclera (Background) - Deep polished finish */}
           <circle cx="50" cy="50" r="14" fill="#030303" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.3" />
-          
+
           {/* Holographic Iris (Rotating Layers) - More complex pattern */}
-          <motion.g animate={{ rotate: 360 }} transition={{ duration: 25, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
+          <motion.g
+            animate={prefersReducedMotion ? {} : { rotate: 360 }}
+            transition={prefersReducedMotion ? {} : { duration: 25, ease: "linear", repeat: Infinity }}
+            style={{ transformOrigin: '50% 50%' }}
+          >
             <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2" strokeDasharray="2 4" opacity="0.6" />
             <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="0.5" strokeDasharray="1 8" opacity="0.4" />
           </motion.g>
-          
-          <motion.g animate={{ rotate: -360 }} transition={{ duration: 18, ease: "linear", repeat: Infinity }} style={{ transformOrigin: '50% 50%' }}>
+
+          <motion.g
+            animate={prefersReducedMotion ? {} : { rotate: -360 }}
+            transition={prefersReducedMotion ? {} : { duration: 18, ease: "linear", repeat: Infinity }}
+            style={{ transformOrigin: '50% 50%' }}
+          >
             <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.2" strokeDasharray="4 4" opacity="0.5" />
             <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.3" />
           </motion.g>
 
           {/* Radiant Pupil (The Core) - Stronger presence */}
           <motion.circle
-            cx="50" 
-            cy="50" 
-            r="4" 
+            cx="50"
+            cy="50"
+            r="4"
             fill="white"
-            animate={{
-              r: animationState === 'thinking' ? [4, 5.5, 4] : 
+            animate={prefersReducedMotion ? {} : {
+              r: animationState === 'thinking' ? [4, 5.5, 4] :
                  animationState === 'speaking' ? [4, 4.8, 4] : [4, 4.2, 4],
               opacity: [0.9, 1, 0.9],
               filter: `drop-shadow(0 0 ${animationState === 'thinking' ? '12px' : '6px'} ${primaryColor})`
             }}
-            transition={{
+            transition={prefersReducedMotion ? {} : {
               duration: animationState === 'thinking' ? 0.6 : 2.5,
               repeat: Infinity,
               ease: "easeInOut"
@@ -118,7 +130,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
       </motion.svg>
 
       {/* Extra pulses for "Thinking" state */}
-      {animationState === 'thinking' && (
+      {animationState === 'thinking' && !prefersReducedMotion && (
         <motion.div
           className="absolute z-0 border border-amber-500/20 rounded-full"
           initial={{ width: '40px', height: '40px', opacity: 0.5 }}
@@ -127,7 +139,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
         />
       )}
 
-      {[0, 90, 180, 270].map((deg, i) => (
+      {!prefersReducedMotion && [0, 90, 180, 270].map((deg, i) => (
         <motion.div
           key={i}
           className="absolute w-1.5 h-1.5 rounded-full bg-stone-300"
@@ -139,7 +151,18 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
       ))}
     </div>
   );
+}, (prevProps, nextProps) => {
+  // Custom comparison: only re-render if these specific props change
+  // This prevents unnecessary re-renders when parent state changes
+  return (
+    prevProps.animationState === nextProps.animationState &&
+    prevProps.primaryColor === nextProps.primaryColor &&
+    prevProps.secondaryColor === nextProps.secondaryColor &&
+    prevProps.rotationDuration === nextProps.rotationDuration
+  );
 });
+
+MerkabaAvatar.displayName = 'MerkabaAvatar';
 
 const ChatInput = memo(({ onSendMessage, disabled, isLoading }: { 
   onSendMessage: (msg: string) => void, 
@@ -181,20 +204,22 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
 });
 
 const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], isLoading: boolean }) => {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   return (
     <>
       {messages.map((msg, idx) => (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          key={idx} 
+          key={idx}
           className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}
         >
           <div className={`max-w-[85%] ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
             <div className={`
               px-4 py-3 text-sm leading-relaxed shadow-sm
-              ${msg.role === 'user' 
-                ? 'bg-stone-800/80 text-stone-100 rounded-2xl rounded-tr-sm border border-stone-700/50 backdrop-blur-sm' 
+              ${msg.role === 'user'
+                ? 'bg-stone-800/80 text-stone-100 rounded-2xl rounded-tr-sm border border-stone-700/50 backdrop-blur-sm'
                 : 'bg-transparent text-stone-300 border-l-2 border-stone-600 pl-4'}
             `}>
               {msg.text}
@@ -203,13 +228,25 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
           </div>
         </motion.div>
       ))}
-      
+
       {isLoading && (
         <div className="flex justify-start pl-4 border-l-2 border-stone-700/50 py-2">
            <div className="flex gap-1.5">
-              <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0 }} />
-              <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.2 }} />
-              <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.4 }} />
+              {prefersReducedMotion ? (
+                // Static dots for reduced motion
+                <>
+                  <div className="w-1.5 h-1.5 bg-stone-500 rounded-full opacity-75" />
+                  <div className="w-1.5 h-1.5 bg-stone-500 rounded-full opacity-75" />
+                  <div className="w-1.5 h-1.5 bg-stone-500 rounded-full opacity-75" />
+                </>
+              ) : (
+                // Animated dots for normal motion
+                <>
+                  <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0 }} />
+                  <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.2 }} />
+                  <motion.div className="w-1.5 h-1.5 bg-stone-500 rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }} transition={{ duration: 1, repeat: Infinity, delay: 0.4 }} />
+                </>
+              )}
            </div>
         </div>
       )}
@@ -275,6 +312,9 @@ export default function AnimatedMerkabaCoach({
   });
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Respect user's motion preferences for accessibility
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Auto-scroll chat
   useEffect(() => {
@@ -347,8 +387,26 @@ export default function AnimatedMerkabaCoach({
         break;
       case 'ADD_PRACTICE':
         if (onAddPractice && action.payload) {
-          const practice = Object.values(practices).flat().find(p => p.id === action.payload);
-          if (practice) onAddPractice(practice);
+          // Try fuzzy matching for better success rate
+          const fuzzyResult = findPracticeFuzzy(action.payload);
+
+          if (fuzzyResult) {
+            onAddPractice(fuzzyResult.practice);
+
+            // If fuzzy match (not exact), show confirmation
+            if (!fuzzyResult.exactMatch) {
+              setCoachResponses(prev => [...prev, {
+                role: 'coach',
+                text: `Added "${fuzzyResult.practice.name}" to your stack (matched from "${action.payload}").`
+              }]);
+            }
+          } else {
+            // Action failed - provide helpful feedback
+            setCoachResponses(prev => [...prev, {
+              role: 'coach',
+              text: `Couldn't find a practice matching "${action.payload}". Try being more specific or check the Browse tab to see all available practices.`
+            }]);
+          }
         }
         break;
       case 'OPEN_WIZARD':
@@ -553,7 +611,7 @@ export default function AnimatedMerkabaCoach({
     }
   };
 
-  const getRotationDuration = () => {
+  const getRotationDuration = useCallback(() => {
     switch (animationState) {
       case 'thinking': return 2;
       case 'speaking': return 4;
@@ -561,24 +619,26 @@ export default function AnimatedMerkabaCoach({
       case 'alert': return 0.5;
       default: return 20;
     }
-  };
+  }, [animationState]);
 
   if (!isOpen) {
     const sugColor = getModuleColor(currentSuggestion?.module);
-    
+
     return (
-      <div className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-50">
+      <div className="fixed right-4 sm:right-8 z-50" style={{
+        bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
+      }}>
         <AnimatePresence>
           {/* Initial Greeting Bubble or Proactive Suggestion */}
           {(showSuggestionBadge && currentSuggestion) ? (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
               className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} ${sugColor.border} rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
             >
               <div className="flex items-start gap-3">
-                <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 animate-pulse-slow`}>
+                <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow'}`}>
                   {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'body' ? <Zap size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'spirit' ? <Heart size={14} className={sugColor.text} /> :
@@ -600,13 +660,13 @@ export default function AnimatedMerkabaCoach({
             </motion.div>
           ) : !hasEverOpened && (
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 5 }}
+              transition={prefersReducedMotion ? {} : { delay: 5 }}
               className={`absolute bottom-1/2 right-full mr-4 whitespace-nowrap ${effects.glassDark} border border-stone-700/50 rounded-full px-4 py-2 ${effects.shadowMedium} backdrop-blur-md pointer-events-auto`}
             >
               <p className={`${typography.caption} text-stone-300 font-medium flex items-center gap-2`}>
-                <Orbit size={14} className="text-amber-500 animate-spin-slow" />
+                <Orbit size={14} className={`text-amber-500 ${prefersReducedMotion ? '' : 'animate-spin-slow'}`} />
                 How can I guide your practice today?
               </p>
             </motion.div>
@@ -616,8 +676,8 @@ export default function AnimatedMerkabaCoach({
         <motion.button
           onClick={handleOpen}
           className="relative group outline-none"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={prefersReducedMotion ? {} : { scale: 1.05 }}
+          whileTap={prefersReducedMotion ? {} : { scale: 0.95 }}
           style={{ width: '120px', height: '120px' }}
           aria-label="Open AI Coach"
         >
@@ -672,8 +732,17 @@ export default function AnimatedMerkabaCoach({
         {coachResponses.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-6 opacity-60 space-y-6">
             <div className="w-20 h-20 relative">
-                 <motion.div className="absolute inset-0 border border-stone-700/50 rounded-full" animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }} transition={{ duration: 4, repeat: Infinity }} />
-                 <motion.div className="absolute inset-2 border border-stone-600/50 rounded-full" animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} style={{ borderStyle: 'dashed' }} />
+                 <motion.div
+                   className="absolute inset-0 border border-stone-700/50 rounded-full"
+                   animate={prefersReducedMotion ? {} : { scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
+                   transition={prefersReducedMotion ? {} : { duration: 4, repeat: Infinity }}
+                 />
+                 <motion.div
+                   className="absolute inset-2 border border-stone-600/50 rounded-full"
+                   animate={prefersReducedMotion ? {} : { rotate: 360 }}
+                   transition={prefersReducedMotion ? {} : { duration: 20, repeat: Infinity, ease: "linear" }}
+                   style={{ borderStyle: 'dashed' }}
+                 />
                  <div className="absolute inset-0 flex items-center justify-center"><Brain className="text-stone-500" size={24} /></div>
             </div>
             <div>
