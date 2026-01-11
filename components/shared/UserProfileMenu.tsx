@@ -12,13 +12,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, LogIn, ChevronDown, Settings } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import ProfileModal from '../modals/ProfileModal';
+
+// Lazy load ProfileModal to prevent blocking
+const ProfileModal = React.lazy(() => import('../modals/ProfileModal'));
 
 export default function UserProfileMenu() {
   const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Debug logging
+  useEffect(() => {
+    console.log('[UserProfileMenu] Rendered - isAuthenticated:', isAuthenticated, 'user:', user?.email);
+  }, [isAuthenticated, user]);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -50,14 +57,15 @@ export default function UserProfileMenu() {
     setIsOpen(false);
   };
 
-  // If not authenticated, show sign-in button
+  // If not authenticated, show sign-in button (MATCHING NavSidebar button style)
   if (!isAuthenticated) {
     return (
       <button
         onClick={handleSignIn}
-        className="flex items-center gap-2 w-full px-3 py-2 text-sm text-stone-300 hover:text-amber-400 hover:bg-stone-800/50 rounded-md transition-colors"
+        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
       >
-        <LogIn size={18} />
+        <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
         <span>Sign In</span>
       </button>
     );
@@ -68,15 +76,16 @@ export default function UserProfileMenu() {
     <div ref={menuRef} className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 w-full px-3 py-2 text-sm text-stone-300 hover:text-amber-400 hover:bg-stone-800/50 rounded-md transition-colors"
+        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
       >
-        <User size={18} />
+        <User size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
         <span className="flex-1 text-left truncate">
           {user?.displayName || user?.email || 'User'}
         </span>
         <ChevronDown
-          size={16}
-          className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          size={14}
+          className={`transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -115,11 +124,15 @@ export default function UserProfileMenu() {
         </div>
       )}
 
-      {/* Profile Modal */}
-      <ProfileModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-      />
+      {/* Profile Modal (only render when authenticated) */}
+      {isAuthenticated && showProfileModal && (
+        <React.Suspense fallback={null}>
+          <ProfileModal
+            isOpen={showProfileModal}
+            onClose={() => setShowProfileModal(false)}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }
