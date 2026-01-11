@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Settings, Download, Upload, X } from 'lucide-react';
+import { Settings, Download, Upload, X, LogIn, LogOut, User } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface SettingsFloatingButtonProps {
     onExport: () => void;
@@ -8,6 +9,7 @@ interface SettingsFloatingButtonProps {
 
 export default function SettingsFloatingButton({ onExport, onImport }: SettingsFloatingButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
 
     return (
         <>
@@ -80,6 +82,57 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                                 <p className="text-xs text-slate-400">Restore from a backup file</p>
                             </div>
                         </button>
+
+                        {/* Sign In / Sign Out Button */}
+                        {!isAuthenticated ? (
+                            <button
+                                onClick={() => {
+                                    setShowAuthModal(true);
+                                    setIsOpen(false);
+                                }}
+                                className="w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all duration-300 hover:bg-slate-800/50"
+                                style={{
+                                    background: 'rgba(6, 182, 212, 0.1)',
+                                    border: '1px solid rgba(6, 182, 212, 0.2)',
+                                }}
+                            >
+                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center">
+                                    <LogIn size={20} className="text-white" />
+                                </div>
+                                <div>
+                                    <h4 className="font-medium text-slate-100">Sign In</h4>
+                                    <p className="text-xs text-slate-400">Sync your data across devices</p>
+                                </div>
+                            </button>
+                        ) : (
+                            <button
+                                onClick={async () => {
+                                    await signOut();
+                                    setIsOpen(false);
+                                }}
+                                className="w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all duration-300 hover:bg-slate-800/50"
+                                style={{
+                                    background: 'rgba(251, 113, 133, 0.1)',
+                                    border: '1px solid rgba(251, 113, 133, 0.2)',
+                                }}
+                            >
+                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center">
+                                    {user?.displayName || user?.email ? (
+                                        <User size={20} className="text-white" />
+                                    ) : (
+                                        <LogOut size={20} className="text-white" />
+                                    )}
+                                </div>
+                                <div>
+                                    <h4 className="font-medium text-slate-100">
+                                        {user?.displayName || user?.email || 'Sign Out'}
+                                    </h4>
+                                    <p className="text-xs text-slate-400">
+                                        {user?.email ? 'Tap to sign out' : 'Sign out of your account'}
+                                    </p>
+                                </div>
+                            </button>
+                        )}
                     </div>
                 </div>
             )}
