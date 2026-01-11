@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // State
   const [user, setUser] = useState<AuthUser | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false); // Start false for progressive auth
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Derived state
@@ -248,17 +248,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // RENDER
   // ============================================================================
 
-  // Show loading state only on initial mount (not during sign in/out)
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-stone-950">
-        <div className="text-amber-400 text-lg">
-          Loading authentication...
-        </div>
-      </div>
-    );
-  }
-
+  // Progressive auth: Don't block app loading
+  // Auth check happens in background, app works unauthenticated by default
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }
 
