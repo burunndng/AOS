@@ -1,27 +1,35 @@
 # Project Status Update
 
-**Date:** January 11, 2026 (Technical Debt & Stability Hardening)
-**Latest Focus:** Type Safety, Supabase Alignment & Accessibility
+**Date:** January 11, 2026 (Sentient Merkaba & Type Safety Overhaul)
+**Latest Focus:** High-Intensity Animations, Zod Type Safety & Build Stability
 
 ---
 
-## 🚀 CURRENT: Technical Infrastructure Hardening
+## 🚀 CURRENT: Sentient Infrastructure & UX Hardening
 
-### 1. Stability & Type Safety
-- **AI Service Typing**: Replaced `any` types in `aiCore.ts` with strict **Zod-inferred types** (`z.infer<typeof schema>`). LLM outputs are now validated against schemas before being returned to wizards.
-- **Supabase Type Alignment**: Implemented a comprehensive `Database` interface in `types.ts` derived from current SQL schemas. Transitioned `supabaseClient.ts` to a typed client.
-- **Storage Evolution**: Finalized the **Incremental Size Counter** using the `aura-meta-size` key for O(1) mathematical updates.
-- **Deferred Persistence**: Implemented `setDeferred` in `StorageManager` using `requestIdleCallback` for non-critical storage writes, further reducing main-thread INP.
+### 1. "Living Merkaba" Coach Evolution
+- **Authentic Geometry**: Replaced the hexagram-style avatar with the interlocking 3D tetrahedron structure from the AOS brand (`MerkabaIcon`).
+- **High-Intensity Motion**: Implemented a suite of fluid "Alchemical" effects:
+  - **Floating Physics**: Sinusoidal "breathing" motion for a weightless, sentient feel.
+  - **Energy Sparks**: Stochastic white-light sparks emitting from the core geometry.
+  - **Resonance Rings**: Periodic outward-rippling glows suggesting a constant energy field.
+  - **Mist Swirls**: Multi-layered, counter-rotating background mist that shifts with module colors.
+- **Reactive UI**: Added high-frequency jitter/vibration when the Coach is speaking.
+- **Visibility Depth**: Increased `z-index` to 70 to ensure the avatar always floats above wizard headers.
 
-### 2. UI & Accessibility Refinement
-- **Wizard UX Audit**: Refined `dvh` (Dynamic Viewport Height) implementation in `WizardFrame.tsx`. Ensured sticky headers are truly responsive and do not overlap the "Sentient Eye" avatar on mobile viewports.
-- **Readability Glow-up**: Enhanced contrast for "Atmospheric Inquiries" (speech bubbles) in `AnimatedMerkabaCoach.tsx`. Added a dark contrast scrim (`bg-stone-950/40`) to ensure text remains readable even when module-specific background glows are active.
+### 2. Comprehensive Type Safety (Technical Debt)
+- **Zod Service Migration**: Refactored `aiService.original.ts` to eliminate `any` types. Migrated 18+ JSON schemas to strict **Zod definitions** (`z.infer<typeof schema>`).
+- **Validated Outputs**: Every LLM response (AQAL, Recommendations, Kegan Stages, Relational Patterns) is now validated at runtime before being passed to components.
+- **Database Mapping**: Synchronized the frontend `Database` interface with the Supabase PostgreSQL schema, preparing for robust JSONB data handling.
 
-### 3. Build & Stability
-- **Build Status**: ✅ PASSING (`npm run type-check` errors mitigated via typed service layer)
-- **Supabase Sync**: Prepared `integrated_insights` and `wizard_sessions` services for robust JSONB handling.
+### 3. Build & Stability Fixes
+- **Build Status**: ✅ PASSING (`npm run build` verified local)
+- **Tag Mismatch Fix**: Resolved a critical JSX error (`motion.div` vs `div`) that blocked Vercel production deployments.
+- **Contrast Scrim**: Added high-contrast text shadows to "Atmospheric Inquiries" to maintain accessibility against intense background glows.
 
 ---
+
+## 🚀 PREVIOUS: Technical Infrastructure Hardening (Jan 11, 2026)
 
 ## 🚀 PREVIOUS: Performance Optimization & Storage Consolidation (Jan 11, 2026)
 
