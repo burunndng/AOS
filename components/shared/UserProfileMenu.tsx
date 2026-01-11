@@ -12,7 +12,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, LogIn, ChevronDown, Settings } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import ProfileModal from '../modals/ProfileModal';
+
+// Lazy load ProfileModal to prevent blocking
+const ProfileModal = React.lazy(() => import('../modals/ProfileModal'));
 
 export default function UserProfileMenu() {
   const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
@@ -116,11 +118,13 @@ export default function UserProfileMenu() {
       )}
 
       {/* Profile Modal (only render when authenticated) */}
-      {isAuthenticated && (
-        <ProfileModal
-          isOpen={showProfileModal}
-          onClose={() => setShowProfileModal(false)}
-        />
+      {isAuthenticated && showProfileModal && (
+        <React.Suspense fallback={null}>
+          <ProfileModal
+            isOpen={showProfileModal}
+            onClose={() => setShowProfileModal(false)}
+          />
+        </React.Suspense>
       )}
     </div>
   );
