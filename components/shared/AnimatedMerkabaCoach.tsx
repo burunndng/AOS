@@ -625,7 +625,7 @@ export default function AnimatedMerkabaCoach({
     const sugColor = getModuleColor(currentSuggestion?.module);
 
     return (
-      <div className="fixed right-4 sm:right-8 z-50" style={{
+      <div className="fixed right-4 sm:right-8 z-[70]" style={{
         bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
       }}>
         <AnimatePresence>
