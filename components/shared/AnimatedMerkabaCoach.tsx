@@ -88,23 +88,41 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           </filter>
         </defs>
 
-        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="2" fill="none">
+        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="1.5" fill="none">
+          {/* Upward-pointing tetrahedron component */}
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 15, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 25, repeat: Infinity, ease: "linear" }}
           >
-            <path d="M50 15 L80 65 L20 65 Z" strokeLinejoin="round" />
-            <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.5" strokeWidth="0.8" />
+            {/* Front face with subtle fill */}
+            <path d="M50 15 L30 65 L70 65 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+            {/* Structural edges for 3D depth */}
+            <path d="M50 15 L20 50 M50 15 L80 50 M20 50 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+            <path d="M30 65 L20 50 M70 65 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
           </motion.g>
 
+          {/* Downward-pointing tetrahedron component */}
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 12, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 20, repeat: Infinity, ease: "linear" }}
           >
-            <path d="M50 85 L20 35 L80 35 Z" strokeLinejoin="round" />
-            <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.5" strokeWidth="0.8" />
+            {/* Front face with subtle fill */}
+            <path d="M50 85 L30 35 L70 35 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+            {/* Structural edges for 3D depth */}
+            <path d="M50 85 L20 50 M50 85 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+            <path d="M30 35 L20 50 M70 35 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
+          </motion.g>
+
+          {/* Interlocking geometric bridge elements */}
+          <motion.g
+            style={{ transformOrigin: '50% 50%' }}
+            animate={prefersReducedMotion ? {} : { opacity: [0.2, 0.5, 0.2] }}
+            transition={prefersReducedMotion ? {} : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <path d="M30 35 L70 35 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
+            <path d="M70 35 L70 65 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
           </motion.g>
         </g>
 
