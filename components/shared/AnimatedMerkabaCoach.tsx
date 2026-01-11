@@ -33,41 +33,90 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
+    <motion.div 
+      className="absolute inset-0 flex items-center justify-center"
+      animate={prefersReducedMotion ? {} : {
+        y: [0, -8, 0],
+      }}
+      transition={{
+        duration: 4,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }}
+    >
       {/* Dynamic Swirling Background Glows */}
       <AnimatePresence>
         {!prefersReducedMotion && (
           <>
             <motion.div
-              className="absolute inset-0 rounded-full blur-[40px] opacity-30"
+              className="absolute inset-0 rounded-full blur-[45px] opacity-40"
               animate={{
-                scale: [1, 1.2, 0.9, 1.1, 1],
-                rotate: [0, 90, 180, 270, 360],
+                scale: [1, 1.3, 0.8, 1.2, 1],
+                rotate: [0, 120, 240, 360],
                 backgroundColor: [primaryColor, secondaryColor, primaryColor]
               }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
             />
             <motion.div
-              className="absolute inset-0 rounded-full blur-[60px] opacity-20"
+              className="absolute inset-0 rounded-full blur-[65px] opacity-25"
               animate={{
-                scale: [1.2, 0.8, 1.3, 1],
-                rotate: [360, 270, 180, 90, 0],
+                scale: [1.3, 0.7, 1.4, 1],
+                rotate: [360, 240, 120, 0],
                 backgroundColor: [secondaryColor, primaryColor, secondaryColor]
               }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
             />
+            
+            {/* Resonance Rings */}
+            {[1, 2].map((i) => (
+              <motion.div
+                key={`ring-${i}`}
+                className="absolute border rounded-full opacity-20"
+                style={{ borderColor: primaryColor }}
+                initial={{ width: 0, height: 0, opacity: 0.5 }}
+                animate={{ width: 160, height: 160, opacity: 0 }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: i * 1.5,
+                  ease: "easeOut"
+                }}
+              />
+            ))}
+
+            {/* Energy Sparks */}
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={`spark-${i}`}
+                className="absolute w-1 h-1 rounded-full bg-white blur-[1px]"
+                initial={{ x: 0, y: 0, opacity: 0 }}
+                animate={{
+                  x: [0, (Math.random() - 0.5) * 100],
+                  y: [0, (Math.random() - 0.5) * 100],
+                  opacity: [0, 1, 0],
+                  scale: [0, 1.5, 0]
+                }}
+                transition={{
+                  duration: 2 + Math.random() * 2,
+                  repeat: Infinity,
+                  delay: i * 0.5,
+                  ease: "easeOut"
+                }}
+              />
+            ))}
           </>
         )}
       </AnimatePresence>
 
       <motion.svg
-        width="120"
-        height="120"
+        width="130"
+        height="130"
         viewBox="0 0 100 100"
-        className="relative z-10 drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+        className="relative z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.6)]"
         animate={prefersReducedMotion ? {} : { 
           rotate: 360,
-          scale: animationState === 'thinking' ? [1, 1.05, 1] : 1
+          scale: animationState === 'thinking' ? [1, 1.1, 1] : 
+                 animationState === 'speaking' ? [1, 1.03, 1] : [1, 1.05, 1]
         }}
         transition={prefersReducedMotion ? {} : { 
           rotate: { duration: rotationDuration, ease: "linear", repeat: Infinity },
@@ -88,23 +137,41 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           </filter>
         </defs>
 
-        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="2" fill="none">
+        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="1.5" fill="none">
+          {/* Upward-pointing tetrahedron component */}
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 15, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 25, repeat: Infinity, ease: "linear" }}
           >
-            <path d="M50 15 L80 65 L20 65 Z" strokeLinejoin="round" />
-            <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.5" strokeWidth="0.8" />
+            {/* Front face with subtle fill */}
+            <path d="M50 15 L30 65 L70 65 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+            {/* Structural edges for 3D depth */}
+            <path d="M50 15 L20 50 M50 15 L80 50 M20 50 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+            <path d="M30 65 L20 50 M70 65 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
           </motion.g>
 
+          {/* Downward-pointing tetrahedron component */}
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 12, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 20, repeat: Infinity, ease: "linear" }}
           >
-            <path d="M50 85 L20 35 L80 35 Z" strokeLinejoin="round" />
-            <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.5" strokeWidth="0.8" />
+            {/* Front face with subtle fill */}
+            <path d="M50 85 L30 35 L70 35 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+            {/* Structural edges for 3D depth */}
+            <path d="M50 85 L20 50 M50 85 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+            <path d="M30 35 L20 50 M70 35 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
+          </motion.g>
+
+          {/* Interlocking geometric bridge elements */}
+          <motion.g
+            style={{ transformOrigin: '50% 50%' }}
+            animate={prefersReducedMotion ? {} : { opacity: [0.2, 0.5, 0.2] }}
+            transition={prefersReducedMotion ? {} : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <path d="M30 35 L70 35 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
+            <path d="M70 35 L70 65 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
           </motion.g>
         </g>
 
