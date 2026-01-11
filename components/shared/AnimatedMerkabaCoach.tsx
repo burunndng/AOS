@@ -33,41 +33,90 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
+    <motion.div 
+      className="absolute inset-0 flex items-center justify-center"
+      animate={prefersReducedMotion ? {} : {
+        y: [0, -8, 0],
+      }}
+      transition={{
+        duration: 4,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }}
+    >
       {/* Dynamic Swirling Background Glows */}
       <AnimatePresence>
         {!prefersReducedMotion && (
           <>
             <motion.div
-              className="absolute inset-0 rounded-full blur-[40px] opacity-30"
+              className="absolute inset-0 rounded-full blur-[45px] opacity-40"
               animate={{
-                scale: [1, 1.2, 0.9, 1.1, 1],
-                rotate: [0, 90, 180, 270, 360],
+                scale: [1, 1.3, 0.8, 1.2, 1],
+                rotate: [0, 120, 240, 360],
                 backgroundColor: [primaryColor, secondaryColor, primaryColor]
               }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
             />
             <motion.div
-              className="absolute inset-0 rounded-full blur-[60px] opacity-20"
+              className="absolute inset-0 rounded-full blur-[65px] opacity-25"
               animate={{
-                scale: [1.2, 0.8, 1.3, 1],
-                rotate: [360, 270, 180, 90, 0],
+                scale: [1.3, 0.7, 1.4, 1],
+                rotate: [360, 240, 120, 0],
                 backgroundColor: [secondaryColor, primaryColor, secondaryColor]
               }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
             />
+            
+            {/* Resonance Rings */}
+            {[1, 2].map((i) => (
+              <motion.div
+                key={`ring-${i}`}
+                className="absolute border rounded-full opacity-20"
+                style={{ borderColor: primaryColor }}
+                initial={{ width: 0, height: 0, opacity: 0.5 }}
+                animate={{ width: 160, height: 160, opacity: 0 }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: i * 1.5,
+                  ease: "easeOut"
+                }}
+              />
+            ))}
+
+            {/* Energy Sparks */}
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={`spark-${i}`}
+                className="absolute w-1 h-1 rounded-full bg-white blur-[1px]"
+                initial={{ x: 0, y: 0, opacity: 0 }}
+                animate={{
+                  x: [0, (Math.random() - 0.5) * 100],
+                  y: [0, (Math.random() - 0.5) * 100],
+                  opacity: [0, 1, 0],
+                  scale: [0, 1.5, 0]
+                }}
+                transition={{
+                  duration: 2 + Math.random() * 2,
+                  repeat: Infinity,
+                  delay: i * 0.5,
+                  ease: "easeOut"
+                }}
+              />
+            ))}
           </>
         )}
       </AnimatePresence>
 
       <motion.svg
-        width="120"
-        height="120"
+        width="130"
+        height="130"
         viewBox="0 0 100 100"
-        className="relative z-10 drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+        className="relative z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.6)]"
         animate={prefersReducedMotion ? {} : { 
           rotate: 360,
-          scale: animationState === 'thinking' ? [1, 1.05, 1] : 1
+          scale: animationState === 'thinking' ? [1, 1.1, 1] : 
+                 animationState === 'speaking' ? [1, 1.03, 1] : [1, 1.05, 1]
         }}
         transition={prefersReducedMotion ? {} : { 
           rotate: { duration: rotationDuration, ease: "linear", repeat: Infinity },
