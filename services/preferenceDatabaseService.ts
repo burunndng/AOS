@@ -17,8 +17,8 @@ export const preferenceDatabaseService = {
    */
   async getPreferences(userId: string): Promise<UserPreferences | null> {
     try {
-      const { data, error } = await supabase
-        .from('user_preferences')
+      const { data, error } = await (supabase
+        .from('user_preferences') as any)
         .select('*')
         .eq('user_id', userId)
         .maybeSingle();
@@ -40,8 +40,8 @@ export const preferenceDatabaseService = {
    */
   async savePreferences(prefs: UserPreferences): Promise<boolean> {
     try {
-      const { error } = await supabase
-        .from('user_preferences')
+      const { error } = await (supabase
+        .from('user_preferences') as any)
         .upsert({
           ...prefs,
           updated_at: new Date().toISOString()
@@ -64,8 +64,8 @@ export const preferenceDatabaseService = {
    */
   async updateStack(userId: string, stack: any[]): Promise<boolean> {
     try {
-      const { error } = await supabase
-        .from('user_preferences')
+      const { error } = await (supabase
+        .from('user_preferences') as any)
         .upsert({
           user_id: userId,
           active_stack: stack,
