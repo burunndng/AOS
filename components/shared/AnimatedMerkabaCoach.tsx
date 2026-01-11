@@ -254,7 +254,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           <div className="w-full h-full bg-white rounded-full blur-[1px]" style={{ transform: `translateX(${35 + i * 2}px)` }} />
         </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }, (prevProps, nextProps) => {
   // Custom comparison: only re-render if these specific props change
