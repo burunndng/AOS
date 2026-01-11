@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useTransition } from 'react';
 import { useStorage as useLocalStorage } from './useStorage';
 import * as coreTypes from '../types';
 import { practices as corePractices } from '../constants';
@@ -22,7 +22,10 @@ export function useWizardSessions(
   setActiveTab: (tab: coreTypes.ActiveTab) => void,
   setActiveWizard: (wizard: string | null) => void
 ) {
+  const [isPending, startTransition] = useTransition();
+
   // --- Draft Sessions ---
+
   const [draft321, setDraft321] = useLocalStorage<Partial<coreTypes.ThreeTwoOneSession> | null>('draft321', null);
   const [draftIFS, setDraftIFS] = useLocalStorage<coreTypes.IFSSession | null>('draftIFS', null);
   const [draftBias, setDraftBias] = useLocalStorage<coreTypes.BiasDetectiveSession | null>('draftBias', null);
@@ -157,20 +160,25 @@ export function useWizardSessions(
   ): Promise<coreTypes.IntegratedInsight> => {
     try {
       const insight = await generateInsightFromSession(input);
-      (async () => {
-        try {
-          const context = aggregateUserContext(
-            practiceStack,
-            practiceNotes,
-            [...integratedInsights, insight],
-            completedToday
-          );
-          const guidance = await getIntelligentGuidance(userId, context, userProfile);
-          setIntelligentGuidance(guidance);
-        } catch (err) {
-          console.warn('[Wizard Integration] Failed to refresh Intelligence Hub:', err);
-        }
-      })();
+      
+      // Refresh guidance in a transition to avoid blocking UI
+      startTransition(() => {
+        (async () => {
+          try {
+            const context = aggregateUserContext(
+              practiceStack,
+              practiceNotes,
+              [...integratedInsights, insight],
+              completedToday
+            );
+            const guidance = await getIntelligentGuidance(userId, context, userProfile);
+            setIntelligentGuidance(guidance);
+          } catch (err) {
+            console.warn('[Wizard Integration] Failed to refresh Intelligence Hub:', err);
+          }
+        })();
+      });
+      
       return insight;
     } catch (err) {
       console.error('[generateInsightAndRefreshGuidance] Error:', err);
