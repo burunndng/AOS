@@ -22,11 +22,12 @@
 | **Framework** | React 19.x + TypeScript 5.6.x + Vite 6.x |
 | **Persistence** | **Supabase PostgreSQL** (primary) + localStorage (fallback/caching) |
 | **Database** | Supabase PostgreSQL with Row-Level Security (RLS) |
+| **Authentication** | **Supabase Auth** (optional, progressive - browse anonymously, sync when authenticated) |
 | **AI** | **Client-Side Only** via OpenRouter (Grok 4.1 Fast primary, Qwen 3 30B fallback) |
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
 | **Agents** | 83 specialized Claude agents in `.claude/agents/` |
-| **Last Updated** | 2026-01-09 (AI Coach Overhaul) |
+| **Last Updated** | 2026-01-10 (Supabase Authentication) |
 | **Status** | Production-ready (Vercel + Supabase) |
 
 ---
@@ -86,16 +87,18 @@ npm run test         # Run tests
 **Architecture:**
 - **Primary Storage**: Supabase PostgreSQL (all persistent data)
 - **Client SDK**: `@supabase/supabase-js` imported as `supabase` from `services/supabaseClient.ts`
+- **Authentication**: Supabase Auth with **optional, progressive** auth model (app works without signing in)
 - **AI Coach Exception**: All AI Coach data (conversations, analytics, unlocks) is **Local-Only** (`localStorage`) as per user request to ensure maximum privacy and stop unnecessary remote overhead.
-- **Service Layer**: `services/guidanceDatabaseService.ts` handles intelligent guidance caching
+- **Service Layer**: `services/guidanceDatabaseService.ts` handles intelligent guidance caching, `services/authService.ts` handles authentication, `services/migrationService.ts` handles data migration
 - **Caching Strategy**: 24-hour TTL on `intelligent_guidance` table + context hash for deduplication
 - **Row-Level Security (RLS)**: Enabled on all tables (user-scoped access via Supabase auth)
 - **Offline Fallback**: localStorage caches critical data when Supabase is unreachable
 
 **Key Tables:**
-- `integrated_insights` - User wizard session outputs + detected patterns
-- `intelligent_guidance` - Cached AI guidance (24h TTL, keyed by context hash)
-- `user_preferences` - User settings + practice stack configuration (planned)
+- `user_profiles` - User authentication profiles (id from auth.users, email, display_name, avatar_url, preferences JSONB)
+- `integrated_insights` - User wizard session outputs + detected patterns (has `auth_user_id` for authenticated users)
+- `intelligent_guidance` - Cached AI guidance (24h TTL, keyed by context hash, has `auth_user_id`)
+- Note: All tables have both `user_id TEXT` (legacy/anonymous) and `auth_user_id UUID` (authenticated) for backward compatibility
 
 **Important**:
 - ✅ Use `supabase` client directly in services
