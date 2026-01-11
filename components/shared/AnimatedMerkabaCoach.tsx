@@ -34,13 +34,45 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
 
   return (
     <div className="absolute inset-0 flex items-center justify-center">
+      {/* Dynamic Swirling Background Glows */}
+      <AnimatePresence>
+        {!prefersReducedMotion && (
+          <>
+            <motion.div
+              className="absolute inset-0 rounded-full blur-[40px] opacity-30"
+              animate={{
+                scale: [1, 1.2, 0.9, 1.1, 1],
+                rotate: [0, 90, 180, 270, 360],
+                backgroundColor: [primaryColor, secondaryColor, primaryColor]
+              }}
+              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+            />
+            <motion.div
+              className="absolute inset-0 rounded-full blur-[60px] opacity-20"
+              animate={{
+                scale: [1.2, 0.8, 1.3, 1],
+                rotate: [360, 270, 180, 90, 0],
+                backgroundColor: [secondaryColor, primaryColor, secondaryColor]
+              }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            />
+          </>
+        )}
+      </AnimatePresence>
+
       <motion.svg
-        width="100"
-        height="100"
+        width="120"
+        height="120"
         viewBox="0 0 100 100"
-        className="relative z-10"
-        animate={prefersReducedMotion ? {} : { rotate: 360 }}
-        transition={prefersReducedMotion ? {} : { duration: rotationDuration, ease: "linear", repeat: Infinity }}
+        className="relative z-10 drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+        animate={prefersReducedMotion ? {} : { 
+          rotate: 360,
+          scale: animationState === 'thinking' ? [1, 1.05, 1] : 1
+        }}
+        transition={prefersReducedMotion ? {} : { 
+          rotate: { duration: rotationDuration, ease: "linear", repeat: Infinity },
+          scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+        }}
       >
         <defs>
           <linearGradient id="wireGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -56,31 +88,37 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           </filter>
         </defs>
 
-        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="1.5" fill="none">
+        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="2" fill="none">
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 30, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 15, repeat: Infinity, ease: "linear" }}
           >
             <path d="M50 15 L80 65 L20 65 Z" strokeLinejoin="round" />
-            <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.3" strokeWidth="0.5" />
+            <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.5" strokeWidth="0.8" />
           </motion.g>
 
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
             animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 25, repeat: Infinity, ease: "linear" }}
+            transition={prefersReducedMotion ? {} : { duration: 12, repeat: Infinity, ease: "linear" }}
           >
             <path d="M50 85 L20 35 L80 35 Z" strokeLinejoin="round" />
-            <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.3" strokeWidth="0.5" />
+            <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.5" strokeWidth="0.8" />
           </motion.g>
         </g>
 
         {/* The Sentient Eye (Now inside SVG) */}
         <motion.g
           style={{ transformOrigin: '50% 50%' }}
-          animate={prefersReducedMotion ? {} : { scale: animationState === 'thinking' ? 1.15 : 1 }}
-          transition={prefersReducedMotion ? {} : { duration: 0.5, ease: "easeInOut" }}
+          animate={prefersReducedMotion ? {} : { 
+            scale: animationState === 'thinking' ? 1.15 : 1,
+            rotate: animationState === 'speaking' ? [0, 5, -5, 0] : 0
+          }}
+          transition={prefersReducedMotion ? {} : { 
+            scale: { duration: 0.5, ease: "easeInOut" },
+            rotate: { duration: 0.2, repeat: Infinity }
+          }}
         >
           {/* Obsidian Sclera (Background) - Deep polished finish */}
           <circle cx="50" cy="50" r="14" fill="#030303" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.3" />
@@ -88,20 +126,20 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           {/* Holographic Iris (Rotating Layers) - More complex pattern */}
           <motion.g
             animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 25, ease: "linear", repeat: Infinity }}
+            transition={prefersReducedMotion ? {} : { duration: 10, ease: "linear", repeat: Infinity }}
             style={{ transformOrigin: '50% 50%' }}
           >
-            <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2" strokeDasharray="2 4" opacity="0.6" />
-            <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="0.5" strokeDasharray="1 8" opacity="0.4" />
+            <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2.5" strokeDasharray="2 4" opacity="0.8" />
+            <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="1" strokeDasharray="1 8" opacity="0.6" />
           </motion.g>
 
           <motion.g
             animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 18, ease: "linear", repeat: Infinity }}
+            transition={prefersReducedMotion ? {} : { duration: 7, ease: "linear", repeat: Infinity }}
             style={{ transformOrigin: '50% 50%' }}
           >
-            <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.2" strokeDasharray="4 4" opacity="0.5" />
-            <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.3" />
+            <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.5" strokeDasharray="4 4" opacity="0.7" />
+            <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.5" strokeDasharray="1 12" opacity="0.5" />
           </motion.g>
 
           {/* Radiant Pupil (The Core) - Stronger presence */}
