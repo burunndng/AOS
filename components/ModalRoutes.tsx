@@ -15,7 +15,8 @@ const PracticeCustomizationModal = lazy(() => import('./modals/PracticeCustomiza
 const CustomPracticeModal = lazy(() => import('./modals/CustomPracticeModal.tsx'));
 const GuidedPracticeGenerator = lazy(() => import('./modals/GuidedPracticeGenerator.tsx'));
 const EnergyWorkGuideModal = lazy(() => import('./modals/EnergyWorkGuideModal.tsx'));
-const AuthPage = lazy(() => import('../src/pages/AuthPage'));
+const AuthModal = lazy(() => import('./modals/AuthModal.tsx'));
+const MigrationPrompt = lazy(() => import('./shared/MigrationPrompt.tsx'));
 const ExportDataWizard = lazy(() => import('./wizards/ExportDataWizard.tsx'));
 
 interface ModalRoutesProps {
@@ -201,23 +202,15 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
         </Suspense>
       )}
 
-      {/* Auth Modal - Sign In/Register */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="relative max-h-[90vh] overflow-y-auto rounded-lg">
-            <Suspense fallback={<TabLoadingFallback />}>
-              <AuthPage onSuccess={() => setShowAuthModal(false)} />
-            </Suspense>
-            <button
-              onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors z-10 bg-slate-800"
-              aria-label="Close auth modal"
-            >
-              <X size={24} className="text-slate-300" />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Auth Modal - Sign In/Register (Supabase Auth) */}
+      <Suspense fallback={null}>
+        <AuthModal />
+      </Suspense>
+
+      {/* Migration Prompt - Data migration from localStorage to Supabase */}
+      <Suspense fallback={null}>
+        <MigrationPrompt />
+      </Suspense>
 
       {/* Flabbergaster Portal */}
       <FlabbergasterPortal
