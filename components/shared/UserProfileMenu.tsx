@@ -115,11 +115,13 @@ export default function UserProfileMenu() {
         </div>
       )}
 
-      {/* Profile Modal */}
-      <ProfileModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-      />
+      {/* Profile Modal (only render when authenticated) */}
+      {isAuthenticated && (
+        <ProfileModal
+          isOpen={showProfileModal}
+          onClose={() => setShowProfileModal(false)}
+        />
+      )}
     </div>
   );
 }
