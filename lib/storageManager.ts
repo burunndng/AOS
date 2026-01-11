@@ -41,7 +41,7 @@ const HISTORY_KEYS = [
  * Prevents unbounded growth of session histories
  * Keeps most recent N entries, removes oldest
  */
-function enforceHistoryMaxLength(key: string, value: any): any {
+function enforceHistoryMaxLength(key: string, value: unknown): unknown {
   if (!HISTORY_KEYS.includes(key as any)) return value; // Not a history key
   if (!Array.isArray(value)) return value; // Not an array
 
@@ -58,7 +58,7 @@ function enforceHistoryMaxLength(key: string, value: any): any {
 // Debounce map for setDebounced calls
 const debouncedWrites = new Map<string, {
   timeout: NodeJS.Timeout | null;
-  value: any;
+  value: unknown;
 }>();
 
 /**
@@ -66,13 +66,14 @@ const debouncedWrites = new Map<string, {
  * Useful for frequently-updated values (notes, preferences, etc.)
  * Default delay: 500ms (80-90% reduction in write frequency)
  */
-function debounceWrite(key: string, value: any, delay: number = 500): void {
-  if (debouncedWrites.has(key) && debouncedWrites.get(key)!.timeout) {
-    clearTimeout(debouncedWrites.get(key)!.timeout!);
+function debounceWrite(key: string, value: unknown, delay: number = 500): void {
+  const existing = debouncedWrites.get(key);
+  if (existing && existing.timeout) {
+    clearTimeout(existing.timeout);
   }
 
   const timeout = setTimeout(() => {
-    StorageManager.set(key as any, value);
+    StorageManager.set(key as any, value as any); // Type cast safe here because it goes to StorageManager.set
     debouncedWrites.delete(key);
   }, delay);
 
@@ -80,7 +81,7 @@ function debounceWrite(key: string, value: any, delay: number = 500): void {
 }
 
 // Safe JSON parsing
-function safeJsonParse(raw: string, fallback: any, context: string): any {
+function safeJsonParse<T = unknown>(raw: string, fallback: T, context: string): T {
   try {
     return JSON.parse(raw);
   } catch (error) {
@@ -90,7 +91,7 @@ function safeJsonParse(raw: string, fallback: any, context: string): any {
 }
 
 // Safe JSON stringification
-function safeJsonStringify(value: any, context: string): string | null {
+function safeJsonStringify(value: unknown, context: string): string | null {
   try {
     return JSON.stringify(value);
   } catch (error) {
@@ -100,6 +101,22 @@ function safeJsonStringify(value: any, context: string): string | null {
 }
 
 export class StorageManager {
+  private static _totalUsedBytes: number | null = null;
+
+  // Initialize total size cache
+  private static initCache(): void {
+    if (this._totalUsedBytes !== null) return;
+    
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key) {
+        total += (localStorage.getItem(key)?.length || 0);
+      }
+    }
+    this._totalUsedBytes = total;
+  }
+
   // Get with validation
   static get<K extends keyof typeof STORAGE_SCHEMAS>(
     key: K
@@ -196,11 +213,21 @@ export class StorageManager {
       // Check quota before writing
       if (!this.checkQuota(json.length)) {
         console.warn(`[Storage] Quota exceeded, attempting cleanup...`);
-        this.cleanup();
+        this.cleanup(); // Async cleanup
 
-        if (!this.checkQuota(json.length)) {
-          throw new Error('Storage quota exceeded even after cleanup');
+        // Still check quota for the immediate write
+        const quota = this.getQuota();
+        if (quota.used + json.length > quota.available) {
+           throw new Error('Storage quota exceeded even after cleanup request');
         }
+      }
+
+      // Update size cache
+      this.initCache();
+      const oldRaw = localStorage.getItem(key);
+      const oldSize = oldRaw ? oldRaw.length : 0;
+      if (this._totalUsedBytes !== null) {
+        this._totalUsedBytes += (json.length - oldSize);
       }
 
       // Write to localStorage
@@ -214,6 +241,10 @@ export class StorageManager {
 
   // Delete key
   static delete(key: string): void {
+    const oldRaw = localStorage.getItem(key);
+    if (oldRaw && this._totalUsedBytes !== null) {
+      this._totalUsedBytes -= oldRaw.length;
+    }
     localStorage.removeItem(key);
   }
 
@@ -225,17 +256,34 @@ export class StorageManager {
 
   // Get quota information
   static getQuota(): StorageQuota {
-    const used = new Blob(Object.values(localStorage)).size;
-    const available = 5 * 1024 * 1024; // 5MB conservative estimate
+    this.initCache();
+    const used = this._totalUsedBytes || 0;
+    const available = 5 * 1024 * 1024; // 5MB conservative estimate (characters)
     const percentUsed = (used / available) * 100;
 
     return { used, available, percentUsed };
   }
 
-  // Cleanup old data
+  // Cleanup old data (now asynchronous)
   static cleanup(): void {
-    console.log('[Storage] Running cleanup...');
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => this.runCleanup());
+    } else {
+      setTimeout(() => this.runCleanup(), 100);
+    }
+  }
 
+  // Internal cleanup logic
+  private static runCleanup(): void {
+    console.log('[Storage] Running background cleanup...');
+    // ... rest of cleanup logic
+    this.performCleanup();
+    // Reset cache after cleanup to ensure accuracy
+    this._totalUsedBytes = null;
+    this.initCache();
+  }
+
+  private static performCleanup(): void {
     // Strategy 1: Remove expired cache data
     const hubCache = localStorage.getItem(STORAGE_KEYS.INTELLIGENCE_HUB_CACHE);
     if (hubCache) {
@@ -306,10 +354,11 @@ export class StorageManager {
         localStorage.setItem(key, json);
       }
     });
+    this._totalUsedBytes = null; // Invalidate cache
   }
 
   // Get untyped value (for keys not in schema registry)
-  static getUntyped(key: string): any {
+  static getUntyped(key: string): unknown {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) return null;
@@ -321,7 +370,7 @@ export class StorageManager {
   }
 
   // Set untyped value (for keys not in schema registry)
-  static setUntyped(key: string, value: any): boolean {
+  static setUntyped(key: string, value: unknown): boolean {
     try {
       // Enforce history array caps even for untyped values
       const cappedValue = enforceHistoryMaxLength(key, value);
@@ -334,9 +383,18 @@ export class StorageManager {
         console.warn(`[Storage] Quota exceeded, attempting cleanup...`);
         this.cleanup();
 
-        if (!this.checkQuota(json.length)) {
-          throw new Error('Storage quota exceeded even after cleanup');
+        const quota = this.getQuota();
+        if (quota.used + json.length > quota.available) {
+           throw new Error('Storage quota exceeded even after cleanup request');
         }
+      }
+
+      // Update size cache
+      this.initCache();
+      const oldRaw = localStorage.getItem(key);
+      const oldSize = oldRaw ? oldRaw.length : 0;
+      if (this._totalUsedBytes !== null) {
+        this._totalUsedBytes += (json.length - oldSize);
       }
 
       localStorage.setItem(key, json);
@@ -350,6 +408,8 @@ export class StorageManager {
   // Clear all data
   static clearAll(): void {
     localStorage.clear();
+    this._totalUsedBytes = 0;
     console.log('[StorageManager] All data cleared.');
   }
 }
+
