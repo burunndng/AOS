@@ -102,19 +102,35 @@ function safeJsonStringify(value: unknown, context: string): string | null {
 
 export class StorageManager {
   private static _totalUsedBytes: number | null = null;
+  private static readonly META_SIZE_KEY = 'aura-meta-size';
 
   // Initialize total size cache
   private static initCache(): void {
     if (this._totalUsedBytes !== null) return;
     
+    // 1. Try to get from meta key (O(1))
+    const cached = localStorage.getItem(this.META_SIZE_KEY);
+    if (cached) {
+      this._totalUsedBytes = parseInt(cached, 10);
+      if (!isNaN(this._totalUsedBytes)) return;
+    }
+
+    // 2. Fallback to full calculation (O(N)) if meta key missing or invalid
     let total = 0;
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key) {
+      if (key && key !== this.META_SIZE_KEY) {
         total += (localStorage.getItem(key)?.length || 0);
       }
     }
     this._totalUsedBytes = total;
+    this.saveMetaSize();
+  }
+
+  private static saveMetaSize(): void {
+    if (this._totalUsedBytes !== null) {
+      localStorage.setItem(this.META_SIZE_KEY, this._totalUsedBytes.toString());
+    }
   }
 
   // Get with validation
@@ -228,6 +244,7 @@ export class StorageManager {
       const oldSize = oldRaw ? oldRaw.length : 0;
       if (this._totalUsedBytes !== null) {
         this._totalUsedBytes += (json.length - oldSize);
+        this.saveMetaSize();
       }
 
       // Write to localStorage
@@ -236,6 +253,25 @@ export class StorageManager {
     } catch (error) {
       console.error(`[StorageManager] Error setting ${key}:`, error);
       return false;
+    }
+  }
+
+  /**
+   * Non-blocking write with deferred validation
+   * Optimized for background persistence
+   */
+  static setDeferred<K extends keyof typeof STORAGE_SCHEMAS>(
+    key: K,
+    value: z.infer<typeof STORAGE_SCHEMAS[K]>
+  ): void {
+    const task = () => {
+      this.set(key, value);
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(task);
+    } else {
+      setTimeout(task, 1);
     }
   }
 
@@ -395,6 +431,7 @@ export class StorageManager {
       const oldSize = oldRaw ? oldRaw.length : 0;
       if (this._totalUsedBytes !== null) {
         this._totalUsedBytes += (json.length - oldSize);
+        this.saveMetaSize();
       }
 
       localStorage.setItem(key, json);
