@@ -10,12 +10,14 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { User, LogOut, LogIn, ChevronDown } from 'lucide-react';
+import { User, LogOut, LogIn, ChevronDown, Settings } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import ProfileModal from '../modals/ProfileModal';
 
 export default function UserProfileMenu() {
   const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -91,17 +93,16 @@ export default function UserProfileMenu() {
 
           {/* Actions */}
           <div className="py-1">
-            {/* TODO: Add profile edit modal in future */}
-            {/* <button
+            <button
               onClick={() => {
-                // Open profile edit modal
+                setShowProfileModal(true);
                 setIsOpen(false);
               }}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-stone-300 hover:text-amber-400 hover:bg-stone-800/50 transition-colors"
             >
               <Settings size={16} />
               <span>Edit Profile</span>
-            </button> */}
+            </button>
 
             <button
               onClick={handleSignOut}
@@ -113,6 +114,12 @@ export default function UserProfileMenu() {
           </div>
         </div>
       )}
+
+      {/* Profile Modal */}
+      <ProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+      />
     </div>
   );
 }
