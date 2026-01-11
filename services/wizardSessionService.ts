@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { Database } from '../types';
 
 export interface WizardSessionDTO {
   user_id: string;
@@ -19,21 +20,21 @@ export const wizardSessionService = {
    */
   async saveSession(session: WizardSessionDTO): Promise<boolean> {
     try {
-      const dbRow = {
+      const dbRow: Database['public']['Tables']['wizard_sessions']['Insert'] = {
         user_id: session.user_id,
         session_id: session.session_id,
         type: session.type,
         content: session.content,
-        insights: session.insights || [],
+        insights: (session.insights || []) as any,
         created_at: session.created_at || new Date().toISOString(),
         completed_at: session.completed_at || new Date().toISOString(),
         updated_at: new Date().toISOString()
       };
 
       // Use upsert with onConflict on id (primary key)
-      const { error } = await supabase
-        .from('wizard_sessions')
-        .upsert([dbRow], { onConflict: 'id' });
+      const { error } = await (supabase
+        .from('wizard_sessions') as any)
+        .upsert([dbRow as any], { onConflict: 'id' });
 
       if (error) {
         console.error('[wizardSessionService] Error saving session:', error);
@@ -52,8 +53,8 @@ export const wizardSessionService = {
    */
   async getSessionsByType(userId: string, type: string): Promise<any[]> {
     try {
-      const { data, error } = await supabase
-        .from('wizard_sessions')
+      const { data, error } = await (supabase
+        .from('wizard_sessions') as any)
         .select('*')
         .eq('user_id', userId)
         .eq('type', type)
@@ -65,7 +66,7 @@ export const wizardSessionService = {
       }
 
       // Map back to application format (extract content and merge metadata)
-      return (data || []).map(row => ({
+      return (data || []).map((row: any) => ({
         ...row.content,
         id: row.session_id, // Ensure ID consistency
         date: row.created_at,
