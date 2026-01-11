@@ -140,6 +140,16 @@ interface IFSWizardProps {
   userId: string;
 }
 
+// Phase metadata for UI display
+const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; color: string }> = {
+  'IDENTIFY': { label: '1. Identify', description: 'Find the protective part that needs your attention', color: 'from-blue-600 to-cyan-500' },
+  'EXPLORE': { label: '2. Explore', description: 'Understand what this part is trying to protect you from', color: 'from-purple-600 to-pink-500' },
+  'DEEPEN': { label: '3. Deepen', description: 'Get to the vulnerable feelings beneath the protection', color: 'from-amber-600 to-orange-500' },
+  'UNBURDEN': { label: '4. Unburden', description: 'Release the extreme beliefs and burdens this part carries', color: 'from-rose-600 to-red-500' },
+  'INTEGRATE': { label: '5. Integrate', description: 'Welcome this part back as a valued team member', color: 'from-emerald-600 to-teal-500' },
+  'CLOSING': { label: '6. Closing', description: 'Reflect on the session and plan next steps', color: 'from-slate-600 to-slate-500' },
+};
+
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
@@ -688,20 +698,45 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
       <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
         <header className="p-4 border-b border-neutral-700 flex justify-between items-start bg-neutral-800/90 backdrop-blur-md">
-          <div>
+          <div className="flex-1">
             <h2 className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
               <MerkabaIcon size={28} className="text-cyan-400 shrink-0" /> <span className="truncate">IFS Session</span>
             </h2>
-            <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-widest">Phase: {currentPhase.replace('_', ' ')}</p>
           </div>
-          <button 
-            onClick={() => handleClose(session)} 
+          <button
+            onClick={() => handleClose(session)}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
             aria-label="Close"
           >
             <X size={24} />
           </button>
         </header>
+
+        {/* Dynamic Phase Indicator */}
+        <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5`}>
+          <div className="bg-neutral-800 px-4 py-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-white">{PHASE_CONFIG[currentPhase].label}</p>
+                <p className="text-xs text-slate-300">{PHASE_CONFIG[currentPhase].description}</p>
+              </div>
+              {/* Phase Progress Indicator */}
+              <div className="flex gap-1 ml-4 flex-shrink-0">
+                {(['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'] as WizardPhase[]).map((phase, idx) => (
+                  <div
+                    key={phase}
+                    className={`h-2 w-6 rounded-full transition-all ${
+                      ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'].indexOf(currentPhase) >= idx
+                        ? 'bg-gradient-to-r ' + PHASE_CONFIG[currentPhase].color
+                        : 'bg-neutral-700'
+                    }`}
+                    title={phase}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
 
         <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
