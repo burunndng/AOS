@@ -2563,4 +2563,126 @@ export interface LibraryVideo {
   symbol: string;
 }
 
+// ============================================================================
+// AUTHENTICATION & USER MANAGEMENT
+// ============================================================================
+
+/**
+ * User Profile from Supabase user_profiles table
+ * Links to auth.users via id (UUID)
+ */
+export interface UserProfile {
+  id: string; // UUID from auth.users
+  email: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  preferences: UserPreferences;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * User Preferences stored in user_profiles.preferences JSONB column
+ */
+export interface UserPreferences {
+  migration_completed?: boolean;
+  theme?: 'light' | 'dark' | 'auto';
+  practice_stack?: string[]; // Array of practice IDs
+  notification_settings?: {
+    practice_reminders?: boolean;
+    insight_notifications?: boolean;
+    weekly_summary?: boolean;
+  };
+  [key: string]: any; // Allow custom preferences
+}
+
+/**
+ * Authentication State
+ */
+export interface AuthUser {
+  id: string; // UUID from auth.users
+  email: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+}
+
+/**
+ * Auth Session from Supabase
+ */
+export interface AuthSession {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  expires_at?: number;
+  token_type: string;
+  user: AuthUser;
+}
+
+/**
+ * Auth Context State
+ */
+export interface AuthContextState {
+  user: AuthUser | null;
+  session: AuthSession | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  showAuthModal: boolean;
+}
+
+/**
+ * Auth Context Actions
+ */
+export interface AuthContextActions {
+  signUp: (email: string, password: string, displayName?: string) => Promise<AuthResult>;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
+  signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<AuthResult>;
+  updatePassword: (newPassword: string) => Promise<AuthResult>;
+  updateProfile: (updates: Partial<UserProfile>) => Promise<AuthResult>;
+  setShowAuthModal: (show: boolean) => void;
+}
+
+/**
+ * Combined Auth Context (State + Actions)
+ */
+export interface AuthContextValue extends AuthContextState, AuthContextActions {}
+
+/**
+ * Auth Operation Result
+ */
+export interface AuthResult {
+  success: boolean;
+  error?: string;
+  user?: AuthUser;
+  session?: AuthSession;
+}
+
+/**
+ * Auth Modal Mode
+ */
+export type AuthModalMode = 'signin' | 'signup' | 'reset-password';
+
+/**
+ * Migration Summary from migrationService
+ */
+export interface MigrationSummary {
+  insights_migrated: number;
+  guidance_migrated: number;
+  preferences_migrated: number;
+  total_migrated: number;
+  old_user_id: string;
+  new_auth_user_id: string;
+  completed_at: string;
+}
+
+/**
+ * Protected Route Props
+ */
+export interface ProtectedRouteProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+  redirectTo?: string;
+  requireAuth?: boolean; // If false, just show auth modal without blocking
+}
+
 
