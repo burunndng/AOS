@@ -1,0 +1,257 @@
+/**
+ * RAG Vector Service
+ *
+ * Handles storage and retrieval of document embeddings in Supabase pgvector
+ * Provides semantic search for AI Coach knowledge base
+ *
+ * Architecture:
+ * - Embeddings stored in user_document_embeddings table (pgvector)
+ * - User uploads doc → Chunk → Embed → Store
+ * - User asks question → Embed question → Search similar chunks → Return to LLM
+ */
+
+import { supabase } from './supabaseClient';
+import { embeddingService } from './embeddingService';
+import { authService } from './authService';
+
+export interface DocumentChunk {
+  id?: string;
+  user_id: string;
+  file_name: string;
+  file_path: string;
+  chunk_index: number;
+  content: string;
+  embedding: number[];
+  metadata?: Record<string, any>;
+  created_at?: string;
+}
+
+export interface SearchResult {
+  content: string;
+  fileName: string;
+  chunkIndex: number;
+  similarity: number;
+}
+
+/**
+ * Store embeddings for a document in Supabase pgvector
+ *
+ * @param fileName - Name of the uploaded file
+ * @param filePath - S3 path to the file
+ * @param chunks - Array of chunks with embeddings
+ * @returns Success status
+ */
+export async function storeDocumentEmbeddings(
+  fileName: string,
+  filePath: string,
+  chunks: Array<{ content: string; chunkIndex: number; embedding: number[] }>
+): Promise<boolean> {
+  try {
+    const user = await authService.getCurrentUser();
+    if (!user) {
+      throw new Error('User must be authenticated');
+    }
+
+    // Prepare records for insertion
+    const records: DocumentChunk[] = chunks.map(chunk => ({
+      user_id: user.id,
+      file_name: fileName,
+      file_path: filePath,
+      chunk_index: chunk.chunkIndex,
+      content: chunk.content,
+      embedding: chunk.embedding,
+      metadata: {
+        uploadedAt: new Date().toISOString(),
+        chunkSize: chunk.content.length,
+      },
+    }));
+
+    // Insert in batches (Supabase has a 1000 row limit per insert)
+    const batchSize = 100;
+    for (let i = 0; i < records.length; i += batchSize) {
+      const batch = records.slice(i, i + batchSize);
+
+      const { error } = await supabase
+        .from('user_document_embeddings')
+        .insert(batch);
+
+      if (error) {
+        console.error('[RAG Vector] Batch insert failed:', error);
+        throw error;
+      }
+    }
+
+    console.log(`[RAG Vector] Stored ${records.length} embeddings for ${fileName}`);
+    return true;
+  } catch (error: any) {
+    console.error('[RAG Vector] Failed to store embeddings:', error);
+    return false;
+  }
+}
+
+/**
+ * Search for similar document chunks using vector similarity
+ *
+ * @param query - User's question/query
+ * @param limit - Number of results to return (default: 5)
+ * @param similarityThreshold - Minimum similarity score (0-1, default: 0.7)
+ * @returns Array of relevant chunks, sorted by similarity
+ */
+export async function searchSimilarChunks(
+  query: string,
+  limit: number = 5,
+  similarityThreshold: number = 0.7
+): Promise<SearchResult[]> {
+  try {
+    const user = await authService.getCurrentUser();
+    if (!user) {
+      console.warn('[RAG Vector] User not authenticated, skipping vector search');
+      return [];
+    }
+
+    // Generate embedding for the query
+    const embeddingResult = await embeddingService.generateEmbedding(query);
+    if (!embeddingResult.success || !embeddingResult.embedding) {
+      throw new Error('Failed to generate query embedding');
+    }
+
+    const queryEmbedding = embeddingResult.embedding;
+
+    // Perform vector similarity search using Supabase RPC function
+    // Note: This requires a custom RPC function in Supabase (see migration below)
+    const { data, error } = await supabase.rpc('search_document_chunks', {
+      query_embedding: queryEmbedding,
+      match_threshold: similarityThreshold,
+      match_count: limit,
+      user_id_filter: user.id,
+    });
+
+    if (error) {
+      console.error('[RAG Vector] Search failed:', error);
+      throw error;
+    }
+
+    if (!data || data.length === 0) {
+      console.log('[RAG Vector] No similar chunks found');
+      return [];
+    }
+
+    // Transform results
+    const results: SearchResult[] = data.map((row: any) => ({
+      content: row.content,
+      fileName: row.file_name,
+      chunkIndex: row.chunk_index,
+      similarity: row.similarity,
+    }));
+
+    console.log(`[RAG Vector] Found ${results.length} similar chunks (threshold: ${similarityThreshold})`);
+    return results;
+  } catch (error: any) {
+    console.error('[RAG Vector] Search failed:', error);
+    return [];
+  }
+}
+
+/**
+ * Delete all embeddings for a specific file
+ *
+ * @param fileName - Name of the file
+ * @returns Success status
+ */
+export async function deleteDocumentEmbeddings(fileName: string): Promise<boolean> {
+  try {
+    const user = await authService.getCurrentUser();
+    if (!user) {
+      throw new Error('User must be authenticated');
+    }
+
+    const { error } = await supabase
+      .from('user_document_embeddings')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('file_name', fileName);
+
+    if (error) {
+      console.error('[RAG Vector] Delete failed:', error);
+      throw error;
+    }
+
+    console.log(`[RAG Vector] Deleted embeddings for ${fileName}`);
+    return true;
+  } catch (error: any) {
+    console.error('[RAG Vector] Delete failed:', error);
+    return false;
+  }
+}
+
+/**
+ * Get statistics about the user's knowledge base
+ *
+ * @returns Stats object with document count, chunk count, etc.
+ */
+export async function getKnowledgeBaseStats(): Promise<{
+  documentCount: number;
+  chunkCount: number;
+  totalSize: number;
+}> {
+  try {
+    const user = await authService.getCurrentUser();
+    if (!user) {
+      return { documentCount: 0, chunkCount: 0, totalSize: 0 };
+    }
+
+    const { data, error } = await supabase
+      .from('user_document_embeddings')
+      .select('file_name, content')
+      .eq('user_id', user.id);
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data || data.length === 0) {
+      return { documentCount: 0, chunkCount: 0, totalSize: 0 };
+    }
+
+    const uniqueFiles = new Set(data.map(row => row.file_name));
+    const totalSize = data.reduce((sum, row) => sum + row.content.length, 0);
+
+    return {
+      documentCount: uniqueFiles.size,
+      chunkCount: data.length,
+      totalSize,
+    };
+  } catch (error: any) {
+    console.error('[RAG Vector] Failed to get stats:', error);
+    return { documentCount: 0, chunkCount: 0, totalSize: 0 };
+  }
+}
+
+/**
+ * Build context string from search results for LLM
+ *
+ * @param results - Search results from vector search
+ * @returns Formatted context string
+ */
+export function buildContextFromResults(results: SearchResult[]): string {
+  if (results.length === 0) {
+    return '';
+  }
+
+  const contextParts = results.map((result, index) => {
+    return `[Source ${index + 1}: ${result.fileName}, chunk ${result.chunkIndex}, relevance: ${(result.similarity * 100).toFixed(0)}%]\n${result.content}`;
+  });
+
+  return contextParts.join('\n\n---\n\n');
+}
+
+// Export service object
+export const ragVectorService = {
+  storeDocumentEmbeddings,
+  searchSimilarChunks,
+  deleteDocumentEmbeddings,
+  getKnowledgeBaseStats,
+  buildContextFromResults,
+};
+
+export default ragVectorService;
