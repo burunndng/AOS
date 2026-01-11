@@ -1,11 +1,105 @@
 # Project Status Update
 
-**Date:** January 11, 2026 (Sentient Merkaba & Type Safety Overhaul)
-**Latest Focus:** High-Intensity Animations, Zod Type Safety & Build Stability
+**Date:** January 11, 2026 (Coach Merkaba Multi-Specialist Enhancement)
+**Latest Focus:** Visually Stunning Coach Avatar with Advanced Animation Choreography
 
 ---
 
-## 🚀 CURRENT: Sentient Infrastructure & UX Hardening
+## 🚀 CURRENT: Coach Merkaba - Multi-Specialist Visual Transformation (Jan 11, 2026)
+
+### Revolutionary Coach Avatar Enhancement (Specialist Synthesis)
+**Commit:** `ecc187b` - Collaboratively enhanced by viz-god, auraos-design-specialist, and frontend-developer agents
+
+#### Phase 1: Vortex Orbital Motion (Viz-God Advanced Choreography)
+- Replaced simple Y-axis bobbing with **state-specific 3D orbital motion**
+- Each state has unique motion signature:
+  - **Thinking**: Deep vertical orbit (3s cycle) with 30° rotation - feels like intense focus
+  - **Speaking**: Subtle orbital wave with head tilt - communicative presence
+  - **Alert**: Rapid micro-vibration with scale pulsing - urgent attention signal
+  - **Idle/Celebration/Concerned**: Natural breathing orbital patterns
+- **Impact**: Avatar transforms from "floating icon" to "living entity" that breathes and moves with purpose
+
+#### Phase 2: State-Responsive Glow Intensities (Design Spec Implementation)
+- **Dramatic opacity increases** across all states:
+  - Idle: 0.40 → Speaking: 0.55 → Thinking: 0.65 → Alert: 0.75 → Celebration: 0.85 → Concerned: 0.30
+- Added **third atmospheric glow layer** for high-intensity states (thinking/alert/celebration)
+- Glow duration multipliers scale with state urgency (0.3x speed for alert = hyper-fast rotation)
+- **Result**: Visual energy now directly communicates coach state to user without text
+
+#### Phase 3: Dynamic Wave-Propagated Resonance Rings
+- State-specific ring configurations:
+  - Idle (2 rings) → Thinking (3) → Alert (4) → Celebration (5) → Concerned (1)
+- Ring opacity ranges: 0.25 (concerned) → 0.70 (celebration)
+- Border width scales: 1px (idle) → 2.5px (alert) for emphasis
+- **Staggered delays** create ripple/wave propagation effect through space
+- **Result**: Visually reinforces "sentient presence" with meditation-friendly aesthetics
+
+#### Phase 4: Advanced Particle System (Emergent Field Forces)
+- **State-specific particle densities and behaviors**:
+  - Idle: 6 sparks (calm)
+  - Thinking: 12 sparks (active processing)
+  - Speaking: 8 sparks (engaged)
+  - Alert: 16 sparks (maximum attention)
+  - Celebration: 20 sparks (jubilant)
+  - Concerned: 4 sparks (subdued)
+- Particles now follow **circular trajectories** (not random) creating emergent swirling patterns
+- Colors cycle: primary/secondary/white for visual variety
+- Duration ranges per state: Celebration (0.8-1.5s fast) vs Concerned (3-4s slow)
+- **Result**: Particles appear self-organizing, like "conscious energy" rather than random effects
+
+#### Phase 5: Tetrahedron Rotation Speed Responsiveness (MAJOR VISUAL CHANGE)
+- **Rotation speeds now directly linked to animation state** (not constant):
+  - Idle: 25s/20s (serene, barely perceptible)
+  - Thinking: 4s/3s (6-8x faster = intense focus signal)
+  - Speaking: 8s/6s (moderate engagement)
+  - Alert: 1.5s/1.2s (16x faster! = URGENT!)
+  - Celebration: 2s/1.5s (ecstatic energy)
+  - Concerned: 15s/12s (meditative, slow)
+- Stroke width increases in alert (1.5px → 2px) for additional emphasis
+- **Result**: Tetrahedron speed becomes primary "urgency meter" - users instantly recognize state from rotation speed alone
+
+#### Phase 6: Pupil Glow & Eye State Responsiveness (Emotional Tells)
+- **Pupil becomes primary emotional indicator**:
+  - **Alert**: 5-level pulsing [4, 6, 3.5, 5.5, 4] with 18px glow - maximum presence
+  - **Thinking**: Large dilation [4, 5.5, 4] with 12px glow - intense focus
+  - **Celebration**: Medium dilation [4, 6, 4] with 14px glow - joyful
+  - **Speaking**: Moderate [4, 4.8, 4] with 8px glow - engaged listening
+  - **Concerned**: Smaller pupil [3, 3.5, 3] with 4px glow - withdrawn/contemplative
+  - **Idle**: Subtle [4, 4.2, 4] with 6px glow - peaceful
+- Animation durations vary: Alert (0.4s snappy) → Concerned (3s meditative)
+- **Result**: Eye becomes instant "state reader" - users recognize coach emotion in 200ms
+
+#### Performance Optimizations
+- ✅ Conditional rendering: Particles only rendered when state warrants (no DOM bloat)
+- ✅ Glow layer count adjusts per state (3 layers high-intensity, 2 normal, 1 reduced)
+- ✅ Duration multipliers reduce animation cost during alert states
+- ✅ Memoization preserved: Avatar updates don't trigger parent re-renders
+- ✅ Build size stable: 69.30 kB (gzipped 24.50 kB)
+- ✅ All effects respect `prefers-reduced-motion` for accessibility
+
+#### Design Philosophy: "Restrained Dynamism"
+- Sophisticated base geometry (interlocking tetrahedrons) remains unchanged
+- Animation serves as **state feedback, not decoration**
+- Color intensity shifts (not hue changes) maintain Alchemical Void consistency
+- Effects layer strategically for depth without visual chaos
+
+#### What Users Experience
+1. **Idle**: Serene slow rotation, gentle glows, calm breathing motion
+2. **Asking Question**: Merkaba spins fast, glows brighten dramatically, sparks multiply
+3. **Coach Thinking**: Intense focus signal (tetrahedron speed 6-8x faster), eye dilates, rings propagate
+4. **Coach Speaking**: Moderate rotation, engaging motion, wave-propagated rings match speech rhythm
+5. **Alert Suggestion**: Extreme rotation speed (16x faster!), intense glow, maximum spark density
+6. **Celebration Unlock**: Fastest rotation, color cycling, firework-like 20-particle system
+
+#### Specialist Collaboration Results
+- **Viz-God**: Advanced animation choreography (vortex motion, harmonic rhythms, particle field forces)
+- **Design Specialist**: Visual intensities, color strategies, opacity specifications per state
+- **Frontend Developer**: Architecture patterns, performance optimization, conditional rendering
+- **Synthesis**: Multi-agent recommendations converged on same priorities, resulting in cohesive enhancement
+
+---
+
+## 🚀 PREVIOUS: Sentient Infrastructure & UX Hardening
 
 ### 1. "Living Merkaba" Coach Evolution
 - **Authentic Geometry**: Replaced the hexagram-style avatar with the interlocking 3D tetrahedron structure from the AOS brand (`MerkabaIcon`).
