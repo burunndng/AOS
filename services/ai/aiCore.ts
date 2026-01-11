@@ -3,6 +3,7 @@
 // Primary: Grok 4.1 via OpenRouter
 // Fallback: Qwen 3 30B Instruct
 import OpenAI from 'openai';
+import { z } from 'zod';
 import { ErrorHandler } from '../../lib/errorHandler';
 import { safeJsonParse } from '../../lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
@@ -118,26 +119,38 @@ export async function callGeminiFallback(
 export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
-  geminiModel: string = 'qwen-fallback-default',  // Kept for backward compatibility but unused
-  responseSchema?: any
+  _geminiModel: string = 'qwen-fallback-default', // Ignored, kept for compat
+  responseSchema?: z.ZodSchema<T>
 ): Promise<T> {
-  try {
-    // Try Grok first (no schema validation needed)
-    const grokResponse = await callOpenRouterGrokPrimary(prompt);
-    const parsed = safeJsonParse(grokResponse, null, `${wizardName}.Grok`);
-    if (!parsed) throw new Error('Grok JSON parsing failed');
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+    
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
     return parsed as T;
+  };
+
+  try {
+    // Try Grok first
+    const grokResponse = await callOpenRouterGrokPrimary(prompt);
+    return parseAndValidate(grokResponse, 'Grok');
   } catch (grokError) {
+    console.warn(`[AI] Grok failed for ${wizardName}, falling back to Qwen:`, grokError);
     // Fallback to Qwen (more reliable than Gemini)
     try {
       const qwenResponse = await callOpenRouterQwenFallback(prompt);
-      const parsed = safeJsonParse(qwenResponse, null, `${wizardName}.Qwen`);
-      if (!parsed) throw new Error('Qwen JSON parsing failed');
-      return parsed as T;
+      return parseAndValidate(qwenResponse, 'Qwen');
     } catch (qwenError) {
       throw new Error(
-        `Both Grok (${String(grokError).substring(0, 80)}) and Qwen ` +
-        `(${String(qwenError).substring(0, 80)}) failed`
+        `Both Grok and Qwen failed for ${wizardName}. ` +
+        `Final error: ${String(qwenError).substring(0, 100)}`
       );
     }
   }

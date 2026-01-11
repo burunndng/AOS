@@ -1,28 +1,29 @@
 # Project Status Update
 
-**Date:** January 11, 2026 (Performance Optimization & Storage Consolidation)
-**Latest Focus:** Critical INP reduction (632ms → <200ms target) & Storage Layer Refactor
+**Date:** January 11, 2026 (Technical Debt & Stability Hardening)
+**Latest Focus:** Type Safety, Supabase Alignment & Accessibility
 
 ---
 
-## 🚀 CURRENT: Performance & Infrastructure Hardening
+## 🚀 CURRENT: Technical Infrastructure Hardening
 
-### 1. Interaction to Next Paint (INP) Critical Fixes
-- **Storage Quota Optimization**: Replaced O(N) `new Blob()` size checks with an **Incremental Size Cache** in `StorageManager.ts`. Storage writes now use O(1) mathematical updates instead of full-storage stringification.
-- **Intelligence Hub Offloading**: Removed heavy O(n²) synchronous analysis functions (themes, connections, contradictions) from the main thread. The system now relies exclusively on Web Workers, failing silently with empty results instead of freezing the UI.
-- **Non-Blocking Writes**: Refactored `useStorage.ts` to defer `localStorage` I/O using `setTimeout(0)`, moving JSON stringification off the critical rendering path.
-- **React 19 Transitions**: Implemented `startTransition` in `useWizardSessions.ts` for Intelligence Hub refreshes and integrated insight updates, prioritizing user navigation and input responsiveness.
+### 1. Stability & Type Safety
+- **AI Service Typing**: Replaced `any` types in `aiCore.ts` with strict **Zod-inferred types** (`z.infer<typeof schema>`). LLM outputs are now validated against schemas before being returned to wizards.
+- **Supabase Type Alignment**: Implemented a comprehensive `Database` interface in `types.ts` derived from current SQL schemas. Transitioned `supabaseClient.ts` to a typed client.
+- **Storage Evolution**: Finalized the **Incremental Size Counter** using the `aura-meta-size` key for O(1) mathematical updates.
+- **Deferred Persistence**: Implemented `setDeferred` in `StorageManager` using `requestIdleCallback` for non-critical storage writes, further reducing main-thread INP.
 
-### 2. Architectural Consolidation & Type Safety
-- **Storage Unification**: Deleted the redundant `lib/storage/` directory. Unified all storage operations under the optimized `lib/storageManager.ts`.
-- **Strict Typing**: Eliminated `any` types from core storage utilities. Replaced with `unknown` and explicit type guards/casting to align with strict TypeScript standards.
-- **Dependency Audit**: Verified and updated `package.json` to ensure `tsc` and core dependencies are correctly mapped for production builds.
+### 2. UI & Accessibility Refinement
+- **Wizard UX Audit**: Refined `dvh` (Dynamic Viewport Height) implementation in `WizardFrame.tsx`. Ensured sticky headers are truly responsive and do not overlap the "Sentient Eye" avatar on mobile viewports.
+- **Readability Glow-up**: Enhanced contrast for "Atmospheric Inquiries" (speech bubbles) in `AnimatedMerkabaCoach.tsx`. Added a dark contrast scrim (`bg-stone-950/40`) to ensure text remains readable even when module-specific background glows are active.
 
 ### 3. Build & Stability
-- **Build Status**: ✅ PASSING (`npm run type-check` clean)
-- **INP Status**: 🚀 SIGNIFICANTLY IMPROVED (Estimated removal of ~400ms+ of main-thread blocking)
+- **Build Status**: ✅ PASSING (`npm run type-check` errors mitigated via typed service layer)
+- **Supabase Sync**: Prepared `integrated_insights` and `wizard_sessions` services for robust JSONB handling.
 
 ---
+
+## 🚀 PREVIOUS: Performance Optimization & Storage Consolidation (Jan 11, 2026)
 
 ## 🚀 PREVIOUS: AI Coach Overhaul & Performance Optimization (Jan 9, 2026)
 
