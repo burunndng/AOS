@@ -2,16 +2,14 @@
 import React from 'react';
 // FIX: Correct import path for types.
 import { ActiveTab } from '../../types.ts';
-import { clearAuthData } from '../../utils/auth';
 import {
     Download,
     Upload,
     Trash2,
-    LogOut,
-    LogIn,
     Menu,
     X,
 } from 'lucide-react';
+import UserProfileMenu from './UserProfileMenu';
 import {
     VesicaPiscisIcon,
     LabyrinthIcon,
@@ -340,27 +338,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Reset App</span>
                             </button>
-                            {onSignIn && (
-                                <button
-                                    onClick={onSignIn}
-                                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                    style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
-                                >
-                                    <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
-                                    <span>Sign In</span>
-                                </button>
-                            )}
-                            <button
-                                onClick={() => {
-                                    clearAuthData();
-                                    window.location.href = '/';
-                                }}
-                                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                                style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
-                            >
-                                <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
-                                <span>Sign Out</span>
-                            </button>
+
+                            {/* Auth Profile Menu */}
+                            <UserProfileMenu />
                         </div>
                     </div>
                 </aside>
@@ -481,27 +461,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Reset App</span>
                     </button>
-                    {onSignIn && (
-                        <button
-                            onClick={onSignIn}
-                            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                            style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
-                        >
-                            <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
-                            <span>Sign In</span>
-                        </button>
-                    )}
-                    <button
-                        onClick={() => {
-                            clearAuthData();
-                            window.location.href = '/';
-                        }}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-orange-400 hover:bg-orange-900/30 hover:border hover:border-orange-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-                        style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
-                    >
-                        <LogOut size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
-                        <span>Sign Out</span>
-                    </button>
+
+                    {/* Auth Profile Menu */}
+                    <UserProfileMenu />
                 </div>
             </div>
         </aside>
