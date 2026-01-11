@@ -720,17 +720,17 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <p className="text-sm font-bold text-white">{PHASE_CONFIG[currentPhase].label}</p>
                 <p className="text-xs text-slate-300">{PHASE_CONFIG[currentPhase].description}</p>
               </div>
-              {/* Phase Progress Indicator */}
+              {/* Phase Progress Indicator - Derived from PHASE_CONFIG for maintainability */}
               <div className="flex gap-1 ml-4 flex-shrink-0">
-                {(['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'] as WizardPhase[]).map((phase, idx) => (
+                {(Object.keys(PHASE_CONFIG) as WizardPhase[]).map((phase, idx, phases) => (
                   <div
                     key={phase}
                     className={`h-2 w-6 rounded-full transition-all ${
-                      ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'].indexOf(currentPhase) >= idx
+                      phases.indexOf(currentPhase) >= idx
                         ? 'bg-gradient-to-r ' + PHASE_CONFIG[currentPhase].color
                         : 'bg-neutral-700'
                     }`}
-                    title={phase}
+                    title={PHASE_CONFIG[phase].label}
                   />
                 ))}
               </div>
