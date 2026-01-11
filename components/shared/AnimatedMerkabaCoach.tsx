@@ -625,7 +625,7 @@ export default function AnimatedMerkabaCoach({
     const sugColor = getModuleColor(currentSuggestion?.module);
 
     return (
-      <div className="fixed right-4 sm:right-8 z-50" style={{
+      <div className="fixed right-4 sm:right-8 z-[70]" style={{
         bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
       }}>
         <AnimatePresence>
@@ -635,10 +635,10 @@ export default function AnimatedMerkabaCoach({
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
-              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} ${sugColor.border} rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-2xl pointer-events-auto border-t-stone-700/50 shadow-[0_0_40px_rgba(0,0,0,0.7)]`}
+              className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} ${sugColor.border} rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
             >
               <div className="flex items-start gap-3 relative z-10">
-                <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow shadow-inner'}`}>
+                <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow'}`}>
                   {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'body' ? <Zap size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'spirit' ? <Heart size={14} className={sugColor.text} /> :
@@ -646,16 +646,14 @@ export default function AnimatedMerkabaCoach({
                    <Sparkles size={14} className={sugColor.text} />}
                 </div>
                 <div className="flex-1">
-                  <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider font-bold drop-shadow-md`}>
+                  <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider font-bold drop-shadow-sm`}>
                     {currentSuggestion.module ? `${currentSuggestion.module} Insight` : 'Insight Available'}
                   </p>
-                  <p className={`${typography.caption} text-stone-100 leading-relaxed font-medium drop-shadow-sm`}>{currentSuggestion.text}</p>
+                  <p className={`${typography.caption} text-stone-100 leading-relaxed drop-shadow-sm`}>{currentSuggestion.text}</p>
                 </div>
-                <button onClick={() => dismissSuggestion(true)} className="text-stone-400 hover:text-stone-100 transition-colors p-1" aria-label="Dismiss"><X size={14} /></button>
+                <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1" aria-label="Dismiss"><X size={14} /></button>
               </div>
-              {/* High-contrast scrim for readability */}
-              <div className="absolute inset-0 bg-stone-950/40 rounded-xl pointer-events-none" />
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex gap-2 relative z-10">
                 <button onClick={() => { handleOpen(); dismissSuggestion(false); }} className={`${buttonSystem.styles.primary} !py-1.5 flex-1 text-xs`}>Connect</button>
                 <button onClick={() => dismissSuggestion(true)} className={`${buttonSystem.styles.ghost} !py-1.5 flex-1 text-xs`}>Later</button>
               </div>
