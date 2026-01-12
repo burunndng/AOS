@@ -258,6 +258,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (draft) {
       setSession(draft);
       setCurrentPhase(draft.currentPhase);
+      setHasStartedSession(true); // Skip intro when resuming draft
       // Check if part profile was already analyzed in the draft
       if (draft.partRole || draft.partFears || draft.partPositiveIntent) {
         setIsPartProfileAnalyzed(true);
@@ -282,6 +283,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       };
       setSession(initialSession);
       setCurrentPhase('IDENTIFY');
+      setHasStartedSession(false); // Show intro for new session
       setIsPartProfileAnalyzed(false);
       setIsAnalyzingPartProfile(false);
       setPhaseSuggestion(null);
