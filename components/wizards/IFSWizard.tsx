@@ -164,6 +164,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
+  const [hasStartedSession, setHasStartedSession] = useState(!!draft); // Show intro unless loading draft
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -694,6 +695,87 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     </div>
   );
 
+  const renderIntroScreen = () => (
+    <div className="flex-1 flex flex-col justify-center items-center p-6 bg-neutral-900/50">
+      <div className="max-w-2xl text-center space-y-6">
+        <div>
+          <h2 className="text-3xl font-bold text-cyan-300 mb-2">Internal Family Systems (IFS)</h2>
+          <p className="text-slate-400 text-sm">A compassionate journey to understand your inner parts</p>
+        </div>
+
+        <div className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-6 text-left space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-slate-200 mb-2">How IFS Works</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Everyone has different "parts" - protective voices, driving ambitions, vulnerable feelings. IFS helps you understand what each part needs, without judgment. Through dialogue with Aura, you'll move through 6 phases to deepen your awareness and integration.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-semibold text-slate-200 mb-3">The 6 Phases</h3>
+            <div className="space-y-2">
+              <div className="flex items-start gap-3">
+                <span className="text-cyan-400 font-bold shrink-0">1.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Identify</p>
+                  <p className="text-slate-500 text-xs">Notice which part is present. Where do you feel it?</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-purple-400 font-bold shrink-0">2.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Explore</p>
+                  <p className="text-slate-500 text-xs">What is this part protecting you from? What's its job?</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-amber-400 font-bold shrink-0">3.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Deepen</p>
+                  <p className="text-slate-500 text-xs">Feel the protective intent beneath the part's behavior.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-rose-400 font-bold shrink-0">4.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Unburden</p>
+                  <p className="text-slate-500 text-xs">Release extreme beliefs and painful burdens it carries.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-emerald-400 font-bold shrink-0">5.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Integrate</p>
+                  <p className="text-slate-500 text-xs">Welcome this part back as a valued team member.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-slate-400 font-bold shrink-0">6.</span>
+                <div>
+                  <p className="text-slate-300 text-sm font-semibold">Closing</p>
+                  <p className="text-slate-500 text-xs">Reflect on insights and plan your next steps.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-neutral-900/50 border border-neutral-600 rounded p-3">
+            <p className="text-slate-400 text-xs">
+              <span className="text-cyan-300 font-semibold">💡 Tip:</span> Go at your own pace. Listen to what emerges. Aura will guide you through the phases.
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setHasStartedSession(true)}
+          className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-lg transition shadow-lg"
+        >
+          Begin Session
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
       <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
@@ -712,35 +794,39 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </button>
         </header>
 
-        {/* Dynamic Phase Indicator */}
-        <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5`}>
-          <div className="bg-neutral-800 px-4 py-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-white">{PHASE_CONFIG[currentPhase].label}</p>
-                <p className="text-xs text-slate-300">{PHASE_CONFIG[currentPhase].description}</p>
-              </div>
-              {/* Phase Progress Indicator - Derived from PHASE_CONFIG for maintainability */}
-              <div className="flex gap-1 ml-4 flex-shrink-0">
-                {(Object.keys(PHASE_CONFIG) as WizardPhase[]).map((phase, idx, phases) => (
-                  <div
-                    key={phase}
-                    className={`h-2 w-6 rounded-full transition-all ${
-                      phases.indexOf(currentPhase) >= idx
-                        ? 'bg-gradient-to-r ' + PHASE_CONFIG[currentPhase].color
-                        : 'bg-neutral-700'
-                    }`}
-                    title={PHASE_CONFIG[phase].label}
-                  />
-                ))}
+        {/* Show intro or main wizard */}
+        {!hasStartedSession ? (
+          renderIntroScreen()
+        ) : (
+          <>
+            {/* Dynamic Phase Indicator - More Prominent */}
+            <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-1`}>
+              <div className="bg-neutral-800 px-4 py-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1 flex-1">
+                    <p className="text-base font-bold text-white">{PHASE_CONFIG[currentPhase].label}</p>
+                    <p className="text-sm text-slate-200 leading-relaxed">{PHASE_CONFIG[currentPhase].description}</p>
+                  </div>
+                  {/* Phase Progress Indicator - Derived from PHASE_CONFIG for maintainability */}
+                  <div className="flex gap-1.5 ml-4 flex-shrink-0 pt-1">
+                    {(Object.keys(PHASE_CONFIG) as WizardPhase[]).map((phase, idx, phases) => (
+                      <div
+                        key={phase}
+                        className={`h-3 w-8 rounded-full transition-all ${
+                          phases.indexOf(currentPhase) >= idx
+                            ? 'bg-gradient-to-r ' + PHASE_CONFIG[currentPhase].color
+                            : 'bg-neutral-700'
+                        }`}
+                        title={PHASE_CONFIG[phase].label}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-
-        <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-          {renderChat()}
+            <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
+              {renderChat()}
 
           <aside className="w-full md:w-64 bg-neutral-900/60 border-t md:border-t-0 md:border-l border-neutral-700 p-4 flex-shrink-0 overflow-y-auto space-y-4">
             <h3 className="font-mono text-lg text-slate-300">Session Tools</h3>
@@ -815,8 +901,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             )}
 
           </aside>
-        </main>
+            </main>
+          </>
+        )}
 
+        {hasStartedSession && (
         <footer className="relative p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0">
           {phaseSuggestion && (
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
@@ -869,6 +958,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             )}
           </div>
         </footer>
+        )}
       </div>
     </div>
   );
