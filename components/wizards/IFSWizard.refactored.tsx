@@ -142,6 +142,7 @@ export default function IFSWizardRefactored({
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
+  const [showIntro, setShowIntro] = useState(true); // Show intro screen first
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const lmntSessionRef = useRef<LMNTSession | null>(null);
@@ -319,6 +320,70 @@ export default function IFSWizardRefactored({
 
   const currentStepIndex = PHASES.indexOf(draft.currentPhase);
 
+  // Phase descriptions
+  const PHASE_DESCRIPTIONS: Record<WizardPhase, string> = {
+    'IDENTIFY': 'Connect with a specific part and notice where you feel it in your body',
+    'EXPLORE': 'Understand what this part is protecting you from and what its role is',
+    'DEEPEN': 'Explore the protective intent and feel the weight this part carries',
+    'UNBURDEN': 'Work with the part\'s fears and release extreme beliefs it holds',
+    'INTEGRATE': 'Welcome this part back as a valued member of your internal team',
+    'CLOSING': 'Reflect on insights from the session and plan your next steps',
+  };
+
+  // --- Render Intro Screen ---
+  if (showIntro) {
+    return (
+      <WizardFrame
+        title="Internal Family Systems"
+        currentStep={0}
+        totalSteps={1}
+        onClose={onClose}
+        onBack={() => {}}
+        onNext={() => setShowIntro(false)}
+        nextButtonText="Begin Session"
+        showBackButton={false}
+        accentColor="cyan"
+      >
+        <div className="flex flex-col justify-center items-center h-full p-4 space-y-6">
+          <div className="max-w-lg text-center space-y-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-100 mb-2">Internal Family Systems</h2>
+              <p className="text-slate-400">A dialogue with your inner parts</p>
+            </div>
+
+            <div className="bg-slate-800/60 border border-slate-700 rounded-lg p-6 text-left space-y-4">
+              <div>
+                <h3 className="font-semibold text-slate-100 mb-2">What to Expect</h3>
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  Through guided dialogue, you'll explore one part of yourself across 6 phases. Aura will help you understand what this part is protecting you from, what it fears, and how to integrate it with compassion.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-slate-100 mb-3">The 6 Phases</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">1.</span><span className="text-slate-300"><span className="font-semibold">Identify:</span> Connect with a specific part</span></div>
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">2.</span><span className="text-slate-300"><span className="font-semibold">Explore:</span> Understand its role</span></div>
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">3.</span><span className="text-slate-300"><span className="font-semibold">Deepen:</span> Feel protective intent</span></div>
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">4.</span><span className="text-slate-300"><span className="font-semibold">Unburden:</span> Release extreme beliefs</span></div>
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">5.</span><span className="text-slate-300"><span className="font-semibold">Integrate:</span> Welcome this part back</span></div>
+                  <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">6.</span><span className="text-slate-300"><span className="font-semibold">Closing:</span> Reflect and next steps</span></div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowIntro(false)}
+              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
+            >
+              Begin Session
+            </button>
+          </div>
+        </div>
+      </WizardFrame>
+    );
+  }
+
   // --- Render ---
 
   return (
@@ -335,6 +400,12 @@ export default function IFSWizardRefactored({
       accentColor="cyan"
     >
       <div className="flex flex-col h-full gap-4">
+        {/* Current Phase Info */}
+        <div className="bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded-lg p-3">
+          <p className="text-sm font-semibold text-cyan-300">{PHASES[currentStepIndex]} - Step {currentStepIndex + 1} of {PHASES.length}</p>
+          <p className="text-xs text-slate-300 mt-1">{PHASE_DESCRIPTIONS[draft.currentPhase]}</p>
+        </div>
+
         {/* Chat Area */}
         <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-900/50 rounded-lg border border-slate-700/50">
           {draft.transcript.length === 0 && (
