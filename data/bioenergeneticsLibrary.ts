@@ -968,6 +968,918 @@ export const bioenergeneticsPractices: BioenergeneticsPractice[] = [
         answer: 'Ideally yes, especially if you have trauma history. This practice can mobilize deep material. Having professional support nearby is wise. At minimum, tell a trusted friend you\'re doing this.'
       }
     ]
+  },
+
+  // ===== NEW ADVANCED PRACTICES (6 complex additions) =====
+
+  {
+    id: 'belly-bowl-awakening',
+    name: 'Belly Bowl Awakening',
+    shortDescription: 'Soften your belly. Restore gut-brain dialogue.',
+    intention: 'Awaken visceral intelligence, restore gut sensation, befriend the belly',
+    duration: { min: 10, max: 18 },
+    difficulty: 'Intermediate',
+    focusSegments: ['abdominal', 'visceral', 'diaphragmatic'],
+    primaryMechanism: 'Visceral interoception via polyvagal dorsal-vagal circuit, belly wall mobilization, gut-brain axis reintegration',
+    evidenceLevel: 'Moderate',
+    safetyNotes: [
+      'Stop if sharp abdominal pain appears (not cramping, but sharp)',
+      'Stop if extreme bloating or digestive distress',
+      'Modify if pregnancy (consult healthcare provider first)'
+    ],
+    contraindications: [
+      'Active digestive pathology (IBS during flare)',
+      'Recent abdominal surgery (wait 6+ weeks)',
+      'Severe bloating or constipation',
+      'Pregnancy (without medical clearance)'
+    ],
+
+    explanation: {
+      overview: `The belly is your second brain. The abdominal organs (gut, pancreas, liver) are densely innervated by the vagus nerve and contain 500 million neurons. Yet most people armored their bellies long ago—from shame, trauma, or cultural messages about bodies. Belly Bowl Awakening reverses that. You soften the belly, restore sensation, and reconnect with visceral wisdom. Your gut will "speak" again.`,
+      mechanism: `Chronic belly tension (from shame, trauma, or "sucking in") restricts blood flow and nerve signaling. The polyvagal dorsal vagal circuit—which governs the gut—becomes dormant. When you massage and breathe into the belly, you reactivate proprioceptive feedback and restore vagal tone. Your gut instinct, which modern culture silences, returns. This is the "gut feeling" re-embodied.`,
+      benefits: [
+        'Restores gut-brain dialogue (literally)',
+        'Improves digestion and IBS symptoms',
+        'Increases body confidence and wholeness',
+        'Accesses primal wisdom and instinct',
+        'Softens shame held in the belly'
+      ],
+      whenToUse: 'After grounding (Standing Meditation). When you feel disconnected from your body. If IBS or digestive issues are present (complements medical care). 2+ hours after eating (empty stomach).'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Supine Setup',
+        instructions: 'Lie on your back. Knees bent, feet flat on floor, hip-width apart. Hands rest on belly.',
+        duration: '30 seconds',
+        cues: [
+          'Knees bent for comfort',
+          'Palms on belly (touching your gut)',
+          'Lower back not pressed into floor (maintain arch)',
+          'Jaw relaxed'
+        ]
+      },
+      {
+        order: 2,
+        title: 'Belly Breathing Warm-Up',
+        instructions: 'Slow, full breaths into your belly. Belly rises on inhale, falls on exhale. Feel your hands move with your breath.',
+        duration: '3 minutes',
+        cues: [
+          'Big, slow belly breaths',
+          'Watch hands rise and fall',
+          'No chest breathing—pure belly',
+          'Slow your pace (count: inhale 4, exhale 4)',
+          'Feel your belly wall warming'
+        ]
+      },
+      {
+        order: 3,
+        title: 'Gentle Visceral Massage',
+        instructions: 'With one or both hands, gently massage your belly in a spiral, starting below navel and moving clockwise around the abdomen.',
+        duration: '4 minutes',
+        cues: [
+          'Clockwise spiral (colon flow)',
+          'Gentle, not deep pressure',
+          'Find tender spots—these are held areas',
+          'Pause on tender spots, breathe into them',
+          'What sensations appear? Numbness? Warmth? Emotion?',
+          'Let feelings come up (this is armoring releasing)'
+        ],
+        ifModified: 'Numbness is common. Keep massaging slowly—sensation returns with repetition.'
+      },
+      {
+        order: 4,
+        title: 'Breath Pressure Waves',
+        instructions: 'Return hands to belly. Take explosive exhales: "HA! HA! HA!" (short, powerful breaths). Belly contracts sharply with each "HA."',
+        duration: '3 minutes',
+        cues: [
+          'Sharp, rhythmic "HA!" breaths',
+          'Belly contracts with each exhale',
+          'Like laughing or panting',
+          '20-30 HA breaths in a row, pause, repeat',
+          'You may feel tremoring start—let it happen'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Tremor and Shaking',
+        instructions: 'Stop the HA breaths. Let your belly vibrate and shake naturally. It may feel like trembling from the inside out.',
+        duration: '3 minutes',
+        cues: [
+          'Hands still on belly, feeling the vibration',
+          'Just let the tremoring happen',
+          'Breathe naturally (no forced breath)',
+          'Belly may feel warm, tingly, or alive',
+          'This is the nervous system releasing'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Gut Dialogue and Integration',
+        instructions: 'Slow the tremoring. Return to slow, natural breathing. Place both hands on lower belly. Ask silently: "What are you holding? What do you know?"',
+        duration: '3 minutes',
+        cues: [
+          'Pause. Listen internally.',
+          'Your gut knows things your mind doesn\'t',
+          'No thinking required—just sensing',
+          'What words, images, or feelings appear?',
+          'Your gut instinct is waking up'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'Why does my belly feel so armored?',
+        answer: 'The belly holds shame deeply. From childhood messages ("suck in your gut"), sexual trauma, or cultural fat-shaming. Your body armor-plated your belly to protect it. Bioenergetics reverses that protection by showing your system: "You\'re safe to feel here now."'
+      },
+      {
+        question: 'I feel nothing in my belly. Is that normal?',
+        answer: 'Yes. Numbness means heavy armoring. Keep doing this practice weekly. Sensation returns gradually—over weeks or months. Your belly will "wake up" with patience.'
+      },
+      {
+        question: 'My belly is bloated. Can I still do this?',
+        answer: 'Gentle massage can help with gas/bloating. But if it\'s extreme, rest first. Eat 2+ hours before practice. Light movement before helps. If chronic bloating, see a doctor—this complements medical care.'
+      },
+      {
+        question: 'I feel emotional doing this. Why?',
+        answer: 'The belly holds stored emotion—fear, shame, grief. As you touch it with kindness, these emotions surface for release. This is healing. Breathe, let the emotion move through, and continue.'
+      },
+      {
+        question: 'Can I do this daily?',
+        answer: 'Yes, gentle belly massage and breathing are safe daily. The full 18-minute version 2-3x per week is ideal. But even 5 minutes daily is powerful.'
+      }
+    ]
+  },
+
+  {
+    id: 'jaw-release-expression',
+    name: 'Jaw Release & Expression',
+    shortDescription: 'Unclench your bite. Reclaim your voice and power.',
+    intention: 'Release TMJ tension, unlock unexpressed anger, reclaim boundaries',
+    duration: { min: 10, max: 18 },
+    difficulty: 'Intermediate',
+    focusSegments: ['oral', 'jaw', 'neck'],
+    primaryMechanism: 'Trigeminal nerve (CN V) release, temporomandibular joint mobilization, vagal pathway via throat',
+    evidenceLevel: 'Moderate',
+    safetyNotes: [
+      'Stop if sharp jaw pain (not tension, but sharp pain)',
+      'Never force jaw open beyond comfortable range',
+      'If lockjaw happens, stop and rest jaw for a day'
+    ],
+    contraindications: [
+      'Severe TMJ disorder or jaw surgery history (consult dentist)',
+      'Dental work in progress',
+      'Jaw fracture history'
+    ],
+
+    explanation: {
+      overview: `The jaw is where people "bite their words." Unexpressed anger, unspoken truths, and boundary violations all lock down the jaw. This is the "can\'t say no" or "swallowed scream" armor. The masseter (jaw muscle) becomes so chronically tense that pain and dysfunction result. Jaw Release mobilizes the TMJ, relaxes the masseter, and lets your voice and power return. You can say what needs to be said.`,
+      mechanism: `The trigeminal nerve (CN V) innervates the jaw. The masseter muscle can become so tight it restricts blood flow, causes headaches, and locks the joint. The jaw also houses your oral segment—your capacity for expression, nourishment, and aggression. When it\'s armored, you can\'t eat, breathe, or speak fully. Releasing the jaw restores all three.`,
+      benefits: [
+        'Eliminates TMJ pain and tension',
+        'Stops teeth grinding and jaw clenching',
+        'Recovers voice and expressive capacity',
+        'Unleashes healthy aggression and boundaries',
+        'Reduces headaches from jaw tension'
+      ],
+      whenToUse: 'When you notice jaw clenching. Before speaking up (to unlock your voice). If TMJ pain is present. Daily if grinding/clenching is a habit.'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Body Scan and Awareness',
+        instructions: 'Sit comfortably. Close eyes. Scan your body top-to-bottom. Notice where you\'re holding tension. The jaw is likely very tight.',
+        duration: '2 minutes',
+        cues: [
+          'Where is your jaw right now?',
+          'Clenched or relaxed?',
+          'Any pain or soreness?',
+          'Connected to what emotion? (anger? fear? shame?)'
+        ]
+      },
+      {
+        order: 2,
+        title: 'TMJ Joint Massage',
+        instructions: 'Place your fingers on the TMJ joint (just in front of ears, where jaw hinges). Gently press and massage in small circles.',
+        duration: '3 minutes',
+        cues: [
+          'Locate the joint (in front of ear)',
+          'Gentle circles, not hard',
+          'Feel the joint moving',
+          'Breathe into any tightness',
+          'Can massage inner jaw too (inside mouth, along molars)'
+        ],
+        ifModified: 'Sore? Light touch. It gets easier with practice.'
+      },
+      {
+        order: 3,
+        title: 'Jaw Stretches',
+        instructions: 'Slowly open mouth. Stretch down gently, not forcing. Let lower jaw hang heavy.',
+        duration: '2 minutes',
+        cues: [
+          'Open slowly, find resistance point',
+          'Don\'t force past comfort',
+          'Hold 20-30 seconds at stretch',
+          'Try side-to-side jaw movement (small figure-8s)',
+          'Circles in both directions'
+        ]
+      },
+      {
+        order: 4,
+        title: 'Resistance and Tension Building',
+        instructions: 'Place your palm under your chin. Push your chin down into your hand (create resistance). Engage jaw muscles for 5-10 seconds. Release.',
+        duration: '2 minutes',
+        cues: [
+          'Push chin down against hand',
+          'Feel jaw muscles working',
+          '5 seconds push, 5 seconds rest',
+          'Repeat 10 times',
+          'This builds charge before discharge'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Sound Release',
+        instructions: 'Open your mouth wide. Make sounds from your throat: "ROARING" sounds, growls, "NO!", declarations. Let volume and intensity rise.',
+        duration: '4 minutes',
+        cues: [
+          'Sounds like roaring, growling, guttural',
+          'Not singing—raw and primal',
+          '"NO!" "MINE!" "ENOUGH!"',
+          'Let anger or power come through the voice',
+          'Jaw vibrating, face engaged',
+          'What words want to come? Let them out.'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Tremoring and Natural Release',
+        instructions: 'Stop sounding. Let your jaw shake and chatter naturally. Facial muscles may vibrate. Let this happen.',
+        duration: '2 minutes',
+        cues: [
+          'Jaw shakes or chatters',
+          'Face may vibrate',
+          'This is the armor releasing',
+          'Breathe through it',
+          'Yawning is welcome—that\'s deep release'
+        ]
+      },
+      {
+        order: 7,
+        title: 'Integration and Awareness',
+        instructions: 'Slowly close mouth. Take a moment. Notice your jaw now. How does it feel compared to before?',
+        cues: [
+          'Can you open wider now?',
+          'Is pain lessened?',
+          'Do you feel your voice more present?',
+          'Anger or power felt? That\'s healthy.'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'Why is my jaw so tight even when I\'m not stressed?',
+        answer: 'Jaw tension is often chronic armor from unexpressed anger, years of "shutting up," or trauma. Your system learned long ago: "It\'s not safe to speak." Releasing the jaw means telling your nervous system: "It\'s safe to express now."'
+      },
+      {
+        question: 'I have TMJ. Will this help or hurt?',
+        answer: 'Gentle massage and slow stretches usually help TMJ. The release of tension actually reduces pain long-term. But if sharp pain appears during practice, stop immediately. Work with a dentist or physical therapist alongside this practice.'
+      },
+      {
+        question: 'What if I feel anger surfacing?',
+        answer: 'Perfect. Anger is energy. Let it come. It wants to be expressed. This anger has been trapped in your jaw. Let the sound carry it. Anger, fully felt and expressed, is not violence—it\'s power reclaimed.'
+      },
+      {
+        question: 'I ground my teeth. Will this stop it?',
+        answer: 'Often, yes. Teeth grinding is the jaw holding aggression. As the jaw releases through practice, grinding decreases. Consistent practice (2-3x per week) usually reduces grinding within weeks.'
+      },
+      {
+        question: 'Can I do this with the Sound + Movement practice?',
+        answer: 'Yes. In fact, jaw release is often done as part of Sound + Movement. If you advance to that practice, the jaw work becomes integrated.'
+      }
+    ]
+  },
+
+  {
+    id: 'throat-opening-ritual',
+    name: 'Throat Opening Ritual',
+    shortDescription: 'Liberate your voice. Release the swallowed scream.',
+    intention: 'Vagal activation via throat, voice reclamation, grief and truth expression',
+    duration: { min: 12, max: 20 },
+    difficulty: 'Intermediate',
+    focusSegments: ['cervical', 'oral', 'thoracic'],
+    primaryMechanism: 'Vagus nerve stimulation via pharyngeal vibration, laryngeal mobility, parasympathetic activation',
+    evidenceLevel: 'Moderate',
+    safetyNotes: [
+      'Stop if severe throat soreness or pain',
+      'Stop if choking sensation emerges',
+      'Have water nearby',
+      'Practice in private (loud vocalization)'
+    ],
+    contraindications: [
+      'Active throat infection or strep',
+      'Recent throat surgery',
+      'Vocal cord pathology (polyps, nodules)',
+      'Laryngitis'
+    ],
+
+    explanation: {
+      overview: `The throat is where grief, truth, and the "swallowed scream" live. Many people learned early: "Don't speak up. Don't make waves. Stay quiet." The throat closed. Decades later, they have neck tension, thyroid issues, or complete voice loss. Throat Opening Ritual reactivates the vagus nerve via throat vibration and voice, allowing grief to flow and truth to emerge. Your voice—your authentic voice—returns.`,
+      mechanism: `The vagus nerve passes through the throat, innervating the larynx and pharynx. Sound and vibration directly stimulate this nerve, activating the parasympathetic system and releasing trapped emotion. In polyvagal theory, the ventral vagal system (your "social engagement" system) operates through the throat. When you activate the throat, you activate connection and authentic expression.`,
+      benefits: [
+        'Releases neck and shoulder tension (often caused by voice suppression)',
+        'Activates vagus nerve for parasympathetic calm',
+        'Recovers authentic voice and expression',
+        'Unlocks grief, allowing it to move',
+        'Can reduce thyroid symptoms (when tension is the cause)',
+        'Deep emotional catharsis'
+      ],
+      whenToUse: 'When you feel throat tightness. If you struggle to speak up. When grief needs expression. After jaw release (complements that practice). In a private space.'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Grounding and Throat Scan',
+        instructions: 'Stand or sit upright. Feel your feet (ground yourself first). Close your eyes. Scan your throat. Where is it tight?',
+        duration: '2 minutes',
+        cues: [
+          'Feet grounded, spine tall',
+          'Throat tightness or numbness?',
+          'Lump in throat?',
+          'Connected to what emotion?',
+          'Breathing through throat or chest?'
+        ]
+      },
+      {
+        order: 2,
+        title: 'Neck Mobility Sequence',
+        instructions: 'Slow head rolls. Forward, right side, back, left side. Release tension. Then gentle stretches (ear to shoulder).',
+        duration: '3 minutes',
+        cues: [
+          'Slow, smooth circles',
+          'No forcing',
+          'Feel stiffness',
+          'Ear to shoulder stretches (gentle)',
+          'Breathe into any tightness'
+        ]
+      },
+      {
+        order: 3,
+        title: 'Self-Massage of Throat',
+        instructions: 'Gently massage your neck: sternocleidomastoid (muscle on side of neck), collarbone, throat. Light touch.',
+        duration: '3 minutes',
+        cues: [
+          'Fingers along sides of neck (not crushing)',
+          'Small circles on tight spots',
+          'Collarbone area (tender often)',
+          'Light, slow strokes down the front',
+          'Breathe into sensation'
+        ]
+      },
+      {
+        order: 4,
+        title: 'Humming and Vibration',
+        instructions: 'Close mouth. Hum on a comfortable pitch. Feel vibration in throat, sinuses, chest.',
+        duration: '4 minutes',
+        cues: [
+          'Closed mouth humming',
+          'Steady tone (not too high or low)',
+          'Feel the vibration travel',
+          'Change pitch slowly (low to high)',
+          'This vibration is vagal stimulation'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Toning and Vowel Sounds',
+        instructions: 'Open mouth. Make long vowel sounds: "AHHHHH," "OHHHHH," "EEEEE." Each for 30 seconds.',
+        duration: '4 minutes',
+        cues: [
+          'One vowel at a time',
+          'Mouth relaxed and open',
+          'Feel the sound in throat and chest',
+          'Let the sound resonate',
+          'What emotion comes with it?'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Grief and Truth Expression',
+        instructions: 'From the throat, let emotion come. Wailing, keening, moaning—allow the voice to express what\'s held. "I have something to say..." or wordless expression.',
+        duration: '4 minutes',
+        cues: [
+          'What wants to be said?',
+          'Let the voice express it fully',
+          'Cry into the sound',
+          'Swallowed tears? Let them come',
+          'Truth that\'s been silenced? Speak it.'
+        ]
+      },
+      {
+        order: 7,
+        title: 'Integration Silence',
+        instructions: 'Slowly let the sounds cease. Close mouth. Breathe through nose. Notice the shift.',
+        duration: '3 minutes',
+        cues: [
+          'Silence after sound',
+          'Feel your throat now',
+          'Can you breathe differently?',
+          'Does your voice feel clearer?',
+          'What emotion remains?'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'Why does my throat feel so tight?',
+        answer: 'Throat armor often comes from childhood silencing ("Be quiet," "Don\'t talk back"). Your nervous system learned: "Speaking is dangerous." Throat Opening shows your system: "Your voice is safe now. You can speak."'
+      },
+      {
+        question: 'I feel too embarrassed to make these sounds.',
+        answer: 'Embarrassment is part of the armor. Sound is essential—it breaks the holding pattern. Even if you feel self-conscious, try soft sounds first. The embarrassment lessens with practice. Private space helps.'
+      },
+      {
+        question: 'I\'m grieving. Can this help?',
+        answer: 'Yes. Grief gets stuck in the throat. Throat Opening is a direct path for grief to move. Wailing, keening, moaning—all grief expressions are welcome here. This is profound grief medicine.'
+      },
+      {
+        question: 'I have thyroid issues. Will this help?',
+        answer: 'Often, throat tension contributes to thyroid symptoms (though thyroid disease is medical). Releasing throat tension improves circulation and vagal function, which supports thyroid health. This complements—not replaces—medical care.'
+      },
+      {
+        question: 'Can I combine this with jaw release?',
+        answer: 'Absolutely. The jaw and throat are connected (same oral segment). Doing jaw release first, then throat opening, creates a powerful sequence.'
+      }
+    ]
+  },
+
+  {
+    id: 'eye-liberation-practice',
+    name: 'Eye Liberation Practice',
+    shortDescription: 'Dissolve eye armor. Release fear of being seen.',
+    intention: 'Oculomotor activation, fear release, restore full-spectrum seeing',
+    duration: { min: 8, max: 15 },
+    difficulty: 'Intermediate',
+    focusSegments: ['ocular', 'nervous-system'],
+    primaryMechanism: 'Oculomotor nerve (CN III) activation, vagal tone via eye movement, neuroceptive upgrade',
+    evidenceLevel: 'Moderate',
+    safetyNotes: [
+      'Stop if severe dizziness occurs (sit down)',
+      'Stop if dissociation intensifies (open eyes, ground)',
+      'Intrusive flashbacks? Pause and ground'
+    ],
+    contraindications: [
+      'Recent eye surgery (wait 6+ weeks)',
+      'Severe vertigo or balance disorders',
+      'Acute trauma response'
+    ],
+
+    explanation: {
+      overview: `Eyes are windows to the soul—and windows reveal you. Many trauma survivors learned: "Being seen is dangerous." The eyes became guarded. You learned to look down, avoid contact, or go numb behind the eyes. Eye Liberation Practice is the only practice targeting the ocular segment specifically. It dissolves eye armor, restores the capacity to see and be seen, and upgrades your nervous system through the oculomotor system (the vagus nerve\'s cousin).`,
+      mechanism: `In polyvagal theory, eye contact and gaze are signals of social safety. When armored, you can\'t make eye contact; your nervous system reads faces as threats. Oculomotor activation—through eye movement, tracking, and gaze exercises—directly signals to your brainstem: "People are safe. The world is safe to look at." This neuroceptive shift is profound.`,
+      benefits: [
+        'Restores capacity for eye contact and authentic connection',
+        'Releases fear of being seen',
+        'Improves visual processing and perception',
+        'Upgrades nervous system through vagal activation',
+        'Can reduce social anxiety',
+        'Deep sense of "seeing and being seen"'
+      ],
+      whenToUse: 'When you struggle with eye contact. If you feel unsafe being perceived. Before social situations (to prepare). Daily is fine.'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Grounding and Eye Awareness',
+        instructions: 'Sit comfortably. Feel your feet. Close eyes for 10 seconds and notice what you feel.',
+        duration: '1 minute',
+        cues: [
+          'What\'s your baseline eye sensation?',
+          'Heavy? Light? Numb?',
+          'Relaxed or guarded?',
+          'Fear of opening eyes?'
+        ]
+      },
+      {
+        order: 2,
+        title: 'Eye Stretches and Mobility',
+        instructions: 'Open eyes. Look far right (hold 3 seconds), then far left. Then up, then down. Explore full range slowly.',
+        duration: '3 minutes',
+        cues: [
+          'Slow, deliberate movements',
+          'Feel muscles around eyes working',
+          'No straining, just mobilizing',
+          'Diagonal movements (up-right, down-left)',
+          'What feels stiff? What\'s easy?'
+        ]
+      },
+      {
+        order: 3,
+        title: 'Figure-8 Eye Tracking',
+        instructions: 'Imagine a figure-8 (infinity symbol) in front of you. Trace it with your eyes slowly, then faster.',
+        duration: '2 minutes',
+        cues: [
+          'Large 8 shape',
+          'Slow first (soothing)',
+          'Then medium speed (engaging)',
+          'Feel your eye muscles working',
+          'This integrates both hemispheres'
+        ]
+      },
+      {
+        order: 4,
+        title: 'Gaze Steadiness Practice',
+        instructions: 'Look at a point (wall, horizon, mirror). Soften your gaze. Can you hold steady contact without tension?',
+        duration: '3 minutes',
+        cues: [
+          'Pick a focal point',
+          'Gaze steady, not hard',
+          'Soften jaw and forehead',
+          'Notice if you can feel "being seen"',
+          'Fear or safety?'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Rapid Eye Flutter',
+        instructions: 'Blink rapidly and deliberately. Flutter eyelids. Let tears come if they want to. Tremoring lids are normal.',
+        duration: '2 minutes',
+        cues: [
+          'Rapid, gentle blinking',
+          'Eyelids may tremor (this is release)',
+          'Tears are welcome',
+          'This stimulates vagal tone',
+          'Feels purifying'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Mirror Gazing (Optional)',
+        instructions: 'If available, look at yourself in a mirror. Can you meet your own eyes? What emotions come?',
+        duration: '3 minutes',
+        cues: [
+          'Meet your own gaze',
+          'Can you be kind to yourself through your eyes?',
+          'Fear of self-seeing?',
+          'Softness or defensiveness?',
+          'This is profound self-relationship work'
+        ]
+      },
+      {
+        order: 7,
+        title: 'Integration and Perception Shift',
+        instructions: 'Close eyes. Notice how the world looks when you open them again. Softer? Clearer? More connected?',
+        duration: '2 minutes',
+        cues: [
+          'Did your perception shift?',
+          'Can you see more?',
+          'Do people look friendlier?',
+          'Do you feel safer being seen?'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'I feel dizzy during eye movements. Is this normal?',
+        answer: 'Mild dizziness can happen—eyes and balance are connected. Slow your movements. If severe dizziness, sit down and breathe. Start gently and build up. Dizziness usually lessens with practice.'
+      },
+      {
+        question: 'Why do I feel panicked when looking at my own eyes?',
+        answer: 'Self-seeing can trigger fear ("What if I see something I don\'t like?") or dissociation ("I don\'t recognize myself"). This is armor protecting you. Gently keep practicing. Self-compassion through your own eyes is powerful healing.'
+      },
+      {
+        question: 'Can this help with social anxiety?',
+        answer: 'Often, yes. Social anxiety stems from fear of being seen. Eye Liberation practice directly addresses that fear at the nervous system level. Over time, eye contact becomes easier and less threatening.'
+      },
+      {
+        question: 'I cry easily during this. Why?',
+        answer: 'Eyes are windows to the soul. When you unlock eye armor, stored emotion releases—often as tears. This is healing. The tears are grief or relief stored in the eyes.'
+      },
+      {
+        question: 'Can I do this daily?',
+        answer: 'Yes. Even 5 minutes daily of eye exercises is powerful. Unlike intense discharge practices, Eye Liberation is gentle enough for daily use.'
+      }
+    ]
+  },
+
+  {
+    id: 'holotropic-spiral-breathing',
+    name: 'Holotropic Spiral Breathing',
+    shortDescription: 'Journey beyond consciousness. Deep catharsis and non-ordinary states.',
+    intention: 'Transpersonal access, metabolize suppressed material, access non-ordinary states',
+    duration: { min: 20, max: 45 },
+    difficulty: 'Advanced',
+    focusSegments: ['whole-body', 'nervous-system', 'transpersonal'],
+    primaryMechanism: 'Hyperventilation-induced respiratory alkalosis, increased theta brainwaves, DMN suppression (default mode network), holotropic state activation',
+    evidenceLevel: 'Emerging',
+    requiresContraindicationScreen: true,
+    musicPlaylists: [
+      { title: 'Holotropic Journey', url: 'https://open.spotify.com/playlist/holotropic-breathwork' },
+      { title: 'Grof Holotropic Collection', url: 'https://www.youtube.com/results?search_query=holotropic+breathwork' }
+    ],
+    safetyNotes: [
+      'CRITICAL: Contraindication screening is MANDATORY before access.',
+      'Stop if chest pain, severe tetany (hand cramping), or loss of consciousness risk',
+      'Never exceed 60 minutes alone',
+      'Support person recommended nearby',
+      'Lie down entire time (standing/walking increases risk)',
+      'Music integral (silence can be overwhelming)'
+    ],
+    contraindications: [
+      'Cardiovascular disease (heart condition, hypertension on meds)',
+      'Epilepsy or seizure history',
+      'Severe asthma or respiratory disease',
+      'Active psychosis or mania',
+      'Pregnancy',
+      'Unmanaged panic disorder or dissociative disorders'
+    ],
+
+    explanation: {
+      overview: `Holotropic Spiral Breathing is the most advanced practice in this system. Based on Grof\'s Holotropic Breathwork, it\'s a 20-45 minute journey into non-ordinary consciousness through controlled hyperventilation. It\'s powerful, profound, and NOT for beginners. You metabolize years of suppressed material, access altered states, and often experience transpersonal phenomena (visions, spiritual experiences, past-life imagery). It\'s deep medicine—and it carries risks. Contraindication screening is non-negotiable.`,
+      mechanism: `Continuous hyperventilation increases blood oxygen and decreases CO2, creating respiratory alkalosis. This shifts your brain into theta frequencies (associated with dreams, meditation, and non-ordinary states). Your default mode network (DMN—the "thinking mind") suppresses, allowing unconscious material to surface. Music creates a container, guiding you through the journey. When done safely, this is profound healing. When done carelessly, it can dysregulate vulnerable nervous systems.`,
+      benefits: [
+        'Metabolize years of suppressed emotion and trauma in one session',
+        'Access non-ordinary consciousness and spiritual experiences',
+        'Breakthrough insights and identity shifts',
+        'Deep catharsis and nervous system reorganization',
+        'Often produces lasting peace, presence, and meaning'
+      ],
+      whenToUse: 'ONLY after months of consistent grounding and breathing practice. In a safe, contained environment. With support person nearby recommended. Never alone your first time. After contraindication screening clearance only.'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Sacred Container Setup',
+        instructions: 'Choose private, comfortable space. Dim lights. Prepare music (see playlists). Have water, tissues, eye mask nearby.',
+        duration: '5 minutes',
+        cues: [
+          'Private (no interruptions)',
+          'Comfortable temperature',
+          'Music queued and ready',
+          'Bathroom access',
+          'Support person nearby (optional but recommended)',
+          'Phone on silent'
+        ]
+      },
+      {
+        order: 2,
+        title: 'Lie Down and Set Intention',
+        instructions: 'Lie supine. Knees bent or straight (your choice). Hands at sides, palms up. Close eyes or eye mask on. Take 3 normal breaths. Set simple intention.',
+        duration: '3 minutes',
+        cues: [
+          'Comfortable position',
+          'Warm blanket optional',
+          'Intention: "Show me what I need to see" or "Open me to healing"',
+          'No complex intentions—simple is best',
+          'Feel your body supported by floor'
+        ]
+      },
+      {
+        order: 3,
+        title: 'Begin Music and Connected Breathing',
+        instructions: 'Start music. Open mouth. Breathe in through mouth, immediately out (no pause). Full breath, steady rhythm. Aim for 80-120 breaths per minute.',
+        duration: '5-10 minutes',
+        cues: [
+          'Mouth open, relaxed jaw',
+          'Continuous breathing (no pause between in/out)',
+          'Full breath but not forced',
+          'Steady rhythm throughout',
+          'Music guides you'
+        ]
+      },
+      {
+        order: 4,
+        title: 'Peak Intensity Breathing',
+        instructions: 'Maintain fast breathing. Your nervous system activates fully. Emotions, visions, body sensations all intensify. Keep breathing—don\'t stop.',
+        duration: '10-25 minutes',
+        cues: [
+          'What arises? Emotion? Visions? Sensations?',
+          'Tremoring, shaking—all normal',
+          'Tetany (hand cramping)—normal, temporary',
+          'Visions, past-life imagery, spiritual experiences—real for you',
+          'Fear? Breathe through it.',
+          'Music carries you—trust it'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Natural Descent and Closing Breath',
+        instructions: 'When ready (or after 45 min), slow your breathing naturally. Return to normal breathing. Keep eyes closed.',
+        duration: '5 minutes',
+        cues: [
+          'Slow gradually—don\'t stop abruptly',
+          'Return to natural rhythm',
+          'Rest with eyes closed',
+          'Integration beginning'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Grounded Integration',
+        instructions: 'Lie still with eyes closed for 10-15 minutes MINIMUM. Music playing softly. Your nervous system reorganizing. This is essential.',
+        duration: '10-15 minutes minimum',
+        cues: [
+          'Absolute stillness',
+          'No moving, no thinking',
+          'Just be',
+          'Notice the profound calm emerging',
+          'Your system is healing itself'
+        ]
+      },
+      {
+        order: 7,
+        title: 'Gentle Return to Waking',
+        instructions: 'Slowly open eyes. Wiggle fingers and toes. Roll to side. Slowly push to sitting. Sit briefly. Then stand carefully.',
+        duration: '5-10 minutes',
+        cues: [
+          'Move slowly—you may feel spacious or altered',
+          'Drink water',
+          'Journal insights if called to',
+          'Rest for next 1-2 hours if possible',
+          'Avoid driving until fully grounded'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'Why do my hands cramp (tetany) during this?',
+        answer: 'Alkalosis from fast breathing causes electrolyte shifts, triggering muscle contraction. It\'s temporary and harmless. You can pause, shake your hands, and resume. Or slow your breathing slightly. Tetany passes quickly.'
+      },
+      {
+        question: 'I\'m having visions/spiritual experiences. Are they real?',
+        answer: 'Yes and no. They\'re real experiences—your brain is generating them. In non-ordinary states, the unconscious becomes visible. Visions, past-life imagery, spiritual experiences—all are valid expressions of your psyche processing material. Don\'t dismiss them; integrate them.'
+      },
+      {
+        question: 'Is this like hyperventilating into a panic attack?',
+        answer: 'No. Panic is uncontrolled, unconscious. This is intentional, conscious, contained breathing with music support. The difference is agency, intention, and container.'
+      },
+      {
+        question: 'Can I do this if I have trauma history?',
+        answer: 'With caution. Trauma survivors should work with a therapist alongside this practice. Your first session should have a support person present. The practice can surface intense material—be prepared for emotional intensity. But it\'s also profoundly healing for trauma.'
+      },
+      {
+        question: 'How often can I do this?',
+        answer: 'Maximum every 2 weeks. This is profound work. Your nervous system needs recovery. Monthly is ideal for most people. Never do weekly—it can dysregulate.'
+      },
+      {
+        question: 'What if I feel panicked during the breathing?',
+        answer: 'Slow your breathing immediately. Do longer exhales (count: in 4, out 6) to calm your system. When calm, you can resume the practice or stop. Panic is information—your nervous system is saying "slow down."'
+      }
+    ]
+  },
+
+  {
+    id: 'conscious-intensity-protocol',
+    name: 'Conscious Intensity Protocol',
+    shortDescription: 'Build nervous system capacity. Train your window of tolerance.',
+    intention: 'Expand arousal capacity, metabolize freeze/fawn, train post-traumatic resilience',
+    duration: { min: 15, max: 30 },
+    difficulty: 'Advanced',
+    focusSegments: ['whole-body', 'nervous-system', 'parasympathetic'],
+    primaryMechanism: 'Deliberate sympathetic activation with conscious witnessing, vagal oscillation (polyvagal theory), window of tolerance expansion',
+    evidenceLevel: 'Moderate',
+    safetyNotes: [
+      'Stop if panic, dissociation, or flashbacks intensify',
+      'Stop if numbness/freeze occurs (indicator of overwhelm)',
+      'Have "emergency brake" ready: slower breath, grounding, pause',
+      'Practice in safe, familiar space'
+    ],
+    contraindications: [
+      'Unresolved PTSD (work with therapist first)',
+      'Cardiovascular contraindications',
+      'Active dissociative episodes',
+      'Acute trauma response'
+    ],
+
+    explanation: {
+      overview: `Most bioenergetics work is about release and discharge. Conscious Intensity Protocol does something different: it BUILDS capacity. It deliberately activates your nervous system (sympathetic arousal) while you WITNESS the activation without collapsing. Over time, this trains your window of tolerance—your capacity to handle intensity without freezing or panicking. It\'s trauma-informed nervous system training for post-traumatic growth.`,
+      mechanism: `Trauma survivors often have narrow windows of tolerance. Too much arousal → panic. Too little → dissociation/numbness. The Polyvagal solution: gradually expand that window through deliberate arousal + safe witnessing. You activate sympathetic (fast heart rate, alertness), then intentionally rebound to parasympathetic (calm). You\'re teaching your nervous system: "I can handle activation. I\'m safe."`,
+      benefits: [
+        'Expands window of tolerance (ability to handle intensity)',
+        'Trains freeze/fawn trauma responses out of nervous system',
+        'Builds resilience and post-traumatic growth',
+        'Reclaims agency and capacity',
+        'Complements traditional trauma therapy'
+      ],
+      whenToUse: 'After solid grounding practice. For trauma survivors rebuilding capacity. To train nervous system resilience. 2-3x per week (recovery time needed).'
+    },
+
+    steps: [
+      {
+        order: 1,
+        title: 'Baseline Calibration',
+        instructions: 'Sit or stand comfortably. Feel your resting state. Notice your heart rate, breathing, body temperature. Set your "too much" boundary (when you\'ll stop).',
+        duration: '3 minutes',
+        cues: [
+          'What\'s your resting heart rate?',
+          'Breath rate?',
+          'Feeling calm or anxious?',
+          'Define "too much": panic? Dissociation? Numbness?',
+          'When you hit that, you pause or stop.'
+        ]
+      },
+      {
+        order: 2,
+        title: 'Gradual Arousal Build',
+        instructions: 'Begin slow, controlled activation. Fast breathing (not hyperventilation—controlled pace). Add stomping, shaking. Gradually increase intensity.',
+        duration: '5 minutes',
+        cues: [
+          'Breath rate increasing',
+          'Shake your body gently—arms, legs, torso',
+          'Stomp your feet rhythmically',
+          'Heart rate rising—notice it',
+          'Incrementally increase—don\'t jump to max'
+        ]
+      },
+      {
+        order: 3,
+        title: 'Peak Intensity Window',
+        instructions: 'Reach your peak arousal (fast breathing, full-body shaking, maybe vocalization). WITNESS this state—you\'re activating, yet safe and conscious.',
+        duration: '3-8 minutes',
+        cues: [
+          'Heart racing, breathing fast, body shaking',
+          'STAY CONSCIOUS: feel the ground, see the room',
+          'This arousal is safe—you generated it intentionally',
+          'You\'re the witness to your own intensity',
+          'Notice: "I can handle this."'
+        ]
+      },
+      {
+        order: 4,
+        title: 'Conscious Discharge and Tremoring',
+        instructions: 'From peak, allow full-body tremoring and natural discharge. Sound is welcome (moaning, growling). Let your system release.',
+        duration: '4 minutes',
+        cues: [
+          'Full tremoring—legs, core, whole body',
+          'Sound from your body',
+          'This is discharge—your system releasing held activation',
+          'Breathing naturally (not forced)',
+          'You\'re witnessed and safe'
+        ]
+      },
+      {
+        order: 5,
+        title: 'Parasympathetic Rebound',
+        instructions: 'Slow your movement. Slower, deeper breaths (extended exhales). Feel your nervous system shift toward calm. This is the key part: the rebound.',
+        duration: '5 minutes',
+        cues: [
+          'Slow, deliberate breathing (4 count in, 6-8 out)',
+          'Movement slower, more grounded',
+          'Heart rate decreasing',
+          'Feel safety returning',
+          'This rebound is training—your system learning: "Intensity passes. Calm returns."'
+        ]
+      },
+      {
+        order: 6,
+        title: 'Integration and Reflection',
+        instructions: 'Sit or lie down. Close eyes. Rest 5+ minutes. Reflect: "What did I learn about my capacity?"',
+        duration: '5 minutes',
+        cues: [
+          'Stillness and rest',
+          'Notice the calm',
+          'Journal: "I can handle intensity. I can return to calm."',
+          'What shifted in your window of tolerance?'
+        ]
+      }
+    ],
+
+    commonQuestions: [
+      {
+        question: 'Is this triggering myself on purpose?',
+        answer: 'No. Triggering is unconscious and dysregulating. This is conscious activation with witnessed return to calm. The difference is agency. You control it. Triggers control you.'
+      },
+      {
+        question: 'How is this different from hyperventilation or panic?',
+        answer: 'Panic is unconscious activation you can\'t control. This is intentional activation you guide. You set the intensity, you witness it, you rebound. That conscious control is what trains resilience.'
+      },
+      {
+        question: 'Will this help me freeze less?',
+        answer: 'Yes. Freeze is your system\'s protective response to overwhelming arousal. By repeatedly activating + returning safely, you\'re telling your nervous system: "Arousal is survivable. You don\'t need to shut down." Over time, freeze responses diminish.'
+      },
+      {
+        question: 'How often should I do this?',
+        answer: 'Start 2x per week. Your nervous system needs recovery time between sessions. As capacity builds, you can experiment with frequency. But never more than 4x per week.'
+      },
+      {
+        question: 'Can I do this alone?',
+        answer: 'Yes, after you\'re familiar with it. But for first sessions, having a support person nearby is wise. They don\'t need to do it with you—just be present. As you build trust in your own capacity, solo practice is fine.'
+      },
+      {
+        question: 'What if I freeze during this?',
+        answer: 'Freezing is information: you\'ve exceeded your window. Stop immediately. Slow your breathing. Ground your feet. Open your eyes and look around. When calm, you can gently try again or rest. No judgment—this is learning.'
+      }
+    ]
   }
 ];
 
