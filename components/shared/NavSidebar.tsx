@@ -35,6 +35,7 @@ import {
     GrowthSpiralIcon,
     SeedOfLifeIcon,
     FlowerOfLifeIcon,
+    LotusIcon,
 } from './SacredNavIcons';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
@@ -85,6 +86,7 @@ const navItems = [
 
     // 5. Insights & Analysis
     { id: 'aqal', label: 'AQAL Report', icon: QuaternityIcon, group: 'Insights & Analysis' },
+    { id: 'my-insights', label: 'My Insights', icon: LotusIcon, group: 'Insights & Analysis' },
     { id: 'journal', label: 'Insight Journal', icon: AnkhIcon, group: 'Insights & Analysis' },
     { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
     { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
