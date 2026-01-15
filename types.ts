@@ -1928,6 +1928,13 @@ export interface BioenergeneticsPractice {
     question: string;
     answer: string;
   }[];
+
+  // Optional fields for advanced practices
+  requiresContraindicationScreen?: boolean; // For high-risk practices like Holotropic
+  musicPlaylists?: Array<{
+    title: string;
+    url: string;
+  }>;
 }
 
 export interface BioenergeneticsSession {
