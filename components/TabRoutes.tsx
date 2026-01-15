@@ -30,6 +30,7 @@ const OutroTab = lazy(() => import('./tabs/OutroTab.tsx'));
 const JournalTab = lazy(() => import('./tabs/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./tabs/JourneyTab.tsx'));
 const PrintReportTab = lazy(() => import('./tabs/PrintReportTab.tsx'));
+const MyInsightsTab = lazy(() => import('./tabs/MyInsightsTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 interface TabRoutesProps {
@@ -204,6 +205,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
     case 'insights-hub':
       return <InsightsHubTab setActiveTab={setActiveTab} />;
+    case 'my-insights':
+      return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
     case 'recommendations':
       return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} />;
     case 'aqal':
