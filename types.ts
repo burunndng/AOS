@@ -266,6 +266,7 @@ export type ActiveTab =
   | 'streaks'
   | 'tools'
   | 'insights-hub'
+  | 'my-insights'
   | 'recommendations'
   | 'aqal'
   | 'aqal-learning'
@@ -661,6 +662,19 @@ export interface IntegratedInsight {
   lineageId?: string; // Reference to synthesisLineageService lineage record
   generatedBy?: 'grok' | 'gemini' | 'qwen'; // Which AI model generated this insight
   confidenceScore?: number; // 0-1 confidence in the insight
+}
+
+/**
+ * Insight Tracking - User's personal tracking status for IntegratedInsights
+ * Stored in insight_tracking table, allows users to mark insights as addressed/archived
+ */
+export interface InsightTracking {
+  id: string;
+  userId: string;
+  insightId: string;
+  status: 'pending' | 'addressed' | 'archived';
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
