@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { Database } from '../types';
+import { Database } from './database.types';
 
 export interface WizardSessionDTO {
   user_id: string;

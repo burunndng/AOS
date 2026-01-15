@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
-import { IntegratedInsight, Database } from '../types';
+import { IntegratedInsight } from '../types';
+import { Database } from './database.types';
 
 /**
  * Service for managing Integrated Insights in Supabase PostgreSQL

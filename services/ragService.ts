@@ -296,7 +296,7 @@ export async function syncUserSession(
   try {
     console.log('[RAG] Attempting to sync session to Supabase...');
     
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('wizard_sessions')
       .insert({
         user_id: userId,
