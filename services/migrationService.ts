@@ -34,7 +34,7 @@ import type { MigrationSummary } from '../types';
  */
 export const isMigrationCompleted = async (authUserId: string): Promise<boolean> => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('user_profiles')
       .select('preferences')
       .eq('id', authUserId)
@@ -56,7 +56,7 @@ export const isMigrationCompleted = async (authUserId: string): Promise<boolean>
  */
 export const markMigrationCompleted = async (authUserId: string): Promise<boolean> => {
   try {
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('user_profiles')
       .update({
         preferences: {
@@ -137,7 +137,7 @@ const migrateInsights = async (
     }));
 
     // Insert into Supabase (use upsert to handle duplicates)
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('integrated_insights')
       .upsert(migratedInsights, { onConflict: 'id' });
 
@@ -186,7 +186,7 @@ const migrateGuidance = async (
     }));
 
     // Insert into Supabase (use upsert to handle duplicates)
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('intelligent_guidance')
       .upsert(migratedGuidance, { onConflict: 'id' });
 
@@ -215,7 +215,7 @@ const migratePreferences = async (newAuthUserId: string): Promise<number> => {
     const theme = localStorage.getItem('aura-theme') || 'auto';
 
     // Update user_profiles with preferences
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('user_profiles')
       .update({
         preferences: {
