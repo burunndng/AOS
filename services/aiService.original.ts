@@ -1464,15 +1464,11 @@ Return a JSON object:
 }`;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        subjectObjectReveal: { type: "string" as const },
-        developmentalInsight: { type: "string" as const },
-        nextProbe: { type: "string" as const }
-      },
-      required: ['subjectObjectReveal', 'developmentalInsight']
-    };
+    const schema = z.object({
+      subjectObjectReveal: z.string(),
+      developmentalInsight: z.string(),
+      nextProbe: z.string().optional()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -1560,34 +1556,43 @@ Return a JSON object:
 
 Be specific and reference actual content from their responses. The probes should have revealed more nuanced understanding of their current structure.`;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        confirmedStage: { type: "string" as const },
-        refinedAnalysis: { type: "string" as const },
-        edgeOfDevelopment: { type: "string" as const },
-        bigAssumptions: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        subjectStructure: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        objectStructure: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        recommendations: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['confirmedStage', 'refinedAnalysis', 'edgeOfDevelopment', 'bigAssumptions', 'subjectStructure', 'objectStructure', 'recommendations']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        confirmedStage: z.enum([
+
+          "Socialized Mind",
+
+          "Socialized/Self-Authoring Transition",
+
+          "Self-Authoring Mind",
+
+          "Self-Authoring/Self-Transforming Transition",
+
+          "Self-Transforming Mind"
+
+        ]),
+
+        refinedAnalysis: z.string(),
+
+        edgeOfDevelopment: z.string(),
+
+        bigAssumptions: z.array(z.string()),
+
+        subjectStructure: z.array(z.string()),
+
+        objectStructure: z.array(z.string()),
+
+        recommendations: z.array(z.string())
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateProbeIntegratedInsights',
@@ -1678,26 +1683,28 @@ Return JSON:
 }`;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        message: { type: "string" as const },
-        extractedRelationship: {
-          type: "object" as const,
-          properties: {
-            type: { type: "string" as const },
-            personDescription: { type: "string" as const },
-            triggerSituation: { type: "string" as const },
-            yourReaction: { type: "string" as const },
-            underlyingFear: { type: "string" as const },
-            pattern: { type: "string" as const }
-          },
-          nullable: true
-        },
-        shouldOfferAnalysis: { type: "boolean" as const }
-      },
-      required: ['message', 'shouldOfferAnalysis']
-    };
+    const schema = z.object({
+      message: z.string(),
+      extractedRelationship: z.object({
+        type: z.enum([
+          'Romantic Partner',
+          'Parent',
+          'Child',
+          'Sibling',
+          'Friend',
+          'Boss/Authority',
+          'Colleague',
+          'Direct Report',
+          'Stranger/Public'
+        ]),
+        personDescription: z.string().optional(),
+        triggerSituation: z.string().optional(),
+        yourReaction: z.string().optional(),
+        underlyingFear: z.string().optional(),
+        pattern: z.string().optional()
+      }).optional().nullable(),
+      shouldOfferAnalysis: z.boolean()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -1980,14 +1987,10 @@ Return a JSON object:
   } `;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        insight: { type: "string" as const },
-        question: { type: "string" as const }
-      },
-      required: ['insight', 'question']
-    };
+    const schema = z.object({
+      insight: z.string(),
+      question: z.string()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -2096,21 +2099,23 @@ Provide an integral analysis:
         "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
   } `;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        integralInsight: { type: "string" as const },
-        quadrantConnections: { type: "string" as const },
-        recommendations: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['integralInsight', 'quadrantConnections', 'recommendations']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        integralInsight: z.string(),
+
+        quadrantConnections: z.string(),
+
+        recommendations: z.array(z.string())
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateIntegralReflection',
@@ -2268,20 +2273,21 @@ Return JSON:
       "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
   } `;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        message: { type: "string" as const },
-        suggestedQuestions: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['message']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        message: z.string(),
+
+        suggestedQuestions: z.array(z.string()).optional()
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GetAttachmentExplorationResponse',
