@@ -71,7 +71,7 @@ export async function storeDocumentEmbeddings(
     for (let i = 0; i < records.length; i += batchSize) {
       const batch = records.slice(i, i + batchSize);
 
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('user_document_embeddings')
         .insert(batch);
 
@@ -119,7 +119,7 @@ export async function searchSimilarChunks(
 
     // Perform vector similarity search using Supabase RPC function
     // Note: This requires a custom RPC function in Supabase (see migration below)
-    const { data, error } = await supabase.rpc('search_document_chunks', {
+    const { data, error } = await (supabase as any).rpc('search_document_chunks', {
       query_embedding: queryEmbedding,
       match_threshold: similarityThreshold,
       match_count: limit,
@@ -165,7 +165,7 @@ export async function deleteDocumentEmbeddings(fileName: string): Promise<boolea
       throw new Error('User must be authenticated');
     }
 
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('user_document_embeddings')
       .delete()
       .eq('user_id', user.id)
@@ -200,7 +200,7 @@ export async function getKnowledgeBaseStats(): Promise<{
       return { documentCount: 0, chunkCount: 0, totalSize: 0 };
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('user_document_embeddings')
       .select('file_name, content')
       .eq('user_id', user.id);

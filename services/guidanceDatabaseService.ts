@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
-import { IntelligentGuidance, Database } from '../types';
+import { IntelligentGuidance } from '../types';
+import { Database } from './database.types';
 
 /**
  * Service for managing Intelligent Guidance Cache in Supabase PostgreSQL
