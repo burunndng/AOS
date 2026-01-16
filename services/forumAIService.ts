@@ -18,7 +18,7 @@
 
 import { supabase } from './supabaseClient';
 import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from './ai/aiCore';
-import { ForumPost, CreatePostInput } from '../types';
+import { ForumPost, ForumThread, CreatePostInput } from '../types';
 
 // ============================================================================
 // CONSTANTS
@@ -74,7 +74,7 @@ export const forumAIService = {
         .from('forum_threads')
         .select('*')
         .eq('id', threadId)
-        .single();
+        .single() as { data: ForumThread | null; error: any };
 
       if (threadError || !threadData) return false;
 
@@ -88,7 +88,7 @@ export const forumAIService = {
         .from('forum_posts')
         .select('*')
         .eq('thread_id', threadId)
-        .eq('user_id', BOT_USER_ID);
+        .eq('user_id', BOT_USER_ID) as { data: ForumPost[] | null; error: any };
 
       if (postsError) return false;
       if ((aiPosts?.length || 0) >= MAX_AI_POSTS_PER_THREAD) {
@@ -122,7 +122,7 @@ export const forumAIService = {
         .from('forum_threads')
         .select('*')
         .eq('id', threadId)
-        .single();
+        .single() as { data: ForumThread | null; error: any };
 
       if (threadError || !threadData) return null;
 
@@ -134,7 +134,7 @@ export const forumAIService = {
         .neq('user_id', BOT_USER_ID)
         .eq('is_deleted', false)
         .order('created_at', { ascending: false })
-        .limit(5);
+        .limit(5) as { data: ForumPost[] | null; error: any };
 
       if (postsError) return null;
 
@@ -208,7 +208,7 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
    */
   async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
     try {
-      const { data: postData, error: postError } = await supabase
+      const { data: postData, error: postError } = await (supabase
         .from('forum_posts')
         .insert({
           thread_id: threadId,
@@ -217,16 +217,16 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
           is_edited: false,
           likes_count: 0,
           is_deleted: false,
-        })
+        } as any)
         .select()
-        .single();
+        .single() as any);
 
       if (postError) {
         console.error('[forumAIService] Error posting AI response:', postError);
         return null;
       }
 
-      return postData as ForumPost;
+      return postData as ForumPost | null;
     } catch (err) {
       console.error('[forumAIService] Unexpected error posting AI response:', err);
       return null;
