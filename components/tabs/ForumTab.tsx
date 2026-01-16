@@ -144,8 +144,9 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
           alt="Forum banner"
           loading="lazy"
           decoding="async"
-          className="max-w-sm sm:max-w-md h-auto"
+          className="h-auto"
           style={{
+            maxWidth: '480px',
             imageRendering: 'crisp-edges',
             backfaceVisibility: 'hidden',
           }}
