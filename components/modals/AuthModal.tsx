@@ -315,7 +315,12 @@ export default function AuthModal() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-md mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl">
+      <div
+        className="relative w-full max-w-md mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+      >
         {/* Close Button */}
         <button
           onClick={handleClose}
@@ -327,7 +332,7 @@ export default function AuthModal() {
 
         {/* Header */}
         <div className="p-6 border-b border-stone-800">
-          <h2 className="text-2xl font-display text-amber-400">
+          <h2 id="auth-modal-title" className="text-2xl font-display text-amber-400">
             {mode === 'signin' && 'Sign In'}
             {mode === 'signup' && 'Create Account'}
             {mode === 'reset-password' && 'Reset Password'}
