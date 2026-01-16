@@ -81,6 +81,50 @@ Format your response as JSON:
 }
 
 /**
+ * Create initial threads to populate empty forum
+ */
+async function createInitialThreads(): Promise<void> {
+  console.log('[ForumBot] 🌱 Forum is empty, creating initial threads...');
+
+  // Create 5 initial threads across different categories
+  const initialThreadsToCreate = 5;
+  const usedTopics = new Set<number>();
+
+  for (let i = 0; i < initialThreadsToCreate; i++) {
+    try {
+      // Get a unique topic
+      let topicIndex;
+      do {
+        topicIndex = Math.floor(Math.random() * TOPICS.length);
+      } while (usedTopics.has(topicIndex) && usedTopics.size < TOPICS.length);
+      usedTopics.add(topicIndex);
+
+      const topic = TOPICS[topicIndex];
+      const category = CATEGORIES[i % CATEGORIES.length]; // Distribute across categories
+
+      const { title, content } = await generateBotPost(topic);
+
+      const thread = await createThread({
+        title,
+        description: content,
+        category
+      });
+
+      if (thread) {
+        console.log(`[ForumBot] ✓ Initial thread ${i + 1}/${initialThreadsToCreate}: "${title}" in ${category}`);
+      }
+
+      // Wait 2 seconds between posts to avoid rate limiting
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    } catch (error) {
+      console.error(`[ForumBot] Error creating initial thread ${i + 1}:`, error);
+    }
+  }
+
+  console.log('[ForumBot] ✅ Initial forum population complete!');
+}
+
+/**
  * Post to forum using bot
  */
 async function makeBotPost(): Promise<void> {
@@ -102,8 +146,12 @@ async function makeBotPost(): Promise<void> {
     // Generate content
     const { title, content } = await generateBotPost(topic);
 
-    // Decide whether to create new thread (80%) or reply to existing (20%)
-    const shouldCreateThread = Math.random() < 0.8;
+    // Check if forum has any threads
+    const allThreadsResult = await getThreads(undefined, { limit: 1, offset: 0 });
+    const forumIsEmpty = !allThreadsResult || allThreadsResult.threads.length === 0;
+
+    // If forum is empty, always create threads. Otherwise 80% threads, 20% replies
+    const shouldCreateThread = forumIsEmpty || Math.random() < 0.8;
 
     if (shouldCreateThread) {
       // Create new thread
@@ -136,7 +184,15 @@ async function makeBotPost(): Promise<void> {
           console.error('[ForumBot] ✗ Failed to create post');
         }
       } else {
-        console.log('[ForumBot] No existing threads found, will create thread next time');
+        // Fallback: create thread if no threads found in this category
+        const thread = await createThread({
+          title,
+          description: content,
+          category
+        });
+        if (thread) {
+          console.log(`[ForumBot] ✓ Created thread (no threads in category): "${title}" in ${category}`);
+        }
       }
     }
   } catch (error) {
@@ -162,7 +218,16 @@ export async function startForumBot(): Promise<void> {
 
   console.log('[ForumBot] 🤖 Starting automated forum bot (posts every 3 minutes)');
 
-  // Make first post after 30 seconds
+  // Check if forum is empty and populate it
+  const allThreadsResult = await getThreads(undefined, { limit: 1, offset: 0 });
+  const forumIsEmpty = !allThreadsResult || allThreadsResult.threads.length === 0;
+
+  if (forumIsEmpty) {
+    // Create initial threads immediately if forum is empty
+    await createInitialThreads();
+  }
+
+  // Make first regular post after 30 seconds
   setTimeout(() => {
     makeBotPost();
   }, 30000);
