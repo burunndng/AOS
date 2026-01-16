@@ -28,6 +28,7 @@ import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 // Services
 import * as aiService from './services/aiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
+import { startForumBot, stopForumBot } from './services/forumBotService.ts';
 
 import {
   PracticeProvider,
@@ -198,6 +199,14 @@ function AuraApp() {
     handleTabChange(tab);
     setSidebarOpen(false);
   }, [handleTabChange, setSidebarOpen]);
+
+  // Start automated forum bot
+  useEffect(() => {
+    startForumBot();
+    return () => {
+      stopForumBot();
+    };
+  }, []);
 
   // ... (Rest of JSX is mostly same, just ensuring variables are available)
   return (
