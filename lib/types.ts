@@ -9,10 +9,10 @@
 
 export interface PracticeDocument {
   id: string;
-  name: string;        // Aligned with Prisma schema and db.ts
+  name: string;        // Aligned with Supabase schema
   description: string;
-  why: string;         // Aligned with Prisma schema and db.ts
-  how: string[];       // Aligned with Prisma schema and db.ts
+  why: string;         // Aligned with Supabase schema
+  how: string[];       // Aligned with Supabase schema
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   roi?: string;
 
