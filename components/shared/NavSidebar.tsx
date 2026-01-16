@@ -89,6 +89,7 @@ const navItems = [
     { id: 'my-insights', label: 'My Insights', icon: LotusIcon, group: 'Insights & Analysis' },
     { id: 'journal', label: 'Insight Journal', icon: AnkhIcon, group: 'Insights & Analysis' },
     { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
+    { id: 'forum', label: 'Community Forum', icon: FlowerOfLifeIcon, group: 'Insights & Analysis' },
     { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
 
     // 6. Theory & Knowledge (Reference)
