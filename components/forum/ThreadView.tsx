@@ -3,7 +3,7 @@
  * Shows thread details + all replies with reply input
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
 import { getCurrentUser } from '../../services/supabaseClient';
@@ -22,6 +22,14 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const [replyContent, setReplyContent] = useState('');
   const [posting, setPosting] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const isMounted = useRef(true);
+
+  // Track component mount/unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // Get current user
   useEffect(() => {
@@ -59,14 +67,13 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setThread({
         ...thread,
         posts: [...(thread.posts || []), newPost],
-        reply_count: thread.reply_count + 1,
       });
       setReplyContent('');
 
       // Trigger AI response (async, don't wait)
       setTimeout(async () => {
         const responded = await forumAIService.autoRespondToThread(threadId);
-        if (responded) {
+        if (responded && isMounted.current) {
           // Refresh thread to show AI response
           const updated = await getThread(threadId, 100);
           if (updated) {

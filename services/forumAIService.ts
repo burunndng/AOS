@@ -46,11 +46,6 @@ const MIN_QUESTION_LENGTH = 20;
  */
 const MAX_AI_POSTS_PER_THREAD = 3;
 
-/**
- * Time window (ms) to consider for recent activity
- */
-const RECENT_ACTIVITY_WINDOW = 24 * 60 * 60 * 1000; // 24 hours
-
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -209,6 +204,7 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
   /**
    * Post an AI-generated response to a thread
    * Creates a forum post as the bot user
+   * Note: Database trigger automatically increments thread reply_count
    */
   async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
     try {
@@ -221,9 +217,7 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
           is_edited: false,
           likes_count: 0,
           is_deleted: false,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        } as any)
+        })
         .select()
         .single();
 
@@ -231,12 +225,6 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
         console.error('[forumAIService] Error posting AI response:', postError);
         return null;
       }
-
-      // Increment thread reply count
-      await supabase
-        .from('forum_threads')
-        .update({ reply_count: (postData as any).reply_count + 1 })
-        .eq('id', threadId);
 
       return postData as ForumPost;
     } catch (err) {
