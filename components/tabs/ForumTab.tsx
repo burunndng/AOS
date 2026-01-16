@@ -138,14 +138,21 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
       {/* Forum Banner */}
-      <div className="relative w-full h-40 sm:h-48 md:h-56 overflow-hidden border-b border-stone-800/50">
+      <div className="relative w-full bg-stone-900 overflow-hidden border-b border-stone-800/50">
         <img
           src="https://files.catbox.moe/ksfaor.avif"
           alt="Forum banner"
-          className="w-full h-full object-cover"
+          loading="lazy"
+          decoding="async"
+          className="w-full h-auto max-h-96 object-contain sm:object-cover"
+          style={{
+            imageRendering: 'crisp-edges',
+            WebkitFontSmoothing: 'antialiased',
+            backfaceVisibility: 'hidden',
+          }}
         />
         {/* Overlay for text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-stone-950/20 to-stone-950/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-stone-950/10 to-stone-950/40 pointer-events-none" />
       </div>
 
       <div className="relative max-w-6xl mx-auto px-4 py-8 lg:py-12 pb-64">
