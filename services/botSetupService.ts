@@ -2,51 +2,37 @@
  * Bot Setup Service
  *
  * Handles initialization of the AI Coach bot user with proper metadata.
- * Calls the Supabase Edge Function: update-bot-metadata
+ * Calls the backend API endpoint: /api/initialize-bot
+ *
+ * The backend API securely calls the Supabase Edge Function with the
+ * server-side secret key, keeping the key out of client-side code.
  *
  * This service runs once during app initialization to ensure the bot user
  * has the correct metadata for identification as an AI system user.
  */
 
 /**
- * Initialize bot metadata via Edge Function
+ * Initialize bot metadata via backend API
  * Sets is_bot and bot_type in user_metadata
  *
  * @param botUserId - UUID of the bot user
- * @param functionKey - SUPABASE_FUNCTION_KEY (from env)
  * @returns true if metadata update successful or already set
  */
-export const initializeBotMetadata = async (
-  botUserId: string,
-  functionKey: string
-): Promise<boolean> => {
+export const initializeBotMetadata = async (botUserId: string): Promise<boolean> => {
   try {
-    if (!botUserId || !functionKey) {
-      console.warn('[botSetupService] Missing botUserId or functionKey');
+    if (!botUserId) {
+      console.warn('[botSetupService] Missing botUserId');
       return false;
     }
 
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    if (!supabaseUrl) {
-      console.warn('[botSetupService] Missing VITE_SUPABASE_URL');
-      return false;
-    }
-
-    const functionUrl = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/update-bot-metadata`;
-
-    const response = await fetch(functionUrl, {
+    // Call backend API endpoint (secret key is server-side only)
+    const response = await fetch('/api/initialize-bot', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': functionKey,
       },
       body: JSON.stringify({
-        user_id: botUserId,
-        metadata: {
-          is_bot: true,
-          bot_type: 'ai_coach',
-          display_name: 'AI Coach',
-        },
+        botUserId,
       }),
     });
 
