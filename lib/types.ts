@@ -9,10 +9,10 @@
 
 export interface PracticeDocument {
   id: string;
-  name: string;        // Aligned with Supabase schema
+  name: string;
   description: string;
-  why: string;         // Aligned with Supabase schema
-  how: string[];       // Aligned with Supabase schema
+  why: string;
+  how: string[];
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   roi?: string;
 
