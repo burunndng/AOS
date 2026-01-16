@@ -11,10 +11,11 @@ export interface InsightTracking {
 
 export const insightTrackingService = {
   // Get tracking status for all user insights
+  // Get tracking status for all user insights
   async getTracking(userId: string): Promise<Map<string, InsightTracking>> {
     try {
-      const { data, error } = await (supabase
-        .from('insight_tracking') as any)
+      const { data, error } = await (supabase as any)
+        .from('insight_tracking')
         .select('*')
         .eq('user_id', userId);
 
@@ -30,9 +31,9 @@ export const insightTrackingService = {
           id: row.id,
           userId: row.user_id,
           insightId: row.insight_id,
-          status: row.status,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
+          status: row.status as any,
+          createdAt: row.created_at || '',
+          updatedAt: row.updated_at || '',
         });
       });
       return map;
@@ -45,8 +46,8 @@ export const insightTrackingService = {
   // Mark an insight as addressed
   async markAsAddressed(userId: string, insightId: string): Promise<boolean> {
     try {
-      const { data: existing, error: selectError } = await (supabase
-        .from('insight_tracking') as any)
+      const { data: existing, error: selectError } = await (supabase as any)
+        .from('insight_tracking')
         .select('id')
         .eq('user_id', userId)
         .eq('insight_id', insightId)
@@ -59,8 +60,8 @@ export const insightTrackingService = {
 
       if (existing) {
         // Update existing
-        const { error } = await (supabase
-          .from('insight_tracking') as any)
+        const { error } = await (supabase as any)
+          .from('insight_tracking')
           .update({ status: 'addressed', updated_at: new Date().toISOString() })
           .eq('id', existing.id);
 
@@ -71,8 +72,8 @@ export const insightTrackingService = {
         return true;
       } else {
         // Create new record
-        const { error } = await (supabase
-          .from('insight_tracking') as any)
+        const { error } = await (supabase as any)
+          .from('insight_tracking')
           .insert({
             user_id: userId,
             insight_id: insightId,
@@ -94,8 +95,8 @@ export const insightTrackingService = {
   // Mark as archived (don't show again)
   async archiveInsight(userId: string, insightId: string): Promise<boolean> {
     try {
-      const { error } = await (supabase
-        .from('insight_tracking') as any)
+      const { error } = await (supabase as any)
+        .from('insight_tracking')
         .upsert({
           user_id: userId,
           insight_id: insightId,

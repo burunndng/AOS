@@ -222,6 +222,33 @@ async function testWizardSessionWrite() {
   }
 }
 
+async function testInsightTrackingWrite(insightId: string) {
+  console.log('\n✍️  TEST 8: Write Tracking to insight_tracking');
+  try {
+    const testTracking = {
+      user_id: 'test-user-123',
+      insight_id: insightId,
+      status: 'addressed',
+      updated_at: new Date().toISOString()
+    };
+
+    const { data, error } = await supabase
+      .from('insight_tracking')
+      .insert([testTracking]);
+
+    if (error) {
+      console.error('  ❌ Tracking write failed:', error.message);
+      return false;
+    }
+
+    console.log('  ✅ Insight tracking written successfully');
+    return true;
+  } catch (err) {
+    console.error('  ❌ Unexpected error:', err);
+    return false;
+  }
+}
+
 async function runTests() {
   const results = [];
 
@@ -238,7 +265,8 @@ async function runTests() {
   const tablesExist = await Promise.all([
     testTableExists('integrated_insights'),
     testTableExists('intelligent_guidance'),
-    testTableExists('wizard_sessions')
+    testTableExists('wizard_sessions'),
+    testTableExists('insight_tracking')
   ]);
   results.push(...tablesExist);
 
@@ -252,8 +280,12 @@ async function runTests() {
   if (insightId) {
     const insightRead = await testInsightRead(insightId);
     results.push(insightRead);
+
+    // Test 8: Insight Tracking Write (dependent on insightId)
+    const trackingWrite = await testInsightTrackingWrite(insightId);
+    results.push(trackingWrite);
   } else {
-    results.push(false);
+    results.push(false, false);
   }
 
   // Test 5-6: Guidance Cache
