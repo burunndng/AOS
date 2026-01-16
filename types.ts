@@ -110,7 +110,8 @@ export type ActiveTab =
   | 'quiz'
   | 'journey'
   | 'print-report'
-  | 'sensemaking-lab';
+  | 'sensemaking-lab'
+  | 'forum';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
@@ -2708,6 +2709,79 @@ export interface ProtectedRouteProps {
   fallback?: React.ReactNode;
   redirectTo?: string;
   requireAuth?: boolean; // If false, just show auth modal without blocking
+}
+
+// ============================================================================
+// Forum System Types
+// ============================================================================
+
+export type ForumCategory = 'practice-sharing' | 'insights' | 'questions' | 'community';
+
+export interface ForumThread {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  category: ForumCategory;
+  created_at: string;
+  updated_at: string;
+  view_count: number;
+  reply_count: number;
+  is_archived: boolean;
+  is_pinned: boolean;
+  author?: {
+    id: string;
+    email?: string;
+    user_metadata?: {
+      display_name?: string;
+      avatar_url?: string;
+    };
+  };
+}
+
+export interface ForumPost {
+  id: string;
+  thread_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+  is_edited: boolean;
+  likes_count: number;
+  is_deleted: boolean;
+  author?: {
+    id: string;
+    email?: string;
+    user_metadata?: {
+      display_name?: string;
+      avatar_url?: string;
+    };
+  };
+}
+
+export interface ForumThreadWithPosts extends ForumThread {
+  posts?: ForumPost[];
+}
+
+export interface CreateThreadInput {
+  title: string;
+  description?: string;
+  category: ForumCategory;
+}
+
+export interface CreatePostInput {
+  thread_id: string;
+  content: string;
+}
+
+export interface UpdatePostInput {
+  id: string;
+  content: string;
+}
+
+export interface ForumPaginationParams {
+  limit?: number;
+  offset?: number;
 }
 
 
