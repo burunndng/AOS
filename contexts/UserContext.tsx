@@ -31,13 +31,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
   usePreferenceSync(userSession.userId, practiceStack, setPracticeStack);
 
   // Initialize AI Coach bot metadata (runs once on app load)
+  // The backend API (/api/initialize-bot) handles the secret key securely
   useEffect(() => {
     const initializeBot = async () => {
       const botUserId = import.meta.env.VITE_BOT_USER_ID;
-      const functionKey = import.meta.env.VITE_SUPABASE_FUNCTION_KEY;
 
-      if (botUserId && functionKey) {
-        await initializeBotMetadata(botUserId, functionKey);
+      if (botUserId) {
+        await initializeBotMetadata(botUserId);
       }
     };
 
