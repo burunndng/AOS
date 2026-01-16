@@ -534,11 +534,11 @@ export const IntegratedInsightSchema = z.object({
     shadowToolType: z.string(),
     shadowSessionId: z.string(),
     dateCompleted: z.string(),
-  })).optional(),
+  })).nullable().default([]),
   relatedPracticeSessions: z.array(z.object({
     practiceId: z.string(),
     completionDates: z.array(z.string()),
-  })).optional(),
+  })).nullable().default([]),
 });
 
 export const IntegratedInsightsArraySchema = z.array(IntegratedInsightSchema);
