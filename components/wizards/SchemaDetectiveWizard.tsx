@@ -12,7 +12,7 @@
  * - 424 total items across 4 assessments with batched UI
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle, Home, Play, Pause } from 'lucide-react';
 import type {
   SchemaTestId,
@@ -126,6 +126,10 @@ function SchemaDetectiveWizard({
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
 
+  // Refs for debouncing localStorage writes (fixes INP issue on button clicks)
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSavesRef = useRef<Partial<Record<SchemaTestId, SchemaTestResponse[]>>>({});
+
   // ============================================================================
   // LocalStorage Persistence
   // ============================================================================
@@ -160,10 +164,34 @@ function SchemaDetectiveWizard({
     setTestResponses(loadedResponses);
   }, []);
 
-  // Autosave responses to localStorage whenever they change
+  // Autosave responses to localStorage with debouncing (fixes INP issue)
   const saveResponsesToStorage = useCallback((testId: SchemaTestId, responses: SchemaTestResponse[]) => {
-    const key = `${STORAGE_PREFIX}${testId}`;
-    localStorage.setItem(key, JSON.stringify(responses));
+    // Store pending save
+    pendingSavesRef.current[testId] = responses;
+
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Debounce for 500ms to batch multiple rapid saves
+    saveTimeoutRef.current = setTimeout(() => {
+      // Save all pending data
+      Object.entries(pendingSavesRef.current).forEach(([id, data]) => {
+        const key = `${STORAGE_PREFIX}${id}`;
+        localStorage.setItem(key, JSON.stringify(data));
+      });
+      pendingSavesRef.current = {};
+    }, 500);
+  }, []);
+
+  // Cleanup debounce timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
   }, []);
 
   // Sync linkedInsightId with insightContext changes
