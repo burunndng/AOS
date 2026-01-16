@@ -260,6 +260,82 @@ export interface Database {
           created_at?: string | null
         }
       }
+      forum_threads: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          category: string
+          created_at: string
+          updated_at: string
+          view_count: number
+          reply_count: number
+          is_archived: boolean
+          is_pinned: boolean
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          category: string
+          created_at?: string
+          updated_at?: string
+          view_count?: number
+          reply_count?: number
+          is_archived?: boolean
+          is_pinned?: boolean
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          category?: string
+          created_at?: string
+          updated_at?: string
+          view_count?: number
+          reply_count?: number
+          is_archived?: boolean
+          is_pinned?: boolean
+        }
+      }
+      forum_posts: {
+        Row: {
+          id: string
+          thread_id: string
+          user_id: string
+          content: string
+          created_at: string
+          updated_at: string
+          is_edited: boolean
+          likes_count: number
+          is_deleted: boolean
+        }
+        Insert: {
+          id?: string
+          thread_id: string
+          user_id: string
+          content: string
+          created_at?: string
+          updated_at?: string
+          is_edited?: boolean
+          likes_count?: number
+          is_deleted?: boolean
+        }
+        Update: {
+          id?: string
+          thread_id?: string
+          user_id?: string
+          content?: string
+          created_at?: string
+          updated_at?: string
+          is_edited?: boolean
+          likes_count?: number
+          is_deleted?: boolean
+        }
+      }
     }
     Views: {
       [_ in never]: never
