@@ -1,11 +1,13 @@
 /**
  * PostCard - Individual Forum Post Display
  * Shows post content, author, timestamp, with edit/delete for own posts
+ * Marks AI-generated posts with a badge
  */
 
 import React, { useState } from 'react';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Bot } from 'lucide-react';
+import { forumAIService } from '../../services/forumAIService';
 
 interface PostCardProps {
   post: ForumPost;
@@ -21,6 +23,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
   const [deleting, setDeleting] = useState(false);
 
   const isOwnPost = currentUserId === post.user_id;
+  const isAIPost = forumAIService.isAIPost(post.user_id);
 
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
@@ -84,13 +87,27 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           {/* Avatar */}
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white text-sm font-medium">
-            {getUserInitials()}
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium ${
+            isAIPost
+              ? 'bg-gradient-to-br from-amber-600 to-amber-800'
+              : 'bg-gradient-to-br from-cyan-600 to-cyan-800'
+          }`}>
+            {isAIPost ? <Bot size={20} /> : getUserInitials()}
           </div>
 
           {/* Author Info */}
-          <div>
-            <div className="text-sm font-medium text-stone-200">{getUserName()}</div>
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <span className={`text-sm font-medium ${isAIPost ? 'text-amber-300' : 'text-stone-200'}`}>
+                {getUserName()}
+              </span>
+              {isAIPost && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300 flex items-center gap-1">
+                  <Bot size={10} />
+                  AI Coach
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-2 text-xs text-stone-500">
               <Clock size={12} />
               <span>{formatTimeAgo(post.created_at)}</span>

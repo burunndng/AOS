@@ -1,12 +1,14 @@
 /**
  * ForumThreadWizard - Create New Forum Thread
  * 2-step wizard: 1) Title + Category, 2) Description + Review
+ * Auto-triggers AI response for "Questions" and "Insights" categories
  */
 
 import React, { useState } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { ForumCategory, CreateThreadInput } from '../../types';
 import { createThread } from '../../services/forumService';
+import { forumAIService } from '../../services/forumAIService';
 import {
   NetworkNodesIcon,
   SeedOfLifeIcon,
@@ -89,6 +91,11 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
 
     const newThread = await createThread(input);
     if (newThread) {
+      // Trigger AI response async (don't wait for it)
+      setTimeout(async () => {
+        await forumAIService.autoRespondToThread(newThread.id);
+      }, 2000); // Wait 2s before AI responds
+
       onSuccess(newThread.id);
     } else {
       alert('Failed to create thread. Please try again.');
