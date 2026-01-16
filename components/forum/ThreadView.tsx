@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
 import { getCurrentUser } from '../../services/supabaseClient';
+import { forumAIService } from '../../services/forumAIService';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
 import PostCard from './PostCard';
 
@@ -61,6 +62,18 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         reply_count: thread.reply_count + 1,
       });
       setReplyContent('');
+
+      // Trigger AI response (async, don't wait)
+      setTimeout(async () => {
+        const responded = await forumAIService.autoRespondToThread(threadId);
+        if (responded) {
+          // Refresh thread to show AI response
+          const updated = await getThread(threadId, 100);
+          if (updated) {
+            setThread(updated);
+          }
+        }
+      }, 1000); // Wait 1s before AI responds
     }
     setPosting(false);
   };
