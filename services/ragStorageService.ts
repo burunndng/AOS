@@ -159,7 +159,7 @@ export async function downloadFile(fileName: string): Promise<Blob | null> {
       chunks.push(value);
     }
 
-    const blob = new Blob(chunks, { type: response.ContentType });
+    const blob = new Blob(chunks as BlobPart[], { type: response.ContentType });
     return blob;
   } catch (error: any) {
     console.error('[RAG Storage] Download failed:', error);
