@@ -7,6 +7,7 @@
 
 import { callOpenRouterDeepSeek } from './aiService';
 import { createThread, createPost, getThreads } from './forumService';
+import { supabase } from './supabaseClient';
 import { ForumCategory } from '../types';
 
 let botInterval: NodeJS.Timeout | null = null;
@@ -84,6 +85,13 @@ Format your response as JSON:
  */
 async function makeBotPost(): Promise<void> {
   try {
+    // Check if user is authenticated
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.log('[ForumBot] ⏸️  Skipping post - user not authenticated');
+      return;
+    }
+
     postCount++;
     console.log(`[ForumBot] Generating post #${postCount}...`);
 
@@ -139,9 +147,16 @@ async function makeBotPost(): Promise<void> {
 /**
  * Start the forum bot (posts every 3 minutes)
  */
-export function startForumBot(): void {
+export async function startForumBot(): Promise<void> {
   if (botInterval) {
     console.warn('[ForumBot] Bot already running');
+    return;
+  }
+
+  // Check if user is authenticated before starting
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    console.log('[ForumBot] ⏸️  Bot disabled - user not authenticated. Bot will activate after login.');
     return;
   }
 
