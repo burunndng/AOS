@@ -29,6 +29,7 @@ import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 import * as aiService from './services/aiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
 import { startForumBot, stopForumBot } from './services/forumBotService.ts';
+import { supabase } from './services/supabaseClient.ts';
 
 import {
   PracticeProvider,
@@ -200,11 +201,25 @@ function AuraApp() {
     setSidebarOpen(false);
   }, [handleTabChange, setSidebarOpen]);
 
-  // Start automated forum bot
+  // Start automated forum bot when user is authenticated
   useEffect(() => {
+    // Try to start bot immediately (will skip if not authenticated)
     startForumBot();
+
+    // Listen for auth state changes
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        console.log('[App] User signed in, starting forum bot...');
+        startForumBot();
+      } else if (event === 'SIGNED_OUT') {
+        console.log('[App] User signed out, stopping forum bot...');
+        stopForumBot();
+      }
+    });
+
     return () => {
       stopForumBot();
+      authListener?.subscription?.unsubscribe();
     };
   }, []);
 
