@@ -50,10 +50,10 @@ npx ts-node scripts/cleanup-forum-ai-threads.ts
 ```
 
 **What this does:**
-1. Fetches all forum threads created by the AI bot (631 threads)
+1. Fetches all forum threads created by the AI bot
 2. Keeps the 20 most recent threads (by creation date)
 3. Archives all older threads (`is_archived = true`)
-4. Displays a detailed cleanup report with thread titles
+4. Displays a detailed cleanup report showing current counts, replies, and thread titles
 
 **Safety**: Uses soft-archive (sets `is_archived = true`), so threads can be recovered if needed
 
