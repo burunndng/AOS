@@ -326,21 +326,29 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                       )}
 
                       {/* Metadata */}
-                      <div className="flex items-center gap-4 text-xs text-stone-600">
-                        <span className={`font-medium ${categoryInfo.colorClass}`}>
-                          {categoryInfo.label}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <MessageCircle size={12} />
-                          <span>{thread.reply_count}</span>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-4 text-xs text-stone-600">
+                          <span className={`font-medium ${categoryInfo.colorClass}`}>
+                            {categoryInfo.label}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <MessageCircle size={12} />
+                            <span>{thread.reply_count}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Eye size={12} />
+                            <span>{thread.view_count}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock size={12} />
+                            <span>{formatTimeAgo(thread.created_at)}</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <Eye size={12} />
-                          <span>{thread.view_count}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Clock size={12} />
-                          <span>{formatTimeAgo(thread.created_at)}</span>
+                        {/* Author Name */}
+                        <div className="text-xs text-stone-500">
+                          by <span className="text-stone-400 font-medium">
+                            {thread.author?.display_name || thread.author?.email?.split('@')[0] || 'Unknown'}
+                          </span>
                         </div>
                       </div>
                     </div>
