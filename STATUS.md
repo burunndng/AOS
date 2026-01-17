@@ -5,10 +5,27 @@
 
 ---
 
-## 🚀 CURRENT: Forum AI Settings Audit & Cleanup (Jan 17, 2026)
+## 🚀 CURRENT: Forum AI Settings Audit & Anonymous Posts Fix (Jan 17, 2026)
 
-### Forum AI Chatbot Configuration Verification & Cleanup Scripts
-**Files Created:** `FORUM_AI_SETTINGS.md`, `scripts/cleanup-forum-ai-posts.ts`
+### Forum AI Chatbot Configuration & User Display Fix
+**Files Modified:** `services/forumService.ts`, `components/forum/PostCard.tsx`, `.env`
+**Files Created:** `FORUM_AI_SETTINGS.md`, `scripts/cleanup-forum-ai-threads.ts`
+
+#### Issue #1: Anonymous Posts (FIXED) 🔧
+**Problem**: Users posting in forum showed as "Anonymous" instead of their display name
+**Root Cause**: `getThread()` and `getThreads()` services didn't fetch author profile data from user_profiles table
+**Solution**:
+- Updated `getThread()` to join with `user_profiles` via PostgREST foreign key (author:user_id)
+- Updated `getThreads()` to include author profile data for thread listings
+- Updated `PostCard` component to use `post.author.display_name` instead of `post.author.user_metadata.display_name`
+- **Result**: Users now display their actual display_name instead of "Anonymous"
+- **Commit**: `fbbf097`
+
+#### Issue #2: Supabase Authentication (FIXED) 🔑
+**Problem**: Cleanup script failed with "Invalid API key" error
+**Solution**: Updated `.env` with latest valid Supabase anon key
+- Verified connection works with cleanup script
+- Cleanup script tested successfully ✅
 
 #### Status Verified ✅
 - **AI Only Responds to User Posts**: Confirmed in `services/forumAIService.ts` + `components/forum/ThreadView.tsx`
@@ -24,18 +41,17 @@
 - **Rate Limiting Active**:
   - Max 3 AI posts per thread (prevents spam)
   - Minimum 20-word requirement to trigger response
-  - All configured in `forumAIService.ts` constants
 
 #### Cleanup Script Added 🧹
-- **File**: `scripts/cleanup-forum-ai-posts.ts`
-- **Purpose**: Delete old AI bot posts, keep only 15 most recent
-- **Safety**: Uses soft-delete (`is_deleted = true`), fully recoverable
-- **Usage**: `npx ts-node scripts/cleanup-forum-ai-posts.ts`
-- **Requires**: `.env` with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_BOT_USER_ID`
+- **File**: `scripts/cleanup-forum-ai-threads.ts`
+- **Purpose**: Archive old AI-created threads, keep only 20 most recent
+- **Safety**: Uses soft-archive (`is_archived = true`), fully recoverable
+- **Usage**: `npx ts-node scripts/cleanup-forum-ai-threads.ts`
+- **Status**: Tested ✅ - Shows actual current thread counts dynamically
 
 #### Documentation Added 📖
 - **File**: `FORUM_AI_SETTINGS.md`
-- **Contents**: Complete settings reference, configuration guide, SQL monitoring queries, how to disable AI forum responses
+- **Contents**: Complete settings reference, configuration guide, SQL monitoring queries
 - **Audience**: Developers, maintainers, product team
 
 ---
