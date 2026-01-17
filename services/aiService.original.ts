@@ -4,6 +4,7 @@
 // services/aiService.ts
 // FIX: Add `ThreeTwoOneSession` and `CustomPractice` to type imports.
 import OpenAI from 'openai';
+import { z } from 'zod';
 import { ErrorHandler } from '../lib/errorHandler';
 import { safeJsonParse } from '../lib/safeJson';
 import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext } from '../types.ts';
@@ -17,16 +18,16 @@ let openRouter: OpenAI | null = null;
 
 function getOpenRouterClient(): OpenAI {
   if (!openRouter) {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    const openRouterKey = import.meta.env.VITE_OPENROUTER_API_KEY || '';
     if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
+      throw new Error('VITE_OPENROUTER_API_KEY is not set. Please configure your API key.');
     }
     openRouter = new OpenAI({
       apiKey: openRouterKey,
       baseURL: 'https://openrouter.ai/api/v1',
       dangerouslyAllowBrowser: true,
       defaultHeaders: {
-        "HTTP-Referer": process.env.SITE_URL || "https://auraos.app",
+        "HTTP-Referer": import.meta.env.VITE_SITE_URL || "https://auraos.app",
         "X-Title": "Aura OS - Integral Life Practice"
       }
     });
@@ -39,7 +40,7 @@ function getOpenRouterClient(): OpenAI {
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-          const response = await (getOpenRouterClient().chat.completions as any).create({
+          const response = await getOpenRouterClient().chat.completions.create({
             model: 'openai/gpt-oss-120b:exacto',
             messages: [
               {
@@ -49,7 +50,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
             ],
             temperature: 0.7,
             max_tokens: maxTokens
-          });    return response.choices[0]?.message?.content || '';
+          } as any);    return response.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -122,26 +123,38 @@ async function callGeminiFallback(
 export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
-  geminiModel: string = 'qwen-fallback-default',  // Kept for backward compatibility but unused
-  responseSchema?: any
+  _geminiModel: string = 'qwen-fallback-default',  // Kept for backward compatibility but unused
+  responseSchema?: z.ZodSchema<T>
 ): Promise<T> {
-  try {
-    // Try Grok first (no schema validation needed)
-    const grokResponse = await callOpenRouterGrokPrimary(prompt);
-    const parsed = safeJsonParse(grokResponse, null, `${wizardName}.Grok`);
-    if (!parsed) throw new Error('Grok JSON parsing failed');
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+    
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
     return parsed as T;
+  };
+
+  try {
+    // Try Grok first
+    const grokResponse = await callOpenRouterGrokPrimary(prompt);
+    return parseAndValidate(grokResponse, 'Grok');
   } catch (grokError) {
+    console.warn(`[AI] Grok failed for ${wizardName}, falling back to Qwen:`, grokError);
     // Fallback to Qwen (more reliable than Gemini)
     try {
       const qwenResponse = await callOpenRouterQwenFallback(prompt);
-      const parsed = safeJsonParse(qwenResponse, null, `${wizardName}.Qwen`);
-      if (!parsed) throw new Error('Qwen JSON parsing failed');
-      return parsed as T;
+      return parseAndValidate(qwenResponse, 'Qwen');
     } catch (qwenError) {
       throw new Error(
-        `Both Grok (${String(grokError).substring(0, 80)}) and Qwen ` +
-        `(${String(qwenError).substring(0, 80)}) failed`
+        `Both Grok and Qwen failed for ${wizardName}. ` +
+        `Final error: ${String(qwenError).substring(0, 100)}`
       );
     }
   }
@@ -354,7 +367,16 @@ Return ONLY the response from the quality's perspective.`;
  * Generate a reflective probe for FACE_IT or BE_IT steps
  * Deepens the psychological process at key junctures
  */
-export async function generateReflectiveProbe(step: 'FACE_IT' | 'BE_IT', input: any, trigger: string): Promise<string> {
+export async function generateReflectiveProbe(
+  step: 'FACE_IT' | 'BE_IT', 
+  input: { 
+    objectiveDescription?: string; 
+    specificActions?: string[]; 
+    triggeredEmotions?: string[]; 
+    embodimentStatement?: string; 
+  }, 
+  trigger: string
+): Promise<string> {
   if (step === 'FACE_IT') {
     const prompt = `A person is doing shadow work on the trigger: "${trigger}"
 
@@ -429,34 +451,22 @@ Generate a JSON object with:
 
 Return ONLY valid JSON.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      summary: { type: "string" as const },
-      quadrantInsights: {
-        type: "object" as const,
-        properties: {
-          I: { type: "string" as const },
-          It: { type: "string" as const },
-          We: { type: "string" as const },
-          Its: { type: "string" as const }
-        },
-        required: ['I', 'It', 'We', 'Its']
-      },
-      quadrantScores: {
-        type: "object" as const,
-        properties: {
-          I: { type: "number" as const },
-          It: { type: "number" as const },
-          We: { type: "number" as const },
-          Its: { type: "number" as const }
-        },
-        required: ['I', 'It', 'We', 'Its']
-      },
-      recommendations: { type: "array" as const, items: { type: "string" as const } }
-    },
-    required: ['summary', 'quadrantInsights', 'recommendations']
-  };
+  const schema = z.object({
+    summary: z.string(),
+    quadrantInsights: z.object({
+      I: z.string(),
+      It: z.string(),
+      We: z.string(),
+      Its: z.string()
+    }),
+    quadrantScores: z.object({
+      I: z.number(),
+      It: z.number(),
+      We: z.number(),
+      Its: z.number()
+    }).optional(),
+    recommendations: z.array(z.string())
+  });
 
   const fallback: AqalReportData = {
     summary: 'Unable to generate AQAL analysis at this time.',
@@ -629,10 +639,7 @@ Return a JSON array of strings.
 Example: ["For one day, what if you acted as if the opposite were true?", "Notice the physical sensation just before the pattern starts."]
 Return ONLY the JSON array.`;
 
-      const schema = {
-        type: "array" as const,
-        items: { type: "string" as const }
-      };
+      const schema = z.array(z.string());
 
       const result = await callGrokThenAIJson<string[]>(
         'SuggestSubjectObjectExperiments',
@@ -766,10 +773,7 @@ Return a JSON array of strings.
 Example: ["You're doing great with Body practices. Consider adding 'Daily Meditation' to bring in the Spirit module.", "Your notes mention feeling overwhelmed. The '3-2-1 Process' could help you work with that feeling."]
 Return ONLY the JSON array.`;
 
-      const schema = {
-        type: "array" as const,
-        items: { type: "string" as const }
-      };
+      const schema = z.array(z.string());
 
       return await callGrokThenAIJson<string[]>(
         'GenerateRecommendations',
@@ -811,23 +815,19 @@ Act as a practice designer. Generate a fitting "name", a concise "description" (
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      name: { type: "string" as const },
-      description: { type: "string" as const },
-      howSteps: { type: "array" as const, items: { type: "string" as const } },
-      difficulty: { type: "string" as const, enum: ['Low', 'Medium', 'High'] },
-      affectsSystem: { type: "array" as const, items: { type: "string" as const } }
-    },
-    required: ['name', 'description', 'howSteps', 'difficulty', 'affectsSystem']
-  };
+  const schema = z.object({
+    name: z.string(),
+    description: z.string(),
+    howSteps: z.array(z.string()),
+    difficulty: z.enum(['Low', 'Medium', 'High']),
+    affectsSystem: z.array(z.string())
+  });
 
   return await callGrokThenAIJson(
     'GeneratePracticeStructure',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -848,21 +848,17 @@ Provide:
 
 Return ONLY a JSON object with these keys.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      why: { type: "string" as const },
-      evidence: { type: "string" as const },
-      roi: { type: "string" as const, enum: ['HIGH', 'VERY HIGH', 'EXTREME'] }
-    },
-    required: ['why', 'evidence', 'roi']
-  };
+  const schema = z.object({
+    why: z.string(),
+    evidence: z.string(),
+    roi: z.enum(['HIGH', 'VERY HIGH', 'EXTREME'])
+  });
 
   return await callGrokThenAIJson(
     'GeneratePracticeResearch',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -874,20 +870,16 @@ Act as a depth psychologist. Suggest a likely "origin" for this pattern (e.g., c
 Return a JSON object with keys: "origin" (string) and "framework" (string).
 Return ONLY the JSON object.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      origin: { type: "string" as const },
-      framework: { type: "string" as const }
-    },
-    required: ['origin', 'framework']
-  };
+  const schema = z.object({
+    origin: z.string(),
+    framework: z.string()
+  });
 
   return await callGrokThenAIJson(
     'GenerateShadowPatternInsights',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -902,22 +894,18 @@ Design a practice structure. Generate a creative "name", a concise "description"
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      name: { type: "string" as const },
-      description: { type: "string" as const },
-      inquiryQuestions: { type: "array" as const, items: { type: "string" as const } },
-      affectsSystem: { type: "array" as const, items: { type: "string" as const } }
-    },
-    required: ['name', 'description', 'inquiryQuestions', 'affectsSystem']
-  };
+  const schema = z.object({
+    name: z.string(),
+    description: z.string(),
+    inquiryQuestions: z.array(z.string()),
+    affectsSystem: z.array(z.string())
+  });
 
   return await callGrokThenAIJson(
     'GenerateShadowWorkStructure',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -929,20 +917,16 @@ Act as a comparative spirituality expert. Identify the primary contemplative "tr
 Return a JSON object with keys: "tradition" (string) and "teachings" (string).
 Return ONLY the JSON object.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      tradition: { type: "string" as const },
-      teachings: { type: "string" as const }
-    },
-    required: ['tradition', 'teachings']
-  };
+  const schema = z.object({
+    tradition: z.string(),
+    teachings: z.string()
+  });
 
   return await callGrokThenAIJson(
     'GenerateSpiritualContext',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -957,22 +941,18 @@ Design a contemplative practice structure. Generate a fitting "name", a poetic "
 Return a JSON object with these keys.
 Return ONLY the JSON object.`;
 
-  const schema = {
-    type: "object" as const,
-    properties: {
-      name: { type: "string" as const },
-      description: { type: "string" as const },
-      stages: { type: "array" as const, items: { type: "string" as const } },
-      consciousnessAspects: { type: "array" as const, items: { type: "string" as const } }
-    },
-    required: ['name', 'description', 'stages', 'consciousnessAspects']
-  };
+  const schema = z.object({
+    name: z.string(),
+    description: z.string(),
+    stages: z.array(z.string()),
+    consciousnessAspects: z.array(z.string())
+  });
 
   return await callGrokThenAIJson(
     'GenerateSpiritualPracticeStructure',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -990,16 +970,13 @@ Act as a practice design coach. Provide an array of 3 short, actionable suggesti
 Return a JSON array of strings.
 Return ONLY the JSON array.`;
 
-  const schema = {
-    type: "array" as const,
-    items: { type: "string" as const }
-  };
+  const schema = z.array(z.string());
 
   return await callGrokThenAIJson<string[]>(
     'RefinePractice',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507',
-    schema
+    schema as any
   );
 }
 
@@ -1054,27 +1031,15 @@ export async function detectPatternsAndSuggestShadowWork(
     `;
 
   try {
-    const schema = {
-      type: "object" as const,
-      nullable: true,
-      properties: {
-        shortSummary: { type: "string" as const },
-        detectedPattern: { type: "string" as const },
-        suggestedShadowWork: {
-          type: "array" as const,
-          items: {
-            type: "object" as const,
-            properties: {
-              practiceId: { type: "string" as const },
-              practiceName: { type: "string" as const },
-              rationale: { type: "string" as const },
-            },
-            required: ['practiceId', 'practiceName', 'rationale'],
-          },
-        },
-      },
-      required: ['shortSummary', 'detectedPattern', 'suggestedShadowWork'],
-    };
+    const schema = z.object({
+      shortSummary: z.string(),
+      detectedPattern: z.string(),
+      suggestedShadowWork: z.array(z.object({
+        practiceId: z.string(),
+        practiceName: z.string(),
+        rationale: z.string()
+      }))
+    }).nullable();
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-pro via Google API
@@ -1082,7 +1047,7 @@ export async function detectPatternsAndSuggestShadowWork(
       'DetectPatternsAndSuggestShadowWork',
       prompt,
       'qwen/qwen3-30b-a3b-instruct-2507',
-      schema
+      schema as any
     );
 
     // Type assertion for the result
@@ -1233,30 +1198,20 @@ Important:
 - Base assessment on actual response content, not assumptions.
 - If responses show inconsistency, note lower confidence.`;
 
-      const schema = {
-        type: "object" as const,
-        properties: {
-          centerOfGravity: { type: "string" as const },
-          confidence: { type: "string" as const },
-          domainVariation: {
-            type: "object" as const,
-            properties: {
-              'Relationships': { type: "string" as const },
-              'Work & Purpose': { type: "string" as const },
-              'Values & Beliefs': { type: "string" as const },
-              'Conflict & Feedback': { type: "string" as const },
-              'Identity & Self': { type: "string" as const }
-            }
-          },
-          fullAnalysis: { type: "string" as const },
-          developmentalEdge: { type: "string" as const },
-          recommendations: {
-            type: "array" as const,
-            items: { type: "string" as const }
-          }
-        },
-        required: ['centerOfGravity', 'confidence', 'domainVariation', 'fullAnalysis', 'developmentalEdge', 'recommendations']
-      };
+      const schema = z.object({
+        centerOfGravity: z.string(),
+        confidence: z.enum(['Low', 'Medium', 'High']),
+        domainVariation: z.object({
+          'Relationships': z.string(),
+          'Work & Purpose': z.string(),
+          'Values & Beliefs': z.string(),
+          'Conflict & Feedback': z.string(),
+          'Identity & Self': z.string()
+        }),
+        fullAnalysis: z.string(),
+        developmentalEdge: z.string(),
+        recommendations: z.array(z.string())
+      });
 
       // PRIMARY: Grok 4.1 via OpenRouter
       // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -1264,7 +1219,7 @@ Important:
         'AnalyzeKeganStage',
         prompt,
         'qwen/qwen3-30b-a3b-instruct-2507',
-        schema
+        schema as any
       );
     },
     {
@@ -1509,15 +1464,11 @@ Return a JSON object:
 }`;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        subjectObjectReveal: { type: "string" as const },
-        developmentalInsight: { type: "string" as const },
-        nextProbe: { type: "string" as const }
-      },
-      required: ['subjectObjectReveal', 'developmentalInsight']
-    };
+    const schema = z.object({
+      subjectObjectReveal: z.string(),
+      developmentalInsight: z.string(),
+      nextProbe: z.string().optional()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -1605,34 +1556,43 @@ Return a JSON object:
 
 Be specific and reference actual content from their responses. The probes should have revealed more nuanced understanding of their current structure.`;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        confirmedStage: { type: "string" as const },
-        refinedAnalysis: { type: "string" as const },
-        edgeOfDevelopment: { type: "string" as const },
-        bigAssumptions: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        subjectStructure: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        objectStructure: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        },
-        recommendations: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['confirmedStage', 'refinedAnalysis', 'edgeOfDevelopment', 'bigAssumptions', 'subjectStructure', 'objectStructure', 'recommendations']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        confirmedStage: z.enum([
+
+          "Socialized Mind",
+
+          "Socialized/Self-Authoring Transition",
+
+          "Self-Authoring Mind",
+
+          "Self-Authoring/Self-Transforming Transition",
+
+          "Self-Transforming Mind"
+
+        ]),
+
+        refinedAnalysis: z.string(),
+
+        edgeOfDevelopment: z.string(),
+
+        bigAssumptions: z.array(z.string()),
+
+        subjectStructure: z.array(z.string()),
+
+        objectStructure: z.array(z.string()),
+
+        recommendations: z.array(z.string())
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateProbeIntegratedInsights',
@@ -1723,26 +1683,28 @@ Return JSON:
 }`;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        message: { type: "string" as const },
-        extractedRelationship: {
-          type: "object" as const,
-          properties: {
-            type: { type: "string" as const },
-            personDescription: { type: "string" as const },
-            triggerSituation: { type: "string" as const },
-            yourReaction: { type: "string" as const },
-            underlyingFear: { type: "string" as const },
-            pattern: { type: "string" as const }
-          },
-          nullable: true
-        },
-        shouldOfferAnalysis: { type: "boolean" as const }
-      },
-      required: ['message', 'shouldOfferAnalysis']
-    };
+    const schema = z.object({
+      message: z.string(),
+      extractedRelationship: z.object({
+        type: z.enum([
+          'Romantic Partner',
+          'Parent',
+          'Child',
+          'Sibling',
+          'Friend',
+          'Boss/Authority',
+          'Colleague',
+          'Direct Report',
+          'Stranger/Public'
+        ]),
+        personDescription: z.string().optional(),
+        triggerSituation: z.string().optional(),
+        yourReaction: z.string().optional(),
+        underlyingFear: z.string().optional(),
+        pattern: z.string().optional()
+      }).optional().nullable(),
+      shouldOfferAnalysis: z.boolean()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -1764,7 +1726,7 @@ Return JSON:
 // Analyze Relational Patterns Across Relationships
 export async function analyzeRelationalPatterns(
   relationships: RelationshipContext[],
-  conversation: any[]
+  conversation: { role: string; text: string }[]
 ): Promise<{
   corePatterns: string[];
   reactiveSignatures: string[];
@@ -1842,17 +1804,23 @@ Return ONLY valid JSON (no markdown, no code blocks):
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
-    const result = await callGrokThenAIJson(
+    const result = await callGrokThenAIJson<{
+      corePatterns: string[];
+      reactiveSignatures: string[];
+      relationshipSpecificPatterns: Record<string, string>;
+      developmentalHypothesis: string;
+      shadowWork: string;
+      recommendations: string[];
+    }>(
       'AnalyzeRelationalPatterns',
       prompt,
       'qwen/qwen3-30b-a3b-instruct-2507',
-      schema
+      schema as any
     );
 
     // Validate that we got good data
-    const typedResult = result as any;
-    if (typedResult.corePatterns?.length > 0 && typedResult.reactiveSignatures?.length > 0) {
-      return typedResult;
+    if (result && result.corePatterns?.length > 0 && result.reactiveSignatures?.length > 0) {
+      return result;
     }
 
     // If analysis is empty, throw error to trigger fallback
@@ -2019,14 +1987,10 @@ Return a JSON object:
   } `;
 
   try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        insight: { type: "string" as const },
-        question: { type: "string" as const }
-      },
-      required: ['insight', 'question']
-    };
+    const schema = z.object({
+      insight: z.string(),
+      question: z.string()
+    });
 
     // PRIMARY: Grok 4.1 via OpenRouter
     // FALLBACK: Gemini 2.5-flash-lite via Google API
@@ -2135,21 +2099,23 @@ Provide an integral analysis:
         "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
   } `;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        integralInsight: { type: "string" as const },
-        quadrantConnections: { type: "string" as const },
-        recommendations: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['integralInsight', 'quadrantConnections', 'recommendations']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        integralInsight: z.string(),
+
+        quadrantConnections: z.string(),
+
+        recommendations: z.array(z.string())
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateIntegralReflection',
@@ -2307,20 +2273,21 @@ Return JSON:
       "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
   } `;
 
-  try {
-    const schema = {
-      type: "object" as const,
-      properties: {
-        message: { type: "string" as const },
-        suggestedQuestions: {
-          type: "array" as const,
-          items: { type: "string" as const }
-        }
-      },
-      required: ['message']
-    };
+    try {
 
-    // PRIMARY: Grok 4.1 via OpenRouter
+      const schema = z.object({
+
+        message: z.string(),
+
+        suggestedQuestions: z.array(z.string()).optional()
+
+      });
+
+  
+
+      // PRIMARY: Grok 4.1 via OpenRouter
+
+  
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GetAttachmentExplorationResponse',

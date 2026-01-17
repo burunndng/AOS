@@ -32,15 +32,196 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
   // Respect user's motion preferences for accessibility
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Vortex orbital motion (advanced choreography)
+  const getVortexMotion = () => {
+    if (prefersReducedMotion) return { y: [0, -8, 0] };
+
+    // State-specific orbital motion
+    if (animationState === 'thinking') {
+      return {
+        x: [0, 3, 2, -2, 0],
+        y: [0, -10, -12, -8, 0],
+        rotate: [0, 30, 60, 30, 0],
+      };
+    } else if (animationState === 'speaking') {
+      return {
+        x: [0, 2, -2, 0],
+        y: [0, -8, -10, 0],
+        rotate: [0, 15, -15, 0],
+      };
+    } else if (animationState === 'alert') {
+      return {
+        x: [0, 2, -2, 2, -2, 0], // Rapid vibration
+        y: [0, -6, -6, -6, -6, 0],
+        scale: [1, 1.02, 0.98, 1.02, 0.98, 1],
+      };
+    }
+
+    // Default idle/concerned: gentle orbital breathing
+    return {
+      x: [0, 2, 1, -1, 0],
+      y: [0, -8, -6, -4, 0],
+    };
+  };
+
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
+    <motion.div
+      className="absolute inset-0 flex items-center justify-center"
+      animate={prefersReducedMotion ? {} : getVortexMotion()}
+      transition={{
+        duration: animationState === 'alert' ? 0.6 : animationState === 'thinking' ? 3 : 4,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }}
+    >
+      {/* Dynamic Swirling Background Glows - State-Responsive */}
+      <AnimatePresence>
+        {!prefersReducedMotion && (
+          <>
+            {/* Get state-specific opacity values (design spec) */}
+            {(() => {
+              const glowOpacities = {
+                idle: { primary: 0.40, secondary: 0.35, hasThird: false },
+                thinking: { primary: 0.65, secondary: 0.55, hasThird: true },
+                speaking: { primary: 0.55, secondary: 0.45, hasThird: false },
+                alert: { primary: 0.75, secondary: 0.65, hasThird: true },
+                celebration: { primary: 0.85, secondary: 0.75, hasThird: true },
+                concerned: { primary: 0.30, secondary: 0.25, hasThird: false },
+              };
+              const glows = glowOpacities[animationState as keyof typeof glowOpacities] || glowOpacities.idle;
+              const durationMultiplier = animationState === 'thinking' ? 0.5 : animationState === 'alert' ? 0.3 : 1;
+
+              return (
+                <>
+                  <motion.div
+                    className="absolute inset-0 rounded-full blur-[40px]"
+                    style={{ opacity: glows.primary }}
+                    animate={{
+                      scale: [1, 1.3, 0.8, 1.2, 1],
+                      rotate: [0, 120, 240, 360],
+                      backgroundColor: [primaryColor, secondaryColor, primaryColor]
+                    }}
+                    transition={{ duration: 12 * durationMultiplier, repeat: Infinity, ease: "linear" }}
+                  />
+                  <motion.div
+                    className="absolute inset-0 rounded-full blur-[70px]"
+                    style={{ opacity: glows.secondary }}
+                    animate={{
+                      scale: [1.3, 0.7, 1.4, 1],
+                      rotate: [360, 240, 120, 0],
+                      backgroundColor: [secondaryColor, primaryColor, secondaryColor]
+                    }}
+                    transition={{ duration: 18 * durationMultiplier, repeat: Infinity, ease: "linear" }}
+                  />
+                  {/* Third atmospheric glow for thinking/alert/celebration states */}
+                  {glows.hasThird && (
+                    <motion.div
+                      className="absolute inset-0 rounded-full blur-[85px]"
+                      style={{ opacity: glows.secondary * 0.8 }}
+                      animate={{
+                        scale: [1, 1.15, 0.9, 1.1, 1],
+                        rotate: [180, 60, -60, 180],
+                        backgroundColor: [primaryColor, secondaryColor, primaryColor]
+                      }}
+                      transition={{ duration: 24 * durationMultiplier, repeat: Infinity, ease: "linear" }}
+                    />
+                  )}
+                </>
+              );
+            })()}
+
+            {/* Resonance Rings - State-Specific Wave Propagation */}
+            {(() => {
+              const ringConfigs = {
+                idle: { count: 2, startOpacity: 0.35, duration: 3, borderWidth: 1, maxSize: 160 },
+                thinking: { count: 3, startOpacity: 0.50, duration: 1.5, borderWidth: 2, maxSize: 200 },
+                speaking: { count: 2, startOpacity: 0.40, duration: 2.5, borderWidth: 1.5, maxSize: 180 },
+                alert: { count: 4, startOpacity: 0.60, duration: 1, borderWidth: 2.5, maxSize: 240 },
+                celebration: { count: 5, startOpacity: 0.70, duration: 0.8, borderWidth: 2, maxSize: 220 },
+                concerned: { count: 1, startOpacity: 0.25, duration: 4, borderWidth: 1, maxSize: 140 },
+              };
+              const config = ringConfigs[animationState as keyof typeof ringConfigs] || ringConfigs.idle;
+
+              return [...Array(config.count)].map((_, i) => (
+                <motion.div
+                  key={`ring-${i}`}
+                  className="absolute border rounded-full"
+                  style={{
+                    borderColor: i % 2 === 0 ? primaryColor : secondaryColor,
+                    borderWidth: config.borderWidth,
+                  }}
+                  initial={{ width: 0, height: 0, opacity: 0 }}
+                  animate={{ width: config.maxSize, height: config.maxSize, opacity: 0 }}
+                  transition={{
+                    duration: config.duration,
+                    repeat: Infinity,
+                    delay: i * (config.duration * 0.3),
+                    ease: "easeOut"
+                  }}
+                />
+              ));
+            })()}
+
+            {/* Energy Sparks - State-Specific Particle System */}
+            {(() => {
+              const sparkConfigs = {
+                idle: { count: 6, size: 1.5, maxRadius: 80, duration: [2.5, 3.5], opacity: 0.8 },
+                thinking: { count: 12, size: 2, maxRadius: 100, duration: [1.5, 2.5], opacity: 1.0 },
+                speaking: { count: 8, size: 1.8, maxRadius: 90, duration: [2, 3], opacity: 0.9 },
+                alert: { count: 16, size: 2.5, maxRadius: 120, duration: [1, 2], opacity: 1.1 },
+                celebration: { count: 20, size: 3, maxRadius: 110, duration: [0.8, 1.5], opacity: 1.2 },
+                concerned: { count: 4, size: 1.2, maxRadius: 60, duration: [3, 4], opacity: 0.6 },
+              };
+              const config = sparkConfigs[animationState as keyof typeof sparkConfigs] || sparkConfigs.idle;
+
+              return [...Array(config.count)].map((_, i) => {
+                const angle = (i / config.count) * Math.PI * 2;
+                const maxRadius = config.maxRadius;
+                return (
+                  <motion.div
+                    key={`spark-${i}`}
+                    className={`absolute rounded-full`}
+                    style={{
+                      width: config.size,
+                      height: config.size,
+                      backgroundColor: i % 3 === 0 ? secondaryColor : i % 3 === 1 ? primaryColor : 'white',
+                      filter: 'blur(1px)',
+                    }}
+                    initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+                    animate={{
+                      x: [0, Math.cos(angle) * maxRadius],
+                      y: [0, Math.sin(angle) * (maxRadius * 0.8)],
+                      opacity: [0, config.opacity, 0],
+                      scale: [0, 1.5, 0]
+                    }}
+                    transition={{
+                      duration: config.duration[0] + Math.random() * (config.duration[1] - config.duration[0]),
+                      repeat: Infinity,
+                      delay: i * 0.08,
+                      ease: "easeOut"
+                    }}
+                  />
+                );
+              });
+            })()}
+          </>
+        )}
+      </AnimatePresence>
+
       <motion.svg
-        width="100"
-        height="100"
+        width="130"
+        height="130"
         viewBox="0 0 100 100"
-        className="relative z-10"
-        animate={prefersReducedMotion ? {} : { rotate: 360 }}
-        transition={prefersReducedMotion ? {} : { duration: rotationDuration, ease: "linear", repeat: Infinity }}
+        className="relative z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.6)]"
+        animate={prefersReducedMotion ? {} : { 
+          rotate: 360,
+          scale: animationState === 'thinking' ? [1, 1.1, 1] : 
+                 animationState === 'speaking' ? [1, 1.03, 1] : [1, 1.05, 1]
+        }}
+        transition={prefersReducedMotion ? {} : { 
+          rotate: { duration: rotationDuration, ease: "linear", repeat: Infinity },
+          scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+        }}
       >
         <defs>
           <linearGradient id="wireGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -56,31 +237,79 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           </filter>
         </defs>
 
-        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth="1.5" fill="none">
-          <motion.g
-            style={{ transformOrigin: '50% 50%' }}
-            animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 30, repeat: Infinity, ease: "linear" }}
-          >
-            <path d="M50 15 L80 65 L20 65 Z" strokeLinejoin="round" />
-            <path d="M50 15 L50 45 M80 65 L50 45 M20 65 L50 45" strokeOpacity="0.3" strokeWidth="0.5" />
-          </motion.g>
+        <g filter="url(#neon-glow)" stroke="url(#wireGradient)" strokeWidth={animationState === 'alert' ? 2 : 1.5} fill="none">
+          {/* Upward-pointing tetrahedron component - State-Responsive Rotation */}
+          {(() => {
+            const rotationDurations = {
+              idle: 25,
+              thinking: 4,
+              speaking: 8,
+              alert: 1.5,
+              celebration: 2,
+              concerned: 15,
+            };
+            const duration = rotationDurations[animationState as keyof typeof rotationDurations] || 25;
 
+            return (
+              <motion.g
+                style={{ transformOrigin: '50% 50%' }}
+                animate={prefersReducedMotion ? {} : { rotate: 360 }}
+                transition={prefersReducedMotion ? {} : { duration, repeat: Infinity, ease: "linear" }}
+              >
+                <path d="M50 15 L30 65 L70 65 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+                <path d="M50 15 L20 50 M50 15 L80 50 M20 50 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+                <path d="M30 65 L20 50 M70 65 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
+              </motion.g>
+            );
+          })()}
+
+          {/* Downward-pointing tetrahedron component - State-Responsive Counter-Rotation */}
+          {(() => {
+            const counterRotationDurations = {
+              idle: 20,
+              thinking: 3,
+              speaking: 6,
+              alert: 1.2,
+              celebration: 1.5,
+              concerned: 12,
+            };
+            const duration = counterRotationDurations[animationState as keyof typeof counterRotationDurations] || 20;
+
+            return (
+              <motion.g
+                style={{ transformOrigin: '50% 50%' }}
+                animate={prefersReducedMotion ? {} : { rotate: -360 }}
+                transition={prefersReducedMotion ? {} : { duration, repeat: Infinity, ease: "linear" }}
+              >
+                <path d="M50 85 L30 35 L70 35 Z" fill={`url(#wireGradient)`} fillOpacity="0.05" strokeLinejoin="round" />
+                <path d="M50 85 L20 50 M50 85 L80 50" strokeOpacity="0.4" strokeWidth="0.8" />
+                <path d="M30 35 L20 50 M70 35 L80 50" strokeOpacity="0.3" strokeWidth="0.6" />
+              </motion.g>
+            );
+          })()}
+
+          {/* Interlocking geometric bridge elements */}
           <motion.g
             style={{ transformOrigin: '50% 50%' }}
-            animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 25, repeat: Infinity, ease: "linear" }}
+            animate={prefersReducedMotion ? {} : { opacity: [0.2, 0.5, 0.2] }}
+            transition={prefersReducedMotion ? {} : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
-            <path d="M50 85 L20 35 L80 35 Z" strokeLinejoin="round" />
-            <path d="M50 85 L50 55 M20 35 L50 55 M80 35 L50 55" strokeOpacity="0.3" strokeWidth="0.5" />
+            <path d="M30 35 L70 35 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
+            <path d="M70 35 L70 65 L30 65 Z" strokeOpacity="0.2" strokeWidth="0.5" />
           </motion.g>
         </g>
 
         {/* The Sentient Eye (Now inside SVG) */}
         <motion.g
           style={{ transformOrigin: '50% 50%' }}
-          animate={prefersReducedMotion ? {} : { scale: animationState === 'thinking' ? 1.15 : 1 }}
-          transition={prefersReducedMotion ? {} : { duration: 0.5, ease: "easeInOut" }}
+          animate={prefersReducedMotion ? {} : { 
+            scale: animationState === 'thinking' ? 1.15 : 1,
+            rotate: animationState === 'speaking' ? [0, 5, -5, 0] : 0
+          }}
+          transition={prefersReducedMotion ? {} : { 
+            scale: { duration: 0.5, ease: "easeInOut" },
+            rotate: { duration: 0.2, repeat: Infinity }
+          }}
         >
           {/* Obsidian Sclera (Background) - Deep polished finish */}
           <circle cx="50" cy="50" r="14" fill="#030303" stroke={primaryColor} strokeWidth="0.5" strokeOpacity="0.3" />
@@ -88,40 +317,53 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           {/* Holographic Iris (Rotating Layers) - More complex pattern */}
           <motion.g
             animate={prefersReducedMotion ? {} : { rotate: 360 }}
-            transition={prefersReducedMotion ? {} : { duration: 25, ease: "linear", repeat: Infinity }}
+            transition={prefersReducedMotion ? {} : { duration: 10, ease: "linear", repeat: Infinity }}
             style={{ transformOrigin: '50% 50%' }}
           >
-            <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2" strokeDasharray="2 4" opacity="0.6" />
-            <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="0.5" strokeDasharray="1 8" opacity="0.4" />
+            <circle cx="50" cy="50" r="10" fill="none" stroke={`url(#wireGradient)`} strokeWidth="2.5" strokeDasharray="2 4" opacity="0.8" />
+            <circle cx="50" cy="50" r="11" fill="none" stroke={primaryColor} strokeWidth="1" strokeDasharray="1 8" opacity="0.6" />
           </motion.g>
 
           <motion.g
             animate={prefersReducedMotion ? {} : { rotate: -360 }}
-            transition={prefersReducedMotion ? {} : { duration: 18, ease: "linear", repeat: Infinity }}
+            transition={prefersReducedMotion ? {} : { duration: 7, ease: "linear", repeat: Infinity }}
             style={{ transformOrigin: '50% 50%' }}
           >
-            <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.2" strokeDasharray="4 4" opacity="0.5" />
-            <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.3" />
+            <circle cx="50" cy="50" r="7" fill="none" stroke={secondaryColor} strokeWidth="1.5" strokeDasharray="4 4" opacity="0.7" />
+            <circle cx="50" cy="50" r="8.5" fill="none" stroke="#fff" strokeWidth="0.5" strokeDasharray="1 12" opacity="0.5" />
           </motion.g>
 
-          {/* Radiant Pupil (The Core) - Stronger presence */}
-          <motion.circle
-            cx="50"
-            cy="50"
-            r="4"
-            fill="white"
-            animate={prefersReducedMotion ? {} : {
-              r: animationState === 'thinking' ? [4, 5.5, 4] :
-                 animationState === 'speaking' ? [4, 4.8, 4] : [4, 4.2, 4],
-              opacity: [0.9, 1, 0.9],
-              filter: `drop-shadow(0 0 ${animationState === 'thinking' ? '12px' : '6px'} ${primaryColor})`
-            }}
-            transition={prefersReducedMotion ? {} : {
-              duration: animationState === 'thinking' ? 0.6 : 2.5,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          />
+          {/* Radiant Pupil (The Core) - State-Responsive Glow */}
+          {(() => {
+            const pupilConfigs = {
+              idle: { radiusRange: [4, 4.2, 4], glowSize: '6px', duration: 2.5 },
+              thinking: { radiusRange: [4, 5.5, 4], glowSize: '12px', duration: 0.6 },
+              speaking: { radiusRange: [4, 4.8, 4], glowSize: '8px', duration: 1 },
+              alert: { radiusRange: [4, 6, 3.5, 5.5, 4], glowSize: '18px', duration: 0.4 },
+              celebration: { radiusRange: [4, 6, 4], glowSize: '14px', duration: 0.8 },
+              concerned: { radiusRange: [3, 3.5, 3], glowSize: '4px', duration: 3 },
+            };
+            const config = pupilConfigs[animationState as keyof typeof pupilConfigs] || pupilConfigs.idle;
+
+            return (
+              <motion.circle
+                cx="50"
+                cy="50"
+                r="4"
+                fill="white"
+                animate={prefersReducedMotion ? {} : {
+                  r: config.radiusRange,
+                  opacity: [0.9, 1, 0.9],
+                  filter: `drop-shadow(0 0 ${config.glowSize} ${primaryColor})`
+                }}
+                transition={prefersReducedMotion ? {} : {
+                  duration: config.duration,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
+            );
+          })()}
           
           {/* Crystal Lens Reflection - Meticulous highlights */}
           <path d="M46 46 Q 50 42 54 46" stroke="white" strokeWidth="0.8" strokeOpacity="0.5" fill="none" />
@@ -149,7 +391,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
           <div className="w-full h-full bg-white rounded-full blur-[1px]" style={{ transform: `translateX(${35 + i * 2}px)` }} />
         </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }, (prevProps, nextProps) => {
   // Custom comparison: only re-render if these specific props change
@@ -625,7 +867,7 @@ export default function AnimatedMerkabaCoach({
     const sugColor = getModuleColor(currentSuggestion?.module);
 
     return (
-      <div className="fixed right-4 sm:right-8 z-50" style={{
+      <div className="fixed right-4 sm:right-8 z-[70]" style={{
         bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
       }}>
         <AnimatePresence>
@@ -637,7 +879,7 @@ export default function AnimatedMerkabaCoach({
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
               className={`absolute bottom-full right-0 mb-4 w-72 ${effects.glassDark} ${sugColor.border} rounded-xl p-4 ${effects.shadowLarge} backdrop-blur-xl pointer-events-auto`}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 relative z-10">
                 <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow'}`}>
                   {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'body' ? <Zap size={14} className={sugColor.text} /> :
@@ -646,14 +888,14 @@ export default function AnimatedMerkabaCoach({
                    <Sparkles size={14} className={sugColor.text} />}
                 </div>
                 <div className="flex-1">
-                  <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider`}>
+                  <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider font-bold drop-shadow-sm`}>
                     {currentSuggestion.module ? `${currentSuggestion.module} Insight` : 'Insight Available'}
                   </p>
-                  <p className={`${typography.caption} text-stone-200 leading-relaxed`}>{currentSuggestion.text}</p>
+                  <p className={`${typography.caption} text-stone-100 leading-relaxed drop-shadow-sm`}>{currentSuggestion.text}</p>
                 </div>
-                <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1"><X size={14} /></button>
+                <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1" aria-label="Dismiss"><X size={14} /></button>
               </div>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex gap-2 relative z-10">
                 <button onClick={() => { handleOpen(); dismissSuggestion(false); }} className={`${buttonSystem.styles.primary} !py-1.5 flex-1 text-xs`}>Connect</button>
                 <button onClick={() => dismissSuggestion(true)} className={`${buttonSystem.styles.ghost} !py-1.5 flex-1 text-xs`}>Later</button>
               </div>

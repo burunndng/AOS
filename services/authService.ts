@@ -349,7 +349,7 @@ export const updateProfile = async (
     if (updates.preferences !== undefined) profileUpdates.preferences = updates.preferences;
 
     if (Object.keys(profileUpdates).length > 0) {
-      const { error: profileError } = await supabase
+      const { error: profileError } = await (supabase as any)
         .from('user_profiles')
         .update(profileUpdates)
         .eq('id', userId);
