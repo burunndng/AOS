@@ -84,7 +84,7 @@ export const signUp = async (
         data: {
           display_name: displayName || email.split('@')[0], // Default to email prefix
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: window.location.origin, // Redirect to home, AuthCallback handles hash
       },
     });
 
@@ -246,7 +246,7 @@ export const getSession = async (): Promise<AuthSession | null> => {
 export const resetPassword = async (email: string): Promise<AuthResult> => {
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: window.location.origin, // Redirect to home, AuthCallback handles hash
     });
 
     if (error) {
