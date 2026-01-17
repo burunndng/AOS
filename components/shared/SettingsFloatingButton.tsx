@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Settings, Download, Upload, X, LogIn } from 'lucide-react';
+import { Settings, Download, Upload, X, LogIn, LogOut, User } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface SettingsFloatingButtonProps {
@@ -9,7 +9,7 @@ interface SettingsFloatingButtonProps {
 
 export default function SettingsFloatingButton({ onExport, onImport }: SettingsFloatingButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const { isAuthenticated, setShowAuthModal } = useAuth();
+    const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
 
     return (
         <>
@@ -83,28 +83,49 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                             </div>
                         </button>
 
-                        {/* Sign In Button (only show if not authenticated) */}
-                        {!isAuthenticated && (
-                            <button
-                                onClick={() => {
+                        {/* Sign In / Sign Out Button */}
+                        <button
+                            onClick={() => {
+                                if (isAuthenticated) {
+                                    signOut();
+                                } else {
                                     setShowAuthModal(true);
-                                    setIsOpen(false);
-                                }}
-                                className="w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all duration-300 hover:bg-slate-800/50"
+                                }
+                                setIsOpen(false);
+                            }}
+                            className="w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all duration-300 hover:bg-slate-800/50"
+                            style={{
+                                background: isAuthenticated ? 'rgba(251, 113, 133, 0.1)' : 'rgba(6, 182, 212, 0.1)',
+                                border: isAuthenticated ? '1px solid rgba(251, 113, 133, 0.2)' : '1px solid rgba(6, 182, 212, 0.2)',
+                            }}
+                        >
+                            <div
+                                className="w-10 h-10 rounded-lg flex items-center justify-center"
                                 style={{
-                                    background: 'rgba(251, 191, 36, 0.1)',
-                                    border: '1px solid rgba(251, 191, 36, 0.2)',
+                                    background: isAuthenticated
+                                        ? 'linear-gradient(to bottom right, rgb(244, 63, 94), rgb(225, 29, 72))'
+                                        : 'linear-gradient(to bottom right, rgb(6, 182, 212), rgb(8, 145, 178))'
                                 }}
                             >
-                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                                {isAuthenticated ? (
+                                    <User size={20} className="text-white" />
+                                ) : (
                                     <LogIn size={20} className="text-white" />
-                                </div>
-                                <div>
-                                    <h4 className="font-medium text-slate-100">Sign In</h4>
-                                    <p className="text-xs text-slate-400">Access your account and sync data</p>
-                                </div>
-                            </button>
-                        )}
+                                )}
+                            </div>
+                            <div>
+                                <h4 className="font-medium text-slate-100">
+                                    {isAuthenticated
+                                        ? (user?.displayName || user?.email || 'Account')
+                                        : 'Sign In'}
+                                </h4>
+                                <p className="text-xs text-slate-400">
+                                    {isAuthenticated
+                                        ? 'Tap to sign out'
+                                        : 'Sync your data across devices'}
+                                </p>
+                            </div>
+                        </button>
                     </div>
                 </div>
             )}

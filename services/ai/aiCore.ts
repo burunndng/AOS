@@ -99,6 +99,29 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
 }
 
 /**
+ * Helper function to call OpenRouter DeepSeek R1 Distill Qwen 32B
+ * Used for automated forum posts and creative content generation
+ */
+export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await getOpenRouterClient().chat.completions.create({
+      model: 'deepseek/deepseek-r1-distill-qwen-32b',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.8,
+      max_tokens: maxTokens,
+    });
+    return response.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter DeepSeek call failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
  * Helper function for Gemini fallback (DEPRECATED - use Qwen instead)
  */
 export async function callGeminiFallback(
