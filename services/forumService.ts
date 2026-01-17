@@ -56,31 +56,8 @@ export const getThreads = async (
       return null;
     }
 
-    // Fetch author profiles for threads (separately to avoid join failures)
-    const threadsWithAuthors = await Promise.all(
-      (data || []).map(async (thread: any) => {
-        try {
-          const { data: profileData } = await supabase
-            .from('user_profiles')
-            .select('id, email, display_name, avatar_url, created_at')
-            .eq('id', thread.user_id)
-            .single();
-
-          return {
-            ...thread,
-            author: profileData || { id: thread.user_id, email: 'Unknown', display_name: null },
-          };
-        } catch (err) {
-          return {
-            ...thread,
-            author: { id: thread.user_id, email: 'Unknown', display_name: null },
-          };
-        }
-      })
-    );
-
     return {
-      threads: threadsWithAuthors as ForumThread[],
+      threads: (data || []) as ForumThread[],
       total: count || 0,
     };
   } catch (err) {
@@ -131,32 +108,9 @@ export const getThread = async (
       return threadData;
     }
 
-    // Fetch author profiles for posts (separately to avoid join failures)
-    const postsWithAuthors = await Promise.all(
-      (postsData || []).map(async (post: any) => {
-        try {
-          const { data: profileData } = await supabase
-            .from('user_profiles')
-            .select('id, email, display_name, avatar_url, created_at')
-            .eq('id', post.user_id)
-            .single();
-
-          return {
-            ...post,
-            author: profileData || { id: post.user_id, email: 'Unknown', display_name: null },
-          };
-        } catch (err) {
-          return {
-            ...post,
-            author: { id: post.user_id, email: 'Unknown', display_name: null },
-          };
-        }
-      })
-    );
-
     return {
       ...(threadData as ForumThread),
-      posts: postsWithAuthors as ForumPost[],
+      posts: (postsData || []) as ForumPost[],
     };
   } catch (err) {
     console.error('Unexpected error fetching thread:', err);
