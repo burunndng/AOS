@@ -15,6 +15,7 @@ import {
   logFallbackAttempt,
 } from '../utils/modelFallback';
 import { validatePromptSafety } from '../lib/promptSafetyValidator';
+import { ragVectorService } from './ragVectorService';
 
 export interface CoachMessage {
   role: 'user' | 'coach';
@@ -177,12 +178,16 @@ function extractKeganStage(keganInfo: string): string {
 
 /**
  * CoachyBoy system prompt (kept spicy, but no jailbreak / hidden-CoT instructions)
- * 
+ *
  * Note: we do NOT ask the model to output chain-of-thought. DeepSeek Thinking Mode
  * will provide reasoning in `reasoning_content` automatically (server-side),
  * while user only sees `content`.
  */
-function buildCoachPrompt(context: CoachContext, userMessage: string): string {
+function buildCoachPrompt(
+  context: CoachContext,
+  userMessage: string,
+  knowledgeBaseContext?: string
+): string {
   const today = new Date().toISOString().split('T')[0];
 
   const stackContext =
@@ -301,6 +306,20 @@ Developmental: Role Alignment, Immunity to Change, Adaptive Cycle`;
     }
   }
 
+  // Add knowledge base context if available
+  let knowledgeSection = '';
+  if (knowledgeBaseContext && knowledgeBaseContext.trim()) {
+    knowledgeSection = `
+
+# AURAOS KNOWLEDGE BASE
+
+The following excerpts from AuraOS platform documentation are relevant to the user's question. Use this to give more accurate, detailed answers about practices, frameworks, and wizards:
+
+${knowledgeBaseContext}
+
+**IMPORTANT:** When referencing this knowledge, be natural about it. Don't say "According to the knowledge base..." Just incorporate the info smoothly. Example: "Shadow work in AuraOS uses IFS (Internal Family Systems) which..." instead of "The documentation says..."`;
+  }
+
   // Build the complete prompt with CoachyBoy style
   return `You are CoachyBoy, an AI coach for integral life practice with a knack for cutting through BS and taking action.
 
@@ -314,6 +333,7 @@ You can actually DO things, not just talk about them:
 - **[ACTION:SHOW_CELEBRATION]** - Trigger celebration animation
 
 When you suggest something, DO IT. Don't say "you should try meditation"—say "[ACTION:OPEN_WIZARD:meditationFinder] Let's find your meditation style right now."
+${knowledgeSection}
 
 # USER CONTEXT
 ${richContext}
@@ -338,6 +358,7 @@ ${insightsContext}
 - **Real talk:** Skip the fluff. Be direct but not harsh.
 - **Adaptive:** Match user's developmental stage (see context above).
 - **Curious:** Ask powerful questions when appropriate.
+${knowledgeBaseContext ? '- **Accurate:** Use the knowledge base info to give precise answers about AuraOS features.' : ''}
 
 Now respond to the user's message with wisdom, brevity, and bias toward action.`;
 }
@@ -398,10 +419,30 @@ export async function generateCoachResponse(
       return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
     }
 
+    // Search AuraOS knowledge base for relevant context (only if not using alternate prompt)
+    let knowledgeBaseContext = '';
+    if (!useAlternatePrompt) {
+      try {
+        const searchResults = await ragVectorService.searchSimilarChunks(
+          userMessage,
+          3, // Top 3 most relevant knowledge chunks
+          0.6 // Similarity threshold (60%)
+        );
+
+        if (searchResults.length > 0) {
+          knowledgeBaseContext = ragVectorService.buildContextFromResults(searchResults);
+          console.log('[Coach] Found', searchResults.length, 'relevant knowledge chunks from AuraOS platform');
+        }
+      } catch (error) {
+        // Don't fail the entire response if RAG fails - just continue without knowledge context
+        console.warn('[Coach] Knowledge base search failed, continuing without RAG context:', error);
+      }
+    }
+
     // Build the prompt
     const systemPrompt = useAlternatePrompt
       ? buildAlternatePrompt(userMessage)
-      : buildCoachPrompt(context, userMessage);
+      : buildCoachPrompt(context, userMessage, knowledgeBaseContext);
 
     // OpenRouter messages: keep only user-visible content; do NOT store DeepSeek reasoning_content.
     const chatMessages = conversationHistory.map((msg) => ({

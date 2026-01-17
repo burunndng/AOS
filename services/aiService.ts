@@ -18,6 +18,7 @@ export {
   callOpenRouterFallback,
   callOpenRouterGrokPrimary,
   callOpenRouterQwenFallback,
+  callOpenRouterDeepSeek,
   callGeminiFallback
 } from './ai/aiCore';
 

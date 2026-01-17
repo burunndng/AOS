@@ -1,0 +1,644 @@
+/**
+ * Forum Service
+ *
+ * Handles all forum-related database operations:
+ * - Thread creation, retrieval, updates
+ * - Post creation, retrieval, updates
+ * - Search and filtering
+ * - View tracking
+ *
+ * All operations respect RLS policies enforced at the database level.
+ */
+
+import { supabase } from './supabaseClient';
+import {
+  ForumThread,
+  ForumPost,
+  ForumThreadWithPosts,
+  CreateThreadInput,
+  CreatePostInput,
+  UpdatePostInput,
+  ForumCategory,
+  ForumPaginationParams,
+} from '../types';
+
+// ============================================================================
+// THREAD OPERATIONS
+// ============================================================================
+
+/**
+ * Get paginated list of forum threads
+ * @param category - Optional category filter
+ * @param params - Pagination parameters (limit, offset)
+ */
+export const getThreads = async (
+  category?: ForumCategory,
+  params: ForumPaginationParams = { limit: 20, offset: 0 }
+): Promise<{ threads: ForumThread[]; total: number } | null> => {
+  try {
+    let query = supabase
+      .from('forum_threads')
+      .select('*', { count: 'exact' })
+      .eq('is_archived', false)
+      .order('is_pinned', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (category) {
+      query = query.eq('category', category);
+    }
+
+    const { data, count, error } = await (query as any)
+      .limit(params.limit || 20)
+      .range(params.offset || 0, (params.offset || 0) + (params.limit || 20) - 1);
+
+    if (error) {
+      console.error('Error fetching threads:', error);
+      return null;
+    }
+
+    // Fetch author profiles for threads (separately to avoid join failures)
+    const threadsWithAuthors = await Promise.all(
+      (data || []).map(async (thread: any) => {
+        try {
+          const { data: profileData } = await supabase
+            .from('user_profiles')
+            .select('id, email, display_name, avatar_url, created_at')
+            .eq('id', thread.user_id)
+            .single();
+
+          return {
+            ...thread,
+            author: profileData || { id: thread.user_id, email: 'Unknown', display_name: null },
+          };
+        } catch (err) {
+          return {
+            ...thread,
+            author: { id: thread.user_id, email: 'Unknown', display_name: null },
+          };
+        }
+      })
+    );
+
+    return {
+      threads: threadsWithAuthors as ForumThread[],
+      total: count || 0,
+    };
+  } catch (err) {
+    console.error('Unexpected error fetching threads:', err);
+    return null;
+  }
+};
+
+/**
+ * Get a single thread by ID with all its posts
+ * @param threadId - Thread ID
+ * @param postsLimit - Max posts to fetch (default 10)
+ */
+export const getThread = async (
+  threadId: string,
+  postsLimit: number = 10
+): Promise<ForumThreadWithPosts | null> => {
+  try {
+    // Fetch thread
+    const { data: threadData, error: threadError } = await supabase
+      .from('forum_threads')
+      .select('*')
+      .eq('id', threadId)
+      .single();
+
+    if (threadError) {
+      console.error('Error fetching thread:', threadError);
+      return null;
+    }
+
+    // Increment view count
+    await (supabase as any)
+      .from('forum_threads')
+      .update({ view_count: ((threadData as any).view_count || 0) + 1 })
+      .eq('id', threadId);
+
+    // Fetch posts
+    const { data: postsData, error: postsError } = await supabase
+      .from('forum_posts')
+      .select('*')
+      .eq('thread_id', threadId)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: true })
+      .limit(postsLimit);
+
+    if (postsError) {
+      console.error('Error fetching posts:', postsError);
+      return threadData;
+    }
+
+    // Fetch author profiles for posts (separately to avoid join failures)
+    const postsWithAuthors = await Promise.all(
+      (postsData || []).map(async (post: any) => {
+        try {
+          const { data: profileData } = await supabase
+            .from('user_profiles')
+            .select('id, email, display_name, avatar_url, created_at')
+            .eq('id', post.user_id)
+            .single();
+
+          return {
+            ...post,
+            author: profileData || { id: post.user_id, email: 'Unknown', display_name: null },
+          };
+        } catch (err) {
+          return {
+            ...post,
+            author: { id: post.user_id, email: 'Unknown', display_name: null },
+          };
+        }
+      })
+    );
+
+    return {
+      ...(threadData as ForumThread),
+      posts: postsWithAuthors as ForumPost[],
+    };
+  } catch (err) {
+    console.error('Unexpected error fetching thread:', err);
+    return null;
+  }
+};
+
+/**
+ * Create a new forum thread
+ * @param input - Thread creation data
+ */
+export const createThread = async (input: CreateThreadInput): Promise<ForumThread | null> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return null;
+    }
+
+    const { data, error } = await (supabase as any)
+      .from('forum_threads')
+      .insert([
+        {
+          user_id: userData.user.id,
+          title: input.title,
+          description: input.description || null,
+          category: input.category,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error creating thread:', error);
+      return null;
+    }
+
+    return data as ForumThread;
+  } catch (err) {
+    console.error('Unexpected error creating thread:', err);
+    return null;
+  }
+};
+
+/**
+ * Update a forum thread (title, description, category)
+ * Only the thread author can update their own thread
+ * @param threadId - Thread ID
+ * @param updates - Fields to update
+ */
+export const updateThread = async (
+  threadId: string,
+  updates: Partial<Pick<ForumThread, 'title' | 'description' | 'category'>>
+): Promise<ForumThread | null> => {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('forum_threads')
+      .update(updates)
+      .eq('id', threadId)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error updating thread:', error);
+      return null;
+    }
+
+    return data as ForumThread;
+  } catch (err) {
+    console.error('Unexpected error updating thread:', err);
+    return null;
+  }
+};
+
+/**
+ * Archive a forum thread (soft delete)
+ * @param threadId - Thread ID
+ */
+export const archiveThread = async (threadId: string): Promise<boolean> => {
+  try {
+    const { error } = await (supabase as any)
+      .from('forum_threads')
+      .update({ is_archived: true })
+      .eq('id', threadId);
+
+    if (error) {
+      console.error('Error archiving thread:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error archiving thread:', err);
+    return false;
+  }
+};
+
+/**
+ * Pin/unpin a forum thread (admin action)
+ * @param threadId - Thread ID
+ * @param isPinned - Pin status
+ */
+export const setPinThread = async (threadId: string, isPinned: boolean): Promise<boolean> => {
+  try {
+    const { error } = await (supabase as any)
+      .from('forum_threads')
+      .update({ is_pinned: isPinned })
+      .eq('id', threadId);
+
+    if (error) {
+      console.error('Error pinning thread:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error pinning thread:', err);
+    return false;
+  }
+};
+
+// ============================================================================
+// POST OPERATIONS
+// ============================================================================
+
+/**
+ * Get posts for a thread with pagination
+ * @param threadId - Thread ID
+ * @param params - Pagination parameters
+ */
+export const getThreadPosts = async (
+  threadId: string,
+  params: ForumPaginationParams = { limit: 20, offset: 0 }
+): Promise<{ posts: ForumPost[]; total: number } | null> => {
+  try {
+    const { data, count, error } = await (supabase as any)
+      .from('forum_posts')
+      .select('*', { count: 'exact' })
+      .eq('thread_id', threadId)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: true })
+      .limit(params.limit || 20)
+      .range(params.offset || 0, (params.offset || 0) + (params.limit || 20) - 1);
+
+    if (error) {
+      console.error('Error fetching posts:', error);
+      return null;
+    }
+
+    return {
+      posts: (data || []) as ForumPost[],
+      total: count || 0,
+    };
+  } catch (err) {
+    console.error('Unexpected error fetching posts:', err);
+    return null;
+  }
+};
+
+/**
+ * Create a new post in a thread
+ * @param input - Post creation data
+ */
+export const createPost = async (input: CreatePostInput): Promise<ForumPost | null> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return null;
+    }
+
+    // Verify thread exists
+    const { data: threadData, error: threadError } = await supabase
+      .from('forum_threads')
+      .select('id')
+      .eq('id', input.thread_id)
+      .single();
+
+    if (threadError || !threadData) {
+      console.error('Thread not found');
+      return null;
+    }
+
+    // Create post
+    const { data, error } = await (supabase as any)
+      .from('forum_posts')
+      .insert([
+        {
+          thread_id: input.thread_id,
+          user_id: userData.user.id,
+          content: input.content,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error creating post:', error);
+      return null;
+    }
+
+    return data as ForumPost;
+  } catch (err) {
+    console.error('Unexpected error creating post:', err);
+    return null;
+  }
+};
+
+/**
+ * Update a post (edit content)
+ * Only the post author can edit their own posts
+ * @param postId - Post ID
+ * @param content - New content
+ */
+export const updatePost = async (postId: string, content: string): Promise<ForumPost | null> => {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('forum_posts')
+      .update({
+        content,
+        is_edited: true,
+      })
+      .eq('id', postId)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error updating post:', error);
+      return null;
+    }
+
+    return data as ForumPost;
+  } catch (err) {
+    console.error('Unexpected error updating post:', err);
+    return null;
+  }
+};
+
+/**
+ * Soft-delete a post (mark as deleted but keep record)
+ * Only the post author can delete their own posts
+ * @param postId - Post ID
+ */
+export const deletePost = async (postId: string): Promise<boolean> => {
+  try {
+    const { error } = await (supabase as any)
+      .from('forum_posts')
+      .update({ is_deleted: true })
+      .eq('id', postId);
+
+    if (error) {
+      console.error('Error deleting post:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error deleting post:', err);
+    return false;
+  }
+};
+
+/**
+ * Like a post (increment likes_count)
+ * @param postId - Post ID
+ */
+export const likePost = async (postId: string): Promise<boolean> => {
+  try {
+    const { error } = await (supabase as any).rpc('increment_post_likes', {
+      post_id: postId,
+    });
+
+    if (error) {
+      console.error('Error liking post:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error liking post:', err);
+    return false;
+  }
+};
+
+// ============================================================================
+// SEARCH & DISCOVERY
+// ============================================================================
+
+/**
+ * Search threads by title and description
+ * @param query - Search query
+ * @param category - Optional category filter
+ */
+export const searchThreads = async (
+  query: string,
+  category?: ForumCategory
+): Promise<ForumThread[] | null> => {
+  try {
+    let search = supabase
+      .from('forum_threads')
+      .select('*')
+      .eq('is_archived', false);
+
+    if (category) {
+      search = search.eq('category', category);
+    }
+
+    // Simple substring search (Supabase doesn't have full-text search in free tier)
+    // For production, consider upgrading to Postgres full-text search
+    const { data, error } = await search
+      .or(`title.ilike.%${query}%,description.ilike.%${query}%`)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.error('Error searching threads:', error);
+      return null;
+    }
+
+    return (data || []) as ForumThread[];
+  } catch (err) {
+    console.error('Unexpected error searching threads:', err);
+    return null;
+  }
+};
+
+/**
+ * Get trending threads (by view_count)
+ * @param category - Optional category filter
+ * @param days - Number of days to look back (default: 7)
+ */
+export const getTrendingThreads = async (
+  category?: ForumCategory,
+  days: number = 7
+): Promise<ForumThread[] | null> => {
+  try {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    let query = supabase
+      .from('forum_threads')
+      .select('*')
+      .eq('is_archived', false)
+      .gte('created_at', startDate.toISOString());
+
+    if (category) {
+      query = query.eq('category', category);
+    }
+
+    const { data, error } = await query
+      .order('view_count', { ascending: false })
+      .limit(10);
+
+    if (error) {
+      console.error('Error fetching trending threads:', error);
+      return null;
+    }
+
+    return (data || []) as ForumThread[];
+  } catch (err) {
+    console.error('Unexpected error fetching trending threads:', err);
+    return null;
+  }
+};
+
+/**
+ * Get user's own threads
+ * @param limit - Max threads to fetch
+ */
+export const getUserThreads = async (limit: number = 50): Promise<ForumThread[] | null> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from('forum_threads')
+      .select('*')
+      .eq('user_id', userData.user.id)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('Error fetching user threads:', error);
+      return null;
+    }
+
+    return (data || []) as ForumThread[];
+  } catch (err) {
+    console.error('Unexpected error fetching user threads:', err);
+    return null;
+  }
+};
+
+/**
+ * Get user's own posts
+ * @param limit - Max posts to fetch
+ */
+export const getUserPosts = async (limit: number = 50): Promise<ForumPost[] | null> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from('forum_posts')
+      .select('*')
+      .eq('user_id', userData.user.id)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('Error fetching user posts:', error);
+      return null;
+    }
+
+    return (data || []) as ForumPost[];
+  } catch (err) {
+    console.error('Unexpected error fetching user posts:', err);
+    return null;
+  }
+};
+
+// ============================================================================
+// STATISTICS
+// ============================================================================
+
+/**
+ * Get forum statistics
+ */
+export const getForumStats = async (): Promise<{
+  totalThreads: number;
+  totalPosts: number;
+  categories: Record<string, number>;
+} | null> => {
+  try {
+    const { count: threadCount, error: threadError } = await supabase
+      .from('forum_threads')
+      .select('*', { count: 'exact' })
+      .eq('is_archived', false);
+
+    const { count: postCount, error: postError } = await supabase
+      .from('forum_posts')
+      .select('*', { count: 'exact' })
+      .eq('is_deleted', false);
+
+    if (threadError || postError) {
+      console.error('Error fetching stats:', threadError || postError);
+      return null;
+    }
+
+    // Get category breakdown
+    const { data: categoryData, error: categoryError } = await supabase
+      .from('forum_threads')
+      .select('category')
+      .eq('is_archived', false);
+
+    let categories: Record<string, number> = {
+      'practice-sharing': 0,
+      insights: 0,
+      questions: 0,
+      community: 0,
+    };
+
+    if (!categoryError && categoryData) {
+      categoryData.forEach((item: any) => {
+        categories[item.category] = (categories[item.category] || 0) + 1;
+      });
+    }
+
+    return {
+      totalThreads: threadCount || 0,
+      totalPosts: postCount || 0,
+      categories,
+    };
+  } catch (err) {
+    console.error('Unexpected error fetching stats:', err);
+    return null;
+  }
+};

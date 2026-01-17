@@ -10,13 +10,22 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { User, LogOut, LogIn, ChevronDown } from 'lucide-react';
+import { User, LogOut, LogIn, ChevronDown, Settings } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+
+// Lazy load ProfileModal to prevent blocking
+const ProfileModal = React.lazy(() => import('../modals/ProfileModal'));
 
 export default function UserProfileMenu() {
   const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Debug logging
+  useEffect(() => {
+    console.log('[UserProfileMenu] Rendered - isAuthenticated:', isAuthenticated, 'user:', user?.email);
+  }, [isAuthenticated, user]);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -48,7 +57,7 @@ export default function UserProfileMenu() {
     setIsOpen(false);
   };
 
-  // If not authenticated, show sign-in button
+  // If not authenticated, show sign-in button (MATCHING NavSidebar button style)
   if (!isAuthenticated) {
     return (
       <button
@@ -75,8 +84,8 @@ export default function UserProfileMenu() {
           {user?.displayName || user?.email || 'User'}
         </span>
         <ChevronDown
-          size={16}
-          className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          size={14}
+          className={`transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -93,17 +102,16 @@ export default function UserProfileMenu() {
 
           {/* Actions */}
           <div className="py-1">
-            {/* TODO: Add profile edit modal in future */}
-            {/* <button
+            <button
               onClick={() => {
-                // Open profile edit modal
+                setShowProfileModal(true);
                 setIsOpen(false);
               }}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-stone-300 hover:text-amber-400 hover:bg-stone-800/50 transition-colors"
             >
               <Settings size={16} />
               <span>Edit Profile</span>
-            </button> */}
+            </button>
 
             <button
               onClick={handleSignOut}
@@ -114,6 +122,16 @@ export default function UserProfileMenu() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Profile Modal (only render when authenticated) */}
+      {isAuthenticated && showProfileModal && (
+        <React.Suspense fallback={null}>
+          <ProfileModal
+            isOpen={showProfileModal}
+            onClose={() => setShowProfileModal(false)}
+          />
+        </React.Suspense>
       )}
     </div>
   );
