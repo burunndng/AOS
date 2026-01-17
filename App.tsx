@@ -12,6 +12,7 @@ import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './lib/storageManager';
+import AuthCallback from './components/AuthCallback.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -28,6 +29,8 @@ import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 // Services
 import * as aiService from './services/aiService.ts';
 import { getWizardSequenceContext } from './services/wizardSequenceContext.ts';
+import { startForumBot, stopForumBot } from './services/forumBotService.ts';
+import { supabase } from './services/supabaseClient.ts';
 
 import {
   PracticeProvider,
@@ -48,6 +51,15 @@ import {
 import { AuthProvider } from './contexts/AuthContext';
 
 function AuraApp() {
+  // Check if we're handling an auth callback
+  const isAuthCallback = window.location.hash.includes('access_token') ||
+                         window.location.hash.includes('error=');
+
+  // If handling auth callback, show callback component
+  if (isAuthCallback) {
+    return <AuthCallback />;
+  }
+
   useVirtualKeyboard();
 
   // 1. Practice Management
@@ -198,6 +210,28 @@ function AuraApp() {
     handleTabChange(tab);
     setSidebarOpen(false);
   }, [handleTabChange, setSidebarOpen]);
+
+  // Start automated forum bot when user is authenticated
+  useEffect(() => {
+    // Try to start bot immediately (will skip if not authenticated)
+    startForumBot();
+
+    // Listen for auth state changes
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        console.log('[App] User signed in, starting forum bot...');
+        startForumBot();
+      } else if (event === 'SIGNED_OUT') {
+        console.log('[App] User signed out, stopping forum bot...');
+        stopForumBot();
+      }
+    });
+
+    return () => {
+      stopForumBot();
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
 
   // ... (Rest of JSX is mostly same, just ensuring variables are available)
   return (
