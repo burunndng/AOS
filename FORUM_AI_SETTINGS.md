@@ -37,8 +37,8 @@ The community forum AI Coach bot operates under these settings:
 
 ## Cleanup Operations
 
-### Clean Up Old AI Posts
-To delete old AI bot posts and keep only the 15 most recent ones:
+### Clean Up Old AI Threads
+To delete old AI bot-created threads and keep only the 20 most recent ones:
 
 ```bash
 # Ensure .env is configured with:
@@ -46,16 +46,18 @@ To delete old AI bot posts and keep only the 15 most recent ones:
 #   VITE_SUPABASE_ANON_KEY
 #   VITE_BOT_USER_ID
 
-npx ts-node scripts/cleanup-forum-ai-posts.ts
+npx ts-node scripts/cleanup-forum-ai-threads.ts
 ```
 
 **What this does:**
-1. Fetches all forum posts created by the AI bot
-2. Keeps the 15 most recent posts (by creation date)
-3. Soft-deletes all older posts (`is_deleted = true`)
-4. Displays a cleanup report
+1. Fetches all forum threads created by the AI bot (631 threads)
+2. Keeps the 20 most recent threads (by creation date)
+3. Archives all older threads (`is_archived = true`)
+4. Displays a detailed cleanup report with thread titles
 
-**Safety**: Uses soft-delete (sets `is_deleted = true`), so posts can be recovered if needed
+**Safety**: Uses soft-archive (sets `is_archived = true`), so threads can be recovered if needed
+
+**Note**: Commit `91b1b50` already disabled AI from creating new threads. AI now only responds to user posts in Questions/Insights categories. This cleanup removes the historical threads that were auto-generated before the change.
 
 ---
 
