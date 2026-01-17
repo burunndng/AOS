@@ -1,11 +1,46 @@
 # Project Status Update
 
-**Date:** January 11, 2026 (Coach Merkaba Multi-Specialist Enhancement)
-**Latest Focus:** Visually Stunning Coach Avatar with Advanced Animation Choreography
+**Date:** January 17, 2026 (Forum AI Settings Audit & Cleanup)
+**Latest Focus:** Forum AI Chatbot Configuration & Legacy Post Cleanup
 
 ---
 
-## 🚀 CURRENT: Coach Merkaba - Multi-Specialist Visual Transformation (Jan 11, 2026)
+## 🚀 CURRENT: Forum AI Settings Audit & Cleanup (Jan 17, 2026)
+
+### Forum AI Chatbot Configuration Verification & Cleanup Scripts
+**Files Created:** `FORUM_AI_SETTINGS.md`, `scripts/cleanup-forum-ai-posts.ts`
+
+#### Status Verified ✅
+- **AI Only Responds to User Posts**: Confirmed in `services/forumAIService.ts` + `components/forum/ThreadView.tsx`
+  - AI does NOT create new topics automatically
+  - AI only participates when users post replies to existing threads
+  - Implementation: 1-second delay after user post → `autoRespondToThread()` trigger
+  - Recent enforcement: Commit `91b1b50` explicitly disabled thread creation auto-posting
+
+- **Response Categories Limited**: `['Questions', 'Insights']` only
+  - `practice-sharing` and `community` categories don't trigger AI responses
+  - Respects human-first community space for sharing
+
+- **Rate Limiting Active**:
+  - Max 3 AI posts per thread (prevents spam)
+  - Minimum 20-word requirement to trigger response
+  - All configured in `forumAIService.ts` constants
+
+#### Cleanup Script Added 🧹
+- **File**: `scripts/cleanup-forum-ai-posts.ts`
+- **Purpose**: Delete old AI bot posts, keep only 15 most recent
+- **Safety**: Uses soft-delete (`is_deleted = true`), fully recoverable
+- **Usage**: `npx ts-node scripts/cleanup-forum-ai-posts.ts`
+- **Requires**: `.env` with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_BOT_USER_ID`
+
+#### Documentation Added 📖
+- **File**: `FORUM_AI_SETTINGS.md`
+- **Contents**: Complete settings reference, configuration guide, SQL monitoring queries, how to disable AI forum responses
+- **Audience**: Developers, maintainers, product team
+
+---
+
+## 🚀 PREVIOUS: Coach Merkaba - Multi-Specialist Visual Transformation (Jan 11, 2026)
 
 ### Revolutionary Coach Avatar Enhancement (Specialist Synthesis)
 **Commit:** `ecc187b` - Collaboratively enhanced by viz-god, auraos-design-specialist, and frontend-developer agents
