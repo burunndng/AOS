@@ -51,6 +51,19 @@
 - When user signs in/out, forum immediately updates
 - **Result**: ✅ Signed-in users now see "Start New Discussion" button
 
+#### 👤 Issue #4: User Names Not Displayed in Forum (FIXED)
+**Problem**: Threads and posts didn't show the author's username
+**Root Cause**:
+- Type definitions didn't match actual data structure from batch fetching
+- Thread list and thread view didn't include author display logic
+- PostCard was implemented but not used everywhere
+**Solution** (Commit `18f3637`):
+- Updated `ForumThread` and `ForumPost` types to use `display_name` field directly
+- Added author display to thread list: "by <username>"
+- Added author display to thread view header: "Started by <username>"
+- PostCard already shows author names correctly
+- **Result**: ✅ All forum items now display author usernames
+
 #### ✅ Status Verified: AI Forum Settings
 - **AI Only Responds to User Posts** (Commit `91b1b50` enforces this)
   - Does NOT auto-post on thread creation
