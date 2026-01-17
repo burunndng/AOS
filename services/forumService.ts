@@ -38,7 +38,16 @@ export const getThreads = async (
   try {
     let query = supabase
       .from('forum_threads')
-      .select('*', { count: 'exact' })
+      .select(`
+        *,
+        author:user_id(
+          id,
+          email,
+          display_name,
+          avatar_url,
+          created_at
+        )
+      `, { count: 'exact' })
       .eq('is_archived', false)
       .order('is_pinned', { ascending: false })
       .order('created_at', { ascending: false });
@@ -94,10 +103,19 @@ export const getThread = async (
       .update({ view_count: ((threadData as any).view_count || 0) + 1 })
       .eq('id', threadId);
 
-    // Fetch posts
+    // Fetch posts with author profile information
     const { data: postsData, error: postsError } = await supabase
       .from('forum_posts')
-      .select('*')
+      .select(`
+        *,
+        author:user_id(
+          id,
+          email,
+          display_name,
+          avatar_url,
+          created_at
+        )
+      `)
       .eq('thread_id', threadId)
       .eq('is_deleted', false)
       .order('created_at', { ascending: true })
