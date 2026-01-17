@@ -61,7 +61,9 @@ async function cleanupAIForumThreads() {
     }
 
     const totalThreads = allThreads.length;
-    console.log(`   Found ${totalThreads} total AI-created threads\n`);
+    const totalReplies = allThreads.reduce((sum, t) => sum + (t.reply_count || 0), 0);
+    console.log(`   Found ${totalThreads} total AI-created threads`);
+    console.log(`   Total replies across these threads: ${totalReplies}\n`);
 
     if (totalThreads <= 20) {
       console.log(`✅ Current AI threads (${totalThreads}) is already <= 20. No cleanup needed.`);
@@ -73,15 +75,27 @@ async function cleanupAIForumThreads() {
     const threadsToDelete = allThreads.slice(20);
 
     console.log(`📌 Threads to KEEP (20 most recent):`);
+    const keepReplies = threadsToKeep.reduce((sum, t) => sum + (t.reply_count || 0), 0);
+    console.log(`   Count: 20 threads with ${keepReplies} total replies`);
     console.log('   IDs:', threadsToKeep.map((t) => t.id).join(', '));
-    console.log(`\n🗑️  Threads to DELETE (${threadsToDelete.length} old threads):`);
-    threadsToDelete.forEach((t, idx) => {
-      console.log(`   ${idx + 1}. ${t.title} (${t.reply_count} replies)`);
-    });
+
+    console.log(`\n🗑️  Threads to ARCHIVE (${threadsToDelete.length} old threads):`);
+    const deleteReplies = threadsToDelete.reduce((sum, t) => sum + (t.reply_count || 0), 0);
+    console.log(`   Count: ${threadsToDelete.length} threads with ${deleteReplies} total replies`);
+    if (threadsToDelete.length <= 20) {
+      threadsToDelete.forEach((t, idx) => {
+        console.log(`   ${idx + 1}. ${t.title} (${t.reply_count} replies)`);
+      });
+    } else {
+      threadsToDelete.slice(0, 10).forEach((t, idx) => {
+        console.log(`   ${idx + 1}. ${t.title} (${t.reply_count} replies)`);
+      });
+      console.log(`   ... and ${threadsToDelete.length - 10} more threads`);
+    }
 
     // 3. Confirm deletion
-    console.log(`\n⚠️  WARNING: This will DELETE ${threadsToDelete.length} threads!`);
-    console.log('   This is PERMANENT (soft-delete via is_archived flag)\n');
+    console.log(`\n⚠️  WARNING: This will ARCHIVE ${threadsToDelete.length} threads (${deleteReplies} replies)!`);
+    console.log('   Threads will be hidden (is_archived=true) but recoverable\n');
 
     // 4. Soft-delete old threads (set is_archived = true)
     const threadIdsToDelete = threadsToDelete.map((t) => t.id);
@@ -102,9 +116,9 @@ async function cleanupAIForumThreads() {
 
     // 5. Report
     console.log('📈 Cleanup Summary:');
-    console.log(`   Total AI-created threads before: ${totalThreads}`);
-    console.log(`   Threads kept (visible): 20 (most recent)`);
-    console.log(`   Threads archived (hidden): ${threadsToDelete.length}`);
+    console.log(`   Total AI-created threads before: ${totalThreads} (${totalReplies} replies)`);
+    console.log(`   Threads kept (visible): 20 (${keepReplies} replies)`);
+    console.log(`   Threads archived (hidden): ${threadsToDelete.length} (${deleteReplies} replies)`);
     console.log(`   Remaining visible threads: 20\n`);
 
     console.log('✨ Cleanup complete!');
