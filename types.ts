@@ -1,4 +1,8 @@
 
+// ============================================================================
+// Database & Supabase Integration Types
+// ============================================================================
+
 export type ModuleKey = 'body' | 'mind' | 'spirit' | 'shadow';
 
 export interface Practice {
@@ -86,6 +90,7 @@ export type ActiveTab =
   | 'streaks'
   | 'tools'
   | 'insights-hub'
+  | 'my-insights'
   | 'recommendations'
   | 'aqal'
   | 'aqal-learning'
@@ -105,7 +110,8 @@ export type ActiveTab =
   | 'quiz'
   | 'journey'
   | 'print-report'
-  | 'sensemaking-lab';
+  | 'sensemaking-lab'
+  | 'forum';
 
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
@@ -481,6 +487,19 @@ export interface IntegratedInsight {
   lineageId?: string; // Reference to synthesisLineageService lineage record
   generatedBy?: 'grok' | 'gemini' | 'qwen'; // Which AI model generated this insight
   confidenceScore?: number; // 0-1 confidence in the insight
+}
+
+/**
+ * Insight Tracking - User's personal tracking status for IntegratedInsights
+ * Stored in insight_tracking table, allows users to mark insights as addressed/archived
+ */
+export interface InsightTracking {
+  id: string;
+  userId: string;
+  insightId: string;
+  status: 'pending' | 'addressed' | 'archived';
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
@@ -1748,6 +1767,13 @@ export interface BioenergeneticsPractice {
     question: string;
     answer: string;
   }[];
+
+  // Optional fields for advanced practices
+  requiresContraindicationScreen?: boolean; // For high-risk practices like Holotropic
+  musicPlaylists?: Array<{
+    title: string;
+    url: string;
+  }>;
 }
 
 export interface BioenergeneticsSession {
@@ -2683,6 +2709,79 @@ export interface ProtectedRouteProps {
   fallback?: React.ReactNode;
   redirectTo?: string;
   requireAuth?: boolean; // If false, just show auth modal without blocking
+}
+
+// ============================================================================
+// Forum System Types
+// ============================================================================
+
+export type ForumCategory = 'practice-sharing' | 'insights' | 'questions' | 'community';
+
+export interface ForumThread {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  category: ForumCategory;
+  created_at: string;
+  updated_at: string;
+  view_count: number;
+  reply_count: number;
+  is_archived: boolean;
+  is_pinned: boolean;
+  author?: {
+    id: string;
+    email?: string;
+    user_metadata?: {
+      display_name?: string;
+      avatar_url?: string;
+    };
+  };
+}
+
+export interface ForumPost {
+  id: string;
+  thread_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+  is_edited: boolean;
+  likes_count: number;
+  is_deleted: boolean;
+  author?: {
+    id: string;
+    email?: string;
+    user_metadata?: {
+      display_name?: string;
+      avatar_url?: string;
+    };
+  };
+}
+
+export interface ForumThreadWithPosts extends ForumThread {
+  posts?: ForumPost[];
+}
+
+export interface CreateThreadInput {
+  title: string;
+  description?: string;
+  category: ForumCategory;
+}
+
+export interface CreatePostInput {
+  thread_id: string;
+  content: string;
+}
+
+export interface UpdatePostInput {
+  id: string;
+  content: string;
+}
+
+export interface ForumPaginationParams {
+  limit?: number;
+  offset?: number;
 }
 
 

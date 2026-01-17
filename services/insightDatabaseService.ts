@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import { IntegratedInsight } from '../types';
+import { Database } from './database.types';
 
 /**
  * Service for managing Integrated Insights in Supabase PostgreSQL
@@ -22,8 +23,8 @@ export const insightDatabaseService = {
       }
 
       // Map snake_case database fields to camelCase TypeScript fields if necessary
-      // For now, assuming we might store them as JSON or map them
-      return (data || []).map(row => ({
+      // Using explicit typing for the row from Supabase
+      return (data || []).map((row: any) => ({
         id: row.id,
         mindToolType: row.mind_tool_type,
         mindToolSessionId: row.mind_tool_session_id,
@@ -31,16 +32,16 @@ export const insightDatabaseService = {
         mindToolReport: row.mind_tool_report,
         mindToolShortSummary: row.mind_tool_short_summary,
         detectedPattern: row.detected_pattern,
-        suggestedShadowWork: row.suggested_shadow_work,
-        suggestedNextSteps: row.suggested_next_steps,
+        suggestedShadowWork: row.suggested_shadow_work as any,
+        suggestedNextSteps: row.suggested_next_steps as any,
         dateCreated: row.date_created,
-        status: row.status,
-        shadowWorkSessionsAddressed: row.shadow_work_sessions_addressed,
-        relatedPracticeSessions: row.related_practice_sessions,
-        practiceOutcome: row.practice_outcome,
+        status: row.status as 'pending' | 'addressed',
+        shadowWorkSessionsAddressed: row.shadow_work_sessions_addressed as any,
+        relatedPracticeSessions: row.related_practice_sessions as any,
+        practiceOutcome: row.practice_outcome as any,
         patternEvolutionNotes: row.pattern_evolution_notes,
         lineageId: row.lineage_id,
-        generatedBy: row.generated_by,
+        generatedBy: row.generated_by as any,
         confidenceScore: row.confidence_score,
       })) as IntegratedInsight[];
     } catch (err) {
@@ -54,7 +55,7 @@ export const insightDatabaseService = {
    */
   async saveInsight(userId: string, insight: IntegratedInsight): Promise<boolean> {
     try {
-      const dbRow = {
+      const dbRow: Database['public']['Tables']['integrated_insights']['Insert'] = {
         id: insight.id,
         user_id: userId,
         mind_tool_type: insight.mindToolType,
@@ -63,13 +64,13 @@ export const insightDatabaseService = {
         mind_tool_report: insight.mindToolReport,
         mind_tool_short_summary: insight.mindToolShortSummary,
         detected_pattern: insight.detectedPattern,
-        suggested_shadow_work: insight.suggestedShadowWork,
-        suggested_next_steps: insight.suggestedNextSteps,
+        suggested_shadow_work: insight.suggestedShadowWork as any,
+        suggested_next_steps: insight.suggestedNextSteps as any,
         date_created: insight.dateCreated,
         status: insight.status,
-        shadow_work_sessions_addressed: insight.shadowWorkSessionsAddressed,
-        related_practice_sessions: insight.relatedPracticeSessions,
-        practice_outcome: insight.practiceOutcome,
+        shadow_work_sessions_addressed: insight.shadowWorkSessionsAddressed as any,
+        related_practice_sessions: insight.relatedPracticeSessions as any,
+        practice_outcome: insight.practiceOutcome as any,
         pattern_evolution_notes: insight.patternEvolutionNotes,
         lineage_id: insight.lineageId,
         generated_by: insight.generatedBy,
@@ -79,7 +80,7 @@ export const insightDatabaseService = {
 
       const { error } = await supabase
         .from('integrated_insights')
-        .upsert(dbRow, { onConflict: 'id' });
+        .upsert(dbRow as any, { onConflict: 'id' });
 
       if (error) {
         console.error('[insightDatabaseService] Error saving insight:', error);
@@ -98,7 +99,7 @@ export const insightDatabaseService = {
    */
   async saveInsights(userId: string, insights: IntegratedInsight[]): Promise<boolean> {
     try {
-      const dbRows = insights.map(insight => ({
+      const dbRows: Database['public']['Tables']['integrated_insights']['Insert'][] = insights.map(insight => ({
         id: insight.id,
         user_id: userId,
         mind_tool_type: insight.mindToolType,
@@ -107,13 +108,13 @@ export const insightDatabaseService = {
         mind_tool_report: insight.mindToolReport,
         mind_tool_short_summary: insight.mindToolShortSummary,
         detected_pattern: insight.detectedPattern,
-        suggested_shadow_work: insight.suggestedShadowWork,
-        suggested_next_steps: insight.suggestedNextSteps,
+        suggested_shadow_work: insight.suggestedShadowWork as any,
+        suggested_next_steps: insight.suggestedNextSteps as any,
         date_created: insight.dateCreated,
         status: insight.status,
-        shadow_work_sessions_addressed: insight.shadowWorkSessionsAddressed,
-        related_practice_sessions: insight.relatedPracticeSessions,
-        practice_outcome: insight.practiceOutcome,
+        shadow_work_sessions_addressed: insight.shadowWorkSessionsAddressed as any,
+        related_practice_sessions: insight.relatedPracticeSessions as any,
+        practice_outcome: insight.practiceOutcome as any,
         pattern_evolution_notes: insight.patternEvolutionNotes,
         lineage_id: insight.lineageId,
         generated_by: insight.generatedBy,
@@ -123,7 +124,7 @@ export const insightDatabaseService = {
 
       const { error } = await supabase
         .from('integrated_insights')
-        .upsert(dbRows, { onConflict: 'id' });
+        .upsert(dbRows as any, { onConflict: 'id' });
 
       if (error) {
         console.error('[insightDatabaseService] Error bulk saving insights:', error);

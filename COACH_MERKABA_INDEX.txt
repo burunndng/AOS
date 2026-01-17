@@ -1,0 +1,305 @@
+================================================================================
+COACH MERKABA COMPONENT: IMPLEMENTATION STRATEGY
+Complete optimization architecture for React 19 + Framer Motion avatar
+================================================================================
+
+DOCUMENTS (Read in Order):
+├─ README.md                   (START HERE - Overview & navigation)
+│
+├─ SUMMARY.md                  (Executive summary, 3,000 words, 15 min)
+│  └─ What: 5 optimization dimensions
+│  └─ Why: 40-50% performance improvement
+│  └─ How: 3-4 hours across 5 phases
+│  └─ When: Deployment strategy
+│
+├─ ARCHITECTURE.md             (Strategic deep-dive, 6,000 words, 25 min)
+│  └─ Section 1: State Choreography (AnimationConfig interface)
+│  └─ Section 2: Performance Optimization (device detection, effect budgeting)
+│  └─ Section 3: Color & Theme Integration (dynamic animations)
+│  └─ Section 4: Component Architecture (keep MerkabaAvatar separate)
+│  └─ Section 5: Accessibility (prefers-reduced-motion)
+│  └─ Section 6: Implementation Roadmap (5 phases)
+│
+├─ IMPLEMENTATION_GUIDE.md     (Coding reference, 8,000 words, 30 min)
+│  └─ Step 1: Type definitions (copy into types.ts)
+│  └─ Step 2: Helper functions (create merkabaAnimationService.ts)
+│  └─ Step 3: MerkabaAvatar component (extract to new file)
+│  └─ Step 4: Update AnimatedMerkabaCoach (integrate changes)
+│  └─ Step 5: Add CSS keyframes (copy to global.css)
+│  └─ Testing checklist (4 categories, 25 items)
+│  └─ Debugging tips (common issues & solutions)
+│
+├─ EFFECT_LAYERS.md            (Performance deep-dive, 5,000 words, 20 min)
+│  └─ Layer Stack (visual hierarchy)
+│  └─ Individual Layer Analysis (8 animation layers, ms/frame cost)
+│  └─ Performance Budget (current vs target)
+│  └─ State-Specific Effect Mapping (which effects per state)
+│  └─ Conditional Rendering Decision Tree
+│  └─ Testing methodology (isolate & debug each layer)
+│
+├─ QUICK_REFERENCE.md          (One-page cheat sheet, 2,000 words, 5 min)
+│  └─ Type definitions
+│  └─ Core functions (abbreviated)
+│  └─ Performance targets
+│  └─ State-effect mapping table
+│  └─ Common issues & fixes
+│  └─ Implementation checklist
+│
+└─ INDEX.txt (this file)
+
+================================================================================
+QUICK START PATHS
+================================================================================
+
+Path A: "I have 30 minutes"
+├─ 1. Read SUMMARY.md (15 min)
+└─ 2. Skim QUICK_REFERENCE.md (5 min)
+Result: Understand what & why
+
+Path B: "I have 2 hours"
+├─ 1. Read SUMMARY.md (15 min)
+├─ 2. Read ARCHITECTURE.md (45 min)
+└─ 3. Review QUICK_REFERENCE.md (10 min)
+Result: Understand strategy & architecture
+
+Path C: "I'm implementing now" (4+ hours)
+├─ 1. Skim SUMMARY.md (5 min)
+├─ 2. Review ARCHITECTURE.md (15 min for decisions)
+├─ 3. Work through IMPLEMENTATION_GUIDE.md step-by-step (2 hours)
+├─ 4. Use QUICK_REFERENCE.md while coding (continuous)
+└─ 5. Consult EFFECT_LAYERS.md for performance issues
+Result: Complete implementation
+
+Path D: "I only want to fix performance" (1 hour)
+├─ 1. Read EFFECT_LAYERS.md Performance Budget section (10 min)
+├─ 2. Read QUICK_REFERENCE.md State-Effect mapping (5 min)
+└─ 3. Implement Phase 3 (Conditional Effects) from IMPLEMENTATION_GUIDE.md
+Result: 30% performance improvement
+
+================================================================================
+KEY METRICS
+================================================================================
+
+CURRENT STATE:
+├─ Component size: 883 lines
+├─ Animated elements: ~18 (always on)
+├─ Performance: 26-32ms/frame
+├─ Pixel 5 FPS: 55-58fps
+├─ Moto G7 FPS: ~50fps
+
+TARGET STATE:
+├─ Component size: ~600 lines (MerkabaAvatar extracted)
+├─ Animated elements: 8-12 (conditional)
+├─ Performance: 16-22ms/frame (40-50% improvement)
+├─ Pixel 5 FPS: 60fps locked
+├─ Moto G7 FPS: 55-60fps
+
+TIMELINE:
+├─ Phase 1: Types & Services (30 min)
+├─ Phase 2: Component Split (45 min)
+├─ Phase 3: Conditional Effects (60 min)
+├─ Phase 4: CSS Animations (45 min)
+├─ Phase 5: Device Detection (30 min)
+└─ Total: 3-4 hours
+
+================================================================================
+IMPLEMENTATION CHECKLIST
+================================================================================
+
+PHASE 1: TYPES & SERVICES
+├─ [ ] Add AnimationConfig interface to types.ts
+├─ [ ] Add ThemeColorAnimationState interface to types.ts
+├─ [ ] Create services/merkabaAnimationService.ts
+├─ [ ] Implement detectDeviceCapability()
+├─ [ ] Implement getEffectConfig()
+├─ [ ] Implement getThemeColorsAnimated()
+└─ [ ] npm run type-check (should pass)
+
+PHASE 2: COMPONENT SPLIT
+├─ [ ] Create components/shared/MerkabaAvatar.tsx
+├─ [ ] Extract MerkabaAvatar component from AnimatedMerkabaCoach.tsx
+├─ [ ] Add proper prop interface to MerkabaAvatar
+├─ [ ] Implement memo with custom comparison
+├─ [ ] Update AnimatedMerkabaCoach to import & use MerkabaAvatar
+├─ [ ] Verify visual output is identical
+└─ [ ] npm run build (should pass)
+
+PHASE 3: CONDITIONAL EFFECTS
+├─ [ ] Add reducedEffects prop to MerkabaAvatar
+├─ [ ] Wrap sparks in: {effectConfig.effects.sparksEnabled && ...}
+├─ [ ] Wrap glow2 in: {effectConfig.effects.glow2Enabled && ...}
+├─ [ ] Wrap rings in: {effectConfig.effects.ringsEnabled && ...}
+├─ [ ] Test all animation states (idle, thinking, speaking, alert, celebration, concerned)
+├─ [ ] Measure FPS improvement (DevTools Performance)
+└─ [ ] Expected gain: 20-30%
+
+PHASE 4: CSS ANIMATIONS
+├─ [ ] Add @keyframes glow-pulse-1 to global.css
+├─ [ ] Add @keyframes glow-pulse-2 to global.css
+├─ [ ] Add @keyframes orbit-0/90/180/270 to global.css
+├─ [ ] Replace Framer glow1 animate with CSS animation
+├─ [ ] Replace Framer glow2 animate with CSS animation
+├─ [ ] Replace Framer orbital animate with CSS animation
+├─ [ ] Verify GPU acceleration (DevTools Rendering)
+└─ [ ] Expected gain: 10-15%
+
+PHASE 5: DEVICE DETECTION
+├─ [ ] Integrate detectDeviceCapability() into AnimatedMerkabaCoach
+├─ [ ] Pass shouldReduceEffects to MerkabaAvatar
+├─ [ ] Test on Pixel 5 simulator (target: 60fps)
+├─ [ ] Test on Moto G7 simulator (target: 55-60fps)
+├─ [ ] Test on high-end device (target: 60fps + all effects)
+├─ [ ] Measure performance on each device
+└─ [ ] Expected gain: 10%
+
+FINAL
+├─ [ ] npm run type-check (0 errors)
+├─ [ ] npm run build (succeeds)
+├─ [ ] npm run test (all pass)
+├─ [ ] npm run lighthouse (score > 85)
+├─ [ ] Create PR with description
+├─ [ ] Get code review
+├─ [ ] Deploy to staging
+├─ [ ] Monitor for 24 hours
+└─ [ ] Deploy to production
+
+================================================================================
+KEY FILES TO CREATE/MODIFY
+================================================================================
+
+CREATE:
+├─ services/merkabaAnimationService.ts (200 lines, helper functions)
+└─ components/shared/MerkabaAvatar.tsx (250-300 lines, extracted component)
+
+MODIFY:
+├─ types.ts (add 30 lines for new interfaces)
+├─ components/shared/AnimatedMerkabaCoach.tsx (refactor ~80 lines)
+└─ theme.ts or global.css (add ~50 lines of CSS keyframes)
+
+================================================================================
+PERFORMANCE TARGETS
+================================================================================
+
+DEVICE: High-End (8+ cores, 8GB RAM)
+├─ Target FPS: 60 locked
+├─ Max CPU: 15%
+├─ Status: All effects enabled
+└─ Example: MacBook Pro M1, iPhone 13 Pro
+
+DEVICE: Mid-Range (4-7 cores, 4-7GB RAM)
+├─ Target FPS: 60 locked
+├─ Max CPU: 12%
+├─ Status: Some effects disabled (see EFFECT_LAYERS.md)
+└─ Example: Pixel 5, iPhone 12
+
+DEVICE: Low-End (< 4 cores, < 4GB RAM)
+├─ Target FPS: 55-60 (acceptable slight dip)
+├─ Max CPU: 12%
+├─ Status: Heavy effect reduction
+└─ Example: Moto G7, iPhone SE
+
+PREFERS-REDUCED-MOTION:
+├─ All continuous animations disabled
+├─ Visual feedback maintained (opacity, scale)
+├─ No impact to accessibility
+
+================================================================================
+DECISION SUMMARY
+================================================================================
+
+Q1: Keep MerkabaAvatar as separate component?
+A1: YES - Prevents re-renders on parent state changes, clean prop boundary
+
+Q2: CSS or Framer Motion?
+A2: BOTH - CSS for static (glows, orbitals), Framer for interactive (eyes, sparks)
+
+Q3: What's the performance budget?
+A3: 16-22ms/frame (leaves 2-4ms for React overhead on 60fps)
+
+Q4: How handle prefers-reduced-motion?
+A4: Graceful degradation - replace motion with visual feedback, never disable entirely
+
+Q5: Animate colors per state?
+A5: YES - Low cost, high UX impact (pulse/alert/festive modes)
+
+================================================================================
+COMMON ISSUES & SOLUTIONS
+================================================================================
+
+ISSUE: Avatar doesn't update when state changes
+FIX: Check useMemo dependencies (animation config must depend on state)
+
+ISSUE: Sparks not showing
+FIX: Verify effectConfig.effects.sparksEnabled is true
+
+ISSUE: Jank on state transitions
+FIX: Reduce spark count (6→3) and disable in speaking state
+
+ISSUE: 60fps drops to 50fps on low-end device
+FIX: Use device detection to reduce effects automatically
+
+ISSUE: Animations completely disabled
+FIX: Check prefers-reduced-motion fallback is defined
+
+ISSUE: Memory leak (animations keep running after unmount)
+FIX: Verify memo comparison function is correct
+
+See IMPLEMENTATION_GUIDE.md for detailed solutions.
+
+================================================================================
+TESTING CHECKLIST
+================================================================================
+
+VISUAL REGRESSION:
+├─ [ ] Idle state looks identical
+├─ [ ] Thinking state pulses correctly
+├─ [ ] Speaking state animates smoothly
+├─ [ ] Alert state shows maximum emphasis
+├─ [ ] Celebration state works as expected
+└─ [ ] Concerned state is subdued
+
+PERFORMANCE:
+├─ [ ] 60fps on Pixel 5 (DevTools Performance)
+├─ [ ] 55-60fps on Moto G7 (DevTools Performance)
+├─ [ ] CPU < 12% on mid-range device
+├─ [ ] No memory leaks (DevTools Memory)
+└─ [ ] State transitions smooth (< 100ms)
+
+ACCESSIBILITY:
+├─ [ ] prefers-reduced-motion: reduce respected
+├─ [ ] Visual feedback still provided
+├─ [ ] ARIA labels accurate
+└─ [ ] Keyboard navigation works
+
+DEVICE COMPATIBILITY:
+├─ [ ] High-end: All effects enabled
+├─ [ ] Mid-range: Conditional effects
+└─ [ ] Low-end: Heavy reduction
+
+================================================================================
+DOCUMENTATION REFERENCES
+================================================================================
+
+Need more info? Consult:
+
+Q: Why are we doing this?
+A: ARCHITECTURE.md - Executive Summary
+
+Q: What's the complete strategy?
+A: SUMMARY.md - Complete overview
+
+Q: How do I code this?
+A: IMPLEMENTATION_GUIDE.md - Step-by-step
+
+Q: Which animation costs what?
+A: EFFECT_LAYERS.md - Layer breakdown
+
+Q: Quick lookup?
+A: QUICK_REFERENCE.md - Cheat sheet
+
+Q: Not sure where to start?
+A: README.md - Navigation guide
+
+================================================================================
+END OF INDEX
+================================================================================

@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import { IntelligentGuidance } from '../types';
+import { Database } from './database.types';
 
 /**
  * Service for managing Intelligent Guidance Cache in Supabase PostgreSQL
@@ -10,10 +11,10 @@ export const guidanceDatabaseService = {
    */
   async saveGuidance(userId: string, contextHash: string, guidance: IntelligentGuidance): Promise<boolean> {
     try {
-      const dbRow = {
+      const dbRow: Database['public']['Tables']['intelligent_guidance']['Insert'] = {
         user_id: userId,
         context_hash: contextHash,
-        guidance: guidance,
+        guidance: guidance as any,
         updated_at: new Date().toISOString()
       };
 
@@ -26,18 +27,18 @@ export const guidanceDatabaseService = {
         .select('id')
         .eq('user_id', userId)
         .eq('context_hash', contextHash)
-        .single();
+        .maybeSingle();
 
       if (existing) {
-        const { error } = await supabase
-          .from('intelligent_guidance')
-          .update(dbRow)
-          .eq('id', existing.id);
+        const { error } = await (supabase
+          .from('intelligent_guidance') as any)
+          .update(dbRow as any)
+          .eq('id', (existing as any).id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from('intelligent_guidance')
-          .insert(dbRow);
+        const { error } = await (supabase
+          .from('intelligent_guidance') as any)
+          .insert(dbRow as any);
         if (error) throw error;
       }
 
@@ -67,7 +68,7 @@ export const guidanceDatabaseService = {
         return null;
       }
 
-      return data?.guidance || null;
+      return (data as any)?.guidance || null;
     } catch (err) {
       console.error('[guidanceDatabaseService] Unexpected error fetching guidance:', err);
       return null;

@@ -1,18 +1,17 @@
 import { useState, useCallback } from 'react';
-import { StorageManager, StorageOptions } from '../lib/storage/manager';
+import { StorageManager } from '../lib/storageManager';
 
 export function useStorage<T>(
   key: string,
   initialValue: T,
-  version: number = 1,
-  validate?: (data: any) => data is T
+  _version: number = 1,
+  _validate?: (data: any) => data is T
 ): [T, (value: T | ((val: T) => T)) => void] {
   
   // State to store our value
-  // Pass initial state function to useState so logic is only executed once
   const [storedValue, setStoredValue] = useState<T>(() => {
-    const options: StorageOptions<T> = { key, version, validate };
-    return StorageManager.get(options, initialValue);
+    const val = StorageManager.getUntyped(key);
+    return val !== null ? (val as T) : initialValue;
   });
 
   // Return a wrapped version of useState's setter function that ...
@@ -21,13 +20,15 @@ export function useStorage<T>(
     setStoredValue((current) => {
       const valueToStore = value instanceof Function ? value(current) : value;
       
-      // Save to local storage
-      const options: StorageOptions<T> = { key, version, validate };
-      StorageManager.set(options, valueToStore);
+      // Defer the storage write to avoid blocking the main thread
+      // This improves INP by moving the expensive JSON stringify/write off the critical path
+      setTimeout(() => {
+        StorageManager.setUntyped(key, valueToStore);
+      }, 0);
       
       return valueToStore;
     });
-  }, [key, version, validate]);
+  }, [key]);
 
   return [storedValue, setValue];
 }

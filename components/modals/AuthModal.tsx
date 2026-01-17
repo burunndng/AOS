@@ -18,6 +18,133 @@ import { X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { AuthModalMode } from '../../types';
 
+// ============================================================================
+// ISOLATED INPUT COMPONENTS (prevent parent re-render on every keystroke)
+// ============================================================================
+
+const EmailInput = React.memo(({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+}) => (
+  <div>
+    <label htmlFor={id} className="block text-sm font-medium text-stone-300 mb-1">
+      Email
+    </label>
+    <input
+      id={id}
+      type="email"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+      placeholder="you@example.com"
+      required
+      disabled={disabled}
+    />
+  </div>
+));
+
+EmailInput.displayName = 'EmailInput';
+
+const PasswordInput = React.memo(({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+}) => (
+  <div>
+    <label htmlFor={id} className="block text-sm font-medium text-stone-300 mb-1">
+      Password
+    </label>
+    <input
+      id={id}
+      type="password"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+      placeholder="••••••••"
+      required
+      disabled={disabled}
+    />
+  </div>
+));
+
+PasswordInput.displayName = 'PasswordInput';
+
+const ConfirmPasswordInput = React.memo(({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+}) => (
+  <div>
+    <label htmlFor={id} className="block text-sm font-medium text-stone-300 mb-1">
+      Confirm Password
+    </label>
+    <input
+      id={id}
+      type="password"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+      placeholder="••••••••"
+      required
+      disabled={disabled}
+    />
+  </div>
+));
+
+ConfirmPasswordInput.displayName = 'ConfirmPasswordInput';
+
+const DisplayNameInput = React.memo(({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+}) => (
+  <div>
+    <label htmlFor={id} className="block text-sm font-medium text-stone-300 mb-1">
+      Display Name (optional)
+    </label>
+    <input
+      id={id}
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+      placeholder="Your Name"
+      disabled={disabled}
+    />
+  </div>
+));
+
+DisplayNameInput.displayName = 'DisplayNameInput';
+
+// ============================================================================
+// MAIN COMPONENT
+// ============================================================================
+
 export default function AuthModal() {
   const { showAuthModal, setShowAuthModal, signUp, signIn, resetPassword } = useAuth();
 
@@ -188,7 +315,12 @@ export default function AuthModal() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-md mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl">
+      <div
+        className="relative w-full max-w-md mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+      >
         {/* Close Button */}
         <button
           onClick={handleClose}
@@ -200,7 +332,7 @@ export default function AuthModal() {
 
         {/* Header */}
         <div className="p-6 border-b border-stone-800">
-          <h2 className="text-2xl font-display text-amber-400">
+          <h2 id="auth-modal-title" className="text-2xl font-display text-amber-400">
             {mode === 'signin' && 'Sign In'}
             {mode === 'signup' && 'Create Account'}
             {mode === 'reset-password' && 'Reset Password'}
@@ -265,37 +397,19 @@ export default function AuthModal() {
           {/* Sign In Form */}
           {mode === 'signin' && (
             <form onSubmit={handleSignIn} className="space-y-4">
-              <div>
-                <label htmlFor="signin-email" className="block text-sm font-medium text-stone-300 mb-1">
-                  Email
-                </label>
-                <input
-                  id="signin-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="you@example.com"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <EmailInput
+                id="signin-email"
+                value={email}
+                onChange={setEmail}
+                disabled={isLoading}
+              />
 
-              <div>
-                <label htmlFor="signin-password" className="block text-sm font-medium text-stone-300 mb-1">
-                  Password
-                </label>
-                <input
-                  id="signin-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="••••••••"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <PasswordInput
+                id="signin-password"
+                value={password}
+                onChange={setPassword}
+                disabled={isLoading}
+              />
 
               <button
                 type="button"
@@ -322,68 +436,33 @@ export default function AuthModal() {
           {/* Sign Up Form */}
           {mode === 'signup' && (
             <form onSubmit={handleSignUp} className="space-y-4">
-              <div>
-                <label htmlFor="signup-name" className="block text-sm font-medium text-stone-300 mb-1">
-                  Display Name (optional)
-                </label>
-                <input
-                  id="signup-name"
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="Your Name"
-                  disabled={isLoading}
-                />
-              </div>
+              <DisplayNameInput
+                id="signup-name"
+                value={displayName}
+                onChange={setDisplayName}
+                disabled={isLoading}
+              />
 
-              <div>
-                <label htmlFor="signup-email" className="block text-sm font-medium text-stone-300 mb-1">
-                  Email
-                </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="you@example.com"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <EmailInput
+                id="signup-email"
+                value={email}
+                onChange={setEmail}
+                disabled={isLoading}
+              />
 
-              <div>
-                <label htmlFor="signup-password" className="block text-sm font-medium text-stone-300 mb-1">
-                  Password
-                </label>
-                <input
-                  id="signup-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="At least 6 characters"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <PasswordInput
+                id="signup-password"
+                value={password}
+                onChange={setPassword}
+                disabled={isLoading}
+              />
 
-              <div>
-                <label htmlFor="signup-confirm-password" className="block text-sm font-medium text-stone-300 mb-1">
-                  Confirm Password
-                </label>
-                <input
-                  id="signup-confirm-password"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="••••••••"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <ConfirmPasswordInput
+                id="signup-confirm-password"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                disabled={isLoading}
+              />
 
               <button
                 type="submit"
@@ -398,21 +477,12 @@ export default function AuthModal() {
           {/* Reset Password Form */}
           {mode === 'reset-password' && (
             <form onSubmit={handleResetPassword} className="space-y-4">
-              <div>
-                <label htmlFor="reset-email" className="block text-sm font-medium text-stone-300 mb-1">
-                  Email
-                </label>
-                <input
-                  id="reset-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 bg-stone-900 border border-stone-700 rounded-md text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                  placeholder="you@example.com"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+              <EmailInput
+                id="reset-email"
+                value={email}
+                onChange={setEmail}
+                disabled={isLoading}
+              />
 
               <button
                 type="submit"

@@ -140,6 +140,16 @@ interface IFSWizardProps {
   userId: string;
 }
 
+// Phase metadata for UI display
+const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; color: string }> = {
+  'IDENTIFY': { label: '1. Identify', description: 'Find the protective part that needs your attention', color: 'from-blue-600 to-cyan-500' },
+  'EXPLORE': { label: '2. Explore', description: 'Understand what this part is trying to protect you from', color: 'from-purple-600 to-pink-500' },
+  'DEEPEN': { label: '3. Deepen', description: 'Get to the vulnerable feelings beneath the protection', color: 'from-amber-600 to-orange-500' },
+  'UNBURDEN': { label: '4. Unburden', description: 'Release the extreme beliefs and burdens this part carries', color: 'from-rose-600 to-red-500' },
+  'INTEGRATE': { label: '5. Integrate', description: 'Welcome this part back as a valued team member', color: 'from-emerald-600 to-teal-500' },
+  'CLOSING': { label: '6. Closing', description: 'Reflect on the session and plan next steps', color: 'from-slate-600 to-slate-500' },
+};
+
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
@@ -154,6 +164,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
+  const [hasStartedSession, setHasStartedSession] = useState(!!draft); // Show intro unless loading draft
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -247,6 +258,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (draft) {
       setSession(draft);
       setCurrentPhase(draft.currentPhase);
+      setHasStartedSession(true); // Skip intro when resuming draft
       // Check if part profile was already analyzed in the draft
       if (draft.partRole || draft.partFears || draft.partPositiveIntent) {
         setIsPartProfileAnalyzed(true);
@@ -271,6 +283,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       };
       setSession(initialSession);
       setCurrentPhase('IDENTIFY');
+      setHasStartedSession(false); // Show intro for new session
       setIsPartProfileAnalyzed(false);
       setIsAnalyzingPartProfile(false);
       setPhaseSuggestion(null);
@@ -684,18 +697,87 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     </div>
   );
 
+  const renderIntroScreen = () => (
+    <div className="flex-1 flex flex-col justify-center items-center p-4 md:p-8 bg-neutral-900">
+      <div className="max-w-xl w-full space-y-6">
+        {/* Title */}
+        <div className="text-center">
+          <h2 className="text-2xl md:text-3xl font-bold text-cyan-300 mb-1">Internal Family Systems</h2>
+          <p className="text-slate-400">A dialogue with your inner parts</p>
+        </div>
+
+        {/* What to Expect */}
+        <div className="bg-neutral-800 border border-neutral-700 rounded-lg p-4 space-y-4">
+          <div>
+            <h3 className="text-base font-semibold text-slate-100 mb-2">What to Expect</h3>
+            <p className="text-slate-300 text-sm leading-relaxed">
+              Through guided dialogue, you'll explore one part of yourself across 6 phases. Aura will help you understand what this part is protecting you from, what it fears, and how to integrate it with compassion.
+            </p>
+          </div>
+
+          {/* The Phases */}
+          <div>
+            <h3 className="text-base font-semibold text-slate-100 mb-3">The 6 Phases</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">1.</span><span className="text-slate-300"><span className="font-semibold">Identify:</span> Notice which part is present</span></div>
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">2.</span><span className="text-slate-300"><span className="font-semibold">Explore:</span> Understand its role and history</span></div>
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">3.</span><span className="text-slate-300"><span className="font-semibold">Deepen:</span> Feel the protective intent</span></div>
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">4.</span><span className="text-slate-300"><span className="font-semibold">Unburden:</span> Release extreme beliefs</span></div>
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">5.</span><span className="text-slate-300"><span className="font-semibold">Integrate:</span> Welcome this part back</span></div>
+              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">6.</span><span className="text-slate-300"><span className="font-semibold">Closing:</span> Reflect and plan next steps</span></div>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Button */}
+        <button
+          onClick={() => setHasStartedSession(true)}
+          className="w-full px-4 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
+        >
+          Begin Session
+        </button>
+      </div>
+    </div>
+  );
+
+  // If intro not started, show standalone intro screen
+  if (!isOpen) return null;
+
+  if (!hasStartedSession) {
+    return (
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
+        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
+          <header className="p-4 border-b border-neutral-700 flex justify-between items-start sticky top-0 bg-neutral-800/95">
+            <h2 className="text-xl font-bold text-cyan-300 flex items-center gap-2">
+              <MerkabaIcon size={24} className="text-cyan-400" /> IFS Session
+            </h2>
+            <button
+              onClick={() => handleClose(null)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+              aria-label="Close"
+            >
+              <X size={24} />
+            </button>
+          </header>
+          {renderIntroScreen()}
+        </div>
+      </div>
+    );
+  }
+
+  // Main session view
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4">
       <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
         <header className="p-4 border-b border-neutral-700 flex justify-between items-start bg-neutral-800/90 backdrop-blur-md">
-          <div>
+          <div className="flex-1">
             <h2 className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
               <MerkabaIcon size={28} className="text-cyan-400 shrink-0" /> <span className="truncate">IFS Session</span>
             </h2>
-            <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-widest">Phase: {currentPhase.replace('_', ' ')}</p>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">{PHASE_CONFIG[currentPhase].label}</p>
           </div>
-          <button 
-            onClick={() => handleClose(session)} 
+          <button
+            onClick={() => handleClose(session)}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
             aria-label="Close"
           >
@@ -703,12 +785,21 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </button>
         </header>
 
-
         <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {renderChat()}
 
           <aside className="w-full md:w-64 bg-neutral-900/60 border-t md:border-t-0 md:border-l border-neutral-700 p-4 flex-shrink-0 overflow-y-auto space-y-4">
-            <h3 className="font-mono text-lg text-slate-300">Session Tools</h3>
+            <div>
+              <h3 className="font-mono text-sm text-slate-300 mb-2">Current Phase</h3>
+              <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5 rounded`}>
+                <div className="bg-neutral-800 p-3 rounded">
+                  <p className="font-semibold text-slate-100 text-sm">{PHASE_CONFIG[currentPhase].label}</p>
+                  <p className="text-xs text-slate-300 mt-1">{PHASE_CONFIG[currentPhase].description}</p>
+                </div>
+              </div>
+            </div>
+
+            <h3 className="font-mono text-lg text-slate-300 mt-4">Session Tools</h3>
 
             {/* FIX: Use error state */}
             {error && (
@@ -778,7 +869,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <p className="text-xs text-neutral-400">From: {insightContext.mindToolType}</p>
               </div>
             )}
-
           </aside>
         </main>
 
