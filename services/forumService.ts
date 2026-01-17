@@ -56,28 +56,32 @@ export const getThreads = async (
       return null;
     }
 
-    // Fetch author profiles for threads (separately to avoid join failures)
-    const threadsWithAuthors = await Promise.all(
-      (data || []).map(async (thread: any) => {
-        try {
-          const { data: profileData } = await supabase
-            .from('user_profiles')
-            .select('id, email, display_name, avatar_url, created_at')
-            .eq('id', thread.user_id)
-            .single();
+    // Optimized: Fetch all author profiles in a single batch query (not N+1)
+    const userIds = [...new Set((data || []).map((thread: any) => thread.user_id))];
 
-          return {
-            ...thread,
-            author: profileData || { id: thread.user_id, email: 'Unknown', display_name: null },
-          };
-        } catch (err) {
-          return {
-            ...thread,
-            author: { id: thread.user_id, email: 'Unknown', display_name: null },
-          };
-        }
-      })
-    );
+    if (userIds.length === 0) {
+      return { threads: (data || []) as ForumThread[], total: count || 0 };
+    }
+
+    const { data: profilesData, error: profilesError } = await supabase
+      .from('user_profiles')
+      .select('id, email, display_name, avatar_url, created_at')
+      .in('id', userIds);
+
+    if (profilesError) {
+      console.error('Error fetching author profiles:', profilesError);
+      // Fallback to returning threads without authors
+      return { threads: (data || []) as ForumThread[], total: count || 0 };
+    }
+
+    // Create lookup map for efficient O(1) access
+    const profilesMap = new Map((profilesData || []).map((p: any) => [p.id, p]));
+
+    // Attach author profiles to threads
+    const threadsWithAuthors = (data || []).map((thread: any) => ({
+      ...thread,
+      author: profilesMap.get(thread.user_id) || { id: thread.user_id, email: 'Unknown', display_name: null },
+    }));
 
     return {
       threads: threadsWithAuthors as ForumThread[],
@@ -131,28 +135,38 @@ export const getThread = async (
       return threadData;
     }
 
-    // Fetch author profiles for posts (separately to avoid join failures)
-    const postsWithAuthors = await Promise.all(
-      (postsData || []).map(async (post: any) => {
-        try {
-          const { data: profileData } = await supabase
-            .from('user_profiles')
-            .select('id, email, display_name, avatar_url, created_at')
-            .eq('id', post.user_id)
-            .single();
+    // Optimized: Fetch all author profiles in a single batch query (not N+1)
+    const userIds = [...new Set((postsData || []).map((post: any) => post.user_id))];
 
-          return {
-            ...post,
-            author: profileData || { id: post.user_id, email: 'Unknown', display_name: null },
-          };
-        } catch (err) {
-          return {
-            ...post,
-            author: { id: post.user_id, email: 'Unknown', display_name: null },
-          };
-        }
-      })
-    );
+    if (userIds.length === 0) {
+      return {
+        ...(threadData as ForumThread),
+        posts: (postsData || []) as ForumPost[],
+      };
+    }
+
+    const { data: profilesData, error: profilesError } = await supabase
+      .from('user_profiles')
+      .select('id, email, display_name, avatar_url, created_at')
+      .in('id', userIds);
+
+    if (profilesError) {
+      console.error('Error fetching author profiles for posts:', profilesError);
+      // Fallback to returning posts without authors
+      return {
+        ...(threadData as ForumThread),
+        posts: (postsData || []) as ForumPost[],
+      };
+    }
+
+    // Create lookup map for efficient O(1) access
+    const profilesMap = new Map((profilesData || []).map((p: any) => [p.id, p]));
+
+    // Attach author profiles to posts
+    const postsWithAuthors = (postsData || []).map((post: any) => ({
+      ...post,
+      author: profilesMap.get(post.user_id) || { id: post.user_id, email: 'Unknown', display_name: null },
+    }));
 
     return {
       ...(threadData as ForumThread),

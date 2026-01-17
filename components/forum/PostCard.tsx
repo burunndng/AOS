@@ -62,23 +62,22 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
 
   // Get user initials for avatar
   const getUserInitials = () => {
-    const email = post.author?.email || 'Anonymous';
-    const displayName = post.author?.display_name;
-
-    if (displayName) {
-      return displayName
+    if (post.author?.display_name) {
+      return post.author.display_name
         .split(' ')
         .map((n) => n[0])
         .join('')
         .toUpperCase()
         .slice(0, 2);
     }
-
-    return email.slice(0, 2).toUpperCase();
+    if (post.author?.email) {
+      return post.author.email.slice(0, 2).toUpperCase();
+    }
+    return 'U';
   };
 
   const getUserName = () => {
-    return post.author?.display_name || post.author?.email?.split('@')[0] || 'Anonymous';
+    return post.author?.display_name || post.author?.email?.split('@')[0] || 'User';
   };
 
   return (
