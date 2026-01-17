@@ -5,182 +5,73 @@
 
 ---
 
-## 🚀 CURRENT: Supabase Authentication Implementation
+## 🚀 CURRENT: Forum AI Settings & Content Library Expansion (Jan 17, 2026)
 
-### Progressive Authentication System (Jan 10, 2026)
-- **Status**: ✅ COMPLETE - Full authentication flow with optional opt-in
-- **Scope**: Database, services, UI, email confirmation, data migration
-- **Branch**: `claude/supabase-auth-implementation-Oaj31`
-- **Commits**: `1326072` (initial) → `e142e50` (email callback)
-- **Build Status**: ✅ PASSING
+### Forum AI Audit + Emergency Post Display Fix + Audio/Mind Tools Expansion
+**Files Modified:** `services/forumService.ts`, `components/forum/PostCard.tsx`, `components/tabs/MindToolsTab.tsx`, `data/healingAudios.ts`, `.env`
+**Files Created:** `FORUM_AI_SETTINGS.md`, `scripts/cleanup-forum-ai-threads.ts`
 
-#### 1. Progressive Authentication Philosophy
-- **Optional by Design**: App loads instantly without auth check blocking
-- **No Barriers**: Users can browse, practice, and use all features without signing in
-- **localStorage Default**: All data stored locally for anonymous users
-- **Auth Benefits**: Sign in enables cross-device sync and cloud backup
-- **Zero Interruption**: Auth check happens asynchronously in background
+#### 🔴 Issue #1: Posts Not Displaying (FIXED - Optimized Solution)
+**Problem**: Posts completely hidden, HTTP 400 errors on Supabase queries
+**Root Cause**: Complex PostgREST joins with user_profiles table failing
 
-#### 2. Database Layer (Supabase PostgreSQL)
-**Migration**: `supabase/migrations/20260110_user_authentication.sql`
-- **user_profiles table**: Links to auth.users (id, email, display_name, avatar_url, preferences)
-- **Auto-create profile**: Trigger creates profile on signup via `handle_new_user()`
-- **Auth columns added**: `auth_user_id UUID` to existing tables:
-  - `integrated_insights`
-  - `intelligent_guidance`
-- **RLS policies**: Converted anonymous → auth-based Row-Level Security
-- **Migration helper**: `migrate_user_data(old_user_id, new_auth_user_id)` function
-- **Backward compatibility**: Kept `user_id TEXT` columns for existing data
+**Solution - Emergency Revert** (Commit `3d59eec`):
+- Removed broken join logic to restore post visibility
 
-#### 3. Service Layer
-**authService.ts** - Supabase Auth wrapper:
-- `signUp()`, `signIn()`, `signOut()` - Core auth operations
-- `resetPassword()`, `updatePassword()` - Password management
-- `updateProfile()`, `getUserProfile()` - Profile management
-- `getCurrentUser()`, `getSession()` - Session access
-- `onAuthStateChange()` - Real-time auth listener
-- **Session management**: Automatic refresh via Supabase SDK
+**Solution - Optimized Implementation** (Commit `5e457bb` - Implementing Gemini Feedback):
+- ✅ Posts display with actual author display names
+- ✅ ~80-90% database query reduction on list pages
+- **Before**: N+1 problem (individual DB call per author)
+- **After**: Batch fetch (collect unique IDs, fetch all profiles in 1 query)
 
-**migrationService.ts** - Data migration:
-- `migrateUserData()` - One-time localStorage → Supabase migration
-- Migrates: insights, guidance cache, preferences (practice stack, theme)
-- **AI Coach exception**: Conversations stay local (privacy preserved)
-- `isMigrationCompleted()` - Prevents duplicate migrations
-- `getOldUserId()` - Detects localStorage user for migration
+**Implementation Details**:
+- `getThreads()`: Collects unique user IDs → fetches all profiles in single query → uses Map for O(1) lookup
+- `getThread()`: Same optimization for post authors
+- `PostCard`: Proper display of author display_name with email/initials fallback
+- Graceful fallback if profile fetch fails
 
-#### 4. State Management
-**AuthContext.tsx** - Top-level auth provider:
-- Sits above all other providers in hierarchy
-- State: `user`, `session`, `isAuthenticated`, `isLoading`, `showAuthModal`
-- Actions: `signUp`, `signIn`, `signOut`, `updateProfile`, `setShowAuthModal`
-- **Non-blocking**: Starts with `isLoading: false` for instant app load
-- Real-time sync with Supabase auth state
+**Performance Impact**:
+- List page with 20 threads: Reduced from 20+ queries to 1 query
+- Thread page with 100 posts: Reduced from 100+ queries to 1 query
+- Implements exact recommendations from Gemini Code Assist review
 
-**Updated UserContext**:
-- Now uses `auth.user.id` when authenticated
-- Falls back to localStorage `userId` when not authenticated
-- Accepts `authUserId` parameter in `useUserSession()`
+**Action Needed**: Vercel redeploy required to activate fix
 
-**Provider Hierarchy** (updated):
-```
-AuthProvider (NEW - top level)
-└── NavigationProvider
-    └── PracticeProvider
-        └── UserProvider (auth-aware)
-            └── InsightsProvider
-                └── AIProvider
-```
+#### 🔑 Issue #2: Supabase Authentication (FIXED)
+**Problem**: Cleanup script failed with "Invalid API key"
+**Solution**: Updated `.env` with latest valid Supabase anon key
+- Verified: Cleanup script now runs and shows actual database counts ✅
 
-#### 5. UI Components
-**AuthModal.tsx** - Sign In/Sign Up modal:
-- Tabbed interface: Sign In | Sign Up | Reset Password
-- Form validation (email format, password strength)
-- Error handling with user-friendly messages
-- Email verification notices
-- Alchemical Void aesthetic (stone/amber/rose/cyan)
+#### ✅ Status Verified: AI Forum Settings
+- **AI Only Responds to User Posts** (Commit `91b1b50` enforces this)
+  - Does NOT auto-post on thread creation
+  - Only responds when users post replies in Questions/Insights categories
+  - 1-second delay before response, max 3 posts per thread
 
-**UserProfileMenu.tsx** - Profile dropdown (NavSidebar):
-- Shows "Sign In" button when not authenticated
-- Shows user email/name when authenticated
-- Dropdown actions: Sign Out
-- Matches NavSidebar button styling
+- **Cleanup Script Created**: `scripts/cleanup-forum-ai-threads.ts`
+  - Archives old AI threads (soft-delete via `is_archived=true`)
+  - Keeps 20 most recent
+  - Tested ✅
 
-**ProtectedRoute.tsx** - Auth protection wrapper:
-- Wraps features requiring authentication
-- Shows auth modal instead of blocking
-- Configurable: `requireAuth` prop (true/false)
+#### ✨ Content Library Expansion (NEW)
+**Commits**: `fbbf097`, `d5b008e`, `2897be6`, `3d59eec`, `9d056f5`
 
-**AuthCallback.tsx** - Email confirmation handler:
-- Handles Supabase redirect after email confirmation
-- Extracts tokens from URL hash
-- Completes auth flow automatically
-- Shows loading/success/error states
-- Handles expired links gracefully
+**New Self-Hypnosis Audio Added**:
+- **Title**: The Identity Architect – Habit Installation & Future Self Integration
+- **URL**: https://files.catbox.moe/2anfxq.mp3
+- **Category**: Hypnosis (now 8 tracks total)
+- **Goal**: Install empowering habits and integrate with future self
+- **File**: `data/healingAudios.ts`
 
-**MigrationPrompt.tsx** - Data migration UI:
-- Prompts users after first sign-in
-- Shows migration summary (insights, guidance, preferences)
-- Allows skip option
-- One-time per user
+**New Mind Tools Added**:
+- **Title**: CoBi4s – Cognitive Biases Explorer
+- **Link**: https://burunndng.github.io/CoBi4s/ (opens in new tab)
+- **Section**: Rapid Cognitive Tools (Lucide icon: BrainCircuit, Purple color)
+- **File**: `components/tabs/MindToolsTab.tsx`
 
-#### 6. Integration Points
-**SettingsFloatingButton** (gear icon):
-- Added "Sign In" button (cyan, below Import Data)
-- Shows user email when authenticated (rose/pink)
-- Tap to sign out when authenticated
-
-**NavSidebar** (desktop/mobile):
-- Integrated UserProfileMenu at bottom of settings section
-- Conditional rendering based on auth state
-
-**App.tsx**:
-- Added AuthCallback detection in URL hash
-- Renders callback component when processing auth flow
-
-#### 7. Email Confirmation Setup
-**Supabase Configuration Required**:
-1. Go to: Supabase Dashboard → Authentication → URL Configuration
-2. Set Site URL: `https://your-app.vercel.app`
-3. Add Redirect URLs:
-   - `http://localhost:3000/**`
-   - `https://your-app.vercel.app/**`
-
-**How it works**:
-1. User signs up → receives email from Supabase
-2. Clicks confirmation link → redirects to app with tokens in hash
-3. AuthCallback extracts tokens → completes session
-4. User redirected to home → fully authenticated
-
-#### 8. Types & Interfaces (types.ts)
-- `AuthUser` - Simplified user object (id, email, displayName, avatarUrl)
-- `AuthSession` - Session data (tokens, expiry, user)
-- `AuthContextValue` - Full context interface (state + actions)
-- `AuthResult` - Operation result (success, error, user, session)
-- `UserProfile` - Supabase user_profiles table shape
-- `UserPreferences` - JSONB column type (migration_completed, theme, practice_stack)
-- `MigrationSummary` - Migration result counts
-- `ProtectedRouteProps` - Route protection config
-
-#### 9. Key Files Created/Modified
-**New Files (11)**:
-- `supabase/migrations/20260110_user_authentication.sql`
-- `services/authService.ts`
-- `services/migrationService.ts`
-- `contexts/AuthContext.tsx`
-- `hooks/useRequireAuth.ts`
-- `components/modals/AuthModal.tsx`
-- `components/shared/ProtectedRoute.tsx`
-- `components/shared/UserProfileMenu.tsx`
-- `components/shared/MigrationPrompt.tsx`
-- `components/AuthCallback.tsx`
-
-**Modified Files (6)**:
-- `App.tsx` - Added AuthProvider, AuthCallback detection
-- `types.ts` - Added auth interfaces
-- `contexts/UserContext.tsx` - Uses auth.user.id
-- `hooks/useUserSession.ts` - Accepts authUserId parameter
-- `components/shared/NavSidebar.tsx` - Integrated UserProfileMenu
-- `components/shared/SettingsFloatingButton.tsx` - Added Sign In/Out button
-- `components/ModalRoutes.tsx` - Uses new AuthModal, renders MigrationPrompt
-
-**Deleted Files (2)**:
-- `src/pages/AuthPage.tsx` - Legacy (designed for non-existent backend)
-- `utils/auth.ts` - Token-based, incompatible with Supabase
-
-#### 10. Success Criteria
-✅ User can register, login, logout
-✅ Session persists across page refreshes
-✅ RLS policies protect user data
-✅ Existing users can migrate localStorage → Supabase
-✅ AI Coach data stays local (privacy preserved)
-✅ Practice stack syncs across devices
-✅ No breaking changes to existing features
-✅ App loads instantly without auth blocking
-✅ Email confirmation works with callback handler
-
----
-
-## 🚀 PREVIOUS: AI Coach Overhaul & Performance Optimization
+#### 📖 Documentation Added
+- **File**: `FORUM_AI_SETTINGS.md` - Complete forum AI settings reference
+- **Cleanup**: Tested and documented in STATUS.md
 
 ---
 
