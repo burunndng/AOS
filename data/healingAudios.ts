@@ -145,6 +145,16 @@ export const healingAudios: HealingAudio[] = [
     goal: 'Cultivate loving-kindness and compassion for all beings',
     mechanism: '(M) Metta - Loving-Kindness Meditation',
   },
+  {
+    id: 'identity-architect',
+    title: 'The Identity Architect – Habit Installation & Future Self Integration',
+    description: 'A transformative hypnotic journey to architect your identity, install empowering habits, and integrate with your optimal future self.',
+    url: 'https://files.catbox.moe/2anfxq.mp3',
+    category: 'hypnosis',
+    symbol: '🝳', // Alchemical identity/architecture symbol
+    goal: 'Install empowering habits and integrate with future self',
+    mechanism: '(N) Identity Architecture & Self-Integration',
+  },
 ];
 
 export const audioCategories = {
