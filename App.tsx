@@ -12,6 +12,7 @@ import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './lib/storageManager';
+import AuthCallback from './components/AuthCallback.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -50,6 +51,15 @@ import {
 import { AuthProvider } from './contexts/AuthContext';
 
 function AuraApp() {
+  // Check if we're handling an auth callback
+  const isAuthCallback = window.location.hash.includes('access_token') ||
+                         window.location.hash.includes('error=');
+
+  // If handling auth callback, show callback component
+  if (isAuthCallback) {
+    return <AuthCallback />;
+  }
+
   useVirtualKeyboard();
 
   // 1. Practice Management
