@@ -5,54 +5,56 @@
 
 ---
 
-## 🚀 CURRENT: Forum AI Settings Audit & Anonymous Posts Fix (Jan 17, 2026)
+## 🚀 CURRENT: Forum AI Settings & Content Library Expansion (Jan 17, 2026)
 
-### Forum AI Chatbot Configuration & User Display Fix
-**Files Modified:** `services/forumService.ts`, `components/forum/PostCard.tsx`, `.env`
+### Forum AI Audit + Emergency Post Display Fix + Audio/Mind Tools Expansion
+**Files Modified:** `services/forumService.ts`, `components/forum/PostCard.tsx`, `components/tabs/MindToolsTab.tsx`, `data/healingAudios.ts`, `.env`
 **Files Created:** `FORUM_AI_SETTINGS.md`, `scripts/cleanup-forum-ai-threads.ts`
 
-#### Issue #1: Anonymous Posts (FIXED) 🔧
-**Problem**: Users posting in forum showed as "Anonymous" instead of their display name
-**Root Cause**: `getThread()` and `getThreads()` services didn't fetch author profile data from user_profiles table
-**Solution**:
-- Updated `getThread()` to join with `user_profiles` via PostgREST foreign key (author:user_id)
-- Updated `getThreads()` to include author profile data for thread listings
-- Updated `PostCard` component to use `post.author.display_name` instead of `post.author.user_metadata.display_name`
-- **Result**: Users now display their actual display_name instead of "Anonymous"
-- **Commit**: `fbbf097`
+#### 🔴 Issue #1: Posts Not Displaying (FIXED - Emergency Revert)
+**Problem**: Posts completely hidden, HTTP 400 errors on Supabase queries
+**Root Cause**: Complex PostgREST joins with user_profiles table failing
+**Emergency Solution**:
+- **Commit**: `3d59eec` - Emergency revert removes all author profile fetching
+- Posts now display immediately with generic "User" author names (temporary)
+- **Action Needed**: Vercel redeploy required to activate fix
+- Once deployed, posts will be visible again
 
-#### Issue #2: Supabase Authentication (FIXED) 🔑
-**Problem**: Cleanup script failed with "Invalid API key" error
+#### 🔑 Issue #2: Supabase Authentication (FIXED)
+**Problem**: Cleanup script failed with "Invalid API key"
 **Solution**: Updated `.env` with latest valid Supabase anon key
-- Verified connection works with cleanup script
-- Cleanup script tested successfully ✅
+- Verified: Cleanup script now runs and shows actual database counts ✅
 
-#### Status Verified ✅
-- **AI Only Responds to User Posts**: Confirmed in `services/forumAIService.ts` + `components/forum/ThreadView.tsx`
-  - AI does NOT create new topics automatically
-  - AI only participates when users post replies to existing threads
-  - Implementation: 1-second delay after user post → `autoRespondToThread()` trigger
-  - Recent enforcement: Commit `91b1b50` explicitly disabled thread creation auto-posting
+#### ✅ Status Verified: AI Forum Settings
+- **AI Only Responds to User Posts** (Commit `91b1b50` enforces this)
+  - Does NOT auto-post on thread creation
+  - Only responds when users post replies in Questions/Insights categories
+  - 1-second delay before response, max 3 posts per thread
 
-- **Response Categories Limited**: `['Questions', 'Insights']` only
-  - `practice-sharing` and `community` categories don't trigger AI responses
-  - Respects human-first community space for sharing
+- **Cleanup Script Created**: `scripts/cleanup-forum-ai-threads.ts`
+  - Archives old AI threads (soft-delete via `is_archived=true`)
+  - Keeps 20 most recent
+  - Tested ✅
 
-- **Rate Limiting Active**:
-  - Max 3 AI posts per thread (prevents spam)
-  - Minimum 20-word requirement to trigger response
+#### ✨ Content Library Expansion (NEW)
+**Commits**: `fbbf097`, `d5b008e`, `2897be6`, `3d59eec`, `9d056f5`
 
-#### Cleanup Script Added 🧹
-- **File**: `scripts/cleanup-forum-ai-threads.ts`
-- **Purpose**: Archive old AI-created threads, keep only 20 most recent
-- **Safety**: Uses soft-archive (`is_archived = true`), fully recoverable
-- **Usage**: `npx ts-node scripts/cleanup-forum-ai-threads.ts`
-- **Status**: Tested ✅ - Shows actual current thread counts dynamically
+**New Self-Hypnosis Audio Added**:
+- **Title**: The Identity Architect – Habit Installation & Future Self Integration
+- **URL**: https://files.catbox.moe/2anfxq.mp3
+- **Category**: Hypnosis (now 8 tracks total)
+- **Goal**: Install empowering habits and integrate with future self
+- **File**: `data/healingAudios.ts`
 
-#### Documentation Added 📖
-- **File**: `FORUM_AI_SETTINGS.md`
-- **Contents**: Complete settings reference, configuration guide, SQL monitoring queries
-- **Audience**: Developers, maintainers, product team
+**New Mind Tools Added**:
+- **Title**: CoBi4s – Cognitive Biases Explorer
+- **Link**: https://burunndng.github.io/CoBi4s/ (opens in new tab)
+- **Section**: Rapid Cognitive Tools (Lucide icon: BrainCircuit, Purple color)
+- **File**: `components/tabs/MindToolsTab.tsx`
+
+#### 📖 Documentation Added
+- **File**: `FORUM_AI_SETTINGS.md` - Complete forum AI settings reference
+- **Cleanup**: Tested and documented in STATUS.md
 
 ---
 
