@@ -290,6 +290,13 @@ export default function MindToolsTab({
             color="indigo"
             onStart={() => setActiveWizard('adaptive-cycle')}
           />
+          <ToolCard
+            icon={<BrainCircuit size={20} />}
+            title="CoBi4s – Cognitive Biases Explorer"
+            description="Interactive guide to cognitive biases and logical fallacies."
+            color="purple"
+            onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')}
+          />
           <button
             onClick={() => setShowCrisisTools(true)}
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
