@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActiveTab, ForumThread, ForumCategory } from '../../types';
 import { getThreads, getForumStats } from '../../services/forumService';
-import { getCurrentUser } from '../../services/supabaseClient';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   NetworkNodesIcon,
   SeedOfLifeIcon,
@@ -69,10 +69,10 @@ const categoryConfig: Record<
 };
 
 export default function ForumTab({ setActiveTab }: ForumTabProps) {
+  const { isAuthenticated } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<ForumCategory | 'all'>('all');
   const [threads, setThreads] = useState<ForumThread[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [stats, setStats] = useState<{
     totalThreads: number;
     totalPosts: number;
@@ -80,15 +80,6 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   } | null>(null);
   const [showCreateWizard, setShowCreateWizard] = useState(false);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
-
-  // Check authentication
-  useEffect(() => {
-    const checkAuth = async () => {
-      const user = await getCurrentUser();
-      setIsAuthenticated(!!user);
-    };
-    checkAuth();
-  }, []);
 
   // Load threads
   useEffect(() => {

@@ -42,6 +42,15 @@
 **Solution**: Updated `.env` with latest valid Supabase anon key
 - Verified: Cleanup script now runs and shows actual database counts ✅
 
+#### 🔐 Issue #3: Forum Auth State Not Reactive (FIXED)
+**Problem**: Signed-in users saw "Sign in to start discussions" message even after authenticating
+**Root Cause**: ForumTab was using one-time `getCurrentUser()` check on mount, not listening to auth changes
+**Solution** (Commit `c50e5e9`):
+- Replaced async `getCurrentUser()` with `useAuth()` hook
+- Forum now has real-time auth state subscriptions
+- When user signs in/out, forum immediately updates
+- **Result**: ✅ Signed-in users now see "Start New Discussion" button
+
 #### ✅ Status Verified: AI Forum Settings
 - **AI Only Responds to User Posts** (Commit `91b1b50` enforces this)
   - Does NOT auto-post on thread creation
