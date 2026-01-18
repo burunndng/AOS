@@ -59,20 +59,37 @@ Format your response as JSON:
   try {
     const response = await callOpenRouterDeepSeek(prompt, 800);
 
-    // Parse JSON response
-    const jsonMatch = response.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error('No JSON found in response');
+    if (!response || !response.trim()) {
+      throw new Error('Empty response from AI');
     }
 
-    const parsed = JSON.parse(jsonMatch[0]);
+    // Try to parse JSON response
+    let parsed = null;
+    try {
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        parsed = JSON.parse(jsonMatch[0]);
+      }
+    } catch (parseErr) {
+      console.warn('[ForumBot] JSON parsing failed, using response as content:', parseErr);
+    }
+
+    // Return parsed JSON or fallback to treating response as content
+    if (parsed && parsed.title && parsed.content) {
+      return {
+        title: parsed.title,
+        content: parsed.content
+      };
+    }
+
+    // If no valid JSON, use response as content with auto-generated title
     return {
-      title: parsed.title || 'Integral Practice Reflection',
-      content: parsed.content || response
+      title: `Reflection on ${topic.substring(0, 50)}...`,
+      content: response.substring(0, 500)
     };
   } catch (error) {
     console.error('[ForumBot] Error generating post:', error);
-    // Fallback content
+    // Fallback content when AI call completely fails
     return {
       title: `Exploring: ${topic.substring(0, 60)}`,
       content: `I've been reflecting on ${topic.toLowerCase()}. What insights or experiences do you have with this practice? I'd love to hear how others approach this in their integral journey.`
