@@ -64,18 +64,26 @@
 - PostCard already shows author names correctly
 - **Result**: ✅ All forum items now display author usernames
 
-#### 🎬 Enhancement: Dynamic Forum Banner Video (ADDED)
-**Change** (Commit `e866f26`):
+#### 🎬 Enhancement: Dynamic Forum Banner Video (ADDED & ENHANCED)
+**Initial Implementation** (Commit `e866f26`):
 - Replaced static AVIF banner image with optimized video
 - Video URL: https://files.catbox.moe/ov3w6s.mp4
 - Performance optimized:
   * Muted autoplay (browser requirement + minimal CPU)
   * Continuous loop
   * Mobile-friendly (playsInline)
-  * Lazy loading
   * Same dimensions as original (max 480px width)
-- **Performance**: No freezing/lag expected - modern browsers handle muted auto-play efficiently
-- **Impact**: Forum banner now dynamic and visually engaging
+
+**Visual Enhancement** (Commit `572841e`):
+- ✅ **Autoplay confirmed** - Video auto-plays on page load (muted for browser compatibility)
+- ✅ **Edge blending** - Edges merge seamlessly with background:
+  * Rounded corners (24px border-radius)
+  * Radial gradient vignette overlay fades edges to stone-950 background
+  * Layered box-shadow for depth (outer + inset)
+  * Creates smooth visual transition with dark background
+- **Visual Polish**: Professional appearance with polished edges
+- **Performance**: No performance impact (GPU-accelerated effects)
+- **Impact**: Forum banner is now dynamic, auto-playing, and visually integrated
 
 #### ✅ Status Verified: AI Forum Settings
 - **AI Only Responds to User Posts** (Commit `91b1b50` enforces this)
