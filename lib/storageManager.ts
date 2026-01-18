@@ -232,7 +232,10 @@ export class StorageManager {
   ): boolean {
     try {
       // Enforce history array length caps (BEFORE validation)
-      const cappedValue = enforceHistoryMaxLength(key as string, value);
+      let cappedValue = enforceHistoryMaxLength(key as string, value);
+
+      // Migrate data structure (BEFORE validation)
+      cappedValue = migrateData(key as string, cappedValue);
 
       // Validate schema
       const schema = STORAGE_SCHEMAS[key];
