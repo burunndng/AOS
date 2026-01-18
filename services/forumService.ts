@@ -23,6 +23,64 @@ import {
 } from '../types';
 
 // ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+
+interface UserProfile {
+  id: string;
+  email?: string;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  created_at?: string;
+}
+
+/**
+ * Fetch user profiles for a list of user IDs with graceful RLS fallback
+ * @param userIds - Array of user IDs to fetch profiles for
+ * @returns Map of user_id -> profile data
+ */
+async function fetchUserProfiles(userIds: string[]): Promise<Map<string, UserProfile>> {
+  const profilesMap = new Map<string, UserProfile>();
+
+  if (userIds.length === 0) {
+    return profilesMap;
+  }
+
+  try {
+    const { data: profilesData, error: profilesError } = await supabase
+      .from('user_profiles')
+      .select('id, email, display_name, avatar_url, created_at')
+      .in('id', userIds);
+
+    if (!profilesError && profilesData) {
+      (profilesData as Array<any>).forEach((profile: any) => {
+        if (profile?.id) {
+          profilesMap.set(profile.id, profile as UserProfile);
+        }
+      });
+    } else {
+      console.warn('[forumService] Could not fetch user profiles (RLS):', profilesError);
+    }
+  } catch (err) {
+    console.warn('[forumService] Error fetching user profiles:', err);
+  }
+
+  return profilesMap;
+}
+
+/**
+ * Create placeholder author info for when profile fetch fails
+ */
+function createPlaceholderAuthor(userId: string): UserProfile {
+  return {
+    id: userId,
+    email: 'User',
+    display_name: null,
+    avatar_url: null,
+  };
+}
+
+// ============================================================================
 // THREAD OPERATIONS
 // ============================================================================
 
@@ -51,42 +109,20 @@ export const getThreads = async (
       .limit(params.limit || 20)
       .range(params.offset || 0, (params.offset || 0) + (params.limit || 20) - 1);
 
-    if (error) {
+    if (error || !data) {
       console.error('Error fetching threads:', error);
       return null;
     }
 
-    // Attempt to fetch author profiles (may fail due to RLS)
-    const userIds = [...new Set((data || []).map((thread: any) => thread.user_id))].filter(Boolean);
-
-    let profilesMap = new Map<string, any>();
-
-    if (userIds.length > 0) {
-      try {
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('user_profiles')
-          .select('id, email, display_name, avatar_url, created_at')
-          .in('id', userIds);
-
-        if (!profilesError && profilesData) {
-          profilesMap = new Map(profilesData.map((p: any) => [p.id, p]));
-        } else {
-          console.warn('[forumService] Could not fetch author profiles (RLS):', profilesError);
-        }
-      } catch (err) {
-        console.warn('[forumService] Error fetching author profiles:', err);
-      }
-    }
+    // Fetch author profiles with graceful RLS fallback
+    const threads = data as Array<{ user_id: string }>;
+    const userIds = [...new Set(threads.map((thread) => thread.user_id))].filter(Boolean) as string[];
+    const profilesMap = await fetchUserProfiles(userIds);
 
     // Attach author profiles with fallback to placeholder
-    const threadsWithAuthors = (data || []).map((thread: any) => ({
+    const threadsWithAuthors = data.map((thread) => ({
       ...thread,
-      author: profilesMap.get(thread.user_id) || {
-        id: thread.user_id,
-        email: 'User',
-        display_name: null,
-        avatar_url: null,
-      },
+      author: profilesMap.get(thread.user_id) || createPlaceholderAuthor(thread.user_id),
     }));
 
     return {
@@ -136,42 +172,20 @@ export const getThread = async (
       .order('created_at', { ascending: true })
       .limit(postsLimit);
 
-    if (postsError) {
+    if (postsError || !postsData) {
       console.error('Error fetching posts:', postsError);
       return threadData;
     }
 
-    // Attempt to fetch author profiles for posts (may fail due to RLS)
-    const userIds = [...new Set((postsData || []).map((post: any) => post.user_id))].filter(Boolean);
-
-    let profilesMap = new Map<string, any>();
-
-    if (userIds.length > 0) {
-      try {
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('user_profiles')
-          .select('id, email, display_name, avatar_url, created_at')
-          .in('id', userIds);
-
-        if (!profilesError && profilesData) {
-          profilesMap = new Map(profilesData.map((p: any) => [p.id, p]));
-        } else {
-          console.warn('[forumService] Could not fetch post author profiles (RLS):', profilesError);
-        }
-      } catch (err) {
-        console.warn('[forumService] Error fetching post author profiles:', err);
-      }
-    }
+    // Fetch author profiles for posts with graceful RLS fallback
+    const posts = postsData as Array<{ user_id: string }>;
+    const userIds = [...new Set(posts.map((post) => post.user_id))].filter(Boolean) as string[];
+    const profilesMap = await fetchUserProfiles(userIds);
 
     // Attach author profiles with fallback to placeholder
-    const postsWithAuthors = (postsData || []).map((post: any) => ({
+    const postsWithAuthors = posts.map((post) => ({
       ...post,
-      author: profilesMap.get(post.user_id) || {
-        id: post.user_id,
-        email: 'User',
-        display_name: null,
-        avatar_url: null,
-      },
+      author: profilesMap.get(post.user_id) || createPlaceholderAuthor(post.user_id),
     }));
 
     return {
