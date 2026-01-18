@@ -30,19 +30,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
   // Sync practice stack with Supabase in the background
   usePreferenceSync(userSession.userId, practiceStack, setPracticeStack);
 
-  // Initialize AI Coach bot metadata (runs once on app load)
-  // The backend API (/api/initialize-bot) handles the secret key securely
-  useEffect(() => {
-    const initializeBot = async () => {
-      const botUserId = import.meta.env.VITE_BOT_USER_ID;
-
-      if (botUserId) {
-        await initializeBotMetadata(botUserId);
-      }
-    };
-
-    initializeBot();
-  }, []); // Run only once on mount
+  // Initialize AI Coach bot metadata (DISABLED - no backend API in pure client-side app)
+  // Bot user is pre-configured in Supabase, no runtime initialization needed
+  // useEffect(() => {
+  //   const initializeBot = async () => {
+  //     const botUserId = import.meta.env.VITE_BOT_USER_ID;
+  //     if (botUserId) {
+  //       await initializeBotMetadata(botUserId);
+  //     }
+  //   };
+  //   initializeBot();
+  // }, []);
 
   return (
     <UserContext.Provider value={userSession}>

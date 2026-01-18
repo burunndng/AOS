@@ -56,11 +56,32 @@ export const getThreads = async (
       return null;
     }
 
-    // Attach minimal author info (user_id comes from forum_threads)
-    // Note: Profile fetching skipped due to RLS constraints on user_profiles
+    // Attempt to fetch author profiles (may fail due to RLS)
+    const userIds = [...new Set((data || []).map((thread: any) => thread.user_id))].filter(Boolean);
+
+    let profilesMap = new Map<string, any>();
+
+    if (userIds.length > 0) {
+      try {
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('user_profiles')
+          .select('id, email, display_name, avatar_url, created_at')
+          .in('id', userIds);
+
+        if (!profilesError && profilesData) {
+          profilesMap = new Map(profilesData.map((p: any) => [p.id, p]));
+        } else {
+          console.warn('[forumService] Could not fetch author profiles (RLS):', profilesError);
+        }
+      } catch (err) {
+        console.warn('[forumService] Error fetching author profiles:', err);
+      }
+    }
+
+    // Attach author profiles with fallback to placeholder
     const threadsWithAuthors = (data || []).map((thread: any) => ({
       ...thread,
-      author: {
+      author: profilesMap.get(thread.user_id) || {
         id: thread.user_id,
         email: 'User',
         display_name: null,
@@ -120,11 +141,32 @@ export const getThread = async (
       return threadData;
     }
 
-    // Attach minimal author info (user_id comes from forum_posts)
-    // Note: Profile fetching skipped due to RLS constraints on user_profiles
+    // Attempt to fetch author profiles for posts (may fail due to RLS)
+    const userIds = [...new Set((postsData || []).map((post: any) => post.user_id))].filter(Boolean);
+
+    let profilesMap = new Map<string, any>();
+
+    if (userIds.length > 0) {
+      try {
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('user_profiles')
+          .select('id, email, display_name, avatar_url, created_at')
+          .in('id', userIds);
+
+        if (!profilesError && profilesData) {
+          profilesMap = new Map(profilesData.map((p: any) => [p.id, p]));
+        } else {
+          console.warn('[forumService] Could not fetch post author profiles (RLS):', profilesError);
+        }
+      } catch (err) {
+        console.warn('[forumService] Error fetching post author profiles:', err);
+      }
+    }
+
+    // Attach author profiles with fallback to placeholder
     const postsWithAuthors = (postsData || []).map((post: any) => ({
       ...post,
-      author: {
+      author: profilesMap.get(post.user_id) || {
         id: post.user_id,
         email: 'User',
         display_name: null,
