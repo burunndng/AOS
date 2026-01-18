@@ -15,6 +15,7 @@ import {
   ForumThread,
   ForumPost,
   ForumThreadWithPosts,
+  ForumAuthor,
   CreateThreadInput,
   CreatePostInput,
   UpdatePostInput,
@@ -26,21 +27,13 @@ import {
 // HELPER FUNCTIONS
 // ============================================================================
 
-interface UserProfile {
-  id: string;
-  email?: string;
-  display_name?: string | null;
-  avatar_url?: string | null;
-  created_at?: string;
-}
-
 /**
  * Fetch user profiles for a list of user IDs with graceful RLS fallback
  * @param userIds - Array of user IDs to fetch profiles for
- * @returns Map of user_id -> profile data
+ * @returns Map of user_id -> ForumAuthor data
  */
-async function fetchUserProfiles(userIds: string[]): Promise<Map<string, UserProfile>> {
-  const profilesMap = new Map<string, UserProfile>();
+async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAuthor>> {
+  const profilesMap = new Map<string, ForumAuthor>();
 
   if (userIds.length === 0) {
     return profilesMap;
@@ -53,9 +46,9 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, UserPro
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
-      (profilesData as Array<any>).forEach((profile: any) => {
-        if (profile?.id) {
-          profilesMap.set(profile.id, profile as UserProfile);
+      (profilesData as ForumAuthor[]).forEach((profile) => {
+        if (profile.id) {
+          profilesMap.set(profile.id, profile);
         }
       });
     } else {
@@ -71,7 +64,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, UserPro
 /**
  * Create placeholder author info for when profile fetch fails
  */
-function createPlaceholderAuthor(userId: string): UserProfile {
+function createPlaceholderAuthor(userId: string): ForumAuthor {
   return {
     id: userId,
     email: 'User',
@@ -115,8 +108,7 @@ export const getThreads = async (
     }
 
     // Fetch author profiles with graceful RLS fallback
-    const threads = data as Array<{ user_id: string }>;
-    const userIds = [...new Set(threads.map((thread) => thread.user_id))].filter(Boolean) as string[];
+    const userIds = [...new Set(data.map((thread) => thread.user_id))].filter((id): id is string => !!id);
     const profilesMap = await fetchUserProfiles(userIds);
 
     // Attach author profiles with fallback to placeholder
@@ -177,9 +169,11 @@ export const getThread = async (
       return threadData;
     }
 
+    // Type guard for posts
+    const posts = postsData as ForumPost[];
+
     // Fetch author profiles for posts with graceful RLS fallback
-    const posts = postsData as Array<{ user_id: string }>;
-    const userIds = [...new Set(posts.map((post) => post.user_id))].filter(Boolean) as string[];
+    const userIds = [...new Set(posts.map((post) => post.user_id))].filter((id): id is string => !!id);
     const profilesMap = await fetchUserProfiles(userIds);
 
     // Attach author profiles with fallback to placeholder
