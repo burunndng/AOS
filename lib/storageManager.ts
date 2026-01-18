@@ -37,6 +37,27 @@ const HISTORY_KEYS = [
 ] as const;
 
 /**
+ * Migrate old data structure to new schema
+ * Handles backward compatibility for schema changes
+ */
+function migrateData(key: string, data: any): any {
+  // Migrate integratedInsights: ensure shadowWorkSessionsAddressed and relatedPracticeSessions are arrays
+  if (key === STORAGE_KEYS.INTEGRATED_INSIGHTS && Array.isArray(data)) {
+    return data.map((insight: any) => ({
+      ...insight,
+      shadowWorkSessionsAddressed: Array.isArray(insight.shadowWorkSessionsAddressed)
+        ? insight.shadowWorkSessionsAddressed
+        : [],
+      relatedPracticeSessions: Array.isArray(insight.relatedPracticeSessions)
+        ? insight.relatedPracticeSessions
+        : [],
+    }));
+  }
+
+  return data;
+}
+
+/**
  * Enforce maxLength caps on history arrays
  * Prevents unbounded growth of session histories
  * Keeps most recent N entries, removes oldest
@@ -157,9 +178,12 @@ export class StorageManager {
           return null; // For now, reject old versions
         }
 
+        // Migrate old data structure before validation
+        const migratedData = migrateData(key, parsed.data);
+
         // Validate schema
         const schema = STORAGE_SCHEMAS[key];
-        const result = schema.safeParse(parsed.data);
+        const result = schema.safeParse(migratedData);
         if (!result.success) {
           console.error(
             `[Storage] Schema validation failed for ${key}:`,
@@ -171,8 +195,11 @@ export class StorageManager {
         return result.data;
       } else {
         // Non-versioned data (legacy)
+        // Migrate old data structure before validation
+        const migratedData = migrateData(key, parsed);
+
         const schema = STORAGE_SCHEMAS[key];
-        const result = schema.safeParse(parsed);
+        const result = schema.safeParse(migratedData);
         if (!result.success) {
           console.error(
             `[Storage] Schema validation failed for ${key}:`,
