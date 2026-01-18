@@ -34,16 +34,15 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   // Get current user
   useEffect(() => {
     const loadUser = async () => {
+      let userId: string | null = null;
       try {
         const user = await getCurrentUser();
-        if (isMounted.current) {
-          setCurrentUserId(user?.id || null);
-        }
+        userId = user?.id || null;
       } catch (err) {
         console.warn('[ThreadView] Could not get current user:', err);
-        if (isMounted.current) {
-          setCurrentUserId(null);
-        }
+      }
+      if (isMounted.current) {
+        setCurrentUserId(userId);
       }
     };
     loadUser();
