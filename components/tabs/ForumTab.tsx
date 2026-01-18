@@ -128,18 +128,20 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-      {/* Forum Banner */}
+      {/* Forum Banner Video */}
       <div className="flex justify-center items-center w-full py-4 sm:py-6">
-        <img
-          src="https://files.catbox.moe/ksfaor.avif"
-          alt="Forum banner"
+        <video
+          src="https://files.catbox.moe/ov3w6s.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
           loading="lazy"
-          decoding="async"
           className="h-auto"
           style={{
             maxWidth: '480px',
-            imageRendering: 'crisp-edges',
             backfaceVisibility: 'hidden',
+            display: 'block',
           }}
         />
       </div>
