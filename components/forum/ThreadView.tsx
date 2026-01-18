@@ -182,18 +182,26 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           )}
 
           {/* Metadata */}
-          <div className="flex items-center gap-4 text-sm text-stone-500">
-            <div className="flex items-center gap-1">
-              <MessageCircle size={14} />
-              <span>{thread.reply_count} replies</span>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-4 text-sm text-stone-500">
+              <div className="flex items-center gap-1">
+                <MessageCircle size={14} />
+                <span>{thread.reply_count} replies</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Eye size={14} />
+                <span>{thread.view_count} views</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Clock size={14} />
+                <span>{formatTimeAgo(thread.created_at)}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <Eye size={14} />
-              <span>{thread.view_count} views</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock size={14} />
-              <span>{formatTimeAgo(thread.created_at)}</span>
+            {/* Author Info */}
+            <div className="text-xs text-stone-600">
+              Started by <span className="text-stone-400 font-medium">
+                {thread.author?.display_name || thread.author?.email?.split('@')[0] || 'Unknown'}
+              </span>
             </div>
           </div>
         </div>
