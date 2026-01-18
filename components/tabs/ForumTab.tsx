@@ -136,7 +136,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
           muted
           loop
           playsInline
-          className="w-full h-auto relative"
+          className="h-auto relative max-w-2xl"
           style={{
             backfaceVisibility: 'hidden',
             display: 'block',
