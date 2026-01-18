@@ -2717,6 +2717,18 @@ export interface ProtectedRouteProps {
 
 export type ForumCategory = 'practice-sharing' | 'insights' | 'questions' | 'community';
 
+/**
+ * Author information for forum threads and posts
+ * Single source of truth for author/user display data
+ */
+export interface ForumAuthor {
+  id: string;
+  email?: string;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  created_at?: string;
+}
+
 export interface ForumThread {
   id: string;
   user_id: string;
@@ -2729,13 +2741,7 @@ export interface ForumThread {
   reply_count: number;
   is_archived: boolean;
   is_pinned: boolean;
-  author?: {
-    id: string;
-    email?: string;
-    display_name?: string | null;
-    avatar_url?: string | null;
-    created_at?: string;
-  };
+  author?: ForumAuthor;
 }
 
 export interface ForumPost {
@@ -2748,13 +2754,7 @@ export interface ForumPost {
   is_edited: boolean;
   likes_count: number;
   is_deleted: boolean;
-  author?: {
-    id: string;
-    email?: string;
-    display_name?: string | null;
-    avatar_url?: string | null;
-    created_at?: string;
-  };
+  author?: ForumAuthor;
 }
 
 export interface ForumThreadWithPosts extends ForumThread {
