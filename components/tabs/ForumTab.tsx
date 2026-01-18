@@ -128,18 +128,20 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
-      {/* Forum Banner */}
+      {/* Forum Banner Video */}
       <div className="flex justify-center items-center w-full py-4 sm:py-6">
-        <img
-          src="https://files.catbox.moe/ksfaor.avif"
-          alt="Forum banner"
+        <video
+          src="https://files.catbox.moe/ov3w6s.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
           loading="lazy"
-          decoding="async"
           className="h-auto"
           style={{
             maxWidth: '480px',
-            imageRendering: 'crisp-edges',
             backfaceVisibility: 'hidden',
+            display: 'block',
           }}
         />
       </div>
@@ -326,21 +328,29 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                       )}
 
                       {/* Metadata */}
-                      <div className="flex items-center gap-4 text-xs text-stone-600">
-                        <span className={`font-medium ${categoryInfo.colorClass}`}>
-                          {categoryInfo.label}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <MessageCircle size={12} />
-                          <span>{thread.reply_count}</span>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-4 text-xs text-stone-600">
+                          <span className={`font-medium ${categoryInfo.colorClass}`}>
+                            {categoryInfo.label}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <MessageCircle size={12} />
+                            <span>{thread.reply_count}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Eye size={12} />
+                            <span>{thread.view_count}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock size={12} />
+                            <span>{formatTimeAgo(thread.created_at)}</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <Eye size={12} />
-                          <span>{thread.view_count}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Clock size={12} />
-                          <span>{formatTimeAgo(thread.created_at)}</span>
+                        {/* Author Name */}
+                        <div className="text-xs text-stone-500">
+                          by <span className="text-stone-400 font-medium">
+                            {thread.author?.display_name || thread.author?.email?.split('@')[0] || 'Unknown'}
+                          </span>
                         </div>
                       </div>
                     </div>

@@ -2732,10 +2732,9 @@ export interface ForumThread {
   author?: {
     id: string;
     email?: string;
-    user_metadata?: {
-      display_name?: string;
-      avatar_url?: string;
-    };
+    display_name?: string | null;
+    avatar_url?: string | null;
+    created_at?: string;
   };
 }
 
@@ -2752,10 +2751,9 @@ export interface ForumPost {
   author?: {
     id: string;
     email?: string;
-    user_metadata?: {
-      display_name?: string;
-      avatar_url?: string;
-    };
+    display_name?: string | null;
+    avatar_url?: string | null;
+    created_at?: string;
   };
 }
 
