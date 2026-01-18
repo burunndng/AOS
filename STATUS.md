@@ -1,11 +1,88 @@
 # Project Status Update
 
 **Date:** January 10, 2026 (Supabase Authentication Implementation)
-**Latest Focus:** Progressive Authentication with Supabase Auth (Jan 10, 2026)
+**Latest Focus:** Forum Error Fixes & Type Safety Improvements (Jan 18, 2026)
 
 ---
 
-## 🚀 CURRENT: Forum AI Settings & Content Library Expansion (Jan 17, 2026)
+## 🚀 CURRENT: Critical Vercel Preview Error Fixes + Type Safety Refactoring (Jan 18, 2026)
+
+### Forum Service Refactoring & Type Safety Improvements
+**Files Modified:** `services/forumService.ts`, `components/forum/ThreadView.tsx`, `contexts/UserContext.tsx`, `lib/storageManager.ts`, `services/forumBotService.ts`, `types.ts`, `components/tabs/ForumTab.tsx`
+
+#### 🔴 Critical Issues Fixed (Vercel Preview)
+
+**Issue #1: HTTP 400 Errors on Forum Posts Fetch**
+- **Problem**: User profiles batch fetch with `.in()` filter failing due to RLS constraints
+- **Solution** (Commit `90eabae`): Simplified to graceful fallback - attempt profile fetch, fall back to "User" placeholder on RLS error
+- **Result**: ✅ Forum displays without data fetching errors
+
+**Issue #2: AuthSessionMissingError**
+- **Problem**: ThreadView calling `getCurrentUser()` without error handling
+- **Solution** (Commit `90eabae`): Wrapped with try-catch, added isMounted check before setState
+- **Result**: ✅ Thread view loads without auth errors blocking display
+
+**Issue #3: Storage Validation Errors (integratedInsights)**
+- **Problem**: Old localStorage data had invalid structure (missing arrays)
+- **Solution** (Commit `c065c8f`): Added `migrateData()` function to convert invalid fields to empty arrays before validation
+- **Applied on both read and write** to catch legacy data everywhere
+- **Result**: ✅ Old data loads successfully instead of being rejected
+
+**Issue #4: Forum Bot Response Generation Failures**
+- **Problem**: Bot strict about JSON format, failed completely if AI returned plain text
+- **Solution** (Commit `90eabae`): Added fallback to accept plain text responses when JSON parsing fails
+- **Result**: ✅ Forum bot generates responses reliably even with unexpected AI formats
+
+**Issue #5: Legacy Bot Init API 500 Error**
+- **Problem**: Vercel app trying to call `/api/initialize-bot` endpoint that doesn't exist
+- **Solution** (Commit `c065c8f`): Removed dead useEffect calling non-existent API
+- **Result**: ✅ No more 500 errors on page load
+
+#### ✅ Gemini Code Review Feedback Applied
+
+**PR #1 Review - Functional Regression Fix** (Commit `6098ab2`):
+- ❌ Previous: Completely removed user profile fetching → all authors showed as "User"
+- ✅ Now: Try to fetch profiles, gracefully fall back only if RLS blocks
+- **Result**: Authenticated users see real names, unauthenticated see placeholder
+
+**PR #2 Review - Code Quality Improvements** (Commit `752d788`):
+- ✅ Removed commented-out bot init code from UserContext.tsx
+- ✅ Refactored ThreadView to eliminate duplicate isMounted checks
+- ✅ Single state update point for cleaner code
+
+**PR #3 Review - Type Safety & DRY Principle** (Commit `eaf7a67`):
+- ✅ **Centralized ForumAuthor Type**: Created `ForumAuthor` interface in `types.ts` - single source of truth
+- ✅ **Extracted Duplicate Logic**: Created `fetchUserProfiles()` helper function used by both `getThreads` and `getThread`
+- ✅ **Improved Type Guards**: Replaced `filter(Boolean) as string[]` with `.filter((id): id is string => !!id)` - type predicates are safer
+- ✅ **Removed Unsafe `any` Types**: Used explicit `ForumAuthor[]` casting instead of `Array<any>`
+
+**PR #4 Review - Thread Author Consistency** (Commit `78d1b9a`):
+- ✅ **Fixed**: `getThread` now fetches author profiles for the thread itself, not just posts
+- ✅ **Consistency**: Both `getThreads` and `getThread` now display author names
+- **Result**: Thread author no longer shows as "Unknown"
+
+#### 🎨 UI Adjustment
+- **Forum Video Sizing** (Commit `74729d8`): Changed from `w-full` to `max-w-2xl` to keep video at original size instead of full width
+
+#### 📊 Summary of Commits
+1. `90eabae` - fix: Resolve critical Vercel preview errors
+2. `c065c8f` - fix: Apply storage migration on write and disable legacy bot init API
+3. `6098ab2` - fix: Restore user profile fetching with graceful RLS fallback
+4. `752d788` - fix: Restore user profile fetching (type fixes)
+5. `eaf7a67` - refactor: Improve type safety and centralize ForumAuthor type
+6. `78d1b9a` - fix: Include thread author in getThread profile fetching for consistency
+7. `74729d8` - style: Constrain forum video to max-width instead of full width
+
+#### ✨ Impact
+- **Type Safety**: Eliminated `any` types, added type predicates, centralized author type definition
+- **Code Quality**: Reduced duplication (DRY), cleaner error handling, removed dead code
+- **User Experience**: Forum displays with author names, no random errors on Vercel preview
+- **Performance**: Single batch query per page load instead of N+1 queries
+- **Maintainability**: All Gemini feedback addressed, types are source of truth
+
+---
+
+## 🚀 PREVIOUS: Forum AI Settings & Content Library Expansion (Jan 17, 2026)
 
 ### Forum AI Audit + Emergency Post Display Fix + Audio/Mind Tools Expansion
 **Files Modified:** `services/forumService.ts`, `components/forum/PostCard.tsx`, `components/tabs/MindToolsTab.tsx`, `data/healingAudios.ts`, `.env`
