@@ -169,11 +169,12 @@ export const getThread = async (
       return threadData;
     }
 
-    // Type guard for posts
+    // Type guard for posts and thread
     const posts = postsData as ForumPost[];
+    const thread = threadData as ForumThread;
 
-    // Fetch author profiles for posts with graceful RLS fallback
-    const userIds = [...new Set(posts.map((post) => post.user_id))].filter((id): id is string => !!id);
+    // Fetch author profiles for thread and posts with graceful RLS fallback
+    const userIds = [...new Set([thread.user_id, ...posts.map((post) => post.user_id)])].filter((id): id is string => !!id);
     const profilesMap = await fetchUserProfiles(userIds);
 
     // Attach author profiles with fallback to placeholder
@@ -183,7 +184,8 @@ export const getThread = async (
     }));
 
     return {
-      ...(threadData as ForumThread),
+      ...thread,
+      author: profilesMap.get(thread.user_id) || createPlaceholderAuthor(thread.user_id),
       posts: postsWithAuthors as ForumPost[],
     };
   } catch (err) {
