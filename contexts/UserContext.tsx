@@ -1,9 +1,8 @@
-import React, { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { useUserSession } from '../hooks/useUserSession';
 import { usePracticeContext } from './PracticeContext';
 import { usePreferenceSync } from '../hooks/usePreferenceSync';
 import { useAuth } from './AuthContext';
-import { initializeBotMetadata } from '../services/botSetupService';
 
 const UserContext = createContext<ReturnType<typeof useUserSession> | undefined>(undefined);
 
@@ -29,18 +28,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   // Sync practice stack with Supabase in the background
   usePreferenceSync(userSession.userId, practiceStack, setPracticeStack);
-
-  // Initialize AI Coach bot metadata (DISABLED - no backend API in pure client-side app)
-  // Bot user is pre-configured in Supabase, no runtime initialization needed
-  // useEffect(() => {
-  //   const initializeBot = async () => {
-  //     const botUserId = import.meta.env.VITE_BOT_USER_ID;
-  //     if (botUserId) {
-  //       await initializeBotMetadata(botUserId);
-  //     }
-  //   };
-  //   initializeBot();
-  // }, []);
 
   return (
     <UserContext.Provider value={userSession}>
