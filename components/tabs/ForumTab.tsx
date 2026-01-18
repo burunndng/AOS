@@ -124,35 +124,22 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   };
 
   return (
-    <div className="bg-stone-950 min-h-screen">
+    <div className="bg-black min-h-screen">
       {/* Ambient gradient overlay */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-black/0 to-black/0 pointer-events-none" />
 
       {/* Forum Banner Video */}
       <div className="flex justify-center items-center w-full py-4 sm:py-6 relative">
-        {/* Gradient vignette to blend edges with background */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle at center, transparent 0%, transparent 65%, rgba(12, 10, 9, 0.3) 85%, rgba(12, 10, 9, 0.8) 100%)',
-            maxWidth: '480px',
-            margin: '0 auto',
-            borderRadius: '24px',
-          }}
-        />
         <video
           src="https://files.catbox.moe/ov3w6s.mp4"
           autoPlay
           muted
           loop
           playsInline
-          className="h-auto relative"
+          className="w-full h-auto relative"
           style={{
-            maxWidth: '480px',
             backfaceVisibility: 'hidden',
             display: 'block',
-            borderRadius: '24px',
-            boxShadow: '0 0 40px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.2)',
           }}
         />
       </div>
