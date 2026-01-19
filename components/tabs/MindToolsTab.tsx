@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap } from 'lucide-react';
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap, Signpost } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -241,6 +241,13 @@ export default function MindToolsTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ToolCard
+            icon={<Signpost size={20} />}
+            title="Decision Wizard"
+            description="Navigate complex life decisions through structured reflection."
+            color="blue"
+            onStart={() => setActiveWizard('decision-wizard')}
+          />
           <ToolCard
             icon={<SearchCode size={20} />}
             title="Bias Finder"
