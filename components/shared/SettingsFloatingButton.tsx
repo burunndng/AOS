@@ -24,7 +24,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Settings Panel */}
             {isOpen && (
                 <div
-                    className="fixed bottom-32 left-4 right-4 z-50 lg:hidden p-4 rounded-2xl"
+                    className="fixed top-20 right-4 left-4 sm:bottom-32 sm:top-auto sm:left-4 sm:right-4 z-50 lg:hidden p-4 rounded-2xl"
                     style={{
                         background: 'linear-gradient(135deg, rgba(30, 30, 40, 0.98), rgba(20, 20, 30, 0.98))',
                         backdropFilter: 'blur(24px)',
@@ -133,7 +133,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Floating Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="fixed bottom-24 left-4 z-40 lg:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
+                className="fixed top-4 right-4 sm:top-auto sm:bottom-24 sm:right-auto sm:left-4 z-40 lg:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
                 style={{
                     background: isOpen
                         ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.9))'
