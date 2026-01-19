@@ -28,6 +28,7 @@ const InsightOuroborosVisualizer = lazy(() => import('./visualizations/InsightOu
 const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard.tsx'));
 const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCauseWizard.tsx'));
 const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWizard.tsx'));
+const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -388,6 +389,17 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
           onSave={handlers.handleSaveImmunityToChange}
+        />
+      );
+    case 'decision-wizard':
+      return (
+        <DecisionWizard
+          onClose={() => navigateBack()}
+          onSave={handlers.handleSaveDecisionSession}
+          session={drafts.draftDecision}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
         />
       );
     default:

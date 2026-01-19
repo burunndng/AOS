@@ -44,6 +44,7 @@ export function useWizardSessions(
   const [_draftAdaptiveCycle, setDraftAdaptiveCycle] = useLocalStorage<coreTypes.AdaptiveCycleSession | null>('draftAdaptiveCycle', null);
   const [draftBioenergetics, setDraftBioenergetics] = useLocalStorage<coreTypes.BioenergeneticsSession | null>('draftBioenergetics', null);
   const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
+  const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -74,6 +75,7 @@ export function useWizardSessions(
   const [meditationWizardHistory, setMeditationWizardHistory] = useLocalStorage<any[]>('meditationWizardHistory', []);
   const [immunityToChangeHistory, setImmunityToChangeHistory] = useLocalStorage<any[]>('aura-immunity-to-change-sessions', []);
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
+  const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
 
   // --- Initial Sync from Supabase ---
   useEffect(() => {
@@ -107,6 +109,7 @@ export function useWizardSessions(
         'meditation_finder': [meditationWizardHistory, setMeditationWizardHistory, 'meditationWizardHistory'],
         'immunity_to_change': [immunityToChangeHistory, setImmunityToChangeHistory, 'immunityToChangeHistory'],
         'context_ai_root_cause': [contextAIHistory, setContextAIHistory, 'contextAIHistory'],
+        'decision_wizard': [decisionWizardHistory, setDecisionWizardHistory, 'decisionWizardHistory'],
       };
 
       for (const [dbType, [localHistory, setter, name]] of Object.entries(typeMap)) {
@@ -1048,6 +1051,68 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights]);
 
+  const handleSaveDecisionSession = useCallback(async (session: coreTypes.DecisionSession) => {
+    // Store session in history
+    setDecisionWizardHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftDecision(null);
+    navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'decision_wizard',
+        content: session,
+        created_at: session.date
+      });
+    }
+
+    // Build report from session
+    const report = `# Decision Analysis: ${session.topic}
+
+## Motivations
+${session.selectedMotivations.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+## Challenges
+${session.selectedChallenges.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+## Advantages
+${session.selectedAdvantages.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+
+## Analysis
+${session.analysis ? `
+### Synthesis
+${session.analysis.synthesis}
+
+### Integral Framing
+${session.analysis.integralFraming}
+
+### Key Contemplations
+${session.analysis.contemplations.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+### Closing
+${session.analysis.closing}
+` : 'No analysis generated'}`;
+
+    const summary = session.analysis?.synthesis || `Decision analysis for: ${session.topic.substring(0, 60)}...`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Decision Wizard' as any,
+        sessionId: session.id,
+        sessionName: `Decision: ${session.topic.substring(0, 50)}...`,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Decision Wizard] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDecisionWizardHistory, setDraftDecision, setIntegratedInsights]);
+
   return {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
@@ -1056,7 +1121,8 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
       draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
-      setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation
+      setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
+      draftDecision, setDraftDecision
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -1064,7 +1130,7 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
       memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
-      planProgressByDay, bioenergeneticsHistory, meditationWizardHistory
+      planProgressByDay, bioenergeneticsHistory, meditationWizardHistory, decisionWizardHistory
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -1072,7 +1138,7 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
       setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
       setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
       setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
-      setIntegralBodyPlanHistory, setPlanProgressByDay
+      setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory
     },
     handlers: {
       handleSaveBiasSession,
@@ -1099,7 +1165,8 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
       handleSaveBioenergetics,
       handleSaveMeditationWizard,
       handleSaveImmunityToChange,
-      handleSaveContextAIRootCause
+      handleSaveContextAIRootCause,
+      handleSaveDecisionSession
     }
   };
 }

@@ -2420,6 +2420,42 @@ export interface SchemaSession {
 }
 
 /**
+ * Decision Wizard Session - structured reflection for complex life decisions
+ */
+export interface DecisionAnalysis {
+  synthesis: string;
+  integralFraming: string;
+  contemplations: string[];
+  closing: string;
+}
+
+export interface DecisionSession {
+  id: string;
+  date: string;
+  linkedInsightId?: string;
+
+  // Phase 1: Input
+  topic: string;
+
+  // Phase 2: Generated options (from LLM)
+  motivationsOptions: string[];
+  challengesOptions: string[];
+  advantagesOptions: string[];
+
+  // Phase 3: User selections (includes custom entries)
+  selectedMotivations: string[];
+  selectedChallenges: string[];
+  selectedAdvantages: string[];
+
+  // Phase 4: Analysis
+  analysis?: DecisionAnalysis;
+
+  // State machine
+  status: 'input' | 'generating' | 'quiz' | 'analyzing' | 'complete' | 'error';
+  error?: string;
+}
+
+/**
  * Question bank structure for structured assessments
  */
 export interface SchemaQuestionBank {
