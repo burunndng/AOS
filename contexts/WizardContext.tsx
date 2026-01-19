@@ -76,6 +76,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     setDraftBioenergetics: () => {},
     draftMeditation: null,
     setDraftMeditation: () => {},
+    draftDecision: null,
+    setDraftDecision: () => {},
   },
   // History arrays (empty)
   history: {
@@ -135,6 +137,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     setImmunityToChangeHistory: () => {},
     contextAIHistory: [],
     setContextAIHistory: () => {},
+    decisionWizardHistory: [],
+    setDecisionWizardHistory: () => {},
   },
   // Handlers (no-ops)
   handlers: {
@@ -163,6 +167,7 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     handleMeditationWizardSubmit: async () => {},
     handleImmunityToChangeSubmit: async () => {},
     handleContextAISubmit: async () => {},
+    handleSaveDecisionSession: async () => {},
   },
 } as any;
 
