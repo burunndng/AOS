@@ -46,7 +46,8 @@ interface InsightGenerationInput {
     | 'Context AI Root Cause'
     | 'Schema Detective'
     | 'Bioenergetics'
-    | 'Meditation Finder';
+    | 'Meditation Finder'
+    | 'Decision Wizard';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
