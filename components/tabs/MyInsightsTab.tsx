@@ -80,10 +80,20 @@ export default function MyInsightsTab({
   };
 
   const metrics = useMemo(() => {
-    const pending = [...tracking.values()].filter(t => t.status === 'pending').length;
-    const addressed = [...tracking.values()].filter(t => t.status === 'addressed').length;
+    // Count pending: insights without tracking records (default) OR explicit 'pending' status
+    const pending = visibleInsights.filter(insight => {
+      const track = tracking.get(insight.id);
+      return !track || track.status === 'pending';
+    }).length;
+
+    // Count addressed: insights with 'addressed' status
+    const addressed = visibleInsights.filter(insight => {
+      const track = tracking.get(insight.id);
+      return track?.status === 'addressed';
+    }).length;
+
     return { pending, addressed };
-  }, [tracking]);
+  }, [visibleInsights, tracking]);
 
   if (isLoading) {
     return (
@@ -177,7 +187,9 @@ export default function MyInsightsTab({
                   <div className="flex flex-col gap-2 flex-shrink-0 min-w-fit">
                     {!isAddressed && (
                       <button
-                        onClick={() => handleMarkAddressed(insight.id)}
+                        onClick={async () => {
+                          await handleMarkAddressed(insight.id);
+                        }}
                         className="bg-green-700 hover:bg-green-600 text-green-50 text-sm px-3 py-1 rounded transition whitespace-nowrap flex items-center gap-1"
                         aria-label={`Mark ${insight.detectedPattern} as addressed`}
                       >
@@ -186,7 +198,9 @@ export default function MyInsightsTab({
                       </button>
                     )}
                     <button
-                      onClick={() => handleArchive(insight.id)}
+                      onClick={async () => {
+                        await handleArchive(insight.id);
+                      }}
                       className="bg-stone-700 hover:bg-stone-600 text-stone-200 text-sm px-3 py-1 rounded transition whitespace-nowrap flex items-center gap-1"
                       aria-label={`${isAddressed ? 'Delete' : 'Hide'} ${insight.detectedPattern}`}
                     >
