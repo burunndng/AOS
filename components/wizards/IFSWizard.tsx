@@ -174,16 +174,21 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const audioSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const nextStartTimeRef = useRef(0);
 
-  const handleSaveAndClose = (finalSession: IFSSession) => {
-    onSaveSession(finalSession);
-    if (finalSession.linkedInsightId) {
-      // FIX: Corrected property name from `linkedInsight` to `linkedInsightId`.
-      markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
-    }
-    onClose(null); // Clear draft after saving
+  const handleSaveAndClose = async (finalSession: IFSSession) => {
+    setIsSaving(true);
+    try {
+      onSaveSession(finalSession);
+      if (finalSession.linkedInsightId) {
+        // FIX: Corrected property name from `linkedInsight` to `linkedInsightId`.
+        markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
+      }
 
-    // RAG: Generate insights and sync session
-    handleCompleteWithRAG(finalSession);
+      // RAG: Generate insights and sync session (await to ensure completion)
+      await handleCompleteWithRAG(finalSession);
+    } finally {
+      setIsSaving(false);
+      onClose(null); // Clear draft after saving
+    }
   };
 
   const handleCompleteWithRAG = async (finalSession: IFSSession) => {
@@ -579,10 +584,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     onClose(draftSession);
   };
 
-  const handleCloseAndSave = (finalSession: IFSSession) => {
+  const handleCloseAndSave = async (finalSession: IFSSession) => {
     // Cleanup TTS before saving and closing
     cleanupTTS();
-    handleSaveAndClose(finalSession);
+    await handleSaveAndClose(finalSession);
   };
 
   const getPartInfo = async () => {
@@ -918,8 +923,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               </button>
             )}
             {currentPhase === 'CLOSING' && summaryData && (
-              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
-                <Save size={16} /> Finish Session
+              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
+                <Save size={16} /> {isSaving ? 'Generating Insights...' : 'Finish Session'}
               </button>
             )}
           </div>
