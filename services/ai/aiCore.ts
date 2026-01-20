@@ -99,13 +99,13 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
 }
 
 /**
- * Helper function to call OpenRouter DeepSeek R1 Distill Qwen 32B
+ * Helper function to call OpenRouter DeepSeek v3.2
  * Used for automated forum posts and creative content generation
  */
 export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
     const response = await getOpenRouterClient().chat.completions.create({
-      model: 'deepseek/deepseek-r1-distill-qwen-32b',
+      model: 'deepseek/deepseek-v3.2',
       messages: [
         {
           role: 'user',

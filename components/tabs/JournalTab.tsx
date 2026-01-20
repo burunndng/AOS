@@ -66,6 +66,9 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
       case 'kegan-assessment':
         wizardName = 'kegan';
         break;
+      case 'belief-examination':
+        wizardName = 'examining-core-belief';
+        break;
       case 'role-alignment':
         wizardName = 'role-alignment';
         break;
@@ -95,6 +98,10 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
       case 'eight-zones':
         wizardName = 'eight-zones';
         break;
+      case 'urge-surfing':
+        // Route audio-based practice to Library for guided audio
+        setActiveTab('library');
+        return;
       default:
         // Practice doesn't have a wizard - open Browse tab with this practice highlighted (Route B)
         setHighlightPracticeId(practiceId);
