@@ -212,18 +212,20 @@ function AuraApp() {
   }, [handleTabChange, setSidebarOpen]);
 
   // Start automated forum bot when user is authenticated
+  // PAUSED: Forum bot disabled until further notice
   useEffect(() => {
     // Try to start bot immediately (will skip if not authenticated)
-    startForumBot();
+    // startForumBot();
+    console.log('[App] Forum bot is paused (disabled until further notice)');
 
     // Listen for auth state changes
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        console.log('[App] User signed in, starting forum bot...');
-        startForumBot();
+        console.log('[App] User signed in (forum bot is paused)');
+        // startForumBot();
       } else if (event === 'SIGNED_OUT') {
-        console.log('[App] User signed out, stopping forum bot...');
-        stopForumBot();
+        console.log('[App] User signed out');
+        // stopForumBot();
       }
     });
 
@@ -327,8 +329,6 @@ function AuraApp() {
               updatePlanStatus={() => { }}
               journeyProgress={{ visitedRegions: [], completedCards: [], earnedBadges: [] }}
               updateJourneyProgress={() => { }}
-              setHighlightPracticeId={() => { }}
-              setLinkedInsightIdForBrowse={() => { }}
               onStart321={onStart321}
               onResume321={onResume321}
               onStartIFS={onStartIFS}

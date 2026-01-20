@@ -29,6 +29,7 @@ const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard
 const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCauseWizard.tsx'));
 const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWizard.tsx'));
 const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
+const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -397,6 +398,17 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           onClose={() => navigateBack()}
           onSave={handlers.handleSaveDecisionSession}
           session={drafts.draftDecision}
+          userId={userId}
+          insightContext={insightContext}
+          markInsightAsAddressed={markInsightAsAddressed}
+        />
+      );
+    case 'examining-core-belief':
+      return (
+        <ExaminingCoreBeliefWizard
+          onClose={() => navigateBack()}
+          onSave={handlers.handleSaveExaminingCoreBelief}
+          session={drafts.draftExaminingCoreBelief}
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
