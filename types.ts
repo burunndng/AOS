@@ -18,6 +18,7 @@ export interface Practice {
   how: string[];
   imageUrl?: string;
   customizationQuestion?: string;
+  hidden?: boolean;
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
@@ -106,7 +107,6 @@ export type ActiveTab =
   | 'spirit-tools'
   | 'library'
   | 'outro'
-  | 'journal'
   | 'quiz'
   | 'journey'
   | 'print-report'
