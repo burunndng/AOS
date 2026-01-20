@@ -2455,6 +2455,39 @@ export interface DecisionSession {
   error?: string;
 }
 
+export interface ExaminingCoreBeliefSession {
+  id: string;
+  date: string;
+  linkedInsightId?: string;
+
+  // Step 1: Identify
+  triggerEmotion: string;
+  emotionIntensity: number;
+
+  // Step 2: Articulate Belief
+  beliefStatement: string;
+
+  // Step 3: Examine Evidence
+  evidenceFor: string[];
+  evidenceAgainst: string[];
+
+  // Step 4: Trace Origin
+  originStory: string;
+  isInheritedBelief: boolean;
+
+  // Step 5: Update Belief
+  newBelief: string;
+  newBeliefReasoning: string;
+
+  // Step 6: Test Plan
+  testPlan: string;
+  testDuration: string;
+
+  // Status
+  status: 'input' | 'examining' | 'analyzing' | 'complete' | 'error';
+  error?: string;
+}
+
 /**
  * Question bank structure for structured assessments
  */

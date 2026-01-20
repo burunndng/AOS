@@ -149,17 +149,10 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
       const filtered = modulePractices.filter(p =>
-
-
         !p.hidden && (
-
-        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-
-
-        p.description.toLowerCase().includes(searchTerm.toLowerCase())
+          p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          p.description.toLowerCase().includes(searchTerm.toLowerCase())
         )
-
-
       );
 
 
