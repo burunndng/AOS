@@ -335,7 +335,8 @@ export const practices: PracticesData = {
           '',
           '═══ TEST ═══',
           'Act AS IF the new belief were true for 24 hours.'
-        ]
+        ],
+        hidden: true
       },
       {
         id: 'bias-detective',
