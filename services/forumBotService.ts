@@ -1,7 +1,7 @@
 /**
  * Forum Bot Service
  *
- * Automated bot that posts to the forum periodically using DeepSeek R1 Distill Qwen 32B
+ * Automated bot that posts to the forum periodically using DeepSeek 3.2
  * Posts every 3 minutes with philosophical insights about integral practice
  */
 

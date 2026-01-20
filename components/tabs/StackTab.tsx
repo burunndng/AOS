@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
 // FIX: Correct import React, { useState } from 'react';
-import { AllPractice, ModuleKey, Practice } from '../../types.ts';
+import { AllPractice, ModuleKey, Practice, StarterStack } from '../../types.ts';
 import { modules, practices as corePractices } from '../../constants.ts';
-import { X, GripVertical, Edit2, Save, Plus, Sparkles, CheckCircle2, Trash2, MessageSquare } from 'lucide-react';
+import { X, GripVertical, Edit2, Save, Plus, Sparkles, CheckCircle2, Trash2, MessageSquare, CheckCircle } from 'lucide-react';
 
 interface StackItemProps {
   practice: AllPractice;
@@ -112,9 +112,11 @@ interface StackTabProps {
   updatePracticeNote: (practiceId: string, note: string) => void;
   openCustomPracticeModal: () => void;
   openGuidedPracticeGenerator: () => void;
+  starterStacks?: Record<string, StarterStack>;
+  applyStarterStack?: (practiceIds: string[]) => void;
 }
 
-export default function StackTab({ practiceStack, removeFromStack, practiceNotes, updatePracticeNote, openCustomPracticeModal, openGuidedPracticeGenerator }: StackTabProps) {
+export default function StackTab({ practiceStack, removeFromStack, practiceNotes, updatePracticeNote, openCustomPracticeModal, openGuidedPracticeGenerator, starterStacks = {}, applyStarterStack }: StackTabProps) {
 
   const findModuleKey = (practice: AllPractice): ModuleKey => {
     if ('isCustom' in practice && practice.isCustom) {
@@ -179,6 +181,42 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
           <h2 className="text-xl font-semibold font-mono text-slate-300">Your Stack is Empty</h2>
           <p className="text-slate-500 mt-2 max-w-sm">Start building your optimal practice ecology by browsing the library or generating a custom practice.</p>
         </div>
+      )}
+
+      {/* Starter Stacks Section */}
+      {Object.keys(starterStacks).length > 0 && (
+        <section className="mt-12 pt-8 border-t border-slate-800">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-6">Starter Stacks</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.values(starterStacks).map(stack => (
+              <div key={stack.name} className="bg-slate-800/50 border border-slate-800 rounded-lg p-5 flex flex-col card-luminous-hover hover:shadow-lg transition-all">
+                <h3 className="text-xl font-bold font-mono text-slate-100">{stack.name}</h3>
+                <p className="text-sm text-slate-400 mt-1">{stack.description}</p>
+                <p className="text-xs text-slate-500 mt-2">Difficulty: {stack.difficulty}</p>
+                <div className="mt-4 border-t border-slate-700/50 pt-3">
+                  <p className="text-sm font-semibold text-slate-300 mb-2">Includes:</p>
+                  <ul className="space-y-1">
+                    {stack.practices.map(pId => (
+                      <li key={pId} className="text-xs text-slate-400 flex items-center gap-2">
+                        <CheckCircle size={14} className="text-green-500 flex-shrink-0" /> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  onClick={() => {
+                    if (applyStarterStack) {
+                      applyStarterStack(stack.practices);
+                    }
+                  }}
+                  className="mt-5 bg-blue-600/80 hover:bg-blue-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition shadow-lg shadow-blue-900/20"
+                >
+                  Apply this Stack
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
