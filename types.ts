@@ -106,7 +106,6 @@ export type ActiveTab =
   | 'spirit-tools'
   | 'library'
   | 'outro'
-  | 'journal'
   | 'quiz'
   | 'journey'
   | 'print-report'

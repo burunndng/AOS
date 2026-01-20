@@ -327,8 +327,6 @@ function AuraApp() {
               updatePlanStatus={() => { }}
               journeyProgress={{ visitedRegions: [], completedCards: [], earnedBadges: [] }}
               updateJourneyProgress={() => { }}
-              setHighlightPracticeId={() => { }}
-              setLinkedInsightIdForBrowse={() => { }}
               onStart321={onStart321}
               onResume321={onResume321}
               onStartIFS={onStartIFS}
