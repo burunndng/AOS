@@ -18,6 +18,7 @@ export interface Practice {
   how: string[];
   imageUrl?: string;
   customizationQuestion?: string;
+  hidden?: boolean;
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
