@@ -45,6 +45,7 @@ export function useWizardSessions(
   const [draftBioenergetics, setDraftBioenergetics] = useLocalStorage<coreTypes.BioenergeneticsSession | null>('draftBioenergetics', null);
   const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
+  const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<any | null>('draftExaminingCoreBelief', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -76,6 +77,7 @@ export function useWizardSessions(
   const [immunityToChangeHistory, setImmunityToChangeHistory] = useLocalStorage<any[]>('aura-immunity-to-change-sessions', []);
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
   const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
+  const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<any[]>('examiningCoreBeliefHistory', []);
 
   // --- Initial Sync from Supabase ---
   useEffect(() => {
@@ -1113,6 +1115,26 @@ ${session.analysis.closing}
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDecisionWizardHistory, setDraftDecision, setIntegratedInsights]);
 
+  const handleSaveExaminingCoreBelief = useCallback(async (session: any, insight?: coreTypes.IntegratedInsight) => {
+    setExaminingCoreBeliefHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftExaminingCoreBelief(null);
+    navigateBack();
+
+    if (insight) {
+      setIntegratedInsights(prev => [...prev, insight]);
+    }
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'examining_core_belief',
+        content: session,
+        created_at: session.date
+      });
+    }
+  }, [userId, navigateBack, setExaminingCoreBeliefHistory, setDraftExaminingCoreBelief, setIntegratedInsights]);
+
   return {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
@@ -1122,7 +1144,7 @@ ${session.analysis.closing}
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
       setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
-      draftDecision, setDraftDecision
+      draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -1130,7 +1152,8 @@ ${session.analysis.closing}
       memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
-      planProgressByDay, bioenergeneticsHistory, meditationWizardHistory, decisionWizardHistory
+      planProgressByDay, bioenergeneticsHistory, meditationWizardHistory, decisionWizardHistory,
+      examiningCoreBeliefHistory
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -1138,7 +1161,7 @@ ${session.analysis.closing}
       setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
       setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
       setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
-      setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory
+      setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory
     },
     handlers: {
       handleSaveBiasSession,
@@ -1166,7 +1189,8 @@ ${session.analysis.closing}
       handleSaveMeditationWizard,
       handleSaveImmunityToChange,
       handleSaveContextAIRootCause,
-      handleSaveDecisionSession
+      handleSaveDecisionSession,
+      handleSaveExaminingCoreBelief
     }
   };
 }
