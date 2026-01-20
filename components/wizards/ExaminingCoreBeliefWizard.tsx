@@ -1,44 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, ChevronRight, ChevronLeft, CheckCircle2, AlertCircle, Lightbulb, Heart } from 'lucide-react';
-import { IntegratedInsight } from '../../types.ts';
-import { callGrokThenAIJson } from '../../services/aiService.ts';
+import { X, ChevronRight, ChevronLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { IntegratedInsight, ExaminingCoreBeliefSession } from '../../types.ts';
 
 // ============================================================
 // TYPES
 // ============================================================
-
-interface ExaminingCoreBeliefSession {
-  id: string;
-  date: string;
-  linkedInsightId?: string;
-
-  // Step 1: Identify
-  triggerEmotion: string;
-  emotionIntensity: number;
-
-  // Step 2: Articulate Belief
-  beliefStatement: string;
-
-  // Step 3: Examine Evidence
-  evidenceFor: string[];
-  evidenceAgainst: string[];
-
-  // Step 4: Trace Origin
-  originStory: string;
-  isInheritedBelief: boolean;
-
-  // Step 5: Update Belief
-  newBelief: string;
-  newfBeliefReasoning: string;
-
-  // Step 6: Test Plan
-  testPlan: string;
-  testDuration: string;
-
-  // Status
-  status: 'input' | 'examining' | 'analyzing' | 'complete' | 'error';
-  error?: string;
-}
 
 interface ExaminingCoreBeliefWizardProps {
   onClose: () => void;
@@ -78,7 +44,7 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
       originStory: '',
       isInheritedBelief: false,
       newBelief: '',
-      newfBeliefReasoning: '',
+      newBeliefReasoning: '',
       testPlan: '',
       testDuration: '24 hours',
       status: 'input',
@@ -294,8 +260,8 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
               className="w-full h-24 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
             />
             <textarea
-              value={session.newfBeliefReasoning}
-              onChange={e => setSession(prev => ({ ...prev, newfBeliefReasoning: e.target.value }))}
+              value={session.newBeliefReasoning}
+              onChange={e => setSession(prev => ({ ...prev, newBeliefReasoning: e.target.value }))}
               placeholder="Why does this new belief feel more true than the old one?"
               className="w-full h-20 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
             />
