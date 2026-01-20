@@ -32,8 +32,7 @@ export function isDeepSeekOrGrokModel(model: string): boolean {
   return (
     lowerModel.includes('deepseek') ||
     lowerModel.includes('grok') ||
-    lowerModel.includes('deepseek-v3') ||
-    lowerModel.includes('deepseek-r1')
+    lowerModel.includes('deepseek-v3')
   );
 }
 
