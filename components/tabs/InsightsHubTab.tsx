@@ -2,7 +2,6 @@ import React from 'react';
 import { ActiveTab } from '../../types.ts';
 import {
     QuaternityIcon,
-    AnkhIcon,
     EyeOfHorusIcon,
     SealedDocumentIcon,
 } from '../shared/SacredNavIcons';
@@ -19,14 +18,6 @@ const insightItems = [
         Icon: QuaternityIcon,
         color: 'from-purple-950 to-violet-900',
         glowColor: 'rgba(139, 92, 246, 0.3)',
-    },
-    {
-        id: 'journal',
-        label: 'Insight Journal',
-        description: 'Review insights from your practice',
-        Icon: AnkhIcon,
-        color: 'from-blue-950 to-indigo-900',
-        glowColor: 'rgba(99, 102, 241, 0.3)',
     },
     {
         id: 'recommendations',
@@ -65,7 +56,6 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                     const getModuleStyles = (id: string) => {
                         switch(id) {
                             case 'aqal': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
-                            case 'journal': return 'border-blue-500/30 bg-stone-950 text-blue-400 shadow-blue-900/20';
                             case 'recommendations': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
                             case 'print-report': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
                             default: return 'border-stone-700 bg-stone-950 text-stone-400';

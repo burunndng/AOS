@@ -27,7 +27,6 @@ const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
 const SpiritToolsTab = lazy(() => import('./tabs/SpiritToolsTab.tsx'));
 const LibraryTab = lazy(() => import('./tabs/LibraryTab.tsx'));
 const OutroTab = lazy(() => import('./tabs/OutroTab.tsx'));
-const JournalTab = lazy(() => import('./tabs/JournalTab.tsx'));
 const JourneyTab = lazy(() => import('./tabs/JourneyTab.tsx'));
 const PrintReportTab = lazy(() => import('./tabs/PrintReportTab.tsx'));
 const MyInsightsTab = lazy(() => import('./tabs/MyInsightsTab.tsx'));
@@ -113,9 +112,6 @@ interface TabRoutesProps {
   // Journey
   journeyProgress: any;
   updateJourneyProgress: (progress: any) => void;
-  // Journal
-  setHighlightPracticeId: (id: string | undefined) => void;
-  setLinkedInsightIdForBrowse: (id: string | undefined) => void;
 }
 
 export default function TabRoutes(props: TabRoutesProps) {
@@ -187,8 +183,6 @@ export default function TabRoutes(props: TabRoutesProps) {
     updatePlanStatus,
     journeyProgress,
     updateJourneyProgress,
-    setHighlightPracticeId,
-    setLinkedInsightIdForBrowse,
   } = props;
 
   switch (activeTab) {
@@ -197,7 +191,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     case 'practice-hub':
       return <PracticeHubTab setActiveTab={setActiveTab} />;
     case 'stack':
-      return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={openCustomPracticeModal} openGuidedPracticeGenerator={openGuidedPracticeGenerator} />;
+      return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={openCustomPracticeModal} openGuidedPracticeGenerator={openGuidedPracticeGenerator} starterStacks={starterStacks} applyStarterStack={applyStarterStack} />;
     case 'browse':
       return <BrowseTab practiceStack={practiceStack} addToStack={addToStack} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} highlightPracticeId={highlightPracticeId} linkedInsightId={linkedInsightIdForBrowse} markInsightAsAddressedByPractice={markInsightAsAddressedByPractice} attachmentAssessment={attachmentAssessmentHistory.length > 0 ? attachmentAssessmentHistory[attachmentAssessmentHistory.length - 1] : undefined} />;
     case 'tracker':
@@ -242,8 +236,6 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <LibraryTab />;
     case 'outro':
       return <OutroTab />;
-    case 'journal':
-      return <JournalTab integratedInsights={integratedInsights} setActiveWizard={setActiveWizardAndLink} setActiveTab={setActiveTab} setHighlightPracticeId={setHighlightPracticeId} setLinkedInsightIdForBrowse={setLinkedInsightIdForBrowse} />;
     case 'quiz':
       return <ILPGraphQuiz />;
     case 'journey':
