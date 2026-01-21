@@ -212,20 +212,26 @@ function AuraApp() {
   }, [handleTabChange, setSidebarOpen]);
 
   // Start automated forum bot when user is authenticated
-  // PAUSED: Forum bot disabled until further notice
+  // Feature flag: VITE_ENABLE_FORUM_BOT (defaults to false)
+  const forumBotEnabled = import.meta.env.VITE_ENABLE_FORUM_BOT === 'true';
+
   useEffect(() => {
+    if (!forumBotEnabled) {
+      console.log('[App] Forum bot is disabled (VITE_ENABLE_FORUM_BOT=false)');
+      return;
+    }
+
     // Try to start bot immediately (will skip if not authenticated)
-    // startForumBot();
-    console.log('[App] Forum bot is paused (disabled until further notice)');
+    startForumBot();
 
     // Listen for auth state changes
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        console.log('[App] User signed in (forum bot is paused)');
-        // startForumBot();
+        console.log('[App] User signed in, starting forum bot...');
+        startForumBot();
       } else if (event === 'SIGNED_OUT') {
-        console.log('[App] User signed out');
-        // stopForumBot();
+        console.log('[App] User signed out, stopping forum bot...');
+        stopForumBot();
       }
     });
 
@@ -233,7 +239,7 @@ function AuraApp() {
       stopForumBot();
       authListener?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [forumBotEnabled]);
 
   // ... (Rest of JSX is mostly same, just ensuring variables are available)
   return (
