@@ -45,7 +45,7 @@ export function useWizardSessions(
   const [draftBioenergetics, setDraftBioenergetics] = useLocalStorage<coreTypes.BioenergeneticsSession | null>('draftBioenergetics', null);
   const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
-  const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<any | null>('draftExaminingCoreBelief', null);
+  const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -77,7 +77,7 @@ export function useWizardSessions(
   const [immunityToChangeHistory, setImmunityToChangeHistory] = useLocalStorage<any[]>('aura-immunity-to-change-sessions', []);
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
   const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
-  const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<any[]>('examiningCoreBeliefHistory', []);
+  const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession[]>('examiningCoreBeliefHistory', []);
 
   // --- Initial Sync from Supabase ---
   useEffect(() => {
@@ -1115,7 +1115,7 @@ ${session.analysis.closing}
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDecisionWizardHistory, setDraftDecision, setIntegratedInsights]);
 
-  const handleSaveExaminingCoreBelief = useCallback(async (session: any, insight?: coreTypes.IntegratedInsight) => {
+  const handleSaveExaminingCoreBelief = useCallback(async (session: coreTypes.ExaminingCoreBeliefSession, insight?: coreTypes.IntegratedInsight) => {
     setExaminingCoreBeliefHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftExaminingCoreBelief(null);
     navigateBack();
