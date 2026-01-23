@@ -1,6 +1,6 @@
 /**
  * Schema Reflection Service
- * Handles LLM question generation and session persistence
+ * Handles LLM question generation, analysis, and session persistence
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -14,6 +14,30 @@ export interface SchemaResonance {
   resonance_rating: 1 | 2 | 3 | 4 | 5;
 }
 
+export interface QuestionResponse {
+  questionId: string;
+  question: string;
+  response: string;
+  category?: string;
+  timestamp?: string;
+}
+
+export interface AIAnalysisResult {
+  key_themes: string[];
+  severity_assessment: string;
+  protective_strategies: string[];
+  comparison_to_typical: string;
+  personalized_recommendations: string[];
+  raw_analysis: string;
+  generated_at: string;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+}
+
 export interface SchemaReflectionSession {
   id: string;
   explored_schemas: SchemaResonance[];
@@ -22,6 +46,10 @@ export interface SchemaReflectionSession {
   reflection_text: string;
   completed: boolean;
   created_at: string;
+  // New optional fields for enhanced assessment
+  reflection_responses?: QuestionResponse[];
+  ai_analysis?: AIAnalysisResult;
+  chat_history?: ChatMessage[];
 }
 
 /**
@@ -114,6 +142,361 @@ function parseQuestions(response: string): string[] {
 }
 
 /**
+ * Generate 18 structured questions across 6 categories for schema reflection
+ * Falls back to static questions if LLM fails
+ */
+export async function generateStructuredQuestions(
+  schema_id: string,
+  schema_name: string,
+  schema_description: string,
+  common_origins: string,
+  example_manifestations: string[]
+): Promise<QuestionResponse[]> {
+  // Static fallback questions organized by category
+  const staticQuestions: QuestionResponse[] = [
+    // Origins & Development (4)
+    { questionId: 'origins-1', question: 'When did you first notice this pattern showing up in your life?', category: 'Origins & Development', response: '' },
+    { questionId: 'origins-2', question: 'What experiences or relationships from your early life might have shaped this pattern?', category: 'Origins & Development', response: '' },
+    { questionId: 'origins-3', question: 'How did this pattern help or protect you at some point?', category: 'Origins & Development', response: '' },
+    { questionId: 'origins-4', question: 'What beliefs about yourself or the world does this pattern reflect?', category: 'Origins & Development', response: '' },
+    // How It Shows Up (5)
+    { questionId: 'shows-up-1', question: 'What situations or people tend to trigger this pattern?', category: 'How It Shows Up', response: '' },
+    { questionId: 'shows-up-2', question: 'What thoughts run through your mind when this pattern activates?', category: 'How It Shows Up', response: '' },
+    { questionId: 'shows-up-3', question: 'What emotions accompany this pattern when it shows up?', category: 'How It Shows Up', response: '' },
+    { questionId: 'shows-up-4', question: 'What specific behaviors or actions do you find yourself doing?', category: 'How It Shows Up', response: '' },
+    { questionId: 'shows-up-5', question: 'How does this pattern typically end—what usually breaks it?', category: 'How It Shows Up', response: '' },
+    // Impact on Life (4)
+    { questionId: 'impact-1', question: 'What opportunities or experiences have you missed because of this pattern?', category: 'Impact on Life', response: '' },
+    { questionId: 'impact-2', question: 'How has this pattern affected your relationships and connections with others?', category: 'Impact on Life', response: '' },
+    { questionId: 'impact-3', question: 'What would be different in your life if this pattern wasn\'t present?', category: 'Impact on Life', response: '' },
+    { questionId: 'impact-4', question: 'How do you feel about yourself when this pattern is active?', category: 'Impact on Life', response: '' },
+    // Coping Strategies (2)
+    { questionId: 'coping-1', question: 'What have you already tried to manage or change this pattern?', category: 'Coping Strategies', response: '' },
+    { questionId: 'coping-2', question: 'What helps you feel safer or calmer when this pattern is triggered?', category: 'Coping Strategies', response: '' },
+    // Self-Awareness (2)
+    { questionId: 'awareness-1', question: 'How much control do you feel you have over this pattern in the moment?', category: 'Self-Awareness', response: '' },
+    { questionId: 'awareness-2', question: 'What would help you notice and recognize this pattern earlier when it\'s starting?', category: 'Self-Awareness', response: '' },
+    // Moving Forward (1)
+    { questionId: 'forward-1', question: 'If this pattern began to soften or change, what would become possible for you?', category: 'Moving Forward', response: '' }
+  ];
+
+  try {
+    const prompt = `You are a compassionate Schema Therapy expert. Generate 18 detailed, experience-focused reflection questions across 6 categories to deeply understand someone's relationship with the "${schema_name}" schema.
+
+Schema: ${schema_name}
+Description: ${schema_description}
+Common Origins: ${common_origins}
+Example Manifestations: ${example_manifestations.join(', ')}
+
+Return a JSON array with exactly 18 questions. Each item must have:
+- questionId (string, format: "category-number", e.g., "origins-1")
+- question (string, warm and specific to this schema)
+- category (string, one of: Origins & Development, How It Shows Up, Impact on Life, Coping Strategies, Self-Awareness, Moving Forward)
+
+Organize as:
+- Origins & Development: 4 questions
+- How It Shows Up: 5 questions
+- Impact on Life: 4 questions
+- Coping Strategies: 2 questions
+- Self-Awareness: 2 questions
+- Moving Forward: 1 question
+
+Make questions warm, non-clinical, experience-focused (not academic). Return ONLY valid JSON, no explanations.`;
+
+    // Try Grok 4.1 first
+    try {
+      const response = await callOpenRouterGrokPrimary(prompt, 2500);
+      const parsed = parseStructuredQuestions(response);
+      if (parsed.length === 18) {
+        return parsed;
+      }
+    } catch (grokError) {
+      console.warn('[schemaReflectionService] Grok question generation failed:', grokError);
+    }
+
+    // Try Qwen fallback
+    try {
+      const response = await callOpenRouterQwenFallback(prompt, 2500);
+      const parsed = parseStructuredQuestions(response);
+      if (parsed.length === 18) {
+        return parsed;
+      }
+    } catch (qwenError) {
+      console.warn('[schemaReflectionService] Qwen question generation also failed:', qwenError);
+    }
+
+    // Return static fallback
+    console.warn('[schemaReflectionService] Both LLM models failed, returning static questions');
+    return staticQuestions;
+
+  } catch (error) {
+    console.error('[schemaReflectionService] Unexpected error generating questions:', error);
+    return staticQuestions;
+  }
+}
+
+/**
+ * Parse structured JSON questions response
+ */
+function parseStructuredQuestions(response: string): QuestionResponse[] {
+  try {
+    // Extract JSON from response
+    const jsonMatch = response.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) {
+      return [];
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.map(q => ({
+      questionId: q.questionId || '',
+      question: q.question || '',
+      response: '',
+      category: q.category || '',
+      timestamp: undefined
+    })).filter(q => q.questionId && q.question);
+  } catch (error) {
+    console.warn('[schemaReflectionService] Failed to parse structured questions:', error);
+    return [];
+  }
+}
+
+/**
+ * Analyze schema responses and generate AI insights
+ * Returns themes, severity, protective strategies, comparison, and recommendations
+ */
+export async function analyzeSchemaResponses(
+  schema: any, // SchemaDefinition
+  responses: QuestionResponse[],
+  resonance_rating: number
+): Promise<AIAnalysisResult> {
+  // Static fallback analysis
+  const staticAnalysis: AIAnalysisResult = {
+    key_themes: [
+      'Pattern awareness emerging',
+      'Protective origins identified',
+      'Life impact recognized'
+    ],
+    severity_assessment: 'Moderate - This pattern shows clear presence but with resilience factors present.',
+    protective_strategies: [
+      'Increase awareness through journaling when pattern activates',
+      'Practice self-compassion when noticing the pattern',
+      'Seek supportive relationships that help soften the pattern'
+    ],
+    comparison_to_typical: 'This pattern aligns with typical presentations but with unique personal expressions.',
+    personalized_recommendations: [
+      'Continue deepening awareness of when and how this pattern shows up',
+      'Explore origins with compassion, recognizing the adaptive purpose it once served',
+      'Consider working with a Schema Therapy-trained therapist for structured healing',
+      'Practice small experiments in responding differently when the pattern activates',
+      'Build a support system of understanding people who can offer perspective'
+    ],
+    raw_analysis: 'Your reflection reveals a pattern that developed as an adaptive response to early experiences. This pattern continues to shape your perceptions and behaviors, though with growing awareness comes the possibility of change.',
+    generated_at: new Date().toISOString()
+  };
+
+  try {
+    const responseSummary = responses
+      .map(r => `Q: ${r.question}\nA: ${r.response}`)
+      .join('\n\n');
+
+    const prompt = `You are a compassionate Schema Therapy expert conducting a clinical analysis.
+
+Schema: ${schema.plain_name}
+Resonance Rating: ${resonance_rating}/5
+
+Response Summary:
+${responseSummary}
+
+Provide a structured JSON analysis with:
+{
+  "key_themes": [3-5 recurring patterns as strings],
+  "severity_assessment": "Low/Moderate/Significant/Severe + 1-2 sentence explanation",
+  "protective_strategies": [3-5 coping mechanisms the person is already using],
+  "comparison_to_typical": "1-2 sentence comparison to typical manifestations",
+  "personalized_recommendations": [4-6 specific actionable steps],
+  "raw_analysis": "3-4 paragraph narrative synthesis of all responses"
+}
+
+Tone: Warm, validating, non-pathologizing. Root insights in evidence from responses.
+Return ONLY valid JSON, no explanations.`;
+
+    // Try Grok first
+    try {
+      const response = await callOpenRouterGrokPrimary(prompt, 2000);
+      const parsed = parseAnalysisResponse(response);
+      if (parsed.key_themes.length > 0) {
+        return parsed;
+      }
+    } catch (grokError) {
+      console.warn('[schemaReflectionService] Grok analysis failed:', grokError);
+    }
+
+    // Try Qwen fallback
+    try {
+      const response = await callOpenRouterQwenFallback(prompt, 2000);
+      const parsed = parseAnalysisResponse(response);
+      if (parsed.key_themes.length > 0) {
+        return parsed;
+      }
+    } catch (qwenError) {
+      console.warn('[schemaReflectionService] Qwen analysis also failed:', qwenError);
+    }
+
+    console.warn('[schemaReflectionService] Both LLM models failed, returning static analysis');
+    return staticAnalysis;
+
+  } catch (error) {
+    console.error('[schemaReflectionService] Unexpected error analyzing responses:', error);
+    return staticAnalysis;
+  }
+}
+
+/**
+ * Parse analysis response
+ */
+function parseAnalysisResponse(response: string): AIAnalysisResult {
+  const defaultResult: AIAnalysisResult = {
+    key_themes: [],
+    severity_assessment: '',
+    protective_strategies: [],
+    comparison_to_typical: '',
+    personalized_recommendations: [],
+    raw_analysis: '',
+    generated_at: new Date().toISOString()
+  };
+
+  try {
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return defaultResult;
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      key_themes: Array.isArray(parsed.key_themes) ? parsed.key_themes : [],
+      severity_assessment: parsed.severity_assessment || '',
+      protective_strategies: Array.isArray(parsed.protective_strategies) ? parsed.protective_strategies : [],
+      comparison_to_typical: parsed.comparison_to_typical || '',
+      personalized_recommendations: Array.isArray(parsed.personalized_recommendations) ? parsed.personalized_recommendations : [],
+      raw_analysis: parsed.raw_analysis || '',
+      generated_at: new Date().toISOString()
+    };
+  } catch (error) {
+    console.warn('[schemaReflectionService] Failed to parse analysis response:', error);
+    return defaultResult;
+  }
+}
+
+/**
+ * Get AI response for schema exploration chat
+ */
+export async function getSchemaExplorationResponse(
+  chatHistory: ChatMessage[],
+  userMessage: string,
+  schema: any, // SchemaDefinition
+  analysis: AIAnalysisResult,
+  responses: QuestionResponse[]
+): Promise<{ message: string; suggestedQuestions?: string[] }> {
+  const staticResponse = {
+    message: 'Thank you for sharing that. This aspect of the pattern connects to what we\'ve explored—the way it shows up in your relationships and life. What feels most important to understand next?',
+    suggestedQuestions: [
+      'How might this pattern have protected you at some point?',
+      'What would change if this pattern began to soften?',
+      'What support would help you work with this pattern?'
+    ]
+  };
+
+  try {
+    const conversationContext = chatHistory
+      .map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`)
+      .join('\n');
+
+    const sampleResponses = responses
+      .slice(0, 3)
+      .map(r => `Q: ${r.question}\nA: ${r.response}`)
+      .join('\n\n');
+
+    const prompt = `You are a warm Schema Therapy-informed guide (not a treating therapist).
+
+Schema: ${schema.plain_name}
+Key Themes from Analysis: ${analysis.key_themes.join(', ')}
+
+Sample Responses from Assessment:
+${sampleResponses}
+
+Conversation History:
+${conversationContext}
+
+User's Latest Message: ${userMessage}
+
+Respond warmly with:
+1. Acknowledgment of what they shared
+2. Gentle psychoeducation or reframe (simple language)
+3. Curiosity or reflection (optional)
+4. 3 suggested follow-up questions
+
+Return JSON:
+{
+  "message": "Your response here (2-3 paragraphs, warm and conversational)",
+  "suggestedQuestions": ["Question 1?", "Question 2?", "Question 3?"]
+}
+
+Tone: Conversational, warm, curious. Avoid clinical jargon. Root suggestions in their responses.
+Return ONLY valid JSON.`;
+
+    // Try Grok first
+    try {
+      const response = await callOpenRouterGrokPrimary(prompt, 1500);
+      const parsed = parseChatResponse(response);
+      if (parsed.message) {
+        return parsed;
+      }
+    } catch (grokError) {
+      console.warn('[schemaReflectionService] Grok chat response failed:', grokError);
+    }
+
+    // Try Qwen fallback
+    try {
+      const response = await callOpenRouterQwenFallback(prompt, 1500);
+      const parsed = parseChatResponse(response);
+      if (parsed.message) {
+        return parsed;
+      }
+    } catch (qwenError) {
+      console.warn('[schemaReflectionService] Qwen chat response also failed:', qwenError);
+    }
+
+    console.warn('[schemaReflectionService] Both LLM models failed, returning static chat response');
+    return staticResponse;
+
+  } catch (error) {
+    console.error('[schemaReflectionService] Unexpected error getting chat response:', error);
+    return staticResponse;
+  }
+}
+
+/**
+ * Parse chat response
+ */
+function parseChatResponse(response: string): { message: string; suggestedQuestions?: string[] } {
+  try {
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return { message: '' };
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      message: parsed.message || '',
+      suggestedQuestions: Array.isArray(parsed.suggestedQuestions) ? parsed.suggestedQuestions : undefined
+    };
+  } catch (error) {
+    console.warn('[schemaReflectionService] Failed to parse chat response:', error);
+    return { message: '' };
+  }
+}
+
+/**
  * Save a schema reflection session to integrated_insights table
  * Handles both authenticated and anonymous users
  */
@@ -185,7 +568,7 @@ function buildSchemaReport(session: SchemaReflectionSession): string {
     })
     .join('\n');
 
-  return `## Schema Reflection Report
+  let reportContent = `## Schema Reflection Report
 
 **Primary Schema Explored:** ${schema.plain_name}
 
@@ -196,7 +579,36 @@ ${explored}
 ${session.reflection_prompts.map((q, i) => `${i + 1}. ${q}`).join('\n')}
 
 **Your Reflection:**
-${session.reflection_text || '(No reflection provided)'}
+${session.reflection_text || '(No reflection provided)'}`;
+
+  // Add AI Analysis if available
+  if (session.ai_analysis) {
+    reportContent += `
+
+---
+
+## AI Analysis Summary
+
+**Key Themes:**
+${session.ai_analysis.key_themes.map(t => `- ${t}`).join('\n')}
+
+**Severity Assessment:**
+${session.ai_analysis.severity_assessment}
+
+**Protective Strategies You're Using:**
+${session.ai_analysis.protective_strategies.map(s => `- ${s}`).join('\n')}
+
+**How This Compares to Typical Patterns:**
+${session.ai_analysis.comparison_to_typical}
+
+**Personalized Recommendations:**
+${session.ai_analysis.personalized_recommendations.map((r, i) => `${i + 1}. ${r}`).join('\n')}
+
+**Full Analysis:**
+${session.ai_analysis.raw_analysis}`;
+  }
+
+  reportContent += `
 
 ---
 
@@ -208,6 +620,8 @@ ${schema.common_origins}
 
 **Next Steps:**
 Consider exploring this pattern with a therapist or through continued self-reflection. Many schemas soften with awareness and compassionate attention.`;
+
+  return reportContent;
 }
 
 /**
