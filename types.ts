@@ -443,6 +443,7 @@ export interface IntegratedInsight {
   | 'Bioenergetics'
   | 'Context AI Root Cause'
   | 'Immunity to Change'
+  | 'Schema Reflection'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
