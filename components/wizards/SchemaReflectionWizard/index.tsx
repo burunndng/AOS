@@ -268,14 +268,18 @@ export default function SchemaReflectionWizard({
         />
       )}
 
-      {currentStep === 'reflection' && session && (
-        <SchemaReflection
-          schema={schemas.find(s => s.schema_id === session.primary_schema)!}
-          questions={reflectionQuestions}
-          reflectionText={reflectionText}
-          onReflectionChange={handleReflectionChange}
-        />
-      )}
+      {currentStep === 'reflection' && session && (() => {
+        const schema = schemas.find(s => s.schema_id === session.primary_schema);
+        if (!schema) return null;
+        return (
+          <SchemaReflection
+            schema={schema}
+            questions={reflectionQuestions}
+            reflectionText={reflectionText}
+            onReflectionChange={handleReflectionChange}
+          />
+        );
+      })()}
 
       {currentStep === 'summary' && session && (
         <SchemaSummary
