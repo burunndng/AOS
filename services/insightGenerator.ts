@@ -62,6 +62,19 @@ interface InsightGenerationInput {
   };
 }
 
+interface PracticeRecommendation {
+  practiceId: string;
+  practiceName: string;
+  rationale: string;
+  microHabit?: string;
+}
+
+interface ParsedInsightResponse {
+  pattern: string;
+  shadowWork: PracticeRecommendation[];
+  nextSteps: PracticeRecommendation[];
+}
+
 /**
  * Generate a comprehensive insight from any wizard session
  * Uses Grok 4.1 (primary) with AI fallback (Phase 2)
@@ -328,16 +341,12 @@ NEXT STEPS:
 function parseInsightResponse(
   response: string,
   availablePractices: Array<{ id: string; name: string }>
-): {
-  pattern: string;
-  shadowWork: Array<{ practiceId: string; practiceName: string; rationale: string }>;
-  nextSteps: Array<{ practiceId: string; practiceName: string; rationale: string }>;
-} {
+): ParsedInsightResponse {
   const sections = response.split('---');
 
   let pattern = 'No pattern detected';
-  let shadowWork: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
-  let nextSteps: Array<{ practiceId: string; practiceName: string; rationale: string }> = [];
+  let shadowWork: PracticeRecommendation[] = [];
+  let nextSteps: PracticeRecommendation[] = [];
 
   // Extract pattern
   if (sections[0]) {
@@ -366,8 +375,8 @@ function parseInsightResponse(
 function parsePracticeRecommendations(
   text: string,
   availablePractices: Array<{ id: string; name: string }>
-): Array<{ practiceId: string; practiceName: string; rationale: string; microHabit?: string }> {
-  const recommendations: Array<{ practiceId: string; practiceName: string; rationale: string; microHabit?: string }> = [];
+): PracticeRecommendation[] {
+  const recommendations: PracticeRecommendation[] = [];
 
   // Split by lines that start with - or •
   const lines = text.split('\n').filter((line) => /^[\s]*[-•]/.test(line));
