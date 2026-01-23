@@ -132,16 +132,17 @@ export default function SchemaChat({
           </button>
         </div>
 
-        {/* Suggested Questions (shown at start) */}
+        {/* Suggested Questions (shown at start) - Click to send */}
         {showSuggestions && (
           <div className="flex flex-wrap gap-2">
             {getRelevantSuggestions().map((suggestion, idx) => (
               <button
                 key={idx}
                 onClick={() => {
-                  setChatInput(suggestion);
+                  onSendMessage(suggestion);
                 }}
-                className="text-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-full text-slate-400 hover:text-amber-300 hover:border-amber-700/50 transition-colors"
+                disabled={isLoading}
+                className="text-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-full text-slate-400 hover:text-amber-300 hover:border-amber-700/50 hover:bg-slate-700/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {suggestion}
               </button>
