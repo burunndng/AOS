@@ -5,7 +5,6 @@
 
 import React, { useState } from 'react';
 import { SchemaDefinition } from './schemaContent';
-import { Loader } from 'lucide-react';
 
 interface SchemaReflectionProps {
   schema: SchemaDefinition;
