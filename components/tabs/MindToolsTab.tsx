@@ -150,6 +150,14 @@ export default function MindToolsTab({
             meta="45 mins • Jeffrey Young"
             onStart={() => setActiveWizard('schema-detective')}
           />
+
+          <AssessmentCard
+            icon={<Compass size={32} />}
+            title="Schema Reflection"
+            description="Explore emotional blueprints through curated schemas. Self-rate resonance and journal about patterns that shape your life."
+            meta="8-15 mins • Schema Therapy"
+            onStart={() => setActiveWizard('schema-reflection')}
+          />
         </div>
       </section>
 
