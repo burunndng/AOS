@@ -33,6 +33,12 @@ import { guidanceDatabaseService } from './guidanceDatabaseService';
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+interface WorkerAnalysisResult {
+  recurringThemes: string[];
+  crossPracticeConnections: string[];
+  contradictions: string[];
+}
+
 /**
  * Get cached guidance from Supabase
  */
@@ -355,9 +361,9 @@ Remember: Output ONLY valid JSON. No markdown code fences (\`\`\`json), no extra
 function buildUserPrompt(
   context: IntelligenceContext,
   userProfile?: UserProfile,
-  recurringThemes?: string[],
-  crossPracticeConnections?: string[],
-  contradictions?: string[]
+  recurringThemes: string[] = [],
+  crossPracticeConnections: string[] = [],
+  contradictions: string[] = []
 ): string {
   const parts: string[] = [];
 
@@ -508,13 +514,13 @@ function buildUserPrompt(
 }
 
 /**
- * Parse guidance response from GPT-OSS-120 (Pure JSON format)
+ * Parse guidance response from Grok (Pure JSON format)
  */
 function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generatedAt'> {
   try {
     // Clean the response - remove markdown fences if present
     let cleanedText = text.trim();
-    
+
     // Remove markdown code fences if the AI included them despite instructions
     const jsonMatch = cleanedText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
     if (jsonMatch) {
@@ -668,19 +674,19 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
  */
 function generateMarkdownFromJson(data: any): string {
   const parts: string[] = [];
-  
+
   parts.push('## Where You Are\n');
   parts.push(data.synthesis + '\n\n');
-  
+
   parts.push('## Primary Focus\n');
   parts.push(data.primaryFocus + '\n\n');
-  
+
   if (data.recommendations?.nextWizard) {
     parts.push('## Recommended Wizard\n');
     parts.push(`**${data.recommendations.nextWizard.name}**\n`);
     parts.push(`${data.recommendations.nextWizard.reason}\n\n`);
   }
-  
+
   parts.push('## How It All Connects\n');
   if (data.reasoning?.whatINoticed?.length > 0) {
     parts.push('### What I Noticed:\n');
@@ -692,12 +698,12 @@ function generateMarkdownFromJson(data: any): string {
     data.reasoning.howItConnects.forEach((item: string) => parts.push(`- ${item}\n`));
     parts.push('\n');
   }
-  
+
   if (data.cautions?.length > 0) {
     parts.push('## Cautions\n');
     data.cautions.forEach((caution: string) => parts.push(`- ${caution}\n`));
   }
-  
+
   return parts.join('');
 }
 

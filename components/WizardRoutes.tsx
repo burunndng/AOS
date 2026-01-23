@@ -30,6 +30,7 @@ const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCause
 const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWizard.tsx'));
 const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
 const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
+const SchemaReflectionWizard = lazy(() => import('./wizards/SchemaReflectionWizard/index.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -412,6 +413,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           userId={userId}
           insightContext={insightContext}
           markInsightAsAddressed={markInsightAsAddressed}
+        />
+      );
+    case 'schema-reflection':
+      return (
+        <SchemaReflectionWizard
+          onClose={() => navigateBack()}
+          userId={userId}
         />
       );
     default:
