@@ -29,14 +29,6 @@ function OctagonIcon() {
   );
 }
 
-function HexagonIcon() {
-  return (
-    <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M3 12l3-5.196V6.804L3 12m9-8v15m0-15l3-5.196h6l3 5.196v9.608L15 21.804H9L6 16.608V6.804m0 0l3 5.196h6l3-5.196" />
-    </svg>
-  );
-}
-
 function HexagonIconSimple() {
   return (
     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -6,7 +6,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from './ai/aiCore';
 import { supabase } from './supabaseClient';
-import { Database } from './database.types';
+import { Database, Json } from './database.types';
 import { schemas } from '../components/wizards/SchemaReflectionWizard/schemaContent';
 
 export interface SchemaResonance {
@@ -151,6 +151,8 @@ export async function saveSchemaReflectionSession(
       updated_at: new Date().toISOString()
     };
 
+    // Note: Supabase type generation sometimes doesn't match the actual API
+    // This is a known issue with Supabase-js types. The insight object is properly typed above.
     const { error } = await supabase
       .from('integrated_insights')
       .upsert(insight as any, { onConflict: 'id' });
@@ -223,7 +225,7 @@ function buildSchemaSummary(session: SchemaReflectionSession): string {
 /**
  * Build suggested next steps based on the session
  */
-function buildNextSteps(session: SchemaReflectionSession): Record<string, any> {
+function buildNextSteps(session: SchemaReflectionSession): Json {
   const schema = schemas.find(s => s.schema_id === session.primary_schema);
 
   return {
