@@ -102,6 +102,59 @@ export default function SchemaSummary({
         </div>
       )}
 
+      {/* AI Analysis Insights */}
+      {session.ai_analysis && (
+        <div className="space-y-4 bg-violet-950/20 border border-violet-900/30 rounded-lg p-4">
+          <h4 className="text-sm font-semibold text-violet-200 uppercase tracking-wider">
+            Key Insights from Your Responses
+          </h4>
+
+          {/* Key Themes */}
+          {session.ai_analysis.key_themes.length > 0 && (
+            <div>
+              <p className="text-xs text-violet-300 font-semibold mb-2">Themes That Emerged:</p>
+              <div className="space-y-1">
+                {session.ai_analysis.key_themes.slice(0, 3).map((theme, i) => (
+                  <div key={i} className="text-sm text-slate-300 flex gap-2">
+                    <span className="text-violet-400">◆</span>
+                    <span>{theme}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Severity Assessment */}
+          {session.ai_analysis.severity_assessment && (
+            <div>
+              <p className="text-xs text-violet-300 font-semibold mb-2">Severity:</p>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                {session.ai_analysis.severity_assessment}
+              </p>
+            </div>
+          )}
+
+          {/* Top Recommendations */}
+          {session.ai_analysis.personalized_recommendations.length > 0 && (
+            <div>
+              <p className="text-xs text-violet-300 font-semibold mb-2">What Might Help:</p>
+              <div className="space-y-1">
+                {session.ai_analysis.personalized_recommendations.slice(0, 3).map((rec, i) => (
+                  <div key={i} className="text-sm text-slate-300 flex gap-2">
+                    <span className="text-violet-400">{i + 1}.</span>
+                    <span>{rec}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500 italic">
+            Full analysis has been saved to your Insights for future reference.
+          </p>
+        </div>
+      )}
+
       {/* Next Steps */}
       <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
         <h4 className="text-sm font-semibold text-amber-200 mb-3">Suggested Next Steps</h4>
