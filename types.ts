@@ -113,6 +113,41 @@ export type ActiveTab =
   | 'sensemaking-lab'
   | 'forum';
 
+// ============================================================================
+// AXIS Types
+// ============================================================================
+
+export type AXISActivityType =
+  | 'ai-conversation'
+  | 'journal'
+  | 'therapy'
+  | 'difficult-conversation'
+  | 'meditation'
+  | 'other';
+
+export interface AXISAnchor {
+  content: string;
+  updatedAt: string;  // ISO timestamp
+}
+
+export interface AXISSession {
+  id: string;
+  activityType: AXISActivityType;
+  title: string;
+  intention: string;
+  successCriteria?: string;
+  status: 'active' | 'reflecting' | 'closed';
+  createdAt: string;
+  closedAt?: string;
+  insightId?: string;  // Links to IntegratedInsight after reflection saved
+}
+
+export interface AXISReflection {
+  salience: string;      // What stood out
+  delta?: string;         // What changed
+  residue?: string;       // What remains open
+}
+
 /**
  * Navigation stack entry for tracking user navigation history (Phase 3)
  * Enables back button functionality and context preservation across tabs and wizards
@@ -444,6 +479,7 @@ export interface IntegratedInsight {
   | 'Context AI Root Cause'
   | 'Immunity to Change'
   | 'Schema Reflection'
+  | 'AXIS'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -486,7 +522,7 @@ export interface IntegratedInsight {
 
   // Transparency & Lineage Tracking
   lineageId?: string; // Reference to synthesisLineageService lineage record
-  generatedBy?: 'grok' | 'gemini' | 'qwen'; // Which AI model generated this insight
+  generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user'; // Which AI model generated this insight, or user for AXIS
   confidenceScore?: number; // 0-1 confidence in the insight
 }
 
