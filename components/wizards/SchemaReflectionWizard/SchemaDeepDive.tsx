@@ -81,10 +81,10 @@ export default function SchemaDeepDive({
           How much does this resonate with you?
         </h4>
         <div className="flex items-center gap-3 justify-center">
-          {[1, 2, 3, 4, 5].map(rating => (
+          {([1, 2, 3, 4, 5] as const).map(rating => (
             <button
               key={rating}
-              onClick={() => handleRatingClick(rating as 1 | 2 | 3 | 4 | 5)}
+              onClick={() => handleRatingClick(rating)}
               className={`w-12 h-12 rounded-full transition-all transform hover:scale-110 active:scale-95 ${
                 current.resonance_rating >= rating
                   ? 'bg-amber-500 shadow-lg shadow-amber-500/30 text-slate-900 font-bold'
