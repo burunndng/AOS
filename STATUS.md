@@ -242,6 +242,62 @@ Saves to `integrated_insights` table:
 
 ---
 
+---
+
+## 📋 DOCUMENTED: Schema Explorer Wizard Specification (Jan 23, 2026)
+
+**Status:** Complete specification, ready for implementation in next session
+**Commit:** `9575e38` - "docs: Add Schema Explorer Wizard complete implementation spec"
+**File:** `SCHEMA_EXPLORER_WIZARD_SPEC.md` (563 lines)
+
+### What is Schema Explorer?
+A **discovery-focused wizard** that differs from Schema Reflection:
+- **Schema Reflection (built):** User browses 7 schemas → picks ones that resonate → journals
+- **Schema Explorer (documented):** User responds to 5-7 scenarios → system computes active schemas → surfaces results → optional deepening
+
+### Specification Includes
+
+✅ **Complete State Machine** (8 states, transitions documented)
+✅ **8-Step Flow** (Invitation → Scenarios → Reveal → DeepDive → Reflection → Reframe → Closing → Complete)
+✅ **Screen-by-Screen Specs** (All UI mocks with interaction details)
+✅ **Content Requirements:**
+   - 42 scenarios (4 domains: relationship, work, self, family, achievement)
+   - 7 schema definitions (parallel to Reflection Wizard)
+   - 21 awareness prompts (3 per schema)
+✅ **Data Model** (saves to integrated_insights, no new tables)
+✅ **Key Algorithms:**
+   - Signal computation (response weighting → schema strength)
+   - Scenario selection (avoids repeats, ensures domain variety)
+✅ **Component Structure** (8 files, 4,000 lines estimated)
+✅ **Effort Breakdown** (35 hours: 1 developer, 1 week + 1 day)
+✅ **Testing Checklist** (15+ test scenarios)
+✅ **Integration Points** (WizardRoutes, Intelligence Hub, localStorage)
+✅ **Future Enhancements** (pattern recognition, more scenarios, personalization)
+
+### Key Differences from Schema Reflection Wizard
+
+| Aspect | Schema Reflection | Schema Explorer |
+|--------|------------------|-----------------|
+| Discovery model | Browse-first (user picks) | Scenario-first (system suggests) |
+| Interaction | 5 steps, static | 8 steps, dynamic signals |
+| Content | 7 schemas, static | 42 scenarios, dynamic |
+| Signal source | Self-rated resonance | Response patterns |
+| Deepening | Journaling + static prompts | Journaling + LLM reflection + reframe |
+| Complexity | ~1,360 lines (built) | ~4,000 lines (documented) |
+
+### Ready for Next Session
+
+To implement Schema Explorer:
+1. Start with static content (42 scenarios, 8 hours)
+2. Build step components (6 hours)
+3. Implement signal computation (4 hours)
+4. Add LLM integration (3 hours)
+5. Test and refine (6 hours)
+
+See `SCHEMA_EXPLORER_WIZARD_SPEC.md` for all details.
+
+---
+
 ## Quick Wins Remaining
 
 #### Next Actions (Sessions 2-3)
@@ -250,6 +306,13 @@ Saves to `integrated_insights` table:
 3. Add localStorage quota checking
 4. Integrate Sentry for production error tracking
 5. Update all services to import from `/lib/systemPrompts.ts` instead of hardcoded prompts
+
+#### Future Feature Implementation
+- **Schema Explorer Wizard** (35 hours) - See `SCHEMA_EXPLORER_WIZARD_SPEC.md`
+  - 5-7 scenario-based discovery
+  - Dynamic schema signal computation
+  - Optional reflection + reframing
+  - Ready when Schema Reflection V1 metrics show demand
 
 ---
 
