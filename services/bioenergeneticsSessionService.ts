@@ -1,5 +1,12 @@
 import { BioenergeneticsSession } from '../types.ts';
 
+interface BioenergeneticsStats {
+  totalSessions: number;
+  totalMinutes: number;
+  favoritepractices: Array<{ name: string; count: number }>;
+  averageSudsReduction: number;
+}
+
 /**
  * Check if localStorage is available
  */
@@ -126,7 +133,7 @@ export function deleteBioenergeneticsSession(id: string): void {
 /**
  * Get session statistics for a user
  */
-export function getBioenergeneticsStats(userId: string) {
+export function getBioenergeneticsStats(userId: string): BioenergeneticsStats {
   const sessions = getBioenergeneticsSessionsByUser(userId);
 
   if (sessions.length === 0) {
