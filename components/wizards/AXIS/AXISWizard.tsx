@@ -19,7 +19,7 @@ import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
 
-// These are the lines that were red - fixed with proper spacing and termination
+// Logic steps for the wizard state machine
 type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
@@ -33,6 +33,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
   const [dismissedRPL, setDismissedRPL] = useState<string | null>(null);
 
+  // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
   const { 
     sessions = [], 
@@ -43,6 +44,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   
   const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
 
+  // Transition Handlers
   const handleStartFraming = () => {
     setCurrentStep('framing');
   };
@@ -95,8 +97,10 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
       <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         
+        {/* Accessible label for screen readers */}
         <h2 className="sr-only">AXIS Session Wizard</h2>
 
+        {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center">
@@ -112,7 +116,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
           </button>
         </div>
 
+        {/* View Container */}
         <div className="flex-1 overflow-y-auto p-6">
+          {/* Real-time Practice Lever (RPL) Banner */}
           {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
             <div className="mb-6">
               <AXISRPLBanner
