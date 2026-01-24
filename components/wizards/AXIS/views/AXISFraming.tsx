@@ -255,39 +255,42 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
           </div>
 
           {/* Q2: Challenge level */}
-          <div>
-            <label className="block text-sm font-semibold text-amber-200 mb-3">How hard should I be challenged?</label>
-            <div className="space-y-2">
+          <div className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-indigo-400 font-serif text-sm">◇</span>
+              <label className="text-sm font-semibold text-amber-200">How hard should I be challenged?</label>
+            </div>
+            <div className="space-y-2 ml-6">
               {[
                 'Be gentle — I\'m raw or new to this',
                 'Be direct — no sugarcoating',
                 'Push me hard — provoke, contradict, be ruthless',
               ].map((option) => (
-                <label key={option} className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="challengeLevel"
-                    value={option}
-                    checked={challengeLevel === option}
-                    onChange={(e) => {
-                      setChallengeLevel(e.target.value);
-                      setChallengeLevelOther('');
-                    }}
-                    className="w-4 h-4 text-amber-500"
-                  />
-                  <span className="text-sm text-slate-300 group-hover:text-slate-200">{option}</span>
+                <label
+                  key={option}
+                  className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                    challengeLevel === option
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                      : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                    challengeLevel === option ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                  }`} />
+                  <span className="text-sm leading-relaxed">{option}</span>
                 </label>
               ))}
-              <label className="flex items-center gap-3 cursor-pointer group">
-                <input
-                  type="radio"
-                  name="challengeLevel"
-                  value="Other"
-                  checked={challengeLevel === 'Other'}
-                  onChange={() => setChallengeLevel('Other')}
-                  className="w-4 h-4 text-amber-500"
-                />
-                <span className="text-sm text-slate-300">Other</span>
+              <label
+                className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                  challengeLevel === 'Other'
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                    : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                }`}
+              >
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                  challengeLevel === 'Other' ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                }`} />
+                <span className="text-sm">Other</span>
               </label>
               {challengeLevel === 'Other' && (
                 <input
@@ -295,46 +298,49 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                   value={challengeLevelOther}
                   onChange={(e) => setChallengeLevelOther(e.target.value)}
                   placeholder="Describe your preference..."
-                  className="w-full px-3 py-2 ml-7 bg-slate-900 border border-slate-700 rounded text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none"
+                  className="w-full px-3 py-2 ml-7 bg-slate-900/50 border border-amber-500/30 rounded-lg text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none animate-in fade-in"
                 />
               )}
             </div>
           </div>
 
           {/* Q3: Urgency */}
-          <div>
-            <label className="block text-sm font-semibold text-amber-200 mb-3">How urgent is this?</label>
-            <div className="space-y-2">
+          <div className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-indigo-400 font-serif text-sm">◇</span>
+              <label className="text-sm font-semibold text-amber-200">How urgent is this?</label>
+            </div>
+            <div className="space-y-2 ml-6">
               {[
                 'Just exploring — no timeline',
                 'Need clarity soon (days/weeks)',
                 'This is pressing — I\'m suffering',
               ].map((option) => (
-                <label key={option} className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="urgency"
-                    value={option}
-                    checked={urgency === option}
-                    onChange={(e) => {
-                      setUrgency(e.target.value);
-                      setUrgencyOther('');
-                    }}
-                    className="w-4 h-4 text-amber-500"
-                  />
-                  <span className="text-sm text-slate-300 group-hover:text-slate-200">{option}</span>
+                <label
+                  key={option}
+                  className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                    urgency === option
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                      : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                    urgency === option ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                  }`} />
+                  <span className="text-sm leading-relaxed">{option}</span>
                 </label>
               ))}
-              <label className="flex items-center gap-3 cursor-pointer group">
-                <input
-                  type="radio"
-                  name="urgency"
-                  value="Other"
-                  checked={urgency === 'Other'}
-                  onChange={() => setUrgency('Other')}
-                  className="w-4 h-4 text-amber-500"
-                />
-                <span className="text-sm text-slate-300">Other</span>
+              <label
+                className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                  urgency === 'Other'
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                    : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                }`}
+              >
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                  urgency === 'Other' ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                }`} />
+                <span className="text-sm">Other</span>
               </label>
               {urgency === 'Other' && (
                 <input
@@ -342,16 +348,20 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                   value={urgencyOther}
                   onChange={(e) => setUrgencyOther(e.target.value)}
                   placeholder="Describe the timeline..."
-                  className="w-full px-3 py-2 ml-7 bg-slate-900 border border-slate-700 rounded text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none"
+                  className="w-full px-3 py-2 ml-7 bg-slate-900/50 border border-amber-500/30 rounded-lg text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none animate-in fade-in"
                 />
               )}
             </div>
           </div>
 
           {/* Q4: Broader context (THE KILLER ONE WITH CONDITIONAL FOLLOW-UP) */}
-          <div className="pb-4 border-b border-slate-800">
-            <label className="block text-sm font-semibold text-amber-200 mb-3">Is there broader/historical context the AI should know?</label>
-            <div className="space-y-2">
+          <div className="space-y-3 pb-6 border-b border-amber-900/20">
+            <div className="flex items-baseline gap-2">
+              <span className="text-amber-400 font-serif text-sm">◆</span>
+              <label className="text-sm font-semibold text-amber-200">Is there broader/historical context the AI should know?</label>
+            </div>
+            <p className="text-xs text-slate-500 ml-6 italic">This is the magic one — helps us see the pattern's history</p>
+            <div className="space-y-2 ml-6">
               {[
                 { value: 'nothing', label: 'No — this issue stands alone' },
                 { value: 'childhood', label: 'Yes — childhood pattern / trauma' },
@@ -360,28 +370,31 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 { value: 'recent-event', label: 'Yes — recent major life event' },
                 { value: 'spiritual', label: 'Yes — spiritual / existential crisis' },
               ].map((option) => (
-                <label key={option.value} className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="broaderContext"
-                    value={option.value}
-                    checked={broaderContext === option.value}
-                    onChange={() => handleBroaderContextChange(option.value)}
-                    className="w-4 h-4 text-amber-500"
-                  />
-                  <span className="text-sm text-slate-300 group-hover:text-slate-200">{option.label}</span>
+                <label
+                  key={option.value}
+                  className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                    broaderContext === option.value
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                      : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                    broaderContext === option.value ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                  }`} />
+                  <span className="text-sm leading-relaxed">{option.label}</span>
                 </label>
               ))}
-              <label className="flex items-center gap-3 cursor-pointer group">
-                <input
-                  type="radio"
-                  name="broaderContext"
-                  value="Other"
-                  checked={broaderContext === 'Other'}
-                  onChange={() => handleBroaderContextChange('Other')}
-                  className="w-4 h-4 text-amber-500"
-                />
-                <span className="text-sm text-slate-300">Other</span>
+              <label
+                className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                  broaderContext === 'Other'
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                    : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                }`}
+              >
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                  broaderContext === 'Other' ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                }`} />
+                <span className="text-sm">Other</span>
               </label>
               {broaderContext === 'Other' && (
                 <input
@@ -389,36 +402,53 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                   value={broaderContextOther}
                   onChange={(e) => setBroaderContextOther(e.target.value)}
                   placeholder="Describe the context..."
-                  className="w-full px-3 py-2 ml-7 bg-slate-900 border border-slate-700 rounded text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none"
+                  className="w-full px-3 py-2 ml-7 bg-slate-900/50 border border-amber-500/30 rounded-lg text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none animate-in fade-in"
                 />
               )}
             </div>
 
             {/* Conditional follow-up — only appears when needed */}
             {followUpLabel && broaderContext !== 'nothing' && (
-              <div className="mt-4 p-4 bg-amber-500/5 border border-amber-500/20 rounded-lg animate-in slide-in-from-top-2">
-                <label className="block text-sm font-semibold text-amber-300 mb-2">{followUpLabel}</label>
+              <div className="mt-6 ml-6 p-5 bg-gradient-to-br from-amber-500/5 to-indigo-500/5 border-2 border-amber-500/30 rounded-xl animate-in slide-in-from-top-4 duration-500">
+                <div className="flex items-start gap-2 mb-3">
+                  <span className="text-amber-400 text-lg">↳</span>
+                  <label className="text-sm font-semibold text-amber-200">{followUpLabel}</label>
+                </div>
                 <textarea
                   placeholder="Keep it brief — 1-3 sentences is perfect"
                   value={broaderDetails}
                   onChange={(e) => setBroaderDetails(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none resize-none"
+                  className="w-full px-4 py-3 bg-slate-900/80 border border-amber-500/20 rounded-lg text-slate-100 text-sm placeholder-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 outline-none resize-none"
                 />
+                <p className="text-xs text-amber-400/60 mt-2 italic">This helps us understand the deeper pattern</p>
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Button */}
-      <button
-        onClick={handleContinue}
-        disabled={!canContinue}
-        className="w-full px-4 py-3 bg-amber-600 text-amber-50 rounded-lg hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium mt-4"
-      >
-        Continue
-      </button>
+      {/* Continue Button - Oracle Card Style */}
+      <div className="pt-6">
+        <button
+          onClick={handleContinue}
+          disabled={!canContinue}
+          className={`
+            w-full px-6 py-4 rounded-xl font-serif text-lg transition-all transform
+            ${canContinue
+              ? 'bg-gradient-to-r from-amber-600 to-amber-500 text-amber-50 hover:from-amber-500 hover:to-amber-400 shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-900/40 hover:scale-[1.02] active:scale-[0.99]'
+              : 'bg-slate-800 text-slate-600 cursor-not-allowed opacity-50'
+            }
+          `}
+        >
+          {canContinue ? 'Proceed to Context Package →' : 'Complete required fields above'}
+        </button>
+        {canContinue && (
+          <p className="text-xs text-slate-500 text-center mt-3 italic">
+            Next: Generate your AI conversation prompt
+          </p>
+        )}
+      </div>
     </div>
   );
 }
