@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 
+const MAX_ANCHOR_LENGTH = 500;
+
 interface AXISAnchorEditorProps {
   initialValue?: string;
   onSave: (content: string) => void;
@@ -16,9 +18,9 @@ export default function AXISAnchorEditor({
   onSave,
   isCreating,
 }: AXISAnchorEditorProps) {
-  const [content, setContent] = useState(initialValue);
+  const [content, setContent] = useState(initialValue.slice(0, MAX_ANCHOR_LENGTH));
 
-  const canSave = content.trim().length > 20;
+  const canSave = content.trim().length > 20 && content.length <= MAX_ANCHOR_LENGTH;
 
   return (
     <div className="space-y-4">
@@ -31,16 +33,22 @@ export default function AXISAnchorEditor({
         </p>
         <textarea
           value={content}
-          onChange={(e) => setContent(e.target.value)}
+          onChange={(e) => {
+            const newValue = e.target.value.slice(0, MAX_ANCHOR_LENGTH);
+            setContent(newValue);
+          }}
           placeholder="I'm a 34-year-old engineer navigating career transition. I value directness and dislike platitudes. Working on being less conflict-avoidant."
           rows={4}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
         />
-        {content.length > 0 && (
-          <p className="text-xs text-slate-500 mt-2">
-            {content.length} characters {content.length < 20 && '(minimum 20)'}
+        <div className="flex justify-between items-end mt-2">
+          <p className="text-xs text-slate-500">
+            {content.length} / {MAX_ANCHOR_LENGTH} characters
           </p>
-        )}
+          {content.length < 20 && content.length > 0 && (
+            <p className="text-xs text-amber-600">(minimum 20 characters)</p>
+          )}
+        </div>
       </div>
       <button
         onClick={() => onSave(content)}
