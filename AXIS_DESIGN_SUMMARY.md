@@ -20,7 +20,7 @@ This design audit proposes elevating AXIS to a **premium oracle interface** that
 
 ## Key Deliverables
 
-### 1. Color Palette: "Indigo Oracles"
+### 1. Color Palette: "Cyan Oracles"
 - **Primary**: Indigo (#4f46e5) - Sophisticated, oracle-like, distinct from cyan
 - **Secondary**: Indigo Light (#818cf8) - Luminous accents and glows
 - **Tertiary**: Violet (#7c3aed) - Complementary spiritual undertone
