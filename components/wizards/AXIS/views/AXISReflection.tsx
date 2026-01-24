@@ -3,8 +3,11 @@
  * Capture what stood out, what changed, what remains open
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { AXISSession, AXISReflection } from '../../../../types';
+
+const MAX_REFLECTION_LENGTH = 2000;
+const DRAFT_STORAGE_PREFIX = 'aura-AXIS-reflection-draft-';
 
 interface AXISReflectionProps {
   session: AXISSession;
@@ -16,11 +19,39 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
   const [salience, setSalience] = useState('');
   const [delta, setDelta] = useState('');
   const [residue, setResidue] = useState('');
+  const draftKey = `${DRAFT_STORAGE_PREFIX}${session.id}`;
+
+  // Load draft on mount
+  useEffect(() => {
+    const raw = localStorage.getItem(draftKey);
+    if (raw) {
+      try {
+        const draft = JSON.parse(raw);
+        setSalience(draft.salience);
+        setDelta(draft.delta);
+        setResidue(draft.residue);
+      } catch (e) {
+        console.error('[AXIS] Failed to load reflection draft:', e);
+      }
+    }
+  }, [draftKey]);
+
+  // Save draft on change
+  useEffect(() => {
+    const draft = { salience, delta, residue };
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch (e) {
+      console.error('[AXIS] Failed to save reflection draft:', e);
+    }
+  }, [salience, delta, residue, draftKey]);
 
   const canContinue = salience.trim().length > 0;
 
   const handleContinue = () => {
     if (canContinue) {
+      // Clear draft on success
+      localStorage.removeItem(draftKey);
       onComplete({
         salience: salience.trim(),
         delta: delta.trim() || undefined,
@@ -39,12 +70,15 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
 
       {/* What stood out */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          What stood out? *
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            What stood out? *
+          </label>
+          <span className="text-xs text-slate-500">{salience.length} / {MAX_REFLECTION_LENGTH}</span>
+        </div>
         <textarea
           value={salience}
-          onChange={(e) => setSalience(e.target.value)}
+          onChange={(e) => setSalience(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
           placeholder="What surprised you? What felt important or true?"
           rows={4}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
@@ -53,12 +87,15 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
 
       {/* What changed */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          What changed, if anything?
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            What changed, if anything?
+          </label>
+          <span className="text-xs text-slate-500">{delta.length} / {MAX_REFLECTION_LENGTH}</span>
+        </div>
         <textarea
           value={delta}
-          onChange={(e) => setDelta(e.target.value)}
+          onChange={(e) => setDelta(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
           placeholder="How has your understanding or perspective shifted?"
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
@@ -67,12 +104,15 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
 
       {/* What remains open */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          What remains open?
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            What remains open?
+          </label>
+          <span className="text-xs text-slate-500">{residue.length} / {MAX_REFLECTION_LENGTH}</span>
+        </div>
         <textarea
           value={residue}
-          onChange={(e) => setResidue(e.target.value)}
+          onChange={(e) => setResidue(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
           placeholder="What questions or threads are still alive? What might you explore further?"
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"

@@ -3,10 +3,15 @@
  * Set title, intention, and success criteria for the session
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import type { AXISActivityType } from '../../../../types';
 import AXISActivityPicker from '../components/AXISActivityPicker';
+
+const MAX_TITLE_LENGTH = 100;
+const MAX_INTENTION_LENGTH = 500;
+const MAX_CRITERIA_LENGTH = 200;
+const DRAFT_STORAGE_KEY = 'aura-AXIS-framing-draft';
 
 interface AXISFramingProps {
   onComplete: (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType) => void;
@@ -19,11 +24,41 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
   const [intention, setIntention] = useState('');
   const [successCriteria, setSuccessCriteria] = useState('');
 
-  const canContinue = activityType && title.trim() && intention.trim();
+  // Load draft on mount
+  useEffect(() => {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (raw) {
+      try {
+        const draft = JSON.parse(raw);
+        setActivityType(draft.activityType);
+        setTitle(draft.title);
+        setIntention(draft.intention);
+        setSuccessCriteria(draft.successCriteria);
+      } catch (e) {
+        console.error('[AXIS] Failed to load framing draft:', e);
+      }
+    }
+  }, []);
+
+  // Save draft on change
+  useEffect(() => {
+    if (activityType || title || intention || successCriteria) {
+      const draft = { activityType, title, intention, successCriteria };
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch (e) {
+        console.error('[AXIS] Failed to save framing draft:', e);
+      }
+    }
+  }, [activityType, title, intention, successCriteria]);
+
+  const canContinue = activityType && title.trim().length > 0 && intention.trim().length > 0;
 
   const handleContinue = () => {
     if (canContinue) {
-      onComplete(title, intention, successCriteria || undefined, activityType);
+      // Clear draft on success
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      onComplete(title.trim(), intention.trim(), successCriteria.trim() || undefined, activityType);
     }
   };
 
@@ -55,13 +90,16 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
       {/* Title */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          What is this session about? *
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            What is this session about? *
+          </label>
+          <span className="text-xs text-slate-500">{title.length} / {MAX_TITLE_LENGTH}</span>
+        </div>
         <input
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))}
           placeholder="e.g., Career decision: whether to take the new offer"
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors"
         />
@@ -69,12 +107,15 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
       {/* Intention */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          What do you want from this? *
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            What do you want from this? *
+          </label>
+          <span className="text-xs text-slate-500">{intention.length} / {MAX_INTENTION_LENGTH}</span>
+        </div>
         <textarea
           value={intention}
-          onChange={(e) => setIntention(e.target.value)}
+          onChange={(e) => setIntention(e.target.value.slice(0, MAX_INTENTION_LENGTH))}
           placeholder="e.g., Clarity on what's driving my hesitation"
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
@@ -83,13 +124,16 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
       {/* Success Criteria */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-          How will you know if this was useful? (optional)
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            How will you know if this was useful? (optional)
+          </label>
+          <span className="text-xs text-slate-500">{successCriteria.length} / {MAX_CRITERIA_LENGTH}</span>
+        </div>
         <input
           type="text"
           value={successCriteria}
-          onChange={(e) => setSuccessCriteria(e.target.value)}
+          onChange={(e) => setSuccessCriteria(e.target.value.slice(0, MAX_CRITERIA_LENGTH))}
           placeholder="e.g., I can name the fear specifically"
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors"
         />
