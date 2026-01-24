@@ -31,6 +31,7 @@ const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWiza
 const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
 const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
 const SchemaReflectionWizard = lazy(() => import('./wizards/SchemaReflectionWizard/index.tsx'));
+const AXISWizard = lazy(() => import('./wizards/AXIS/index.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -420,6 +421,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
         <SchemaReflectionWizard
           onClose={() => navigateBack()}
           userId={userId}
+        />
+      );
+    case 'axis':
+      return (
+        <AXISWizard
+          onClose={() => navigateBack()}
+          userId={userId}
+          authUserId={userId}
         />
       );
     default:
