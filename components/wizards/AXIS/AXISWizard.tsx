@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { DialogTitle } from '@radix-ui/react-dialog';
+import { VisuallyHidden } from '../../shared/VisuallyHidden';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
@@ -102,6 +104,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
       <div className="bg-slate-950 border border-slate-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        {/* Accessibility: Hidden DialogTitle for screen readers */}
+        <DialogTitle asChild>
+          <VisuallyHidden>AXIS - Intention & Reflection Practice</VisuallyHidden>
+        </DialogTitle>
+
         {/* Header */}
         <div className="sticky top-0 flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950">
           <h1 className="text-xl font-serif text-amber-50">AXIS</h1>
