@@ -5,12 +5,10 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { DialogTitle } from '@radix-ui/react-dialog';
-import { VisuallyHidden } from '../../shared/VisuallyHidden';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
-import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
+import { useAXISRPL } from './hooks/useAXISRPL';
 import { createAXISInsight } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -21,6 +19,7 @@ import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
 
+// Logic steps for the wizard state machine
 type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
@@ -32,22 +31,30 @@ interface AXISWizardProps {
 export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
   const [currentStep, setCurrentStep] = useState<Step>('dashboard');
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
-  const [dismissedRPL, setDismissedRPL] = useState<RPLTrigger | null>(null);
+  const [dismissedRPL, setDismissedRPL] = useState<string | null>(null);
+  const [contextData, setContextData] = useState<any>(null);
 
+  // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
-  const { sessions, createSession, updateSessionStatus, linkInsight } = useAXISSessions();
+  const {
+    sessions = [],
+    createSession,
+    updateSessionStatus,
+    linkInsight
+  } = useAXISSessions();
+
   const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
 
-  // Framing step handlers
-  const handleStartFraming = (activityType: AXISActivityType) => {
+  // Transition Handlers
+  const handleStartFraming = () => {
     setCurrentStep('framing');
   };
 
-  const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType) => {
+  const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextInfo?: any) => {
     const session = createSession(activityType || 'other', title, intention, successCriteria);
     setCurrentSession(session);
+    setContextData(contextInfo);
 
-    // Route based on activity type
     if (activityType === 'ai-conversation') {
       setCurrentStep('bridge');
     } else {
@@ -55,31 +62,19 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     }
   };
 
-  // Bridge step (AI only)
   const handleBridgeComplete = () => {
     setCurrentStep('waiting');
   };
 
-  // Waiting step
   const handleReadyToReflect = () => {
     setCurrentStep('reflection');
   };
 
-  // Reflection step
   const handleReflectionComplete = (reflection: AXISReflectionData) => {
     if (!currentSession) return;
-
     try {
-      // Create insight from reflection
       const insight = createAXISInsight(currentSession, reflection, userId, authUserId);
-
-      // Link insight to session (stores in localStorage)
       linkInsight(currentSession.id, insight.id);
-
-      // TODO: Phase 4 - Save insight to Supabase when user authenticates
-      console.log('[AXIS] Insight created:', insight);
-
-      // Update session status
       updateSessionStatus(currentSession.id, 'reflecting');
       setCurrentStep('closure');
     } catch (e) {
@@ -87,7 +82,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     }
   };
 
-  // Closure step
   const handleCloseSession = () => {
     if (currentSession) {
       updateSessionStatus(currentSession.id, 'closed');
@@ -102,28 +96,32 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-slate-950 border border-slate-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        {/* Accessibility: Hidden DialogTitle for screen readers */}
-        <DialogTitle asChild>
-          <VisuallyHidden>AXIS - Intention & Reflection Practice</VisuallyHidden>
-        </DialogTitle>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
+      <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        
+        {/* Accessible label for screen readers */}
+        <h2 className="sr-only">AXIS Session Wizard</h2>
 
         {/* Header */}
-        <div className="sticky top-0 flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950">
-          <h1 className="text-xl font-serif text-amber-50">AXIS</h1>
+        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+              <div className="w-4 h-4 rounded-full border-2 border-indigo-400" />
+            </div>
+            <h1 className="text-xl font-semibold text-slate-100">AXIS</h1>
+          </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-slate-800 rounded-lg transition-colors"
+            className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100"
           >
-            <X size={20} className="text-slate-400" />
+            <X size={20} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6">
-          {/* RPL Banner (show on dashboard) */}
-          {currentStep === 'dashboard' && rplTrigger && !dismissedRPL && (
+        {/* View Container */}
+        <div className="flex-1 overflow-y-auto p-6">
+          {/* Real-time Practice Lever (RPL) Banner */}
+          {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
             <div className="mb-6">
               <AXISRPLBanner
                 trigger={rplTrigger}
@@ -136,17 +134,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISDashboard
               anchor={anchor}
               hasAnchor={hasAnchor}
-              sessionCount={sessions.length}
-              openSessionCount={sessions.filter(s => s.status !== 'closed').length}
+              sessionCount={sessions?.length || 0}
+              openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
               onStartFraming={handleStartFraming}
               onViewHistory={() => setCurrentStep('history')}
-              onCreateAnchor={(content) => {
-                createAnchor(content);
-                setCurrentStep('dashboard');
-              }}
-              onEditAnchor={(content) => {
-                saveAnchor(content);
-              }}
+              onCreateAnchor={createAnchor}
+              onEditAnchor={saveAnchor}
             />
           )}
 
@@ -162,6 +155,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               session={currentSession}
               onComplete={handleBridgeComplete}
               onBack={() => setCurrentStep('framing')}
+              contextData={contextData}
             />
           )}
 
@@ -195,12 +189,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
           {currentStep === 'history' && (
             <AXISHistory
-              sessions={sessions}
+              sessions={sessions || []}
               onBack={() => setCurrentStep('dashboard')}
-              onSelectSession={(session) => {
-                // Just navigate back for now; could expand to edit/view sessions
-                setCurrentStep('dashboard');
-              }}
+              onSelectSession={() => setCurrentStep('dashboard')}
             />
           )}
         </div>
