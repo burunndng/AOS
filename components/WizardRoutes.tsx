@@ -94,10 +94,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
         switch (activeWizard) {
           case 'axis':
             return (
-              <AXISWizard 
-                onClose={() => navigateBack()} 
+              <AXISWizard
+                onClose={() => navigateBack()}
+                userId={userId || 'anonymous'}
+                authUserId={userId}
               />
-            ); // Fixed: Added navigateBack so the close button works
+            );
           case '321':
             return (
               <ThreeTwoOneWizard
