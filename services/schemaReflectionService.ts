@@ -20,6 +20,8 @@ export interface QuestionResponse {
   response: string;
   category?: string;
   timestamp?: string;
+  questionType?: 'text' | 'multiple-choice';
+  choices?: string[];
 }
 
 export interface AIAnalysisResult {
@@ -152,36 +154,36 @@ export async function generateStructuredQuestions(
   common_origins: string,
   example_manifestations: string[]
 ): Promise<QuestionResponse[]> {
-  // Static fallback questions organized by category
+  // Static fallback questions organized by category - now with multiple-choice options
   const staticQuestions: QuestionResponse[] = [
     // Origins & Development (4)
-    { questionId: 'origins-1', question: 'When did you first notice this pattern showing up in your life?', category: 'Origins & Development', response: '' },
-    { questionId: 'origins-2', question: 'What experiences or relationships from your early life might have shaped this pattern?', category: 'Origins & Development', response: '' },
-    { questionId: 'origins-3', question: 'How did this pattern help or protect you at some point?', category: 'Origins & Development', response: '' },
-    { questionId: 'origins-4', question: 'What beliefs about yourself or the world does this pattern reflect?', category: 'Origins & Development', response: '' },
+    { questionId: 'origins-1', question: 'When did you first notice this pattern showing up in your life?', category: 'Origins & Development', response: '', questionType: 'multiple-choice', choices: ['Childhood (before age 10)', 'Adolescence (10-18)', 'Adulthood (18+)'] },
+    { questionId: 'origins-2', question: 'What experiences or relationships from your early life might have shaped this pattern?', category: 'Origins & Development', response: '', questionType: 'multiple-choice', choices: ['Family dynamics and relationships', 'Traumatic or difficult events', 'Cultural or environmental factors'] },
+    { questionId: 'origins-3', question: 'How did this pattern help or protect you at some point?', category: 'Origins & Development', response: '', questionType: 'multiple-choice', choices: ['It helped me feel safe or in control', 'It helped me survive difficult circumstances', 'It helped me fit in or belong'] },
+    { questionId: 'origins-4', question: 'What beliefs about yourself or the world does this pattern reflect?', category: 'Origins & Development', response: '', questionType: 'multiple-choice', choices: ['Negative beliefs about myself', 'Negative beliefs about others', 'Negative beliefs about the world/future'] },
     // How It Shows Up (5)
-    { questionId: 'shows-up-1', question: 'What situations or people tend to trigger this pattern?', category: 'How It Shows Up', response: '' },
-    { questionId: 'shows-up-2', question: 'What thoughts run through your mind when this pattern activates?', category: 'How It Shows Up', response: '' },
-    { questionId: 'shows-up-3', question: 'What emotions accompany this pattern when it shows up?', category: 'How It Shows Up', response: '' },
-    { questionId: 'shows-up-4', question: 'What specific behaviors or actions do you find yourself doing?', category: 'How It Shows Up', response: '' },
-    { questionId: 'shows-up-5', question: 'How does this pattern typically end—what usually breaks it?', category: 'How It Shows Up', response: '' },
+    { questionId: 'shows-up-1', question: 'What situations or people tend to trigger this pattern?', category: 'How It Shows Up', response: '', questionType: 'multiple-choice', choices: ['Situations of intimacy or vulnerability', 'Situations involving conflict or criticism', 'Situations of uncertainty or loss of control'] },
+    { questionId: 'shows-up-2', question: 'What thoughts run through your mind when this pattern activates?', category: 'How It Shows Up', response: '', questionType: 'multiple-choice', choices: ['Catastrophic or anxious thoughts', 'Self-critical or shame-based thoughts', 'Thoughts about what others think of me'] },
+    { questionId: 'shows-up-3', question: 'What emotions accompany this pattern when it shows up?', category: 'How It Shows Up', response: '', questionType: 'multiple-choice', choices: ['Anxiety, fear, or panic', 'Shame, guilt, or sadness', 'Anger, frustration, or resentment'] },
+    { questionId: 'shows-up-4', question: 'What specific behaviors or actions do you find yourself doing?', category: 'How It Shows Up', response: '', questionType: 'multiple-choice', choices: ['Withdrawing or isolating from others', 'Over-controlling or over-planning', 'Seeking reassurance or approval'] },
+    { questionId: 'shows-up-5', question: 'How does this pattern typically end—what usually breaks it?', category: 'How It Shows Up', response: '', questionType: 'multiple-choice', choices: ['It fades with time or distraction', 'It ends through confrontation or realization', 'Someone intervenes or supports me'] },
     // Impact on Life (4)
-    { questionId: 'impact-1', question: 'What opportunities or experiences have you missed because of this pattern?', category: 'Impact on Life', response: '' },
-    { questionId: 'impact-2', question: 'How has this pattern affected your relationships and connections with others?', category: 'Impact on Life', response: '' },
-    { questionId: 'impact-3', question: 'What would be different in your life if this pattern wasn\'t present?', category: 'Impact on Life', response: '' },
-    { questionId: 'impact-4', question: 'How do you feel about yourself when this pattern is active?', category: 'Impact on Life', response: '' },
+    { questionId: 'impact-1', question: 'What opportunities or experiences have you missed because of this pattern?', category: 'Impact on Life', response: '', questionType: 'multiple-choice', choices: ['Relationships or connections', 'Career or personal growth opportunities', 'Experiences of joy or peace'] },
+    { questionId: 'impact-2', question: 'How has this pattern affected your relationships and connections with others?', category: 'Impact on Life', response: '', questionType: 'multiple-choice', choices: ['It creates distance or conflict', 'It attracts certain relationship patterns', 'It prevents deeper intimacy'] },
+    { questionId: 'impact-3', question: 'What would be different in your life if this pattern wasn\'t present?', category: 'Impact on Life', response: '', questionType: 'multiple-choice', choices: ['I\'d feel more confident and capable', 'I\'d have better relationships', 'I\'d take more risks and explore more'] },
+    { questionId: 'impact-4', question: 'How do you feel about yourself when this pattern is active?', category: 'Impact on Life', response: '', questionType: 'multiple-choice', choices: ['Ashamed or inadequate', 'Anxious or trapped', 'Angry or resigned'] },
     // Coping Strategies (2)
-    { questionId: 'coping-1', question: 'What have you already tried to manage or change this pattern?', category: 'Coping Strategies', response: '' },
-    { questionId: 'coping-2', question: 'What helps you feel safer or calmer when this pattern is triggered?', category: 'Coping Strategies', response: '' },
+    { questionId: 'coping-1', question: 'What have you already tried to manage or change this pattern?', category: 'Coping Strategies', response: '', questionType: 'multiple-choice', choices: ['Therapy or counseling', 'Self-help practices or reflection', 'Avoidance or escape'] },
+    { questionId: 'coping-2', question: 'What helps you feel safer or calmer when this pattern is triggered?', category: 'Coping Strategies', response: '', questionType: 'multiple-choice', choices: ['Connection with supportive people', 'Solitude and self-reflection', 'Physical activity or grounding techniques'] },
     // Self-Awareness (2)
-    { questionId: 'awareness-1', question: 'How much control do you feel you have over this pattern in the moment?', category: 'Self-Awareness', response: '' },
-    { questionId: 'awareness-2', question: 'What would help you notice and recognize this pattern earlier when it\'s starting?', category: 'Self-Awareness', response: '' },
+    { questionId: 'awareness-1', question: 'How much control do you feel you have over this pattern in the moment?', category: 'Self-Awareness', response: '', questionType: 'multiple-choice', choices: ['Very little—I\'m swept away by it', 'Some—I notice it but struggle to stop it', 'Increasing—I can sometimes redirect it'] },
+    { questionId: 'awareness-2', question: 'What would help you notice and recognize this pattern earlier when it\'s starting?', category: 'Self-Awareness', response: '', questionType: 'multiple-choice', choices: ['Learning to recognize my body\'s signals', 'Understanding my triggers better', 'Regular reflection and journaling'] },
     // Moving Forward (1)
-    { questionId: 'forward-1', question: 'If this pattern began to soften or change, what would become possible for you?', category: 'Moving Forward', response: '' }
+    { questionId: 'forward-1', question: 'If this pattern began to soften or change, what would become possible for you?', category: 'Moving Forward', response: '', questionType: 'multiple-choice', choices: ['Greater peace and emotional freedom', 'Better relationships and connection', 'More authentic self-expression'] }
   ];
 
   try {
-    const prompt = `You are a compassionate Schema Therapy expert. Generate 18 detailed, experience-focused reflection questions across 6 categories to deeply understand someone's relationship with the "${schema_name}" schema.
+    const prompt = `You are a compassionate Schema Therapy expert. Generate 18 multiple-choice reflection questions across 6 categories to deeply understand someone's relationship with the "${schema_name}" schema.
 
 Schema: ${schema_name}
 Description: ${schema_description}
@@ -192,6 +194,7 @@ Return a JSON array with exactly 18 questions. Each item must have:
 - questionId (string, format: "category-number", e.g., "origins-1")
 - question (string, warm and specific to this schema)
 - category (string, one of: Origins & Development, How It Shows Up, Impact on Life, Coping Strategies, Self-Awareness, Moving Forward)
+- choices (array of exactly 3 option strings, each concise and mutually exclusive)
 
 Organize as:
 - Origins & Development: 4 questions
@@ -201,7 +204,7 @@ Organize as:
 - Self-Awareness: 2 questions
 - Moving Forward: 1 question
 
-Make questions warm, non-clinical, experience-focused (not academic). Return ONLY valid JSON, no explanations.`;
+Make questions warm, non-clinical, experience-focused (not academic). Each choice should be concise (2-10 words). Return ONLY valid JSON, no explanations.`;
 
     // Try Grok 4.1 first
     try {
@@ -254,8 +257,10 @@ function parseStructuredQuestions(response: string): QuestionResponse[] {
       question: q.question || '',
       response: '',
       category: q.category || '',
-      timestamp: undefined
-    })).filter(q => q.questionId && q.question);
+      timestamp: undefined,
+      questionType: 'multiple-choice' as const,
+      choices: Array.isArray(q.choices) ? q.choices : []
+    })).filter(q => q.questionId && q.question && q.choices && q.choices.length > 0);
   } catch (error) {
     console.warn('[schemaReflectionService] Failed to parse structured questions:', error);
     return [];
