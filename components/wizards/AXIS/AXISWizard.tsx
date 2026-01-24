@@ -9,6 +9,7 @@ import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionDat
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
+import { createAXISInsight } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
 import AXISBridge from './views/AXISBridge';
@@ -29,20 +30,37 @@ interface AXISWizardProps {
 export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
   const [currentStep, setCurrentStep] = useState<Step>('dashboard');
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
-  
-  const { sessions, loading, refreshSessions } = useAXISSessions(userId);
-  const { activeAnchor } = useAXISAnchor(userId);
-  const { rplState, triggerRPL, dismissRPL } = useAXISRPL(userId);
+  const [dismissedRPL, setDismissedRPL] = useState<string | null>(null);
 
-  const handleStartSession = (activityType: AXISActivityType) => {
+  // Initializing hooks with safety defaults
+  const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
+  const { 
+    sessions = [], 
+    createSession, 
+    updateSessionStatus, 
+    linkInsight 
+  } = useAXISSessions();
+  
+  // Handling RPL Trigger logic
+  const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
+
+  // Framing handlers
+  const handleStartFraming = () => {
     setCurrentStep('framing');
   };
 
-  const handleFramingComplete = (framingData: any) => {
-    setCurrentStep('bridge');
+  const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType) => {
+    const session = createSession(activityType || 'other', title, intention, successCriteria);
+    setCurrentSession(session);
+
+    if (activityType === 'ai-conversation') {
+      setCurrentStep('bridge');
+    } else {
+      setCurrentStep('waiting');
+    }
   };
 
-  const handleBridgeComplete = (bridgeData: any) => {
+  const handleBridgeComplete = () => {
     setCurrentStep('waiting');
   };
 
@@ -50,18 +68,28 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('reflection');
   };
 
-  const handleReflectionComplete = async (reflectionData: AXISReflectionData) => {
-    setCurrentStep('closure');
+  const handleReflectionComplete = (reflection: AXISReflectionData) => {
+    if (!currentSession) return;
+
+    try {
+      const insight = createAXISInsight(currentSession, reflection, userId, authUserId);
+      linkInsight(currentSession.id, insight.id);
+      updateSessionStatus(currentSession.id, 'reflecting');
+      setCurrentStep('closure');
+    } catch (e) {
+      console.error('[AXIS] Error completing reflection:', e);
+    }
   };
 
   const handleCloseSession = () => {
-    refreshSessions();
+    if (currentSession) {
+      updateSessionStatus(currentSession.id, 'closed');
+    }
     setCurrentStep('dashboard');
     setCurrentSession(null);
   };
 
   const handleKeepOpen = () => {
-    refreshSessions();
     setCurrentStep('dashboard');
     setCurrentSession(null);
   };
@@ -70,7 +98,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
       <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         
-        {/* Screen Reader Only Title for Accessibility - No external component needed */}
         <h2 className="sr-only">AXIS Session Wizard</h2>
 
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
@@ -78,7 +105,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center">
               <div className="w-4 h-4 rounded-full border-2 border-indigo-400" />
             </div>
-            <h2 className="text-xl font-semibold text-slate-100">AXIS</h2>
+            <h1 className="text-xl font-semibold text-slate-100">AXIS</h1>
           </div>
           <button
             onClick={onClose}
@@ -88,21 +115,32 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          {rplState.isVisible && (
-            <AXISRPLBanner 
-              suggestion={rplState.suggestion} 
-              onAccept={() => triggerRPL(rplState.suggestion?.id as RPLTrigger)}
-              onDismiss={dismissRPL}
-            />
+        <div className="flex-1 overflow-y-auto p-6">
+          {/* RPL Banner */}
+          {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
+            <div className="mb-6">
+              <AXISRPLBanner
+                trigger={rplTrigger}
+                onDismiss={() => setDismissedRPL(rplTrigger)}
+              />
+            </div>
           )}
 
           {currentStep === 'dashboard' && (
             <AXISDashboard
-              sessions={sessions}
-              activeAnchor={activeAnchor}
-              onStartSession={handleStartSession}
+              anchor={anchor}
+              hasAnchor={hasAnchor}
+              sessionCount={sessions?.length || 0}
+              openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
+              onStartFraming={handleStartFraming}
               onViewHistory={() => setCurrentStep('history')}
+              onCreateAnchor={(content) => {
+                createAnchor(content);
+                setCurrentStep('dashboard');
+              }}
+              onEditAnchor={(content) => {
+                saveAnchor(content);
+              }}
             />
           )}
 
@@ -113,8 +151,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             />
           )}
 
-          {currentStep === 'bridge' && (
+          {currentStep === 'bridge' && currentSession && (
             <AXISBridge
+              session={currentSession}
               onComplete={handleBridgeComplete}
               onBack={() => setCurrentStep('framing')}
             />
@@ -150,11 +189,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
           {currentStep === 'history' && (
             <AXISHistory
-              sessions={sessions}
+              sessions={sessions || []}
               onBack={() => setCurrentStep('dashboard')}
-              onSelectSession={(session) => {
-                setCurrentStep('dashboard');
-              }}
+              onSelectSession={() => setCurrentStep('dashboard')}
             />
           )}
         </div>
