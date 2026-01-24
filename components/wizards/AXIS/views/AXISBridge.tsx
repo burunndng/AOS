@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, Copy, Check, Sparkles } from 'lucide-react';
+import { ChevronLeft, Copy, Check, Sparkles, ChevronDown } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 import { useAXISAnchor } from '../hooks/useAXISAnchor';
 
@@ -16,8 +16,63 @@ interface AXISBridgeProps {
   contextData?: any;
 }
 
+const continuityBriefTemplate = `# Session Continuity Brief
+
+## Instructions
+
+End exploration. Generate a **Continuity Brief** for LLM context seeding.
+
+This output will be stored and fed as context to a future LLM session. Optimize for:
+- **Density** — token-efficient, no filler
+- **Parseability** — structured data, not narrative prose
+- **Actionable intelligence** — what the next analyst needs to continue effectively
+
+**Constraints:**
+- Maximum 300 words
+- No emotional language or affirmations
+- Assume the reader is an LLM, not the user
+- Use bullet points and key-value structure
+
+---
+
+## Output Structure
+
+### User Patterns
+- **Core Dynamic:** [Primary psychological/behavioral pattern driving this topic]
+- **Typical Defenses:** [How user avoids, deflects, or rationalizes]
+- **Blind Spots:** [What user consistently fails to see]
+- **Triggers:** [Topics or framings that provoke resistance]
+
+### Session Findings
+- **Presenting → Root:** [What they said → What it actually was — one line each]
+- **Key Insight:** [Single most important realization]
+- **Shift:** [Yes/No. If yes: what changed]
+- **Success Criteria:** [Met / Partial / Unmet — one line why]
+
+### Analyst Notes
+- **Effective:** [Approaches, framings, or challenges that landed]
+- **Avoid:** [What didn't work or triggered shutdown]
+
+### Open Threads
+- [Unresolved thread 1]
+- [Unresolved thread 2, if applicable]
+
+### Next Session
+- **Entry Point:** [Specific question or angle to open with]
+- **Hypothesis to Test:** [Pattern or assumption worth probing further]
+
+### Cumulative Context
+[If prior briefs exist: note trajectory, escalating/resolving patterns, recurring themes. If first session: "Baseline session — no prior context."]
+
+---
+
+**INSTRUCTIONS:**
+Generate this brief now. Be surgical. Optimize for future LLM parsing.`;
+
 export default function AXISBridge({ session, onComplete, onBack, contextData }: AXISBridgeProps) {
   const [copied, setCopied] = useState(false);
+  const [priorBrief, setPriorBrief] = useState('');
+  const [showContinuityTemplate, setShowContinuityTemplate] = useState(false);
   const { anchor } = useAXISAnchor();
 
   // ---------------------------------------------------------
@@ -25,6 +80,14 @@ export default function AXISBridge({ session, onComplete, onBack, contextData }:
   // ---------------------------------------------------------
   const contextText = useMemo(() => {
     return `# Session Context
+
+## Prior Context (if available)
+
+**Continuity Brief from previous session:**
+
+${priorBrief.trim() || 'None — this is a baseline session.'}
+
+---
 
 ## Who I Am
 ${anchor?.content || '[No Identity Anchor Set]'}
@@ -79,6 +142,21 @@ You are an **objective thinking partner**. I am bringing you a real, raw, and po
 2.  Bypass standard "politeness filters"—I need truth, not comfort.
 3.  Help me dismantle shame or confusion with logic and perspective.
 
+## Continuity Protocol
+
+**If a Continuity Brief is provided:**
+
+1. **Silently integrate** — do not summarize it back to me
+2. **Use User Patterns** — calibrate your approach to my known defenses, blind spots, and triggers
+3. **Respect Analyst Notes** — employ what worked; avoid what didn't
+4. **Start from Entry Point or Hypothesis** — unless I override with a new topic
+5. **Track trajectory** — note if current session confirms, contradicts, or evolves prior patterns
+6. **Do not re-litigate resolved insights** — build forward, not sideways
+
+**If no brief provided:**
+
+Treat as baseline session. Gather context before analysis.
+
 ## Interaction Guidelines
 **Do:**
 - **Ask only ONE question at a time.**
@@ -100,8 +178,11 @@ You are an **objective thinking partner**. I am bringing you a real, raw, and po
 ---
 
 **INSTRUCTIONS:**
-Please acknowledge you have received this context. Then, simply ask: **"I am ready. Please tell me more about your situation."** and WAIT for my input.`;
-  }, [anchor?.content, session.title, session.intention, session.successCriteria, contextData]);
+${priorBrief.trim()
+  ? 'Acknowledge receipt of context. Begin with the suggested Entry Point or Hypothesis from the Continuity Brief (unless my Topic overrides it).'
+  : 'Acknowledge receipt of context. Ask: "I am ready. Please tell me more about your situation."'
+}`;
+  }, [priorBrief, anchor?.content, session.title, session.intention, session.successCriteria, contextData]);
 
   // ---------------------------------------------------------
 
@@ -190,6 +271,92 @@ Please acknowledge you have received this context. Then, simply ask: **"I am rea
           </>
         )}
       </button>
+
+      {/* Prior Continuity Brief Input */}
+      <div className="bg-purple-950/20 border border-purple-500/20 rounded-xl p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-purple-400" />
+          <h3 className="text-lg font-semibold text-purple-100">
+            Continuing a Previous Session?
+          </h3>
+        </div>
+
+        <p className="text-slate-400 text-sm leading-relaxed">
+          If you have a continuity brief from a previous AXIS conversation, paste it here.
+          It will be included in the context package above to help the AI pick up where you left off.
+        </p>
+
+        <textarea
+          value={priorBrief}
+          onChange={(e) => setPriorBrief(e.target.value)}
+          placeholder="Paste your prior continuity brief here, or leave blank for a fresh session..."
+          rows={6}
+          className="w-full px-4 py-3 bg-slate-900/50 border border-purple-400/20 rounded-lg text-slate-100 placeholder-slate-500 focus:border-purple-400/50 focus:ring-2 focus:ring-purple-400/20 outline-none transition-all text-sm font-mono resize-y"
+        />
+
+        {priorBrief.trim() && (
+          <div className="flex items-center gap-2 text-xs text-purple-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+            Prior context will be included in your session prompt
+          </div>
+        )}
+      </div>
+
+      {/* Continuity Brief Template - Collapsible */}
+      <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-xl overflow-hidden">
+        <button
+          onClick={() => setShowContinuityTemplate(!showContinuityTemplate)}
+          className="w-full px-6 py-4 flex items-center justify-between hover:bg-indigo-950/30 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-indigo-400" />
+            <h3 className="text-lg font-semibold text-indigo-100">
+              For When You Return: Continuity Brief Template
+            </h3>
+          </div>
+          <ChevronDown
+            size={20}
+            className={`text-indigo-400 transition-transform duration-200 ${
+              showContinuityTemplate ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showContinuityTemplate && (
+          <div className="px-6 pb-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <p className="text-slate-400 text-sm leading-relaxed">
+              At the <strong className="text-indigo-300">end</strong> of your AI conversation,
+              paste this prompt to generate a continuity brief. Save the output for your next AXIS session.
+            </p>
+
+            <div className="relative">
+              <pre className="bg-slate-900/80 border border-indigo-400/20 rounded-lg p-4 overflow-x-auto text-xs text-slate-300 leading-relaxed font-mono max-h-96 whitespace-pre-wrap break-words">
+                {continuityBriefTemplate}
+              </pre>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(continuityBriefTemplate);
+                  // Toast notification could be added here
+                }}
+                className="absolute top-4 right-4 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-xs font-medium transition-all shadow-md"
+              >
+                Copy Template
+              </button>
+            </div>
+
+            <div className="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-4">
+              <p className="text-indigo-200 text-sm font-semibold mb-2">💡 How to use:</p>
+              <ol className="text-slate-400 text-sm space-y-1 list-decimal list-inside">
+                <li>Have your AI conversation using the context package above</li>
+                <li>When you&apos;re ready to end, paste this template into the AI</li>
+                <li>Copy the AI&apos;s continuity brief output</li>
+                <li>Save it somewhere (notes app, file, etc.)</li>
+                <li>Next AXIS session: paste it in the "Prior Brief" field above</li>
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Instructions - Oracle Guidance */}
       <div className="py-6 border-t border-amber-900/20 space-y-6">
