@@ -1,9 +1,9 @@
 /**
  * Schema Reflection Wizard - Questions Step
- * Progressive disclosure of 18 structured questions
+ * Progressive disclosure of 18 structured multiple-choice questions
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SchemaDefinition } from './schemaContent';
 import { QuestionResponse } from '../../../services/schemaReflectionService';
 
@@ -25,7 +25,6 @@ export default function SchemaQuestions({
   onBack
 }: SchemaQuestionsProps) {
   const [currentResponse, setCurrentResponse] = useState('');
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [saveIndicator, setSaveIndicator] = useState(false);
 
   if (questions.length === 0 || currentIndex >= questions.length) {
@@ -34,6 +33,7 @@ export default function SchemaQuestions({
 
   const question = questions[currentIndex];
   const progress = Math.round(((currentIndex + 1) / questions.length) * 100);
+  const isLastQuestion = currentIndex === questions.length - 1;
 
   // Load response on question change
   useEffect(() => {
@@ -48,25 +48,26 @@ export default function SchemaQuestions({
         setSaveIndicator(true);
         setTimeout(() => setSaveIndicator(false), 500);
       }
-    }, 500);
+    }, 300);
 
     return () => clearTimeout(timer);
   }, [currentResponse, question.questionId, question.response, onResponseChange]);
 
-  // Auto-resize textarea
-  useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = Math.max(150, Math.min(400, textareaRef.current.scrollHeight)) + 'px';
-    }
-  }, [currentResponse]);
+  // Handle choice selection
+  const handleChoiceClick = (choice: string) => {
+    setCurrentResponse(choice);
+  };
 
-  // Keyboard shortcut: Ctrl+Enter to advance
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault();
-      onNext();
-    }
+  // Auto-advance to next question after selection
+  const handleSelectAndAdvance = (choice: string) => {
+    setCurrentResponse(choice);
+    // Give time for state to update before advancing
+    setTimeout(() => {
+      onResponseChange(question.questionId, choice);
+      if (!isLastQuestion) {
+        onNext();
+      }
+    }, 100);
   };
 
   // Category color mapping
@@ -90,7 +91,7 @@ export default function SchemaQuestions({
           {schema.plain_name}
         </h3>
         <p className="text-slate-400 text-sm">
-          Let's explore this pattern with some focused questions. Take your time with each response.
+          Let's explore this pattern with some focused questions. Select the option that resonates most.
         </p>
       </div>
 
@@ -136,39 +137,48 @@ export default function SchemaQuestions({
         </p>
       </div>
 
-      {/* Response Textarea */}
+      {/* Multiple Choice Options */}
       <div className="space-y-3">
-        <textarea
-          ref={textareaRef}
-          value={currentResponse}
-          onChange={e => setCurrentResponse(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type your response here... There's no 'right' answer—just share what's true for you."
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
-          style={{ lineHeight: '1.6', minHeight: '150px' }}
-        />
+        {question.choices && question.choices.length > 0 ? (
+          question.choices.map((choice, idx) => (
+            <button
+              key={idx}
+              onClick={() => handleSelectAndAdvance(choice)}
+              className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all transform hover:scale-102 ${
+                currentResponse === choice
+                  ? 'bg-amber-600/30 border-amber-500 text-amber-50 shadow-lg'
+                  : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-amber-400 hover:bg-slate-800/80'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-all ${
+                  currentResponse === choice
+                    ? 'bg-amber-500 border-amber-500'
+                    : 'border-slate-600'
+                }`} />
+                <span className="text-sm font-medium">{choice}</span>
+              </div>
+            </button>
+          ))
+        ) : (
+          <div className="text-slate-400 text-sm">No options available</div>
+        )}
+      </div>
 
-        {/* Character Count and Save Indicator */}
-        <div className="flex items-center justify-between">
-          <div className="text-xs text-slate-500">
-            {currentResponse.length} characters
-          </div>
-          {saveIndicator && (
+      {/* Save Indicator */}
+      {currentResponse && (
+        <div className="flex items-center justify-center">
+          {saveIndicator ? (
             <div className="text-xs text-emerald-400 font-medium">
               ✓ Saved
             </div>
+          ) : (
+            <div className="text-xs text-slate-500">
+              {isLastQuestion ? 'Selected. Click Next to analyze.' : 'Auto-advancing to next question...'}
+            </div>
           )}
         </div>
-      </div>
-
-      {/* Hint */}
-      <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-3">
-        <p className="text-xs text-slate-400 italic">
-          {currentIndex < questions.length - 1
-            ? 'Ctrl+Enter to move to the next question'
-            : 'This is the last question. Click Next when ready to continue.'}
-        </p>
-      </div>
+      )}
 
       {/* Navigation Info */}
       <div className="text-xs text-slate-500 text-center">
