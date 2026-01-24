@@ -36,11 +36,6 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
   const [broaderDetails, setBroaderDetails] = useState('');
   const [followUpLabel, setFollowUpLabel] = useState('');
 
-  // AI-generated follow-up
-  const [aiFollowUpQuestion, setAiFollowUpQuestion] = useState('');
-  const [aiFollowUpAnswer, setAiFollowUpAnswer] = useState('');
-  const [generatingQuestion, setGeneratingQuestion] = useState(false);
-
   // Load draft on mount
   useEffect(() => {
     const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -60,8 +55,6 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         setBroaderContext(draft.broaderContext || '');
         setBroaderContextOther(draft.broaderContextOther || '');
         setBroaderDetails(draft.broaderDetails || '');
-        setAiFollowUpQuestion(draft.aiFollowUpQuestion || '');
-        setAiFollowUpAnswer(draft.aiFollowUpAnswer || '');
       } catch (e) {
         console.error('[AXIS] Failed to load framing draft:', e);
       }
@@ -74,8 +67,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
       const draft = {
         activityType, title, intention, successCriteria,
         helpType, helpTypeOther, challengeLevel, challengeLevelOther,
-        urgency, urgencyOther, broaderContext, broaderContextOther, broaderDetails,
-        aiFollowUpQuestion, aiFollowUpAnswer
+        urgency, urgencyOther, broaderContext, broaderContextOther, broaderDetails
       };
       try {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
@@ -83,7 +75,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         console.error('[AXIS] Failed to save framing draft:', e);
       }
     }
-  }, [activityType, title, intention, successCriteria, helpType, helpTypeOther, challengeLevel, challengeLevelOther, urgency, urgencyOther, broaderContext, broaderContextOther, broaderDetails, aiFollowUpQuestion, aiFollowUpAnswer]);
+  }, [activityType, title, intention, successCriteria, helpType, helpTypeOther, challengeLevel, challengeLevelOther, urgency, urgencyOther, broaderContext, broaderContextOther, broaderDetails]);
 
   const handleBroaderContextChange = (value: string) => {
     setBroaderContext(value);
@@ -101,78 +93,15 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   const canContinue = activityType && title.trim().length > 0 && intention.trim().length > 0;
 
-  const generateAiFollowUp = async () => {
-    setGeneratingQuestion(true);
-    try {
-      const prompt = `You are AXIS, an objective thinking partner. Based on what this person just shared, generate ONE smart, targeted follow-up question that will deepen your understanding of their situation. Be direct and specific to what they've told you.
-
-Context:
-- Topic: ${title}
-- Intention: ${intention}
-- Success Criteria: ${successCriteria || 'Not specified'}
-- Type of help wanted: ${helpType || 'Not specified'}
-- Challenge preference: ${challengeLevel || 'Not specified'}
-- Urgency: ${urgency || 'Not specified'}
-- Broader context: ${broaderContext === 'Other' ? broaderContextOther : broaderContext || 'None'}
-${broaderDetails ? `- Details: ${broaderDetails}` : ''}
-
-Generate ONE follow-up question (one sentence, no preamble). Examples:
-- "What's stopping you from making this decision right now?"
-- "When you imagine the best possible outcome, what does that look like?"
-- "What would need to be different for you to feel confident here?"
-
-YOUR QUESTION:`;
-
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'xai/grok-4.1-fast',
-          messages: [{ role: 'user', content: prompt }],
-          max_tokens: 100,
-        }),
-      });
-
-      if (!response.ok) {
-        console.error('OpenRouter error:', response.statusText);
-        setAiFollowUpQuestion('What else should I understand about this situation?');
-        return;
-      }
-
-      const data = await response.json();
-      const question = data.choices?.[0]?.message?.content?.trim() || 'What else should I understand about this situation?';
-      setAiFollowUpQuestion(question);
-    } catch (err) {
-      console.error('Failed to generate follow-up:', err);
-      setAiFollowUpQuestion('What else should I understand about this situation?');
-    } finally {
-      setGeneratingQuestion(false);
-    }
-  };
-
-  const handleContinue = async () => {
+  const handleContinue = () => {
     if (canContinue) {
-      // Generate AI follow-up if we haven't yet
-      if (!aiFollowUpQuestion) {
-        await generateAiFollowUp();
-      }
-    }
-  };
-
-  const handleSubmitAiAnswer = () => {
-    if (aiFollowUpAnswer.trim().length > 0) {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
       const contextData = {
         helpType: helpType === 'Other' ? helpTypeOther : helpType,
         challengeLevel: challengeLevel === 'Other' ? challengeLevelOther : challengeLevel,
         urgency: urgency === 'Other' ? urgencyOther : urgency,
         broaderContext: broaderContext === 'Other' ? broaderContextOther : broaderContext,
-        broaderDetails,
-        aiFollowUpQuestion,
-        aiFollowUpAnswer
+        broaderDetails
       };
       onComplete(title.trim(), intention.trim(), successCriteria.trim() || undefined, activityType, contextData);
     }
@@ -497,57 +426,22 @@ YOUR QUESTION:`;
           </div>
         </div>
 
-      {/* AI Follow-up Question Section */}
-      {aiFollowUpQuestion && !aiFollowUpAnswer && (
-        <div className="pt-6 space-y-4 p-6 bg-gradient-to-br from-amber-500/5 to-indigo-500/5 border-2 border-amber-500/30 rounded-xl animate-in fade-in">
-          <div>
-            <p className="text-xs text-amber-400/70 font-semibold uppercase mb-2">One More Thing</p>
-            <p className="text-base text-slate-100 italic">{aiFollowUpQuestion}</p>
-          </div>
-          <textarea
-            value={aiFollowUpAnswer}
-            onChange={(e) => setAiFollowUpAnswer(e.target.value)}
-            placeholder="Your answer..."
-            rows={2}
-            className="w-full px-4 py-3 bg-slate-900/50 border border-amber-500/30 rounded-lg text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 outline-none resize-none"
-          />
-          <button
-            onClick={handleSubmitAiAnswer}
-            disabled={!aiFollowUpAnswer.trim()}
-            className={`w-full px-6 py-3 rounded-xl font-serif transition-all ${
-              aiFollowUpAnswer.trim()
-                ? 'bg-gradient-to-r from-amber-600 to-amber-500 text-amber-50 hover:scale-[1.02]'
-                : 'bg-slate-800 text-slate-600 cursor-not-allowed opacity-50'
-            }`}
-          >
-            Proceed to Context Package →
-          </button>
-        </div>
-      )}
-
       {/* Continue Button - Oracle Card Style */}
-      {!aiFollowUpQuestion && (
-        <div className="pt-6">
-          <button
-            onClick={handleContinue}
-            disabled={!canContinue || generatingQuestion}
-            className={`
-              w-full px-6 py-4 rounded-xl font-serif text-lg transition-all transform
-              ${canContinue && !generatingQuestion
-                ? 'bg-gradient-to-r from-amber-600 to-amber-500 text-amber-50 hover:from-amber-500 hover:to-amber-400 shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-900/40 hover:scale-[1.02] active:scale-[0.99]'
-                : 'bg-slate-800 text-slate-600 cursor-not-allowed opacity-50'
-              }
-            `}
-          >
-            {generatingQuestion ? 'Generating follow-up question...' : canContinue ? 'Continue →' : 'Complete required fields above'}
-          </button>
-          {canContinue && !generatingQuestion && (
-            <p className="text-xs text-slate-500 text-center mt-3 italic">
-              Next: One personalized question, then your context package
-            </p>
-          )}
-        </div>
-      )}
+      <div className="pt-6">
+        <button
+          onClick={handleContinue}
+          disabled={!canContinue}
+          className={`
+            w-full px-6 py-4 rounded-xl font-serif text-lg transition-all transform
+            ${canContinue
+              ? 'bg-gradient-to-r from-amber-600 to-amber-500 text-amber-50 hover:from-amber-500 hover:to-amber-400 shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-900/40 hover:scale-[1.02] active:scale-[0.99]'
+              : 'bg-slate-800 text-slate-600 cursor-not-allowed opacity-50'
+            }
+          `}
+        >
+          {canContinue ? 'Continue →' : 'Complete required fields above'}
+        </button>
+      </div>
     </div>
   );
 }
