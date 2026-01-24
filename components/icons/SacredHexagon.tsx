@@ -25,13 +25,12 @@ export default function SacredHexagon({ className = '', size = 48 }: SacredHexag
         stroke="currentColor"
         strokeWidth="1.5"
         fill="none"
-        className="text-cyan-400"
       />
       {/* Inner geometric patterns */}
-      <circle cx="24" cy="20" r="4" fill="currentColor" className="text-cyan-400" />
-      <line x1="24" y1="8" x2="24" y2="32" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
-      <line x1="10" y1="14" x2="38" y2="26" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
-      <line x1="38" y1="14" x2="10" y2="26" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
+      <circle cx="24" cy="20" r="4" fill="currentColor" />
+      <line x1="24" y1="8" x2="24" y2="32" stroke="currentColor" strokeWidth="1" opacity="0.4" />
+      <line x1="10" y1="14" x2="38" y2="26" stroke="currentColor" strokeWidth="1" opacity="0.4" />
+      <line x1="38" y1="14" x2="10" y2="26" stroke="currentColor" strokeWidth="1" opacity="0.4" />
     </svg>
   );
 }
