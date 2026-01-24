@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { DialogTitle } from '@radix-ui/react-dialog';
+// Removed @radix-ui/react-dialog import to fix build error
 import { VisuallyHidden } from '../../shared/VisuallyHidden';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
@@ -37,7 +37,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const { activeAnchor, refreshAnchor } = useAXISAnchor(userId);
   const { rplState, triggerRPL, dismissRPL } = useAXISRPL(userId);
 
-  // Helper to handle closing the entire wizard
   const handleClose = () => {
     onClose();
   };
@@ -77,8 +76,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
       <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        {/* Fixed: Replaced DialogTitle with VisuallyHidden h2 for accessibility without external dependencies */}
         <VisuallyHidden>
-          <DialogTitle>AXIS Session Wizard</DialogTitle>
+          <h2>AXIS Session Wizard</h2>
         </VisuallyHidden>
 
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
