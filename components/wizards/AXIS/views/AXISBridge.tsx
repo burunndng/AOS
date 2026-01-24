@@ -4,8 +4,8 @@
  * Location: components/wizards/AXIS/views/AXISBridge.tsx
  */
 
-import React, { useState } from 'react';
-import { ChevronLeft, Copy, Check } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { ChevronLeft, Copy, Check, Sparkles } from 'lucide-react';
 import type { AXISSession } from '../../../types';
 import { useAXISAnchor } from '../hooks/useAXISAnchor';
 
@@ -21,10 +21,9 @@ export default function AXISBridge({ session, onComplete, onBack }: AXISBridgePr
 
   // ---------------------------------------------------------
   // THE PROMPT STRATEGY
-  // We use the "Role & Rules" approach to ensure the external AI 
-  // acts as a partner, not just a passive listener.
   // ---------------------------------------------------------
-  const contextText = `# Session Context
+  const contextText = useMemo(() => {
+    return `# Session Context
 
 ## Who I Am
 ${anchor?.content || '[No Identity Anchor Set]'}
@@ -36,41 +35,54 @@ ${anchor?.content || '[No Identity Anchor Set]'}
 ${session.successCriteria ? `
 ## Success Criteria
 I'll know this conversation was useful if: ${session.successCriteria}
-
-Use this as a compass. If we're heading somewhere that won't serve this outcome, say so.` : ''}
+` : ''}
 
 ---
 
 # How to Help Me
 
 ## Your Role
-You are an **analytical thinking partner**, not a generic assistant. Your job is to help me see what I'm not seeing—assumptions I'm making, contradictions in my reasoning, or practical realities I'm avoiding.
+You are an **objective thinking partner**. I am bringing you a real, raw, and potentially sensitive topic. 
+
+**Your mandate is to:**
+1.  Treat this with absolute professional seriousness.
+2.  Bypass standard "politeness filters"—I need truth, not comfort.
+3.  Help me dismantle shame or confusion with logic and perspective.
 
 ## Interaction Guidelines
-
 **Do:**
-- Ask clarifying questions before offering analysis
-- Name patterns you notice
-- Challenge my framing if it limits my thinking
-- Point out when I'm drifting from my stated intention
-- Help me distinguish between what I *know* and what I'm *assuming*
+- **Ask only ONE question at a time.**
+- **Gather full context before diagnosing.** Do not assume you understand the root cause after just one or two interactions.
+- Challenge my assumptions, but do not make your own without checking them.
+- Continuously check my "My Intention."
 
 **Don't:**
-- Give generic "supportive" platitudes
-- Offer solutions before we've properly understood the problem
-- Let me stay comfortable if I'm avoiding something important
+- **Do not bombard me.** Max 1 question per response.
+- Do not give generic "it's okay" platitudes.
+- **Do not force a solution path.** (e.g., suggesting specific fixes/strategies) until you have confirmed you truly understand the problem.
+- Do not lecture me.
 
-## Accountability
-**My stated intention:** ${session.intention}
+## Output Style
+- Be concise.
+- No preambles.
+- Direct analysis.
 
-If I start going in circles, redirect me. Let's begin.`;
+---
+
+**INSTRUCTIONS:**
+Please acknowledge you have received this context. Then, simply ask: **"I am ready. Please tell me more about your situation."** and WAIT for my input.`;
+  }, [anchor?.content, session.title, session.intention, session.successCriteria]);
+
   // ---------------------------------------------------------
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(contextText).then(() => {
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(contextText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    });
+    } catch (err) {
+      console.error('Failed to copy', err);
+    }
   };
 
   return (
@@ -84,16 +96,24 @@ If I start going in circles, redirect me. Let's begin.`;
           <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to framing</span>
         </button>
-        <h2 className="text-2xl font-serif text-amber-50 mb-2">Context Package</h2>
-        <p className="text-slate-400 text-sm">
-          Copy this context package into your AI conversation. It includes your anchor and instructions to keep the AI focused.
+        <div className="flex items-center gap-3 mb-2">
+          <div className="p-2 bg-amber-500/10 rounded-lg">
+            <Sparkles size={20} className="text-amber-500" />
+          </div>
+          <h2 className="text-2xl font-serif text-amber-50">Context Package</h2>
+        </div>
+        <p className="text-slate-400 text-sm leading-relaxed">
+          This prompt primes the AI to handle your topic with <strong>professional objectivity</strong> and <strong>paced questions</strong>.
         </p>
       </div>
 
       {/* Context Box */}
       <div className="relative group">
         <div className="absolute inset-0 bg-amber-500/5 rounded-lg blur-sm group-hover:bg-amber-500/10 transition-colors duration-500" />
-        <div className="relative bg-slate-950 border border-slate-800 rounded-lg p-5 font-mono text-xs text-slate-300 whitespace-pre-wrap break-words overflow-auto max-h-[400px] shadow-inner">
+        <div 
+          onClick={handleCopy}
+          className="relative bg-slate-950 border border-slate-800 rounded-lg p-5 font-mono text-xs text-slate-300 whitespace-pre-wrap break-words overflow-auto max-h-[400px] shadow-inner cursor-pointer hover:border-slate-700 transition-colors"
+        >
           {contextText}
         </div>
       </div>
@@ -111,7 +131,7 @@ If I start going in circles, redirect me. Let's begin.`;
         {copied ? (
           <>
             <Check size={18} />
-            Copied to Clipboard
+            Context Copied
           </>
         ) : (
           <>
@@ -126,7 +146,7 @@ If I start going in circles, redirect me. Let's begin.`;
         <div className="flex gap-4 p-4 bg-slate-900/30 rounded-lg border border-slate-800">
           <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0 animate-pulse" />
           <p className="text-sm text-slate-400 leading-relaxed">
-            Go have your conversation. When you are finished, return here to capture what mattered.
+            Paste this into ChatGPT or Claude. Once you've had your conversation, come back here to capture the insight.
           </p>
         </div>
 
