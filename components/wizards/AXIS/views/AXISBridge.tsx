@@ -72,7 +72,7 @@ Generate this brief now. Be surgical. Optimize for future LLM parsing.`;
 export default function AXISBridge({ session, onComplete, onBack, contextData }: AXISBridgeProps) {
   const [copied, setCopied] = useState(false);
   const [priorBrief, setPriorBrief] = useState('');
-  const [showContinuityTemplate, setShowContinuityTemplate] = useState(false);
+  const [showContinuityTemplate, setShowContinuityTemplate] = useState(true);
   const { anchor } = useAXISAnchor();
 
   // ---------------------------------------------------------
@@ -272,6 +272,60 @@ ${priorBrief.trim()
         )}
       </button>
 
+      {/* Continuity Brief Template - PROMINENT & EXPANDED */}
+      <div className="bg-gradient-to-br from-indigo-950/50 to-purple-950/40 border-2 border-indigo-500/50 rounded-xl overflow-hidden shadow-lg shadow-indigo-950/20">
+        <button
+          onClick={() => setShowContinuityTemplate(!showContinuityTemplate)}
+          className="w-full px-6 py-4 flex items-center justify-between hover:bg-indigo-950/40 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse" />
+            <h3 className="text-lg font-semibold text-indigo-100">
+              📋 End-of-Conversation: Synthesis Prompt
+            </h3>
+          </div>
+          <ChevronDown
+            size={20}
+            className={`text-indigo-400 transition-transform duration-200 ${
+              showContinuityTemplate ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showContinuityTemplate && (
+          <div className="px-6 pb-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 border-t border-indigo-500/20">
+            <p className="text-indigo-200 text-sm leading-relaxed font-medium pt-4">
+              After your conversation ends, paste this into your AI to generate a structured brief for next time.
+            </p>
+
+            <div className="relative">
+              <pre className="bg-slate-900/80 border border-indigo-400/20 rounded-lg p-4 overflow-x-auto text-xs text-slate-300 leading-relaxed font-mono max-h-96 whitespace-pre-wrap break-words">
+                {continuityBriefTemplate}
+              </pre>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(continuityBriefTemplate);
+                }}
+                className="absolute top-4 right-4 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-xs font-medium transition-all shadow-md"
+              >
+                Copy Template
+              </button>
+            </div>
+
+            <div className="bg-indigo-950/40 border border-indigo-500/30 rounded-lg p-4 space-y-3">
+              <p className="text-indigo-200 text-sm font-semibold">Your Workflow:</p>
+              <ol className="text-slate-300 text-sm space-y-2 list-decimal list-inside">
+                <li><strong>Copy the context above</strong> → paste to ChatGPT or Claude</li>
+                <li>Have your AI conversation</li>
+                <li><strong>Copy THIS template</strong> → paste to close out the session</li>
+                <li><strong>Copy the AI's brief output</strong> and save it</li>
+                <li><strong>Next time:</strong> paste that brief in the "Prior Brief" field below to continue seamlessly</li>
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Prior Continuity Brief Input */}
       <div className="bg-purple-950/20 border border-purple-500/20 rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-2">
@@ -302,72 +356,16 @@ ${priorBrief.trim()
         )}
       </div>
 
-      {/* Continuity Brief Template - Collapsible */}
-      <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-xl overflow-hidden">
-        <button
-          onClick={() => setShowContinuityTemplate(!showContinuityTemplate)}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-indigo-950/30 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-indigo-400" />
-            <h3 className="text-lg font-semibold text-indigo-100">
-              For When You Return: Continuity Brief Template
-            </h3>
-          </div>
-          <ChevronDown
-            size={20}
-            className={`text-indigo-400 transition-transform duration-200 ${
-              showContinuityTemplate ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-
-        {showContinuityTemplate && (
-          <div className="px-6 pb-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-            <p className="text-slate-400 text-sm leading-relaxed">
-              At the <strong className="text-indigo-300">end</strong> of your AI conversation,
-              paste this prompt to generate a continuity brief. Save the output for your next AXIS session.
-            </p>
-
-            <div className="relative">
-              <pre className="bg-slate-900/80 border border-indigo-400/20 rounded-lg p-4 overflow-x-auto text-xs text-slate-300 leading-relaxed font-mono max-h-96 whitespace-pre-wrap break-words">
-                {continuityBriefTemplate}
-              </pre>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(continuityBriefTemplate);
-                  // Toast notification could be added here
-                }}
-                className="absolute top-4 right-4 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-xs font-medium transition-all shadow-md"
-              >
-                Copy Template
-              </button>
-            </div>
-
-            <div className="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-4">
-              <p className="text-indigo-200 text-sm font-semibold mb-2">💡 How to use:</p>
-              <ol className="text-slate-400 text-sm space-y-1 list-decimal list-inside">
-                <li>Have your AI conversation using the context package above</li>
-                <li>When you&apos;re ready to end, paste this template into the AI</li>
-                <li>Copy the AI&apos;s continuity brief output</li>
-                <li>Save it somewhere (notes app, file, etc.)</li>
-                <li>Next AXIS session: paste it in the "Prior Brief" field above</li>
-              </ol>
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Instructions - Oracle Guidance */}
       <div className="py-6 border-t border-amber-900/20 space-y-6">
         <div className="flex gap-4 p-5 bg-gradient-to-br from-slate-900/50 to-slate-800/30 rounded-xl border border-amber-500/10">
           <div className="w-2 h-2 rounded-full bg-amber-500 mt-2 flex-shrink-0 animate-pulse" />
           <div className="space-y-2">
             <p className="text-sm text-slate-300 leading-relaxed font-medium">
-              Paste this into <strong className="text-amber-400">ChatGPT</strong> or <strong className="text-indigo-400">Claude</strong>
+              Ready? Copy the context package above and paste into <strong className="text-amber-400">ChatGPT</strong> or <strong className="text-indigo-400">Claude</strong>
             </p>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Once you've had your conversation, come back here to capture and integrate the insight. The AI is primed for your context—no need to explain from scratch.
+              After your conversation, use the synthesis prompt template above to close out and capture insights. Return here to reflect on what you learned.
             </p>
           </div>
         </div>
