@@ -1,7 +1,7 @@
-import AXISWizard from './wizards/AXIS/AXISWizard';
 import React, { lazy, Suspense } from 'react';
 
 // Wizard components
+const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Moved to lazy load
 const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
 const IFSWizard = lazy(() => import('./wizards/IFSWizard.refactored.tsx'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
@@ -88,14 +88,16 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
     );
   }
 
-  // FIXED: Wrapped the switch in Suspense to prevent crashing on lazy loads
   return (
     <Suspense fallback={<div className="p-8 text-slate-400">Loading...</div>}>
       {(() => {
         switch (activeWizard) {
-          // FIXED: Removed duplicate 'schema-reflection' case that was at the top
           case 'axis':
-            return <AXISWizard />;
+            return (
+              <AXISWizard 
+                onClose={() => navigateBack()} 
+              />
+            ); // Fixed: Added navigateBack so the close button works
           case '321':
             return (
               <ThreeTwoOneWizard
