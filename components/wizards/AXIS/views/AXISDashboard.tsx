@@ -12,7 +12,10 @@ import AXISActivityPicker from '../components/AXISActivityPicker';
 interface AXISDashboardProps {
   anchor: AXISAnchor | null;
   hasAnchor: boolean;
+  sessionCount: number;
+  openSessionCount: number;
   onStartFraming: (activityType: AXISActivityType) => void;
+  onViewHistory: () => void;
   onCreateAnchor: (content: string) => void;
   onEditAnchor: (content: string) => void;
 }
@@ -20,7 +23,10 @@ interface AXISDashboardProps {
 export default function AXISDashboard({
   anchor,
   hasAnchor,
+  sessionCount,
+  openSessionCount,
   onStartFraming,
+  onViewHistory,
   onCreateAnchor,
   onEditAnchor,
 }: AXISDashboardProps) {
@@ -99,6 +105,29 @@ export default function AXISDashboard({
           Frame your session, do your thing, and return to harvest what mattered.
         </p>
       </div>
+
+      {/* History Section */}
+      {sessionCount > 0 && (
+        <>
+          <div className="border-t border-slate-700" />
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
+                Sessions
+              </h3>
+              <p className="text-xs text-slate-500">
+                {sessionCount} total {openSessionCount > 0 && `• ${openSessionCount} open`}
+              </p>
+            </div>
+            <button
+              onClick={onViewHistory}
+              className="px-4 py-2 text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors"
+            >
+              View History
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
