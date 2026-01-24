@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Sparkles, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap, Signpost } from 'lucide-react';
+import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap, Signpost } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -7,6 +7,7 @@ import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
+import SacredHexagon from '../icons/SacredHexagon.tsx';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -159,13 +160,37 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('schema-reflection')}
           />
 
-          <AssessmentCard
-            icon={<Sparkles size={32} />}
-            title="AXIS"
-            description="Set intentions and reflect on any experience. Track progress, document insights, and integrate learnings into your practice."
-            meta="10-20 mins • Intention & Reflection"
-            onStart={() => setActiveWizard('axis')}
-          />
+          <button
+            onClick={() => setActiveWizard('axis')}
+            className="group relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:border-orange-500/30 hover:shadow-xl hover:-translate-y-1 overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+              <SacredHexagon size={32} className="text-orange-400" />
+            </div>
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="flex items-start justify-between mb-4">
+                <div className="bg-orange-500/10 p-3 rounded-xl border border-orange-500/20 text-orange-400 group-hover:text-orange-300 group-hover:scale-110 transition-all duration-300">
+                  <SacredHexagon size={32} className="text-orange-400" />
+                </div>
+              </div>
+
+              <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-white transition-colors">AXIS</h3>
+              <p className="text-sm text-slate-400 mb-6 flex-grow leading-relaxed">Create structured prompts for AI analysis conversations. Frame intentions precisely for deeper insight generation and pattern discovery.</p>
+
+              <div className="mt-auto">
+                <div className="flex items-center gap-2 text-xs text-slate-500 mb-4 font-mono">
+                  <Info size={12} />
+                  <span>10-20 mins • Prompt Framing</span>
+                </div>
+                <button
+                  className="w-full bg-slate-800 hover:bg-orange-600 text-slate-300 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-orange-900/20"
+                >
+                  <span>Start Assessment</span>
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </button>
         </div>
       </section>
 
