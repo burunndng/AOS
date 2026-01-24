@@ -4,10 +4,15 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import type { AXISSession, AXISActivityType } from '../../../../types';
 
 const STORAGE_KEY = 'aura-AXIS-sessions';
+
+// Helper for generating IDs without external dependencies
+const generateId = () => 
+  typeof crypto !== 'undefined' && crypto.randomUUID 
+    ? crypto.randomUUID() 
+    : Math.random().toString(36).substring(2, 11);
 
 export function useAXISSessions() {
   const [sessions, setSessions] = useState<AXISSession[]>([]);
@@ -40,7 +45,7 @@ export function useAXISSessions() {
   const createSession = useCallback(
     (activityType: AXISActivityType, title: string, intention: string, successCriteria?: string) => {
       const newSession: AXISSession = {
-        id: uuidv4(),
+        id: generateId(),
         activityType,
         title,
         intention,
@@ -82,22 +87,12 @@ export function useAXISSessions() {
     [sessions, persistSessions]
   );
 
-  // Get open sessions
-  const openSessions = sessions.filter(s => s.status !== 'closed');
-
-  // Get sessions by status
-  const getSessionsByStatus = useCallback(
-    (status: AXISSession['status']) => sessions.filter(s => s.status === status),
-    [sessions]
-  );
-
   return {
-    sessions,
+    sessions: sessions || [], // Guarantee an array
     loading,
-    openSessions,
+    openSessions: (sessions || []).filter(s => s.status !== 'closed'),
     createSession,
     updateSessionStatus,
     linkInsight,
-    getSessionsByStatus,
   };
 }

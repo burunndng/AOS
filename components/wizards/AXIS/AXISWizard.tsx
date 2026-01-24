@@ -31,7 +31,7 @@ interface AXISWizardProps {
 export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
   const [currentStep, setCurrentStep] = useState<Step>('dashboard');
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
-  const [dismissedRPL, setDismissedRPL] = useState<string | null>(null);
+  const [dismissedRPL, setDismissedRPL] = useState<any>(null);
   const [contextData, setContextData] = useState<any>(null);
 
   // Data hooks
