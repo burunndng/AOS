@@ -5,8 +5,8 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-// Removed @radix-ui/react-dialog import to fix build error
-import { VisuallyHidden } from '../../shared/VisuallyHidden';
+// FIX: Corrected the relative path from ../../ to ../../../
+import { VisuallyHidden } from '../../../shared/VisuallyHidden';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
@@ -76,7 +76,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
       <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        {/* Fixed: Replaced DialogTitle with VisuallyHidden h2 for accessibility without external dependencies */}
+        {/* Replaced DialogTitle with standard h2 for build stability */}
         <VisuallyHidden>
           <h2>AXIS Session Wizard</h2>
         </VisuallyHidden>
