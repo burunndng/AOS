@@ -130,7 +130,7 @@ YOUR QUESTION:`;
           'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
         },
         body: JSON.stringify({
-          model: 'openai/gpt-4-oss-120b',
+          model: 'xai/grok-4.1-fast',
           messages: [{ role: 'user', content: prompt }],
           max_tokens: 100,
         }),
