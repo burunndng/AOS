@@ -5,13 +5,10 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-// FIX: Corrected the relative path from ../../ to ../../../
-import { VisuallyHidden } from '../../../shared/VisuallyHidden';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
-import { createAXISInsight } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
 import AXISBridge from './views/AXISBridge';
@@ -34,12 +31,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
   
   const { sessions, loading, refreshSessions } = useAXISSessions(userId);
-  const { activeAnchor, refreshAnchor } = useAXISAnchor(userId);
+  const { activeAnchor } = useAXISAnchor(userId);
   const { rplState, triggerRPL, dismissRPL } = useAXISRPL(userId);
-
-  const handleClose = () => {
-    onClose();
-  };
 
   const handleStartSession = (activityType: AXISActivityType) => {
     setCurrentStep('framing');
@@ -76,10 +69,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
       <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        {/* Replaced DialogTitle with standard h2 for build stability */}
-        <VisuallyHidden>
-          <h2>AXIS Session Wizard</h2>
-        </VisuallyHidden>
+        
+        {/* Screen Reader Only Title for Accessibility - No external component needed */}
+        <h2 className="sr-only">AXIS Session Wizard</h2>
 
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
           <div className="flex items-center gap-3">
@@ -89,7 +81,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <h2 className="text-xl font-semibold text-slate-100">AXIS</h2>
           </div>
           <button
-            onClick={handleClose}
+            onClick={onClose}
             className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100"
           >
             <X size={20} />
