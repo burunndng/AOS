@@ -23,6 +23,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
   const [topic, setTopic] = useState('');
   const [prompt, setPrompt] = useState('');
   const [context, setContext] = useState('');
+  const [priorBrief, setPriorBrief] = useState('');
 
   // Context questions
   const [helpType, setHelpType] = useState('');
@@ -40,6 +41,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         setTopic(draft.topic || '');
         setPrompt(draft.prompt || '');
         setContext(draft.context || '');
+        setPriorBrief(draft.priorBrief || '');
         setHelpType(draft.helpType || '');
         setChallengeLevel(draft.challengeLevel || '');
         setUrgency(draft.urgency || '');
@@ -53,15 +55,15 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   // Save draft on change
   useEffect(() => {
-    if (topic || prompt || context || helpType || challengeLevel || urgency || broaderContext) {
-      const draft = { topic, prompt, context, helpType, challengeLevel, urgency, broaderContext, broaderDetails };
+    if (topic || prompt || context || helpType || challengeLevel || urgency || broaderContext || priorBrief) {
+      const draft = { topic, prompt, context, priorBrief, helpType, challengeLevel, urgency, broaderContext, broaderDetails };
       try {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
       } catch (e) {
         console.error('[AXIS] Failed to save prompt draft:', e);
       }
     }
-  }, [topic, prompt, context, helpType, challengeLevel, urgency, broaderContext, broaderDetails]);
+  }, [topic, prompt, context, priorBrief, helpType, challengeLevel, urgency, broaderContext, broaderDetails]);
 
   const canContinue = topic.trim().length > 0 && prompt.trim().length > 0;
 
@@ -73,7 +75,8 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         challengeLevel,
         urgency,
         broaderContext,
-        broaderDetails
+        broaderDetails,
+        priorBrief: priorBrief.trim() || undefined
       };
       onComplete(topic.trim(), prompt.trim(), context.trim() || undefined, contextData);
     }
@@ -266,6 +269,24 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         )}
       </div>
 
+      {/* Prior Continuity Brief - Optional */}
+      <div className="space-y-3">
+        <label className="text-lg font-serif text-neutral-50 font-medium">
+          Continuing a Previous Session?
+          <span className="text-xs text-neutral-400 font-normal ml-2">(optional)</span>
+        </label>
+        <p className="text-xs text-neutral-400 font-normal">
+          If you have a continuity brief from a previous AXIS conversation, paste it here.
+        </p>
+        <textarea
+          value={priorBrief}
+          onChange={(e) => setPriorBrief(e.target.value)}
+          placeholder="Paste your prior continuity brief here, or leave blank for a fresh session..."
+          rows={4}
+          className="w-full px-4 py-3.5 bg-neutral-900/30 border border-purple-400/10 rounded-xl text-neutral-100 placeholder-neutral-500 focus:border-purple-400/40 focus:ring-2 focus:ring-purple-400/15 outline-none transition-all duration-300 text-base font-normal resize-none"
+        />
+      </div>
+
       {/* Continue Button */}
       <div className="pt-6">
         <button
@@ -279,7 +300,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
             }
           `}
         >
-          {canContinue ? 'Generate Analysis →' : 'Complete required fields above'}
+          {canContinue ? 'Continue to Bridge →' : 'Complete required fields above'}
         </button>
       </div>
     </div>
