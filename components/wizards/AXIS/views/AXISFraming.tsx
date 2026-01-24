@@ -15,7 +15,7 @@ const MAX_CONTEXT_LENGTH = 300;
 const DRAFT_STORAGE_KEY = 'aura-AXIS-prompt-draft';
 
 interface AXISFramingProps {
-  onComplete: (topic: string, prompt: string, context?: string, contextData?: any) => void;
+  onComplete: (title: string, intention: string, successCriteria?: string, activityType?: string, contextData?: any) => void;
   onBack: () => void;
 }
 
@@ -78,7 +78,14 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         broaderDetails,
         priorBrief: priorBrief.trim() || undefined
       };
-      onComplete(topic.trim(), prompt.trim(), context.trim() || undefined, contextData);
+      // Pass: title, intention, successCriteria, activityType, contextData
+      onComplete(
+        topic.trim(),
+        prompt.trim(),
+        context.trim() || undefined,
+        'ai-conversation',  // AXIS is only for AI conversations now
+        contextData
+      );
     }
   };
 
