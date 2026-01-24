@@ -300,14 +300,14 @@ export default function SchemaReflectionWizard({
         break;
 
       case 'questions':
-        // Validate all responses have at least 30 characters
+        // Validate all questions have responses
         const allAnswered = structuredQuestions.every(q => {
           const response = responses.get(q.questionId);
-          return response && response.response.trim().length >= 30;
+          return response && response.response && response.response.trim().length > 0;
         });
 
         if (!allAnswered) {
-          setError('Please provide a response of at least 30 characters for each question.');
+          setError('Please select an answer for each question.');
           return;
         }
 
