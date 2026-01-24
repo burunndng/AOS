@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronDown } from 'lucide-react';
 import SacredHexagon from '../../../icons/SacredHexagon';
 
 const MAX_TOPIC_LENGTH = 100;
@@ -15,7 +15,7 @@ const MAX_CONTEXT_LENGTH = 300;
 const DRAFT_STORAGE_KEY = 'aura-AXIS-prompt-draft';
 
 interface AXISFramingProps {
-  onComplete: (topic: string, prompt: string, context?: string) => void;
+  onComplete: (topic: string, prompt: string, context?: string, contextData?: any) => void;
   onBack: () => void;
 }
 
@@ -23,6 +23,13 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
   const [topic, setTopic] = useState('');
   const [prompt, setPrompt] = useState('');
   const [context, setContext] = useState('');
+
+  // Context questions
+  const [helpType, setHelpType] = useState('');
+  const [challengeLevel, setChallengeLevel] = useState('');
+  const [urgency, setUrgency] = useState('');
+  const [broaderContext, setBroaderContext] = useState('');
+  const [broaderDetails, setBroaderDetails] = useState('');
 
   // Load draft on mount
   useEffect(() => {
@@ -33,6 +40,11 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         setTopic(draft.topic || '');
         setPrompt(draft.prompt || '');
         setContext(draft.context || '');
+        setHelpType(draft.helpType || '');
+        setChallengeLevel(draft.challengeLevel || '');
+        setUrgency(draft.urgency || '');
+        setBroaderContext(draft.broaderContext || '');
+        setBroaderDetails(draft.broaderDetails || '');
       } catch (e) {
         console.error('[AXIS] Failed to load prompt draft:', e);
       }
@@ -41,22 +53,29 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   // Save draft on change
   useEffect(() => {
-    if (topic || prompt || context) {
-      const draft = { topic, prompt, context };
+    if (topic || prompt || context || helpType || challengeLevel || urgency || broaderContext) {
+      const draft = { topic, prompt, context, helpType, challengeLevel, urgency, broaderContext, broaderDetails };
       try {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
       } catch (e) {
         console.error('[AXIS] Failed to save prompt draft:', e);
       }
     }
-  }, [topic, prompt, context]);
+  }, [topic, prompt, context, helpType, challengeLevel, urgency, broaderContext, broaderDetails]);
 
   const canContinue = topic.trim().length > 0 && prompt.trim().length > 0;
 
   const handleContinue = () => {
     if (canContinue) {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
-      onComplete(topic.trim(), prompt.trim(), context.trim() || undefined);
+      const contextData = {
+        helpType,
+        challengeLevel,
+        urgency,
+        broaderContext,
+        broaderDetails
+      };
+      onComplete(topic.trim(), prompt.trim(), context.trim() || undefined, contextData);
     }
   };
 
@@ -136,6 +155,115 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
           rows={3}
           className="w-full px-4 py-3.5 bg-neutral-900/30 border border-purple-400/10 rounded-xl text-neutral-100 placeholder-neutral-500 focus:border-purple-400/40 focus:ring-2 focus:ring-purple-400/15 outline-none transition-all duration-300 text-base font-normal resize-none"
         />
+      </div>
+
+      {/* Context Questions Section */}
+      <div className="border-t border-purple-400/10 pt-8 space-y-6">
+        <div className="space-y-1">
+          <h3 className="text-lg font-serif text-neutral-50 font-medium">How to Help You</h3>
+          <p className="text-xs text-neutral-400">Optional details that refine how the AI responds (select or skip)</p>
+        </div>
+
+        {/* Help Type */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-neutral-300">What kind of help do you need?</label>
+          <div className="grid grid-cols-2 gap-2">
+            {['Analysis & clarity', 'Action planning', 'Validation & support', 'Devil\'s advocate'].map((option) => (
+              <button
+                key={option}
+                onClick={() => setHelpType(helpType === option ? '' : option)}
+                className={`text-left px-3 py-2 rounded-lg text-sm transition-all ${
+                  helpType === option
+                    ? 'bg-purple-600/40 border border-purple-400/60 text-purple-100'
+                    : 'bg-purple-950/20 border border-purple-500/20 text-purple-300 hover:border-purple-400/40'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Challenge Level */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-neutral-300">How much challenge do you want?</label>
+          <div className="grid grid-cols-2 gap-2">
+            {['Gentle & supportive', 'Balanced', 'Push me hard', 'Socratic only'].map((option) => (
+              <button
+                key={option}
+                onClick={() => setChallengeLevel(challengeLevel === option ? '' : option)}
+                className={`text-left px-3 py-2 rounded-lg text-sm transition-all ${
+                  challengeLevel === option
+                    ? 'bg-purple-600/40 border border-purple-400/60 text-purple-100'
+                    : 'bg-purple-950/20 border border-purple-500/20 text-purple-300 hover:border-purple-400/40'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Urgency */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-neutral-300">How urgent is this?</label>
+          <div className="grid grid-cols-2 gap-2">
+            {['Long-term exploration', 'Moderate timeline', 'This week', 'Today'].map((option) => (
+              <button
+                key={option}
+                onClick={() => setUrgency(urgency === option ? '' : option)}
+                className={`text-left px-3 py-2 rounded-lg text-sm transition-all ${
+                  urgency === option
+                    ? 'bg-purple-600/40 border border-purple-400/60 text-purple-100'
+                    : 'bg-purple-950/20 border border-purple-500/20 text-purple-300 hover:border-purple-400/40'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Broader Context */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-neutral-300">What's the broader context?</label>
+          <div className="space-y-2">
+            {[
+              { value: 'childhood', label: 'Rooted in childhood patterns' },
+              { value: 'recurring', label: 'Recurring pattern across life' },
+              { value: 'health', label: 'Health, neuro, or substance factors' },
+              { value: 'recent-event', label: 'Recent life event' },
+              { value: 'spiritual', label: 'Spiritual or existential layer' },
+              { value: 'nothing', label: 'Nothing in particular' }
+            ].map((option) => (
+              <button
+                key={option.value}
+                onClick={() => setBroaderContext(broaderContext === option.value ? '' : option.value)}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all ${
+                  broaderContext === option.value
+                    ? 'bg-purple-600/40 border border-purple-400/60 text-purple-100'
+                    : 'bg-purple-950/20 border border-purple-500/20 text-purple-300 hover:border-purple-400/40'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Broader Details - Conditional Input */}
+        {broaderContext && broaderContext !== 'nothing' && (
+          <div className="space-y-2 animate-in fade-in duration-300">
+            <label className="text-sm font-medium text-neutral-300">Tell me more:</label>
+            <textarea
+              value={broaderDetails}
+              onChange={(e) => setBroaderDetails(e.target.value)}
+              placeholder="Add any relevant details..."
+              rows={3}
+              className="w-full px-3 py-2 bg-neutral-900/30 border border-purple-400/10 rounded-lg text-neutral-100 placeholder-neutral-500 focus:border-purple-400/40 focus:ring-2 focus:ring-purple-400/15 outline-none transition-all duration-300 text-sm font-normal resize-none"
+            />
+          </div>
+        )}
       </div>
 
       {/* Continue Button */}
