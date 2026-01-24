@@ -8,7 +8,7 @@ import { X } from 'lucide-react';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
-import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
+import { useAXISRPL } from './hooks/useAXISRPL';
 import { createAXISInsight } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -19,6 +19,7 @@ import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
 
+// These are the lines that were red - fixed with proper spacing and termination
 type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
@@ -32,7 +33,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
   const [dismissedRPL, setDismissedRPL] = useState<string | null>(null);
 
-  // Initializing hooks with safety defaults
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
   const { 
     sessions = [], 
@@ -41,10 +41,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     linkInsight 
   } = useAXISSessions();
   
-  // Handling RPL Trigger logic
   const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
 
-  // Framing handlers
   const handleStartFraming = () => {
     setCurrentStep('framing');
   };
@@ -70,7 +68,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
   const handleReflectionComplete = (reflection: AXISReflectionData) => {
     if (!currentSession) return;
-
     try {
       const insight = createAXISInsight(currentSession, reflection, userId, authUserId);
       linkInsight(currentSession.id, insight.id);
@@ -116,7 +113,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {/* RPL Banner */}
           {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
             <div className="mb-6">
               <AXISRPLBanner
@@ -134,13 +130,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
               onStartFraming={handleStartFraming}
               onViewHistory={() => setCurrentStep('history')}
-              onCreateAnchor={(content) => {
-                createAnchor(content);
-                setCurrentStep('dashboard');
-              }}
-              onEditAnchor={(content) => {
-                saveAnchor(content);
-              }}
+              onCreateAnchor={createAnchor}
+              onEditAnchor={saveAnchor}
             />
           )}
 
