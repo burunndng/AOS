@@ -1,3 +1,4 @@
+import AXISWizard from './wizards/AXIS/AXISWizard';
 import React, { lazy } from 'react';
 
 // Wizard components
@@ -98,6 +99,10 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
   }
 
   switch (activeWizard) {
+    case 'schema-reflection':
+      return <SchemaReflectionWizard />;
+    case 'axis':
+      return <AXISWizard />;
     case '321':
       return (
         <ThreeTwoOneWizard
