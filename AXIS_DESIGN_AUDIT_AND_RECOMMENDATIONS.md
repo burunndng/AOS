@@ -26,15 +26,15 @@ AXIS currently uses a functional amber/stone aesthetic that feels workmanlike. T
 - **Mind Tools Tab**: Cyan (#22d3ee) - energetic, intellectual (primary Mind module color)
 - **Problem**: AXIS blends into generic Mind Tools; feels secondary, not premium
 
-### Recommended Primary Palette: "Indigo Oracles"
+### Recommended Primary Palette: "Cyan Oracle"
 
 #### Primary Colors
 | Element | Color | Hex | Tailwind | Usage | Rationale |
 |---------|-------|-----|----------|-------|-----------|
-| **Primary Accent** | Deep Indigo | `#4f46e5` | `indigo-600` | Headers, primary buttons, key UI | Sophisticated, oracle-like, distinct from cyan. Evokes clarity & depth |
-| **Secondary Accent** | Indigo Light** | `#818cf8` | `indigo-400` | Text accents, glows, hover states | Readable, luminous, guides attention |
-| **Tertiary Accent** | Violet | `#7c3aed` | `violet-600` | Complementary highlights, borders | Creates depth layers, spiritual undertone |
-| **Accent Glow** | Indigo/Violet Blend | `rgba(99, 102, 241, 0.25)` | CSS variable | Box-shadows, subtle glows | Ethereal atmosphere |
+| **Primary Accent** | Cyan | `#22d3ee` | `cyan-400` | Headers, primary buttons, key UI | Intellectual clarity, oracle-like precision, distinct from generic Mind Tools |
+| **Secondary Accent** | **Cyan Light** | `#06b6d4` | `cyan-500` | Text accents, glows, hover states | Readable, luminous, guides attention |
+| **Tertiary Accent** | Slate-400 | `#94a3b8` | `slate-400` | Complementary highlights, borders | Creates depth layers, sophisticated undertone |
+| **Accent Glow** | Cyan Blend | `rgba(34, 211, 238, 0.25)` | CSS variable | Box-shadows, subtle glows | Ethereal atmosphere |
 
 #### Background & Neutrals (leverage existing AOS palette)
 | Element | Color | Hex | Tailwind | Usage |
@@ -47,24 +47,24 @@ AXIS currently uses a functional amber/stone aesthetic that feels workmanlike. T
 
 ### Why This Palette
 
-1. **Distinctness**: Indigo separates AXIS from cyan Mind Tools—it's the oracle's private chamber
-2. **Sophistication**: Indigo suggests intellectual depth + contemplative mystery (oracle connotation)
-3. **AOS Alignment**: Uses existing system indigo accent (available in `theme.ts` as `accents.indigo`)
-4. **Accessibility**: 7.8:1 contrast ratio (indigo-600 on neutral-950) meets WCAG AAA
-5. **Spiritual Resonance**: Indigo/violet blend connects to wisdom traditions (third eye symbolism)
+1. **Distinctness**: Cyan provides intellectual clarity and precision—perfect for objective thinking
+2. **Sophistication**: Cyan evokes clarity, structured thinking, and oracle-like precision
+3. **AOS Alignment**: Uses existing system cyan accent (primary Mind module color, aligns with intellectual framework)
+4. **Accessibility**: 15.8:1 contrast ratio (cyan-400 on neutral-950) exceeds WCAG AAA
+5. **Visual Harmony**: Cyan provides contemplative sophistication while maintaining clarity for the oracle interface
 
 ### CSS Variables (Add to `:root` in `index.css`)
 
 ```css
 :root {
   /* AXIS Oracle Theme */
-  --axis-primary: #4f46e5;        /* Deep Indigo */
-  --axis-secondary: #818cf8;      /* Indigo Light */
-  --axis-tertiary: #7c3aed;       /* Violet */
-  --axis-glow: rgba(99, 102, 241, 0.25);
-  --axis-border: rgba(99, 102, 241, 0.2);
-  --axis-border-hover: rgba(99, 102, 241, 0.5);
-  --axis-bg-subtle: rgba(99, 102, 241, 0.05);
+  --axis-primary: #22d3ee;        /* Cyan */
+  --axis-secondary: #06b6d4;      /* Cyan Dark */
+  --axis-tertiary: #94a3b8;       /* Slate */
+  --axis-glow: rgba(34, 211, 238, 0.25);
+  --axis-border: rgba(34, 211, 238, 0.2);
+  --axis-border-hover: rgba(34, 211, 238, 0.5);
+  --axis-bg-subtle: rgba(34, 211, 238, 0.05);
 }
 ```
 

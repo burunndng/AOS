@@ -2,44 +2,19 @@
  * AXIS Framing - Premium Oracle Interface
  * Set title, intention, success criteria, and rich contextual info for the session
  *
- * Design: Sophisticated cyan/indigo theme with sacred geometry, elevated visual hierarchy
+ * Design: Sophisticated cyan theme with sacred geometry, elevated visual hierarchy
  */
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, Compass } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import type { AXISActivityType } from '../../../../types';
 import AXISActivityPicker from '../components/AXISActivityPicker';
+import SacredHexagon from '../../../icons/SacredHexagon';
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_INTENTION_LENGTH = 500;
 const MAX_CRITERIA_LENGTH = 200;
 const DRAFT_STORAGE_KEY = 'aura-AXIS-framing-draft';
-
-// Sacred geometry hexagon SVG for AXIS
-const SacredHexagon = () => (
-  <svg
-    width="48"
-    height="48"
-    viewBox="0 0 48 48"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className="absolute top-0 right-0 -translate-y-1 translate-x-2 opacity-80"
-  >
-    {/* Outer hexagon */}
-    <polygon
-      points="24,2 42.4,11.2 42.4,29.6 24,38.8 5.6,29.6 5.6,11.2"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      fill="none"
-      className="text-cyan-400"
-    />
-    {/* Inner geometric patterns */}
-    <circle cx="24" cy="20" r="4" fill="currentColor" className="text-cyan-400" />
-    <line x1="24" y1="8" x2="24" y2="32" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
-    <line x1="10" y1="14" x2="38" y2="26" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
-    <line x1="38" y1="14" x2="10" y2="26" stroke="currentColor" strokeWidth="1" className="text-cyan-400 opacity-40" />
-  </svg>
-);
 
 interface AXISFramingProps {
   onComplete: (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextData?: any) => void;
@@ -148,11 +123,11 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         </button>
 
         <div className="relative">
-          <SacredHexagon />
+          <SacredHexagon className="absolute top-0 right-0 -translate-y-1 translate-x-2 opacity-80" />
           <h2 className="text-5xl font-serif text-neutral-50 mb-4 leading-tight">
             Frame Your Inquiry
           </h2>
-          <p className="text-neutral-300 text-base leading-relaxed max-w-2xl font-light">
+          <p className="text-neutral-300 text-base leading-relaxed max-w-2xl font-normal">
             Clarity begins with understanding. The more precise your framing, the more useful our exploration becomes.
           </p>
         </div>
@@ -176,7 +151,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
       <div className="space-y-3">
         <div className="flex items-baseline gap-3">
           <span className="text-cyan-400 font-serif text-2xl font-light">I.</span>
-          <label className="text-lg font-serif text-neutral-50 font-light">What is this about?</label>
+          <label className="text-lg font-serif text-neutral-50 font-medium">What is this about?</label>
           <span className="text-xs text-neutral-500 ml-auto font-light">{title.length} / {MAX_TITLE_LENGTH}</span>
         </div>
         <p className="text-xs text-neutral-400 font-light">The core subject or decision you're exploring</p>
@@ -186,7 +161,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
             value={title}
             onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))}
             placeholder="e.g., Career decision: whether to take the new offer"
-            className="w-full px-4 py-3.5 bg-neutral-900/40 border border-cyan-400/20 rounded-xl text-neutral-50 placeholder-neutral-500 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 outline-none transition-all duration-300 text-base font-light"
+            className="w-full px-4 py-3.5 bg-neutral-900/40 border border-cyan-400/20 rounded-xl text-neutral-50 placeholder-neutral-500 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 outline-none transition-all duration-300 text-base font-normal"
           />
           <div className="absolute inset-0 rounded-xl bg-cyan-400/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none" />
         </div>
@@ -196,7 +171,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
       <div className="space-y-3">
         <div className="flex items-baseline gap-3">
           <span className="text-cyan-400 font-serif text-2xl font-light">II.</span>
-          <label className="text-lg font-serif text-neutral-50 font-light">What do you want to understand?</label>
+          <label className="text-lg font-serif text-neutral-50 font-medium">What do you want to understand?</label>
           <span className="text-xs text-neutral-500 ml-auto font-light">{intention.length} / {MAX_INTENTION_LENGTH}</span>
         </div>
         <p className="text-xs text-neutral-400 font-light">Your goal for this exploration</p>
