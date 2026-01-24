@@ -16,14 +16,14 @@ AXIS is AuraOS's objective thinking partner, but it feels like a generic tool. C
 
 ---
 
-## The Solution: Indigo Oracle Aesthetic
+## The Solution: Cyan Oracle Aesthetic
 
 ### Color Palette
 
 ```
 ┌─────────────────────────────────────────┐
 │                                         │
-│  AXIS: Indigo Oracle Theme              │
+│  AXIS: Cyan Oracle Theme              │
 │                                         │
 │  Primary     #4f46e5  Indigo-600       │  ■ Contemplative, oracle-like
 │  Secondary   #818cf8  Indigo-400       │  ■ Luminous accents
@@ -165,14 +165,14 @@ TIER 3: Optional Fields
 ```
 BEFORE:
 [  Input with subtle border  ]
-border-indigo-600/30
+border-#22d3ee/30
 
 → On Focus (200ms) →
 
 AFTER:
 [ Input with bright border ✨ ]
 border-indigo-500 + ring glow
-shadow-lg shadow-indigo-600/20
+shadow-lg shadow-#22d3ee/20
 Feeling: "This field is active & important"
 ```
 

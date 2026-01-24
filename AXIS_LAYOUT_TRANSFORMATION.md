@@ -45,9 +45,9 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 
 ```
 ╔════════════════════════════════════════════════════════════╗
-║ [← Back]                  (Indigo hover, smooth return)   ║
+║ [← Back]                  (cyan hover, smooth return)   ║
 ║                                                            ║
-║ ⬡ Frame Your Inquiry          (Hexagon + serif, indigo)  ║
+║ ⬡ Frame Your Inquiry          (Hexagon + serif, cyan)  ║
 ║ Before we begin, help us understand what you're         ║
 ║ working with. The more we know, the more precise we     ║
 ║ can be.                                                    ║
@@ -58,19 +58,19 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 
 ┌──────────────────────────────────────────────────────────┐
 │ ⬡ ACTIVITY TYPE                (Hexagon icon accent)     │
-│ [Premium card buttons - indigo borders, glow on hover]   │
+│ [Premium card buttons - cyan borders, glow on hover]   │
 └──────────────────────────────────────────────────────────┘
    (Visual separation, elevated presentation)
 
 ┌──────────────────────────────────────────────────────────┐
 │ TIER 1: CORE QUESTIONS                                  │
-│ (Maximum visual prominence, indigo focus, full attention)│
+│ (Maximum visual prominence, cyan focus, full attention)│
 ├──────────────────────────────────────────────────────────┤
 │                                                          │
 │ ① What is this about?           [Serif numeral]        │
 │    The core subject or decision you're exploring       │
 │                                                          │
-│    [Input field - indigo focus state, glow ring]       │
+│    [Input field - cyan focus state, glow ring]       │
 │    [Hover: scale 1.01, shadow enhance]                 │
 │    42 / 100                                             │
 │                                                          │
@@ -79,7 +79,7 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 │ ② What do you want to understand?                      │
 │    Your goal for this conversation                      │
 │                                                          │
-│    [Textarea - indigo focus state, glow ring]          │
+│    [Textarea - cyan focus state, glow ring]          │
 │    [On focus: border brightens, shadow appears]        │
 │    127 / 500                                            │
 │                                                          │
@@ -88,7 +88,7 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 │ ③ How will you know you got what you needed?           │
 │    Optional: Success looks like...                      │
 │                                                          │
-│    [Input field - subtle indigo, muted but present]    │
+│    [Input field - subtle cyan, muted but present]    │
 │    [Breathing glow: pulse on desktop, stops on focus]  │
 │    22 / 200                                             │
 │                                                          │
@@ -139,7 +139,7 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 │      ┌─────────────────────────────────────┐           │
 │      │ ↳ Describe the context:             │           │
 │      │ [Textarea with gradient bg]         │           │
-│      │ [Indigo border, gentle glow]        │           │
+│      │ [cyan border, gentle glow]        │           │
 │      │                                     │           │
 │      │ This helps us understand the        │           │
 │      │ deeper pattern                      │           │
@@ -153,7 +153,7 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 ┌──────────────────────────────────────────────────────────┐
 │                                                          │
 │ ⬡ Continue →            [Hexagon icon + serif button]  │
-│ [Full width, indigo gradient, hover glow & scale]       │
+│ [Full width, cyan gradient, hover glow & scale]       │
 │ [Active: scale-95 for tactile feedback]                 │
 │                                                          │
 │ [Disabled: opacity-50, grayscale-30%, not-allowed]     │
@@ -169,35 +169,35 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 ### Header Section
 ```
 ⬡ Frame Your Inquiry
-├─ Icon: Hexagon in indigo-500
-├─ Title: Serif, indigo-50, text-4xl, bold
+├─ Icon: Hexagon in cyan-500
+├─ Title: Serif, cyan-50, text-4xl, bold
 ├─ Subtitle: Slate-400, text-base
-└─ Tagline: Indigo-400/60, italic, serif
+└─ Tagline: cyan-400/60, italic, serif
 ```
 
 ### Core Questions (Tier 1)
 ```
 ① What is this about?
-├─ Numeral: Serif, indigo-500, text-xl
-├─ Label: Serif, indigo-50, text-base, font-medium
+├─ Numeral: Serif, cyan-500, text-xl
+├─ Label: Serif, cyan-50, text-base, font-medium
 ├─ Helper: Slate-500, italic
 └─ Input:
-   ├─ Default: bg-slate-900/50, border-indigo-600/30
-   ├─ Hover: border-indigo-500/40
-   ├─ Focus: border-indigo-500, ring-2 ring-indigo-400/30
-   ├─ Shadow: shadow-lg shadow-indigo-600/20
+   ├─ Default: bg-slate-900/50, border-cyan-600/30
+   ├─ Hover: border-cyan-500/40
+   ├─ Focus: border-cyan-500, ring-2 ring-cyan-400/30
+   ├─ Shadow: shadow-lg shadow-cyan-600/20
    └─ Animation: 200ms transition on all
 ```
 
 ### Context Questions (Tier 2)
 ```
 ◇ What kind of help do you want?
-├─ Vesica Icon: Indigo-400, stroke-1.5
-├─ Label: Font-semibold, text-indigo-200
+├─ Vesica Icon: cyan-400, stroke-1.5
+├─ Label: Font-semibold, text-cyan-200
 ├─ Radio Option:
-│  ├─ Default: bg-slate-900/30, border-indigo-600/30
-│  ├─ Hover: bg-slate-900/50, border-indigo-500/40
-│  ├─ Checked: bg-indigo-500/10, border-indigo-500/60
+│  ├─ Default: bg-slate-900/30, border-cyan-600/30
+│  ├─ Hover: bg-slate-900/50, border-cyan-500/40
+│  ├─ Checked: bg-cyan-500/10, border-cyan-500/60
 │  ├─ Dot Animation: axisFillDot on select (300ms)
 │  └─ Gap: md (12px) to vesica icon
 └─ Animation: Fade in on mount (fade-in-up 0.7s)
@@ -206,21 +206,21 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 ### Follow-up Box (Context Reveal)
 ```
 ┌─ Context Follow-up ──────────────┐
-│ Background: from-indigo-500/5    │
+│ Background: from-cyan-500/5    │
 │            to-violet-500/5       │
 │                                  │
-│ Border: indigo-500/30, border-2  │
+│ Border: cyan-500/30, border-2  │
 │                                  │
-│ Arrow: Indigo-400, text-lg       │
+│ Arrow: cyan-400, text-lg       │
 │ Label: Font-semibold,            │
-│        text-indigo-200           │
+│        text-cyan-200           │
 │                                  │
 │ Textarea: Input styles           │
-│           border-indigo-500/20   │
-│           focus:border-indigo-500│
+│           border-cyan-500/20   │
+│           focus:border-cyan-500│
 │                                  │
 │ Hint: text-xs,                   │
-│       text-indigo-400/60, italic │
+│       text-cyan-400/60, italic │
 │                                  │
 │ Animation: slide-in-context      │
 │            500ms cubic-bezier    │
@@ -231,13 +231,13 @@ Complete visual mockup of the redesigned AXISFraming component with annotations.
 ### Continue Button
 ```
 Button: Full width, px-6 py-4
-├─ Default: bg-indigo-600, text-indigo-50
-├─ Hover: bg-indigo-500, scale-[1.02], shadow-enhance
+├─ Default: bg-cyan-600, text-cyan-50
+├─ Hover: bg-cyan-500, scale-[1.02], shadow-enhance
 ├─ Active: scale-95, shadow-decrease
 ├─ Disabled: opacity-50, grayscale-30%, not-allowed
-├─ Focus: ring-2 ring-indigo-400/50
-├─ Shadow: shadow-lg shadow-indigo-600/20
-└─ Icon: Hexagon in indigo-300, size-18
+├─ Focus: ring-2 ring-cyan-400/50
+├─ Shadow: shadow-lg shadow-cyan-600/20
+└─ Icon: Hexagon in cyan-300, size-18
 ```
 
 ---
@@ -250,7 +250,7 @@ VISUAL PROMINENCE
 HIGH     ┏━━━━━━━━━━━━━━━━━━━━━━━━┓
          ┃ ⬡ Frame Your Inquiry  ┃  Header (Hexagon + serif)
          ┣━━━━━━━━━━━━━━━━━━━━━━━━┫
-         ┃ ① ② ③ Core Questions  ┃  Tier 1 (Full indigo focus)
+         ┃ ① ② ③ Core Questions  ┃  Tier 1 (Full cyan focus)
          ┃ (Prominent styling)    ┃
          ┣━━━━━━━━━━━━━━━━━━━━━━━━┫
          ┃ ◇ Context Questions    ┃  Tier 2 (Subtle, contained)
@@ -346,7 +346,7 @@ BEFORE FOCUS:
 │ [Input field with subtle border]   │
 │ text-slate-100                      │
 │ bg-slate-900/50                     │
-│ border-indigo-600/30 (30% opacity) │
+│ border-cyan-600/30 (30% opacity) │
 │ no shadow                           │
 └─────────────────────────────────────┘
 
@@ -355,9 +355,9 @@ ON FOCUS (200ms transition):
 ┃ [Input field with bright border]   ┃
 ┃ text-slate-100 (unchanged)         ┃
 ┃ bg-slate-900/50 (unchanged)        ┃
-┃ border-indigo-500 (100% opacity)   ┃
-┃ ring-2 ring-indigo-400/30 (glow)   ┃
-┃ shadow-lg shadow-indigo-600/20     ┃
+┃ border-cyan-500 (100% opacity)   ┃
+┃ ring-2 ring-cyan-400/30 (glow)   ┃
+┃ shadow-lg shadow-cyan-600/20     ┃
 ┃                                    ┃
 ┃ ✨ Cursor blinking inside          ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -372,22 +372,22 @@ BEFORE SELECT:
 ┌─────────────────────────────────────────┐
 │ ◇ Help me make a decision              │
 │ bg-slate-900/30                        │
-│ border-indigo-600/30                   │
+│ border-cyan-600/30                   │
 └─────────────────────────────────────────┘
 
 ON HOVER (300ms):
 ┌─────────────────────────────────────────┐
 │ ◇ Help me make a decision              │
 │ bg-slate-900/50 (brightened)           │
-│ border-indigo-500/40 (more visible)    │
+│ border-cyan-500/40 (more visible)    │
 │ cursor-pointer (hand icon)             │
 └─────────────────────────────────────────┘
 
 ON SELECT (300ms animation):
 ┌━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ ✓ Help me make a decision              ┃
-┃ bg-indigo-500/10 (filled)              ┃
-┃ border-indigo-500/60 (bright)          ┃
+┃ bg-cyan-500/10 (filled)              ┃
+┃ border-cyan-500/60 (bright)          ┃
 ┃                                        ┃
 ┃ Vesica icon fills with axisFillDot     ┃
 ┃ animation: scale(0.4 → 1), opacity     ┃
@@ -438,19 +438,19 @@ User clicks "Yes — childhood pattern"
 ```
 DEFAULT:
 bg: linear-gradient(to-r, #4f46e5, #4f46e5)
-shadow: shadow-lg shadow-indigo-600/20
+shadow: shadow-lg shadow-cyan-600/20
 transform: scale(1)
 
 │
 ├─ 150ms (halfway):
 │  bg: linear-gradient(to-r, #4f46e5, #4f46e5)  [starting to blend]
-│  shadow: shadow-lg shadow-indigo-600/25 [brightening]
+│  shadow: shadow-lg shadow-cyan-600/25 [brightening]
 │  transform: scale(1.01) [slight lift]
 │
 └─ 300ms (complete):
    HOVERED:
    bg: linear-gradient(to-r, #4f46e5, #4f46e5) [bright]
-   shadow: shadow-xl shadow-indigo-600/30
+   shadow: shadow-xl shadow-cyan-600/30
    transform: scale(1.02)
    ✨ Visual feedback: "I'm interactive"
 ```
@@ -472,12 +472,12 @@ No visible indicator
 Focused State (visible to keyboard user):
     ┌──────────────────────────────┐
     │  ┌─────────────────────────┐ │
-    │  │ Button Text             │ │  ← 2px indigo ring
+    │  │ Button Text             │ │  ← 2px cyan ring
     │  └─────────────────────────┘ │
     │  ← 2px ring offset           │
     └──────────────────────────────┘
 
-Ring color: rgba(99, 102, 241, 0.5)  [Indigo semi-opaque]
+Ring color: rgba(99, 102, 241, 0.5)  [cyan semi-opaque]
 Ring width: 2px
 Ring offset: 2px (breathing room)
 High contrast: Passes WCAG AAA
@@ -530,13 +530,13 @@ Engagement level: High (drawn into experience)
 
 | Aspect | Before | After | Impact |
 |--------|--------|-------|--------|
-| **Color** | Amber (warm, secondary) | Indigo (cool, premium) | Elevates visual hierarchy |
+| **Color** | Amber (warm, secondary) | cyan (cool, premium) | Elevates visual hierarchy |
 | **Icons** | Generic Sparkles | Sacred Hexagon | Signals purpose + intention |
 | **Typography** | Sans everywhere | Serif headers | Feels editorial, oracle-like |
 | **Hierarchy** | Flat, unclear | 3-tier, clear | Guides attention naturally |
 | **Micro-interactions** | Minimal | Purposeful (glow, slide, fill) | Delights & guides user |
 | **Spacing** | Tight | Generous | Contemplative atmosphere |
-| **Focus States** | Generic blue | Indigo glow + ring | Accessible + beautiful |
+| **Focus States** | Generic blue | cyan glow + ring | Accessible + beautiful |
 
 ---
 

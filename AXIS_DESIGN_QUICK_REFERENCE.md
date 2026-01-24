@@ -89,20 +89,20 @@ Stroke: 1.5-2px in indigo-400
 
 ### Primary Button
 ```
-Background:     indigo-600, hover: indigo-500
+Background:     cyan-400, hover: indigo-500
 Text:           indigo-50, font-serif text-lg
 Border:         indigo-500/30
-Shadow:         shadow-lg shadow-indigo-600/20
+Shadow:         shadow-lg shadow-cyan-400/20
 Hover:          scale-[1.02], shadow-xl
 Active:         scale-95
 Disabled:       opacity-50, cursor-not-allowed
 Focus:          ring-2 ring-indigo-400/50
 
 Example CSS:
-bg-indigo-600 hover:bg-indigo-500
+bg-cyan-400 hover:bg-indigo-500
 text-indigo-50 font-serif text-lg
 border border-indigo-500/30
-shadow-lg shadow-indigo-600/20
+shadow-lg shadow-cyan-400/20
 hover:scale-[1.02] active:scale-95
 disabled:opacity-50 disabled:cursor-not-allowed
 focus-visible:ring-2 focus-visible:ring-indigo-400/50
@@ -125,10 +125,10 @@ Hover:          transparent lift effect
 ```
 Padding:        px-4 py-3
 Background:     bg-slate-900/50
-Border:         border border-indigo-600/30
+Border:         border border-cyan-400/30
 Text:           text-slate-100, placeholder-slate-600
 Focus:          border-indigo-500, ring-2 ring-indigo-400/30
-Focus Shadow:   shadow-lg shadow-indigo-600/20
+Focus Shadow:   shadow-lg shadow-cyan-400/20
 Radius:         rounded-lg
 Transition:     transition-all duration-200
 ```
@@ -136,7 +136,7 @@ Transition:     transition-all duration-200
 ### Radio Option
 ```
 Background:     bg-slate-900/30, hover: bg-slate-900/50
-Border:         border-2 border-indigo-600/30
+Border:         border-2 border-cyan-400/30
 Checked:        bg-indigo-500/10, border-indigo-500/60
 Text:           text-slate-300
 Icon:           vesica piscis (indigo-500) or radio dot
@@ -199,7 +199,7 @@ shadow-[0_12px_32px_rgba(79,70,229,0.2)]
 | Element | Ratio | AA | AAA | Status |
 |---------|-------|----|----|---------|
 | Primary Text (neutral-50 on neutral-950) | 15.8:1 | ✓ | ✓ | Safe for all sizes |
-| Primary Button (indigo-50 on indigo-600) | 7.5:1 | ✓ | ✗ | Safe for 14px+ |
+| Primary Button (indigo-50 on cyan-400) | 7.5:1 | ✓ | ✗ | Safe for 14px+ |
 | Button Hover (indigo-50 on indigo-700) | 9.2:1 | ✓ | ✓ | Safe for all sizes |
 | Secondary Text (indigo-400 on neutral-950) | 7.8:1 | ✓ | ✓ | Safe for all sizes |
 | Card Text (neutral-50 on slate-900) | 13.2:1 | ✓ | ✓ | Safe for all sizes |
@@ -244,10 +244,10 @@ TIER 3 (Tertiary)
 
 ### Borders
 ```
-.border-axis-base     → border-indigo-600/30
+.border-axis-base     → border-cyan-400/30
 .border-axis-hover    → hover:border-indigo-500/60
 .border-axis-focus    → focus:border-indigo-500
-.border-axis-subtle   → border-indigo-600/20
+.border-axis-subtle   → border-cyan-400/20
 ```
 
 ### Text
@@ -342,7 +342,7 @@ TIER 3 (Tertiary)
 
 **Issue**: Indigo too bright on hover
 - Check: Using indigo-500 or -400 (lighter colors)
-- Use: indigo-600 for base, -500 for hover
+- Use: cyan-400 for base, -500 for hover
 - Verify: Contrast ratio still meets WCAG AA
 
 **Issue**: Glow effect doesn't show
