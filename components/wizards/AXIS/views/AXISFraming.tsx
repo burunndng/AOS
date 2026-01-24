@@ -218,6 +218,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
               ].map((option) => (
                 <label
                   key={option}
+                  onClick={() => setHelpType(option)}
                   className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                     helpType === option
                       ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -231,6 +232,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 </label>
               ))}
               <label
+                onClick={() => setHelpType('Other')}
                 className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                   helpType === 'Other'
                     ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -268,6 +270,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
               ].map((option) => (
                 <label
                   key={option}
+                  onClick={() => setChallengeLevel(option)}
                   className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                     challengeLevel === option
                       ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -281,6 +284,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 </label>
               ))}
               <label
+                onClick={() => setChallengeLevel('Other')}
                 className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                   challengeLevel === 'Other'
                     ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -318,6 +322,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
               ].map((option) => (
                 <label
                   key={option}
+                  onClick={() => setUrgency(option)}
                   className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                     urgency === option
                       ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -331,6 +336,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 </label>
               ))}
               <label
+                onClick={() => setUrgency('Other')}
                 className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                   urgency === 'Other'
                     ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -372,6 +378,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
               ].map((option) => (
                 <label
                   key={option.value}
+                  onClick={() => handleBroaderContextChange(option.value)}
                   className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                     broaderContext === option.value
                       ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
@@ -385,6 +392,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 </label>
               ))}
               <label
+                onClick={() => { setBroaderContext('Other'); setBroaderDetails(''); setFollowUpLabel('Describe the broader context:'); }}
                 className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
                   broaderContext === 'Other'
                     ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
