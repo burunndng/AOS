@@ -158,6 +158,14 @@ export default function MindToolsTab({
             meta="8-15 mins • Schema Therapy"
             onStart={() => setActiveWizard('schema-reflection')}
           />
+
+          <AssessmentCard
+            icon={<Sparkles size={32} />}
+            title="AXIS"
+            description="Set intentions and reflect on any experience. Track progress, document insights, and integrate learnings into your practice."
+            meta="10-20 mins • Intention & Reflection"
+            onStart={() => setActiveWizard('axis')}
+          />
         </div>
       </section>
 
