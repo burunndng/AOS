@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
+import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
 import { createAXISInsight } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -15,8 +16,10 @@ import AXISBridge from './views/AXISBridge';
 import AXISWaiting from './views/AXISWaiting';
 import AXISReflectionView from './views/AXISReflection';
 import AXISClosure from './views/AXISClosure';
+import AXISHistory from './views/AXISHistory';
+import AXISRPLBanner from './components/AXISRPLBanner';
 
-type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure';
+type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
   userId: string;
@@ -27,9 +30,11 @@ interface AXISWizardProps {
 export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
   const [currentStep, setCurrentStep] = useState<Step>('dashboard');
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
+  const [dismissedRPL, setDismissedRPL] = useState<RPLTrigger | null>(null);
 
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
-  const { createSession, updateSessionStatus, linkInsight } = useAXISSessions();
+  const { sessions, createSession, updateSessionStatus, linkInsight } = useAXISSessions();
+  const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
 
   // Framing step handlers
   const handleStartFraming = (activityType: AXISActivityType) => {
@@ -110,11 +115,24 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
         {/* Content */}
         <div className="p-6">
+          {/* RPL Banner (show on dashboard) */}
+          {currentStep === 'dashboard' && rplTrigger && !dismissedRPL && (
+            <div className="mb-6">
+              <AXISRPLBanner
+                trigger={rplTrigger}
+                onDismiss={() => setDismissedRPL(rplTrigger)}
+              />
+            </div>
+          )}
+
           {currentStep === 'dashboard' && (
             <AXISDashboard
               anchor={anchor}
               hasAnchor={hasAnchor}
+              sessionCount={sessions.length}
+              openSessionCount={sessions.filter(s => s.status !== 'closed').length}
               onStartFraming={handleStartFraming}
+              onViewHistory={() => setCurrentStep('history')}
               onCreateAnchor={(content) => {
                 createAnchor(content);
                 setCurrentStep('dashboard');
@@ -165,6 +183,17 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               session={currentSession}
               onClose={handleCloseSession}
               onKeepOpen={handleKeepOpen}
+            />
+          )}
+
+          {currentStep === 'history' && (
+            <AXISHistory
+              sessions={sessions}
+              onBack={() => setCurrentStep('dashboard')}
+              onSelectSession={(session) => {
+                // Just navigate back for now; could expand to edit/view sessions
+                setCurrentStep('dashboard');
+              }}
             />
           )}
         </div>
