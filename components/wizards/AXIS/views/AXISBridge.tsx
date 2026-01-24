@@ -61,6 +61,12 @@ ${contextData?.broaderDetails ? `
 **Details:** ${contextData.broaderDetails}` : ''}
 ` : ''}
 
+${contextData?.aiFollowUpQuestion ? `
+## One More Thing
+**Q:** ${contextData.aiFollowUpQuestion}
+**A:** ${contextData.aiFollowUpAnswer}
+` : ''}
+
 ---
 
 # How to Help Me
