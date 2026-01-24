@@ -1,10 +1,10 @@
 /**
- * AXIS Framing
+ * AXIS Framing - Premium Oracle Interface
  * Set title, intention, success criteria, and rich contextual info for the session
  */
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronDown } from 'lucide-react';
+import { ChevronLeft, ChevronDown, CircleDot } from 'lucide-react';
 import type { AXISActivityType } from '../../../../types';
 import AXISActivityPicker from '../components/AXISActivityPicker';
 
@@ -109,23 +109,25 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Header */}
-      <div>
+    <div className="space-y-8 max-w-2xl">
+      {/* Header - Editorial Style */}
+      <div className="pb-6 border-b border-amber-900/30">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-400 hover:text-slate-300 transition-colors mb-4"
+          className="flex items-center gap-2 text-slate-400 hover:text-slate-300 transition-colors mb-6 group"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back</span>
         </button>
-        <h2 className="text-2xl font-serif text-amber-50 mb-2">Frame Your Session</h2>
-        <p className="text-slate-400 text-sm">Set your intention before diving in</p>
+        <h2 className="text-4xl font-serif text-amber-50 mb-3">Frame Your Inquiry</h2>
+        <p className="text-slate-400 text-base leading-relaxed">
+          Before we begin, help us understand what you're working with. The more we know, the more precise we can be.
+        </p>
       </div>
 
       {/* Activity Selection */}
       <div>
-        <label className="block text-sm font-semibold text-amber-200 mb-3 uppercase tracking-wider">
+        <label className="block text-xs font-bold text-amber-200 mb-4 uppercase tracking-widest">
           Activity Type
         </label>
         <AXISActivityPicker
@@ -134,72 +136,79 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         />
       </div>
 
-      {/* Title */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            What is this session about? *
-          </label>
-          <span className="text-xs text-slate-500">{title.length} / {MAX_TITLE_LENGTH}</span>
+      {/* Title - Oracle Question Style */}
+      <div className="space-y-2">
+        <div className="flex items-baseline gap-3">
+          <span className="text-amber-500 font-serif text-xl">①</span>
+          <label className="text-base font-serif text-amber-50">What is this about?</label>
+          <span className="text-xs text-slate-500 ml-auto">{title.length} / {MAX_TITLE_LENGTH}</span>
         </div>
+        <p className="text-xs text-slate-500 ml-8 italic">The core subject or decision you're exploring</p>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))}
           placeholder="e.g., Career decision: whether to take the new offer"
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors"
+          className="w-full px-4 py-3 ml-8 bg-slate-900/50 border border-slate-700/50 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 outline-none transition-all text-sm"
         />
       </div>
 
-      {/* Intention */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            What do you want from this? *
-          </label>
-          <span className="text-xs text-slate-500">{intention.length} / {MAX_INTENTION_LENGTH}</span>
+      {/* Intention - Oracle Question Style */}
+      <div className="space-y-2">
+        <div className="flex items-baseline gap-3">
+          <span className="text-amber-500 font-serif text-xl">②</span>
+          <label className="text-base font-serif text-amber-50">What do you want to understand?</label>
+          <span className="text-xs text-slate-500 ml-auto">{intention.length} / {MAX_INTENTION_LENGTH}</span>
         </div>
+        <p className="text-xs text-slate-500 ml-8 italic">Your goal for this conversation</p>
         <textarea
           value={intention}
           onChange={(e) => setIntention(e.target.value.slice(0, MAX_INTENTION_LENGTH))}
           placeholder="e.g., Clarity on what's driving my hesitation"
           rows={3}
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
+          className="w-full px-4 py-3 ml-8 bg-slate-900/50 border border-slate-700/50 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 outline-none transition-all text-sm resize-none"
         />
       </div>
 
-      {/* Success Criteria */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            How will you know if this was useful? (optional)
-          </label>
-          <span className="text-xs text-slate-500">{successCriteria.length} / {MAX_CRITERIA_LENGTH}</span>
+      {/* Success Criteria - Oracle Question Style */}
+      <div className="space-y-2">
+        <div className="flex items-baseline gap-3">
+          <span className="text-slate-600 font-serif text-xl">③</span>
+          <label className="text-base font-serif text-slate-300">How will you know you got what you needed?</label>
+          <span className="text-xs text-slate-500 ml-auto">{successCriteria.length} / {MAX_CRITERIA_LENGTH}</span>
         </div>
+        <p className="text-xs text-slate-500 ml-8 italic">Optional: Success looks like...</p>
         <input
           type="text"
           value={successCriteria}
           onChange={(e) => setSuccessCriteria(e.target.value.slice(0, MAX_CRITERIA_LENGTH))}
           placeholder="e.g., I can name the fear specifically"
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors"
+          className="w-full px-4 py-3 ml-8 bg-slate-900/50 border border-slate-700/50 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 outline-none transition-all text-sm"
         />
       </div>
 
-      {/* Optional Context Questions (Collapsible) */}
-      <button
-        onClick={() => setShowContextQuestions(!showContextQuestions)}
-        className="flex items-center gap-2 text-sm font-semibold text-amber-200 uppercase tracking-wider hover:text-amber-100 transition-colors mt-4"
-      >
-        <ChevronDown size={16} className={`transition-transform ${showContextQuestions ? 'rotate-180' : ''}`} />
-        Add more context for the AI? (optional)
-      </button>
+      {/* Optional Context Questions (Collapsible) - Oracle Cards */}
+      <div className="pt-6 border-t border-amber-900/30">
+        <button
+          onClick={() => setShowContextQuestions(!showContextQuestions)}
+          className="flex items-center gap-3 text-base font-serif text-amber-100 hover:text-amber-50 transition-colors group"
+        >
+          <CircleDot size={20} className={`text-amber-600 transition-transform ${showContextQuestions ? 'rotate-180' : ''}`} />
+          <span>Reveal deeper context?</span>
+          <ChevronDown size={18} className={`ml-auto text-amber-600 transition-transform ${showContextQuestions ? 'rotate-180' : ''}`} />
+        </button>
+        <p className="text-xs text-slate-500 ml-8 mt-2 italic">Optional — helps us understand the bigger picture</p>
+      </div>
 
       {showContextQuestions && (
-        <div className="space-y-6 pt-4 border-t border-slate-800">
+        <div className="space-y-8 pt-6 animate-in fade-in slide-in-from-top-4 duration-500">
           {/* Q1: What kind of help */}
-          <div>
-            <label className="block text-sm font-semibold text-amber-200 mb-3">What kind of help do you want?</label>
-            <div className="space-y-2">
+          <div className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-indigo-400 font-serif text-sm">◇</span>
+              <label className="text-sm font-semibold text-amber-200">What kind of help do you want?</label>
+            </div>
+            <div className="space-y-2 ml-6">
               {[
                 'Help me make a decision',
                 'Help me understand myself / the pattern',
@@ -207,31 +216,31 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                 'Help me reframe this entirely',
                 'Help me process emotions / vent safely',
               ].map((option) => (
-                <label key={option} className="flex items-center gap-3 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="helpType"
-                    value={option}
-                    checked={helpType === option}
-                    onChange={(e) => {
-                      setHelpType(e.target.value);
-                      setHelpTypeOther('');
-                    }}
-                    className="w-4 h-4 text-amber-500"
-                  />
-                  <span className="text-sm text-slate-300 group-hover:text-slate-200">{option}</span>
+                <label
+                  key={option}
+                  className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                    helpType === option
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                      : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                    helpType === option ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                  }`} />
+                  <span className="text-sm leading-relaxed">{option}</span>
                 </label>
               ))}
-              <label className="flex items-center gap-3 cursor-pointer group">
-                <input
-                  type="radio"
-                  name="helpType"
-                  value="Other"
-                  checked={helpType === 'Other'}
-                  onChange={() => setHelpType('Other')}
-                  className="w-4 h-4 text-amber-500"
-                />
-                <span className="text-sm text-slate-300">Other</span>
+              <label
+                className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 transition-all ${
+                  helpType === 'Other'
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-50'
+                    : 'bg-slate-900/30 border-slate-700/30 text-slate-300 hover:border-amber-500/20 hover:bg-slate-900/50'
+                }`}
+              >
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 transition-all ${
+                  helpType === 'Other' ? 'bg-amber-500 border-amber-500' : 'border-slate-600'
+                }`} />
+                <span className="text-sm">Other</span>
               </label>
               {helpType === 'Other' && (
                 <input
@@ -239,7 +248,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
                   value={helpTypeOther}
                   onChange={(e) => setHelpTypeOther(e.target.value)}
                   placeholder="Describe what you need..."
-                  className="w-full px-3 py-2 ml-7 bg-slate-900 border border-slate-700 rounded text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none"
+                  className="w-full px-3 py-2 ml-7 bg-slate-900/50 border border-amber-500/30 rounded-lg text-slate-100 text-sm placeholder-slate-600 focus:border-amber-500 outline-none animate-in fade-in"
                 />
               )}
             </div>
