@@ -1,419 +1,172 @@
-import React, { lazy, Suspense } from 'react';
+/**
+ * AXIS Wizard
+ * State machine managing the full session lifecycle
+ */
 
-// Wizard components
-const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Consistently using lazy load
-const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
-const IFSWizard = lazy(() => import('./wizards/IFSWizard.refactored.tsx'));
-const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
-const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
-const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx'));
-const PerspectiveShifterWizard = lazy(() => import('./wizards/PerspectiveShifterWizard.tsx'));
-const PolarityMapperWizard = lazy(() => import('./wizards/PolarityMapperWizard.tsx'));
-const KeganAssessmentWizard = lazy(() => import('./wizards/KeganAssessmentWizard.tsx'));
-const RelationalPatternChatbot = lazy(() => import('./wizards/RelationalPatternChatbot.tsx'));
-const JhanaTracker = lazy(() => import('./wizards/JhanaTracker.tsx'));
-const SomaticGeneratorWizard = lazy(() => import('./wizards/SomaticGeneratorWizard.tsx'));
-const BioenergeneticsWizard = lazy(() => import('./wizards/BioenergeneticsWizard.tsx'));
-const MeditationWizard = lazy(() => import('./wizards/MeditationWizard.tsx'));
-const ConsciousnessGraph = lazy(() => import('./visualizations/ConsciousnessGraph.tsx'));
-const SOTADashboard = lazy(() => import('./shared/SOTADashboard.tsx'));
-const RoleAlignmentWizard = lazy(() => import('./wizards/RoleAlignmentWizard.tsx'));
-const EightZonesWizard = lazy(() => import('./wizards/EightZonesWizard.tsx'));
-const AdaptiveCycleWizard = lazy(() => import('./wizards/AdaptiveCycleWizard.tsx'));
-const BigMindProcessWizard = lazy(() => import('./wizards/BigMindProcessWizard.tsx'));
-const MemoryReconsolidationWizard = lazy(() => import('./wizards/MemoryReconsolidationWizard.tsx'));
-const ShadowJournalingWizard = lazy(() => import('./wizards/ShadowJournalingWizard.tsx'));
-const IntegralBodyArchitectWizard = lazy(() => import('./wizards/IntegralBodyArchitectWizard.tsx'));
-const DynamicWorkoutArchitectWizard = lazy(() => import('./wizards/DynamicWorkoutArchitectWizard.tsx'));
-const InsightOuroborosVisualizer = lazy(() => import('./visualizations/InsightOuroborosVisualizer.tsx'));
-const SchemaDetectiveWizard = lazy(() => import('./wizards/SchemaDetectiveWizard.tsx'));
-const ContextAIRootCauseWizard = lazy(() => import('./wizards/ContextAIRootCauseWizard.tsx'));
-const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWizard.tsx'));
-const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
-const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
-const SchemaReflectionWizard = lazy(() => import('./wizards/SchemaReflectionWizard/index.tsx'));
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
+import { DialogTitle } from '@radix-ui/react-dialog';
+import { VisuallyHidden } from '../../shared/VisuallyHidden';
+import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
+import { useAXISAnchor } from './hooks/useAXISAnchor';
+import { useAXISSessions } from './hooks/useAXISSessions';
+import { useAXISRPL, type RPLTrigger } from './hooks/useAXISRPL';
+import { createAXISInsight } from '../../../services/AXISService';
+import AXISDashboard from './views/AXISDashboard';
+import AXISFraming from './views/AXISFraming';
+import AXISBridge from './views/AXISBridge';
+import AXISWaiting from './views/AXISWaiting';
+import AXISReflectionView from './views/AXISReflection';
+import AXISClosure from './views/AXISClosure';
+import AXISHistory from './views/AXISHistory';
+import AXISRPLBanner from './components/AXISRPLBanner';
 
-interface WizardRoutesProps {
-  activeWizard: string | null;
-  linkedInsightId?: string;
-  navigateBack: () => void;
-  getActiveInsightContext: () => any;
-  getWizardSequenceContext: (name: string, history: any[], insights: any[], linkedId?: string) => any;
-  handlers: { [key: string]: (session: any) => void; };
-  drafts: { [key: string]: any; };
-  history: { [key: string]: any[]; };
-  partsLibrary: any[];
-  markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
+type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
+
+interface AXISWizardProps {
   userId: string;
-  practiceStack: any[];
-  completionHistory: Record<string, string[]>;
-  addToStack: (practice: any) => void;
-  integratedInsights: any[];
-  corePractices: Record<string, any[]>;
-  currentPersonalizationSummary: any;
+  authUserId?: string;
+  onClose: () => void;
 }
 
-export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
-  const {
-    activeWizard,
-    linkedInsightId,
-    navigateBack,
-    getActiveInsightContext,
-    getWizardSequenceContext,
-    handlers,
-    drafts,
-    history,
-    partsLibrary,
-    markInsightAsAddressed,
-    userId,
-    practiceStack,
-    completionHistory,
-    addToStack,
-    integratedInsights,
-    corePractices,
-    currentPersonalizationSummary,
-  } = props;
+export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
+  const [currentStep, setCurrentStep] = useState<Step>('dashboard');
+  const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
+  
+  const { sessions, loading, refreshSessions } = useAXISSessions(userId);
+  const { activeAnchor, refreshAnchor } = useAXISAnchor(userId);
+  const { rplState, triggerRPL, dismissRPL } = useAXISRPL(userId);
 
-  if (!activeWizard) return null;
+  // Helper to handle closing the entire wizard
+  const handleClose = () => {
+    onClose();
+  };
 
-  const insightContext = getActiveInsightContext();
+  const handleStartSession = (activityType: AXISActivityType) => {
+    setCurrentStep('framing');
+  };
 
-  let sequenceContext = null;
-  if (activeWizard === '321') {
-    sequenceContext = getWizardSequenceContext(
-      '3-2-1 Reflection',
-      history.history321 || [],
-      integratedInsights,
-      linkedInsightId
-    );
-  }
+  const handleFramingComplete = (framingData: any) => {
+    setCurrentStep('bridge');
+  };
+
+  const handleBridgeComplete = (bridgeData: any) => {
+    setCurrentStep('waiting');
+  };
+
+  const handleReadyToReflect = () => {
+    setCurrentStep('reflection');
+  };
+
+  const handleReflectionComplete = async (reflectionData: AXISReflectionData) => {
+    setCurrentStep('closure');
+  };
+
+  const handleCloseSession = () => {
+    refreshSessions();
+    setCurrentStep('dashboard');
+    setCurrentSession(null);
+  };
+
+  const handleKeepOpen = () => {
+    refreshSessions();
+    setCurrentStep('dashboard');
+    setCurrentSession(null);
+  };
 
   return (
-    <Suspense fallback={<div className="p-8 text-slate-400">Loading...</div>}>
-      {(() => {
-        switch (activeWizard) {
-          case 'axis':
-            return (
-              <AXISWizard 
-                userId={userId} 
-                onClose={() => navigateBack()} 
-              />
-            ); // Fixed: Passed required props to enable the Close button and user tracking
-          case '321':
-            return (
-              <ThreeTwoOneWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSave321Session}
-                session={drafts.draft321}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-                sequenceContext={sequenceContext}
-              />
-            );
-          case 'ifs':
-            return (
-              <IFSWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveIFSSession}
-                session={drafts.draftIFS}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-                userId={userId}
-              />
-            );
-          case 'bias':
-            return (
-              <BiasDetectiveWizard
-                userId={userId}
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveBiasSession}
-                session={drafts.draftBias}
-                setDraft={drafts.setDraftBias}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'biasfinder':
-            return (
-              <BiasFinderWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveBiasFinderSession}
-                session={drafts.draftBiasFinder}
-                setDraft={drafts.setDraftBiasFinder}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'so':
-            return (
-              <SubjectObjectWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveSOSession}
-                session={drafts.draftSO}
-                setDraft={drafts.setDraftSO}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'ps':
-            return (
-              <PerspectiveShifterWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSavePSSession}
-                session={drafts.draftPS}
-                setDraft={drafts.setDraftPS}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'pm':
-            return (
-              <PolarityMapperWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSavePMSession}
-                draft={drafts.draftPM}
-                setDraft={drafts.setDraftPM}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'kegan':
-            return (
-              <KeganAssessmentWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveKeganSession}
-                session={drafts.draftKegan}
-                setDraft={drafts.setDraftKegan}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'relational':
-            return (
-              <RelationalPatternChatbot
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveRelationalSession}
-                session={drafts.draftRelational}
-                setDraft={drafts.setDraftRelational}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'jhana':
-            return (
-              <JhanaTracker
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveJhanaSession}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'somatic':
-            return (
-              <SomaticGeneratorWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveSomaticPractice}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'bioenergetics':
-            return (
-              <BioenergeneticsWizard
-                onClose={() => navigateBack()}
-                onSessionSave={handlers.handleSaveBioenergetics}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'meditation':
-            return (
-              <MeditationWizard
-                onClose={() => navigateBack()}
-                onSessionSave={handlers.handleSaveMeditationWizard}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'consciousness-graph':
-            return <ConsciousnessGraph onClose={() => navigateBack()} />;
-          case 'sota-dashboard':
-            return <SOTADashboard onClose={() => navigateBack()} />;
-          case 'role-alignment':
-            return (
-              <RoleAlignmentWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveRoleAlignmentSession}
-                session={drafts.draftRoleAlignment}
-                setDraft={drafts.setDraftRoleAlignment}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'eight-zones':
-            return (
-              <EightZonesWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveEightZonesSession}
-                session={drafts.draftEightZones}
-                setDraft={drafts.setDraftEightZones}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'adaptive-cycle':
-            return (
-              <AdaptiveCycleWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveAdaptiveCycleSession}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'big-mind':
-            return (
-              <BigMindProcessWizard
-                onClose={(draft: any) => { drafts.setDraftBigMind(draft); navigateBack(); }}
-                onSave={handlers.handleSaveBigMindSession}
-                session={drafts.draftBigMind}
-                practiceStack={practiceStack.map(p => p.id)}
-                completionHistory={completionHistory}
-                addPracticeToStack={(practiceId: string) => {
-                  const practice = Object.values(corePractices).flat().find(p => p.id === practiceId);
-                  if (practice && !practiceStack.some(p => p.id === practiceId)) {
-                    addToStack(practice);
-                  }
-                }}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'memory-reconsolidation':
-            return (
-              <MemoryReconsolidationWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveMemoryReconSession}
-                session={drafts.draftMemoryRecon}
-                setDraft={drafts.setDraftMemoryRecon}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'shadow-journaling':
-            return (
-              <ShadowJournalingWizard
-                onClose={() => navigateBack()}
-                onComplete={handlers.handleSaveShadowSession}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'integral-body-architect':
-            return (
-              <IntegralBodyArchitectWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveIntegralBodyPlan}
-                onLaunchYangPractice={handlers.handleLaunchYangPractice}
-                onLaunchYinPractice={handlers.handleLaunchYinPractice}
-                personalizationSummary={currentPersonalizationSummary}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'dynamic-workout-architect':
-            return (
-              <DynamicWorkoutArchitectWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveWorkoutProgram}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'insight-practice-map':
-            return (
-              <div className="fixed inset-0 bg-neutral-950 z-50 flex flex-col">
-                <div className="border-b border-neutral-800/50 px-8 py-4 flex justify-between items-center">
-                  <h1 className="text-2xl font-bold text-slate-100">Progress of Insight</h1>
-                  <button onClick={() => navigateBack()} className="text-neutral-600 hover:text-neutral-300 transition-colors">✕</button>
-                </div>
-                <div className="flex-1 overflow-hidden p-8">
-                  <InsightOuroborosVisualizer />
-                </div>
-              </div>
-            );
-          case 'schema-detective':
-            return (
-              <SchemaDetectiveWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveSchemaSession}
-                session={drafts.draftSchemaSession}
-                setDraft={drafts.setDraftSchemaSession}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'context-ai':
-            return (
-              <ContextAIRootCauseWizard
-                onClose={() => navigateBack()}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-                onSave={handlers.handleSaveContextAIRootCause}
-              />
-            );
-          case 'immunity-to-change':
-            return (
-              <ImmunityToChangeWizard
-                onClose={() => navigateBack()}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-                onSave={handlers.handleSaveImmunityToChange}
-              />
-            );
-          case 'decision-wizard':
-            return (
-              <DecisionWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveDecisionSession}
-                session={drafts.draftDecision}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'examining-core-belief':
-            return (
-              <ExaminingCoreBeliefWizard
-                onClose={() => navigateBack()}
-                onSave={handlers.handleSaveExaminingCoreBelief}
-                session={drafts.draftExaminingCoreBelief}
-                userId={userId}
-                insightContext={insightContext}
-                markInsightAsAddressed={markInsightAsAddressed}
-              />
-            );
-          case 'schema-reflection':
-            return (
-              <SchemaReflectionWizard
-                onClose={() => navigateBack()}
-                userId={userId}
-              />
-            );
-          default:
-            return null;
-        }
-      })()}
-    </Suspense>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
+      <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <VisuallyHidden>
+          <DialogTitle>AXIS Session Wizard</DialogTitle>
+        </VisuallyHidden>
+
+        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+              <div className="w-4 h-4 rounded-full border-2 border-indigo-400" />
+            </div>
+            <h2 className="text-xl font-semibold text-slate-100">AXIS</h2>
+          </div>
+          <button
+            onClick={handleClose}
+            className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">
+          {rplState.isVisible && (
+            <AXISRPLBanner 
+              suggestion={rplState.suggestion} 
+              onAccept={() => triggerRPL(rplState.suggestion?.id as RPLTrigger)}
+              onDismiss={dismissRPL}
+            />
+          )}
+
+          {currentStep === 'dashboard' && (
+            <AXISDashboard
+              sessions={sessions}
+              activeAnchor={activeAnchor}
+              onStartSession={handleStartSession}
+              onViewHistory={() => setCurrentStep('history')}
+            />
+          )}
+
+          {currentStep === 'framing' && (
+            <AXISFraming
+              onComplete={handleFramingComplete}
+              onBack={() => setCurrentStep('dashboard')}
+            />
+          )}
+
+          {currentStep === 'bridge' && (
+            <AXISBridge
+              onComplete={handleBridgeComplete}
+              onBack={() => setCurrentStep('framing')}
+            />
+          )}
+
+          {currentStep === 'waiting' && currentSession && (
+            <AXISWaiting
+              session={currentSession}
+              onReady={handleReadyToReflect}
+              onBack={() => setCurrentStep(currentSession.activityType === 'ai-conversation' ? 'bridge' : 'framing')}
+              onCancel={() => {
+                setCurrentStep('dashboard');
+                setCurrentSession(null);
+              }}
+            />
+          )}
+
+          {currentStep === 'reflection' && currentSession && (
+            <AXISReflectionView
+              session={currentSession}
+              onComplete={handleReflectionComplete}
+              onBack={() => setCurrentStep('waiting')}
+            />
+          )}
+
+          {currentStep === 'closure' && currentSession && (
+            <AXISClosure
+              session={currentSession}
+              onClose={handleCloseSession}
+              onKeepOpen={handleKeepOpen}
+            />
+          )}
+
+          {currentStep === 'history' && (
+            <AXISHistory
+              sessions={sessions}
+              onBack={() => setCurrentStep('dashboard')}
+              onSelectSession={(session) => {
+                setCurrentStep('dashboard');
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </div>
   );
-});
+}
