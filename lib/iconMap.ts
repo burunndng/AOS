@@ -1,64 +1,64 @@
-import type {
-  Heart as HeartIcon,
-  TrendingUp as TrendingUpIcon,
-  Unlock as UnlockIcon,
-  BrainCircuit as BrainCircuitIcon,
-  Compass as CompassIcon,
-  SearchCode as SearchCodeIcon,
-  GitCompareArrows as GitCompareArrowsIcon,
-  Shuffle as ShuffleIcon,
-  Layers as LayersIcon,
-  Target as TargetIcon,
-  RefreshCw as RefreshCwIcon,
-  GraduationCap as GraduationCapIcon,
-  Zap as ZapIcon,
-  Signpost as SignpostIcon,
-  Shield as ShieldIcon,
-  Brain as BrainIcon,
-  Microscope as MicroscopeIcon,
-  LucideIcon
-} from 'lucide-react';
-import {
-  Heart,
-  TrendingUp,
-  Unlock,
-  BrainCircuit,
-  Compass,
-  SearchCode,
-  GitCompareArrows,
-  Shuffle,
-  Layers,
-  Target,
-  RefreshCw,
-  GraduationCap,
-  Zap,
-  Signpost,
-  Shield,
-  Brain,
-  Microscope
-} from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
+import * as SacredIcons from '../components/visualizations/SacredGeometryIcons';
 import { IconName } from '../data/toolsData';
 
+/**
+ * Type-safe map linking IconNames from toolsData to the Cyber-Sigil components.
+ * Cast to unknown then LucideIcon to satisfy the existing type requirements 
+ * while using our custom SVG components.
+ */
 export const iconComponentMap: Record<IconName, LucideIcon> = {
-  Heart: Heart as LucideIcon,
-  TrendingUp: TrendingUp as LucideIcon,
-  Unlock: Unlock as LucideIcon,
-  BrainCircuit: BrainCircuit as LucideIcon,
-  Compass: Compass as LucideIcon,
-  SearchCode: SearchCode as LucideIcon,
-  GitCompareArrows: GitCompareArrows as LucideIcon,
-  Shuffle: Shuffle as LucideIcon,
-  Layers: Layers as LucideIcon,
-  Target: Target as LucideIcon,
-  RefreshCw: RefreshCw as LucideIcon,
-  GraduationCap: GraduationCap as LucideIcon,
-  Zap: Zap as LucideIcon,
-  Signpost: Signpost as LucideIcon,
-  Shield: Shield as LucideIcon,
-  Brain: Brain as LucideIcon,
-  Microscope: Microscope as LucideIcon
+  // === NEW CYBER-SIGILS: Universal ===
+  WorldEngine: SacredIcons.WorldEngineIcon as unknown as LucideIcon,
+  VectorGate: SacredIcons.VectorGateIcon as unknown as LucideIcon,
+  Algorithm: SacredIcons.AlgorithmIcon as unknown as LucideIcon,
+  Chronolith: SacredIcons.ChronolithIcon as unknown as LucideIcon,
+  Crucible: SacredIcons.CrucibleIcon as unknown as LucideIcon,
+  Aegis: SacredIcons.AegisIcon as unknown as LucideIcon,
+
+  // === NEW CYBER-SIGILS: Body ===
+  VesselFrame: SacredIcons.VesselFrameIcon as unknown as LucideIcon,
+  PulseMatrix: SacredIcons.PulseMatrixIcon as unknown as LucideIcon,
+  SenseMandala: SacredIcons.SenseMandalaIcon as unknown as LucideIcon,
+
+  // === NEW CYBER-SIGILS: Mind ===
+  SynapseNetwork: SacredIcons.SynapseNetworkIcon as unknown as LucideIcon,
+  EngramArchive: SacredIcons.EngramArchiveIcon as unknown as LucideIcon,
+  FocusAperture: SacredIcons.FocusApertureIcon as unknown as LucideIcon,
+
+  // === NEW CYBER-SIGILS: Spirit ===
+  AscensionFlame: SacredIcons.AscensionFlameIcon as unknown as LucideIcon,
+  InfiniteBridge: SacredIcons.InfiniteBridgeIcon as unknown as LucideIcon,
+
+  // === NEW CYBER-SIGILS: Shadow ===
+  VoidEclipse: SacredIcons.VoidEclipseIcon as unknown as LucideIcon,
+  UmbraFragment: SacredIcons.UmbraFragmentIcon as unknown as LucideIcon,
+
+  // === LEGACY FALLBACKS ===
+  // These ensure that if any tool still uses an old name, it renders the 
+  // corresponding Cyber-Sigil instead of a generic Lucide icon.
+  Heart: SacredIcons.PulseMatrixIcon as unknown as LucideIcon,
+  TrendingUp: SacredIcons.ChronolithIcon as unknown as LucideIcon,
+  Unlock: SacredIcons.VectorGateIcon as unknown as LucideIcon,
+  BrainCircuit: SacredIcons.SynapseNetworkIcon as unknown as LucideIcon,
+  Compass: SacredIcons.SenseMandalaIcon as unknown as LucideIcon,
+  SearchCode: SacredIcons.AlgorithmIcon as unknown as LucideIcon,
+  GitCompareArrows: SacredIcons.CrucibleIcon as unknown as LucideIcon,
+  Shuffle: SacredIcons.CrucibleIcon as unknown as LucideIcon,
+  Layers: SacredIcons.EngramArchiveIcon as unknown as LucideIcon,
+  Target: SacredIcons.FocusApertureIcon as unknown as LucideIcon,
+  RefreshCw: SacredIcons.CrucibleIcon as unknown as LucideIcon,
+  GraduationCap: SacredIcons.EngramArchiveIcon as unknown as LucideIcon,
+  Zap: SacredIcons.AscensionFlameIcon as unknown as LucideIcon,
+  Signpost: SacredIcons.VectorGateIcon as unknown as LucideIcon,
+  Shield: SacredIcons.AegisIcon as unknown as LucideIcon,
+  Brain: SacredIcons.SynapseNetworkIcon as unknown as LucideIcon,
+  Microscope: SacredIcons.AlgorithmIcon as unknown as LucideIcon,
 };
 
+/**
+ * Helper function to retrieve the icon component.
+ */
 export function getIconComponent(iconName: IconName): LucideIcon | null {
   return iconComponentMap[iconName] || null;
 }
