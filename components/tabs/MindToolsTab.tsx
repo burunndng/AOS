@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrainCircuit, GitCompareArrows, Layers, Shuffle, TrendingUp, Target, Heart, SearchCode, Compass, RefreshCw, Shield, Brain, Unlock, GraduationCap, Microscope, Info, ArrowRight, Zap, Signpost } from 'lucide-react';
+import { Info, ArrowRight } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -7,6 +7,7 @@ import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
+import { getIconComponent } from '../../lib/iconMap.ts';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -109,8 +110,8 @@ export default function MindToolsTab({
       {/* Header */}
       <header className="relative">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
-            <Brain className="text-blue-400" size={24} />
+          <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 text-blue-400">
+            {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 24 })}
           </div>
           <h1 className="text-3xl font-bold font-mono text-slate-100 tracking-tight">Mind Lab</h1>
         </div>
@@ -122,13 +123,13 @@ export default function MindToolsTab({
       {/* Deep Analysis Section - Premium Cards */}
       <section className="space-y-6">
         <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
-          <Microscope size={20} className="text-accent" />
+          <div className="text-accent">{React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}</div>
           <h2>Deep Analysis Protocols</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <AssessmentCard
-            icon={<TrendingUp size={32} />}
+            icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 32 })}
             title="Kegan Stage Assessment"
             description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming)."
             meta="20 mins • Research Validated"
@@ -136,7 +137,7 @@ export default function MindToolsTab({
           />
 
           <AssessmentCard
-            icon={<Unlock size={32} />}
+            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 32 })}
             title="Immunity to Change"
             description="Uncover hidden competing commitments that sabotage your goals. Reveal the unconscious 'immune system' protecting you from change."
             meta="15 mins • Kegan & Lahey"
@@ -144,7 +145,7 @@ export default function MindToolsTab({
           />
 
           <AssessmentCard
-            icon={<BrainCircuit size={32} />}
+            icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 32 })}
             title="Schema Detective"
             description="Identify Early Maladaptive Schemas—deep emotional patterns from childhood that dictate your reactions and relationships."
             meta="45 mins • Jeffrey Young"
@@ -152,7 +153,7 @@ export default function MindToolsTab({
           />
 
           <AssessmentCard
-            icon={<Compass size={32} />}
+            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 32 })}
             title="Schema Reflection"
             description="Explore emotional blueprints through curated schemas. Self-rate resonance and journal about patterns that shape your life."
             meta="8-15 mins • Schema Therapy"
@@ -166,7 +167,7 @@ export default function MindToolsTab({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg mb-2">
-              <Heart size={20} className="text-pink-400" />
+              <div className="text-pink-400">{React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 20 })}</div>
               <h2>Attachment & Relationships</h2>
             </div>
             <p className="text-slate-400 text-sm max-w-xl">
@@ -179,7 +180,7 @@ export default function MindToolsTab({
               onClick={() => setShowAttachmentWizard(true)}
               className="bg-pink-600/80 hover:bg-pink-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-900/20 active:scale-95 flex items-center gap-2"
             >
-              <Heart size={18} /> Start Assessment
+              {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 18 })} Start Assessment
             </button>
           )}
         </div>
@@ -244,69 +245,69 @@ export default function MindToolsTab({
       {/* Utility Tools Grid */}
       <section className="space-y-6">
         <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
-          <Zap size={20} className="text-yellow-400" />
+          <div className="text-yellow-400">{React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}</div>
           <h2>Rapid Cognitive Tools</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <ToolCard
-            icon={<Signpost size={20} />}
+            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 20 })}
             title="Decision Wizard"
             description="Navigate complex life decisions through structured reflection."
             color="blue"
             onStart={() => setActiveWizard('decision-wizard')}
           />
           <ToolCard
-            icon={<SearchCode size={20} />}
+            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
             title="Bias Finder"
             description="AI-guided Socratic inquiry to identify cognitive biases."
             color="cyan"
             onStart={() => setActiveWizard('biasfinder')}
           />
           <ToolCard
-            icon={<GitCompareArrows size={20} />}
+            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Perspective Shifter"
             description="Systematically adopt 1st, 2nd, and 3rd person views."
             color="indigo"
             onStart={() => setActiveWizard('ps')}
           />
           <ToolCard
-            icon={<Shuffle size={20} />}
+            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Polarity Mapper"
             description="Manage complex 'both/and' tensions effectively."
             color="blue"
             onStart={() => setActiveWizard('pm')}
           />
           <ToolCard
-            icon={<Layers size={20} />}
+            icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 20 })}
             title="Subject-Object"
             description="Move unconscious patterns from subject to object."
             color="purple"
             onStart={() => setActiveWizard('so')}
           />
           <ToolCard
-            icon={<Target size={20} />}
+            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
             title="Role Alignment"
             description="Align your roles with deeper values."
             color="blue"
             onStart={() => setActiveWizard('role-alignment')}
           />
           <ToolCard
-            icon={<Compass size={20} />}
+            icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
             title="8 Zones of Knowing"
             description="Integral methodological pluralism framework."
             color="cyan"
             onStart={() => setActiveWizard('eight-zones')}
           />
           <ToolCard
-            icon={<RefreshCw size={20} />}
+            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Adaptive Cycle"
             description="Map your system across growth and renewal."
             color="indigo"
             onStart={() => setActiveWizard('adaptive-cycle')}
           />
           <ToolCard
-            icon={<BrainCircuit size={20} />}
+            icon={React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 20 })}
             title="CoBi4s – Cognitive Biases Explorer"
             description="Interactive guide to cognitive biases and logical fallacies."
             color="purple"
@@ -318,7 +319,7 @@ export default function MindToolsTab({
           >
             <div className="flex items-start gap-4">
               <div className="p-3 rounded-lg bg-red-500/10 text-red-400 group-hover:scale-110 transition-transform">
-                <Shield size={20} />
+                {React.createElement(getIconComponent('Aegis') || 'div', { size: 20 })}
               </div>
               <div>
                 <h3 className="font-bold text-red-100 group-hover:text-red-50 transition-colors">Crisis Switchboard</h3>
