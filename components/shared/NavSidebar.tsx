@@ -70,6 +70,7 @@ const navItems = [
     // 2. Start Here (Onboarding)
     { id: 'journey', label: 'The Journey', icon: LabyrinthIcon, group: 'Start Here' },
     { id: 'quiz', label: 'ILP Graph Quiz', icon: OctagramIcon, group: 'Start Here' },
+    { id: 'tool-guide', label: 'Tool Guide', icon: CompassRoseIcon, group: 'Start Here' },
 
     // 3. Practice (Daily Actions)
     { id: 'stack', label: 'My Stack', icon: SquaredCircleIcon, group: 'Practice' },
@@ -87,7 +88,6 @@ const navItems = [
     // 5. Insights & Analysis
     { id: 'aqal', label: 'AQAL Report', icon: QuaternityIcon, group: 'Insights & Analysis' },
     { id: 'my-insights', label: 'My Insights', icon: LotusIcon, group: 'Insights & Analysis' },
-    { id: 'journal', label: 'Insight Journal', icon: AnkhIcon, group: 'Insights & Analysis' },
     { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
     { id: 'forum', label: 'Community Forum', icon: FlowerOfLifeIcon, group: 'Insights & Analysis' },
     { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
