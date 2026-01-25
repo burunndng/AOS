@@ -1,14 +1,16 @@
 import { LucideIcon } from 'lucide-react';
 import { IconName } from '../data/toolsData';
 
-// Import the new Cyber-Sigil components
+// Import all our custom Sacred Geometry / Cyber-Sigil icons
+// Path assumes: /src/components/visualizations/SacredGeometryIcons/index.ts
 import * as SacredIcons from '../components/visualizations/SacredGeometryIcons';
 
 /**
- * Mapping of IconNames to the custom Cyber-Sigil components.
+ * iconComponentMap
+ * Links the 'iconName' string from toolsData.ts to the custom SVG components.
  */
 export const iconComponentMap: Record<IconName, any> = {
-  // --- NEW CYBER-SIGILS ---
+  // === NEW CYBER-SIGIL ICONS (SET 3) ===
   WorldEngine: SacredIcons.WorldEngineIcon,
   VectorGate: SacredIcons.VectorGateIcon,
   Algorithm: SacredIcons.AlgorithmIcon,
@@ -26,7 +28,9 @@ export const iconComponentMap: Record<IconName, any> = {
   VoidEclipse: SacredIcons.VoidEclipseIcon,
   UmbraFragment: SacredIcons.UmbraFragmentIcon,
 
-  // --- LEGACY FALLBACKS (Redirects old Lucide names to New Icons) ---
+  // === LEGACY MAPPINGS ===
+  // These act as "Redirects" so the app doesn't break while you 
+  // transition from old Lucide names to the new Sacred names.
   Heart: SacredIcons.PulseMatrixIcon,
   TrendingUp: SacredIcons.ChronolithIcon,
   Unlock: SacredIcons.VectorGateIcon,
@@ -46,8 +50,10 @@ export const iconComponentMap: Record<IconName, any> = {
   Microscope: SacredIcons.AlgorithmIcon,
 };
 
+/**
+ * Helper to get the Icon component by its name string.
+ * We cast to 'any' to bridge the gap between custom SVGs and Lucide types.
+ */
 export function getIconComponent(iconName: IconName): LucideIcon | null {
-  // We return the component from our map. The 'any' cast is to bypass 
-  // Lucide's strict internal type requirements while keeping functionality.
   return (iconComponentMap[iconName] as any) || null;
 }
