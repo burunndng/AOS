@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Activity, CalendarRange, FileText, ChevronDown, ChevronUp, Calendar, Dumbbell, Download, Wind } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
+import { getIconComponent } from '../../lib/iconMap.ts';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -107,25 +108,25 @@ export default function BodyToolsTab({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <BodyToolCard
-            icon={<CalendarRange size={28} className="text-emerald-400" />}
+            icon={React.createElement(getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-emerald-400' })}
             title="Integral Body Architect"
             description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
             onStart={() => setActiveWizard('integral-body-architect')}
           />
           <BodyToolCard
-            icon={<Activity size={28} className="text-teal-400" />}
+            icon={React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 28, className: 'text-teal-400' })}
             title="Dynamic Workout Architect"
             description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
             onStart={() => setActiveWizard('dynamic-workout-architect')}
           />
           <BodyToolCard
-            icon={<Activity size={28} className="text-emerald-400" />}
+            icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 28, className: 'text-emerald-400' })}
             title="Somatic Practice Generator"
             description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
             onStart={() => setActiveWizard('somatic')}
           />
           <BodyToolCard
-            icon={<Wind size={28} className="text-teal-400" />}
+            icon={React.createElement(getIconComponent('Aegis') || 'div', { size: 28, className: 'text-teal-400' })}
             title="Bioenergetics & Breathing"
             description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
             onStart={() => setActiveWizard('bioenergetics')}
@@ -143,7 +144,7 @@ export default function BodyToolsTab({
               {integralBodyPlans.length > 0 && (
                 <div className="space-y-4">
                   <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                    <CalendarRange size={20} className="text-emerald-400" />
+                    {React.createElement(getIconComponent('VesselFrame') || 'div', { size: 20, className: 'text-emerald-400' })}
                     Integral Body Plans ({integralBodyPlans.length})
                   </h3>
                   <div className="space-y-3">
@@ -163,7 +164,7 @@ export default function BodyToolsTab({
               {workoutPrograms.length > 0 && (
                 <div className="space-y-4">
                   <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                    <Dumbbell size={20} className="text-teal-400" />
+                    {React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 20, className: 'text-teal-400' })}
                     Workout Programs ({workoutPrograms.length})
                   </h3>
                   <div className="space-y-3">
@@ -214,7 +215,7 @@ function PlanReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <Calendar size={18} className="text-emerald-400" />
+            {React.createElement(getIconComponent('Chronolith') || 'div', { size: 18, className: 'text-emerald-400' })}
             <h4 className="text-lg font-semibold text-slate-100">{plan.goalStatement}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400">
@@ -239,7 +240,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              <FileText size={16} className="text-emerald-400" />
+{React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-emerald-400' })}
               Download as TXT
             </button>
             <button
@@ -250,7 +251,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              <Download size={16} className="text-emerald-400" />
+{React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-emerald-400' })}
               Download as PDF
             </button>
           </div>
@@ -323,7 +324,7 @@ function WorkoutReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <Dumbbell size={18} className="text-teal-400" />
+            {React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 18, className: 'text-teal-400' })}
             <h4 className="text-lg font-semibold text-slate-100">{program.title}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400">
@@ -346,7 +347,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              <FileText size={16} className="text-teal-400" />
+{React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-teal-400' })}
               Download as TXT
             </button>
             <button
@@ -357,7 +358,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              <Download size={16} className="text-teal-400" />
+{React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-teal-400' })}
               Download as PDF
             </button>
           </div>
