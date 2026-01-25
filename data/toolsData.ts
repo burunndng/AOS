@@ -1,31 +1,36 @@
 // data/toolsData.ts
 
+import type { LucideIcon } from 'lucide-react';
+
 export type ModuleId = 'mind' | 'shadow' | 'body' | 'spirit';
 export type ToolDepth = 'Assessment' | 'Practice' | 'Deep Work';
 
+/**
+ * IconName matches the keys in /lib/iconMap.ts
+ */
 export type IconName =
-  // Universal Cyber-Sigils
+  // Cyber-Sigils: Universal
   | 'WorldEngine'
   | 'VectorGate'
   | 'Algorithm'
   | 'Chronolith'
   | 'Crucible'
   | 'Aegis'
-  // Body Module
+  // Cyber-Sigils: Body
   | 'VesselFrame'
   | 'PulseMatrix'
   | 'SenseMandala'
-  // Mind Module
+  // Cyber-Sigils: Mind
   | 'SynapseNetwork'
   | 'EngramArchive'
   | 'FocusAperture'
-  // Spirit Module
+  // Cyber-Sigils: Spirit
   | 'AscensionFlame'
   | 'InfiniteBridge'
-  // Shadow Module
+  // Cyber-Sigils: Shadow
   | 'VoidEclipse'
   | 'UmbraFragment'
-  // Legacy Fallbacks
+  // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
   | 'Unlock'
