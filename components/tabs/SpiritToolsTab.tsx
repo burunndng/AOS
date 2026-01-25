@@ -1,7 +1,7 @@
 import React from 'react';
-import { Sparkles, Flame, Moon, Sun, GitCompare, Brain, Zap } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab } from '../../types.ts';
+import { getIconComponent } from '../../lib/iconMap.ts';
 
 interface SpiritToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -79,7 +79,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <Sparkles size={32} className="text-amber-400" />
+                {React.createElement(getIconComponent('SenseMandala') || 'div', { size: 32, className: 'text-amber-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Meditation Practice Finder</h3>
                 <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">NEW</span>
               </div>
@@ -128,7 +128,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <GitCompare size={32} className="text-orange-400" />
+                {React.createElement(getIconComponent('WorldEngine') || 'div', { size: 32, className: 'text-orange-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Interactive Consciousness Graph</h3>
                 <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full font-semibold border border-orange-500/30">NEW</span>
               </div>
@@ -184,7 +184,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <Brain size={32} className="text-amber-400" />
+                {React.createElement(getIconComponent('InfiniteBridge') || 'div', { size: 32, className: 'text-amber-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Big Mind Process</h3>
                 <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">NEW</span>
               </div>
@@ -276,7 +276,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <Sparkles size={32} className="text-orange-400" />
+                {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 32, className: 'text-orange-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Jhana/Samadhi Guide</h3>
                 <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full font-semibold border border-orange-500/30">Instructional</span>
               </div>
@@ -312,7 +312,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <Moon size={32} className="text-amber-400" />
+                {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 32, className: 'text-amber-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">The Insight Ouroboros</h3>
                 <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold border border-cyan-500/30">3D Interactive</span>
               </div>
@@ -365,7 +365,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
             <div className="bg-slate-900/40 border border-amber-500/20 rounded-lg p-6">
               <div className="flex items-center gap-4 mb-3">
-                <Flame size={28} className="text-amber-400"/>
+                {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 28, className: 'text-amber-400' })}
                 <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
               </div>
               <p className="text-slate-400 text-sm">Coming soon...</p>
