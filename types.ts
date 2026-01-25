@@ -90,6 +90,7 @@ export type ActiveTab =
   | 'tracker'
   | 'streaks'
   | 'tools'
+  | 'tool-guide'
   | 'insights-hub'
   | 'my-insights'
   | 'recommendations'
