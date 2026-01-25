@@ -1,8 +1,9 @@
 import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
-import { GitMerge, Users, MessageCircle, Brain, BookOpen, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import SacredHexagon from '../icons/SacredHexagon.tsx';
+import { getIconComponent } from '../../lib/iconMap.ts';
 
 interface ShadowToolsTabProps {
   onStart321: () => void;
@@ -171,7 +172,7 @@ export default function ShadowToolsTab({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <ShadowToolCard
-            icon={<GitMerge size={28} className="text-purple-400"/>}
+            icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
             title="3-2-1 Process"
             description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
             onStart={() => onStart321()}
@@ -181,7 +182,7 @@ export default function ShadowToolsTab({
             ariaLabel="3-2-1 Shadow Process tool"
           />
           <ShadowToolCard
-            icon={<Users size={28} className="text-indigo-400"/>}
+            icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 28, className: 'text-indigo-400' })}
             title="Internal Family Systems"
             description="Connect with your internal 'parts' with curiosity and compassion to understand their positive intent."
             onStart={() => onStartIFS()}
@@ -191,7 +192,7 @@ export default function ShadowToolsTab({
             ariaLabel="Internal Family Systems (IFS) tool"
           />
           <ShadowToolCard
-            icon={<Brain size={28} className="text-purple-400"/>}
+            icon={React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
             title="Memory Reconsolidation"
             description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions, then anchor the shift."
             onStart={() => onStartMemoryRecon()}
@@ -222,7 +223,7 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-indigo-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <BookOpen size={32} className="text-purple-400"/>
+                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 32, className: 'text-purple-400' })}
                 <h2 className="text-2xl font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
                 <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">Structured Exercises + AI Reflection</span>
               </div>
@@ -245,7 +246,7 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-purple-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <MessageCircle size={32} className="text-indigo-400"/>
+                {React.createElement(getIconComponent('VectorGate') || 'div', { size: 32, className: 'text-indigo-400' })}
                 <h2 className="text-2xl font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
                 <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full font-semibold border border-indigo-500/30">AI Chatbot</span>
               </div>
