@@ -1,64 +1,59 @@
-import type {
-  Heart as HeartIcon,
-  TrendingUp as TrendingUpIcon,
-  Unlock as UnlockIcon,
-  BrainCircuit as BrainCircuitIcon,
-  Compass as CompassIcon,
-  SearchCode as SearchCodeIcon,
-  GitCompareArrows as GitCompareArrowsIcon,
-  Shuffle as ShuffleIcon,
-  Layers as LayersIcon,
-  Target as TargetIcon,
-  RefreshCw as RefreshCwIcon,
-  GraduationCap as GraduationCapIcon,
-  Zap as ZapIcon,
-  Signpost as SignpostIcon,
-  Shield as ShieldIcon,
-  Brain as BrainIcon,
-  Microscope as MicroscopeIcon,
-  LucideIcon
-} from 'lucide-react';
-import {
-  Heart,
-  TrendingUp,
-  Unlock,
-  BrainCircuit,
-  Compass,
-  SearchCode,
-  GitCompareArrows,
-  Shuffle,
-  Layers,
-  Target,
-  RefreshCw,
-  GraduationCap,
-  Zap,
-  Signpost,
-  Shield,
-  Brain,
-  Microscope
-} from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
 import { IconName } from '../data/toolsData';
 
-export const iconComponentMap: Record<IconName, LucideIcon> = {
-  Heart: Heart as LucideIcon,
-  TrendingUp: TrendingUp as LucideIcon,
-  Unlock: Unlock as LucideIcon,
-  BrainCircuit: BrainCircuit as LucideIcon,
-  Compass: Compass as LucideIcon,
-  SearchCode: SearchCode as LucideIcon,
-  GitCompareArrows: GitCompareArrows as LucideIcon,
-  Shuffle: Shuffle as LucideIcon,
-  Layers: Layers as LucideIcon,
-  Target: Target as LucideIcon,
-  RefreshCw: RefreshCw as LucideIcon,
-  GraduationCap: GraduationCap as LucideIcon,
-  Zap: Zap as LucideIcon,
-  Signpost: Signpost as LucideIcon,
-  Shield: Shield as LucideIcon,
-  Brain: Brain as LucideIcon,
-  Microscope: Microscope as LucideIcon
+// Import all our custom Sacred Geometry / Cyber-Sigil icons
+// Path assumes: /src/components/visualizations/SacredGeometryIcons/index.ts
+import * as SacredIcons from '../components/visualizations/SacredGeometryIcons';
+
+/**
+ * iconComponentMap
+ * Links the 'iconName' string from toolsData.ts to the custom SVG components.
+ */
+export const iconComponentMap: Record<IconName, any> = {
+  // === NEW CYBER-SIGIL ICONS (SET 3) ===
+  WorldEngine: SacredIcons.WorldEngineIcon,
+  VectorGate: SacredIcons.VectorGateIcon,
+  Algorithm: SacredIcons.AlgorithmIcon,
+  Chronolith: SacredIcons.ChronolithIcon,
+  Crucible: SacredIcons.CrucibleIcon,
+  Aegis: SacredIcons.AegisIcon,
+  VesselFrame: SacredIcons.VesselFrameIcon,
+  PulseMatrix: SacredIcons.PulseMatrixIcon,
+  SenseMandala: SacredIcons.SenseMandalaIcon,
+  SynapseNetwork: SacredIcons.SynapseNetworkIcon,
+  EngramArchive: SacredIcons.EngramArchiveIcon,
+  FocusAperture: SacredIcons.FocusApertureIcon,
+  AscensionFlame: SacredIcons.AscensionFlameIcon,
+  InfiniteBridge: SacredIcons.InfiniteBridgeIcon,
+  VoidEclipse: SacredIcons.VoidEclipseIcon,
+  UmbraFragment: SacredIcons.UmbraFragmentIcon,
+
+  // === LEGACY MAPPINGS ===
+  // These act as "Redirects" so the app doesn't break while you 
+  // transition from old Lucide names to the new Sacred names.
+  Heart: SacredIcons.PulseMatrixIcon,
+  TrendingUp: SacredIcons.ChronolithIcon,
+  Unlock: SacredIcons.VectorGateIcon,
+  BrainCircuit: SacredIcons.SynapseNetworkIcon,
+  Compass: SacredIcons.SenseMandalaIcon,
+  SearchCode: SacredIcons.AlgorithmIcon,
+  GitCompareArrows: SacredIcons.CrucibleIcon,
+  Shuffle: SacredIcons.CrucibleIcon,
+  Layers: SacredIcons.EngramArchiveIcon,
+  Target: SacredIcons.FocusApertureIcon,
+  RefreshCw: SacredIcons.CrucibleIcon,
+  GraduationCap: SacredIcons.EngramArchiveIcon,
+  Zap: SacredIcons.AscensionFlameIcon,
+  Signpost: SacredIcons.VectorGateIcon,
+  Shield: SacredIcons.AegisIcon,
+  Brain: SacredIcons.SynapseNetworkIcon,
+  Microscope: SacredIcons.AlgorithmIcon,
 };
 
+/**
+ * Helper to get the Icon component by its name string.
+ * We cast to 'any' to bridge the gap between custom SVGs and Lucide types.
+ */
 export function getIconComponent(iconName: IconName): LucideIcon | null {
-  return iconComponentMap[iconName] || null;
+  return (iconComponentMap[iconName] as any) || null;
 }
