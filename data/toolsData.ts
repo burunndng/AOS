@@ -1,8 +1,36 @@
+// data/toolsData.ts
+
 import type { LucideIcon } from 'lucide-react';
 
 export type ModuleId = 'mind' | 'shadow' | 'body' | 'spirit';
 export type ToolDepth = 'Assessment' | 'Practice' | 'Deep Work';
+
+/**
+ * IconName matches the keys in /lib/iconMap.ts
+ */
 export type IconName =
+  // Cyber-Sigils: Universal
+  | 'WorldEngine'
+  | 'VectorGate'
+  | 'Algorithm'
+  | 'Chronolith'
+  | 'Crucible'
+  | 'Aegis'
+  // Cyber-Sigils: Body
+  | 'VesselFrame'
+  | 'PulseMatrix'
+  | 'SenseMandala'
+  // Cyber-Sigils: Mind
+  | 'SynapseNetwork'
+  | 'EngramArchive'
+  | 'FocusAperture'
+  // Cyber-Sigils: Spirit
+  | 'AscensionFlame'
+  | 'InfiniteBridge'
+  // Cyber-Sigils: Shadow
+  | 'VoidEclipse'
+  | 'UmbraFragment'
+  // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
   | 'Unlock'
@@ -60,7 +88,7 @@ export const mindTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'attachment-assessment',
     module: 'mind',
-    iconName: 'Heart'
+    iconName: 'SynapseNetwork'
   },
   {
     id: 'kegan-stage',
@@ -75,7 +103,7 @@ export const mindTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'kegan',
     module: 'mind',
-    iconName: 'TrendingUp'
+    iconName: 'Chronolith'
   },
   {
     id: 'immunity-to-change',
@@ -90,7 +118,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'immunity-to-change',
     module: 'mind',
-    iconName: 'Unlock'
+    iconName: 'VectorGate'
   },
   {
     id: 'schema-detective',
@@ -105,7 +133,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'schema-detective',
     module: 'mind',
-    iconName: 'BrainCircuit'
+    iconName: 'EngramArchive'
   },
   {
     id: 'schema-reflection',
@@ -120,7 +148,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'schema-reflection',
     module: 'mind',
-    iconName: 'Compass'
+    iconName: 'Algorithm'
   },
   {
     id: 'bias-finder',
@@ -135,7 +163,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'biasfinder',
     module: 'mind',
-    iconName: 'SearchCode'
+    iconName: 'Algorithm'
   },
   {
     id: 'cobis',
@@ -150,7 +178,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'cobis',
     module: 'mind',
-    iconName: 'Brain'
+    iconName: 'SynapseNetwork'
   },
   {
     id: 'perspective-shifter',
@@ -165,7 +193,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'ps',
     module: 'mind',
-    iconName: 'GitCompareArrows'
+    iconName: 'Crucible'
   },
   {
     id: 'polarity-mapper',
@@ -180,7 +208,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'pm',
     module: 'mind',
-    iconName: 'Shuffle'
+    iconName: 'Crucible'
   },
   {
     id: 'subject-object',
@@ -195,7 +223,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'so',
     module: 'mind',
-    iconName: 'Layers'
+    iconName: 'FocusAperture'
   },
   {
     id: 'role-alignment',
@@ -210,7 +238,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'role-alignment',
     module: 'mind',
-    iconName: 'Target'
+    iconName: 'FocusAperture'
   },
   {
     id: 'eight-zones',
@@ -225,7 +253,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'eight-zones',
     module: 'mind',
-    iconName: 'Microscope'
+    iconName: 'WorldEngine'
   },
   {
     id: 'adaptive-cycle',
@@ -240,7 +268,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'adaptive-cycle',
     module: 'mind',
-    iconName: 'RefreshCw'
+    iconName: 'Chronolith'
   }
 ];
 
@@ -262,7 +290,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: '3-2-1',
     module: 'shadow',
-    iconName: 'Zap'
+    iconName: 'UmbraFragment'
   },
   {
     id: 'ifs-process',
@@ -277,7 +305,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'ifs',
     module: 'shadow',
-    iconName: 'Brain'
+    iconName: 'UmbraFragment'
   },
   {
     id: 'memory-recon',
@@ -292,7 +320,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'memory-recon',
     module: 'shadow',
-    iconName: 'Shield'
+    iconName: 'VoidEclipse'
   },
   {
     id: 'shadow-journaling',
@@ -307,7 +335,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'shadow-journaling',
     module: 'shadow',
-    iconName: 'GraduationCap'
+    iconName: 'VoidEclipse'
   }
 ];
 
@@ -329,7 +357,7 @@ export const bodyTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'body-architect',
     module: 'body',
-    iconName: 'TrendingUp'
+    iconName: 'VesselFrame'
   },
   {
     id: 'dynamic-workout',
@@ -344,7 +372,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'dynamic-workout',
     module: 'body',
-    iconName: 'Zap'
+    iconName: 'PulseMatrix'
   },
   {
     id: 'somatic-practice',
@@ -359,7 +387,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'somatic-practice',
     module: 'body',
-    iconName: 'Heart'
+    iconName: 'SenseMandala'
   },
   {
     id: 'bioenergetics',
@@ -374,7 +402,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'bioenergetics',
     module: 'body',
-    iconName: 'RefreshCw'
+    iconName: 'PulseMatrix'
   }
 ];
 
@@ -396,7 +424,7 @@ export const spiritTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'meditation-finder',
     module: 'spirit',
-    iconName: 'Compass'
+    iconName: 'InfiniteBridge'
   },
   {
     id: 'big-mind',
@@ -411,7 +439,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'big-mind',
     module: 'spirit',
-    iconName: 'Brain'
+    iconName: 'InfiniteBridge'
   },
   {
     id: 'jhana-guide',
@@ -426,7 +454,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'jhana-guide',
     module: 'spirit',
-    iconName: 'BrainCircuit'
+    iconName: 'AscensionFlame'
   },
   {
     id: 'consciousness-graph',
@@ -441,7 +469,7 @@ export const spiritTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'consciousness-graph',
     module: 'spirit',
-    iconName: 'TrendingUp'
+    iconName: 'AscensionFlame'
   },
   {
     id: 'insight-map',
@@ -456,7 +484,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'insight-map',
     module: 'spirit',
-    iconName: 'Signpost'
+    iconName: 'InfiniteBridge'
   }
 ];
 
