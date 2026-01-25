@@ -26,7 +26,7 @@
 | **AI** | **Client-Side Only** via OpenRouter (Grok 4.1 Fast primary, Qwen 3 30B fallback) |
 | **Wizards** | 27 specialized practice tools |
 | **Tabs** | 17 navigation sections |
-| **Agents** | 83 specialized Claude agents in `.claude/agents/` |
+| **Agents** | 84 specialized Claude agents in `.claude/agents/` |
 | **Last Updated** | 2026-01-10 (Supabase Authentication) |
 | **Status** | Production-ready (Vercel + Supabase) |
 
@@ -194,7 +194,7 @@ components/tabs/                # 17 navigation tabs
 components/shared/WizardFrame.tsx           # Reusable wizard UI framework (with headerSlot/leftFooterSlot)
 components/shared/VirtualizedInsightList.tsx # CSS-based virtualization for lists
 components/visualizations/      # D3/Three.js
-.claude/agents/                 # 83 specialized agent prompts
+.claude/agents/                 # 84 specialized agent prompts
 ```
 
 ---
@@ -210,6 +210,32 @@ components/visualizations/      # D3/Three.js
 | **D3 Viz** | `viz-god` |
 | **LLM Debugging** | `llm-debugger` |
 | **New Features** | `feature-brainstormer` |
+| **Deep Philosophical Reasoning** | `SHANNON` |
+| **Existential Problem Analysis** | `SHANNON` |
+| **Complex Ethical Decisions** | `SHANNON` |
+
+---
+
+## SHANNON Usage (Developer Tool)
+
+**Purpose**: Deep philosophical/existential reasoning for development decisions.
+
+**When to Use**:
+- Complex ethical decisions (privacy vs features, data retention policies)
+- Existential questions about AOS purpose/direction
+- Deep reasoning about ILP theoretical foundations
+- Architectural decisions with philosophical implications
+- Shadow work feature design (psychological depth required)
+
+**How to Invoke**:
+```
+Task tool with subagent_type="SHANNON"
+```
+
+**Not For**:
+- Regular development tasks (use specialized agents)
+- User-facing features (SHANNON is developer-only)
+- Simple debugging (use llm-debugger)
 
 ---
 
