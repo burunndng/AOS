@@ -21,6 +21,7 @@ const SensemakingLab = lazy(() => import('../src/components/learning/Sensemaking
 const FrameworkEncyclopedia = lazy(() => import('../src/components/learning/FrameworkEncyclopedia.tsx'));
 const LearnHubTab = lazy(() => import('./tabs/LearnHubTab.tsx'));
 const ToolsHubTab = lazy(() => import('./tabs/ToolsHubTab.tsx'));
+const ToolGuideTab = lazy(() => import('./tabs/ToolGuideTab.tsx'));
 const MindToolsTab = lazy(() => import('./tabs/MindToolsTab.tsx'));
 const ShadowToolsTab = lazy(() => import('./tabs/ShadowToolsTab.tsx'));
 const BodyToolsTab = lazy(() => import('./tabs/BodyToolsTab.tsx'));
@@ -224,6 +225,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <SensemakingLab onLaunchEightZonesWizard={() => setActiveWizardAndLink('eight-zones')} />;
     case 'tools':
       return <ToolsHubTab setActiveTab={setActiveTab} />;
+    case 'tool-guide':
+      return <ToolGuideTab setActiveWizard={setActiveWizardAndLink} />;
     case 'mind-tools':
       return <MindToolsTab setActiveWizard={setActiveWizardAndLink} attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined} onCompleteAttachmentAssessment={handleSaveAttachmentAssessment} addToStack={addToStack} practiceStack={practiceStack} userId={userId} />;
     case 'shadow-tools':
