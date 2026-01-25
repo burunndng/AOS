@@ -70,6 +70,7 @@ const navItems = [
     // 2. Start Here (Onboarding)
     { id: 'journey', label: 'The Journey', icon: LabyrinthIcon, group: 'Start Here' },
     { id: 'quiz', label: 'ILP Graph Quiz', icon: OctagramIcon, group: 'Start Here' },
+    { id: 'tool-guide', label: 'Tool Guide', icon: CompassRoseIcon, group: 'Start Here' },
 
     // 3. Practice (Daily Actions)
     { id: 'stack', label: 'My Stack', icon: SquaredCircleIcon, group: 'Practice' },
