@@ -1,6 +1,5 @@
 import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
-import { Eye } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import SacredHexagon from '../icons/SacredHexagon.tsx';
 import { getIconComponent } from '../../lib/iconMap.ts';
@@ -270,7 +269,7 @@ export default function ShadowToolsTab({
         <div className="bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-              <Eye size={20} className="text-purple-400" /> Recent Shadow Sessions
+              {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 20, className: 'text-purple-400' })} Recent Shadow Sessions
             </h3>
             <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
               Local Only
