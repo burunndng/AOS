@@ -195,6 +195,8 @@ components/shared/WizardFrame.tsx           # Reusable wizard UI framework (with
 components/shared/VirtualizedInsightList.tsx # CSS-based virtualization for lists
 components/visualizations/      # D3/Three.js
 .claude/agents/                 # 84 specialized agent prompts
+.claude/subagents/              # Specialized subagent tasks (icon-generator, etc.)
+.claude/skills/                 # Skill documentation (sacred-geometry-icon-generator, etc.)
 ```
 
 ---
@@ -213,6 +215,51 @@ components/visualizations/      # D3/Three.js
 | **Deep Philosophical Reasoning** | `SHANNON` |
 | **Existential Problem Analysis** | `SHANNON` |
 | **Complex Ethical Decisions** | `SHANNON` |
+
+---
+
+## Subagent Delegation
+
+**Specialized subagents** handle complex, autonomous tasks in the current session. Spawn with the `Task` tool.
+
+### Icon Generator Subagent
+
+**When to delegate:**
+- User requests: "Create an icon for...", "Generate a new icon...", "Design an icon called..."
+- Need to generate sacred geometry SVG components
+- Adding new icons to the `SacredGeometryIcons` set
+
+**How to spawn:**
+```
+Task(
+  prompt: "[contents of .claude/subagents/icon-generator.md]",
+  description: "Create a [Name]Icon for [concept/usage]",
+  subagent_type: "general-purpose"
+)
+```
+
+**The subagent will:**
+1. ✅ Plan geometry mathematically (center at 12,12)
+2. ✅ Generate TypeScript React component with proper SVG structure
+3. ✅ Create file at correct location
+4. ✅ Register in `index.ts`, `toolsData.ts`, `iconMap.ts`
+5. ✅ Run `npm run type-check && npm run build` verification
+6. ✅ Report success/failure with file paths
+
+**Example subagent tasks:**
+- "Create a MeditationIcon for meditation tracking and awareness"
+- "Generate a VortexIcon symbolizing energy movement and transformation"
+- "Design a NexusIcon representing connection hubs and network centers"
+
+**Post-delegation:**
+- Verify reported files exist
+- Optionally test icon at multiple sizes (24px, 64px, 256px)
+- Integrate into UI components as needed
+
+**Key files:**
+- Subagent prompt: `.claude/subagents/icon-generator.md`
+- Output location: `components/visualizations/SacredGeometryIcons/`
+- Registration: `index.ts`, `data/toolsData.ts`, `lib/iconMap.ts`
 
 ---
 
@@ -248,3 +295,5 @@ Task tool with subagent_type="SHANNON"
 - [**PRE_COMMIT_CHECKLIST.md**](PRE_COMMIT_CHECKLIST.md) — 5-minute verification before commit
 - [**AOS_HANDBOOK.md**](AOS_HANDBOOK.md) — Complete operational details
 - [**.claude/agents/**](.claude/agents/) — 83 specialized agent prompts
+- [**.claude/subagents/icon-generator.md**](.claude/subagents/icon-generator.md) — 💠 Sacred geometry icon generation subagent
+- [**.claude/skills/sacred-geometry-icon-generator.md**](.claude/skills/sacred-geometry-icon-generator.md) — Complete icon generation skill reference
