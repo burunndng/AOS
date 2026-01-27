@@ -42,3 +42,19 @@ export { default as InfiniteBridgeIcon } from './InfiniteBridgeIcon';
 // Shadow Module Icons
 export { default as VoidEclipseIcon } from './VoidEclipseIcon';
 export { default as UmbraFragmentIcon } from './UmbraFragmentIcon';
+
+// SET 4: Sensemaking Lab Icons
+export { default as InquiryVortexIcon } from './InquiryVortexIcon';
+export { default as PatternMandalaIcon } from './PatternMandalaIcon';
+export { default as StructuralLatticeIcon } from './StructuralLatticeIcon';
+export { default as TransformativeArcIcon } from './TransformativeArcIcon';
+export { default as EvolutionaryUnfoldingIcon } from './EvolutionaryUnfoldingIcon';
+export { default as ConsciousNodeIcon } from './ConsciousNodeIcon';
+
+// SET 5: Transcendent Icons (Philosophical & Esoteric)
+export { default as RecursionWellIcon } from './RecursionWellIcon';
+export { default as AetherBreathIcon } from './AetherBreathIcon';
+export { default as ParadoxGateIcon } from './ParadoxGateIcon';
+export { default as RosaCrucisIcon } from './RosaCrucisIcon';
+export { default as TwinPillarsIcon } from './TwinPillarsIcon';
+export { default as LightningPathIcon } from './LightningPathIcon';

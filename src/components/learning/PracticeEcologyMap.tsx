@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { typography } from '../../../theme';
+import { getIconComponent } from '../../../lib/iconMap';
 import { TabShell } from '../../../components/shared/TabShell';
 
 import {
@@ -239,7 +240,7 @@ export default function PracticeEcologyMap() {
       id: 'orientation',
       title: 'Practice Ecology',
       subtitle: 'How practices ripple across AQAL quadrants over time',
-      icon: <Sprout size={20} className="text-emerald-400" />,
+      icon: React.createElement(getIconComponent('AetherBreath') || Sprout, { size: 20, className: 'text-emerald-400' }),
       accentColor: 'border-emerald-500',
       component: (
         <div className="space-y-8">
