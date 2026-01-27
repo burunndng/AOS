@@ -44,6 +44,8 @@ export type IconName =
   | 'RosaCrucis'
   | 'TwinPillars'
   | 'LightningPath'
+  // Intelligence & Wisdom Icons
+  | 'NoosphereNode'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
