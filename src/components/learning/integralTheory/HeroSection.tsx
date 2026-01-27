@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye } from 'lucide-react';
 import { typography } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface HeroProps {
   data: {
@@ -94,7 +95,9 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
         {/* Header */}
         <div className="text-center mb-16 space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 backdrop-blur-sm">
-            <Eye size={16} className="text-indigo-400" />
+            <div className="text-indigo-400">
+              {React.createElement(getIconComponent('RecursionWell') || Eye, { size: 16 })}
+            </div>
             <span className="text-sm text-slate-300">{data.subtitle}</span>
           </div>
 
