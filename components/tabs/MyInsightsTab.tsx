@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { IntegratedInsight, AllPractice } from '../../types';
 import { insightTrackingService, InsightTracking } from '../../services/insightTrackingService';
-import { CheckCircle, Archive, Calendar, Brain, Sparkles } from 'lucide-react';
+import { CheckCircle, Archive, Calendar, Brain } from 'lucide-react';
+import { getIconComponent } from '../../lib/iconMap';
 
 interface MyInsightsTabProps {
   integratedInsights: IntegratedInsight[];
@@ -108,7 +109,7 @@ export default function MyInsightsTab({
       {/* Header */}
       <header>
         <div className="flex items-center gap-3 mb-2">
-          <Sparkles className="w-8 h-8 text-amber-400" />
+          {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 32, className: 'text-amber-400' })}
           <h1 className="text-4xl font-bold text-slate-100">My Insights</h1>
         </div>
         <p className="text-slate-400">Track patterns from your practice and mark them as addressed</p>
