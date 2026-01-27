@@ -9,6 +9,7 @@ import { ActiveTab } from '../../types.ts';
 import {
     LabyrinthIcon,
     OctagramIcon,
+    CompassRoseIcon,
     EndlessKnotIcon,
     HendecagramIcon,
     MandalaIcon,
@@ -21,7 +22,6 @@ import {
     HexagramIcon,
     DodecahedronIcon,
 } from '../shared/SacredNavIcons';
-import { getIconComponent } from '../../lib/iconMap';
 
 interface LearnHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
@@ -33,6 +33,7 @@ const getItemIcon = (iconId: string, className: string = '') => {
     switch (iconId) {
         case 'journey': return <LabyrinthIcon {...props} />;
         case 'quiz': return <OctagramIcon {...props} />;
+        case 'tool-guide': return <CompassRoseIcon {...props} />;
         case 'framework-encyclopedia': return <EndlessKnotIcon {...props} />;
         case 'integral-theory': return <HendecagramIcon {...props} />;
         case 'aqal-learning': return <MandalaIcon {...props} />;
@@ -41,9 +42,6 @@ const getItemIcon = (iconId: string, className: string = '') => {
         case 'practice-ecology': return <GrowthSpiralIcon {...props} />;
         case 'library': return <SeedOfLifeIcon {...props} />;
         case 'outro': return <FlowerOfLifeIcon {...props} />;
-        case 'rose-cross': return React.createElement(getIconComponent('RosaCrucis') || 'div', { size: 24, className });
-        case 'twin-pillars': return React.createElement(getIconComponent('TwinPillars') || 'div', { size: 24, className });
-        case 'lightning-path': return React.createElement(getIconComponent('LightningPath') || 'div', { size: 24, className });
         default: return <DodecahedronIcon {...props} />;
     }
 };
@@ -67,6 +65,15 @@ const learnItems = [
         colorClass: 'text-rose-400',
         glowColor: 'shadow-rose-500/20',
         borderHover: 'hover:border-rose-500/40',
+    },
+    {
+        id: 'tool-guide',
+        label: 'Tool Guide',
+        description: 'Discover your practice path across the four integral domains',
+        category: 'Start Here',
+        colorClass: 'text-emerald-400',
+        glowColor: 'shadow-emerald-500/20',
+        borderHover: 'hover:border-emerald-500/40',
     },
     // Theory & Knowledge
     {
@@ -142,34 +149,6 @@ const learnItems = [
         glowColor: 'shadow-yellow-500/20',
         borderHover: 'hover:border-yellow-500/40',
     },
-    // Esoteric Traditions
-    {
-        id: 'rose-cross',
-        label: 'The Rose-Cross',
-        description: 'Spirit flowering within matter — integration of opposites',
-        category: 'Esoteric Traditions',
-        colorClass: 'text-rose-400',
-        glowColor: 'shadow-rose-500/20',
-        borderHover: 'hover:border-rose-500/40',
-    },
-    {
-        id: 'twin-pillars',
-        label: 'Sacred Pillars',
-        description: 'Boaz and Jachin — the gateway to mysteries and equilibrium',
-        category: 'Esoteric Traditions',
-        colorClass: 'text-purple-400',
-        glowColor: 'shadow-purple-500/20',
-        borderHover: 'hover:border-purple-500/40',
-    },
-    {
-        id: 'lightning-path',
-        label: 'Tree of Life',
-        description: 'The Lightning Flash — divine emanation cascading through consciousness',
-        category: 'Esoteric Traditions',
-        colorClass: 'text-amber-300',
-        glowColor: 'shadow-amber-500/20',
-        borderHover: 'hover:border-amber-500/40',
-    },
 ];
 
 const categoryMeta: Record<string, { icon: React.ReactNode; subtitle: string }> = {
@@ -185,14 +164,10 @@ const categoryMeta: Record<string, { icon: React.ReactNode; subtitle: string }> 
         icon: <DodecahedronIcon size={14} className="text-stone-400" />,
         subtitle: 'Explore and extend',
     },
-    'Esoteric Traditions': {
-        icon: React.createElement(getIconComponent('RosaCrucis') || 'div', { size: 14, className: 'text-rose-400' }),
-        subtitle: 'Sacred geometry and mystical wisdom',
-    },
 };
 
 export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
-    const categories = ['Start Here', 'Theory', 'Resources', 'Esoteric Traditions'];
+    const categories = ['Start Here', 'Theory', 'Resources'];
 
     return (
         <div className="bg-stone-950">
