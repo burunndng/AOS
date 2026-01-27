@@ -28,6 +28,22 @@ export const iconComponentMap: Record<IconName, any> = {
   VoidEclipse: SacredIcons.VoidEclipseIcon,
   UmbraFragment: SacredIcons.UmbraFragmentIcon,
 
+  // === SENSEMAKING LAB ICONS (SET 4) ===
+  InquiryVortex: SacredIcons.InquiryVortexIcon,
+  PatternMandala: SacredIcons.PatternMandalaIcon,
+  StructuralLattice: SacredIcons.StructuralLatticeIcon,
+  TransformativeArc: SacredIcons.TransformativeArcIcon,
+  EvolutionaryUnfolding: SacredIcons.EvolutionaryUnfoldingIcon,
+  ConsciousNode: SacredIcons.ConsciousNodeIcon,
+
+  // === TRANSCENDENT ICONS (SET 5) ===
+  RecursionWell: SacredIcons.RecursionWellIcon,
+  AetherBreath: SacredIcons.AetherBreathIcon,
+  ParadoxGate: SacredIcons.ParadoxGateIcon,
+  RosaCrucis: SacredIcons.RosaCrucisIcon,
+  TwinPillars: SacredIcons.TwinPillarsIcon,
+  LightningPath: SacredIcons.LightningPathIcon,
+
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
   // transition from old Lucide names to the new Sacred names.

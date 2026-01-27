@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Network, Grid3x3, Sparkles, ChevronDown, BookOpen } from 'lucide-react';
+import { getIconComponent } from '../../../lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import {
@@ -173,7 +174,7 @@ export default function MetamodernBridgeBuilder() {
       id: 'orientation',
       title: 'Metamodern Bridge Builder',
       subtitle: 'Translating Integral Theory into metamodern practice',
-      icon: <Network size={20} className="text-violet-400" />,
+      icon: React.createElement(getIconComponent('ParadoxGate') || Network, { size: 20, className: 'text-violet-400' }),
       color: 'border-violet-500',
       component: (
         <div className="space-y-6">
