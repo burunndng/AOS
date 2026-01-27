@@ -30,6 +30,20 @@ export type IconName =
   // Cyber-Sigils: Shadow
   | 'VoidEclipse'
   | 'UmbraFragment'
+  // Sensemaking Lab Icons
+  | 'InquiryVortex'
+  | 'PatternMandala'
+  | 'StructuralLattice'
+  | 'TransformativeArc'
+  | 'EvolutionaryUnfolding'
+  | 'ConsciousNode'
+  // Transcendent Icons (Philosophical & Esoteric)
+  | 'RecursionWell'
+  | 'AetherBreath'
+  | 'ParadoxGate'
+  | 'RosaCrucis'
+  | 'TwinPillars'
+  | 'LightningPath'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
