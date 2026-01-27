@@ -1,15 +1,7 @@
 import React, { useState, Suspense, lazy } from 'react';
-import {
-  Brain,
-  BookOpen,
-  Sparkles,
-  Target,
-  TrendingUp,
-  BarChart3,
-  Compass,
-  Zap,
-} from 'lucide-react';
+import { BarChart3, Zap } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
+import { getIconComponent } from '../../../lib/iconMap';
 
 // Lazy load heavy components
 const FrameworkEncyclopedia = lazy(() => import('./FrameworkEncyclopedia'));
@@ -34,35 +26,35 @@ const tabs: Tab[] = [
   {
     key: 'overview',
     label: 'Overview',
-    icon: <Compass size={20} />,
+    icon: React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 20 }),
     color: '#3b82f6',
     description: 'Introduction to sensemaking',
   },
   {
     key: 'patterns',
     label: 'Patterns',
-    icon: <Sparkles size={20} />,
+    icon: React.createElement(getIconComponent('PatternMandala') || 'div', { size: 20 }),
     color: '#a855f7',
     description: 'Common stuck-points',
   },
   {
     key: 'frameworks',
     label: 'Frameworks',
-    icon: <BookOpen size={20} />,
+    icon: React.createElement(getIconComponent('StructuralLattice') || 'div', { size: 20 }),
     color: '#10b981',
     description: 'Research-backed approaches',
   },
   {
     key: 'lab',
     label: 'Practice Lab',
-    icon: <Target size={20} />,
+    icon: React.createElement(getIconComponent('TransformativeArc') || 'div', { size: 20 }),
     color: '#f59e0b',
     description: 'Work through questions',
   },
   {
     key: 'progress',
     label: 'Progress',
-    icon: <TrendingUp size={20} />,
+    icon: React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 20 }),
     color: '#ec4899',
     description: 'Track your growth',
   },
@@ -134,9 +126,10 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
                 justifyContent: 'center',
                 border: '1px solid rgba(59, 130, 246, 0.3)',
                 boxShadow: '0 0 24px rgba(59, 130, 246, 0.2)',
+                color: '#3b82f6',
               }}
             >
-              <Brain size={32} style={{ color: '#3b82f6' }} />
+              {React.createElement(getIconComponent('ConsciousNode') || 'div', { size: 32 })}
             </div>
             <div>
               <h1
@@ -304,19 +297,19 @@ function OverviewSection() {
       {/* Feature Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: spacing.lg }}>
         <FeatureCard
-          icon={<Sparkles size={24} style={{ color: '#a855f7' }} />}
+          icon={React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, style: { color: '#a855f7' } })}
           title="Recognize Patterns"
           description="Identify common stuck-points like binary thinking, blind spots, or inner conflict"
           color="#a855f7"
         />
         <FeatureCard
-          icon={<BookOpen size={24} style={{ color: '#10b981' }} />}
+          icon={React.createElement(getIconComponent('StructuralLattice') || 'div', { size: 24, style: { color: '#10b981' } })}
           title="Learn Frameworks"
           description="Explore 17 research-backed frameworks from Weick, Cynefin, Systems Thinking, and more"
           color="#10b981"
         />
         <FeatureCard
-          icon={<Target size={24} style={{ color: '#f59e0b' }} />}
+          icon={React.createElement(getIconComponent('TransformativeArc') || 'div', { size: 24, style: { color: '#f59e0b' } })}
           title="Practice & Integrate"
           description="Work through your questions with AI insights, save sessions, and track progress"
           color="#f59e0b"
