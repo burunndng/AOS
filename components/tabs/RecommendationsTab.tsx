@@ -2,7 +2,8 @@
 import React, { useState, useMemo } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary } from '../../types.ts';
-import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, Brain, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
+import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
+import { getIconComponent } from '../../lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
@@ -103,7 +104,7 @@ export default function RecommendationsTab({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-              <Brain className="text-purple-400" /> AI Intelligence Hub
+              {React.createElement(getIconComponent('NoosphereNode') || 'div', { className: 'text-purple-400' })} AI Intelligence Hub
             </h2>
             <p className="text-slate-300 text-sm">Comprehensive guidance synthesizing all your developmental work</p>
           </div>
@@ -136,7 +137,7 @@ export default function RecommendationsTab({
                 </>
               ) : (
                 <>
-                  <Brain size={20} /> Generate AI Guidance
+                  {React.createElement(getIconComponent('NoosphereNode') || 'div', { size: 20 })} Generate AI Guidance
                 </>
               )}
             </button>

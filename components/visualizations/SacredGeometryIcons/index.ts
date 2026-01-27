@@ -58,3 +58,6 @@ export { default as ParadoxGateIcon } from './ParadoxGateIcon';
 export { default as RosaCrucisIcon } from './RosaCrucisIcon';
 export { default as TwinPillarsIcon } from './TwinPillarsIcon';
 export { default as LightningPathIcon } from './LightningPathIcon';
+
+// SET 6: Intelligence & Wisdom Icons
+export { default as NoosphereNodeIcon } from './NoosphereNodeIcon';
