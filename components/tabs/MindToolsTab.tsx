@@ -105,7 +105,7 @@ export default function MindToolsTab({
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-screen space-y-12 pb-20">
+    <div className="relative min-h-screen space-y-12 pb-28 lg:pb-20">
 
       {/* Header */}
       <header className="relative">
@@ -113,7 +113,7 @@ export default function MindToolsTab({
           <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 text-blue-400">
             {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 24 })}
           </div>
-          <h1 className="text-3xl font-bold font-mono text-slate-100 tracking-tight">Mind Lab</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tight">Mind Lab</h1>
         </div>
         <p className="text-slate-400 max-w-2xl text-lg leading-relaxed">
           Advanced protocols to map your psyche, reveal blind spots, and accelerate cognitive development.
