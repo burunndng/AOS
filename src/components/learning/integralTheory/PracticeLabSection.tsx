@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, Check, RefreshCw, Download } from 'lucide-react';
+import { Check, RefreshCw, Download } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface PracticeModule {
   id: string;
@@ -127,7 +128,7 @@ export const PracticeLabSection: React.FC = () => {
       {/* Section intro */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-fuchsia-900/30 border border-fuchsia-500/30">
-          <Sparkles size={16} className="text-fuchsia-400" />
+          {React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 16, className: "text-fuchsia-400" })}
           <span className="text-sm text-fuchsia-300 font-medium">Design Your Practice</span>
         </div>
         <h3 className={typography.h3}>
@@ -144,7 +145,7 @@ export const PracticeLabSection: React.FC = () => {
           onClick={selectBalanced}
           className={`${getButtonClass('sm', 'primary')} flex items-center gap-2`}
         >
-          <Sparkles size={14} />
+          {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 14 })}
           Suggest Balanced
         </button>
         <button

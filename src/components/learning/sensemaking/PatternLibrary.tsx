@@ -3,10 +3,10 @@ import {
   Search,
   X,
   ChevronRight,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { colors, spacing } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 import { sensemakingPatterns, searchPatterns, type SensemakingPattern } from '../../../data/sensemakingPatterns';
 
 interface PatternLibraryProps {
@@ -46,7 +46,7 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
         }}
       >
         <h2 style={{ fontSize: 28, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.sm, display: 'flex', alignItems: 'center', gap: spacing.md }}>
-          <Sparkles size={28} style={{ color: '#3b82f6' }} />
+          {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 28, style: { color: '#3b82f6' } })}
           Pattern Library
         </h2>
         <p style={{ fontSize: 15, color: colors.neutral[400], margin: 0, lineHeight: 1.6 }}>
