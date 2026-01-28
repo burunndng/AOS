@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { AlertCircle, CheckCircle } from 'lucide-react';
-import { calculateResilienceMetrics } from '../../lib/intelligenceHubMetrics';
+import { calculateResilienceMetrics } from '../../.claude/lib/intelligenceHubMetrics';
 
 interface AiSystemStatusProps {
   compact?: boolean; // true = just badge, false = badge + explanation

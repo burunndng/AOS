@@ -18,9 +18,9 @@ import {
 } from 'lucide-react';
 import { ILPGraphCategory, DifficultyLevel, QuizResult, QuizQuestion } from '../../../types';
 import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions, getWeakSpotQuestions } from '../../../data/ilpGraphQuizzes';
-import { getUserGamificationProfile, UserGamificationState } from '../../../lib/quizGamification';
+import { getUserGamificationProfile, UserGamificationState } from '../../../.claude/lib/quizGamification';
 import { DailyChallengeCard } from './DailyChallengeCard';
-import { getDailyChallenge } from '../../../lib/dailyChallenge';
+import { getDailyChallenge } from '../../../.claude/lib/dailyChallenge';
 import { ConceptMasteryGrid } from './ConceptMasteryGrid';
 import { SessionHistory } from './SessionHistory';
 import { Leaderboard } from './Leaderboard';

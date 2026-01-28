@@ -11,7 +11,7 @@ import { useVirtualKeyboard } from './hooks/useVirtualKeyboard';
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
-import { StorageManager } from './lib/storageManager';
+import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 
 // Lazy-loaded Core Enhancements

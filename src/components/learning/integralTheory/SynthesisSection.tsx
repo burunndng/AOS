@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { typography } from '../../../../theme';
-import { getIconComponent } from '../../../../lib/iconMap';
+import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
 interface GridItem {
   title: string;

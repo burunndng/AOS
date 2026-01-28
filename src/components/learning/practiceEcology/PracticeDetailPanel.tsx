@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle, Link2 } from 'lucide-react';
-import { getIconComponent } from '../../../../lib/iconMap';
+import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
 import type {
   EcologyQuadrant,
