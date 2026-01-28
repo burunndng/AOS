@@ -10,7 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { typography } from '../../../theme';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { TabShell } from '../../../components/shared/TabShell';
 
 import {

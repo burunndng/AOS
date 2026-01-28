@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { validatePromptSafety, logGlitchEncounter } from '../lib/promptSafetyValidator';
+import { validatePromptSafety, logGlitchEncounter } from '../.claude/lib/promptSafetyValidator';
 
 export interface GlitchWarningState {
   isWarning: boolean;

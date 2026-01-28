@@ -1,5 +1,5 @@
-import { QuizQuestion, ILPGraphCategory, DifficultyLevel } from '../types';
-import { ilpGraphQuizzes } from '../data/ilpGraphQuizzes';
+import { QuizQuestion, ILPGraphCategory, DifficultyLevel } from '../../types';
+import { ilpGraphQuizzes } from '../../data/ilpGraphQuizzes';
 
 export interface DailyChallenge {
     id: string;

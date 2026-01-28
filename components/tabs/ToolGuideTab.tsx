@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Compass } from 'lucide-react';
 import { modules, Tool, ModuleId } from '../../data/toolsData';
-import { getIconComponent } from '../../lib/iconMap';
+import { getIconComponent } from '../../.claude/lib/iconMap';
 import FilterButtons, { FilterOption } from '../shared/FilterButtons';
 import ModuleCircle from '../shared/ModuleCircle';
 import ToolDetailCard from '../shared/ToolDetailCard';

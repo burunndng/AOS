@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { Sparkles } from 'lucide-react';
-import { getGlitchEncounters } from '../../lib/promptSafetyValidator';
+import { getGlitchEncounters } from '../../.claude/lib/promptSafetyValidator';
 
 interface AIMomentsLogProps {
   onExplore?: () => void;

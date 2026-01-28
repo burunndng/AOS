@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { IntegratedInsight, AllPractice } from '../../types';
 import { insightTrackingService, InsightTracking } from '../../services/insightTrackingService';
 import { CheckCircle, Archive, Calendar, Brain } from 'lucide-react';
-import { getIconComponent } from '../../lib/iconMap';
+import { getIconComponent } from '../../.claude/lib/iconMap';
 
 interface MyInsightsTabProps {
   integratedInsights: IntegratedInsight[];

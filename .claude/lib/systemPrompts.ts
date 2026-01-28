@@ -5,7 +5,7 @@
  * Organized by domain: identity/roles, tone, constraints, crisis, safety, templates, and model configs.
  *
  * Usage:
- *   import { SYSTEM_ROLES, TONE_INSTRUCTIONS, SAFETY_GUARDS } from '../lib/systemPrompts';
+ *   import { SYSTEM_ROLES, TONE_INSTRUCTIONS, SAFETY_GUARDS } from '../../lib/systemPrompts';
  */
 
 // ============================================================================

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ErrorHandler, AppError } from '../lib/errorHandler';
+import { ErrorHandler, AppError } from '../.claude/lib/errorHandler';
 
 export function useErrorHandler() {
   const [error, setError] = useState<AppError | null>(null);

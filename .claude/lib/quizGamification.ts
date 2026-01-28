@@ -1,4 +1,4 @@
-import { QuizResult, ILPGraphCategory, QuizQuestion, ConceptMastery, ConceptProgress } from '../types';
+import { QuizResult, ILPGraphCategory, QuizQuestion, ConceptMastery, ConceptProgress } from '../../types';
 import { checkAchievements } from './achievements';
 
 export interface UserGamificationState {

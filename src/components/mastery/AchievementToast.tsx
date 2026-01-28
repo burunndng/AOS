@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Achievement } from '../../../lib/quizGamification';
+import { Achievement } from '../../../.claude/lib/quizGamification';
 import {
     Trophy, Star, Medal, Award, Flame, Zap, Crown,
     Footprints, BookOpen, Brain, TrendingUp, Lightbulb,
     Library, Network
 } from 'lucide-react';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 
 interface AchievementToastProps {
     achievement: Achievement;
