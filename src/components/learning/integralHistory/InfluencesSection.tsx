@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Network, Users, BookMarked } from 'lucide-react';
 import { typography } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface Figure {
   name: string;
@@ -47,7 +47,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-6 md:p-10 shadow-xl">
           <div className="flex items-center gap-3 mb-8 justify-center">
-            <Network size={28} className="text-teal-300" />
+            {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 28, className: "text-teal-300" })}
             <h3 className={typography.h3}>Lineages of Influence</h3>
           </div>
 
@@ -69,7 +69,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
                   }`}
                 >
                   <div className={`inline-block rounded-xl bg-gradient-to-br ${colorClass} px-4 py-2 mb-3 shadow-lg`}>
-                    <Users size={20} className="text-white" />
+                    {React.createElement(getIconComponent('ConsciousNode') || 'div', { size: 20, className: "text-white" })}
                   </div>
                   <p className={`${typography.h4} text-white mb-1`}>{stream.category}</p>
                   <p className={`${typography.bodySmall} text-slate-400`}>{stream.figures.length} key {stream.figures.length === 1 ? 'figure' : 'figures'}</p>
@@ -81,7 +81,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
           {selectedStream && (
             <div className="rounded-2xl border-2 border-white/20 bg-gradient-to-br from-slate-800/50 to-slate-900/50 p-6 md:p-8 transition duration-300">
               <div className="flex items-center gap-3 mb-6">
-                <BookMarked size={24} className="text-cyan-300" />
+                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 24, className: "text-cyan-300" })}
                 <h4 className={typography.h3}>{selectedStream.category}</h4>
               </div>
               <div className="grid gap-4">
@@ -131,7 +131,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
         <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-6 text-amber-100 flex items-start gap-4">
           <div className="flex-shrink-0">
             <div className="rounded-full bg-amber-500/30 p-3">
-              <Network size={24} className="text-amber-200" />
+              {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, className: "text-amber-200" })}
             </div>
           </div>
           <div>
