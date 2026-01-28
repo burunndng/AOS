@@ -565,7 +565,7 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4" onClick={onClose}>
       <div
-        className="bg-slate-800 border border-slate-700/80 rounded-lg shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh] animate-fade-in-up"
+        className="bg-slate-800 border border-slate-700/80 rounded-lg shadow-2xl w-full max-w-3xl flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh] animate-fade-in-up"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="p-6 border-b border-slate-700 flex justify-between items-start">

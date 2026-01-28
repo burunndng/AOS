@@ -160,7 +160,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-lg mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={handleClose}

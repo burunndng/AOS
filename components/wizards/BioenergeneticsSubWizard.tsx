@@ -235,7 +235,7 @@ export default function BioenergeneticsSubWizard({
 
   return (
     <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-xl animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4">
-      <div className="bg-stone-900 rounded-none sm:rounded-3xl w-full h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] sm:max-w-7xl overflow-hidden border-x border-stone-800 sm:border shadow-2xl flex flex-col relative">
+      <div className="bg-stone-900 rounded-none sm:rounded-3xl w-full h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] sm:max-w-7xl overflow-hidden border-x border-stone-800 sm:border shadow-2xl flex flex-col relative">
         
         {/* Header */}
         <div className="flex items-center justify-between bg-stone-900/90 backdrop-blur-md border-b border-stone-800 p-4 sm:p-6 flex-shrink-0 z-20">
