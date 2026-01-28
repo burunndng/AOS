@@ -61,3 +61,13 @@ export { default as LightningPathIcon } from './LightningPathIcon';
 
 // SET 6: Intelligence & Wisdom Icons
 export { default as NoosphereNodeIcon } from './NoosphereNodeIcon';
+
+// SET 7: Original Transcendent Icons (Creation, Consciousness, Liberation)
+export { default as VoidBloomIcon } from './VoidBloomIcon';
+export { default as EchoSphereIcon } from './EchoSphereIcon';
+export { default as OuroborosKeyIcon } from './OuroborosKeyIcon';
+
+// SET 8: Dimensional Alignment Icons (Dimensionality, Celestial Harmony, Connectivity)
+export { default as HyperTesseractIcon } from './HyperTesseractIcon';
+export { default as OrbitEclipseIcon } from './OrbitEclipseIcon';
+export { default as CipherWeaveIcon } from './CipherWeaveIcon';
