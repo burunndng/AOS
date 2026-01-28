@@ -470,28 +470,28 @@ ${session.selfReflection || 'Not yet completed'}
     const totalDomainPrompts = KEGAN_PROMPTS.filter(p => p.domain === currentPrompt.domain).length;
 
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex items-center gap-3">
-          <Icon size={32} className="text-accent" />
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100">{currentPrompt.domain}</h2>
-            <p className="text-sm text-slate-400">
-              Question {domainResponses.length + 1} of {totalDomainPrompts}
+      <div className="space-y-4 sm:space-y-6 animate-fade-in">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Icon size={24} className="text-accent shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-slate-100 truncate">{currentPrompt.domain}</h2>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Q {domainResponses.length + 1}/{totalDomainPrompts}
             </p>
           </div>
         </div>
 
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-6 space-y-3 sm:space-y-4">
           <div>
-            <h3 className="text-lg font-semibold text-slate-100 mb-2">{currentPrompt.prompt}</h3>
-            <p className="text-sm text-slate-400 italic">{currentPrompt.instruction}</p>
+            <h3 className="text-base sm:text-lg font-semibold text-slate-100 mb-1 sm:mb-2">{currentPrompt.prompt}</h3>
+            <p className="text-xs sm:text-sm text-slate-400 italic">{currentPrompt.instruction}</p>
           </div>
 
           <textarea
             value={currentResponse}
             onChange={(e) => setCurrentResponse(e.target.value)}
-            className="w-full h-48 bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
-            placeholder="Take your time. Write at least a few sentences about your actual experience..."
+            className="w-full h-40 sm:h-48 bg-neutral-900/50 border border-neutral-700 rounded-lg p-2 sm:p-4 text-xs sm:text-base text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
+            placeholder="Write about your experience..."
           />
 
           <p className="text-xs text-slate-500">
@@ -499,11 +499,11 @@ ${session.selfReflection || 'Not yet completed'}
           </p>
         </div>
 
-        <details className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-          <summary className="text-sm font-semibold text-blue-300 cursor-pointer">
-            What to look for in your response (for educational purposes)
+        <details className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-2 sm:p-4">
+          <summary className="text-xs sm:text-sm font-semibold text-blue-300 cursor-pointer">
+            What to look for
           </summary>
-          <div className="mt-3 space-y-2 text-xs text-slate-300">
+          <div className="mt-2 sm:mt-3 space-y-1 sm:space-y-2 text-xs text-slate-300">
             <p><strong className="text-blue-300">Socialized Mind signs:</strong> {currentPrompt.stage3Indicator}</p>
             <p><strong className="text-purple-300">Self-Authoring signs:</strong> {currentPrompt.stage4Indicator}</p>
             <p><strong className="text-amber-300">Self-Transforming signs:</strong> {currentPrompt.stage5Indicator}</p>
@@ -721,26 +721,26 @@ ${session.selfReflection || 'Not yet completed'}
   const progress = ((stepIndex) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
-      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-neutral-900 border-x sm:border border-neutral-700 rounded-none sm:rounded-xl w-full sm:max-w-2xl lg:max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-6 z-10">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-slate-100">Kegan Stage Assessment</h1>
-            <div className="flex items-center gap-2">
+        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-3 sm:p-6 z-10">
+          <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-100 truncate">Kegan Stage</h1>
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <button
                 onClick={handleDownload}
                 className="p-2 hover:bg-neutral-800 rounded-lg transition"
                 title="Download Report"
               >
-                <Download size={20} className="text-slate-400" />
+                <Download size={18} className="text-slate-400" />
               </button>
               <button
                 onClick={handleSaveDraftAndClose}
                 className="p-2 hover:bg-neutral-800 rounded-lg transition"
                 title="Save Draft & Close"
               >
-                <X size={24} className="text-slate-400" />
+                <X size={20} className="text-slate-400" />
               </button>
             </div>
           </div>
@@ -752,13 +752,13 @@ ${session.selfReflection || 'Not yet completed'}
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-xs text-slate-500 mt-2 text-center">
+          <p className="text-[10px] sm:text-xs text-slate-500 mt-1.5 sm:mt-2 text-center">
             Step {stepIndex + 1} of {STEPS.length}
           </p>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           {/* FIX: Display error message */}
           {error && (
             <div className="bg-red-900/30 border border-red-700 rounded-md p-3 mb-4">

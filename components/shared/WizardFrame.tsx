@@ -58,22 +58,23 @@ export function WizardFrame({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 h-dvh overflow-hidden">
-      <div className="w-full max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full sm:max-w-2xl lg:max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-slate-100">{title}</h2>
-            <span className="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-1 rounded-full border border-slate-700">
-              Step {currentStep} of {totalSteps}
+        <div className="flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <h2 className="text-base sm:text-xl font-bold text-slate-100 truncate">{title}</h2>
+            <span className="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
+              <span className="hidden sm:inline">Step {currentStep}/{totalSteps}</span>
+              <span className="sm:hidden">{currentStep}/{totalSteps}</span>
             </span>
           </div>
           <button
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors shrink-0"
             aria-label="Close wizard"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 sm:w-5 h-4 sm:h-5" />
           </button>
         </div>
 
@@ -94,23 +95,23 @@ export function WizardFrame({
 
 
         {/* Main Content - Improved scrolling for iOS */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-8 custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
           {children}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-700 bg-slate-800/50">
-          <div>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-700 bg-slate-800/50">
+          <div className="w-full sm:w-auto">
             {leftFooterSlot ? (
               leftFooterSlot
             ) : showBackButton ? (
               <button
                 onClick={onBack}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Back
+                <ArrowLeft className="w-3 sm:w-4 h-3 sm:h-4" />
+                <span className="hidden sm:inline">Back</span>
               </button>
             ) : (
               <div /> /* Spacer */
@@ -120,17 +121,18 @@ export function WizardFrame({
           <button
             onClick={onNext}
             disabled={isLoading}
-            className={`flex items-center gap-2 px-6 py-2 rounded-lg font-medium transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${colorMap[accentColor]}`}
+            className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${colorMap[accentColor]}`}
           >
             {isLoading ? (
               <>
-                <Loader className="w-4 h-4 animate-spin" />
-                Processing...
+                <Loader className="w-3 sm:w-4 h-3 sm:h-4 animate-spin" />
+                <span className="hidden sm:inline">Processing...</span>
               </>
             ) : (
               <>
-                {nextButtonText}
-                <ArrowRight className="w-4 h-4" />
+                <span className="hidden sm:inline">{nextButtonText}</span>
+                <span className="sm:hidden">→</span>
+                <ArrowRight className="hidden sm:inline w-4 h-4" />
               </>
             )}
           </button>
