@@ -48,7 +48,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-20">
+    <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-28 lg:pb-20">
       {/* Subtle background effect - background icon */}
       <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none" style={{ transform: 'scale(2.5)' }} />
 
