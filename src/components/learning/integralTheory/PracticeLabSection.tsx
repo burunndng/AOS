@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, RefreshCw, Download } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
-import { getIconComponent } from '../../../../lib/iconMap';
+import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
 interface PracticeModule {
   id: string;

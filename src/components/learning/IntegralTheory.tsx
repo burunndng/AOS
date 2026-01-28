@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid } from 'lucide-react';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
 import { HeroSection } from './integralTheory/HeroSection';

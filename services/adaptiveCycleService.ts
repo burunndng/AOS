@@ -1,6 +1,6 @@
 import { AdaptiveCycleDiagnosticAnswers, AdaptiveCycleSession, AdaptiveCycleQuadrantAnalysis } from '../types.ts';
 import { generateText } from './aiService.ts';
-import { safeJsonParse } from '../lib/safeJson.ts';
+import { safeJsonParse } from '../.claude/lib/safeJson.ts';
 
 /**
  * Generate full four-quadrant Adaptive Cycle landscape

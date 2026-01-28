@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { X, Download, Shield, FileJson, FileText, Table, Check, AlertTriangle } from 'lucide-react';
 import { dataExportService, ExportOptions } from '../../services/dataExportService';
-import { StorageManager } from '../../lib/storageManager';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface ExportDataWizardProps {
     isOpen: boolean;

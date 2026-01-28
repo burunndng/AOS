@@ -3,7 +3,7 @@ import React, { useState, useMemo } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary } from '../../types.ts';
 import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
-import { getIconComponent } from '../../lib/iconMap';
+import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
 import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';

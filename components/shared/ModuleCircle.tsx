@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Module, colorMap } from '../../data/toolsData';
-import { iconComponentMap } from '../../lib/iconMap';
+import { iconComponentMap } from '../../.claude/lib/iconMap';
 import {
   TesseractIcon,
   ResonatorIcon,

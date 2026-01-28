@@ -1,6 +1,6 @@
 import React, { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
-import { StorageManager } from '../lib/storageManager';
-import { STORAGE_KEYS } from '../lib/storageSchemas';
+import { StorageManager } from '../.claude/lib/storageManager';
+import { STORAGE_KEYS } from '../.claude/lib/storageSchemas';
 import { IntegratedInsight } from '../types';
 import { insightDatabaseService } from '../services/insightDatabaseService';
 import { useUserContext } from './UserContext';
