@@ -7,7 +7,7 @@ import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
-import { getIconComponent } from '../../lib/iconMap.ts';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;

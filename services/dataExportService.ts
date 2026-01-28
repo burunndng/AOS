@@ -1,5 +1,5 @@
 
-import { StorageManager } from '../lib/storageManager';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface ExportOptions {
     format: 'json' | 'csv' | 'txt';

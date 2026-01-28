@@ -26,7 +26,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 
 // Accent colors for additional frameworks
 const accentColors = {
