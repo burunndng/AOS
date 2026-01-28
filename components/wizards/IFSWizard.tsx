@@ -923,9 +923,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <Sparkles size={16} /> Generate Summary
               </button>
             )}
-            {currentPhase === 'CLOSING' && summaryData && (
-              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
-                <Save size={16} /> {isSaving ? 'Generating Insights...' : 'Finish Session'}
+            {currentPhase === 'CLOSING' && (
+              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData)}>
+                <Save size={16} /> {isSaving ? 'Generating Insights...' : 'FINISH'}
               </button>
             )}
           </div>
