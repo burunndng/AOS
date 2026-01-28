@@ -3,8 +3,9 @@ import { Achievement } from '../../../lib/quizGamification';
 import {
     Trophy, Star, Medal, Award, Flame, Zap, Crown,
     Footprints, BookOpen, Brain, TrendingUp, Lightbulb,
-    Library, Network, Sparkles
+    Library, Network
 } from 'lucide-react';
+import { getIconComponent } from '../../../lib/iconMap';
 
 interface AchievementToastProps {
     achievement: Achievement;
@@ -31,7 +32,7 @@ const iconMap: Record<string, any> = {
 export const AchievementToast: React.FC<AchievementToastProps> = ({ achievement, onDismiss }) => {
     const [isVisible, setIsVisible] = useState(false);
 
-    const Icon = iconMap[achievement.icon] || Sparkles;
+    const Icon = iconMap[achievement.icon] || (getIconComponent('NeuralConvergence') || 'div');
 
     useEffect(() => {
         // Animate in
