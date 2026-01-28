@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, FileText, Building, Sparkles, TrendingUp } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 export interface TimelineEvent {
   year: number;
@@ -17,14 +17,17 @@ interface TimelineProps {
   };
 }
 
-const EVENT_ICONS = {
-  publication: FileText,
-  institution: Building,
-  media: Sparkles,
-  event: Calendar,
-  milestone: TrendingUp,
-  essay: FileText,
-  movement: Sparkles
+const getEventIcon = (type: 'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement') => {
+  const iconMap: Record<string, string> = {
+    publication: 'EngramArchive',
+    institution: 'RosaCrucis',
+    media: 'AscensionFlame',
+    event: 'Chronolith',
+    milestone: 'InfiniteBridge',
+    essay: 'StructuralLattice',
+    movement: 'TransformativeArc'
+  };
+  return getIconComponent(iconMap[type] as any);
 };
 
 const EVENT_COLORS = {
@@ -87,7 +90,7 @@ export function TimelineSection({ data }: TimelineProps) {
             <div className="space-y-12">
               {filteredEvents.map((event, idx) => {
                 const isSelected = selectedEvent?.year === event.year && selectedEvent?.label === event.label;
-                const Icon = EVENT_ICONS[event.type];
+                const Icon = getEventIcon(event.type);
                 const colorClass = EVENT_COLORS[event.type];
                 const isLeft = idx % 2 === 0;
 
@@ -108,7 +111,7 @@ export function TimelineSection({ data }: TimelineProps) {
                         } ${colorClass}`}
                       >
                         <div className={`flex items-center gap-3 mb-3 ${isLeft ? 'justify-end' : 'justify-start'}`}>
-                          <Icon size={20} className="text-white" />
+                          {Icon && React.createElement(Icon, { size: 20, className: "text-white" })}
                           <span className="text-2xl font-bold text-white">{event.year}</span>
                         </div>
                         <p className={`${typography.h4} mb-2`}>{event.label}</p>
@@ -140,7 +143,7 @@ export function TimelineSection({ data }: TimelineProps) {
                             : '0 0 20px rgba(168, 85, 247, 0.6)'
                         }}
                       >
-                        <Icon size={24} className="text-white" />
+                        {Icon && React.createElement(Icon, { size: 24, className: "text-white" })}
                       </div>
                     </div>
                   </div>
