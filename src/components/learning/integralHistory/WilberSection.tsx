@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { BookOpen, Lightbulb, TrendingUp } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface Work {
   year: number;
@@ -45,7 +45,7 @@ export function WilberSection({ data }: WilberProps) {
         <div className="grid lg:grid-cols-2 gap-8">
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
-              <Lightbulb size={24} className="text-yellow-300" />
+              {React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 24, className: "text-yellow-300" })}
               <h3 className={typography.h4}>The Integral Approach</h3>
             </div>
             <p className={typography.body}>{data.approach}</p>
@@ -53,16 +53,16 @@ export function WilberSection({ data }: WilberProps) {
 
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
-              <TrendingUp size={24} className="text-emerald-300" />
+              {React.createElement(getIconComponent('Chronolith') || 'div', { size: 24, className: "text-emerald-300" })}
               <h3 className={typography.h4}>Evolution of Thought</h3>
             </div>
             <p className={typography.body}>{data.evolution}</p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
+        <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-6 md:p-8 shadow-xl">
           <h3 className={`${typography.h4} mb-6 text-center`}>Wilber's Five Phases</h3>
-          <div className="grid grid-cols-5 gap-2 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3 mb-8">
             {PHASES.map(phase => {
               const isSelected = phase.id === selectedPhase.id;
               return (
@@ -71,15 +71,16 @@ export function WilberSection({ data }: WilberProps) {
                   type="button"
                   onClick={() => setSelectedPhase(phase)}
                   aria-pressed={isSelected}
-                  className={`relative rounded-xl p-3 md:p-4 text-center transition-all duration-300 ${
+                  className={`relative rounded-xl p-2 md:p-3 lg:p-4 text-center transition-all duration-300 ${
                     isSelected
                       ? 'bg-gradient-to-br shadow-xl shadow-purple-500/30 border-2 border-white/30'
                       : 'bg-white/5 border border-white/10 hover:bg-white/10'
                   } ${phase.color}`}
                 >
-                  <p className="text-2xl font-bold text-white mb-1">{phase.id}</p>
-                  <p className="text-xs font-semibold text-white/90 mb-2">{phase.years}</p>
-                  <p className="text-xs text-white/80 leading-tight">{phase.theme}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white mb-1">{phase.id}</p>
+                  <p className="text-[10px] md:text-xs font-semibold text-white/90 mb-1">{phase.years}</p>
+                  <p className="text-[9px] md:text-xs text-white/80 leading-tight hidden md:block">{phase.theme}</p>
+                  <p className="text-[9px] text-white/80 leading-tight md:hidden line-clamp-2">{phase.theme.split(' ')[0]}</p>
                 </button>
               );
             })}
@@ -98,7 +99,7 @@ export function WilberSection({ data }: WilberProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
           <div className="flex items-center gap-3 mb-6">
-            <BookOpen size={28} className="text-blue-300" />
+            {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 28, className: "text-blue-300" })}
             <h3 className={typography.h4}>Major Works</h3>
           </div>
           <div className="space-y-3">
