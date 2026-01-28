@@ -180,6 +180,12 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
   const handlePracticeSelect = useCallback((practice: Practice, moduleKey?: ModuleKey) => {
     setSelectedPractice(practice);
     setSelectedModule(moduleKey);
+
+    // Auto-scroll to top so modal is visible on mobile
+    const scrollContainer = document.querySelector('.flex-1.overflow-y-auto');
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+    }
   }, []);
 
   const handleAddWithToast = useCallback((practice: Practice) => {
@@ -192,7 +198,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8 pb-28 lg:pb-20">
       <header className="mb-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
