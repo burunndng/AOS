@@ -15,7 +15,6 @@ import {
   BookmarkCheck,
   StickyNote,
   Network,
-  Sparkles,
   Target,
   Brain,
   Compass,
@@ -27,6 +26,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
+import { getIconComponent } from '../../../lib/iconMap';
 
 // Accent colors for additional frameworks
 const accentColors = {
@@ -2668,7 +2668,7 @@ export default function FrameworkEncyclopedia() {
                       gap: spacing.sm,
                     }}
                   >
-                    <Sparkles size={16} style={{ color: accentColors.cyan }} />
+                    {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 16, style: { color: accentColors.cyan } })}
                     Examples in Practice
                   </h3>
                   <ul
