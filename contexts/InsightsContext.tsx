@@ -81,28 +81,28 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
     // We update state immediately for UI responsiveness
     setIntegratedInsightsState(prev => {
       const newValue = typeof value === 'function' ? value(prev) : value;
-      
+
       // 1. Persist to localStorage (cache/offline fallback)
       StorageManager.set(STORAGE_KEYS.INTEGRATED_INSIGHTS, newValue);
-      
-      // 2. Persist to Supabase if userId is available
+
+      // 2. Persist to Supabase if userId is available (async, non-blocking)
       if (userId) {
-        // If it's a single new insight being added, we could optimize this
-        // For now, we save the full set if it's small, or we could diff
-        // But the common case in AOS is adding one new insight at a time
-        
-        // Find which insights are new or changed (complex for a simple setter)
-        // Simplified: The setter usually replaces the whole array or appends.
-        // We'll just save the latest one if it's an append operation.
-        if (Array.isArray(value) && value.length > prev.length) {
-          const newInsight = value[value.length - 1];
-          insightDatabaseService.saveInsight(userId, newInsight);
-        } else {
-          // Bulk save for other operations (delete, addressed status update, etc.)
-          insightDatabaseService.saveInsights(userId, newValue);
-        }
+        // Fire-and-forget database persistence (doesn't block state update)
+        (async () => {
+          try {
+            if (Array.isArray(value) && value.length > prev.length) {
+              const newInsight = value[value.length - 1];
+              await insightDatabaseService.saveInsight(userId, newInsight);
+            } else {
+              // Bulk save for other operations (delete, addressed status update, etc.)
+              await insightDatabaseService.saveInsights(userId, newValue);
+            }
+          } catch (err) {
+            console.error('[InsightsContext] Failed to save insights to database:', err);
+          }
+        })();
       }
-      
+
       return newValue;
     });
   }, [userId]);
