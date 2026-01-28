@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Network, Grid3x3, Sparkles, ChevronDown, BookOpen } from 'lucide-react';
+import { Network, Grid3x3, ChevronDown, BookOpen } from 'lucide-react';
 import { getIconComponent } from '../../../lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -360,7 +360,7 @@ export default function MetamodernBridgeBuilder() {
       id: 'recipes',
       title: 'Bridge Practice Recipes',
       subtitle: 'Mini-experiments to integrate both traditions',
-      icon: <Sparkles size={20} className="text-amber-400" />,
+      icon: React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 20, className: "text-amber-400" }),
       color: 'border-amber-500',
       component: (
         <BridgeRecipesSection recipes={bridgeRecipes} />
