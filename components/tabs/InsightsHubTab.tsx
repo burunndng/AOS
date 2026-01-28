@@ -2,6 +2,7 @@ import React from 'react';
 import { ActiveTab } from '../../types.ts';
 import {
     QuaternityIcon,
+    LotusIcon,
     EyeOfHorusIcon,
     SealedDocumentIcon,
 } from '../shared/SacredNavIcons';
@@ -18,6 +19,14 @@ const insightItems = [
         Icon: QuaternityIcon,
         color: 'from-purple-950 to-violet-900',
         glowColor: 'rgba(139, 92, 246, 0.3)',
+    },
+    {
+        id: 'my-insights',
+        label: 'My Insights',
+        description: 'Track detected patterns & patterns',
+        Icon: LotusIcon,
+        color: 'from-rose-950 to-pink-900',
+        glowColor: 'rgba(244, 63, 94, 0.3)',
     },
     {
         id: 'recommendations',
@@ -41,7 +50,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
     return (
         <div className="max-w-4xl mx-auto pb-32">
             <div className="text-center mb-10">
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-100 mb-3">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-100 mb-3">
                     Insights
                 </h1>
                 <p className="text-slate-400 text-lg">
@@ -56,6 +65,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                     const getModuleStyles = (id: string) => {
                         switch(id) {
                             case 'aqal': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
+                            case 'my-insights': return 'border-rose-500/30 bg-stone-950 text-rose-400 shadow-rose-900/20';
                             case 'recommendations': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
                             case 'print-report': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
                             default: return 'border-stone-700 bg-stone-950 text-stone-400';

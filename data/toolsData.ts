@@ -352,6 +352,21 @@ export const shadowTools: Tool[] = [
     wizardId: 'shadow-journaling',
     module: 'shadow',
     iconName: 'VoidEclipse'
+  },
+  {
+    id: 'axis',
+    name: 'AXIS – Anchored Reflection & Integration',
+    description: 'Frame intentions, reflect on experiences, and extract integrated insights. Multi-session tool for deep personal breakthroughs',
+    whenToUse: [
+      'Working through a significant challenge or transition',
+      'Want structured reflection on important experiences',
+      'Seeking to integrate insights from lived experience'
+    ],
+    timeEstimate: '20-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'axis',
+    module: 'shadow',
+    iconName: 'ParadoxGate'
   }
 ];
 
