@@ -1592,9 +1592,9 @@ function SchemaDetectiveWizard({
   );
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-4xl bg-neutral-900 rounded-xl border border-neutral-700 shadow-2xl my-8">
-        <div className="p-6 max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+      <div className="w-full sm:max-w-2xl lg:max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-neutral-900 rounded-none sm:rounded-xl border-x sm:border border-neutral-700 shadow-2xl flex flex-col">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           {phase === 'welcome' && renderWelcome()}
           {phase === 'test-menu' && renderTestMenu()}
           {phase === 'test-questions' && renderTestQuestions()}

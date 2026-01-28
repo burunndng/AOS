@@ -279,32 +279,32 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-6xl max-h-[90vh] bg-neutral-950 rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-cyan-500/20">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-neutral-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-cyan-500/20">
         {/* Header with Cyan Gradient */}
-        <div className="relative bg-gradient-to-r from-cyan-900/40 to-cyan-800/40 text-white p-6 border-b border-cyan-500/30">
+        <div className="relative bg-gradient-to-r from-cyan-900/40 to-cyan-800/40 text-white p-3 sm:p-6 border-b border-cyan-500/30">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors"
+            className="absolute top-2 sm:top-4 right-2 sm:right-4 p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0"
             aria-label="Close wizard"
           >
-            <X size={24} />
+            <X size={20} />
           </button>
-          <h1 className="text-3xl font-bold tracking-tight font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-            Immunity to Change Map
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight font-display truncate pr-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+            Immunity to Change
           </h1>
-          <p className="text-sm text-cyan-100/70 mt-2 font-sans">
-            Uncover hidden commitments that block your change efforts
+          <p className="text-xs sm:text-sm text-cyan-100/70 mt-1 sm:mt-2 font-sans">
+            Uncover hidden commitments blocking change
           </p>
         </div>
 
         {/* Progress Bar */}
-        <div className="px-6 pt-4 bg-neutral-950">
+        <div className="px-3 sm:px-6 pt-3 sm:pt-4 bg-neutral-950">
           <ProgressBar currentStep={currentStep} />
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 bg-neutral-950">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-neutral-950">
           {/* Introduction */}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
@@ -358,25 +358,25 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
           {/* Column 1: Goal */}
           {currentStep === 'GOAL' && (
-            <div className="space-y-6 max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border-2 border-cyan-500/40 rounded-xl p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-cyan-500/20 rounded-full flex items-center justify-center">
-                    <span className="text-cyan-300 font-bold">1</span>
+            <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
+              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border-2 border-cyan-500/40 rounded-xl p-4 sm:p-8">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
+                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span className="text-cyan-300 font-bold text-sm">1</span>
                   </div>
-                  <h2 className="text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Improvement Goal
+                  <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display truncate" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                    Goal
                   </h2>
                 </div>
-                <p className="text-slate-400 mb-6 text-sm">
-                  What change do you genuinely want to make? Be specific and honest.
+                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+                  What change do you want to make?
                 </p>
                 <textarea
                   value={improvementGoal}
                   onChange={(e) => setImprovementGoal(e.target.value)}
-                  placeholder="e.g., I want to delegate more responsibilities to my team members..."
-                  rows={5}
-                  className="w-full px-4 py-3 bg-neutral-900 border-2 border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-slate-200 placeholder:text-slate-500"
+                  placeholder="e.g., delegate more..."
+                  rows={4}
+                  className="w-full px-2 sm:px-4 py-2 sm:py-3 bg-neutral-900 border-2 border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-base text-slate-200 placeholder:text-slate-500"
                 />
                 <p className="text-xs text-slate-500 mt-2">
                   Examples: "Speak up more in meetings", "Exercise 3x per week", "Set better boundaries"
