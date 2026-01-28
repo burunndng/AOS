@@ -108,6 +108,7 @@ export function WizardFrame({
               <button
                 onClick={onBack}
                 disabled={isLoading}
+                aria-label="Back"
                 className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ArrowLeft className="w-3 sm:w-4 h-3 sm:h-4" />
@@ -121,6 +122,7 @@ export function WizardFrame({
           <button
             onClick={onNext}
             disabled={isLoading}
+            aria-label={nextButtonText}
             className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${colorMap[accentColor]}`}
           >
             {isLoading ? (
