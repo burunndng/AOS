@@ -774,7 +774,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   // Main session view
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 overflow-hidden">
-      <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full sm:max-w-2xl lg:max-w-4xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
+      <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full sm:max-w-2xl lg:max-w-4xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
         <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800/90 backdrop-blur-md">
           <div className="flex-1 min-w-0">
             <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">

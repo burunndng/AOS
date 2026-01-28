@@ -603,7 +603,7 @@ export default function BigMindProcessWizard({
 
   return (
     <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-xl animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4">
-      <div className="bg-stone-950 border-x border-stone-800 sm:border rounded-none sm:rounded-3xl shadow-2xl w-full max-w-5xl flex flex-col h-full sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] overflow-hidden">
+      <div className="bg-stone-950 border-x border-stone-800 sm:border rounded-none sm:rounded-3xl shadow-2xl w-full max-w-5xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] overflow-hidden">
         {/* Header */}
         <header className="p-5 border-b border-stone-800/60 flex justify-between items-center bg-stone-950/90 backdrop-blur-md">
           <div className="flex items-center gap-4">
