@@ -180,6 +180,12 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
   const handlePracticeSelect = useCallback((practice: Practice, moduleKey?: ModuleKey) => {
     setSelectedPractice(practice);
     setSelectedModule(moduleKey);
+
+    // Auto-scroll to top so modal is visible on mobile
+    const scrollContainer = document.querySelector('.flex-1.overflow-y-auto');
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+    }
   }, []);
 
   const handleAddWithToast = useCallback((practice: Practice) => {
