@@ -110,7 +110,7 @@ export default function MyInsightsTab({
       <header>
         <div className="flex items-center gap-3 mb-2">
           {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 32, className: 'text-amber-400' })}
-          <h1 className="text-4xl font-bold text-slate-100">My Insights</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-100">My Insights</h1>
         </div>
         <p className="text-slate-400">Track patterns from your practice and mark them as addressed</p>
       </header>
