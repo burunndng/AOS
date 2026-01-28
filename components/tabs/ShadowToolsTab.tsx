@@ -156,7 +156,7 @@ export default function ShadowToolsTab({
       <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1">
+      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-28 lg:pb-20">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-indigo-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-purple-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent tracking-tighter pl-4">Shadow Tools</h1>
