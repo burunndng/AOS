@@ -71,3 +71,7 @@ export { default as OuroborosKeyIcon } from './OuroborosKeyIcon';
 export { default as HyperTesseractIcon } from './HyperTesseractIcon';
 export { default as OrbitEclipseIcon } from './OrbitEclipseIcon';
 export { default as CipherWeaveIcon } from './CipherWeaveIcon';
+
+// SET 9: Synthesis & Entanglement Icons (AI Emergence, Quantum Connection)
+export { default as NeuralConvergenceIcon } from './NeuralConvergenceIcon';
+export { default as QuantumEntanglementIcon } from './QuantumEntanglementIcon';
