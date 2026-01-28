@@ -46,6 +46,14 @@ export type IconName =
   | 'LightningPath'
   // Intelligence & Wisdom Icons
   | 'NoosphereNode'
+  // Original Transcendent Icons (Creation, Consciousness, Liberation)
+  | 'VoidBloom'
+  | 'EchoSphere'
+  | 'OuroborosKey'
+  // Dimensional Alignment Icons (Dimensionality, Celestial Harmony, Connectivity)
+  | 'HyperTesseract'
+  | 'OrbitEclipse'
+  | 'CipherWeave'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
