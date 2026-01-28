@@ -23,7 +23,7 @@ const insightItems = [
     {
         id: 'my-insights',
         label: 'My Insights',
-        description: 'Track detected patterns & patterns',
+        description: 'Track detected patterns & address them',
         Icon: LotusIcon,
         color: 'from-rose-950 to-pink-900',
         glowColor: 'rgba(244, 63, 94, 0.3)',
