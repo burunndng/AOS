@@ -63,7 +63,7 @@ export default function PracticeInfoModal({
   return (
     <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex justify-center items-center z-[100] p-4 animate-fade-in" onClick={onClose}>
       <div
-        className="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-pop-in flex flex-col max-h-[90vh]"
+        className="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-pop-in flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Section */}

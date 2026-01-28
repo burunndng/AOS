@@ -57,8 +57,8 @@ export function WizardFrame({
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 h-dvh overflow-hidden">
-      <div className="w-full sm:max-w-2xl lg:max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
+      <div className="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
         <div className="flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
