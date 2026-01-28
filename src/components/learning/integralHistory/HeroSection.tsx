@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Compass, Sparkles, Telescope } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface HeroProps {
   data: {
@@ -66,7 +66,7 @@ export function HeroSection({ data }: HeroProps) {
         <div className="relative z-10 grid gap-12 lg:grid-cols-2 p-8 lg:p-12">
           <div className="space-y-6">
             <div className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 ${typography.label} uppercase tracking-[0.3em] text-slate-200`}>
-              <Sparkles size={16} className="text-amber-300" />
+              {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 16, className: "text-amber-300" })}
               Living Lineage
             </div>
             <div>
@@ -96,7 +96,7 @@ export function HeroSection({ data }: HeroProps) {
 
           <div className="space-y-5">
             <div className={`flex items-center gap-3 ${typography.body} uppercase tracking-[0.4em] text-slate-300`}>
-              <Compass size={18} className="text-purple-300" />
+              {React.createElement(getIconComponent('SenseMandala') || 'div', { size: 18, className: "text-purple-300" })}
               Evolutionary Eras
             </div>
             <div className="grid gap-3">
@@ -139,7 +139,7 @@ export function HeroSection({ data }: HeroProps) {
             </div>
 
             <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-emerald-100 flex items-start gap-3">
-              <Telescope size={32} className="text-emerald-200" />
+              {React.createElement(getIconComponent('NoosphereNode') || 'div', { size: 32, className: "text-emerald-200" })}
               <p className={typography.body}>
                 Each era is not replaced by the next—it is nested. Integral history is a holarchy: the present contains the past, refined by critical reflection and new capacities.
               </p>
