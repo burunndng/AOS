@@ -42,7 +42,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
   };
 
   return (
-    <div className="relative min-h-screen bg-stone-950 overflow-hidden pb-20">
+    <div className="relative min-h-screen bg-stone-950 overflow-hidden pb-28 lg:pb-20">
       {/* Background Gradients */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
@@ -64,7 +64,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
             <div className="p-2 bg-slate-800 rounded-lg border border-slate-700">
               <Compass className="text-slate-300" size={28} />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold font-mono text-slate-100 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-mono text-slate-100 tracking-tight">
               Tool Guide Hub
             </h1>
           </div>

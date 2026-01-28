@@ -97,7 +97,7 @@ export default function BodyToolsTab({
       <div className="absolute top-1/2 left-0 w-80 h-80 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1">
+      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-28 lg:pb-20">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent tracking-tighter pl-4">Body Tools</h1>
