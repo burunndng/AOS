@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Sparkles } from 'lucide-react';
+import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid } from 'lucide-react';
 import { getIconComponent } from '../../../lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -375,7 +375,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'practiceLab',
       title: "Your Integral Practice Lab",
       subtitle: "Interactive: Design your custom integral practice",
-      icon: <Sparkles size={20} className="text-fuchsia-400" />,
+      icon: React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 20, className: "text-fuchsia-400" }),
       color: "border-fuchsia-500",
       component: <PracticeLabSection />
     }

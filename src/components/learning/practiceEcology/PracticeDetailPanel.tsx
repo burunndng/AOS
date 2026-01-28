@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, AlertCircle, Link2 } from 'lucide-react';
+import { AlertCircle, Link2 } from 'lucide-react';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 import type {
   EcologyQuadrant,
@@ -115,7 +116,7 @@ export const PracticeDetailPanel: React.FC<PracticeDetailPanelProps> = ({
           
           {/* Ecology icon */}
           <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <Sparkles size={18} className="text-emerald-400" />
+            {React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 18, className: "text-emerald-400" })}
           </div>
         </div>
 

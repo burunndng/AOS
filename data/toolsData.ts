@@ -54,6 +54,9 @@ export type IconName =
   | 'HyperTesseract'
   | 'OrbitEclipse'
   | 'CipherWeave'
+  // Synthesis & Entanglement Icons (AI Emergence, Quantum Connection)
+  | 'NeuralConvergence'
+  | 'QuantumEntanglement'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
