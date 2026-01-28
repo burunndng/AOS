@@ -1,5 +1,6 @@
 import React from 'react';
-import { Lock, FileText, Sparkles } from 'lucide-react';
+import { Lock, FileText } from 'lucide-react';
+import { getIconComponent } from '../../../lib/iconMap';
 import { typography, getButtonClass } from '../../../theme';
 
 interface LoreEntry {
@@ -116,7 +117,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
                 `}>
                                     {entry.category}
                                 </span>
-                                {!isLocked && <Sparkles className="text-amber-500/40 group-hover:text-amber-500 transition-colors" size={14} />}
+                                {!isLocked && React.createElement(getIconComponent('QuantumEntanglement') || 'div', { className: "text-amber-500/40 group-hover:text-amber-500 transition-colors", size: 14 })}
                             </div>
 
                             <h3 className={`${typography.h4} mb-2 ${isLocked ? 'text-stone-600' : 'text-stone-200'}`}>

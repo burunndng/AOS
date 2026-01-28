@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { typography } from '../../../../theme';
+import { getIconComponent } from '../../../../lib/iconMap';
 
 interface GridItem {
   title: string;
@@ -41,7 +42,7 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
       {/* Section header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 text-indigo-400 uppercase tracking-wider font-semibold">
-          <Sparkles size={16} />
+          {React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 16 })}
           <span className={typography.label}>{data.concept}</span>
         </div>
         <h2 className={typography.h1}>{data.title}</h2>
