@@ -1,7 +1,7 @@
 import React from 'react';
 import { ILPGraphCategory } from '../../../types';
 import { getAllConcepts } from '../../../data/ilpGraphQuizzes';
-import { getConceptMastery, formatConceptName } from '../../../lib/quizGamification';
+import { getConceptMastery, formatConceptName } from '../../../.claude/lib/quizGamification';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
 import { Target } from 'lucide-react';
 import { typography, getButtonClass } from '../../../theme';

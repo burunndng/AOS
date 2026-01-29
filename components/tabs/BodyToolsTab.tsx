@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
-import { getIconComponent } from '../../lib/iconMap.ts';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;

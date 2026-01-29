@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lock, FileText } from 'lucide-react';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography, getButtonClass } from '../../../theme';
 
 interface LoreEntry {

@@ -1,7 +1,7 @@
 // services/openRouterService.ts
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { getOpenRouterClient } from './apiClientFactory';
-import { validatePromptSafety } from '../lib/promptSafetyValidator';
+import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 
 // Default model - Qwen3-30b fast (optimized for low latency)
 export const DEFAULT_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';

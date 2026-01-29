@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { StorageManager } from '../lib/storageManager';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export function useStorage<T>(
   key: string,

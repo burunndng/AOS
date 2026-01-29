@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { typography, getButtonClass } from '../../../../theme';
-import { getIconComponent } from '../../../../lib/iconMap';
+import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
 interface HeroProps {
   data: {

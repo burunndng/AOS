@@ -3,7 +3,7 @@ import {
   Zap, Loader, Copy, Download,
   Sparkles, Brain, ArrowRight, Check, X, Shield, Cpu, Terminal
 } from 'lucide-react';
-import { StorageManager } from '../../lib/storageManager';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
 

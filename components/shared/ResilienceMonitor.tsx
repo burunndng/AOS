@@ -11,7 +11,7 @@ import {
   getHealthPercentage,
   getTopAnomalousTokens,
   getResilienceSummary
-} from '../../lib/intelligenceHubMetrics';
+} from '../../.claude/lib/intelligenceHubMetrics';
 
 interface ResilienceMonitorProps {
   onOpenMirage?: () => void;
