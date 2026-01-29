@@ -12,7 +12,7 @@ import {
   QUIZ_RESULTS_STORAGE_KEY,
   getCategoryStats,
 } from '../../data/ilpGraphQuizzes';
-import { calculateStreak, processSessionGamification, Achievement } from '../../lib/quizGamification';
+import { calculateStreak, processSessionGamification, Achievement } from '../../.claude/lib/quizGamification';
 import { generateId } from '../../utils/helpers';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { TabShell } from '../shared/TabShell';

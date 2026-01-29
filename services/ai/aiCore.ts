@@ -4,8 +4,8 @@
 // Fallback: Qwen 3 30B Instruct
 import OpenAI from 'openai';
 import { z } from 'zod';
-import { ErrorHandler } from '../../lib/errorHandler';
-import { safeJsonParse } from '../../lib/safeJson';
+import { ErrorHandler } from '../../.claude/lib/errorHandler';
+import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
 
 // Initialize OpenRouter client for fallback (lazy initialization)

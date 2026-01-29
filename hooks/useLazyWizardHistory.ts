@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { STORAGE_KEYS } from '../lib/storageSchemas';
-import { StorageManager } from '../lib/storageManager';
+import { STORAGE_KEYS } from '../.claude/lib/storageSchemas';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 interface LazyHistoryCache {
   [key: string]: any[] | null;
