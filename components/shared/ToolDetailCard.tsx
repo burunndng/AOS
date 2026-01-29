@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Tool, Module, colorMap } from '../../data/toolsData';
-import { getIconComponent } from '../../lib/iconMap';
+import { getIconComponent } from '../../.claude/lib/iconMap';
 
 interface ToolDetailCardProps {
   tool: Tool | null;

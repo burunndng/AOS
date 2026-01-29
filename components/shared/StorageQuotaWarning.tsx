@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { StorageManager } from '../../lib/storageManager';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 export const StorageQuotaWarning: React.FC = () => {
   const [quota, setQuota] = useState(StorageManager.getQuota());

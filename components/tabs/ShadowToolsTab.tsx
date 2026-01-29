@@ -2,7 +2,7 @@ import React from 'react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import SacredHexagon from '../icons/SacredHexagon.tsx';
-import { getIconComponent } from '../../lib/iconMap.ts';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface ShadowToolsTabProps {
   onStart321: () => void;
