@@ -1,7 +1,7 @@
 import React from 'react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab } from '../../types.ts';
-import { getIconComponent } from '../../lib/iconMap.ts';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface SpiritToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;

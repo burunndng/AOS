@@ -15,7 +15,7 @@ import type {
   SyncResponse,
   UserSessionDocument,
   PersonalizedRecommendation
-} from '../lib/types';
+} from '../.claude/lib/types';
 
 // ============================================
 // RECOMMENDATIONS

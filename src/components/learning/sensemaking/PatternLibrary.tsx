@@ -6,7 +6,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { colors, spacing } from '../../../../theme';
-import { getIconComponent } from '../../../../lib/iconMap';
+import { getIconComponent } from '../../../../.claude/lib/iconMap';
 import { sensemakingPatterns, searchPatterns, type SensemakingPattern } from '../../../data/sensemakingPatterns';
 
 interface PatternLibraryProps {

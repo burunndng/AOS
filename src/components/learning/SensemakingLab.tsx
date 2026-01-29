@@ -1,7 +1,7 @@
 import React, { useState, Suspense, lazy } from 'react';
 import { BarChart3, Zap } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
-import { getIconComponent } from '../../../lib/iconMap';
+import { getIconComponent } from '../../../.claude/lib/iconMap';
 
 // Lazy load heavy components
 const FrameworkEncyclopedia = lazy(() => import('./FrameworkEncyclopedia'));

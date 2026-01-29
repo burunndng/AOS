@@ -1,4 +1,4 @@
-import { QuizResult } from '../types';
+import { QuizResult } from '../../types';
 import { UserGamificationState, Achievement } from './quizGamification';
 
 export interface AchievementDefinition {

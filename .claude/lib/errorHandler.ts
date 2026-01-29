@@ -1,4 +1,4 @@
-import { ApiErrorCode, classifyError, isRetryableError } from '../utils/apiErrors';
+import { ApiErrorCode, classifyError, isRetryableError } from '../../utils/apiErrors';
 
 export interface AppError {
   code: ApiErrorCode;

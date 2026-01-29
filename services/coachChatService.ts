@@ -14,7 +14,7 @@ import {
   shouldUseFallback,
   logFallbackAttempt,
 } from '../utils/modelFallback';
-import { validatePromptSafety } from '../lib/promptSafetyValidator';
+import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 import { ragVectorService } from './ragVectorService';
 
 export interface CoachMessage {

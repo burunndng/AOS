@@ -5,7 +5,7 @@
  */
 
 import type { IntegratedInsight } from '../types';
-import { generateEmbedding, generateEmbeddings, cosineSimilarity } from '../lib/embeddings';
+import { generateEmbedding, generateEmbeddings, cosineSimilarity } from '../.claude/lib/embeddings';
 
 /**
  * Pattern Cluster - group of semantically similar insights
