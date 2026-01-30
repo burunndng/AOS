@@ -45,7 +45,16 @@ import {
 } from './practiceSubstitutionEngine';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
-const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Configuration constants
+const CONFIG = {
+  CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
+  AI_MODEL: 'x-ai/grok-4.1-fast',
+  AI_MAX_TOKENS: 3000,
+  AI_TEMPERATURE: 0.5,
+  INCREMENTAL_UPDATE_THRESHOLD: 3, // Skip AI if < 3 new insights
+  INCREMENTAL_MAX_UPDATES: 5       // Force full reanalysis after 5 updates
+} as const;
 
 // Request deduplication - prevents concurrent identical requests
 const pendingRequests = new Map<string, Promise<IntelligentGuidance>>();
@@ -56,25 +65,6 @@ interface WorkerAnalysisResult {
   contradictions: string[];
 }
 
-interface CacheEntry {
-  guidance: IntelligentGuidance;
-  timestamp: string;
-  lastAnalyzedCount: number;
-  incrementalUpdates: number;
-}
-
-/**
- * Get context hash for request deduplication
- * Same context hash = same AI request, only make once
- */
-function getContextHash(context: IntelligenceContext): string {
-  const key = JSON.stringify({
-    sessionCount: context.integratedInsights.length,
-    practiceCount: context.currentPracticeStack.length,
-    lastSessionDate: context.integratedInsights[context.integratedInsights.length - 1]?.dateCreated
-  });
-  return key;
-}
 
 /**
  * Get cached guidance from Supabase
@@ -87,9 +77,9 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
     return null;
   }
 
-  // Check if cache is still valid (within CACHE_DURATION_MS)
+  // Check if cache is still valid (within CONFIG.CACHE_DURATION_MS)
   const cacheAge = Date.now() - new Date(cached.generatedAt).getTime();
-  if (cacheAge > CACHE_DURATION_MS) {
+  if (cacheAge > CONFIG.CACHE_DURATION_MS) {
     console.log('[IntelligenceHub] Cache expired');
     return null;
   }
@@ -113,7 +103,7 @@ export async function getIntelligentGuidance(
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
-  const cacheKey = getContextHash(context);
+  const cacheKey = hashContext(context);
 
   // Check for pending identical request
   if (pendingRequests.has(cacheKey)) {
@@ -157,63 +147,6 @@ async function generateGuidanceInternal(
   return guidance;
 }
 
-/**
- * Incremental analysis - only analyze new data if cache is fresh
- * Merges new insights with existing cached guidance
- */
-export async function getIntelligentGuidanceIncremental(
-  userId: string,
-  context: IntelligenceContext,
-  userProfile?: UserProfile
-): Promise<IntelligentGuidance> {
-  const cached = await getCachedGuidance(userId, context) as any;
-
-  if (cached && cached.generatedAt) {
-    const cachedEntry = cached as CacheEntry;
-    const newInsightCount = context.integratedInsights.length -
-      (cachedEntry.lastAnalyzedCount || 0);
-
-    // If only 1-2 new insights and cache is fresh, do incremental
-    if (newInsightCount > 0 && newInsightCount < 3 && cachedEntry.incrementalUpdates < 5) {
-      console.log('[IntelligenceHub] Using incremental update approach');
-
-      // Analyze just new data
-      const newInsights = context.integratedInsights.slice(
-        -(newInsightCount)
-      );
-
-      if (newInsights.length === 0) {
-        return cachedEntry.guidance;
-      }
-
-      // Merge new insights with cached guidance
-      return await mergeIncrementalInsights(cachedEntry.guidance, newInsights, context);
-    }
-  }
-
-  // Full analysis needed
-  return await getIntelligentGuidance(userId, context, userProfile);
-}
-
-/**
- * Merge new insights into existing guidance without full reanalysis
- */
-async function mergeIncrementalInsights(
-  cached: IntelligentGuidance,
-  newInsights: any[],
-  context: IntelligenceContext
-): Promise<IntelligentGuidance> {
-  // Update synthesis with new insights
-  // Keep most recommendations same, update primary focus
-  const newPatterns = newInsights.map(i => i.detectedPattern).join(', ');
-
-  return {
-    ...cached,
-    synthesis: cached.synthesis + `\n\n[Updated with latest session: ${newPatterns}]`,
-    primaryFocus: cached.primaryFocus + ' [Recently updated with new data]',
-    generatedAt: new Date().toISOString()
-  };
-}
 /**
  * Generate guidance using Grok 4.1 Fast
  */
@@ -265,9 +198,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       messages,
       undefined, // no streaming
       {
-        model: 'x-ai/grok-4.1-fast',
-        maxTokens: 3000,  // Set to 3000 for Intelligence Hub insights
-        temperature: 0.5
+        model: CONFIG.AI_MODEL,
+        maxTokens: CONFIG.AI_MAX_TOKENS,
+        temperature: CONFIG.AI_TEMPERATURE
       }
     );
 
@@ -342,13 +275,13 @@ Your depth must be proportional to the data density. Do not over-extrapolate.
 ## REFLECTIVE ANALYSIS APPROACH
 
 **Clinical/Developmental Tone with Transparent Caveats:**
-- ALWAYS cite evidence (which insights, which reports, use [Insight IDs])
+- ALWAYS cite evidence by wizard type and date (e.g., "Your recent IFS session" or "In your Bias Detective work")
 - Show confidence level based on cross-validation across wizard types
 - NEVER claim what data doesn't support
 - Examples:
-  * "Based on [IFS + Shadow work], clear pattern: X. Confidence: High (cross-validated)"
-  * "Single data point from Memory Recon suggests Y. Monitoring for recurrence"
-  * "Tension detected: You described both A and B. Holding polarity may indicate..."
+  * "Based on your IFS session and Shadow Journaling, clear pattern: X. Confidence: High (cross-validated)"
+  * "From your recent Memory Reconsolidation work, you described Y. Monitoring for recurrence in future sessions"
+  * "Tension detected: In your Polarity Mapper work, you held both A and B. This polarity may indicate..."
 
 **Quality Over Quantity - Judge by Information Richness:**
 - Information density: Deep IFS session > 5 superficial completions
@@ -368,17 +301,17 @@ You MUST respond with ONLY a valid JSON object. No markdown, no preamble, no exp
 
 The JSON structure must include these exact fields (output as pure JSON without markdown code fences):
 {
-  "synthesis": "A coherent 2-3 sentence narrative reflecting the 'Golden Thread' pattern. Cite specific [Insight IDs]. Focus on what you SEE in the data, not what they should do. Use 'you' language.",
+  "synthesis": "A coherent 2-3 sentence narrative reflecting the 'Golden Thread' pattern. Cite wizard types and sessions (e.g., 'your IFS work' or 'in your recent Body Scan'). Focus on what you SEE in the data, not what they should do. Use 'you' language.",
   "primaryFocus": "1-2 sentences identifying the DOMINANT PATTERN that keeps surfacing. Cite evidence and confidence level. Reflective, not directive.",
   "recommendations": {
     "nextWizard": {
       "type": "wizard_type_from_guide",
       "name": "Human-readable wizard name",
-      "reason": "Why this wizard aligns with the pattern you're seeing (cite specific insights)",
+      "reason": "Why this wizard aligns with the pattern you're seeing (cite wizard types and sessions)",
       "focus": "What pattern to explore in this wizard",
       "priority": "high|medium|low",
       "confidence": 0.85,
-      "evidence": ["Insight-ID-1", "Insight-ID-2"],
+      "evidence": ["your recent IFS session", "from your Somatic Practice work"],
       "timing": "this_week|next_week|when_ready"
     },
     "practiceChanges": {
@@ -411,17 +344,17 @@ The JSON structure must include these exact fields (output as pure JSON without 
   },
   "reasoning": {
     "whatINoticed": [
-      "First pattern observation citing [Insight IDs] (one sentence)",
+      "First pattern observation citing wizard types and sessions (e.g., 'from your IFS session') (one sentence)",
       "Second pattern observation citing evidence (one sentence)",
       "Third pattern observation with confidence level (one sentence)"
     ],
     "whyThisMatters": [
       "Why the first pattern is developmentally significant",
-      "Why recurring themes matter (cite cross-validation)",
+      "Why recurring themes matter (cite cross-validation across wizard types)",
       "Why tensions indicate sophisticated holding"
     ],
     "howItConnects": [
-      "How [Insight A] relates to [Insight B] - cite IDs and show thematic link",
+      "How your IFS work relates to your Somatic Practice - show thematic link (one sentence)",
       "How patterns across wizard types reinforce each other",
       "What deeper structure these patterns suggest"
     ]
@@ -437,14 +370,14 @@ The JSON structure must include these exact fields (output as pure JSON without 
 
 ✓ Output ONLY the JSON object shown above - do NOT wrap it in markdown code fences (no \`\`\`json)
 ✓ Use "you" language exclusively in all text fields. Never "they" or third-person
-✓ ALWAYS cite specific [Insight IDs] when making observations
+✓ ALWAYS cite evidence by wizard type and timeframe (e.g., "your recent IFS session" or "from your Body Scan practice") - NOT raw IDs
 ✓ EVERY observation must cite evidence from the Reflective Pattern Analysis section
 ✓ Show confidence levels based on cross-validation (High = 3+ wizard types, Moderate = 2, Low = 1)
 ✓ Tone: ${dataConfidence < 0.5 ? 'Exploratory - emerging patterns, limited data' : dataConfidence < 0.75 ? 'Observational - converging patterns, moderate confidence' : 'Definitive - strong patterns, cross-validated'}
 ✓ Frame tensions as polarities being held, NOT problems to solve
 ✓ "synthesis" and "primaryFocus" must REFLECT patterns, not prescribe actions
-✓ "reasoning.whatINoticed" must cite specific Insight IDs
-✓ "reasoning.howItConnects" must show cross-practice links with evidence
+✓ "reasoning.whatINoticed" must cite wizard types and sessions (human-readable, not IDs)
+✓ "reasoning.howItConnects" must show cross-practice links with evidence (e.g., "From your IFS work + Somatic Practice...")
 ✓ "cautions" must include data limitations and confidence caveats
 ✓ Fill all four stack areas (Body/Mind/Spirit/Shadow) unless explicitly contra-indicated
 ✓ Sequence practices over 1-8 weeks, not all at once
@@ -917,8 +850,9 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
 /**
  * Clear cached guidance (useful when user wants fresh analysis)
  */
-export function clearGuidanceCache(): void {
+export async function clearGuidanceCache(userId: string): Promise<void> {
   localStorage.removeItem(CACHE_KEY);
+  await guidanceDatabaseService.deleteGuidance(userId);
   console.log('[IntelligenceHub] Cache cleared');
 }
 
@@ -1050,43 +984,6 @@ function determinePriorityFocus(
   return null;
 }
 
-/**
- * Identify patterns that existed before but disappeared
- */
-function identifyDormantPatterns(
-  allInsights: IntegratedInsight[],
-  daysSinceActive: number = 60
-): string[] {
-  const now = Date.now();
-  const cutoffTime = now - daysSinceActive * 24 * 60 * 60 * 1000;
-
-  const recentInsights = allInsights.filter(
-    i => new Date(i.dateCreated).getTime() > cutoffTime
-  );
-  const recentPatterns = new Set(recentInsights.map(i => i.detectedPattern));
-
-  const olderPatterns = allInsights
-    .filter(i => new Date(i.dateCreated).getTime() <= cutoffTime)
-    .map(i => i.detectedPattern);
-
-  return [...new Set(olderPatterns)].filter(p => !recentPatterns.has(p));
-}
-
-/**
- * Detect patterns appearing in last 14 days
- */
-function detectEmergingPatterns(
-  allInsights: IntegratedInsight[]
-): string[] {
-  const twoWeeksAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
-  return [
-    ...new Set(
-      allInsights
-        .filter(i => new Date(i.dateCreated).getTime() > twoWeeksAgo)
-        .map(i => i.detectedPattern)
-    )
-  ];
-}
 
 /**
  * Enhance recommendations with practice sequencing
