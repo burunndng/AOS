@@ -29,14 +29,51 @@ import {
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
 import { analyzeInsights } from './intelligenceHubWorkerClient';
 import { guidanceDatabaseService } from './guidanceDatabaseService';
+import {
+  generatePracticeSequence,
+  calculatePracticePriority,
+  determinePracticePhase,
+  generateSequencingGuidance,
+  type SequencedPractice,
+  type PracticeSequence,
+} from './practiceSequencer';
+import {
+  suggestPracticeSubstitutions,
+  identifyStrugglingPractices,
+  type PracticeSubstitution,
+  type SubstitutionCriteria,
+} from './practiceSubstitutionEngine';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Request deduplication - prevents concurrent identical requests
+const pendingRequests = new Map<string, Promise<IntelligentGuidance>>();
 
 interface WorkerAnalysisResult {
   recurringThemes: string[];
   crossPracticeConnections: string[];
   contradictions: string[];
+}
+
+interface CacheEntry {
+  guidance: IntelligentGuidance;
+  timestamp: string;
+  lastAnalyzedCount: number;
+  incrementalUpdates: number;
+}
+
+/**
+ * Get context hash for request deduplication
+ * Same context hash = same AI request, only make once
+ */
+function getContextHash(context: IntelligenceContext): string {
+  const key = JSON.stringify({
+    sessionCount: context.integratedInsights.length,
+    practiceCount: context.currentPracticeStack.length,
+    lastSessionDate: context.integratedInsights[context.integratedInsights.length - 1]?.dateCreated
+  });
+  return key;
 }
 
 /**
@@ -69,13 +106,21 @@ async function cacheGuidance(userId: string, context: IntelligenceContext, guida
 }
 
 /**
- * Get intelligent guidance with caching
+ * Get intelligent guidance with caching and request deduplication
  */
 export async function getIntelligentGuidance(
   userId: string,
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
+  const cacheKey = getContextHash(context);
+
+  // Check for pending identical request
+  if (pendingRequests.has(cacheKey)) {
+    console.log('[IntelligenceHub] Deduplicating concurrent request');
+    return await pendingRequests.get(cacheKey)!;
+  }
+
   // Check cache first
   const cached = await getCachedGuidance(userId, context);
   if (cached) {
@@ -83,7 +128,26 @@ export async function getIntelligentGuidance(
     return cached;
   }
 
-  // Generate new guidance
+  // Create new request promise
+  const requestPromise = generateGuidanceInternal(userId, context, userProfile);
+  pendingRequests.set(cacheKey, requestPromise);
+
+  try {
+    const result = await requestPromise;
+    return result;
+  } finally {
+    pendingRequests.delete(cacheKey);
+  }
+}
+
+/**
+ * Internal guidance generation with caching
+ */
+async function generateGuidanceInternal(
+  userId: string,
+  context: IntelligenceContext,
+  userProfile?: UserProfile
+): Promise<IntelligentGuidance> {
   console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
 
@@ -93,6 +157,63 @@ export async function getIntelligentGuidance(
   return guidance;
 }
 
+/**
+ * Incremental analysis - only analyze new data if cache is fresh
+ * Merges new insights with existing cached guidance
+ */
+export async function getIntelligentGuidanceIncremental(
+  userId: string,
+  context: IntelligenceContext,
+  userProfile?: UserProfile
+): Promise<IntelligentGuidance> {
+  const cached = await getCachedGuidance(userId, context) as any;
+
+  if (cached && cached.generatedAt) {
+    const cachedEntry = cached as CacheEntry;
+    const newInsightCount = context.integratedInsights.length -
+      (cachedEntry.lastAnalyzedCount || 0);
+
+    // If only 1-2 new insights and cache is fresh, do incremental
+    if (newInsightCount > 0 && newInsightCount < 3 && cachedEntry.incrementalUpdates < 5) {
+      console.log('[IntelligenceHub] Using incremental update approach');
+
+      // Analyze just new data
+      const newInsights = context.integratedInsights.slice(
+        -(newInsightCount)
+      );
+
+      if (newInsights.length === 0) {
+        return cachedEntry.guidance;
+      }
+
+      // Merge new insights with cached guidance
+      return await mergeIncrementalInsights(cachedEntry.guidance, newInsights, context);
+    }
+  }
+
+  // Full analysis needed
+  return await getIntelligentGuidance(userId, context, userProfile);
+}
+
+/**
+ * Merge new insights into existing guidance without full reanalysis
+ */
+async function mergeIncrementalInsights(
+  cached: IntelligentGuidance,
+  newInsights: any[],
+  context: IntelligenceContext
+): Promise<IntelligentGuidance> {
+  // Update synthesis with new insights
+  // Keep most recommendations same, update primary focus
+  const newPatterns = newInsights.map(i => i.detectedPattern).join(', ');
+
+  return {
+    ...cached,
+    synthesis: cached.synthesis + `\n\n[Updated with latest session: ${newPatterns}]`,
+    primaryFocus: cached.primaryFocus + ' [Recently updated with new data]',
+    generatedAt: new Date().toISOString()
+  };
+}
 /**
  * Generate guidance using Grok 4.1 Fast
  */
@@ -965,6 +1086,96 @@ function detectEmergingPatterns(
         .map(i => i.detectedPattern)
     )
   ];
+}
+
+/**
+ * Enhance recommendations with practice sequencing
+ */
+export function enhanceRecommendationsWithSequencing(
+  baseRecommendations: any,
+  context: IntelligenceContext
+): any {
+  if (!baseRecommendations?.practiceChanges?.add) {
+    return baseRecommendations;
+  }
+
+  try {
+    // Flatten practices data from structure: { body: [], mind: [], spirit: [], shadow: [] }
+    const allPracticesFlattened: AllPractice[] = [
+      ...(allPractices.body || []),
+      ...(allPractices.mind || []),
+      ...(allPractices.spirit || []),
+      ...(allPractices.shadow || []),
+    ];
+
+    // Get recommended practices
+    const recommendedPractices = baseRecommendations.practiceChanges.add
+      .map((rec: any) => allPracticesFlattened.find(p => p.name === rec.practiceName))
+      .filter(Boolean) as AllPractice[];
+
+    // Generate practice sequence
+    const detectedPatterns = context.pendingPatterns || [];
+    const sequence = generatePracticeSequence(
+      detectedPatterns,
+      context.currentPracticeStack,
+      recommendedPractices
+    );
+
+    // Add sequencing info to recommendations
+    return {
+      ...baseRecommendations,
+      sequencing: {
+        phases: sequence.phases,
+        totalWeeks: sequence.totalWeeks,
+        guidance: generateSequencingGuidance(sequence),
+      },
+      practiceChanges: {
+        ...baseRecommendations.practiceChanges,
+        sequenced: sequence.practices,
+      },
+    };
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to enhance with sequencing:', error);
+    return baseRecommendations;
+  }
+}
+
+/**
+ * Analyze current practice stack and suggest substitutions for struggling practices
+ */
+export function analyzeAndSuggestSubstitutions(
+  context: IntelligenceContext
+): PracticeSubstitution[] {
+  try {
+    // Identify struggling practices
+    const strugglingAnalysis = identifyStrugglingPractices(
+      context.completionHistory,
+      0.4 // Below 40% completion = needs support
+    );
+
+    const substitutions: PracticeSubstitution[] = [];
+
+    // For each struggling practice, suggest substitutions
+    for (const struggling of strugglingAnalysis.filter(s => s.needsSupport)) {
+      const practice = context.currentPracticeStack.find(p => p.id === struggling.practiceId);
+      if (!practice) continue;
+
+      // Estimate difficulty felt and time availability from context
+      const criteria: SubstitutionCriteria = {
+        completionRate: struggling.completionRate,
+        difficultyFelt: struggling.completionRate < 0.2 ? 'too_hard' : 'appropriate',
+        timeAvailable: context.currentPracticeStack.length > 5 ? 'limited' : 'adequate',
+      };
+
+      const suggestions = suggestPracticeSubstitutions(practice, criteria);
+      substitutions.push(...suggestions);
+    }
+
+    return substitutions;
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to analyze substitutions:', error);
+    return [];
+  }
 }
 
 /**
