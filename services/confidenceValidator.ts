@@ -241,3 +241,85 @@ export function calculateConfidenceFromDataVolume(
 
   return Math.min(0.95, Math.max(0.3, baseScore));
 }
+
+/**
+ * Validate that confidence claims don't exceed evidence strength
+ * Enhanced validation for Phase 2A: Better synthesis quality
+ */
+export function validateEvidenceStrength(
+  guidanceText: string,
+  insightCount: number,
+  wizardTypeCount: number // How many different wizard types contributed evidence
+): { isValid: boolean; issues: string[] } {
+  const issues: string[] = [];
+
+  // High confidence language on low evidence
+  const hasHighConfidenceLanguage =
+    /\b(clearly|definitely|certainly|unquestionably|must|will)\b/gi.test(guidanceText);
+
+  if (hasHighConfidenceLanguage && insightCount < 3) {
+    issues.push(`High confidence language detected but only ${insightCount} insights. Use "emerging" or "initial" qualifiers.`);
+  }
+
+  // Claims supported by single insight
+  const singleSourceClaims = /\b(Based on|According to|From)\s+\[Insight-/gi.test(guidanceText);
+  if (singleSourceClaims && insightCount === 1) {
+    issues.push('Single-source claims use confident language. Hedge with "Initial observation" or "Early pattern."');
+  }
+
+  // Cross-validation requirement
+  if (wizardTypeCount === 1 && guidanceText.includes('pattern')) {
+    issues.push('Single wizard type cannot validate patterns. Need 2+ wizard types for "pattern" claims.');
+  }
+
+  return {
+    isValid: issues.length === 0,
+    issues,
+  };
+}
+
+/**
+ * Validate that pattern recurrence matches confidence language
+ * Checks if patterns mentioned once are claimed with high confidence
+ */
+export function validatePatternRecurrence(
+  guidanceText: string,
+  patternFrequencies: Record<string, number> // pattern -> count
+): { isValid: boolean; issues: string[] } {
+  const issues: string[] = [];
+
+  // Extract claimed patterns from text
+  const patternMatches = guidanceText.match(/(?:pattern[s]?|theme[s]?|dynamic[s]?)[:\s]+([^.;,\n]+)/gi);
+  if (!patternMatches) {
+    return { isValid: true, issues: [] };
+  }
+
+  for (const match of patternMatches) {
+    // Extract pattern name
+    const patternName = match.replace(/(?:pattern[s]?|theme[s]?|dynamic[s]?)[:\s]+/i, '').trim();
+
+    // Check frequency
+    const frequency = patternFrequencies[patternName] || 0;
+
+    // Pattern mentioned only once but with confident language?
+    const surroundingText = guidanceText.substring(
+      Math.max(0, guidanceText.indexOf(match) - 150),
+      Math.min(guidanceText.length, guidanceText.indexOf(match) + 150)
+    );
+
+    const hasConfidentLanguage =
+      /\b(clear|strong|definite|established|proven)\b/i.test(surroundingText);
+
+    if (frequency === 1 && hasConfidentLanguage) {
+      issues.push(
+        `Pattern "${patternName}" mentioned only once but described confidently. ` +
+        `Add "emerging" or "initial" qualifiers for single-occurrence patterns.`
+      );
+    }
+  }
+
+  return {
+    isValid: issues.length === 0,
+    issues,
+  };
+}
