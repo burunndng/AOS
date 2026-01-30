@@ -29,14 +29,51 @@ import {
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
 import { analyzeInsights } from './intelligenceHubWorkerClient';
 import { guidanceDatabaseService } from './guidanceDatabaseService';
+import {
+  generatePracticeSequence,
+  calculatePracticePriority,
+  determinePracticePhase,
+  generateSequencingGuidance,
+  type SequencedPractice,
+  type PracticeSequence,
+} from './practiceSequencer';
+import {
+  suggestPracticeSubstitutions,
+  identifyStrugglingPractices,
+  type PracticeSubstitution,
+  type SubstitutionCriteria,
+} from './practiceSubstitutionEngine';
 
 const CACHE_KEY = 'intelligentGuidanceCache';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Request deduplication - prevents concurrent identical requests
+const pendingRequests = new Map<string, Promise<IntelligentGuidance>>();
 
 interface WorkerAnalysisResult {
   recurringThemes: string[];
   crossPracticeConnections: string[];
   contradictions: string[];
+}
+
+interface CacheEntry {
+  guidance: IntelligentGuidance;
+  timestamp: string;
+  lastAnalyzedCount: number;
+  incrementalUpdates: number;
+}
+
+/**
+ * Get context hash for request deduplication
+ * Same context hash = same AI request, only make once
+ */
+function getContextHash(context: IntelligenceContext): string {
+  const key = JSON.stringify({
+    sessionCount: context.integratedInsights.length,
+    practiceCount: context.currentPracticeStack.length,
+    lastSessionDate: context.integratedInsights[context.integratedInsights.length - 1]?.dateCreated
+  });
+  return key;
 }
 
 /**
@@ -69,13 +106,21 @@ async function cacheGuidance(userId: string, context: IntelligenceContext, guida
 }
 
 /**
- * Get intelligent guidance with caching
+ * Get intelligent guidance with caching and request deduplication
  */
 export async function getIntelligentGuidance(
   userId: string,
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
+  const cacheKey = getContextHash(context);
+
+  // Check for pending identical request
+  if (pendingRequests.has(cacheKey)) {
+    console.log('[IntelligenceHub] Deduplicating concurrent request');
+    return await pendingRequests.get(cacheKey)!;
+  }
+
   // Check cache first
   const cached = await getCachedGuidance(userId, context);
   if (cached) {
@@ -83,7 +128,26 @@ export async function getIntelligentGuidance(
     return cached;
   }
 
-  // Generate new guidance
+  // Create new request promise
+  const requestPromise = generateGuidanceInternal(userId, context, userProfile);
+  pendingRequests.set(cacheKey, requestPromise);
+
+  try {
+    const result = await requestPromise;
+    return result;
+  } finally {
+    pendingRequests.delete(cacheKey);
+  }
+}
+
+/**
+ * Internal guidance generation with caching
+ */
+async function generateGuidanceInternal(
+  userId: string,
+  context: IntelligenceContext,
+  userProfile?: UserProfile
+): Promise<IntelligentGuidance> {
   console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
 
@@ -93,6 +157,63 @@ export async function getIntelligentGuidance(
   return guidance;
 }
 
+/**
+ * Incremental analysis - only analyze new data if cache is fresh
+ * Merges new insights with existing cached guidance
+ */
+export async function getIntelligentGuidanceIncremental(
+  userId: string,
+  context: IntelligenceContext,
+  userProfile?: UserProfile
+): Promise<IntelligentGuidance> {
+  const cached = await getCachedGuidance(userId, context) as any;
+
+  if (cached && cached.generatedAt) {
+    const cachedEntry = cached as CacheEntry;
+    const newInsightCount = context.integratedInsights.length -
+      (cachedEntry.lastAnalyzedCount || 0);
+
+    // If only 1-2 new insights and cache is fresh, do incremental
+    if (newInsightCount > 0 && newInsightCount < 3 && cachedEntry.incrementalUpdates < 5) {
+      console.log('[IntelligenceHub] Using incremental update approach');
+
+      // Analyze just new data
+      const newInsights = context.integratedInsights.slice(
+        -(newInsightCount)
+      );
+
+      if (newInsights.length === 0) {
+        return cachedEntry.guidance;
+      }
+
+      // Merge new insights with cached guidance
+      return await mergeIncrementalInsights(cachedEntry.guidance, newInsights, context);
+    }
+  }
+
+  // Full analysis needed
+  return await getIntelligentGuidance(userId, context, userProfile);
+}
+
+/**
+ * Merge new insights into existing guidance without full reanalysis
+ */
+async function mergeIncrementalInsights(
+  cached: IntelligentGuidance,
+  newInsights: any[],
+  context: IntelligenceContext
+): Promise<IntelligentGuidance> {
+  // Update synthesis with new insights
+  // Keep most recommendations same, update primary focus
+  const newPatterns = newInsights.map(i => i.detectedPattern).join(', ');
+
+  return {
+    ...cached,
+    synthesis: cached.synthesis + `\n\n[Updated with latest session: ${newPatterns}]`,
+    primaryFocus: cached.primaryFocus + ' [Recently updated with new data]',
+    generatedAt: new Date().toISOString()
+  };
+}
 /**
  * Generate guidance using Grok 4.1 Fast
  */
@@ -179,14 +300,31 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 function buildSystemPrompt(dataConfidence: number = 0.7): string {
   const toneInstructions = buildToneInstructions(dataConfidence);
 
-  return `You are an Integral Life Practice AI analyst. Your role is REFLECTIVE, not prescriptive.
+  return `You are an Integral Life Practice intelligence analyst specializing in developmental psychology and contemplative practices.
 
-Your task: Analyze user data and reflect back what patterns EMERGE from their work - NOT what they should do next.
+Your role is to synthesize multi-modal practice data into actionable, evidence-based guidance.
 
 ## MODEL SETTINGS
 reasoning: high (prioritize deep, step-by-step analysis over surface-level summaries)
 
 ${toneInstructions}
+
+## ANALYSIS FRAMEWORK
+1. **Pattern Significance:** Assess impact, urgency, and developmental potential
+2. **Cross-Practice Synergies:** Identify reinforcing and contradictory patterns
+3. **Temporal Dynamics:** Track pattern evolution (emerging, stable, fading, dormant)
+4. **Developmental Stage:** Consider user's experience level and readiness
+5. **Actionability:** Prioritize concrete, achievable next steps
+
+## SYNTHESIS QUALITY BY CONFIDENCE
+- **High Confidence (50+ sessions):** Deep analysis with specific recommendations
+- **Medium Confidence (20-49 sessions):** Balanced analysis with cautious suggestions
+- **Low Confidence (<20 sessions):** Humble observations with gentle invitations
+
+## OUTPUT REQUIREMENTS
+- **Synthesis:** 2-3 paragraphs maximum, actionable insights only
+- **Recommendations:** Specific, sequenced, with clear rationale
+- **Avoid:** Generic advice, vague patterns, ungrounded speculation
 
 ## DEEP SYNTHESIS PROTOCOL ("The Golden Thread")
 Do not just list disconnected patterns. You must find the single narrative thread that ties Body, Mind, and Shadow data together.
@@ -367,6 +505,25 @@ function buildUserPrompt(
 ): string {
   const parts: string[] = [];
 
+  // Calculate completion rate for last 30 days
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const recentCompletions = context.completionHistory.filter(c =>
+    new Date(c.date).getTime() > thirtyDaysAgo.getTime()
+  );
+  const completionRate = recentCompletions.length > 0
+    ? Math.round((recentCompletions.filter(c => c.completed).length / recentCompletions.length) * 100)
+    : 0;
+
+  // Analyze pattern evolution
+  const recentInsights = context.integratedInsights.filter(i =>
+    new Date(i.dateCreated).getTime() > thirtyDaysAgo.getTime()
+  );
+  const olderInsights = context.integratedInsights.filter(i =>
+    new Date(i.dateCreated).getTime() <= thirtyDaysAgo.getTime()
+  );
+
+  const patternEvolution = trackPatternEvolution(recentInsights, olderInsights);
+
   // Current practice stack
   parts.push('## Current Practice Stack');
   if (context.currentPracticeStack.length === 0) {
@@ -382,12 +539,20 @@ function buildUserPrompt(
     }
   }
 
+  parts.push(`Completion Rate: ${completionRate}% (last 30 days)`);
   parts.push('');
 
   // Wizard sessions
   parts.push('## Wizard Work Completed');
   const wizardSummary = summarizeWizardSessionsForAI(context.wizardSessions);
   parts.push(wizardSummary);
+  parts.push('');
+
+  // Pattern evolution tracking
+  parts.push('## Pattern Evolution');
+  parts.push(`Emerging: ${patternEvolution.emerging.join(', ') || 'none'}`);
+  parts.push(`Stable: ${patternEvolution.stable.join(', ') || 'none'}`);
+  parts.push(`Dormant: ${patternEvolution.dormant.join(', ') || 'none'}`);
   parts.push('');
 
   // Integrated insights with full detail
@@ -499,15 +664,23 @@ function buildUserPrompt(
   // Request
   parts.push('---');
   parts.push('');
-  parts.push('Based on ALL of this data, provide reflective analysis and guidance.');
+  parts.push('Based on ALL of this data, provide developmental guidance focusing on the most actionable patterns.');
   parts.push('');
-  parts.push('CRITICAL: Your role is to REFLECT patterns, NOT prescribe actions.');
+  parts.push('CRITICAL ANALYSIS DIRECTIVES:');
   parts.push('- Use the Reflective Pattern Analysis above as your PRIMARY data source');
   parts.push('- Cite specific insights by ID when making observations');
   parts.push('- Show confidence levels based on cross-validation across wizard types');
-  parts.push('- Identify what patterns EMERGE from their work, not what they should do next');
+  parts.push('- **Pattern Evolution Priority:** Emerging patterns need attention, stable patterns indicate mastery, dormant patterns may indicate completion');
   parts.push('- Frame tensions as polarities being held, not problems to fix');
   parts.push('');
+
+  // Determine priority focus based on pattern evolution
+  const priorityFocus = determinePriorityFocus(patternEvolution, recentInsights);
+  if (priorityFocus) {
+    parts.push(`**Priority Focus:** ${priorityFocus}`);
+    parts.push('');
+  }
+
   parts.push('If insufficient data (fewer than 2 insights), acknowledge this limitation clearly.');
 
   return parts.join('\n');
@@ -810,6 +983,197 @@ async function buildPatternFamiliesFromInsights(insights: IntegratedInsight[]): 
     return await detectPatternFamilies(clusters);
   } catch (error) {
     console.warn('[IntelligenceHub] Pattern family analysis failed:', error);
+    return [];
+  }
+}
+
+/**
+ * Track how patterns evolve over time
+ * Returns patterns that are: appearing, stable, changing, disappearing
+ */
+function trackPatternEvolution(
+  currentInsights: IntegratedInsight[],
+  previousInsights: IntegratedInsight[],
+  timeWindowDays: number = 30
+): {
+  emerging: string[];      // New patterns in last 2 weeks
+  stable: string[];        // Consistent across time
+  evolving: string[];      // Changing form/intensity
+  dormant: string[];       // Previously present, now absent
+} {
+  const currentPatterns = new Set(currentInsights.map(i => i.detectedPattern));
+  const previousPatterns = new Set(previousInsights.map(i => i.detectedPattern));
+
+  return {
+    emerging: Array.from(currentPatterns).filter(p => !previousPatterns.has(p)),
+    stable: Array.from(currentPatterns).filter(p => previousPatterns.has(p)),
+    evolving: [],  // TODO: implement evolution tracking (pattern refinement)
+    dormant: Array.from(previousPatterns).filter(p => !currentPatterns.has(p))
+  };
+}
+
+/**
+ * Determine priority focus based on pattern evolution and recent insights
+ */
+function determinePriorityFocus(
+  patternEvolution: { emerging: string[]; stable: string[]; dormant: string[] },
+  recentInsights: IntegratedInsight[]
+): string | null {
+  // Priority 1: Emerging patterns (new developmental edges)
+  if (patternEvolution.emerging.length > 0) {
+    return `Emerging patterns (${patternEvolution.emerging.slice(0, 2).join(', ')}) indicate new developmental edges requiring attention.`;
+  }
+
+  // Priority 2: High-frequency recent patterns (active challenges)
+  if (recentInsights.length >= 3) {
+    const patternCounts = new Map<string, number>();
+    recentInsights.forEach(insight => {
+      const count = patternCounts.get(insight.detectedPattern) || 0;
+      patternCounts.set(insight.detectedPattern, count + 1);
+    });
+    const highFrequency = Array.from(patternCounts.entries())
+      .filter(([_, count]) => count >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([pattern]) => pattern);
+
+    if (highFrequency.length > 0) {
+      return `High-frequency patterns (${highFrequency.join(', ')}) show active developmental work in progress.`;
+    }
+  }
+
+  // Priority 3: Stable patterns (mastery consolidation)
+  if (patternEvolution.stable.length >= 2) {
+    return `Stable patterns indicate consistent developmental themes worthy of deeper integration.`;
+  }
+
+  return null;
+}
+
+/**
+ * Identify patterns that existed before but disappeared
+ */
+function identifyDormantPatterns(
+  allInsights: IntegratedInsight[],
+  daysSinceActive: number = 60
+): string[] {
+  const now = Date.now();
+  const cutoffTime = now - daysSinceActive * 24 * 60 * 60 * 1000;
+
+  const recentInsights = allInsights.filter(
+    i => new Date(i.dateCreated).getTime() > cutoffTime
+  );
+  const recentPatterns = new Set(recentInsights.map(i => i.detectedPattern));
+
+  const olderPatterns = allInsights
+    .filter(i => new Date(i.dateCreated).getTime() <= cutoffTime)
+    .map(i => i.detectedPattern);
+
+  return [...new Set(olderPatterns)].filter(p => !recentPatterns.has(p));
+}
+
+/**
+ * Detect patterns appearing in last 14 days
+ */
+function detectEmergingPatterns(
+  allInsights: IntegratedInsight[]
+): string[] {
+  const twoWeeksAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
+  return [
+    ...new Set(
+      allInsights
+        .filter(i => new Date(i.dateCreated).getTime() > twoWeeksAgo)
+        .map(i => i.detectedPattern)
+    )
+  ];
+}
+
+/**
+ * Enhance recommendations with practice sequencing
+ */
+export function enhanceRecommendationsWithSequencing(
+  baseRecommendations: any,
+  context: IntelligenceContext
+): any {
+  if (!baseRecommendations?.practiceChanges?.add) {
+    return baseRecommendations;
+  }
+
+  try {
+    // Flatten practices data from structure: { body: [], mind: [], spirit: [], shadow: [] }
+    const allPracticesFlattened: AllPractice[] = [
+      ...(allPractices.body || []),
+      ...(allPractices.mind || []),
+      ...(allPractices.spirit || []),
+      ...(allPractices.shadow || []),
+    ];
+
+    // Get recommended practices
+    const recommendedPractices = baseRecommendations.practiceChanges.add
+      .map((rec: any) => allPracticesFlattened.find(p => p.name === rec.practiceName))
+      .filter(Boolean) as AllPractice[];
+
+    // Generate practice sequence
+    const detectedPatterns = context.pendingPatterns || [];
+    const sequence = generatePracticeSequence(
+      detectedPatterns,
+      context.currentPracticeStack,
+      recommendedPractices
+    );
+
+    // Add sequencing info to recommendations
+    return {
+      ...baseRecommendations,
+      sequencing: {
+        phases: sequence.phases,
+        totalWeeks: sequence.totalWeeks,
+        guidance: generateSequencingGuidance(sequence),
+      },
+      practiceChanges: {
+        ...baseRecommendations.practiceChanges,
+        sequenced: sequence.practices,
+      },
+    };
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to enhance with sequencing:', error);
+    return baseRecommendations;
+  }
+}
+
+/**
+ * Analyze current practice stack and suggest substitutions for struggling practices
+ */
+export function analyzeAndSuggestSubstitutions(
+  context: IntelligenceContext
+): PracticeSubstitution[] {
+  try {
+    // Identify struggling practices
+    const strugglingAnalysis = identifyStrugglingPractices(
+      context.completionHistory,
+      0.4 // Below 40% completion = needs support
+    );
+
+    const substitutions: PracticeSubstitution[] = [];
+
+    // For each struggling practice, suggest substitutions
+    for (const struggling of strugglingAnalysis.filter(s => s.needsSupport)) {
+      const practice = context.currentPracticeStack.find(p => p.id === struggling.practiceId);
+      if (!practice) continue;
+
+      // Estimate difficulty felt and time availability from context
+      const criteria: SubstitutionCriteria = {
+        completionRate: struggling.completionRate,
+        difficultyFelt: struggling.completionRate < 0.2 ? 'too_hard' : 'appropriate',
+        timeAvailable: context.currentPracticeStack.length > 5 ? 'limited' : 'adequate',
+      };
+
+      const suggestions = suggestPracticeSubstitutions(practice, criteria);
+      substitutions.push(...suggestions);
+    }
+
+    return substitutions;
+  } catch (error) {
+    console.warn('[IntelligenceHub] Failed to analyze substitutions:', error);
     return [];
   }
 }

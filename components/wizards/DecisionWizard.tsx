@@ -316,10 +316,17 @@ ${completedSession.analysis.integralFraming}
       if (completedSession.linkedInsightId && markInsightAsAddressed) {
         markInsightAsAddressed(completedSession.linkedInsightId, 'Decision Wizard', completedSession.id);
       }
-    } catch (error) {
-      console.error('[DecisionWizard] Failed to generate insight:', error);
-      // Still save the session even if insight generation fails
-      onSave(completedSession);
+    } catch (error: any) {
+      // Check if this is a policy skip error
+      if (error?.message?.startsWith('POLICY_SKIP')) {
+        console.log('[DecisionWizard] Insight generation skipped by policy:', error.message);
+        // Still save the session, just without insight
+        onSave(completedSession);
+      } else {
+        console.error('[DecisionWizard] Failed to generate insight:', error);
+        // Still save the session even if insight generation fails
+        onSave(completedSession);
+      }
     }
   };
 

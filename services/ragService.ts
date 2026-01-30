@@ -166,7 +166,7 @@ export async function generateSessionInsights(
 
     return {
       type: 'insight',
-      content: insight.detectedPattern + "\n\n" + 
+      content: insight.detectedPattern + "\n\n" +
                insight.suggestedShadowWork.map(s => `- ${s.practiceName}: ${s.rationale}`).join('\n') + "\n\n" +
                insight.suggestedNextSteps.map(s => `- ${s.practiceName}: ${s.rationale}`).join('\n'),
       sources: [],
@@ -176,7 +176,23 @@ export async function generateSessionInsights(
         pattern: insight.detectedPattern
       }
     };
-  } catch (error) {
+  } catch (error: any) {
+    // Check if this is a policy skip error
+    if (error?.message?.startsWith('POLICY_SKIP')) {
+      console.log('[RAG] Insight generation skipped by policy:', error.message);
+      // Return a skipped response indicating this wizard doesn't generate insights
+      return {
+        type: 'insight',
+        content: "This wizard type does not generate insights.",
+        sources: [],
+        confidence: 0,
+        metadata: {
+          skipped: true,
+          reason: 'POLICY_SKIP'
+        }
+      };
+    }
+
     console.error('[RAG] Error generating insights:', error);
     // Return fallback to avoid crash
     return {
