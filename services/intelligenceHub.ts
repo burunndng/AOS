@@ -71,28 +71,42 @@ interface WorkerAnalysisResult {
  */
 async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
   const contextHash = hashContext(context);
-  const cached = await guidanceDatabaseService.getGuidance(userId, contextHash);
+  let cached: { guidance: IntelligentGuidance; updatedAt: string } | null = null;
+
+  try {
+    cached = await guidanceDatabaseService.getGuidance(userId, contextHash);
+  } catch (err) {
+    console.error('[IntelligenceHub] Error retrieving cached guidance:', err);
+    return null; // Fallback to fresh generation on DB error
+  }
 
   if (!cached) {
     return null;
   }
 
   // Check if cache is still valid (within CONFIG.CACHE_DURATION_MS)
-  const cacheAge = Date.now() - new Date(cached.generatedAt).getTime();
+  // Use database updatedAt timestamp for accurate freshness (not generatedAt from guidance object)
+  const cacheAge = Date.now() - new Date(cached.updatedAt).getTime();
   if (cacheAge > CONFIG.CACHE_DURATION_MS) {
     console.log('[IntelligenceHub] Cache expired');
     return null;
   }
 
-  return cached;
+  return cached.guidance;
 }
 
 /**
  * Cache guidance to Supabase
+ * Silently fails on error (cache is nice-to-have, not critical for functionality)
  */
 async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
   const contextHash = hashContext(context);
-  await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+  try {
+    await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+  } catch (err) {
+    // Cache write failure is non-critical - log but don't throw
+    console.warn('[IntelligenceHub] Failed to cache guidance:', err);
+  }
 }
 
 /**
@@ -852,7 +866,12 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
  */
 export async function clearGuidanceCache(userId: string): Promise<void> {
   localStorage.removeItem(CACHE_KEY);
-  await guidanceDatabaseService.deleteGuidance(userId);
+  try {
+    await guidanceDatabaseService.deleteGuidance(userId);
+  } catch (err) {
+    console.error('[IntelligenceHub] Warning: Failed to clear database guidance cache:', err);
+    // Continue anyway - localStorage is cleared which is sufficient
+  }
   console.log('[IntelligenceHub] Cache cleared');
 }
 
