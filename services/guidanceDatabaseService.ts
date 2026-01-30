@@ -1,77 +1,88 @@
 import { supabase } from './supabaseClient';
-import { IntelligentGuidance } from '../types';
-import { Database } from './database.types';
+import type { IntelligentGuidance } from '../types';
 
 /**
  * Service for managing Intelligent Guidance Cache in Supabase PostgreSQL
+ *
+ * Uses upsert pattern to avoid race conditions in concurrent environments.
+ * Requires unique constraint on (user_id, context_hash) in database.
  */
 export const guidanceDatabaseService = {
   /**
-   * Save guidance cache to Supabase
+   * Save guidance cache to Supabase (insert or update)
+   *
+   * @throws Error if save fails (DB error, constraint violation, etc.)
+   * @param userId User identifier
+   * @param contextHash Hash of the analysis context
+   * @param guidance The IntelligentGuidance object to cache
    */
-  async saveGuidance(userId: string, contextHash: string, guidance: IntelligentGuidance): Promise<boolean> {
-    try {
-      const dbRow: Database['public']['Tables']['intelligent_guidance']['Insert'] = {
-        user_id: userId,
-        context_hash: contextHash,
-        guidance: guidance as any,
-        updated_at: new Date().toISOString()
-      };
+  async saveGuidance(userId: string, contextHash: string, guidance: IntelligentGuidance): Promise<void> {
+    const dbRow = {
+      user_id: userId,
+      context_hash: contextHash,
+      guidance: guidance,
+      updated_at: new Date().toISOString()
+    };
 
-      // We use upsert on user_id if we only want ONE cache per user, 
-      // but better to allow multiple context hashes and just get the latest matching one.
-      // For simplicity, we'll try to find an existing one with same context_hash and update it, or insert new.
-      
-      const { data: existing } = await supabase
-        .from('intelligent_guidance')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('context_hash', contextHash)
-        .maybeSingle();
+    // Use type assertion since Database types are out of sync with actual schema
+    const { error } = await (supabase
+      .from('intelligent_guidance') as any)
+      .upsert(dbRow, { onConflict: 'user_id,context_hash' });
 
-      if (existing) {
-        const { error } = await (supabase
-          .from('intelligent_guidance') as any)
-          .update(dbRow as any)
-          .eq('id', (existing as any).id);
-        if (error) throw error;
-      } else {
-        const { error } = await (supabase
-          .from('intelligent_guidance') as any)
-          .insert(dbRow as any);
-        if (error) throw error;
-      }
-
-      return true;
-    } catch (err) {
-      console.error('[guidanceDatabaseService] Error saving guidance:', err);
-      return false;
+    if (error) {
+      console.error('[guidanceDatabaseService] Error saving guidance:', error);
+      throw error;
     }
   },
 
   /**
    * Fetch cached guidance for a specific context
+   *
+   * @returns { guidance, updatedAt } if found; null if not in cache
+   * @throws Error if query fails (but not if row not found)
+   * @param userId User identifier
+   * @param contextHash Hash of the analysis context
    */
-  async getGuidance(userId: string, contextHash: string): Promise<IntelligentGuidance | null> {
-    try {
-      const { data, error } = await supabase
-        .from('intelligent_guidance')
-        .select('guidance')
-        .eq('user_id', userId)
-        .eq('context_hash', contextHash)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+  async getGuidance(
+    userId: string,
+    contextHash: string
+  ): Promise<{ guidance: IntelligentGuidance; updatedAt: string } | null> {
+    const { data, error } = await supabase
+      .from('intelligent_guidance')
+      .select('guidance, updated_at')
+      .eq('user_id', userId)
+      .eq('context_hash', contextHash)
+      .maybeSingle();
 
-      if (error) {
-        console.error('[guidanceDatabaseService] Error fetching guidance:', error);
-        return null;
-      }
+    if (error) {
+      console.error('[guidanceDatabaseService] Error fetching guidance:', error);
+      throw error;
+    }
 
-      return (data as any)?.guidance || null;
-    } catch (err) {
-      console.error('[guidanceDatabaseService] Unexpected error fetching guidance:', err);
-      return null;
+    // No row found (maybeSingle returns null, not error)
+    if (!data) return null;
+
+    return {
+      guidance: (data as any).guidance,
+      updatedAt: (data as any).updated_at
+    };
+  },
+
+  /**
+   * Delete all cached guidance for a user
+   *
+   * @throws Error if delete fails
+   * @param userId User identifier
+   */
+  async deleteGuidance(userId: string): Promise<void> {
+    const { error } = await supabase
+      .from('intelligent_guidance')
+      .delete()
+      .eq('user_id', userId);
+
+    if (error) {
+      console.error('[guidanceDatabaseService] Error deleting guidance:', error);
+      throw error;
     }
   }
 };
