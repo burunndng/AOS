@@ -1,107 +1,307 @@
 /**
- * Intelligence Cache Service
- * Surgical cache invalidation - only clear affected segments
+ * Intelligence Cache Service - Granular Cache Invalidation
+ * Tracks 5 separate cache sections with independent timestamps for surgical invalidation
  */
 
-import type { IntelligentGuidance } from '../types';
+import type { IntelligentGuidance, IntelligenceContext } from '../types';
 
-export interface CacheInvalidationHint {
-  type: 'new-session' | 'insight-addressed' | 'practice-completed';
-  addsNewPattern?: boolean;
-  practiceId?: string;
+export type CacheSection =
+  | 'synthesis'
+  | 'wizard_recommendations'
+  | 'practice_recommendations'
+  | 'reasoning'
+  | 'stack_balance';
+
+interface CacheSectionMetadata {
+  cachedAt: number; // timestamp
+}
+
+interface CacheMetadata {
+  synthesis: CacheSectionMetadata;
+  wizard_recommendations: CacheSectionMetadata;
+  practice_recommendations: CacheSectionMetadata;
+  reasoning: CacheSectionMetadata;
+  stack_balance: CacheSectionMetadata;
+  lastUpdate: number; // overall cache timestamp
+  insightHash: string; // hash of insights for change detection
+}
+
+interface CacheData {
+  guidance: IntelligentGuidance;
+  metadata: CacheMetadata;
+}
+
+const CACHE_KEY = 'intelligenceHubCache';
+const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+/**
+ * Generate hash from insight context for change detection
+ */
+function generateInsightHashFromContext(context: IntelligenceContext): string {
+  const contextData = JSON.stringify({
+    insightsCount: context.integratedInsights.length,
+    pendingPatternsCount: context.pendingPatterns.length,
+    wizardSessionsCount: context.wizardSessions.length,
+    lastWizardDate: context.wizardSessions[0]?.date || '',
+    topPatterns: context.integratedInsights.slice(0, 3).map(i => i.detectedPattern),
+  });
+
+  // Simple hash function
+  let hash = 0;
+  for (let i = 0; i < contextData.length; i++) {
+    const char = contextData.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash).toString(36);
 }
 
 /**
- * Surgical cache invalidation - only clear affected segments
- * Instead of clearing entire cache, only invalidate what changed
+ * Cache guidance with per-section timestamps
  */
-export async function invalidateCacheForChanges(
-  userId: string,
-  changes: CacheInvalidationHint[]
-): Promise<void> {
-  for (const change of changes) {
-    switch (change.type) {
-      case 'new-session':
-        // If session adds NEW pattern, invalidate guidance
-        // Otherwise just update metadata
-        if (change.addsNewPattern) {
-          await invalidateGuidanceCache(userId);
-        } else {
-          await updateCacheMetadata(userId, { sessionCount: 1 });
-        }
-        break;
+export function cacheGuidance(context: IntelligenceContext, guidance: IntelligentGuidance): void {
+  try {
+    const now = Date.now();
+    const cacheData: CacheData = {
+      guidance,
+      metadata: {
+        synthesis: { cachedAt: now },
+        wizard_recommendations: { cachedAt: now },
+        practice_recommendations: { cachedAt: now },
+        reasoning: { cachedAt: now },
+        stack_balance: { cachedAt: now },
+        lastUpdate: now,
+        insightHash: generateInsightHashFromContext(context),
+      },
+    };
 
-      case 'insight-addressed':
-        // Only invalidate recommendations, keep synthesis cached
-        await invalidateRecommendationsOnly(userId);
-        break;
-
-      case 'practice-completed':
-        // Just update completion stats, don't clear cache
-        await updateCompletionStats(userId, change.practiceId);
-        break;
-    }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+  } catch (err) {
+    console.warn('[CacheService] Failed to cache guidance:', err);
   }
 }
 
-async function invalidateGuidanceCache(userId: string): Promise<void> {
-  // Clear the full guidance cache for user
-  console.log('[CacheService] Invalidating full guidance cache:', userId);
+/**
+ * Get cached guidance (returns null if expired or missing)
+ */
+export function getCachedGuidance(): IntelligentGuidance | null {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    if (!data) return null;
 
-  // Implementation: clear from Supabase/localStorage
-  const cacheKey = `intelligenceGuidanceCache_${userId}`;
-  localStorage.removeItem(cacheKey);
+    const cacheData: CacheData = JSON.parse(data);
 
-  // TODO: Also invalidate from Supabase if stored there
-  // This will be implemented when we add database-level caching
-}
-
-async function invalidateRecommendationsOnly(userId: string): Promise<void> {
-  // Clear just the recommendations portion
-  console.log('[CacheService] Invalidating recommendations only:', userId);
-
-  // For now, this is equivalent to full invalidation since we cache the entire guidance object
-  // Future optimization: split cache into synthesis and recommendations
-  const cacheKey = `intelligenceGuidanceCache_${userId}`;
-  const cachedData = localStorage.getItem(cacheKey);
-
-  if (cachedData) {
-    try {
-      const parsed = JSON.parse(cachedData);
-      // Mark recommendations as stale without clearing synthesis
-      parsed.recommendationsStale = true;
-      localStorage.setItem(cacheKey, JSON.stringify(parsed));
-    } catch (error) {
-      console.warn('[CacheService] Failed to parse cache data:', error);
-      localStorage.removeItem(cacheKey);
+    // Check if overall cache is expired
+    const age = Date.now() - cacheData.metadata.lastUpdate;
+    if (age > CACHE_DURATION_MS) {
+      return null;
     }
+
+    return cacheData.guidance;
+  } catch (err) {
+    console.warn('[CacheService] Failed to get cached guidance:', err);
+    return null;
   }
 }
 
-async function updateCacheMetadata(userId: string, updates: any): Promise<void> {
-  // Update cache entry metadata without clearing
-  console.log('[CacheService] Updating cache metadata:', userId, updates);
+/**
+ * Get cache metadata for inspection
+ */
+export function getCacheMetadata(): CacheMetadata | null {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    if (!data) return null;
 
-  const cacheKey = `intelligenceGuidanceCache_${userId}`;
-  const cachedData = localStorage.getItem(cacheKey);
-
-  if (cachedData) {
-    try {
-      const parsed = JSON.parse(cachedData);
-      parsed.metadata = { ...parsed.metadata, ...updates };
-      localStorage.setItem(cacheKey, JSON.stringify(parsed));
-    } catch (error) {
-      console.warn('[CacheService] Failed to update cache metadata:', error);
-    }
+    const cacheData: CacheData = JSON.parse(data);
+    return cacheData.metadata;
+  } catch (err) {
+    console.warn('[CacheService] Failed to get cache metadata:', err);
+    return null;
   }
 }
 
-async function updateCompletionStats(userId: string, practiceId?: string): Promise<void> {
-  // Update stats without cache invalidation
-  console.log('[CacheService] Updating completion stats:', userId, practiceId);
+/**
+ * Invalidate specific section by resetting its timestamp
+ */
+export function invalidateSection(context: IntelligenceContext, section: CacheSection): void {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    if (!data) return;
 
-  // This is a lightweight update that doesn't require cache invalidation
-  // Stats are tracked separately from guidance
+    const cacheData: CacheData = JSON.parse(data);
+    cacheData.metadata[section].cachedAt = Date.now();
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    console.log(`[CacheService] Invalidated section: ${section}`);
+  } catch (err) {
+    console.warn('[CacheService] Failed to invalidate section:', err);
+  }
+}
+
+/**
+ * Determine which sections need regeneration based on context changes
+ */
+export function shouldRegenerate(context: IntelligenceContext): {
+  shouldRegenerate: boolean;
+  sectionsToRegenerate: CacheSection[];
+  cachedGuidance?: IntelligentGuidance;
+} {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    if (!data) {
+      return {
+        shouldRegenerate: true,
+        sectionsToRegenerate: [
+          'synthesis',
+          'wizard_recommendations',
+          'practice_recommendations',
+          'reasoning',
+          'stack_balance',
+        ],
+      };
+    }
+
+    const cacheData: CacheData = JSON.parse(data);
+    const now = Date.now();
+    const sectionsToRegenerate: CacheSection[] = [];
+
+    // Check if overall cache expired
+    if (now - cacheData.metadata.lastUpdate > CACHE_DURATION_MS) {
+      return {
+        shouldRegenerate: true,
+        sectionsToRegenerate: [
+          'synthesis',
+          'wizard_recommendations',
+          'practice_recommendations',
+          'reasoning',
+          'stack_balance',
+        ],
+      };
+    }
+
+    // Check if insights changed (triggers synthesis and reasoning regeneration)
+    const currentHash = generateInsightHashFromContext(context);
+    if (currentHash !== cacheData.metadata.insightHash) {
+      sectionsToRegenerate.push('synthesis', 'reasoning');
+    }
+
+    // Check if practice stack changed (triggers practice recommendations)
+    // Compare practice IDs as proxy for stack changes
+    const cachedPracticeIds = (cacheData.guidance.recommendations.practiceChanges?.add || [])
+      .map(p => p.practice.id)
+      .sort();
+    const currentPracticeIds = context.currentPracticeStack
+      .map(p => p.id)
+      .sort();
+
+    if (JSON.stringify(cachedPracticeIds) !== JSON.stringify(currentPracticeIds)) {
+      if (!sectionsToRegenerate.includes('practice_recommendations')) {
+        sectionsToRegenerate.push('practice_recommendations');
+      }
+    }
+
+    // Check individual section expiration (24h per section)
+    const checkSectionAge = (section: CacheSection) => {
+      const age = now - cacheData.metadata[section].cachedAt;
+      return age > CACHE_DURATION_MS;
+    };
+
+    if (checkSectionAge('synthesis') && !sectionsToRegenerate.includes('synthesis')) {
+      sectionsToRegenerate.push('synthesis');
+    }
+    if (checkSectionAge('wizard_recommendations') && !sectionsToRegenerate.includes('wizard_recommendations')) {
+      sectionsToRegenerate.push('wizard_recommendations');
+    }
+    if (checkSectionAge('practice_recommendations') && !sectionsToRegenerate.includes('practice_recommendations')) {
+      sectionsToRegenerate.push('practice_recommendations');
+    }
+    if (checkSectionAge('reasoning') && !sectionsToRegenerate.includes('reasoning')) {
+      sectionsToRegenerate.push('reasoning');
+    }
+    if (checkSectionAge('stack_balance') && !sectionsToRegenerate.includes('stack_balance')) {
+      sectionsToRegenerate.push('stack_balance');
+    }
+
+    return {
+      shouldRegenerate: sectionsToRegenerate.length > 0,
+      sectionsToRegenerate,
+      cachedGuidance: sectionsToRegenerate.length === 0 ? cacheData.guidance : undefined,
+    };
+  } catch (err) {
+    console.warn('[CacheService] Failed to check regeneration status:', err);
+    return {
+      shouldRegenerate: true,
+      sectionsToRegenerate: [
+        'synthesis',
+        'wizard_recommendations',
+        'practice_recommendations',
+        'reasoning',
+        'stack_balance',
+      ],
+    };
+  }
+}
+
+/**
+ * Update specific sections in cache without full regeneration
+ */
+export function updateCachedSections(
+  context: IntelligenceContext,
+  updates: Partial<Record<CacheSection, any>>
+): void {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    if (!data) {
+      console.warn('[CacheService] No cache to update');
+      return;
+    }
+
+    const cacheData: CacheData = JSON.parse(data);
+    const now = Date.now();
+
+    // Update guidance sections
+    if (updates.synthesis) {
+      cacheData.guidance.synthesis = updates.synthesis;
+      cacheData.metadata.synthesis.cachedAt = now;
+    }
+
+    if (updates.wizard_recommendations) {
+      cacheData.guidance.recommendations.nextWizard = updates.wizard_recommendations;
+      cacheData.metadata.wizard_recommendations.cachedAt = now;
+    }
+
+    if (updates.practice_recommendations) {
+      cacheData.guidance.recommendations.practiceChanges = updates.practice_recommendations;
+      cacheData.metadata.practice_recommendations.cachedAt = now;
+    }
+
+    if (updates.reasoning) {
+      cacheData.guidance.reasoning = updates.reasoning;
+      cacheData.metadata.reasoning.cachedAt = now;
+    }
+
+    if (updates.stack_balance) {
+      cacheData.guidance.recommendations.stackBalance = updates.stack_balance;
+      cacheData.metadata.stack_balance.cachedAt = now;
+    }
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    console.log('[CacheService] Updated cache sections:', Object.keys(updates));
+  } catch (err) {
+    console.warn('[CacheService] Failed to update cache sections:', err);
+  }
+}
+
+/**
+ * Clear entire cache
+ */
+export function clearCache(): void {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+    console.log('[CacheService] Cache cleared');
+  } catch (err) {
+    console.warn('[CacheService] Failed to clear cache:', err);
+  }
 }
 
 /**
@@ -117,6 +317,6 @@ export function getCacheAge(guidance: IntelligentGuidance): number {
 /**
  * Check if cache is fresh enough to use
  */
-export function isCacheFresh(guidance: IntelligentGuidance, maxAgeMs: number = 24 * 60 * 60 * 1000): boolean {
+export function isCacheFresh(guidance: IntelligentGuidance, maxAgeMs: number = CACHE_DURATION_MS): boolean {
   return getCacheAge(guidance) < maxAgeMs;
 }
