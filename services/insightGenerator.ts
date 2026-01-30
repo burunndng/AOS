@@ -12,12 +12,12 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import type { IntegratedInsight } from '../types.ts';
-import { generateText } from './aiService.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService.ts';
 import { createInsightLineage } from './synthesisLineageService.ts';
 import type { UserProfile } from '../utils/contextAggregator.ts';
 import { buildToneInstructions } from './tonalShifter.ts';
 import { validateConfidence, calculateConfidenceFromDataVolume } from './confidenceValidator.ts';
+import { WIZARD_INSIGHT_POLICY } from '../constants.ts';
 
 interface InsightGenerationInput {
   wizardType:
@@ -60,6 +60,8 @@ interface InsightGenerationInput {
     sessionsInLastWeek?: number;
     existingInsights?: number;
   };
+  /** Optional context for policy filtering (e.g., 'practice-log' for Jhana Tracker) */
+  policyContext?: string;
 }
 
 interface PracticeRecommendation {
@@ -77,8 +79,10 @@ interface ParsedInsightResponse {
 
 /**
  * Generate a comprehensive insight from any wizard session
- * Uses Grok 4.1 (primary) with AI fallback (Phase 2)
+ * Uses Grok 4.1 (primary) with Qwen 3 30B fallback
  * Incorporates user profile for adaptive recommendations
+ *
+ * Note: userId is passed for potential future audit/analytics use
  */
 export async function generateInsightFromSession(
   input: InsightGenerationInput
@@ -92,9 +96,21 @@ export async function generateInsightFromSession(
     availablePractices,
     userProfile,
     dataContext,
+    policyContext,
   } = input;
 
   try {
+    // Policy check: Does this wizard type allow insight generation?
+    const shouldGenerate = WIZARD_INSIGHT_POLICY.shouldGenerateInsight(wizardType, policyContext);
+    if (!shouldGenerate) {
+      const error = new Error(
+        `POLICY_SKIP: Wizard type "${wizardType}" is not configured to generate insights. ` +
+        `(This wizard is likely a utility or non-interactive tool)`
+      );
+      console.log(`[InsightGenerator] ${error.message}`);
+      throw error;
+    }
+
     console.log(`[InsightGenerator] Generating insight for ${wizardType}: ${sessionId}`);
 
     // Calculate actual confidence from data volume
@@ -342,7 +358,24 @@ function parseInsightResponse(
   response: string,
   availablePractices: Array<{ id: string; name: string }>
 ): ParsedInsightResponse {
-  const sections = response.split('---');
+  // Validate response format before parsing
+  if (!response || response.trim().length < 10) {
+    console.warn('[InsightGenerator] Response too short or empty for parsing');
+    return {
+      pattern: 'Unable to extract pattern from response',
+      shadowWork: [],
+      nextSteps: []
+    };
+  }
+
+  // Split by --- with validation and recovery
+  const sections = response.split(/\s*-{3,}\s*/).filter(s => s.trim());
+
+  if (sections.length < 3) {
+    console.warn(`[InsightGenerator] Expected 3+ sections, got ${sections.length}. Attempting recovery...`);
+    // Fallback: try to extract by regex patterns instead
+    return parseInsightResponseFallback(response, availablePractices);
+  }
 
   let pattern = 'No pattern detected';
   let shadowWork: PracticeRecommendation[] = [];
@@ -353,6 +386,9 @@ function parseInsightResponse(
     const patternMatch = sections[0].match(/PATTERN:\s*(.+?)(?:\n|$)/i);
     if (patternMatch) {
       pattern = patternMatch[1].trim();
+    } else {
+      // Fallback: use first 100 chars if no explicit pattern
+      pattern = sections[0].substring(0, 100).trim();
     }
   }
 
@@ -365,6 +401,32 @@ function parseInsightResponse(
   if (sections[2]) {
     nextSteps = parsePracticeRecommendations(sections[2], availablePractices);
   }
+
+  return { pattern, shadowWork, nextSteps };
+}
+
+/**
+ * Fallback parser when standard delimiter parsing fails
+ */
+function parseInsightResponseFallback(
+  response: string,
+  availablePractices: Array<{ id: string; name: string }>
+): ParsedInsightResponse {
+  // Extract pattern via regex
+  const patternMatch = response.match(/PATTERN:\s*(.+?)(?:\n\n|$)/is);
+  const pattern = patternMatch ? patternMatch[1].trim().substring(0, 200) : 'Pattern extraction failed';
+
+  // Extract shadow work via regex
+  const shadowWorkMatch = response.match(/SHADOW\s*WORK:\s*([\s\S]*?)(?:NEXT\s*STEPS:|$)/i);
+  const shadowWork = shadowWorkMatch
+    ? parsePracticeRecommendations(shadowWorkMatch[1], availablePractices)
+    : [];
+
+  // Extract next steps via regex
+  const nextStepsMatch = response.match(/NEXT\s*STEPS:\s*([\s\S]*?)$/i);
+  const nextSteps = nextStepsMatch
+    ? parsePracticeRecommendations(nextStepsMatch[1], availablePractices)
+    : [];
 
   return { pattern, shadowWork, nextSteps };
 }
@@ -390,10 +452,20 @@ function parsePracticeRecommendations(
       const microHabit = match[3] ? match[3].trim() : undefined;
 
       // Find matching practice by name
-      const practice = availablePractices.find((p) =>
-        p.name.toLowerCase().includes(practiceName.toLowerCase()) ||
-        practiceName.toLowerCase().includes(p.name.toLowerCase())
+      // Use exact match first, then check for single-word matches
+      let practice = availablePractices.find((p) =>
+        p.name.toLowerCase() === practiceName.toLowerCase()
       );
+
+      // If no exact match, try single word match (more conservative than includes)
+      if (!practice) {
+        const practiceWords = practiceName.toLowerCase().split(/\s+/);
+        practice = availablePractices.find((p) => {
+          const pWords = p.name.toLowerCase().split(/\s+/);
+          // Match if all practice words are in the practice name
+          return practiceWords.every(word => pWords.some(pword => pword === word));
+        });
+      }
 
       if (practice) {
         recommendations.push({
