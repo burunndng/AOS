@@ -18,6 +18,7 @@ import { createInsightLineage } from './synthesisLineageService.ts';
 import type { UserProfile } from '../utils/contextAggregator.ts';
 import { buildToneInstructions } from './tonalShifter.ts';
 import { validateConfidence, calculateConfidenceFromDataVolume } from './confidenceValidator.ts';
+import { WIZARD_INSIGHT_POLICY } from '../constants.ts';
 
 interface InsightGenerationInput {
   wizardType:
@@ -60,6 +61,8 @@ interface InsightGenerationInput {
     sessionsInLastWeek?: number;
     existingInsights?: number;
   };
+  /** Optional context for policy filtering (e.g., 'practice-log' for Jhana Tracker) */
+  policyContext?: string;
 }
 
 interface PracticeRecommendation {
@@ -92,9 +95,21 @@ export async function generateInsightFromSession(
     availablePractices,
     userProfile,
     dataContext,
+    policyContext,
   } = input;
 
   try {
+    // Policy check: Does this wizard type allow insight generation?
+    const shouldGenerate = WIZARD_INSIGHT_POLICY.shouldGenerateInsight(wizardType, policyContext);
+    if (!shouldGenerate) {
+      const error = new Error(
+        `POLICY_SKIP: Wizard type "${wizardType}" is not configured to generate insights. ` +
+        `(This wizard is likely a utility or non-interactive tool)`
+      );
+      console.log(`[InsightGenerator] ${error.message}`);
+      throw error;
+    }
+
     console.log(`[InsightGenerator] Generating insight for ${wizardType}: ${sessionId}`);
 
     // Calculate actual confidence from data volume

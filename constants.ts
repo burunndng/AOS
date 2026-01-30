@@ -2,6 +2,102 @@
 // FIX: Corrected import path for types
 import { PracticesData, ModuleInfo, StarterStacksData, ModuleKey, SomaticPracticeType, PracticeTypeInfo, SomaticPreset, GroundingOption, ZoneDefinition } from './types.ts';
 
+/**
+ * WIZARD INSIGHT POLICY
+ *
+ * Controls which wizards are allowed to generate insights.
+ * Prevents utility/non-interactive wizards from creating noise while
+ * enabling rich analytical data from interactive wizards.
+ */
+export const WIZARD_INSIGHT_POLICY = {
+  /**
+   * Interactive Wizards: Users provide valuable analytical/reflective data
+   * These generate high-quality insights for personal development
+   */
+  interactive: [
+    '3-2-1 Reflection',
+    'IFS Session',
+    'Bias Detective',
+    'Subject-Object Explorer',
+    'Perspective-Shifter',
+    'Polarity Mapper',
+    'Kegan Assessment',
+    'Big Mind Process',
+    'Memory Reconsolidation',
+    'Eight Zones',
+    'Adaptive Cycle Mapper',
+    'Somatic Practice',
+    'Attachment Assessment',
+    'Shadow Journaling',
+    'Immunity to Change',
+    'Schema Detective',
+    'Bioenergetics',
+    'Decision Wizard',
+    'Relational Pattern',
+    'Role Alignment',
+    'Adaptive Cycle Lens',
+    'Context AI Root Cause',
+    'Bias Finder',
+  ] as const,
+
+  /**
+   * Assessment Wizards: Provide structured data, but only some modes
+   * - Jhana Tracker: Only "practice-log" mode (tracks patterns)
+   * - Integral Body Plan: Assessment-based
+   * - Workout Program: Fitness tracking
+   */
+  assessment: [
+    'Jhana Guide',  // Only practice-log mode in the wizard
+    'Integral Body Plan',
+    'Workout Program',
+  ] as const,
+
+  /**
+   * Utility Wizards: Non-analytical, no meaningful personal data
+   * These do NOT generate insights - they're tools, not analysis
+   */
+  utility: [
+    'Export Data',     // Data export tool
+    'Forum Thread',    // Social sharing tool
+    'Meditation Finder', // Quick reference/recommender
+  ] as const,
+
+  /**
+   * Check if a wizard should generate an insight based on policy
+   * @param wizardType The wizard type to check
+   * @param context Optional context (e.g., 'practice-log' for Jhana Tracker)
+   * @returns true if insight should be generated, false if should be skipped
+   */
+  shouldGenerateInsight: (wizardType: string, context?: string): boolean => {
+    // Interactive wizards always generate insights
+    if ((WIZARD_INSIGHT_POLICY.interactive as readonly string[]).includes(wizardType)) {
+      return true;
+    }
+
+    // Assessment wizards with context checks
+    if ((WIZARD_INSIGHT_POLICY.assessment as readonly string[]).includes(wizardType)) {
+      // Jhana Guide only generates insights for practice-log mode
+      if (wizardType === 'Jhana Guide' && context === 'practice-log') {
+        return true;
+      }
+      // Other assessment wizards (Integral Body Plan, Workout Program) generate insights
+      if (wizardType !== 'Jhana Guide') {
+        return true;
+      }
+      return false;
+    }
+
+    // Utility wizards never generate insights
+    if ((WIZARD_INSIGHT_POLICY.utility as readonly string[]).includes(wizardType)) {
+      return false;
+    }
+
+    // Unknown wizard type - default to NO (safer fallback)
+    console.warn(`[WizardInsightPolicy] Unknown wizard type: "${wizardType}" - defaulting to NO insight generation`);
+    return false;
+  },
+} as const;
+
 export const practices: PracticesData = {
     body: [
       {
