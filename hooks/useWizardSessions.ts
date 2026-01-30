@@ -162,10 +162,10 @@ export function useWizardSessions(
   // --- Helper: Insight Refresh ---
   const generateInsightAndRefreshGuidance = useCallback(async (
     input: Parameters<typeof generateInsightFromSession>[0]
-  ): Promise<coreTypes.IntegratedInsight> => {
+  ): Promise<coreTypes.IntegratedInsight | null> => {
     try {
       const insight = await generateInsightFromSession(input);
-      
+
       // Refresh guidance in a transition to avoid blocking UI
       startTransition(() => {
         (async () => {
@@ -183,9 +183,14 @@ export function useWizardSessions(
           }
         })();
       });
-      
+
       return insight;
-    } catch (err) {
+    } catch (err: any) {
+      // Check if this is a policy skip error
+      if (err?.message?.startsWith('POLICY_SKIP')) {
+        console.log('[generateInsightAndRefreshGuidance] Insight generation skipped by policy:', err.message);
+        return null;
+      }
       console.error('[generateInsightAndRefreshGuidance] Error:', err);
       throw err;
     }
