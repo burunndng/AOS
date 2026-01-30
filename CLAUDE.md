@@ -1,6 +1,11 @@
 ```markdown
 # CLAUDE.md — AOS
 
+> **🎯 TASK TRACKING: Use `beads` for all task management** (`.beads/` directory exists)
+> - `bd create --title="..." --type=feature --priority=2` to start work
+> - `bd close <id>` when complete
+> - `bd sync` at end of session
+>
 > Delegate specialized tasks to agents in `.claude/agents/`. Update `STATUS.md` after every session.
 
 
