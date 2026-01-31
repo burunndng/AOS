@@ -162,9 +162,11 @@ export async function searchSimilarChunks(
     // 2. Search ILP documentation (public, always available)
     console.log('[RAG Vector] 🔍 Searching ILP documentation...');
     try {
-      const { data, error } = await (supabase as any).rpc('match_documents', {
+      const { data, error } = await (supabase as any).rpc('search_document_chunks', {
         query_embedding: queryEmbedding,
+        match_threshold: similarityThreshold,
         match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
+        user_id_filter: null, // Search all ILP docs (no user filter)
       });
 
       if (error) {
