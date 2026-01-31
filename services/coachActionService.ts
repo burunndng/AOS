@@ -205,66 +205,102 @@ export function extractWizardId(message: string): string | null {
 }
 
 /**
- * Map common tab names to tab IDs
- * Valid tab IDs: 'home', 'learning', 'journal', 'settings', 'sensemaking-lab'
+ * Map common tab/menu names to actual navigation IDs
+ * Based on the actual navigation structure in NavSidebar.tsx
  *
  * IMPORTANT: Longest phrases FIRST to prevent substring matching errors.
  * Example: 'practice stack' must come before 'stack' to match correctly.
  * (Credit: Gemini Code Assist PR #701 review)
  */
 const TAB_ID_MAP: Record<string, string> = {
-  // Home / Dashboard
-  'homepage': 'home',
-  'dashboard': 'home',
-  'home': 'home',
+  // DASHBOARD
+  'homepage': 'dashboard',
+  'dashboard': 'dashboard',
+  'home': 'dashboard',
 
-  // Learning (where Mind/Body/Spirit/Shadow tools live)
-  // Longest phrases FIRST to prevent partial matching errors
-  'practice stack': 'learning',
-  'browse practices': 'learning',
-  'practice library': 'learning',
-  'my stack': 'learning',
-  'library': 'learning',
-  'learning': 'learning',
-  'discover': 'learning',
-  'browse': 'learning',
-  'stack': 'learning',
-  'learn': 'learning',
-
-  // Learning subpages (Specific tools navigate to learning tab)
-  'shadow tools': 'learning',
-  'shadow work': 'learning',
-  'spirit tools': 'learning',
-  'body tools': 'learning',
-  'mind tools': 'learning',
-  'cognitive': 'learning',
-  'spiritual': 'learning',
-  'somatic': 'learning',
-  'shadow': 'learning',
-  'spirit': 'learning',
-  'body': 'learning',
-  'mind': 'learning',
-
-  // Tracker (if it exists under learning)
-  'consistency': 'learning',
-  'completion': 'learning',
-  'streaks': 'learning',
-  'tracker': 'learning',
-  'streak': 'learning',
-  'track': 'learning',
-
-  // Other
-  'integrated insights': 'journal',
-  'sensemaking lab': 'sensemaking-lab',
-  'sense making': 'sensemaking-lab',
-  'sensemaking': 'sensemaking-lab',
-  'onboarding': 'journey',
-  'insights': 'journal',
+  // START HERE GROUP
+  'the journey': 'journey',
   'journey': 'journey',
-  'journal': 'journal',
-  'settings': 'settings',
+  'ilp graph quiz': 'quiz',
+  'graph quiz': 'quiz',
   'quiz': 'quiz',
-  'test': 'quiz',
+  'tool guide': 'tool-guide',
+
+  // PRACTICE GROUP
+  'my stack': 'stack',
+  'practice stack': 'stack',
+  'stack': 'stack',
+  'daily tracker': 'tracker',
+  'tracker': 'tracker',
+  'streaks': 'streaks',
+  'streak': 'streaks',
+  'browse practices': 'browse',
+  'practice library': 'browse',
+  'browse': 'browse',
+  'library': 'browse',
+
+  // TOOLKITS GROUP
+  'mind tools': 'mind-tools',
+  'mind tool': 'mind-tools',
+  'mind': 'mind-tools',
+  'cognitive': 'mind-tools',
+
+  'body tools': 'body-tools',
+  'body tool': 'body-tools',
+  'body': 'body-tools',
+  'somatic': 'body-tools',
+  'workout': 'body-tools',
+
+  'spirit tools': 'spirit-tools',
+  'spirit tool': 'spirit-tools',
+  'spirit': 'spirit-tools',
+  'spiritual': 'spirit-tools',
+
+  'shadow tools': 'shadow-tools',
+  'shadow tool': 'shadow-tools',
+  'shadow work': 'shadow-tools',
+  'shadow': 'shadow-tools',
+
+  'sensemaking lab': 'sensemaking-lab',
+  'sensemaking': 'sensemaking-lab',
+  'sense making': 'sensemaking-lab',
+
+  // INSIGHTS & ANALYSIS GROUP
+  'aqal report': 'aqal',
+  'aqal': 'aqal',
+
+  'my insights': 'my-insights',
+  'insights': 'my-insights',
+
+  'recommendations': 'recommendations',
+
+  'community forum': 'forum',
+  'forum': 'forum',
+
+  'print report': 'print-report',
+  'report': 'print-report',
+
+  // THEORY & KNOWLEDGE GROUP
+  'framework encyclopedia': 'framework-encyclopedia',
+  'encyclopedia': 'framework-encyclopedia',
+
+  'integral theory': 'integral-theory',
+  'theory': 'integral-theory',
+
+  'aqal explorer': 'aqal-learning',
+  'aqal learning': 'aqal-learning',
+
+  'integral history': 'integral-history',
+  'history': 'integral-history',
+
+  'metamodern bridge': 'metamodern-bridge',
+  'metamodern': 'metamodern-bridge',
+
+  'practice ecology': 'practice-ecology',
+  'ecology': 'practice-ecology',
+
+  // RESOURCES GROUP
+  'outro': 'outro',
 };
 
 
