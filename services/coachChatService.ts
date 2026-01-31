@@ -1,7 +1,7 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: DeepSeek v3.2 (Thinking Mode enabled)
+ * Primary Model: DeepSeek v3.2 (standard, no thinking mode)
  * Fallback Model: Grok-4.1-fast
  */
 
@@ -460,7 +460,7 @@ export async function generateCoachResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'deepseek/deepseek-v3.2-exp';
+    const primaryModel = 'deepseek/deepseek-v3.2';
     const fallbackConfig = getFallbackModel(primaryModel);
 
     try {

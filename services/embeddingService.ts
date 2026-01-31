@@ -1,7 +1,7 @@
 /**
  * Embedding Service
  *
- * Generates vector embeddings for text using OpenAI API
+ * Generates vector embeddings for text using Qwen via OpenRouter
  * Used for RAG (Retrieval-Augmented Generation) with AI Coach
  *
  * Flow:
@@ -11,9 +11,9 @@
  * 4. Send chunks to LLM for context-aware response
  */
 
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
-const OPENAI_API_URL = 'https://api.openai.com/v1/embeddings';
-const EMBEDDING_MODEL = 'text-embedding-3-small'; // 1536 dimensions, $0.02/1M tokens
+const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY;
+const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/embeddings';
+const EMBEDDING_MODEL = 'qwen/qwen3-embedding-8b'; // High-quality, cost-effective embeddings
 
 // Chunk configuration
 const CHUNK_SIZE = 1000; // characters per chunk
@@ -39,32 +39,37 @@ export interface ChunkWithEmbedding {
  */
 export async function generateEmbedding(text: string): Promise<EmbeddingResult> {
   try {
-    if (!OPENAI_API_KEY) {
+    if (!OPENROUTER_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured. Set VITE_OPENAI_API_KEY in .env',
+        error: 'OpenRouter API key not configured. Set VITE_OPENROUTER_API_KEY in .env',
       };
     }
 
-    const response = await fetch(OPENAI_API_URL, {
+    const response = await fetch(OPENROUTER_API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`,
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: EMBEDDING_MODEL,
-        input: text,
+        input: text.slice(0, 8000), // Limit input size
       }),
     });
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error?.message || 'OpenAI API request failed');
+      throw new Error(error.error?.message || `OpenRouter API request failed (${response.status})`);
     }
 
     const data = await response.json();
-    const embedding = data.data[0].embedding;
+    let embedding = data.data[0].embedding;
+
+    // Qwen generates 4096-dim vectors, truncate to 1536 for Supabase compatibility
+    if (embedding && embedding.length > 1536) {
+      embedding = embedding.slice(0, 1536);
+    }
 
     return {
       success: true,
@@ -176,10 +181,10 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 }
 
 /**
- * Check if OpenAI API key is configured
+ * Check if OpenRouter API key is configured
  */
 export function isConfigured(): boolean {
-  return !!OPENAI_API_KEY;
+  return !!OPENROUTER_API_KEY;
 }
 
 // Export service object
