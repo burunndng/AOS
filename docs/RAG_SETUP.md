@@ -1,200 +1,301 @@
-# RAG Knowledge Base Setup Guide
+# RAG Setup for AI Coach - ILP Documentation
 
-This guide explains how to set up the RAG (Retrieval-Augmented Generation) knowledge base for the AI Coach, allowing it to reference your uploaded documents.
+This document covers the Retrieval-Augmented Generation (RAG) system that enables the AI Coach to reference ILP documentation when answering questions.
 
-## Architecture Overview
+## Architecture
 
 ```
-User uploads document (PDF, TXT, MD)
-  ↓
-Stored in Supabase S3 bucket
-  ↓
-Document split into chunks (1000 chars, 200 overlap)
-  ↓
-Chunks embedded using OpenAI API (text-embedding-3-small)
-  ↓
-Embeddings stored in Supabase pgvector table
-  ↓
-User asks question → Query embedded → Vector search → Top 5 chunks retrieved
-  ↓
-Chunks sent to LLM as context → AI Coach responds with citations
+User Question
+    ↓
+Search Supabase Documents (vector or text)
+    ↓
+Format Top Results for LLM Context
+    ↓
+Send to OpenRouter with ILP Context
+    ↓
+Coach Response (grounded in ILP materials)
 ```
 
-## Prerequisites
+## Database Setup
 
-1. **Supabase Project** with:
-   - S3 Storage enabled
-   - pgvector extension enabled
-   - Storage bucket created: `user-knowledge-base`
+### 1. Create Vector Extension (Already Done)
 
-2. **API Keys**:
-   - Supabase S3 Access Keys (already provided)
-   - OpenAI API key (for embeddings)
-
-## Setup Steps
-
-### 1. Configure Environment Variables
-
-Add to your `.env` file (or `.env.local`):
-
-```bash
-# Supabase S3 (for file storage)
-VITE_SUPABASE_S3_ACCESS_KEY_ID=1497d365d62bec7159103b9f1581f65b
-VITE_SUPABASE_S3_SECRET_ACCESS_KEY=238727f40596e1e36a016cfeaea653356cd815
-VITE_SUPABASE_S3_ENDPOINT=https://vrrfrceogwjgsuddknjw.storage.supabase.co/storage/v1/s3
-VITE_SUPABASE_S3_REGION=eu-west-1
-
-# OpenAI (for generating embeddings)
-VITE_OPENAI_API_KEY=sk-your-openai-api-key-here
+```sql
+create extension if not exists vector;
 ```
 
-### 2. Install Dependencies
+### 2. Create Documents Table (Already Done)
 
-```bash
-npm install
+```sql
+create table documents (
+  id text primary key,
+  content text not null,
+  metadata jsonb default '{}',
+  embedding vector(1536),
+  created_at timestamptz default now()
+);
 ```
 
-This will install:
-- `@aws-sdk/client-s3` - For S3 uploads/downloads
-- (OpenAI client already installed via existing `openai` package)
+### 3. Create Search Function (Already Done)
 
-### 3. Run Database Migration
-
-Apply the migration to create the `user_document_embeddings` table:
-
-**Option A: Supabase CLI**
-```bash
-supabase migration up
+```sql
+create or replace function match_documents(
+  query_embedding vector(1536),
+  match_count int default 5
+) returns table (
+  id text,
+  content text,
+  metadata jsonb,
+  similarity float
+) language sql stable as $
+  select
+    id,
+    content,
+    metadata,
+    1 - (embedding <=> query_embedding) as similarity
+  from documents
+  order by embedding <=> query_embedding
+  limit match_count;
+$;
 ```
 
-**Option B: Supabase Dashboard**
-1. Go to SQL Editor in Supabase Dashboard
-2. Copy contents of `supabase/migrations/20260111_rag_embeddings.sql`
-3. Run the SQL
+## Files Added
 
-### 4. Create Storage Bucket (if not exists)
-
-In Supabase Dashboard → Storage:
-1. Create new bucket: `user-knowledge-base`
-2. Set as **private** (not public)
-3. RLS policies are created by migration (or add manually)
-
-### 5. Test the Setup
-
-```bash
-npm run dev
-```
-
-Navigate to AI Coach → Upload a document → Ask a question about it!
+| File | Purpose |
+|------|---------|
+| `scripts/uploadILPDocs.ts` | Upload ILP JSONL docs to Supabase with embeddings |
+| `scripts/testRAG.ts` | Test RAG search functionality |
+| `src/services/ragService.ts` | RAG service for coach integration |
 
 ## Usage
 
-### Upload a Document
+### Step 1: Set Environment Variables
 
-```typescript
-import { ragStorageService } from './services/ragStorageService';
-import { embeddingService } from './services/embeddingService';
-import { ragVectorService } from './services/ragVectorService';
+Add to `.env`:
 
-// 1. Upload file to S3
-const result = await ragStorageService.uploadFile(file);
-
-// 2. Get file text
-const text = await ragStorageService.getFileText(result.fileName!);
-
-// 3. Process document (chunk + embed)
-const chunks = await embeddingService.processDocument(text, (current, total) => {
-  console.log(`Processing chunk ${current}/${total}`);
-});
-
-// 4. Store embeddings in pgvector
-await ragVectorService.storeDocumentEmbeddings(
-  result.fileName!,
-  result.filePath!,
-  chunks
-);
+```env
+SUPABASE_URL=https://xxxxx.supabase.co
+SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+OPENROUTER_API_KEY=sk-or-v1-xxxxx
 ```
 
-### Query the Knowledge Base
+You can find these in:
+- **Supabase Dashboard** → Project Settings → API keys
+- **OpenRouter** → Settings → API keys
 
-```typescript
-// Search for relevant chunks
-const results = await ragVectorService.searchSimilarChunks(
-  "What are shadow work practices?",
-  5, // top 5 results
-  0.7 // 70% similarity threshold
-);
+### Step 2: Upload Documents
 
-// Build context for LLM
-const context = ragVectorService.buildContextFromResults(results);
-
-// Send to Coach with context
-const response = await sendToCoach(userMessage, context);
+```bash
+npx ts-node scripts/uploadILPDocs.ts
 ```
 
-## Cost Estimates
+Expected output:
 
-### OpenAI Embeddings (text-embedding-3-small)
-- **Price**: $0.02 per 1M tokens (~750k words)
-- **Example**: 100-page book (~50k words) = ~$0.001 (0.1 cents)
-- **Monthly**: 10 books/month = ~$0.01
+```
+Found 29 chunks to upload
 
-### Supabase Storage
-- **Free tier**: 1GB storage
-- **Bandwidth**: Generous free tier
-- **Typical usage**: 100 documents ~10MB
+[1/3] Processing 10 chunks...
+.......... ✓
+[2/3] Processing 10 chunks...
+.......... ✓
+[3/3] Processing 9 chunks...
+......... ✓
 
-### Total Monthly Cost: < $1 for typical usage
+==================================================
+Upload Complete!
+✓ Success: 29
+==================================================
+```
 
-## Security & Privacy
+**This embeds each chunk using OpenRouter and stores them in Supabase.**
 
-- **RLS Policies**: Users can only access their own files/embeddings
-- **Private Bucket**: Files not publicly accessible
-- **Encrypted**: S3 credentials use TLS, data encrypted at rest
-- **No Sharing**: Each user's knowledge base is isolated
+### Step 3: Verify Upload
 
-## Supported File Types
+```bash
+npx ts-node scripts/testRAG.ts "What is the 3-2-1 shadow process?"
+```
 
-Currently supported:
-- `.txt` - Plain text
-- `.md` - Markdown
-- `.pdf` - PDF (requires PDF parser - coming soon)
+Expected output:
 
-Coming soon:
-- `.docx` - Word documents
-- `.html` - Web pages
+```
+RAG Service Test
+============================================================
+
+Checking if documents are loaded...
+✓ Documents found in database
+
+Searching for: "What is the 3-2-1 shadow process?"
+
+✓ Found 3 matching documents:
+
+--- Result 1 (87.3% match) ---
+ID: datalab-output-ilp-welcome-pdf-5
+Section: 3-2-1 Process
+Source: ILP
+Content preview: ## 3-2-1 Process
+
+The 3-2-1 process is a powerful shadow integration technique...
+```
+
+### Step 4: Use in Coach
+
+The RAG service is ready to integrate into the AI Coach:
+
+```typescript
+import { getCoachResponseWithRAG } from '../services/ragService';
+
+// Get response grounded in ILP documentation
+const response = await getCoachResponseWithRAG(userMessage);
+```
+
+## How It Works
+
+### Search (Vector or Text)
+
+1. **Vector Search** (if embeddings exist):
+   - Convert query to embedding via OpenRouter
+   - Find closest vectors in Supabase
+   - Return top N matches by similarity
+
+2. **Fallback: Text Search**:
+   - If vector search fails, use PostgreSQL `ilike`
+   - Find documents containing query terms
+   - Return top N matches
+
+### Context Injection
+
+Top matching documents are formatted and inserted into the LLM system prompt:
+
+```
+Reference Materials
+[1. Introduction]
+Welcome to INTEGRAL PRACTICE™...
+
+[2. 3-2-1 Process]
+The 3-2-1 process is a powerful shadow integration technique...
+
+[3. Shadow Work]
+Shadow work involves bringing unconscious material to consciousness...
+```
+
+### LLM Response
+
+Coach responds with full awareness of ILP materials:
+
+```
+"The 3-2-1 Process is a foundational shadow work technique in ILP.
+It involves three steps: externalizing the disowned quality (1),
+dialoguing with it as separate (2), and then integrating it (3).
+
+This works beautifully for perfectionism patterns..."
+```
+
+## Costs
+
+- **Embeddings**: ~$0.02 per 1M tokens (OpenRouter via OpenAI model)
+- **Search**: Free (local Supabase computation)
+- **Coach Response**: Your standard OpenRouter LLM rate
+
+**For 29 documents**: ~$0.0001 one-time embedding cost
 
 ## Troubleshooting
 
-### "S3 credentials not configured"
-- Check `.env` file has all `VITE_SUPABASE_S3_*` variables
-- Restart dev server after changing `.env`
+### "No relevant reference materials found"
 
-### "OpenAI API key not configured"
-- Add `VITE_OPENAI_API_KEY` to `.env`
-- Get key from https://platform.openai.com/api-keys
+- Check: Are documents uploaded? Run `testRAG.ts`
+- Fix: Run `uploadILPDocs.ts` again
+- Verify: Check Supabase dashboard → documents table
 
-### "Bucket does not exist"
-- Create `user-knowledge-base` bucket in Supabase Dashboard → Storage
-- Ensure it's set to **private**
+### "OpenRouter API error"
 
-### "RLS policy violation"
-- Ensure you're authenticated
-- Check user_id matches in RLS policies
-- Verify migration was applied correctly
+- Check: Is `OPENROUTER_API_KEY` in `.env`?
+- Check: Does key have embedding model access?
+- Fix: Regenerate key from OpenRouter dashboard
+
+### "Supabase connection error"
+
+- Check: Is `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` correct?
+- Check: Is vector extension enabled? (`create extension if not exists vector;`)
+- Fix: Verify credentials in `.env`
+
+### Slow searches
+
+- Expected: First search after boot ~500ms
+- Subsequent: ~100-200ms
+- If slower: Check network, check Supabase health
+
+## Adding More Documents
+
+1. Prepare new JSONL with format:
+```json
+{
+  "id": "unique-id-0",
+  "source": "Document Name",
+  "section": "Section Title",
+  "content": "Content text...",
+  "tokenEstimate": 150
+}
+```
+
+2. Save to `docs/new-docs.jsonl`
+
+3. Update `uploadILPDocs.ts` to read your file
+
+4. Run upload script
+
+## Customization
+
+### Change LLM Model
+
+In `src/services/ragService.ts`:
+
+```typescript
+const response = await callOpenRouterAPI(
+  messages,
+  {
+    model: 'anthropic/claude-3-5-sonnet', // Change this
+    // ...
+  }
+);
+```
+
+### Change Search Limit
+
+In `src/services/ragService.ts`:
+
+```typescript
+const docs = await searchDocuments(userMessage, 10); // was 5
+```
+
+### Change Prompt Style
+
+In `src/services/ragService.ts`:
+
+```typescript
+const systemPrompt = `
+  // Your custom prompt here
+`;
+```
+
+## Performance Notes
+
+- **Search latency**: 100-500ms depending on Supabase load
+- **Embedding latency**: 500-2000ms via OpenRouter (API call)
+- **Total request time**: ~1-2 seconds for full coach response
+
+For faster searches, pre-compute embeddings during upload and cache locally.
+
+## Privacy & Security
+
+- Documents stored in Supabase (encrypted at rest)
+- Embeddings are numerical, not readable
+- Service key should NOT be exposed in frontend
+- Consider RLS policies for multi-user setup
 
 ## Next Steps
 
-- [ ] Add UI for uploading documents in AnimatedMerkabaCoach
-- [ ] Integrate RAG search into coachChatService
-- [ ] Add file management UI (list, delete files)
-- [ ] Add PDF parsing support
-- [ ] Add progress indicators for large uploads
-- [ ] Add cost tracking UI
-
-## References
-
-- [Supabase Storage S3 Docs](https://supabase.com/docs/guides/storage/s3/authentication)
-- [pgvector Documentation](https://github.com/pgvector/pgvector)
-- [OpenAI Embeddings Guide](https://platform.openai.com/docs/guides/embeddings)
-- [RAG Best Practices](https://www.pinecone.io/learn/retrieval-augmented-generation/)
+1. ✅ Upload documents
+2. ✅ Test with `testRAG.ts`
+3. [ ] Integrate into AI Coach component
+4. [ ] Monitor search quality, refine queries if needed
+5. [ ] Add more documentation as needed
