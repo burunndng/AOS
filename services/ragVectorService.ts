@@ -107,15 +107,25 @@ export async function searchSimilarChunks(
 
     // Generate embedding for the query
     if (!embeddingService.isConfigured()) {
-      console.warn('[RAG Vector] Embedding service not configured - VITE_OPENROUTER_API_KEY missing');
+      console.warn('[RAG Vector] ⚠️ Embedding service NOT configured - VITE_OPENROUTER_API_KEY is missing from .env');
+      console.warn('[RAG Vector] Coach will respond without knowledge base context');
       return []; // Return empty results instead of throwing
     }
 
+    console.log('[RAG Vector] 🔍 Generating embedding for query:', query.substring(0, 50) + '...');
     const embeddingResult = await embeddingService.generateEmbedding(query);
-    if (!embeddingResult.success || !embeddingResult.embedding) {
-      console.error('[RAG Vector] Embedding generation failed:', embeddingResult.error);
+
+    if (!embeddingResult.success) {
+      console.error('[RAG Vector] ❌ Embedding generation FAILED:', embeddingResult.error);
       throw new Error(embeddingResult.error || 'Failed to generate query embedding');
     }
+
+    if (!embeddingResult.embedding) {
+      console.error('[RAG Vector] ❌ Embedding returned null/undefined');
+      throw new Error('Embedding returned null');
+    }
+
+    console.log('[RAG Vector] ✅ Embedding generated successfully (' + embeddingResult.embedding.length + ' dimensions)');
 
     const queryEmbedding = embeddingResult.embedding;
     let results: SearchResult[] = [];
@@ -150,13 +160,20 @@ export async function searchSimilarChunks(
     }
 
     // 2. Search ILP documentation (public, always available)
+    console.log('[RAG Vector] 🔍 Searching ILP documentation...');
     try {
       const { data, error } = await (supabase as any).rpc('match_documents', {
         query_embedding: queryEmbedding,
         match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
       });
 
-      if (!error && data && data.length > 0) {
+      if (error) {
+        console.error('[RAG Vector] ❌ ILP RPC call failed:', error.message || error);
+      } else if (!data) {
+        console.warn('[RAG Vector] ⚠️ ILP RPC returned null data');
+      } else if (data.length === 0) {
+        console.log('[RAG Vector] ℹ️ No ILP documents found (threshold may be too strict)');
+      } else {
         const ilpResults: SearchResult[] = data.map((row: any) => ({
           content: row.content,
           fileName: row.metadata?.source || 'ILP Docs',
@@ -164,12 +181,10 @@ export async function searchSimilarChunks(
           similarity: row.similarity,
         }));
         results.push(...ilpResults);
-        console.log(`[RAG Vector] Found ${ilpResults.length} ILP documentation chunks`);
-      } else if (error) {
-        console.warn('[RAG Vector] ILP search failed:', error);
+        console.log(`[RAG Vector] ✅ Found ${ilpResults.length} ILP documentation chunks with similarities:`, data.map((r: any) => `${(r.similarity * 100).toFixed(0)}%`).join(', '));
       }
     } catch (error) {
-      console.warn('[RAG Vector] ILP search error:', error);
+      console.error('[RAG Vector] ❌ ILP search error:', error instanceof Error ? error.message : error);
     }
 
     // Filter by threshold and limit
