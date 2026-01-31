@@ -44,10 +44,9 @@ import {
   type SubstitutionCriteria,
 } from './practiceSubstitutionEngine';
 
-const CACHE_KEY = 'intelligentGuidanceCache';
-
-// Configuration constants
+// Configuration constants - all service-level config in one place
 const CONFIG = {
+  CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
   AI_MODEL: 'x-ai/grok-4.1-fast',
   AI_MAX_TOKENS: 3000,
@@ -865,7 +864,7 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
  * Clear cached guidance (useful when user wants fresh analysis)
  */
 export async function clearGuidanceCache(userId: string): Promise<void> {
-  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem(CONFIG.CACHE_KEY);
   try {
     await guidanceDatabaseService.deleteGuidance(userId);
   } catch (err) {
