@@ -24,7 +24,8 @@ export const guidanceDatabaseService = {
       updated_at: new Date().toISOString()
     };
 
-    // Use type assertion since Database types are out of sync with actual schema
+    // Type assertion: Supabase types out of sync (run: supabase gen types typescript --project-id <id>)
+    // TODO: Regenerate types with: supabase gen types typescript --project-id <your-project-id> > services/database.types.ts
     const { error } = await (supabase
       .from('intelligent_guidance') as any)
       .upsert(dbRow, { onConflict: 'user_id,context_hash' });
