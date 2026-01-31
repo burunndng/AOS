@@ -106,9 +106,15 @@ export async function searchSimilarChunks(
     const user = await authService.getCurrentUser();
 
     // Generate embedding for the query
+    if (!embeddingService.isConfigured()) {
+      console.warn('[RAG Vector] Embedding service not configured - VITE_OPENROUTER_API_KEY missing');
+      return []; // Return empty results instead of throwing
+    }
+
     const embeddingResult = await embeddingService.generateEmbedding(query);
     if (!embeddingResult.success || !embeddingResult.embedding) {
-      throw new Error('Failed to generate query embedding');
+      console.error('[RAG Vector] Embedding generation failed:', embeddingResult.error);
+      throw new Error(embeddingResult.error || 'Failed to generate query embedding');
     }
 
     const queryEmbedding = embeddingResult.embedding;

@@ -435,13 +435,16 @@ export async function generateCoachResponse(
           0.6 // Similarity threshold (60%)
         );
 
-        if (searchResults.length > 0) {
+        if (searchResults && searchResults.length > 0) {
           knowledgeBaseContext = ragVectorService.buildContextFromResults(searchResults);
           console.log('[Coach] Found', searchResults.length, 'relevant knowledge chunks from AuraOS platform');
+        } else {
+          console.log('[Coach] No relevant knowledge base chunks found - continuing without RAG context');
         }
       } catch (error) {
         // Don't fail the entire response if RAG fails - just continue without knowledge context
-        console.warn('[Coach] Knowledge base search failed, continuing without RAG context:', error);
+        console.warn('[Coach] Knowledge base search failed:', error instanceof Error ? error.message : String(error));
+        console.log('[Coach] Continuing Coach response without knowledge base context');
       }
     }
 
