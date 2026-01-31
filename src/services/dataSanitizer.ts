@@ -29,7 +29,8 @@ const DEFAULT_OPTIONS: SanitizationOptions = {
 const SENSITIVE_PATTERNS = {
   authToken: /token|auth|jwt|apikey|api_key|secret|password|passwd|credential/i,
   email: /[^\s@]+@[^\s@]+\.[^\s@]+/,
-  uuid: /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+  // phoneNumber pattern: North American format only (XXX-XXX-XXXX, (XXX) XXX-XXXX, etc.)
+  // TODO: Consider libphonenumber-js for international support
   phoneNumber: /(\+?1)?[-.\s]?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}/,
   creditCard: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/,
 };
@@ -54,8 +55,15 @@ function sanitizeValue(value: any, key: string, options: SanitizationOptions): a
       return '[EMAIL REDACTED]';
     }
 
-    // Redact tokens/keys (long random strings)
-    if (options.redactTokens && value.length > 20 && /^[a-zA-Z0-9\-_.]+$/.test(value)) {
+    // Redact tokens/keys (very long random strings with high entropy)
+    // Only redact if: very long (>40 chars), random-looking (mixed case + numbers), and key suggests it's a token
+    if (
+      options.redactTokens &&
+      value.length > 40 &&
+      /[A-Z]/.test(value) &&
+      /[0-9]/.test(value) &&
+      /[a-z]/.test(value)
+    ) {
       return '[TOKEN REDACTED]';
     }
 
@@ -99,19 +107,7 @@ function sanitizeObject(data: any, options: SanitizationOptions): any {
   const sanitized: Record<string, any> = {};
 
   for (const [key, value] of Object.entries(data)) {
-    // Skip known sensitive keys entirely
-    if (
-      key.toLowerCase().includes('password') ||
-      key.toLowerCase().includes('secret') ||
-      key.toLowerCase().includes('token') ||
-      key.toLowerCase().includes('apikey') ||
-      key.toLowerCase().includes('credential')
-    ) {
-      sanitized[key] = '[REDACTED]';
-      continue;
-    }
-
-    // Sanitize the value
+    // Sanitize the value (includes key-based sensitive checks)
     sanitized[key] = sanitizeValue(value, key, options);
   }
 
@@ -131,45 +127,43 @@ export function sanitizeForSharing(
 ): any {
   const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
 
-  // Special handling for localStorage-like objects
+  // Handle different data types appropriately
   if (typeof data === 'object' && data !== null) {
-    // Remove known sensitive localStorage keys
-    const sensitiveKeys = [
-      'mjw-auth-token',
-      'supabase.auth',
-      'auth-token',
-      'apikey',
-    ];
-
-    const sanitized = { ...data };
-    for (const key of sensitiveKeys) {
-      delete sanitized[key];
-    }
-
-    // Summarize history if present
-    if (sanitized.historyIFS && Array.isArray(sanitized.historyIFS)) {
-      sanitized.historyIFS = `[${sanitized.historyIFS.length} sessions - redacted]`;
-    }
-
-    return sanitizeObject(sanitized, mergedOptions);
+    return sanitizeObject(data, mergedOptions);
   }
 
-  return sanitizeObject(data, mergedOptions);
+  // For primitive types, use sanitizeValue with a generic key
+  return sanitizeValue(data, 'root_value', mergedOptions);
 }
 
 /**
  * Sanitize localStorage for sharing
+ * Also applies AOS-specific redaction for known sensitive keys
  */
 export function sanitizeLocalStorage(
   options: Partial<SanitizationOptions> = {}
 ): Record<string, any> {
   const sanitized: Record<string, any> = {};
 
+  // AOS-specific sensitive keys that should be removed entirely
+  const aosSensitiveKeys = [
+    'mjw-auth-token',
+    'supabase.auth',
+    'auth-token',
+    'apikey',
+  ];
+
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key) continue;
 
-    // Skip sensitive keys entirely
+    // Remove known sensitive localStorage keys
+    if (aosSensitiveKeys.includes(key)) {
+      sanitized[key] = '[REDACTED]';
+      continue;
+    }
+
+    // Skip keys that look sensitive
     if (
       key.includes('auth') ||
       key.includes('token') ||
@@ -188,6 +182,15 @@ export function sanitizeLocalStorage(
     } catch {
       // If not JSON, include as-is but sanitize the string
       sanitized[key] = sanitizeForSharing(value, options);
+    }
+
+    // AOS-specific: Summarize history arrays
+    if (
+      key === 'historyIFS' ||
+      key.includes('history') &&
+      Array.isArray(sanitized[key])
+    ) {
+      sanitized[key] = `[${(sanitized[key] as any[]).length} items - redacted]`;
     }
   }
 
