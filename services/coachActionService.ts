@@ -207,55 +207,64 @@ export function extractWizardId(message: string): string | null {
 /**
  * Map common tab names to tab IDs
  * Valid tab IDs: 'home', 'learning', 'journal', 'settings', 'sensemaking-lab'
+ *
+ * IMPORTANT: Longest phrases FIRST to prevent substring matching errors.
+ * Example: 'practice stack' must come before 'stack' to match correctly.
+ * (Credit: Gemini Code Assist PR #701 review)
  */
 const TAB_ID_MAP: Record<string, string> = {
   // Home / Dashboard
+  'homepage': 'home',
   'dashboard': 'home',
   'home': 'home',
-  'homepage': 'home',
 
   // Learning (where Mind/Body/Spirit/Shadow tools live)
-  'learning': 'learning',
-  'learn': 'learning',
-  'stack': 'learning',
-  'my stack': 'learning',
+  // Longest phrases FIRST to prevent partial matching errors
   'practice stack': 'learning',
-  'browse': 'learning',
   'browse practices': 'learning',
-  'discover': 'learning',
   'practice library': 'learning',
+  'my stack': 'learning',
   'library': 'learning',
+  'learning': 'learning',
+  'discover': 'learning',
+  'browse': 'learning',
+  'stack': 'learning',
+  'learn': 'learning',
 
-  // Learning subpages (will navigate to learning tab)
-  'mind tools': 'learning',
-  'mind': 'learning',
-  'cognitive': 'learning',
+  // Learning subpages (Specific tools navigate to learning tab)
   'shadow tools': 'learning',
-  'shadow': 'learning',
   'shadow work': 'learning',
-  'body tools': 'learning',
-  'body': 'learning',
-  'somatic': 'learning',
   'spirit tools': 'learning',
-  'spirit': 'learning',
+  'body tools': 'learning',
+  'mind tools': 'learning',
+  'cognitive': 'learning',
   'spiritual': 'learning',
+  'somatic': 'learning',
+  'shadow': 'learning',
+  'spirit': 'learning',
+  'body': 'learning',
+  'mind': 'learning',
 
   // Tracker (if it exists under learning)
-  'tracker': 'learning',
-  'track': 'learning',
+  'consistency': 'learning',
   'completion': 'learning',
   'streaks': 'learning',
+  'tracker': 'learning',
   'streak': 'learning',
-  'consistency': 'learning',
+  'track': 'learning',
 
   // Other
-  'journal': 'journal',
-  'insights': 'journal',
   'integrated insights': 'journal',
-  'sensemaking': 'sensemaking-lab',
   'sensemaking lab': 'sensemaking-lab',
   'sense making': 'sensemaking-lab',
+  'sensemaking': 'sensemaking-lab',
+  'onboarding': 'journey',
+  'insights': 'journal',
+  'journey': 'journey',
+  'journal': 'journal',
   'settings': 'settings',
+  'quiz': 'quiz',
+  'test': 'quiz',
 };
 
 
