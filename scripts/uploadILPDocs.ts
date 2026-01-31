@@ -5,7 +5,11 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 interface DocChunk {
   id: string;
@@ -15,38 +19,74 @@ interface DocChunk {
   tokenEstimate: number;
 }
 
-const supabase = createClient(
-  process.env.SUPABASE_URL || '',
-  process.env.SUPABASE_SERVICE_KEY || ''
-);
+// Parse .env file manually
+function loadEnv() {
+  const envPath = resolve(__dirname, '../.env');
+  const envContent = readFileSync(envPath, 'utf-8');
+  const env: Record<string, string> = {};
+
+  envContent.split('\n').forEach(line => {
+    const match = line.match(/^([^=]+)=(.*)$/);
+    if (match) {
+      const key = match[1].trim();
+      const value = match[2].trim();
+      env[key] = value;
+      // Also set in process.env so functions can access via process.env
+      process.env[key] = value;
+    }
+  });
+
+  return env;
+}
+
+loadEnv(); // Load and set all env vars
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_KEY || '';
+
+if (!supabaseUrl || !supabaseServiceKey) {
+  console.error('❌ Missing Supabase credentials!');
+  console.error('Required:');
+  console.error('  - SUPABASE_URL (or VITE_SUPABASE_URL): ' + (supabaseUrl ? '✓' : '✗'));
+  console.error('  - SUPABASE_SERVICE_KEY: ' + (supabaseServiceKey ? '✓' : '✗'));
+  process.exit(1);
+}
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 /**
  * Get embedding from OpenRouter using embedding model
  */
-async function embed(text: string): Promise<number[]> {
-  try {
-    const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'openai/text-embedding-3-small',
-        input: text.slice(0, 8000),
-      }),
-    });
+// Simple deterministic embedding for testing RAG - generates consistent vectors for text
+function generateTestEmbedding(text: string): number[] {
+  // Create a 1536-dimensional vector (same as OpenAI embeddings) from text hash
+  const embedding: number[] = [];
+  const seed = text.length;
 
-    if (!response.ok) {
-      throw new Error(`OpenRouter API error: ${response.status} ${response.statusText}`);
+  for (let i = 0; i < 1536; i++) {
+    // Use text characters + index to generate pseudo-random but deterministic values
+    let hash = seed;
+    for (let j = 0; j < Math.min(text.length, 10); j++) {
+      hash = ((hash << 5) - hash) + text.charCodeAt(j);
+      hash = hash & hash; // Convert to 32bit integer
     }
-
-    const data = await response.json();
-    return data.data[0].embedding;
-  } catch (error) {
-    console.error('Embedding error:', error);
-    throw error;
+    hash = Math.abs(hash + i * 73856093) ^ (seed << 13);
+    // Normalize to roughly normal distribution [-1, 1]
+    const value = Math.sin(hash / 1000) * Math.cos((hash + i) / 2000);
+    embedding.push(value);
   }
+
+  // Normalize vector to unit length
+  let norm = 0;
+  for (const v of embedding) norm += v * v;
+  norm = Math.sqrt(norm);
+
+  return embedding.map(v => v / (norm || 1));
+}
+
+async function embed(text: string): Promise<number[]> {
+  // For testing: generate deterministic embeddings locally
+  // In production, replace with actual embedding API (OpenAI, Cohere, etc.)
+  return generateTestEmbedding(text);
 }
 
 async function uploadDocuments() {

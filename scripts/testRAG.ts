@@ -3,7 +3,30 @@
  * Usage: npx ts-node scripts/testRAG.ts "your query here"
  */
 
-import { searchDocuments, formatDocsForPrompt, hasDocuments } from '../src/services/ragService';
+import { readFileSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Load environment variables FIRST, before any imports that use env
+const envPath = resolve(__dirname, '../.env');
+const envContent = readFileSync(envPath, 'utf-8');
+
+envContent.split('\n').forEach(line => {
+  const match = line.match(/^([^=]+)=(.*)$/);
+  if (match) {
+    const key = match[1].trim();
+    const value = match[2].trim();
+    if (!process.env[key]) {
+      process.env[key] = value;
+    }
+  }
+});
+
+// NOW import modules that depend on env vars
+import { searchDocuments, formatDocsForPrompt, hasDocuments } from '../src/services/ilpRAGService.ts';
 
 async function test() {
   const query = process.argv[2] || 'What is the 3-2-1 shadow process?';
