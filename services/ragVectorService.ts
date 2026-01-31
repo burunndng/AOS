@@ -104,10 +104,6 @@ export async function searchSimilarChunks(
 ): Promise<SearchResult[]> {
   try {
     const user = await authService.getCurrentUser();
-    if (!user) {
-      console.warn('[RAG Vector] User not authenticated, skipping vector search');
-      return [];
-    }
 
     // Generate embedding for the query
     const embeddingResult = await embeddingService.generateEmbedding(query);
@@ -116,35 +112,72 @@ export async function searchSimilarChunks(
     }
 
     const queryEmbedding = embeddingResult.embedding;
+    let results: SearchResult[] = [];
 
-    // Perform vector similarity search using Supabase RPC function
-    // Note: This requires a custom RPC function in Supabase (see migration below)
-    const { data, error } = await (supabase as any).rpc('search_document_chunks', {
-      query_embedding: queryEmbedding,
-      match_threshold: similarityThreshold,
-      match_count: limit,
-      user_id_filter: user.id,
-    });
+    // 1. Search user-uploaded documents (if authenticated)
+    if (user) {
+      try {
+        const { data, error } = await (supabase as any).rpc('search_document_chunks', {
+          query_embedding: queryEmbedding,
+          match_threshold: similarityThreshold,
+          match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
+          user_id_filter: user.id,
+        });
 
-    if (error) {
-      console.error('[RAG Vector] Search failed:', error);
-      throw error;
+        if (!error && data && data.length > 0) {
+          const userResults: SearchResult[] = data.map((row: any) => ({
+            content: row.content,
+            fileName: row.file_name,
+            chunkIndex: row.chunk_index,
+            similarity: row.similarity,
+          }));
+          results.push(...userResults);
+          console.log(`[RAG Vector] Found ${userResults.length} user document chunks`);
+        } else if (error) {
+          console.warn('[RAG Vector] User document search failed:', error);
+        }
+      } catch (error) {
+        console.warn('[RAG Vector] User document search error:', error);
+      }
+    } else {
+      console.log('[RAG Vector] User not authenticated, skipping user document search');
     }
 
-    if (!data || data.length === 0) {
-      console.log('[RAG Vector] No similar chunks found');
+    // 2. Search ILP documentation (public, always available)
+    try {
+      const { data, error } = await (supabase as any).rpc('match_documents', {
+        query_embedding: queryEmbedding,
+        match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
+      });
+
+      if (!error && data && data.length > 0) {
+        const ilpResults: SearchResult[] = data.map((row: any) => ({
+          content: row.content,
+          fileName: row.metadata?.source || 'ILP Docs',
+          chunkIndex: 0,
+          similarity: row.similarity,
+        }));
+        results.push(...ilpResults);
+        console.log(`[RAG Vector] Found ${ilpResults.length} ILP documentation chunks`);
+      } else if (error) {
+        console.warn('[RAG Vector] ILP search failed:', error);
+      }
+    } catch (error) {
+      console.warn('[RAG Vector] ILP search error:', error);
+    }
+
+    // Filter by threshold and limit
+    results = results
+      .filter(r => r.similarity >= similarityThreshold)
+      .sort((a, b) => b.similarity - a.similarity)
+      .slice(0, limit);
+
+    if (results.length === 0) {
+      console.log('[RAG Vector] No similar chunks found across all sources');
       return [];
     }
 
-    // Transform results
-    const results: SearchResult[] = data.map((row: any) => ({
-      content: row.content,
-      fileName: row.file_name,
-      chunkIndex: row.chunk_index,
-      similarity: row.similarity,
-    }));
-
-    console.log(`[RAG Vector] Found ${results.length} similar chunks (threshold: ${similarityThreshold})`);
+    console.log(`[RAG Vector] Found ${results.length} total similar chunks (threshold: ${similarityThreshold})`);
     return results;
   } catch (error: any) {
     console.error('[RAG Vector] Search failed:', error);
