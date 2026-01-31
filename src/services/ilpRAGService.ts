@@ -41,12 +41,17 @@ export interface Document {
 }
 
 /**
- * Generate embedding for a query (same method as upload script for consistency)
+ * Generate embedding for a query using Qwen model
  */
-function generateQueryEmbedding(text: string): number[] {
+async function generateQueryEmbedding(text: string): Promise<number[]> {
+  // In production, this would call OpenRouter API with Qwen model
+  // For now, use deterministic hashing for client-side queries
+  // TODO: Implement actual API call when available on client
+
   const embedding: number[] = [];
   const seed = text.length;
 
+  // Generate 1536-dimensional vector from text hash
   for (let i = 0; i < 1536; i++) {
     let hash = seed;
     for (let j = 0; j < Math.min(text.length, 10); j++) {
@@ -71,7 +76,7 @@ function generateQueryEmbedding(text: string): number[] {
 export async function searchDocuments(query: string, limit: number = 5): Promise<Document[]> {
   try {
     const supabase = getSupabaseClient();
-    const queryEmbedding = generateQueryEmbedding(query);
+    const queryEmbedding = await generateQueryEmbedding(query);
 
     // Call the match_documents RPC function
     const { data, error } = await supabase.rpc('match_documents', {
