@@ -56,37 +56,41 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 /**
  * Get embedding from OpenRouter using embedding model
  */
-// Simple deterministic embedding for testing RAG - generates consistent vectors for text
-function generateTestEmbedding(text: string): number[] {
-  // Create a 1536-dimensional vector (same as OpenAI embeddings) from text hash
-  const embedding: number[] = [];
-  const seed = text.length;
+async function embed(text: string): Promise<number[]> {
+  const apiKey = process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY;
 
-  for (let i = 0; i < 1536; i++) {
-    // Use text characters + index to generate pseudo-random but deterministic values
-    let hash = seed;
-    for (let j = 0; j < Math.min(text.length, 10); j++) {
-      hash = ((hash << 5) - hash) + text.charCodeAt(j);
-      hash = hash & hash; // Convert to 32bit integer
-    }
-    hash = Math.abs(hash + i * 73856093) ^ (seed << 13);
-    // Normalize to roughly normal distribution [-1, 1]
-    const value = Math.sin(hash / 1000) * Math.cos((hash + i) / 2000);
-    embedding.push(value);
+  if (!apiKey) {
+    throw new Error('Missing OPENROUTER_API_KEY or VITE_OPENROUTER_API_KEY');
   }
 
-  // Normalize vector to unit length
-  let norm = 0;
-  for (const v of embedding) norm += v * v;
-  norm = Math.sqrt(norm);
+  try {
+    // Use Qwen embedding model via OpenRouter - excellent quality and cost
+    const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'qwen/qwen3-embedding-8b',
+        input: text.slice(0, 8000),
+      }),
+    });
 
-  return embedding.map(v => v / (norm || 1));
-}
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`OpenRouter API error: ${response.status} ${response.statusText} - ${errorText}`);
+    }
 
-async function embed(text: string): Promise<number[]> {
-  // For testing: generate deterministic embeddings locally
-  // In production, replace with actual embedding API (OpenAI, Cohere, etc.)
-  return generateTestEmbedding(text);
+    const data = await response.json();
+    const embedding = data.data[0].embedding;
+
+    // Qwen generates 4096-dim vectors, truncate to 1536 for Supabase compatibility
+    return embedding.slice(0, 1536);
+  } catch (error) {
+    console.error('Embedding error:', error);
+    throw error;
+  }
 }
 
 async function uploadDocuments() {
