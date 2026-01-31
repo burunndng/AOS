@@ -428,6 +428,7 @@ export async function generateCoachResponse(
     // Search AuraOS knowledge base for relevant context (only if not using alternate prompt)
     let knowledgeBaseContext = '';
     if (!useAlternatePrompt) {
+      console.log('[Coach] 📚 Attempting RAG knowledge base search...');
       try {
         const searchResults = await ragVectorService.searchSimilarChunks(
           userMessage,
@@ -437,15 +438,18 @@ export async function generateCoachResponse(
 
         if (searchResults && searchResults.length > 0) {
           knowledgeBaseContext = ragVectorService.buildContextFromResults(searchResults);
-          console.log('[Coach] Found', searchResults.length, 'relevant knowledge chunks from AuraOS platform');
+          console.log('[Coach] ✅ Found', searchResults.length, 'relevant knowledge chunks');
+          console.log('[Coach] 📄 Knowledge chunks:', searchResults.map((r, i) => `${i+1}. ${r.fileName} (${(r.similarity*100).toFixed(0)}%)`).join(', '));
         } else {
-          console.log('[Coach] No relevant knowledge base chunks found - continuing without RAG context');
+          console.log('[Coach] ℹ️ No knowledge base chunks found - responding without RAG context');
         }
       } catch (error) {
         // Don't fail the entire response if RAG fails - just continue without knowledge context
-        console.warn('[Coach] Knowledge base search failed:', error instanceof Error ? error.message : String(error));
-        console.log('[Coach] Continuing Coach response without knowledge base context');
+        console.error('[Coach] ❌ RAG search failed:', error instanceof Error ? error.message : String(error));
+        console.log('[Coach] Continuing without knowledge base context');
       }
+    } else {
+      console.log('[Coach] 🎭 Using alternate prompt (skipping RAG)');
     }
 
     // Build the prompt
