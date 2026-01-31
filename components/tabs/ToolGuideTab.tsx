@@ -133,7 +133,11 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
                       transition={{ delay: idx * 0.05 }}
                       onClick={() => handleToolSelect(tool)}
                       whileHover={{ x: 4 }}
-                      className="text-left p-4 rounded-lg border border-slate-700/50 bg-slate-800/30 hover:bg-slate-800/60 hover:border-slate-600 transition-all group"
+                      className={`text-left p-4 rounded-lg border bg-slate-800/30 hover:bg-slate-800/60 transition-all group ${
+                        tool.id === 'axis'
+                          ? 'border-red-700/40 shadow-[0_0_20px_rgba(108,36,36,0.4)]'
+                          : 'border-slate-700/50 hover:border-slate-600'
+                      }`}
                     >
                       <div className="flex items-start gap-3">
                         <div className="text-slate-400 group-hover:text-slate-300 transition-colors flex-shrink-0 mt-1">
