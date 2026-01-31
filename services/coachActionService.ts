@@ -206,48 +206,58 @@ export function extractWizardId(message: string): string | null {
 
 /**
  * Map common tab names to tab IDs
+ * Valid tab IDs: 'home', 'learning', 'journal', 'settings', 'sensemaking-lab'
  */
 const TAB_ID_MAP: Record<string, string> = {
-  'dashboard': 'dashboard',
-  'home': 'dashboard',
-  'stack': 'stack',
-  'my stack': 'stack',
-  'practice stack': 'stack',
-  'browse': 'browse',
-  'browse practices': 'browse',
-  'discover': 'browse',
-  'tracker': 'tracker',
-  'track': 'tracker',
-  'completion': 'tracker',
-  'streaks': 'streaks',
-  'streak': 'streaks',
-  'consistency': 'streaks',
-  'recommendations': 'recommendations',
-  'recommend': 'recommendations',
-  'aqal': 'aqal',
-  'quadrants': 'aqal',
-  'mind tools': 'mind-tools',
-  'mind': 'mind-tools',
-  'cognitive': 'mind-tools',
-  'shadow tools': 'shadow-tools',
-  'shadow': 'shadow-tools',
-  'shadow work': 'shadow-tools',
-  'body tools': 'body-tools',
-  'body': 'body-tools',
-  'somatic': 'body-tools',
-  'spirit tools': 'spirit-tools',
-  'spirit': 'spirit-tools',
-  'spiritual': 'spirit-tools',
-  'library': 'library',
-  'practice library': 'library',
+  // Home / Dashboard
+  'dashboard': 'home',
+  'home': 'home',
+  'homepage': 'home',
+
+  // Learning (where Mind/Body/Spirit/Shadow tools live)
+  'learning': 'learning',
+  'learn': 'learning',
+  'stack': 'learning',
+  'my stack': 'learning',
+  'practice stack': 'learning',
+  'browse': 'learning',
+  'browse practices': 'learning',
+  'discover': 'learning',
+  'practice library': 'learning',
+  'library': 'learning',
+
+  // Learning subpages (will navigate to learning tab)
+  'mind tools': 'learning',
+  'mind': 'learning',
+  'cognitive': 'learning',
+  'shadow tools': 'learning',
+  'shadow': 'learning',
+  'shadow work': 'learning',
+  'body tools': 'learning',
+  'body': 'learning',
+  'somatic': 'learning',
+  'spirit tools': 'learning',
+  'spirit': 'learning',
+  'spiritual': 'learning',
+
+  // Tracker (if it exists under learning)
+  'tracker': 'learning',
+  'track': 'learning',
+  'completion': 'learning',
+  'streaks': 'learning',
+  'streak': 'learning',
+  'consistency': 'learning',
+
+  // Other
   'journal': 'journal',
   'insights': 'journal',
   'integrated insights': 'journal',
-  'quiz': 'quiz',
-  'test': 'quiz',
-  'journey': 'journey',
-  'onboarding': 'journey',
+  'sensemaking': 'sensemaking-lab',
+  'sensemaking lab': 'sensemaking-lab',
+  'sense making': 'sensemaking-lab',
+  'settings': 'settings',
 };
+
 
 /**
  * Extract tab ID from natural language
