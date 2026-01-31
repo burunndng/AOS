@@ -24,6 +24,7 @@ interface CacheMetadata {
   stack_balance: CacheSectionMetadata;
   lastUpdate: number; // overall cache timestamp
   insightHash: string; // hash of insights for change detection
+  practiceStackHash?: string; // hash of practice stack for change detection
 }
 
 interface CacheData {
@@ -62,6 +63,7 @@ function generateInsightHashFromContext(context: IntelligenceContext): string {
 export function cacheGuidance(context: IntelligenceContext, guidance: IntelligentGuidance): void {
   try {
     const now = Date.now();
+    const practiceStackHash = JSON.stringify(context.currentPracticeStack.map(p => p.id).sort());
     const cacheData: CacheData = {
       guidance,
       metadata: {
@@ -72,6 +74,7 @@ export function cacheGuidance(context: IntelligenceContext, guidance: Intelligen
         stack_balance: { cachedAt: now },
         lastUpdate: now,
         insightHash: generateInsightHashFromContext(context),
+        practiceStackHash,
       },
     };
 
@@ -186,15 +189,8 @@ export function shouldRegenerate(context: IntelligenceContext): {
     }
 
     // Check if practice stack changed (triggers practice recommendations)
-    // Compare practice IDs as proxy for stack changes
-    const cachedPracticeIds = (cacheData.guidance.recommendations.practiceChanges?.add || [])
-      .map(p => p.practice.id)
-      .sort();
-    const currentPracticeIds = context.currentPracticeStack
-      .map(p => p.id)
-      .sort();
-
-    if (JSON.stringify(cachedPracticeIds) !== JSON.stringify(currentPracticeIds)) {
+    const currentPracticeStackHash = JSON.stringify(context.currentPracticeStack.map(p => p.id).sort());
+    if (currentPracticeStackHash !== (cacheData.metadata as any).practiceStackHash) {
       if (!sectionsToRegenerate.includes('practice_recommendations')) {
         sectionsToRegenerate.push('practice_recommendations');
       }
