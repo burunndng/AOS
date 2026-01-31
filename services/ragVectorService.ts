@@ -131,32 +131,38 @@ export async function searchSimilarChunks(
     let results: SearchResult[] = [];
 
     // 1. Search user-uploaded documents (if authenticated)
+    // Note: Currently using match_documents for both user and ILP docs
+    // User docs stored in 'documents' table with user metadata
     if (user) {
+      console.log('[RAG Vector] 🔍 Searching user-uploaded documents...');
       try {
-        const { data, error } = await (supabase as any).rpc('search_document_chunks', {
+        const { data, error } = await (supabase as any).rpc('match_documents', {
           query_embedding: queryEmbedding,
+          match_count: Math.ceil(limit / 2),
           match_threshold: similarityThreshold,
-          match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
-          user_id_filter: user.id,
         });
 
-        if (!error && data && data.length > 0) {
-          const userResults: SearchResult[] = data.map((row: any) => ({
-            content: row.content,
-            fileName: row.file_name,
-            chunkIndex: row.chunk_index,
-            similarity: row.similarity,
-          }));
+        if (error) {
+          console.warn('[RAG Vector] ⚠️ User document search failed:', error.message || error);
+        } else if (!data) {
+          console.log('[RAG Vector] ℹ️ No user documents found');
+        } else if (data.length > 0) {
+          const userResults: SearchResult[] = data
+            .filter((row: any) => row.metadata?.user_id === user.id) // Filter by user in metadata
+            .map((row: any) => ({
+              content: row.content,
+              fileName: row.metadata?.source || 'User Document',
+              chunkIndex: 0,
+              similarity: row.similarity,
+            }));
           results.push(...userResults);
-          console.log(`[RAG Vector] Found ${userResults.length} user document chunks`);
-        } else if (error) {
-          console.warn('[RAG Vector] User document search failed:', error);
+          console.log(`[RAG Vector] ✅ Found ${userResults.length} user document chunks`);
         }
       } catch (error) {
-        console.warn('[RAG Vector] User document search error:', error);
+        console.error('[RAG Vector] ❌ User document search error:', error instanceof Error ? error.message : error);
       }
     } else {
-      console.log('[RAG Vector] User not authenticated, skipping user document search');
+      console.log('[RAG Vector] ℹ️ User not authenticated, skipping user document search');
     }
 
     // 2. Search ILP documentation (public, always available)
