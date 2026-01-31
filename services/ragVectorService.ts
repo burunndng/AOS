@@ -136,6 +136,8 @@ export async function searchSimilarChunks(
     if (user) {
       console.log('[RAG Vector] 🔍 Searching user-uploaded documents...');
       try {
+        // Note: match_documents RPC is not yet in database.types.ts, so we use 'as any' temporarily
+        // TODO: Generate updated database.types with `supabase gen types typescript` to remove this cast
         const { data, error } = await (supabase as any).rpc('match_documents', {
           query_embedding: queryEmbedding,
           match_count: Math.ceil(limit / 2),
@@ -168,6 +170,8 @@ export async function searchSimilarChunks(
     // 2. Search ILP documentation (public, always available)
     console.log('[RAG Vector] 🔍 Searching ILP documentation...');
     try {
+      // Note: match_documents RPC is not yet in database.types.ts, so we use 'as any' temporarily
+      // TODO: Generate updated database.types with `supabase gen types typescript` to remove this cast
       const { data, error } = await (supabase as any).rpc('match_documents', {
         query_embedding: queryEmbedding,
         match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
