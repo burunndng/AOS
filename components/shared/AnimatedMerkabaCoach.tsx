@@ -448,6 +448,20 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
 const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], isLoading: boolean }) => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Strip markdown formatting from coach messages to ensure plain text display
+  const cleanText = (text: string, role: string): string => {
+    if (role !== 'coach') return text;
+
+    // Remove markdown bold/italic/code
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '$1') // Bold
+      .replace(/\*(.*?)\*/g, '$1')     // Italic
+      .replace(/__(.*?)__/g, '$1')     // Bold underscore
+      .replace(/_(.*?)_/g, '$1')       // Italic underscore
+      .replace(/`(.*?)`/g, '$1')       // Inline code
+      .replace(/```[\s\S]*?```/g, ''); // Code blocks
+  };
+
   return (
     <>
       {messages.map((msg, idx) => (
@@ -464,7 +478,7 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
                 ? 'bg-stone-800/80 text-stone-100 rounded-2xl rounded-tr-sm border border-stone-700/50 backdrop-blur-sm'
                 : 'bg-transparent text-stone-300 border-l-2 border-stone-600 pl-4'}
             `}>
-              {msg.text}
+              {cleanText(msg.text, msg.role)}
             </div>
             {msg.role === 'coach' && <span className="text-[10px] text-stone-600 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
           </div>
