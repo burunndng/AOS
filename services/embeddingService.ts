@@ -11,7 +11,20 @@
  * 4. Send chunks to LLM for context-aware response
  */
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY;
+// Try to get API key from Vite env first, then fallback to window object
+function getApiKey(): string {
+  // Vite exposes VITE_* variables at build time
+  const viteKey = import.meta.env.VITE_OPENROUTER_API_KEY;
+  if (viteKey) return viteKey;
+
+  // Fallback: check window object (in case set dynamically)
+  if (typeof window !== 'undefined' && (window as any).__OPENROUTER_API_KEY) {
+    return (window as any).__OPENROUTER_API_KEY;
+  }
+
+  return '';
+}
+
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/embeddings';
 const EMBEDDING_MODEL = 'qwen/qwen3-embedding-8b'; // High-quality, cost-effective embeddings
 
@@ -39,18 +52,23 @@ export interface ChunkWithEmbedding {
  */
 export async function generateEmbedding(text: string): Promise<EmbeddingResult> {
   try {
-    if (!OPENROUTER_API_KEY) {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      const msg = 'OpenRouter API key not configured. Make sure VITE_OPENROUTER_API_KEY is set in .env and the app is rebuilt';
+      console.error('[EmbeddingService] ❌', msg);
       return {
         success: false,
-        error: 'OpenRouter API key not configured. Set VITE_OPENROUTER_API_KEY in .env',
+        error: msg,
       };
     }
+
+    console.log('[EmbeddingService] 🔄 Calling Qwen embeddings API...');
 
     const response = await fetch(OPENROUTER_API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: EMBEDDING_MODEL,
@@ -60,15 +78,24 @@ export async function generateEmbedding(text: string): Promise<EmbeddingResult> 
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error?.message || `OpenRouter API request failed (${response.status})`);
+      const errorMsg = error.error?.message || `OpenRouter API request failed (${response.status})`;
+      console.error('[EmbeddingService] ❌ API Error:', errorMsg, 'Response:', error);
+      throw new Error(errorMsg);
     }
 
     const data = await response.json();
+    if (!data.data || !data.data[0] || !data.data[0].embedding) {
+      console.error('[EmbeddingService] ❌ Invalid response format:', data);
+      throw new Error('Invalid embedding response format');
+    }
+
     let embedding = data.data[0].embedding;
+    console.log('[EmbeddingService] ✅ Embedding received:', embedding.length, 'dimensions');
 
     // Qwen generates 4096-dim vectors, truncate to 1536 for Supabase compatibility
     if (embedding && embedding.length > 1536) {
       embedding = embedding.slice(0, 1536);
+      console.log('[EmbeddingService] 📐 Truncated to 1536 dimensions for Supabase');
     }
 
     return {
@@ -76,7 +103,7 @@ export async function generateEmbedding(text: string): Promise<EmbeddingResult> 
       embedding,
     };
   } catch (error: any) {
-    console.error('[Embedding Service] Failed to generate embedding:', error);
+    console.error('[EmbeddingService] ❌ Failed to generate embedding:', error.message);
     return {
       success: false,
       error: error.message || 'Failed to generate embedding',
@@ -184,7 +211,7 @@ export function cosineSimilarity(a: number[], b: number[]): number {
  * Check if OpenRouter API key is configured
  */
 export function isConfigured(): boolean {
-  return !!OPENROUTER_API_KEY;
+  return !!getApiKey();
 }
 
 // Export service object
