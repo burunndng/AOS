@@ -366,12 +366,12 @@ export const shadowTools: Tool[] = [
   },
   {
     id: 'axis',
-    name: 'AXIS – Anchored Reflection & Integration',
-    description: 'Frame intentions, reflect on experiences, and extract integrated insights. Multi-session tool for deep personal breakthroughs',
+    name: 'AXIS',
+    description: 'Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time',
     whenToUse: [
-      'Working through a significant challenge or transition',
-      'Want structured reflection on important experiences',
-      'Seeking to integrate insights from lived experience'
+      'Need AI-powered analysis on complex topics',
+      'Want structured exploration with continuity',
+      'Seeking deep insights with external dialogue'
     ],
     timeEstimate: '20-40 mins',
     depth: 'Deep Work',
