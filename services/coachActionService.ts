@@ -205,49 +205,104 @@ export function extractWizardId(message: string): string | null {
 }
 
 /**
- * Map common tab names to tab IDs
+ * Map common tab/menu names to actual navigation IDs
+ * Based on the actual navigation structure in NavSidebar.tsx
+ *
+ * IMPORTANT: Longest phrases FIRST to prevent substring matching errors.
+ * Example: 'practice stack' must come before 'stack' to match correctly.
+ * (Credit: Gemini Code Assist PR #701 review)
  */
 const TAB_ID_MAP: Record<string, string> = {
+  // DASHBOARD
+  'homepage': 'dashboard',
   'dashboard': 'dashboard',
   'home': 'dashboard',
-  'stack': 'stack',
+
+  // START HERE GROUP
+  'the journey': 'journey',
+  'journey': 'journey',
+  'ilp graph quiz': 'quiz',
+  'graph quiz': 'quiz',
+  'quiz': 'quiz',
+  'tool guide': 'tool-guide',
+
+  // PRACTICE GROUP
   'my stack': 'stack',
   'practice stack': 'stack',
-  'browse': 'browse',
-  'browse practices': 'browse',
-  'discover': 'browse',
+  'stack': 'stack',
+  'daily tracker': 'tracker',
   'tracker': 'tracker',
-  'track': 'tracker',
-  'completion': 'tracker',
   'streaks': 'streaks',
   'streak': 'streaks',
-  'consistency': 'streaks',
-  'recommendations': 'recommendations',
-  'recommend': 'recommendations',
-  'aqal': 'aqal',
-  'quadrants': 'aqal',
+  'browse practices': 'browse',
+  'practice library': 'browse',
+  'browse': 'browse',
+  'library': 'browse',
+
+  // TOOLKITS GROUP
   'mind tools': 'mind-tools',
+  'mind tool': 'mind-tools',
   'mind': 'mind-tools',
   'cognitive': 'mind-tools',
-  'shadow tools': 'shadow-tools',
-  'shadow': 'shadow-tools',
-  'shadow work': 'shadow-tools',
+
   'body tools': 'body-tools',
+  'body tool': 'body-tools',
   'body': 'body-tools',
   'somatic': 'body-tools',
+  'workout': 'body-tools',
+
   'spirit tools': 'spirit-tools',
+  'spirit tool': 'spirit-tools',
   'spirit': 'spirit-tools',
   'spiritual': 'spirit-tools',
-  'library': 'library',
-  'practice library': 'library',
-  'journal': 'journal',
-  'insights': 'journal',
-  'integrated insights': 'journal',
-  'quiz': 'quiz',
-  'test': 'quiz',
-  'journey': 'journey',
-  'onboarding': 'journey',
+
+  'shadow tools': 'shadow-tools',
+  'shadow tool': 'shadow-tools',
+  'shadow work': 'shadow-tools',
+  'shadow': 'shadow-tools',
+
+  'sensemaking lab': 'sensemaking-lab',
+  'sensemaking': 'sensemaking-lab',
+  'sense making': 'sensemaking-lab',
+
+  // INSIGHTS & ANALYSIS GROUP
+  'aqal report': 'aqal',
+  'aqal': 'aqal',
+
+  'my insights': 'my-insights',
+  'insights': 'my-insights',
+
+  'recommendations': 'recommendations',
+
+  'community forum': 'forum',
+  'forum': 'forum',
+
+  'print report': 'print-report',
+  'report': 'print-report',
+
+  // THEORY & KNOWLEDGE GROUP
+  'framework encyclopedia': 'framework-encyclopedia',
+  'encyclopedia': 'framework-encyclopedia',
+
+  'integral theory': 'integral-theory',
+  'theory': 'integral-theory',
+
+  'aqal explorer': 'aqal-learning',
+  'aqal learning': 'aqal-learning',
+
+  'integral history': 'integral-history',
+  'history': 'integral-history',
+
+  'metamodern bridge': 'metamodern-bridge',
+  'metamodern': 'metamodern-bridge',
+
+  'practice ecology': 'practice-ecology',
+  'ecology': 'practice-ecology',
+
+  // RESOURCES GROUP
+  'outro': 'outro',
 };
+
 
 /**
  * Extract tab ID from natural language
