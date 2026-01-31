@@ -127,7 +127,8 @@ export async function searchSimilarChunks(
 
     console.log('[RAG Vector] ✅ Embedding generated successfully (' + embeddingResult.embedding.length + ' dimensions)');
 
-    const queryEmbedding = embeddingResult.embedding;
+    // Convert number array to pgvector string format "[1,2,3,...]"
+    const queryEmbedding = JSON.stringify(embeddingResult.embedding);
     let results: SearchResult[] = [];
 
     // 1. Search user-uploaded documents (if authenticated)
@@ -136,7 +137,7 @@ export async function searchSimilarChunks(
     if (user) {
       console.log('[RAG Vector] 🔍 Searching user-uploaded documents...');
       try {
-        const { data, error } = await (supabase as any).rpc('match_documents', {
+        const { data, error } = await supabase.rpc('match_documents', {
           query_embedding: queryEmbedding,
           match_count: Math.ceil(limit / 2),
           match_threshold: similarityThreshold,
@@ -168,7 +169,7 @@ export async function searchSimilarChunks(
     // 2. Search ILP documentation (public, always available)
     console.log('[RAG Vector] 🔍 Searching ILP documentation...');
     try {
-      const { data, error } = await (supabase as any).rpc('match_documents', {
+      const { data, error } = await supabase.rpc('match_documents', {
         query_embedding: queryEmbedding,
         match_count: Math.ceil(limit / 2), // Split limit between user docs and ILP docs
         match_threshold: similarityThreshold,
