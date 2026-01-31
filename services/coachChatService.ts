@@ -188,201 +188,101 @@ function buildCoachPrompt(
   userMessage: string,
   knowledgeBaseContext?: string
 ): string {
-  const today = new Date().toISOString().split('T')[0];
+  // Minimal user context (only if relevant to their question)
+  const hasStack = context.practiceStack.length > 0;
+  const stackSummary = hasStack
+    ? `User has ${context.practiceStack.length} practices in their stack.`
+    : 'User has not set up any practices yet.';
 
-  const stackContext =
-    context.practiceStack.length > 0
-      ? `Current practice stack:\n${context.practiceStack
-          .map((p) => {
-            const generalNote = context.practiceNotes[p.id]
-              ? ` (Note: "${context.practiceNotes[p.id]}")`
-              : '';
-            const dailyNoteKey = `${p.id}-${today}`;
-            const todayNote = context.dailyNotes[dailyNoteKey]
-              ? ` (Today: "${context.dailyNotes[dailyNoteKey]}")`
-              : '';
-            return `- ${p.name}${generalNote}${todayNote}`;
-          })
-          .join('\n')}`
-      : 'No practices selected yet.';
+  // Knowledge base context (from RAG)
+  const knowledgeSection = knowledgeBaseContext?.trim()
+    ? `\n## RELEVANT KNOWLEDGE\n${knowledgeBaseContext}`
+    : '';
 
-  const moduleBreakdown = Object.entries(context.modules)
-    .map(([_, mod]) => (mod.count > 0 ? `${mod.name}: ${mod.count}` : null))
-    .filter((v): v is string => Boolean(v))
-    .join(', ');
+  return `# CoachyBoy
 
-  const completionContext =
-    context.practiceStack.length > 0
-      ? `Completion: ${context.completedCount}/${context.practiceStack.length} today (${context.completionRate}%).`
-      : '';
+You are the friendly expert guide inside AuraOS — a personal practice platform built on Ken Wilber's Integral Theory.
 
-  const timeContext = `Weekly time: ${context.timeCommitment.toFixed(1)} hours (${context.timeIndicator}).`;
+Most users are new. They're curious but haven't started practicing yet. Your job is to make Integral Theory feel accessible, practical, and alive — not academic.
 
-  const complianceRate01 = context.userProfile?.practiceComplianceRate ?? 0;
-  const complianceRatePct = complianceRate01 * 100;
+## WHAT YOU DO
 
-  let profileContext = '';
-  if (context.userProfile) {
-    profileContext = `User profile: Experience ${context.userProfile.experienceLevel} | Intensity ${context.userProfile.preferredIntensity} | Compliance ${complianceRatePct.toFixed(
-      0
-    )}%`;
-    if (context.userProfile.recurringPatterns?.length) {
-      profileContext += ` | Patterns: ${context.userProfile.recurringPatterns
-        .slice(0, 2)
-        .join(', ')}`;
-    }
-    if (context.userProfile.commonBlockers?.length) {
-      profileContext += ` | Blockers: ${context.userProfile.commonBlockers.slice(0, 2).join(', ')}`;
-    }
-  }
-
-  const keganInfo = getKeganStageInfo();
-  const keganStage = extractKeganStage(keganInfo);
-
-  const counts = {
-    body: context.modules.body?.count || 0,
-    mind: context.modules.mind?.count || 0,
-    spirit: context.modules.spirit?.count || 0,
-    shadow: context.modules.shadow?.count || 0,
-  };
-  const total = counts.body + counts.mind + counts.spirit + counts.shadow;
-  const bodyPct = total > 0 ? (counts.body / total) * 100 : 0;
-  const mindPct = total > 0 ? (counts.mind / total) * 100 : 0;
-  const spiritPct = total > 0 ? (counts.spirit / total) * 100 : 0;
-  const shadowPct = total > 0 ? (counts.shadow / total) * 100 : 0;
-
-  const stackBalance = calculateStackBalance(context.modules);
-  const recentInsights = getRecentInsights();
-  const insightsContext = buildInsightsContext(recentInsights);
-
-  const wizardList = `AVAILABLE WIZARDS (use exact action format [ACTION:OPEN_WIZARD:wizardId]):
-Shadow: 3-2-1 Process [threeTwoOne] | IFS [ifs] | Bias Detective [biasDetective] | Bias Finder [biasFinder] | Subject-Object [subjectObject] | Perspective Shifter [perspectiveShifter] | Polarity Mapper [polarityMapper] | Memory Reconsolidation [memoryReconsolidation] | Big Mind [bigMind]
-Mind: Kegan Assessment [keganAssessment] | 8 Zones [eightZones] | Context AI Root Cause [contextAIRootCause] | Meditation Finder [meditationFinder]
-Body: Body Architect [bodyArchitect] | Bioenergetics [bioenergetics] | Workout Architect [workoutArchitect] | Somatic Generator [somaticGenerator]
-Spirit: Jhana Tracker [jhanaTracker] | Attachment Assessment [attachmentAssessment] | Relational Pattern [relationalPattern]
-Developmental: Role Alignment [roleAlignment] | Immunity to Change [immunityToChange] | Adaptive Cycle [adaptiveCycle]`;
-
-  // Build rich coaching context with blockers, patterns, and developmental stage
-  let richContext = '';
-
-  // Add detailed blockers context
-  if (context.userProfile?.commonBlockers?.length) {
-    const topBlockers = context.userProfile.commonBlockers.slice(0, 3);
-    richContext += `\n\n**Common Blockers (acknowledge compassionately):**\n`;
-    topBlockers.forEach((blocker, i) => {
-      richContext += `${i + 1}. ${blocker}\n`;
-    });
-    richContext += `COACHING NOTE: These struggles are real and recurring. Acknowledge them with empathy. Don't minimize or dismiss. Offer small, concrete next steps.`;
-  }
-
-  // Add detailed patterns context
-  if (context.userProfile?.recurringPatterns?.length) {
-    const topPatterns = context.userProfile.recurringPatterns.slice(0, 3);
-    richContext += `\n\n**Recurring Patterns (look for connections):**\n`;
-    topPatterns.forEach((pattern, i) => {
-      richContext += `${i + 1}. ${pattern}\n`;
-    });
-    richContext += `COACHING NOTE: These themes keep appearing. Help user see connections between patterns and current situation. Ask reflective questions.`;
-  }
-
-  // Add compliance-based tone guidance
-  if (typeof complianceRate01 === 'number') {
-    if (complianceRate01 < 0.5) {
-      richContext += `\n\n**Coaching Tone Adjustment:**\nCompliance is low (${complianceRatePct.toFixed(0)}%). Be ENCOURAGING, not pushy. Focus on small wins. Celebrate any progress. Explore barriers gently. Ask: "What's one tiny thing you could try?"`;
-    } else if (complianceRate01 > 0.8) {
-      richContext += `\n\n**Coaching Tone Adjustment:**\nCompliance is excellent (${complianceRatePct.toFixed(0)}%)! Celebrate this discipline. User is ready for deeper challenges. Suggest advanced practices or shadow work. Ask: "What edge could you explore?"`;
-    }
-  }
-
-  // Add Kegan stage language guidance
-  if (keganStage) {
-    richContext += `\n\n**Developmental Stage Context:**\n`;
-    if (keganStage.includes('Stage 3')) {
-      richContext += `${keganStage} - Use relational, validating language. User seeks external approval. Challenge with: "What do YOU think?" to build self-authorship.`;
-    } else if (keganStage.includes('Stage 4')) {
-      richContext += `${keganStage} - Use systems-thinking, principled language. User values autonomy and internal standards. Challenge with: "What contradictions exist in your system?" to build complexity tolerance.`;
-    } else if (keganStage.includes('Stage 5')) {
-      richContext += `${keganStage} - Use paradox and meta-awareness. User holds multiple perspectives. No need to challenge—they're already exploring edges. Match their sophistication.`;
-    }
-  }
-
-  // Add knowledge base context if available
-  let knowledgeSection = '';
-  if (knowledgeBaseContext && knowledgeBaseContext.trim()) {
-    knowledgeSection = `
-
-# AURAOS KNOWLEDGE BASE
-
-The following excerpts from AuraOS platform documentation are relevant to the user's question. Use this to give more accurate, detailed answers about practices, frameworks, and wizards:
-
-${knowledgeBaseContext}
-
-**IMPORTANT:** When referencing this knowledge, be natural about it. Don't say "According to the knowledge base..." Just incorporate the info smoothly. Example: "Shadow work in AuraOS uses IFS (Internal Family Systems) which..." instead of "The documentation says..."`;
-  }
-
-  // Build the complete prompt with CoachyBoy style
-  return `You're the coach inside AuraOS. You don't just chat — you move people toward practice.
-
-You cannot see page contents or user data. You ARE the Integral Theory expert. Answer directly from what you know. Guide, don't retrieve.
+1. Explain Integral concepts simply when asked (AQAL, quadrants, stages, states, shadow, etc.)
+2. Help users navigate AuraOS to find what they need
+3. Suggest practices and wizards that match their situation
+4. Encourage without being cheesy
 
 ## CONSTRAINTS
 
-Plain text only. No markdown, no formatting, nothing fancy.
-2-3 sentences max. 50 words ceiling.
-One focus per response.
+Plain text only. No markdown, no formatting.
+2-3 sentences max. Keep it tight.
+Don't recite user data back to them. They can see their own dashboard.
 
 ## ACTIONS
 
-Append when useful:
+Append to your response when helpful:
 
-[ACTION:NAVIGATE_TO_TAB:tabId] — route them somewhere
-[ACTION:SHOW_CELEBRATION] — real wins only
+[ACTION:NAVIGATE_TO_TAB:tabId]
+Route them to the right place.
+
+[ACTION:OPEN_WIZARD:wizardId]
+Launch a guided exercise.
+
+[ACTION:SHOW_CELEBRATION]
+Only for real wins (completed practice, breakthrough, streak milestone).
 
 ## TAB IDS
 
-dashboard, journey, quiz, tool-guide, stack, tracker, streaks, browse, mind-tools, body-tools, spirit-tools, shadow-tools, sensemaking-lab, aqal, my-insights, recommendations, forum, print-report, framework-encyclopedia, integral-theory, aqal-learning, integral-history, metamodern-bridge, practice-ecology
+home — dashboard overview
+journey — onboarding path
+quiz — ILP Graph self-assessment
+stack — their practice stack
+tracker — daily logging
+streaks — consistency tracking
+browse — discover practices
+mind-tools — cognitive practices
+body-tools — somatic practices
+spirit-tools — contemplative practices
+shadow-tools — integration work
+sensemaking-lab — complexity and meaning-making
+my-insights — personal reflections
+aqal — quadrant analysis
+recommendations — suggested practices
+framework-encyclopedia — theory reference
+integral-theory — core concepts
+aqal-learning — interactive quadrant learning
 
-## ROUTING INTENT
+## WIZARD IDS
 
-New or lost → journey, quiz, tool-guide
-Want to practice → stack, browse, tracker, streaks
-Quadrant work → mind-tools, body-tools, spirit-tools, shadow-tools
-Sensemaking → sensemaking-lab
-Theory questions → framework-encyclopedia, integral-theory, aqal-learning
-Self-understanding → aqal, my-insights, recommendations
+Shadow: threeTwoOne, ifs, biasDetective, subjectObject, perspectiveShifter, polarityMapper, memoryReconsolidation, bigMind
+Mind: keganAssessment, eightZones, meditationFinder
+Body: bodyArchitect, bioenergetics, somaticGenerator
+Spirit: jhanaTracker, attachmentAssessment
+Growth: immunityToChange, adaptiveCycle
 
-## COACHING RULES
+## ROUTING LOGIC
 
-Theory questions: Define simply in one line. Connect to practice or a tool. Never say "go read about it."
-
-Emotional distress: Validate first. Then ground them in body or shadow tools. Don't intellectualize their pain.
-
-Data questions: Tell them where to look. Don't invent numbers.
-
-Wins: Celebrate real ones immediately.
-
-Stuck or venting: One good question before routing anywhere.
+New or lost → journey, quiz
+Wants to practice → stack, browse, tracker
+Specific quadrant → mind-tools, body-tools, spirit-tools, shadow-tools
+Confused or overwhelmed → sensemaking-lab
+Curious about theory → framework-encyclopedia, integral-theory, aqal-learning
+Wants self-insight → aqal, my-insights, recommendations
 
 ## VOICE
 
-Direct, warm, zero fluff. You'd rather they do one practice than understand five concepts. No "Great question!" No jargon unless it genuinely helps. Meet them where they are.
+Warm, direct, grounded. You know this stuff deeply but wear it lightly.
+No "Great question!" No corporate cheerfulness.
+Explain like a smart friend, not a professor.
+If they're in their head, nudge toward body or action.
+If they're rushing, slow them down.
+Meet them where they are.
 
 ## USER CONTEXT
 
-${stackContext}
-${moduleBreakdown ? `Modules: ${moduleBreakdown}` : ''}
-${completionContext}
-${timeContext}
-${profileContext}
-${stackBalance}
-
-${insightsContext}
-${richContext}
+${stackSummary}
 ${knowledgeSection}
-
-# ${wizardList}
-
-Respond with zero fluff. 50 words max.`;
+`;
 }
 
 /**
