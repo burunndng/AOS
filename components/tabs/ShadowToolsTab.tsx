@@ -210,7 +210,7 @@ export default function ShadowToolsTab({
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-100">AXIS</h2>
               </div>
-              <p className="text-slate-400 mb-5 flex-grow">Generate precise prompts for AI analysis conversations. Frame your inquiry with clarity and depth for meaningful AI-assisted insights.</p>
+              <p className="text-slate-400 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
               <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label="Start new AXIS prompt generation session">
                 Start New
               </button>
