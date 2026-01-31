@@ -201,7 +201,7 @@ export default function ShadowToolsTab({
             ariaLabel="Memory Reconsolidation tool"
           />
 
-          <div className="group relative bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10" role="region" aria-label="AXIS AI Prompt Generator tool">
+          <div className="group relative bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 shadow-[0_0_25px_rgba(80,20,40,0.5)]" role="region" aria-label="AXIS AI Prompt Generator tool">
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
