@@ -201,17 +201,17 @@ export default function ShadowToolsTab({
             ariaLabel="Memory Reconsolidation tool"
           />
 
-          <div className="group relative bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 shadow-[0_0_25px_rgba(80,20,40,0.5)]" role="region" aria-label="AXIS AI Prompt Generator tool">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-2" role="region" aria-label="AXIS AI Prompt Generator tool">
+            <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                <div className="p-2 bg-purple-500/20 rounded-lg">
-                  <SacredHexagon size={28} className="text-purple-400" />
+                <div className="p-2 bg-rose-700/20 rounded-lg">
+                  <SacredHexagon size={28} className="text-rose-400" />
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-100">AXIS</h2>
               </div>
               <p className="text-slate-400 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
-              <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label="Start new AXIS prompt generation session">
+              <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400" aria-label="Start new AXIS prompt generation session">
                 Start New
               </button>
             </div>
