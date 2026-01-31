@@ -16,11 +16,10 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE INDEX IF NOT EXISTS idx_documents_created_at
   ON documents(created_at DESC);
 
--- Vector index for similarity search
-CREATE INDEX IF NOT EXISTS idx_documents_embedding
-  ON documents
-  USING ivfflat (embedding vector_cosine_ops)
-  WITH (lists = 100);
+-- Note: Vector index (ivfflat) requires significant memory (~61MB)
+-- Will be created later when table has data via:
+-- CREATE INDEX idx_documents_embedding ON documents USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+-- For now, PostgreSQL will use sequential scan which is acceptable for RAG queries
 
 -- Row Level Security: Public read access (no write from browser)
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
