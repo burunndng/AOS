@@ -2307,3 +2307,123 @@ Return JSON:
   }
 }
 
+/**
+ * Generate AI synthesis for Polarity Map
+ * Analyzes the polarity tension and provides actionable oscillation strategies
+ */
+export async function generatePolaritySynthesis(
+  dilemma: string,
+  poleA_name: string,
+  poleA_upside: string,
+  poleA_downside: string,
+  poleB_name: string,
+  poleB_upside: string,
+  poleB_downside: string
+): Promise<{
+  keyTension: string;
+  oscillationStrategy: string;
+  warningSignsA: string[];
+  warningSignsB: string[];
+  actionSteps: string[];
+}> {
+  const prompt = `You are an expert in Polarity Management (Barry Johnson's framework). Analyze this polarity map and provide synthesis insights.
+
+# THE POLARITY
+**Dilemma:** ${dilemma}
+
+## Pole A: ${poleA_name}
+**Upsides (when functioning well):**
+${poleA_upside}
+
+**Downsides (when over-focused):**
+${poleA_downside}
+
+## Pole B: ${poleB_name}
+**Upsides (when functioning well):**
+${poleB_upside}
+
+**Downsides (when over-focused):**
+${poleB_downside}
+
+---
+
+# YOUR TASK
+Generate a practical synthesis using polarity management principles. Remember: polarities aren't problems to solve but tensions to manage through oscillation.
+
+Return JSON with these fields:
+
+{
+  "keyTension": "2-3 sentences identifying the core dynamic between the poles. What makes this a true polarity vs a problem to solve?",
+
+  "oscillationStrategy": "3-4 sentences describing HOW to actively manage this polarity. When to lean toward each pole? What rhythms or cycles make sense? How to avoid getting stuck in downsides?",
+
+  "warningSignsA": [
+    "Early warning sign that you're over-indexing on ${poleA_name}",
+    "Another warning sign specific to ${poleA_name} downside",
+    "Third warning sign"
+  ],
+
+  "warningSignsB": [
+    "Early warning sign that you're over-indexing on ${poleB_name}",
+    "Another warning sign specific to ${poleB_name} downside",
+    "Third warning sign"
+  ],
+
+  "actionSteps": [
+    "Concrete action to leverage ${poleA_name} upsides while avoiding downsides",
+    "Concrete action to leverage ${poleB_name} upsides while avoiding downsides",
+    "Concrete action to actively oscillate between poles",
+    "Concrete action to track which pole you're currently in",
+    "Concrete action for long-term polarity management"
+  ]
+}
+
+GUIDELINES:
+- Keep language practical and actionable, not theoretical
+- Warning signs should be EARLY indicators (before full downside manifests)
+- Action steps must be specific and implementable this week
+- Oscillation strategy should acknowledge both poles have value
+- Avoid "pick a side" language—emphasize both/and thinking`;
+
+  try {
+    const schema = z.object({
+      keyTension: z.string(),
+      oscillationStrategy: z.string(),
+      warningSignsA: z.array(z.string()).length(3),
+      warningSignsB: z.array(z.string()).length(3),
+      actionSteps: z.array(z.string()).length(5)
+    });
+
+    return await callGrokThenAIJson(
+      'GeneratePolaritySynthesis',
+      prompt,
+      'qwen/qwen3-30b-a3b-instruct-2507',
+      schema
+    );
+  } catch (error) {
+    console.error('Error generating polarity synthesis:', error);
+    // Fallback response
+    return {
+      keyTension: `The tension between ${poleA_name} and ${poleB_name} represents a dynamic that requires ongoing attention. Both poles offer unique value and both have potential downsides when over-emphasized.`,
+      oscillationStrategy: `Actively manage this polarity by recognizing when you're leaning too heavily toward one pole. Look for the warning signs of each downside and consciously shift toward the other pole when needed. The goal isn't balance but purposeful movement between poles based on current needs.`,
+      warningSignsA: [
+        `Noticing the downsides of ${poleA_name} becoming prominent`,
+        `Feeling the costs of neglecting ${poleB_name}`,
+        `Others pointing out imbalance toward ${poleA_name}`
+      ],
+      warningSignsB: [
+        `Noticing the downsides of ${poleB_name} becoming prominent`,
+        `Feeling the costs of neglecting ${poleA_name}`,
+        `Others pointing out imbalance toward ${poleB_name}`
+      ],
+      actionSteps: [
+        `Schedule regular check-ins to assess which pole you're currently emphasizing`,
+        `Create a simple tracking system to notice oscillation patterns`,
+        `Identify 2-3 practices that help you access each pole intentionally`,
+        `Share this polarity map with trusted others who can give you feedback`,
+        `Review this map monthly to refine your oscillation strategy`
+      ]
+    };
+  }
+}
+
