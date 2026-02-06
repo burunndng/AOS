@@ -216,34 +216,34 @@ export default function DynamicWorkoutArchitectWizard({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-neutral-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-6 flex justify-between items-center z-10">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+      <div className="bg-neutral-800 rounded-none sm:rounded-lg max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-3 sm:p-6 flex justify-between items-center z-10">
           <div>
-            <h2 className="text-2xl font-bold text-slate-100 font-mono">Dynamic Workout Architect</h2>
-            <p className="text-sm text-slate-400 mt-1">AI-powered personalized workout generation</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-100 font-mono">Dynamic Workout Architect</h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">AI-powered personalized workout generation</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close">
             <X size={24} />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3 sm:p-6">
           <ProgressHeader currentStep={step} />
           {renderContent()}
 
           {step === 'BLUEPRINT' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={onClose}
-                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleGenerate}
                 disabled={isLoading}
-                className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
                 Generate Workout <ArrowRight size={20} />
               </button>
@@ -251,16 +251,16 @@ export default function DynamicWorkoutArchitectWizard({
           )}
 
           {step === 'DELIVERY' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={() => setStep('BLUEPRINT')}
-                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Regenerate
               </button>
               <button
                 onClick={handleSaveProgram}
-                className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
                 Save & Continue <ArrowRight size={20} />
               </button>
@@ -269,7 +269,7 @@ export default function DynamicWorkoutArchitectWizard({
 
           {step === 'HANDOFF' && (
             <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-neutral-700">
-              <div className="flex flex-wrap gap-3 justify-center">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
                 <button
                   onClick={() => {
                     if (generatedProgram) {
@@ -277,7 +277,7 @@ export default function DynamicWorkoutArchitectWizard({
                       downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'txt');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
                   <FileText size={18} />
                   Download as TXT
@@ -289,7 +289,7 @@ export default function DynamicWorkoutArchitectWizard({
                       downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'pdf');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
                   <Download size={18} />
                   Download as PDF
@@ -298,7 +298,7 @@ export default function DynamicWorkoutArchitectWizard({
               <div className="flex justify-center">
                 <button
                   onClick={onClose}
-                  className="btn-luminous px-8 py-3 rounded-md font-medium"
+                  className="btn-luminous px-8 py-3 rounded-md font-medium w-full sm:w-auto"
                 >
                   Close
                 </button>
@@ -402,13 +402,13 @@ function BlueprintStep(props: BlueprintStepProps) {
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
-      <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
+      <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300">
         <p className="font-semibold mb-2">Welcome to the Dynamic Workout Architect</p>
         <p>This intelligent coach creates personalized workouts tailored to your goals, experience level, equipment, and somatic awareness.</p>
       </div>
 
       {error && (
-        <div className="bg-red-900/30 border border-red-700/50 p-4 rounded-md text-red-300 flex gap-3 text-sm">
+        <div className="bg-red-900/30 border border-red-700/50 p-3 sm:p-4 rounded-md text-red-300 flex gap-2 sm:gap-3 text-xs sm:text-sm">
           <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
@@ -636,20 +636,20 @@ function DeliveryStep({
   onToggleSaved
 }: DeliveryStepProps) {
   return (
-    <div className="space-y-6">
-      <div className="bg-neutral-900/60 border border-neutral-700/50 rounded-lg p-6">
-        <h3 className="text-xl font-bold text-slate-100 mb-2">{program.title}</h3>
-        <p className="text-slate-300 text-sm">{program.summary}</p>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="bg-neutral-900/60 border border-neutral-700/50 rounded-lg p-4 sm:p-6">
+        <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2">{program.title}</h3>
+        <p className="text-slate-300 text-xs sm:text-sm">{program.summary}</p>
         {program.personalizationNotes && (
-          <div className="mt-4 p-3 bg-neutral-800/50 border-l-2 border-accent rounded text-slate-200 text-sm">
+          <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-neutral-800/50 border-l-2 border-accent rounded text-slate-200 text-xs sm:text-sm">
             <p className="font-semibold mb-1">📝 Personalization Notes:</p>
             <p>{program.personalizationNotes}</p>
           </div>
         )}
       </div>
 
-      <div className="space-y-4">
-        <h4 className="text-lg font-semibold text-slate-200">Your Workouts ({program.workouts.length})</h4>
+      <div className="space-y-3 sm:space-y-4">
+        <h4 className="text-base sm:text-lg font-semibold text-slate-200">Your Workouts ({program.workouts.length})</h4>
         {program.workouts.map((workout, idx) => (
           <WorkoutCard
             key={workout.id}
@@ -862,16 +862,16 @@ function CollapsibleSection({
     <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full px-4 py-3 flex items-center justify-between bg-neutral-800/40 hover:bg-neutral-800/60 transition"
+        className="w-full px-3 py-3 sm:px-4 flex items-center justify-between bg-neutral-800/40 hover:bg-neutral-800/60 transition min-h-[44px]"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {icon}
-          <h3 className="font-semibold text-slate-200">{title}</h3>
+          <h3 className="font-semibold text-slate-200 text-sm sm:text-base">{title}</h3>
         </div>
-        {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+        {isExpanded ? <ChevronUp size={18} className="sm:w-5 sm:h-5" /> : <ChevronDown size={18} className="sm:w-5 sm:h-5" />}
       </button>
       {isExpanded && (
-        <div className="px-4 py-4 space-y-3">
+        <div className="px-3 py-3 sm:px-4 sm:py-4 space-y-3">
           {children}
         </div>
       )}
