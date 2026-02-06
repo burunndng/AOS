@@ -200,67 +200,67 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
   };
 
   const renderWelcome = () => (
-    <div className="space-y-6 py-8">
-      <div className="text-center space-y-4">
-        <div className="w-20 h-20 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
-          <Target size={40} className="text-white" />
+    <div className="space-y-4 sm:space-y-6 py-4 sm:py-8">
+      <div className="text-center space-y-2 sm:space-y-4">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
+          <Target size={32} className="text-white sm:w-10 sm:h-10" />
         </div>
-        <h2 className="text-3xl font-bold text-slate-100">Role Alignment Wizard</h2>
-        <p className="text-slate-300 text-lg max-w-2xl mx-auto">
+        <h2 className="text-xl sm:text-3xl font-bold text-slate-100">Role Alignment Wizard</h2>
+        <p className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto px-2">
           Align your roles in the world. Discover how your key roles connect to your deeper values and find small shifts to increase harmony.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mt-8">
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <Target className="text-orange-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">Quick Profile</h3>
-          <p className="text-sm text-slate-400">List your key roles (2 min)</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto mt-4 sm:mt-8">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <Target className="text-orange-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Quick Profile</h3>
+          <p className="text-xs sm:text-sm text-slate-400">List your key roles (2 min)</p>
         </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <TrendingUp className="text-pink-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">Alignment Check</h3>
-          <p className="text-sm text-slate-400">Score each role (5-6 min)</p>
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <TrendingUp className="text-pink-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Alignment Check</h3>
+          <p className="text-xs sm:text-sm text-slate-400">Score each role (5-6 min)</p>
         </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <BookOpen className="text-neutral-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">Action Plan</h3>
-          <p className="text-sm text-slate-400">Get personalized next steps (2-3 min)</p>
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <BookOpen className="text-neutral-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Action Plan</h3>
+          <p className="text-xs sm:text-sm text-slate-400">Get personalized next steps (2-3 min)</p>
         </div>
       </div>
 
-      <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-4 max-w-2xl mx-auto">
+      <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-3 sm:p-4 max-w-2xl mx-auto">
         <div className="flex items-start gap-2">
-          <AlertCircle size={20} className="text-neutral-400 mt-0.5 flex-shrink-0" />
-          <div className="text-sm text-slate-300">
+          <AlertCircle size={16} className="text-neutral-400 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5" />
+          <div className="text-xs sm:text-sm text-slate-300">
             <strong>Privacy:</strong> All data stays in-session and is cleared on exit unless you choose to save a snapshot to your journal.
           </div>
         </div>
       </div>
 
-      <div className="text-center mt-8">
+      <div className="text-center mt-4 sm:mt-8">
         <button
           onClick={() => setStep('profile')}
-          className="btn-luminous px-8 py-3 rounded-lg font-semibold text-lg transition inline-flex items-center gap-2"
+          className="btn-luminous px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold text-base sm:text-lg transition inline-flex items-center gap-2 w-full sm:w-auto"
         >
           Start Role Alignment
-          <ArrowRight size={20} />
+          <ArrowRight size={18} className="sm:w-5 sm:h-5" />
         </button>
       </div>
     </div>
   );
 
   const renderProfile = () => (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <h2 className="text-2xl font-bold text-slate-100">Quick Profile</h2>
-        <p className="text-slate-400">List up to 3 key roles you play today. No suggestions needed—keep it personal.</p>
-        <p className="text-sm text-slate-500">Examples: Parent, Employee, Neighbor, Friend, Leader, Artist...</p>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-2 sm:space-y-3">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-100">Quick Profile</h2>
+        <p className="text-sm sm:text-base text-slate-400">List up to 3 key roles you play today. No suggestions needed—keep it personal.</p>
+        <p className="text-xs sm:text-sm text-slate-500">Examples: Parent, Employee, Neighbor, Friend, Leader, Artist...</p>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {roles.map((role, index) => (
-          <div key={`role-input-${index}-${role.name}`} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5 space-y-4">
+          <div key={`role-input-${index}-${role.name}`} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-5 space-y-3 sm:space-y-4">
             <div>
               <label htmlFor={`role-name-${index}`} className="block text-sm font-medium text-slate-300 mb-2">
                 Role {index + 1} {index === 0 && <span className="text-red-400">*</span>}
@@ -296,12 +296,12 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 sm:pt-6 border-t border-neutral-700">
         <button
           onClick={() => setStep('welcome')}
-          className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600"
+          className="px-4 sm:px-6 py-2 rounded-lg font-medium transition inline-flex items-center justify-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600 w-full sm:w-auto"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
           Back
         </button>
 
@@ -311,14 +311,14 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
             setCurrentRoleIndex(0);
           }}
           disabled={!roles[0].name.trim()}
-          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
+          className={`px-4 sm:px-6 py-2 rounded-lg font-medium transition inline-flex items-center justify-center gap-2 w-full sm:w-auto ${
             roles[0].name.trim()
               ? 'btn-luminous'
               : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
           }`}
         >
           Continue to Alignment Check
-          <ArrowRight size={20} />
+          <ArrowRight size={18} className="sm:w-5 sm:h-5" />
         </button>
       </div>
     </div>
@@ -470,19 +470,19 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 sm:pt-6 border-t border-neutral-700">
           <button
             onClick={handleAlignmentBack}
-            className="px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600"
+            className="px-4 sm:px-6 py-2 rounded-lg font-medium transition inline-flex items-center justify-center gap-2 bg-neutral-700 text-slate-100 hover:bg-neutral-600 w-full sm:w-auto"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
             Back
           </button>
 
           <button
             onClick={handleAlignmentNext}
             disabled={!roleData.goal || !roleData.valueNote || isGeneratingAction}
-            className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
+            className={`px-4 sm:px-6 py-2 rounded-lg font-medium transition inline-flex items-center justify-center gap-2 w-full sm:w-auto ${
               roleData.goal && roleData.valueNote && !isGeneratingAction
                 ? 'btn-luminous'
                 : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
@@ -490,13 +490,13 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
           >
             {isGeneratingAction ? (
               <>
-                <Loader2 size={20} className="animate-spin" />
+                <Loader2 size={18} className="animate-spin sm:w-5 sm:h-5" />
                 Generating...
               </>
             ) : (
               <>
                 {currentRoleIndex === activeRoles.length - 1 ? 'View Summary' : 'Next Role'}
-                <ArrowRight size={20} />
+                <ArrowRight size={18} className="sm:w-5 sm:h-5" />
               </>
             )}
           </button>
@@ -506,13 +506,13 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
   };
 
   const renderSummary = () => (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="text-center space-y-2">
-        <div className="w-16 h-16 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
-          <Check size={32} className="text-white" />
+        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
+          <Check size={24} className="text-white sm:w-8 sm:h-8" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-100">Your Its Alignment Card</h2>
-        <p className="text-slate-400">Review your roles and commit to your next steps</p>
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-100">Your Its Alignment Card</h2>
+        <p className="text-sm sm:text-base text-slate-400">Review your roles and commit to your next steps</p>
       </div>
 
       {/* Role summary cards */}
@@ -631,7 +631,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={async () => {
             setIsSaving(true);
@@ -656,11 +656,11 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
             }
           }}
           disabled={isSaving}
-          className="flex-1 btn-luminous px-6 py-3 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+          className="flex-1 btn-luminous px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
         >
           {isSaving ? (
             <>
-              <Loader2 size={20} className="animate-spin" />
+              <Loader2 size={18} className="animate-spin sm:w-5 sm:h-5" />
               Saving...
             </>
           ) : (
@@ -669,7 +669,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         </button>
         <button
           onClick={onClose}
-          className="flex-1 bg-neutral-700 hover:bg-neutral-600 text-slate-100 px-6 py-3 rounded-lg font-semibold transition"
+          className="flex-1 bg-neutral-700 hover:bg-neutral-600 text-slate-100 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold transition"
         >
           Cancel
         </button>
@@ -701,28 +701,28 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
   );
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-none sm:rounded-xl w-full max-w-4xl max-h-[98vh] sm:max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-neutral-700 p-6">
+        <div className="flex-shrink-0 border-b border-neutral-700 p-3 sm:p-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Target size={28} className="text-accent" />
-              <h1 className="text-2xl font-bold text-slate-100">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Target size={20} className="text-accent sm:w-7 sm:h-7" />
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-100">
                 {step === 'welcome' && 'Role Alignment Wizard'}
                 {step === 'profile' && 'Quick Profile'}
                 {step === 'alignment' && 'Alignment Check'}
                 {step === 'summary' && 'Your Alignment Card'}
               </h1>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
-              <X size={24} className="text-slate-400" />
+            <button onClick={onClose} className="p-1.5 sm:p-2 hover:bg-neutral-800 rounded-lg transition">
+              <X size={20} className="text-slate-400 sm:w-6 sm:h-6" />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           {step === 'welcome' && renderWelcome()}
           {step === 'profile' && renderProfile()}
           {step === 'alignment' && renderAlignment()}

@@ -319,26 +319,26 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   This four-column process reveals what's actually blocking your progress and enables genuine transformation.
                 </p>
 
-                <div className="grid grid-cols-4 gap-4 mb-6">
-                  <div className="bg-neutral-900/60 border border-cyan-500/20 rounded-lg p-4 text-center">
-                    <div className="text-cyan-400 font-bold text-sm mb-2">Column 1</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                  <div className="bg-neutral-900/60 border border-cyan-500/20 rounded-lg p-3 sm:p-4 text-center">
+                    <div className="text-cyan-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 1</div>
                     <div className="text-slate-300 text-xs">Improvement Goal</div>
                     <div className="text-slate-400 text-xs mt-1">What you want</div>
                   </div>
-                  <div className="bg-neutral-900/60 border border-orange-500/20 rounded-lg p-4 text-center">
-                    <div className="text-orange-400 font-bold text-sm mb-2">Column 2</div>
+                  <div className="bg-neutral-900/60 border border-orange-500/20 rounded-lg p-3 sm:p-4 text-center">
+                    <div className="text-orange-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 2</div>
                     <div className="text-slate-300 text-xs">Behaviors</div>
                     <div className="text-slate-400 text-xs mt-1">What you do instead</div>
                   </div>
-                  <div className="bg-neutral-900/60 border border-purple-500/20 rounded-lg p-4 text-center relative">
-                    <Lock size={16} className="absolute top-2 right-2 text-purple-400 opacity-50" />
-                    <div className="text-purple-400 font-bold text-sm mb-2">Column 3</div>
+                  <div className="bg-neutral-900/60 border border-purple-500/20 rounded-lg p-3 sm:p-4 text-center relative">
+                    <Lock size={14} className="absolute top-2 right-2 text-purple-400 opacity-50 sm:w-4 sm:h-4" />
+                    <div className="text-purple-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 3</div>
                     <div className="text-slate-300 text-xs">Hidden Commitments</div>
                     <div className="text-slate-400 text-xs mt-1">AI reveals these</div>
                   </div>
-                  <div className="bg-neutral-900/60 border border-pink-500/20 rounded-lg p-4 text-center relative">
-                    <Lock size={16} className="absolute top-2 right-2 text-pink-400 opacity-50" />
-                    <div className="text-pink-400 font-bold text-sm mb-2">Column 4</div>
+                  <div className="bg-neutral-900/60 border border-pink-500/20 rounded-lg p-3 sm:p-4 text-center relative">
+                    <Lock size={14} className="absolute top-2 right-2 text-pink-400 opacity-50 sm:w-4 sm:h-4" />
+                    <div className="text-pink-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 4</div>
                     <div className="text-slate-300 text-xs">Big Assumptions</div>
                     <div className="text-slate-400 text-xs mt-1">AI challenges these</div>
                   </div>
@@ -455,25 +455,25 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               ) : (
                 <>
                   {/* Review Columns 1 & 2 */}
-                  <div className="grid grid-cols-2 gap-4 mb-8">
-                    <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 bg-cyan-500/20 rounded-full flex items-center justify-center">
-                          <span className="text-cyan-300 font-bold text-sm">1</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                    <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 sm:p-6">
+                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-cyan-300 font-bold text-xs sm:text-sm">1</span>
                         </div>
-                        <h3 className="text-lg font-bold text-cyan-100">Improvement Goal</h3>
+                        <h3 className="text-base sm:text-lg font-bold text-cyan-100">Improvement Goal</h3>
                       </div>
-                      <p className="text-slate-300 text-sm">{improvementGoal}</p>
+                      <p className="text-slate-300 text-xs sm:text-sm">{improvementGoal}</p>
                     </div>
 
-                    <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg p-6">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
-                          <span className="text-orange-300 font-bold text-sm">2</span>
+                    <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg p-4 sm:p-6">
+                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-orange-300 font-bold text-xs sm:text-sm">2</span>
                         </div>
-                        <h3 className="text-lg font-bold text-orange-100">Behaviors</h3>
+                        <h3 className="text-base sm:text-lg font-bold text-orange-100">Behaviors</h3>
                       </div>
-                      <ul className="text-slate-300 text-sm space-y-1">
+                      <ul className="text-slate-300 text-xs sm:text-sm space-y-1">
                         {behaviors.filter(b => b.trim()).map((b, i) => (
                           <li key={i}>• {b}</li>
                         ))}
@@ -491,35 +491,35 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   </div>
 
                   {/* Revealed Columns 3 & 4 */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-purple-900/20 border-2 border-purple-500/40 rounded-lg p-6 animate-slide-in-right">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center">
-                          <span className="text-purple-300 font-bold text-sm">3</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div className="bg-purple-900/20 border-2 border-purple-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right">
+                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-purple-300 font-bold text-xs sm:text-sm">3</span>
                         </div>
-                        <h3 className="text-lg font-bold text-purple-100">Hidden Competing Commitments</h3>
+                        <h3 className="text-sm sm:text-lg font-bold text-purple-100">Hidden Competing Commitments</h3>
                       </div>
-                      <p className="text-slate-400 text-xs mb-4">What you're unconsciously committed to that blocks change:</p>
-                      <ul className="text-slate-300 text-sm space-y-3">
+                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">What you're unconsciously committed to that blocks change:</p>
+                      <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
                         {hiddenCommitments.map((c, i) => (
-                          <li key={i} className="bg-purple-500/10 border border-purple-500/30 rounded p-3">
+                          <li key={i} className="bg-purple-500/10 border border-purple-500/30 rounded p-2 sm:p-3">
                             <strong className="text-purple-300">#{i + 1}</strong> {c}
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="bg-pink-900/20 border-2 border-pink-500/40 rounded-lg p-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 bg-pink-500/20 rounded-full flex items-center justify-center">
-                          <span className="text-pink-300 font-bold text-sm">4</span>
+                    <div className="bg-pink-900/20 border-2 border-pink-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
+                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-pink-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-pink-300 font-bold text-xs sm:text-sm">4</span>
                         </div>
-                        <h3 className="text-lg font-bold text-pink-100">Big Assumptions</h3>
+                        <h3 className="text-sm sm:text-lg font-bold text-pink-100">Big Assumptions</h3>
                       </div>
-                      <p className="text-slate-400 text-xs mb-4">The beliefs that make the competing commitments feel necessary:</p>
-                      <ul className="text-slate-300 text-sm space-y-3">
+                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">The beliefs that make the competing commitments feel necessary:</p>
+                      <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
                         {bigAssumptions.map((a, i) => (
-                          <li key={i} className="bg-pink-500/10 border border-pink-500/30 rounded p-3">
+                          <li key={i} className="bg-pink-500/10 border border-pink-500/30 rounded p-2 sm:p-3">
                             <strong className="text-pink-300">#{i + 1}</strong> {a}
                           </li>
                         ))}
@@ -584,20 +584,20 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         </div>
 
         {/* Footer Navigation */}
-        <div className="bg-neutral-900 border-t border-cyan-500/20 p-6 flex items-center justify-between">
+        <div className="bg-neutral-900 border-t border-cyan-500/20 p-3 sm:p-6 flex items-center justify-between gap-2">
           <button
             onClick={handleBack}
             disabled={currentStep === 'INTRODUCTION' || isGenerating}
-            className="px-6 py-2 border-2 border-cyan-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="px-4 sm:px-6 py-2 border-2 border-cyan-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-sm sm:text-base"
           >
             <ArrowLeft size={16} />
-            Back
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           <button
             onClick={handleNext}
             disabled={isGenerating}
-            className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="px-4 sm:px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-sm sm:text-base"
           >
             {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
             <ArrowRight size={16} />
