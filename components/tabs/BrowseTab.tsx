@@ -9,7 +9,7 @@ import { Practice, ModuleKey, AllPractice, AttachmentAssessmentSession } from '.
 import { practices, modules } from '../../constants.ts';
 
 
-import { Search } from 'lucide-react';
+import { Search, X as XIcon } from 'lucide-react';
 
 
 import PracticeInfoModal from '../modals/PracticeInfoModal.tsx';
@@ -66,8 +66,35 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
   const [selectedModule, setSelectedModule] = useState<ModuleKey | undefined>(undefined);
+  const [filterModule, setFilterModule] = useState<ModuleKey | 'all'>('all');
   const [practiceForAI, setPracticeForAI] = useState<Practice | null>(null);
   const { addToast } = useToast();
+
+  const moduleCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: 0 };
+    for (const [key, modulePractices] of Object.entries(practices)) {
+      const visible = modulePractices.filter(p => !p.hidden).length;
+      counts[key] = visible;
+      counts.all += visible;
+    }
+    return counts;
+  }, []);
+
+  const filterChipColors: Record<string, string> = {
+    all: 'bg-slate-700 text-slate-200 border-slate-600',
+    body: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    mind: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+    spirit: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
+    shadow: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+  };
+
+  const filterChipInactive: Record<string, string> = {
+    all: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:bg-slate-800/50',
+    body: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-emerald-400 hover:border-emerald-500/20',
+    mind: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-cyan-400 hover:border-cyan-500/20',
+    spirit: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-yellow-400 hover:border-yellow-500/20',
+    shadow: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-purple-400 hover:border-purple-500/20',
+  };
 
 
 
@@ -143,35 +170,24 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
   const filteredPractices = useMemo(() => {
-
-
     return Object.entries(practices).reduce((acc, [moduleKey, modulePractices]) => {
-
-
+      if (filterModule !== 'all' && moduleKey !== filterModule) return acc;
       const filtered = modulePractices.filter(p =>
         !p.hidden && (
           p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           p.description.toLowerCase().includes(searchTerm.toLowerCase())
         )
       );
-
-
       if (filtered.length > 0) {
-
-
         acc[moduleKey as ModuleKey] = filtered;
-
-
       }
-
-
       return acc;
-
-
     }, {} as typeof practices);
+  }, [searchTerm, filterModule]);
 
-
-  }, [searchTerm]);
+  const totalFilteredCount = useMemo(() =>
+    Object.values(filteredPractices).reduce((sum, arr) => sum + arr.length, 0),
+  [filteredPractices]);
 
 
 
@@ -206,7 +222,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
               Practice Library
             </h1>
             <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-              Curated protocols from the Integral Life Practice system.
+              {totalFilteredCount} curated protocols from the Integral Life Practice system.
               Select practices to build your custom growth stack.
             </p>
           </div>
@@ -224,17 +240,44 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
         </div>
       </header>
 
+      {/* Module Filter Chips */}
+      <div className="flex flex-wrap gap-2">
+        {(['all', 'body', 'mind', 'spirit', 'shadow'] as const).map((key) => (
+          <button
+            key={key}
+            onClick={() => setFilterModule(key)}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              filterModule === key ? filterChipColors[key] : filterChipInactive[key]
+            }`}
+          >
+            {key === 'all' ? 'All' : modules[key].name}
+            <span className="ml-1.5 opacity-60">({moduleCounts[key] || 0})</span>
+          </button>
+        ))}
+      </div>
+
       <SectionDivider />
 
       <div className="space-y-10">
         {Object.keys(filteredPractices).length === 0 && (
-          <p className="text-slate-500 text-center py-10">No practices found for "{searchTerm}".</p>
+          <div className="text-center py-10 space-y-3">
+            <p className="text-slate-500">No practices found{searchTerm ? ` for "${searchTerm}"` : ''}{filterModule !== 'all' ? ` in ${modules[filterModule].name}` : ''}.</p>
+            {(searchTerm || filterModule !== 'all') && (
+              <button
+                onClick={() => { setSearchTerm(''); setFilterModule('all'); }}
+                className="text-sm text-accent hover:underline flex items-center gap-1.5 mx-auto"
+              >
+                <XIcon size={14} /> Clear filters
+              </button>
+            )}
+          </div>
         )}
         {(Object.entries(filteredPractices) as [ModuleKey, Practice[]][]).map(([moduleKey, modulePractices]) => (
           <div key={moduleKey}>
             <h2 className={`text-xl sm:text-2xl font-bold tracking-tight mb-6 flex items-center gap-3 ${modules[moduleKey].textColor}`}>
               <div className={`w-1.5 h-6 rounded-full ${modules[moduleKey].textColor.replace('text-', 'bg-')}`}></div>
               {modules[moduleKey].name}
+              <span className="text-sm font-normal text-slate-500">({modulePractices.length})</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {modulePractices.map(practice => (

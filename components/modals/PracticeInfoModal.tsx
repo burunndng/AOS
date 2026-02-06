@@ -128,14 +128,34 @@ export default function PracticeInfoModal({
               <h3>Protocol Steps</h3>
             </div>
             <ul className="space-y-3">
-              {practice.how.map((step, index) => (
-                <li key={index} className="flex gap-4 p-4 rounded-2xl bg-slate-950/30 border border-slate-800/30 group hover:border-slate-700 transition-colors">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-accent group-hover:text-white transition-colors">
-                    {index + 1}
-                  </span>
-                  <span className="text-slate-300 text-sm leading-relaxed">{step}</span>
-                </li>
-              ))}
+              {(() => {
+                let stepNum = 0;
+                return practice.how.map((step, index) => {
+                  // Skip empty entries
+                  if (!step || step.trim() === '') return null;
+                  // Detect ═══ SECTION ═══ headers
+                  const sectionMatch = step.match(/^═+\s*(.+?)\s*═+$/);
+                  if (sectionMatch) {
+                    stepNum = 0; // Reset numbering for new section
+                    return (
+                      <li key={index} className="pt-3 first:pt-0">
+                        <div className="text-xs font-bold uppercase tracking-widest text-slate-400 border-b border-slate-700/50 pb-2 mb-1">
+                          {sectionMatch[1]}
+                        </div>
+                      </li>
+                    );
+                  }
+                  stepNum++;
+                  return (
+                    <li key={index} className="flex gap-4 p-4 rounded-2xl bg-slate-950/30 border border-slate-800/30 group hover:border-slate-700 transition-colors">
+                      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-accent group-hover:text-white transition-colors">
+                        {stepNum}
+                      </span>
+                      <span className="text-slate-300 text-sm leading-relaxed">{step}</span>
+                    </li>
+                  );
+                });
+              })()}
             </ul>
           </div>
 
@@ -153,9 +173,9 @@ export default function PracticeInfoModal({
         </div>
 
         {/* Footer Section */}
-        <div className="p-6 sm:p-8 bg-slate-950/50 border-t border-slate-800">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex flex-1 gap-2">
+        <div className="p-4 sm:p-6 md:p-8 bg-slate-950/50 border-t border-slate-800">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col sm:flex-row flex-1 gap-2">
               <button
                 onClick={handleExplain}
                 className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 border border-slate-700"
@@ -172,14 +192,29 @@ export default function PracticeInfoModal({
               )}
             </div>
 
+            {onPracticeWithAI && (
+              <button
+                onClick={() => { if (hasAttachmentAssessment) onPracticeWithAI(practice); }}
+                disabled={!hasAttachmentAssessment}
+                className={`sm:flex-[0.6] font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                  hasAttachmentAssessment
+                    ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-900/20'
+                    : 'bg-slate-800/50 text-slate-500 border border-slate-700/50 cursor-not-allowed'
+                }`}
+                title={!hasAttachmentAssessment ? 'Complete an Attachment Assessment first' : undefined}
+              >
+                <Sparkles size={18} /> <span>Practice with AI</span>
+              </button>
+            )}
+
             {isInStack ? (
-              <div className="flex-[0.6] bg-green-500/10 border border-green-500/30 text-green-400 font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
+              <div className="sm:flex-[0.6] bg-green-500/10 border border-green-500/30 text-green-400 font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
                 <CheckCircle2 size={18} /> <span>In Stack</span>
               </div>
             ) : (
               <button
                 onClick={() => onAdd(practice)}
-                className="flex-[0.6] bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
+                className="sm:flex-[0.6] bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
               >
                 <Plus size={18} /> <span>Add to Stack</span>
               </button>
