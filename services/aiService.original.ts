@@ -2427,3 +2427,83 @@ GUIDELINES:
   }
 }
 
+// Function for SubjectObjectWizard evidence step (1B)
+export async function suggestCounterEvidence(pattern: string, subjectToStatement: string): Promise<string[]> {
+  const prompt = `A user is examining the belief: "${subjectToStatement}" which comes from the pattern: "${pattern}".
+
+Help them find counter-evidence by suggesting 3-4 specific questions or prompts that challenge this belief being 100% true all the time.
+
+Return a JSON array of strings. Each should be a thought-provoking question.
+Example: ["Can you think of a time when someone disagreed with you and you didn't lose their respect?", "What would a trusted friend say about whether this belief is always true?"]`;
+
+  try {
+    const schema = z.array(z.string()).min(3).max(4);
+    return await callGrokThenAIJson(
+      'SuggestCounterEvidence',
+      prompt,
+      'qwen/qwen3-30b-a3b-instruct-2507',
+      schema
+    );
+  } catch (error) {
+    console.error('Error generating counter-evidence suggestions:', error);
+    return [
+      'Think of 3 specific situations where this belief did NOT hold true.',
+      'What would someone who disagrees with this belief say?',
+      'If your best friend held this belief, what would you tell them?'
+    ];
+  }
+}
+
+// Function for PolarityMapperWizard validation (2A)
+export async function validatePolarity(dilemma: string, poleA: string, poleB: string): Promise<{
+  isPolarity: boolean;
+  explanation: string;
+  suggestion?: string;
+}> {
+  const prompt = `You are an expert in Barry Johnson's Polarity Management framework. A user has defined:
+
+Dilemma: "${dilemma}"
+Pole A: "${poleA}"
+Pole B: "${poleB}"
+
+Determine if this is a TRUE POLARITY or a SOLVABLE PROBLEM.
+
+A true polarity has these characteristics (Barry Johnson's criteria):
+1. The two poles are INTERDEPENDENT - they need each other over time
+2. The tension is ONGOING - it can never be fully resolved
+3. Over-focusing on either pole creates predictable downsides
+4. Both poles have genuine upsides
+
+A solvable problem has:
+1. A clear "right answer" or preferred solution
+2. One side is clearly better than the other
+3. It can be resolved permanently
+
+Return JSON:
+{
+  "isPolarity": true/false,
+  "explanation": "1-2 sentences explaining WHY this is or isn't a true polarity",
+  "suggestion": "If NOT a polarity, suggest how to reframe it as one, or suggest it might be a solvable problem to approach differently. Omit if it IS a polarity."
+}`;
+
+  try {
+    const schema = z.object({
+      isPolarity: z.boolean(),
+      explanation: z.string(),
+      suggestion: z.string().optional()
+    });
+    return await callGrokThenAIJson(
+      'ValidatePolarity',
+      prompt,
+      'qwen/qwen3-30b-a3b-instruct-2507',
+      schema
+    );
+  } catch (error) {
+    console.error('Error validating polarity:', error);
+    return {
+      isPolarity: true,
+      explanation: 'Unable to validate at this time. Proceeding as a polarity — you can always revisit whether this is truly a polarity or a solvable problem.'
+    };
+  }
+}
+
