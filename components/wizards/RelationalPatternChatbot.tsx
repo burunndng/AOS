@@ -450,14 +450,25 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
     <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
       <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-2xl md:max-w-6xl h-[85vh] flex flex-col shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-neutral-700">
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-neutral-700">
           <div className="flex items-center gap-3">
             <Users size={28} className="text-accent" />
             <div>
-              <h1 className="text-2xl font-bold text-slate-100">Relational Pattern Tracker</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-100">Relational Pattern Tracker</h1>
               <p className="text-sm text-slate-400">
                 {session.relationships.length} relationship{session.relationships.length !== 1 ? 's' : ''} explored
               </p>
+              {/* Progress indicator */}
+              {session.relationships.length < 2 && !session.analysis && (
+                <p className="text-xs text-amber-400/80 mt-1">
+                  Explore 2+ to unlock pattern analysis
+                </p>
+              )}
+              {session.relationships.length >= 2 && !session.analysis && (
+                <p className="text-xs text-emerald-400/80 mt-1">
+                  Pattern analysis available!
+                </p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -565,13 +576,53 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
 
         {/* Input */}
         <div className="border-t border-neutral-700 p-4">
+          {/* Action Buttons */}
+          {(session.relationships.length >= 2 || session.analysis) && (
+            <div className="flex flex-wrap gap-2 mb-3">
+              {/* Analyze Patterns Button */}
+              {session.relationships.length >= 2 && !session.analysis && (
+                <button
+                  onClick={handleAnalyze}
+                  disabled={isAnalyzing}
+                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                >
+                  <Sparkles size={18} />
+                  <span>Analyze Patterns</span>
+                </button>
+              )}
+
+              {/* Finish & Save Button */}
+              {(session.analysis || session.relationships.length >= 1) && (
+                <button
+                  onClick={() => {
+                    // Clear draft from localStorage
+                    if (userId) {
+                      localStorage.removeItem(`relational-pattern-draft-${userId}`);
+                    }
+
+                    // Mark insight as addressed in Intelligence Hub
+                    if (session.linkedInsightId && markInsightAsAddressed) {
+                      markInsightAsAddressed(session.linkedInsightId, 'Relational Pattern', session.id);
+                    }
+
+                    onSave(session);
+                  }}
+                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold transition w-full sm:w-auto"
+                >
+                  <Download size={18} />
+                  <span>Finish & Save</span>
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="flex gap-2">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Type your response... (or 'analyze' to see patterns, 'done' to finish)"
+              placeholder="Type your response..."
               className="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50"
               disabled={isThinking || isAnalyzing}
             />
@@ -584,7 +635,7 @@ ${session.conversation.map(m => `**${m.role === 'user' ? 'You' : 'Guide'}:** ${m
             </button>
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Press Enter to send • Shift+Enter for new line • Type "analyze" to see patterns • Type "done" to finish
+            Press Enter to send • Shift+Enter for new line
           </p>
         </div>
       </div>

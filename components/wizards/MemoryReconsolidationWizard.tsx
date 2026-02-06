@@ -16,6 +16,8 @@ import {
   type ExtractImplicitBeliefsPayload,
 } from '../../services/memoryReconsolidationService.ts';
 import { GROUNDING_OPTIONS } from '../../constants.ts';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { z } from 'zod';
 
 interface MemoryReconsolidationWizardProps {
   onClose: () => void;
@@ -70,6 +72,10 @@ interface WizardState {
   verificationIntensity: number; // Re-activation of old belief
   verificationNotes: string;
 
+  // AI Synthesis
+  synthesisText: string | null;
+  isGeneratingSynthesis: boolean;
+
   // Post-work check-in
   postActivationIntensity: number; // After all work
   emotionalNotes: string;
@@ -103,6 +109,8 @@ type WizardAction =
   | { type: 'SET_JUX_SOMATIC_NOTE'; payload: { index: number; notes: string } }
   | { type: 'SET_VERIFICATION_INTENSITY'; payload: number }
   | { type: 'SET_VERIFICATION_NOTES'; payload: string }
+  | { type: 'SET_SYNTHESIS_TEXT'; payload: string | null }
+  | { type: 'SET_GENERATING_SYNTHESIS'; payload: boolean }
   | { type: 'SET_POST_INTENSITY'; payload: number }
   | { type: 'SET_EMOTIONAL_NOTES'; payload: string }
   | { type: 'SET_SOMATIC_SHIFT_NOTES'; payload: string }
@@ -149,6 +157,8 @@ const initialState = (draft: any, insightContext: any): WizardState => ({
   juxVerificationNeeded: false,
   verificationIntensity: draft?.verificationIntensity || 5,
   verificationNotes: draft?.verificationNotes || '',
+  synthesisText: draft?.synthesisText || null,
+  isGeneratingSynthesis: false,
   postActivationIntensity: draft?.postActivationIntensity || 5,
   emotionalNotes: draft?.emotionalNotes || '',
   somaticShiftNotes: draft?.somaticShiftNotes || '',
@@ -208,6 +218,10 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
       return { ...state, verificationIntensity: action.payload };
     case 'SET_VERIFICATION_NOTES':
       return { ...state, verificationNotes: action.payload };
+    case 'SET_SYNTHESIS_TEXT':
+      return { ...state, synthesisText: action.payload };
+    case 'SET_GENERATING_SYNTHESIS':
+      return { ...state, isGeneratingSynthesis: action.payload };
     case 'SET_POST_INTENSITY':
       return { ...state, postActivationIntensity: action.payload };
     case 'SET_EMOTIONAL_NOTES':
@@ -325,6 +339,7 @@ function MemoryReconsolidationWizard({
       userGeneratedNewTruths: state.userGeneratedNewTruths,
       verificationIntensity: state.verificationIntensity,
       verificationNotes: state.verificationNotes,
+      synthesisText: state.synthesisText,
       postActivationIntensity: state.postActivationIntensity,
       emotionalNotes: state.emotionalNotes,
       somaticShiftNotes: state.somaticShiftNotes,
@@ -414,6 +429,175 @@ function MemoryReconsolidationWizard({
     updatedSession.juxtapositionCycles = cycles;
 
     dispatch({ type: 'ADVANCE_STEP' });
+  };
+
+  const handleGenerateSynthesis = async () => {
+    dispatch({ type: 'SET_GENERATING_SYNTHESIS', payload: true });
+    dispatch({ type: 'SET_ERROR', payload: null });
+
+    try {
+      const synthesisSchema = z.object({
+        shiftAnalysis: z.string(),
+        contradictionInsight: z.string(),
+        maintenanceTips: z.array(z.string()),
+        encouragement: z.string(),
+      });
+
+      const belief = state.session.implicitBeliefs[0];
+      const intensityShift = state.somaticActivationIntensity - state.verificationIntensity;
+      const shiftPercentage = Math.round((intensityShift / state.somaticActivationIntensity) * 100);
+
+      const prompt = `You are analyzing a Memory Reconsolidation session. Provide a thoughtful synthesis in JSON format.
+
+Belief addressed: "${belief?.belief}"
+
+Contradictions found:
+${state.userContradictionExamples.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+New truths discovered:
+${state.userGeneratedNewTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+Intensity shift: ${state.somaticActivationIntensity}/10 (before) → ${state.verificationIntensity}/10 (after) = ${shiftPercentage}% reduction
+
+Verification notes: ${state.verificationNotes}
+
+Provide a JSON response with:
+{
+  "shiftAnalysis": "Brief analysis of the belief transformation and intensity shift (2-3 sentences)",
+  "contradictionInsight": "Key insight about what the contradictions revealed (2-3 sentences)",
+  "maintenanceTips": ["Tip 1", "Tip 2", "Tip 3"] (3-4 concrete tips for maintaining this shift),
+  "encouragement": "Warm, supportive closing message (1-2 sentences)"
+}`;
+
+      const synthesis = await callGrokThenAIJson(
+        'MemoryReconsolidation.synthesis',
+        prompt,
+        'qwen/qwen3-30b-a3b-instruct-2507',
+        synthesisSchema
+      );
+
+      const synthesisText = JSON.stringify(synthesis, null, 2);
+      dispatch({ type: 'SET_SYNTHESIS_TEXT', payload: synthesisText });
+    } catch (error) {
+      console.error('AI synthesis failed:', error);
+      dispatch({
+        type: 'SET_SYNTHESIS_TEXT',
+        payload: JSON.stringify({
+          shiftAnalysis: 'Synthesis unavailable. Your work is still valuable—the shift you experienced speaks for itself.',
+          contradictionInsight: 'The contradictions you found are powerful evidence against the old belief.',
+          maintenanceTips: [
+            'Review your contradictions regularly',
+            'Notice when the old pattern tries to reassert itself',
+            'Return to the new truths you discovered',
+          ],
+          encouragement: 'Trust the process. Memory reconsolidation works at the neurobiological level.',
+        }, null, 2),
+      });
+    } finally {
+      dispatch({ type: 'SET_GENERATING_SYNTHESIS', payload: false });
+    }
+  };
+
+  const handleDownloadReport = () => {
+    const belief = state.session.implicitBeliefs[0];
+    const intensityShift = state.somaticActivationIntensity - state.verificationIntensity;
+    const shiftPercentage = Math.round((intensityShift / state.somaticActivationIntensity) * 100);
+
+    let synthesis = null;
+    try {
+      if (state.synthesisText) {
+        synthesis = JSON.parse(state.synthesisText);
+      }
+    } catch (e) {
+      console.error('Failed to parse synthesis:', e);
+    }
+
+    const report = `
+═══════════════════════════════════════════════════════════════
+MEMORY RECONSOLIDATION SESSION REPORT
+═══════════════════════════════════════════════════════════════
+
+Session ID: ${state.session.id}
+Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
+
+───────────────────────────────────────────────────────────────
+BELIEF ADDRESSED
+───────────────────────────────────────────────────────────────
+${belief?.belief || 'Not specified'}
+
+───────────────────────────────────────────────────────────────
+SOMATIC ACTIVATION
+───────────────────────────────────────────────────────────────
+Location: ${state.somaticLocation}
+Baseline Intensity: ${state.somaticActivationIntensity}/10
+Post-Verification: ${state.verificationIntensity}/10
+Intensity Reduction: ${shiftPercentage}%
+
+───────────────────────────────────────────────────────────────
+CONTRADICTIONS FOUND
+───────────────────────────────────────────────────────────────
+${state.userContradictionExamples.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+───────────────────────────────────────────────────────────────
+NEW TRUTHS DISCOVERED
+───────────────────────────────────────────────────────────────
+${state.userGeneratedNewTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+───────────────────────────────────────────────────────────────
+JUXTAPOSITION NOTES
+───────────────────────────────────────────────────────────────
+${Object.entries(state.juxSomaticNotes)
+  .map(([idx, notes]) => `Cycle ${parseInt(idx) + 1}: ${notes}`)
+  .join('\n\n')}
+
+───────────────────────────────────────────────────────────────
+VERIFICATION RESULTS
+───────────────────────────────────────────────────────────────
+${state.verificationNotes}
+
+${synthesis ? `───────────────────────────────────────────────────────────────
+AI SYNTHESIS
+───────────────────────────────────────────────────────────────
+
+SHIFT ANALYSIS:
+${synthesis.shiftAnalysis}
+
+CONTRADICTION INSIGHT:
+${synthesis.contradictionInsight}
+
+MAINTENANCE TIPS:
+${synthesis.maintenanceTips.map((tip: string, i: number) => `${i + 1}. ${tip}`).join('\n')}
+
+ENCOURAGEMENT:
+${synthesis.encouragement}
+` : ''}
+───────────────────────────────────────────────────────────────
+INTEGRATION PLAN
+───────────────────────────────────────────────────────────────
+Approach: ${state.integrationChoice === 'curated' ? 'Curated Practices' : 'Self-Guided Plan'}
+
+${state.integrationChoice === 'curated' ? `Selected Practices: ${state.selectedPractices.join(', ')}` : `Custom Plan:\n${state.customPlan}`}
+
+Scheduling Commitment:
+${state.schedulingCommitment}
+
+Nervous System Support:
+${state.selectedGrounding.map(g => `- ${g}`).join('\n')}
+
+═══════════════════════════════════════════════════════════════
+Generated by Aura OS - Memory Reconsolidation Wizard
+═══════════════════════════════════════════════════════════════
+`;
+
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `memory-reconsolidation-${state.session.id}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const canProceed = (): boolean => {
@@ -1013,9 +1197,18 @@ function MemoryReconsolidationWizard({
 
       case 'COMPLETE':
         const beliefForSummary = state.session.implicitBeliefs[0];
-        const shiftPercentage = state.postActivationIntensity !== null
-          ? Math.round(((state.somaticActivationIntensity - state.postActivationIntensity) / state.somaticActivationIntensity) * 100)
-          : 0;
+        const shiftPercentage = Math.round(
+          ((state.somaticActivationIntensity - state.verificationIntensity) / state.somaticActivationIntensity) * 100
+        );
+
+        let parsedSynthesis = null;
+        try {
+          if (state.synthesisText) {
+            parsedSynthesis = JSON.parse(state.synthesisText);
+          }
+        } catch (e) {
+          console.error('Failed to parse synthesis:', e);
+        }
 
         return (
           <div className="space-y-6">
@@ -1040,10 +1233,55 @@ function MemoryReconsolidationWizard({
                 </div>
                 <div>
                   <div className="text-sm text-slate-400 mb-1">Baseline → Current</div>
-                  <div className="text-lg text-slate-300">{state.somaticActivationIntensity} → {state.postActivationIntensity}</div>
+                  <div className="text-lg text-slate-300">{state.somaticActivationIntensity} → {state.verificationIntensity}</div>
                 </div>
               </div>
             </div>
+
+            {parsedSynthesis && (
+              <div className="bg-gradient-to-br from-cyan-950/30 to-emerald-950/30 border-2 border-cyan-500/40 rounded-xl p-6 space-y-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
+                  <h4 className="text-lg font-bold text-cyan-100">AI Synthesis</h4>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-cyan-300 font-semibold mb-2">Shift Analysis</div>
+                    <p className="text-slate-200 text-sm leading-relaxed">{parsedSynthesis.shiftAnalysis}</p>
+                  </div>
+
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-emerald-300 font-semibold mb-2">Contradiction Insight</div>
+                    <p className="text-slate-200 text-sm leading-relaxed">{parsedSynthesis.contradictionInsight}</p>
+                  </div>
+
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-cyan-300 font-semibold mb-2">Maintenance Tips</div>
+                    <ul className="space-y-2">
+                      {parsedSynthesis.maintenanceTips.map((tip: string, i: number) => (
+                        <li key={i} className="flex items-start gap-2 text-slate-200 text-sm">
+                          <span className="text-emerald-400 flex-shrink-0 mt-0.5">•</span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-4 border-t border-cyan-500/20">
+                    <p className="text-cyan-100 text-sm italic leading-relaxed">{parsedSynthesis.encouragement}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={handleDownloadReport}
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-stone-800 hover:bg-stone-700 text-slate-100 rounded-lg text-sm font-semibold transition-all border border-stone-700"
+            >
+              <Download size={18} />
+              Download Session Report
+            </button>
           </div>
         );
 
@@ -1135,17 +1373,21 @@ function MemoryReconsolidationWizard({
                   handleExtractBeliefs();
                 } else if (state.currentStep === 'CONTRADICTION_DISCOVERY') {
                   handleCreateJuxtapositionCycles();
+                } else if (state.currentStep === 'VERIFICATION') {
+                  // Generate synthesis before advancing to INTEGRATION
+                  handleGenerateSynthesis();
+                  dispatch({ type: 'ADVANCE_STEP' });
                 } else {
                   dispatch({ type: 'ADVANCE_STEP' });
                 }
               }}
-              disabled={!canProceed() || state.isLoading}
+              disabled={!canProceed() || state.isLoading || state.isGeneratingSynthesis}
               className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-stone-950 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/10 disabled:opacity-20 disabled:grayscale"
             >
-              {state.isLoading ? (
+              {(state.isLoading || state.isGeneratingSynthesis) ? (
                 <>
                   <div className="animate-spin w-3 h-3 border-2 border-stone-950 border-t-transparent rounded-full"></div>
-                  Processing...
+                  {state.isGeneratingSynthesis ? 'Generating Synthesis...' : 'Processing...'}
                 </>
               ) : (
                 <>

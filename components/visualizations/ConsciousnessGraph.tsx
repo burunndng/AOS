@@ -559,27 +559,27 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
       {/* Overlay Content */}
       <div className="relative z-10">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-b from-black via-black/90 to-transparent backdrop-blur-sm border-b border-slate-800/30 p-4 sm:p-6 flex justify-between items-center">
+        <div className="sticky top-0 bg-gradient-to-b from-black via-black/90 to-transparent backdrop-blur-sm border-b border-slate-800/30 p-4 sm:p-6 flex justify-between items-center z-10">
           <div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter flex items-center gap-2">
-              <Brain size={28} />
+            <h1 className="text-xl sm:text-2xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter flex items-center gap-2">
+              <Brain size={24} className="sm:w-7 sm:h-7" />
               Consciousness Map
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">Leary Circuits × Wilber Stages</p>
+            <p className="text-[10px] sm:text-xs md:text-sm text-slate-400 mt-1">Leary Circuits × Wilber Stages</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-700/50 rounded-lg transition-colors"
           >
             <X size={24} className="text-slate-300" />
           </button>
         </div>
 
         {/* Mode Selector */}
-        <div className="sticky top-16 bg-black/50 backdrop-blur-sm border-b border-slate-800/20 p-4 flex gap-2 flex-wrap">
+        <div className="sticky top-16 bg-black/50 backdrop-blur-sm border-b border-slate-800/20 p-3 sm:p-4 flex gap-2 flex-wrap z-10">
           <button
             onClick={() => setViewMode('both')}
-            className={`px-3 py-2 rounded-lg font-mono text-sm transition-all ${
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
               viewMode === 'both' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
             }`}
           >
@@ -587,32 +587,32 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
           </button>
           <button
             onClick={() => setViewMode('leary')}
-            className={`px-3 py-2 rounded-lg font-mono text-sm transition-all ${
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
               viewMode === 'leary' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
             }`}
           >
-            <Lightbulb size={14} className="inline mr-1" />
+            <Lightbulb size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Leary
           </button>
           <button
             onClick={() => setViewMode('wilber')}
-            className={`px-3 py-2 rounded-lg font-mono text-sm transition-all ${
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
               viewMode === 'wilber' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
             }`}
           >
-            <Layers size={14} className="inline mr-1" />
+            <Layers size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Wilber
           </button>
         </div>
 
         {/* Levels Grid */}
-        <div className="p-4 sm:p-6 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-3 sm:p-4 md:p-6 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
             {CONSCIOUSNESS_DATA.map(level => (
               <button
                 key={level.number}
                 onClick={() => setSelectedLevel(selectedLevel === level.number ? null : level.number)}
-                className={`relative group p-4 rounded-lg border-2 transition-all duration-300 ${
+                className={`relative group p-3 sm:p-4 rounded-lg border-2 transition-all duration-300 ${
                   selectedLevel === level.number
                     ? 'bg-slate-900/80 border-accent shadow-lg shadow-accent/50'
                     : 'bg-slate-900/40 border-slate-700/50 hover:border-slate-600'
@@ -621,8 +621,8 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
                   borderColor: selectedLevel === level.number ? '#a855f7' : undefined
                 }}
               >
-                <div className="text-xs font-mono text-slate-400 mb-1">Circuit {level.number}</div>
-                <h3 className="text-sm font-bold text-slate-100 line-clamp-2">{level.leary.name}</h3>
+                <div className="text-[10px] sm:text-xs font-mono text-slate-400 mb-1">Circuit {level.number}</div>
+                <h3 className="text-xs sm:text-sm font-bold text-slate-100 line-clamp-2">{level.leary.name}</h3>
                 <div className="mt-2 h-1 bg-gradient-to-r from-slate-700 to-transparent rounded"
                   style={{
                     background: `linear-gradient(90deg, ${level.color}, transparent)`

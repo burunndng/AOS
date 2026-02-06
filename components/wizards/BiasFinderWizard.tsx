@@ -486,17 +486,17 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-4">
+      <div className="bg-white rounded-none sm:rounded-xl shadow-2xl w-full max-w-6xl h-[95vh] sm:h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="border-b border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <BrainCircuit className="text-purple-600" size={32} />
-              <h2 className="text-2xl font-bold text-gray-800">Bias Finder</h2>
+        <div className="border-b border-gray-200 p-3 sm:p-6">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <BrainCircuit className="text-purple-600 w-6 h-6 sm:w-8 sm:h-8" />
+              <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Bias Finder</h2>
             </div>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-              <X size={24} />
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
           </div>
 
@@ -508,20 +508,20 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
               return (
                 <React.Fragment key={phase}>
-                  <div className="flex flex-col items-center">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                  <div className="flex flex-col items-center min-w-0">
+                    <div className={`w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${
                       isComplete ? 'bg-purple-600 text-white' :
                       isCurrent ? 'bg-purple-200 text-purple-700 border-2 border-purple-600' :
                       'bg-gray-200 text-gray-400'
                     }`}>
-                      {isComplete ? <CheckCircle size={20} /> : <Circle size={20} />}
+                      {isComplete ? <CheckCircle className="w-3 h-3 sm:w-5 sm:h-5" /> : <Circle className="w-3 h-3 sm:w-5 sm:h-5" />}
                     </div>
-                    <span className={`text-xs mt-1 ${isCurrent ? 'font-bold text-purple-700' : 'text-gray-500'}`}>
+                    <span className={`text-[9px] sm:text-xs mt-1 text-center ${isCurrent ? 'font-bold text-purple-700' : 'text-gray-500'}`}>
                       {PHASE_LABELS[phase]}
                     </span>
                   </div>
                   {index < PHASES.length - 1 && (
-                    <div className={`flex-1 h-1 mx-2 ${isComplete ? 'bg-purple-600' : 'bg-gray-200'}`} />
+                    <div className={`flex-1 h-0.5 sm:h-1 mx-1 sm:mx-2 ${isComplete ? 'bg-purple-600' : 'bg-gray-200'}`} />
                   )}
                 </React.Fragment>
               );
@@ -530,10 +530,10 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-3 sm:space-y-4 bg-gray-50">
           {insightContext && (
-            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 mb-4">
-              <p className="text-sm text-blue-200">
+            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
+              <p className="text-xs sm:text-sm text-blue-800">
                 <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
               </p>
             </div>
@@ -543,16 +543,16 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
               key={msg.id}
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
-              <div className={`${msg.role === 'user' ? 'max-w-[70%]' : 'max-w-[85%]'} rounded-lg p-5 ${
+              <div className={`${msg.role === 'user' ? 'max-w-[85%] sm:max-w-[70%]' : 'max-w-[90%] sm:max-w-[85%]'} rounded-lg p-3 sm:p-5 ${
                 msg.role === 'user' ? 'bg-purple-600 text-white' :
                 msg.role === 'assistant' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' :
                 'bg-yellow-50 text-yellow-900 border border-yellow-200'
               }`}>
                 {msg.role === 'assistant' && (
-                  <div className="text-xs font-semibold mb-2 text-purple-600">Bias Finder</div>
+                  <div className="text-[10px] sm:text-xs font-semibold mb-2 text-purple-600">Bias Finder</div>
                 )}
-                <div className="whitespace-pre-wrap text-base leading-relaxed">{msg.content}</div>
-                <div className="text-xs mt-2 opacity-60">
+                <div className="whitespace-pre-wrap text-xs sm:text-base leading-relaxed break-words">{msg.content}</div>
+                <div className="text-[10px] sm:text-xs mt-2 opacity-60">
                   {new Date(msg.timestamp).toLocaleTimeString()}
                 </div>
               </div>
@@ -561,19 +561,19 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
           {streamingMessage && (
             <div className="flex justify-start">
-              <div className="max-w-[85%] rounded-lg p-5 bg-white text-gray-900 shadow-sm border border-gray-200">
-                <div className="text-xs font-semibold mb-2 text-purple-600">Bias Finder</div>
-                <div className="whitespace-pre-wrap text-base leading-relaxed">{streamingMessage}</div>
+              <div className="max-w-[90%] sm:max-w-[85%] rounded-lg p-3 sm:p-5 bg-white text-gray-900 shadow-sm border border-gray-200">
+                <div className="text-[10px] sm:text-xs font-semibold mb-2 text-purple-600">Bias Finder</div>
+                <div className="whitespace-pre-wrap text-xs sm:text-base leading-relaxed break-words">{streamingMessage}</div>
               </div>
             </div>
           )}
 
           {isLoading && !streamingMessage && (
             <div className="flex justify-start">
-              <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+              <div className="bg-white rounded-lg p-3 sm:p-4 shadow-sm border border-gray-200">
                 <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
-                  <span className="text-gray-700 text-base">Analyzing...</span>
+                  <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-purple-600"></div>
+                  <span className="text-gray-700 text-xs sm:text-base">Analyzing...</span>
                 </div>
               </div>
             </div>
@@ -584,22 +584,22 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Parameter Form (shown in PARAMETERS phase) */}
         {currentPhase === 'PARAMETERS' && !parameters && (
-          <div className="border-t border-gray-200 p-6 bg-gray-50">
-            <h3 className="font-bold text-gray-800 mb-4">Decision Parameters</h3>
+          <div className="border-t border-gray-200 p-3 sm:p-6 bg-gray-50">
+            <h3 className="font-bold text-gray-800 mb-3 sm:mb-4 text-sm sm:text-base">Decision Parameters</h3>
 
             {/* Error message display */}
             {userInput && userInput.startsWith('ERROR:') && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-sm">
+              <div className="mb-3 sm:mb-4 p-2 sm:p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-xs sm:text-sm">
                 {userInput.replace('ERROR:', '').trim()}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Stakes <span className="text-red-500">*</span></label>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Stakes <span className="text-red-500">*</span></label>
                 <select
                   id="stakes-select"
-                  className="w-full border border-gray-300 rounded-lg p-2"
+                  className="w-full border border-gray-300 rounded-lg p-2 text-xs sm:text-sm"
                   defaultValue=""
                 >
                   <option value="" disabled>Select...</option>
@@ -609,10 +609,10 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Time Pressure <span className="text-red-500">*</span></label>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Time Pressure <span className="text-red-500">*</span></label>
                 <select
                   id="time-select"
-                  className="w-full border border-gray-300 rounded-lg p-2"
+                  className="w-full border border-gray-300 rounded-lg p-2 text-xs sm:text-sm"
                   defaultValue=""
                 >
                   <option value="" disabled>Select...</option>
@@ -622,19 +622,19 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Emotional State <span className="text-red-500">*</span></label>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Emotional State <span className="text-red-500">*</span></label>
                 <input
                   id="emotion-input"
                   type="text"
                   placeholder="e.g., Calm, Anxious, Excited..."
-                  className="w-full border border-gray-300 rounded-lg p-2"
+                  className="w-full border border-gray-300 rounded-lg p-2 text-xs sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Decision Type <span className="text-gray-500">(optional)</span></label>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Decision Type <span className="text-gray-500">(optional)</span></label>
                 <select
                   id="decision-type-select"
-                  className="w-full border border-gray-300 rounded-lg p-2"
+                  className="w-full border border-gray-300 rounded-lg p-2 text-xs sm:text-sm"
                   defaultValue=""
                 >
                   <option value="">Not specified</option>
@@ -650,12 +650,12 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
               </div>
             </div>
 
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Additional Context <span className="text-gray-500">(optional)</span></label>
+            <div className="mb-3 sm:mb-4">
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Additional Context <span className="text-gray-500">(optional)</span></label>
               <textarea
                 id="context-input"
                 placeholder="e.g., group decision, involves team, time-sensitive, involves money, performance review..."
-                className="w-full border border-gray-300 rounded-lg p-2 h-20 resize-none"
+                className="w-full border border-gray-300 rounded-lg p-2 h-16 sm:h-20 resize-none text-xs sm:text-sm"
               />
             </div>
 
@@ -688,7 +688,7 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                   context: context || undefined
                 });
               }}
-              className="w-full bg-purple-600 text-white rounded-lg p-3 font-semibold hover:bg-purple-700"
+              className="w-full bg-purple-600 text-white rounded-lg p-2.5 sm:p-3 font-semibold hover:bg-purple-700 text-xs sm:text-sm"
             >
               Submit Parameters
             </button>
@@ -697,17 +697,17 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Hypothesis Selection (shown in HYPOTHESIS phase) */}
         {currentPhase === 'HYPOTHESIS' && hypotheses.length > 0 && (
-          <div className="border-t border-gray-200 p-6 bg-gray-50">
-            <h3 className="font-bold text-gray-800 mb-4">Select Bias to Investigate</h3>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="border-t border-gray-200 p-3 sm:p-6 bg-gray-50">
+            <h3 className="font-bold text-gray-800 mb-3 sm:mb-4 text-sm sm:text-base">Select Bias to Investigate</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {hypotheses.map((h, index) => (
                 <button
                   key={h.biasId}
                   onClick={() => handleHypothesisSelection((index + 1).toString())}
-                  className="p-3 border border-purple-300 rounded-lg hover:bg-purple-50 text-left"
+                  className="p-2.5 sm:p-3 border border-purple-300 rounded-lg hover:bg-purple-50 text-left"
                 >
-                  <div className="font-semibold text-purple-700">{index + 1}. {h.biasName}</div>
-                  <div className="text-xs text-gray-600 mt-1">
+                  <div className="font-semibold text-purple-700 text-xs sm:text-sm">{index + 1}. {h.biasName}</div>
+                  <div className="text-[10px] sm:text-xs text-gray-600 mt-1 break-words">
                     {getBiasById(h.biasId)?.definition.substring(0, 80)}...
                   </div>
                 </button>
@@ -718,67 +718,67 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Report Display */}
         {currentPhase === 'REPORT' && diagnosticReport && (
-          <div className="border-t border-gray-200 p-6 bg-gray-50 overflow-y-auto max-h-96">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-gray-800">Diagnostic Report</h3>
-              <div className="flex items-center gap-2">
+          <div className="border-t border-gray-200 p-3 sm:p-6 bg-gray-50 overflow-y-auto max-h-96">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-xl font-bold text-gray-800">Diagnostic Report</h3>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => setShowPracticeGenerator(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs sm:text-sm"
                   title="Generate a guided practice session based on identified biases"
                 >
-                  <BookOpen size={16} />
+                  <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
                   Practice
                 </button>
                 <button
                   onClick={handleDownloadReport}
-                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-xs sm:text-sm"
                 >
-                  <Download size={16} />
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                   Download
                 </button>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div>
-                <h4 className="font-semibold text-gray-700">Decision Analyzed:</h4>
-                <p className="text-gray-600">{diagnosticReport.decisionAnalyzed}</p>
+                <h4 className="font-semibold text-gray-700 text-xs sm:text-sm">Decision Analyzed:</h4>
+                <p className="text-gray-600 text-xs sm:text-sm break-words">{diagnosticReport.decisionAnalyzed}</p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-gray-700">Biases Identified:</h4>
+                <h4 className="font-semibold text-gray-700 text-xs sm:text-sm">Biases Identified:</h4>
                 {diagnosticReport.biasesInvestigated.map((bias, i) => (
-                  <div key={i} className="bg-white p-3 rounded-lg mt-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold">{bias.biasName}</span>
-                      <span className="text-sm bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                        {bias.confidence}% confidence
+                  <div key={i} className="bg-white p-2.5 sm:p-3 rounded-lg mt-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-xs sm:text-sm min-w-0 break-words">{bias.biasName}</span>
+                      <span className="text-[10px] sm:text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded whitespace-nowrap">
+                        {bias.confidence}%
                       </span>
                     </div>
                     {bias.userConcurrence && (
-                      <div className="text-xs text-green-600 mt-1">User confirmed</div>
+                      <div className="text-[10px] sm:text-xs text-green-600 mt-1">User confirmed</div>
                     )}
                   </div>
                 ))}
               </div>
 
               <div>
-                <h4 className="font-semibold text-gray-700">Recommendations:</h4>
-                <ul className="list-disc list-inside text-gray-600 mt-2">
+                <h4 className="font-semibold text-gray-700 text-xs sm:text-sm">Recommendations:</h4>
+                <ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
                   {diagnosticReport.recommendations.map((rec, i) => (
-                    <li key={i}>{rec}</li>
+                    <li key={i} className="text-xs sm:text-sm break-words">{rec}</li>
                   ))}
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-semibold text-gray-700">Next Time Checklist:</h4>
+                <h4 className="font-semibold text-gray-700 text-xs sm:text-sm">Next Time Checklist:</h4>
                 <ul className="space-y-1 mt-2">
                   {diagnosticReport.nextTimeChecklist.map((item, i) => (
-                    <li key={i} className="flex items-center gap-2">
-                      <input type="checkbox" className="rounded" />
-                      <span className="text-gray-600">{item}</span>
+                    <li key={i} className="flex items-start gap-2">
+                      <input type="checkbox" className="rounded mt-0.5" />
+                      <span className="text-gray-600 text-xs sm:text-sm break-words">{item}</span>
                     </li>
                   ))}
                 </ul>
@@ -787,7 +787,7 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
             <button
               onClick={handleFinalize}
-              className="w-full mt-6 bg-purple-600 text-white rounded-lg p-3 font-semibold hover:bg-purple-700"
+              className="w-full mt-4 sm:mt-6 bg-purple-600 text-white rounded-lg p-2.5 sm:p-3 font-semibold hover:bg-purple-700 text-xs sm:text-sm"
             >
               Save to History
             </button>
@@ -796,8 +796,8 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Input Area */}
         {currentPhase !== 'PARAMETERS' && currentPhase !== 'REPORT' && (
-          <div className="border-t border-gray-200 p-6 bg-white">
-            <div className="flex gap-3">
+          <div className="border-t border-gray-200 p-3 sm:p-6 bg-white">
+            <div className="flex gap-2 sm:gap-3">
               <textarea
                 ref={inputRef}
                 value={userInput}
@@ -809,19 +809,19 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                   }
                 }}
                 placeholder="Type your response..."
-                className="flex-1 border-2 border-gray-300 rounded-lg p-3 resize-none text-gray-900 text-base focus:border-purple-500 focus:outline-none"
-                rows={3}
+                className="flex-1 border-2 border-gray-300 rounded-lg p-2 sm:p-3 resize-none text-gray-900 text-xs sm:text-base focus:border-purple-500 focus:outline-none"
+                rows={2}
                 disabled={isLoading}
               />
               <button
                 onClick={handleSendMessage}
                 disabled={isLoading || !userInput.trim()}
-                className="px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-xs sm:text-sm"
               >
                 Send
               </button>
             </div>
-            <div className="text-xs text-gray-500 mt-2">
+            <div className="text-[10px] sm:text-xs text-gray-500 mt-1.5 sm:mt-2">
               Press Enter to send, Shift+Enter for new line
             </div>
           </div>
@@ -829,10 +829,10 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
         {/* Bottom Actions */}
         {currentPhase !== 'REPORT' && (
-          <div className="border-t border-gray-200 p-4 bg-gray-50 flex justify-between">
+          <div className="border-t border-gray-200 p-3 sm:p-4 bg-gray-50 flex justify-between">
             <button
               onClick={() => { saveDraft(); onClose(); }}
-              className="text-gray-600 hover:text-gray-800 font-medium"
+              className="text-gray-600 hover:text-gray-800 font-medium text-xs sm:text-sm"
             >
               Save Draft & Exit
             </button>
