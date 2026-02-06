@@ -394,8 +394,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     switch(step) {
       case 'DEFINE':
         return (
-          <div className="space-y-6">
-            <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300">
                 <p className="font-semibold mb-2">What is an "Intention" for Somatic Practice?</p>
                 <p>It's your desired inner state or physical outcome. Instead of just "exercise," think about what you want to **feel** or **release**. Examples: "To feel more grounded," "to release tension in my neck," "to cultivate energetic flow."</p>
             </div>
@@ -511,9 +511,9 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
           );
       case 'REVIEW':
           return practice && (
-              <div className="space-y-4">
-                <h3 className="text-xl font-bold font-mono text-slate-100">{practice.title}</h3>
-                <div className="grid grid-cols-2 gap-3 text-sm text-slate-300">
+              <div className="space-y-3 sm:space-y-4">
+                <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-100">{practice.title}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm text-slate-300">
                     <div><span className="text-slate-400">Intention:</span> {practice.intention}</div>
                     <div><span className="text-slate-400">Practice Type:</span> {practice.practiceType}</div>
                     <div><span className="text-slate-400">Duration:</span> {practice.duration} min</div>
@@ -563,27 +563,27 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4 animate-fade-in">
-        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-            <header className="p-4 border-b border-neutral-700 flex justify-between items-center">
-                <h2 className="text-2xl font-bold font-mono tracking-tight text-accent flex items-center gap-2"><Activity /> Somatic Practice Generator</h2>
-                <button onClick={onClose} className="text-slate-500 hover:text-slate-300"><X size={24} /></button>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
+        <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full h-[100dvh] sm:h-auto max-w-2xl flex flex-col sm:max-h-[90vh]">
+            <header className="sticky top-0 p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800 z-10">
+                <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-accent flex items-center gap-2"><Activity size={20} className="sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
+                <button onClick={onClose} className="text-slate-500 hover:text-slate-300 min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close"><X size={24} /></button>
             </header>
-            <main className="p-6 flex-grow overflow-y-auto">
-                {error && <p className="text-red-400 bg-red-900/30 p-2 rounded-md text-sm mb-4">{error}</p>}
+            <main className="p-3 sm:p-6 flex-grow overflow-y-auto">
+                {error && <p className="text-red-400 bg-red-900/30 p-2 rounded-md text-xs sm:text-sm mb-4">{error}</p>}
                 {insightContext && (
-                  <div className="mb-4 bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-                    <p className="text-sm text-blue-200">
+                  <div className="mb-4 bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4">
+                    <p className="text-xs sm:text-sm text-blue-200">
                       <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
                     </p>
                   </div>
                 )}
                 {renderContent()}
             </main>
-            <footer className="p-4 border-t border-neutral-700 flex justify-between items-center">
-                <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition">Cancel</button>
-                {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
-                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium touch-target">Save Practice</button>}
+            <footer className="sticky bottom-0 p-3 sm:p-4 border-t border-neutral-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-0 bg-neutral-800">
+                <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition order-2 sm:order-1">Cancel</button>
+                {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
+                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2">Save Practice</button>}
             </footer>
         </div>
     </div>
