@@ -615,16 +615,16 @@ ${session.selfReflection || 'Not yet completed'}
           <p className="text-sm text-slate-400 mb-4">
             You may show different stages in different life areas. This is normal.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
             {Object.entries(domainVariation).map(([domain, stage]) => {
               const Icon = domainIcons[domain as KeganDomain];
               const typedStage = stage as KeganStage;
               return (
-                <div key={domain} className="bg-neutral-900/50 rounded-lg p-4 flex items-center gap-3">
-                  <Icon size={24} className="text-accent flex-shrink-0" />
+                <div key={domain} className="bg-neutral-900/50 rounded-lg p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                  <Icon size={20} className="text-accent flex-shrink-0 sm:w-6 sm:h-6" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-200">{domain}</p>
-                    <p className={`text-xs ${stageColors[typedStage]}`}>{typedStage}</p>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-200">{domain}</p>
+                    <p className={`text-xs ${stageColors[typedStage]} truncate`}>{typedStage}</p>
                   </div>
                 </div>
               );
@@ -783,23 +783,23 @@ ${session.selfReflection || 'Not yet completed'}
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 bg-neutral-900 border-t border-neutral-700 p-6 flex justify-between">
+        <div className="sticky bottom-0 bg-neutral-900 border-t border-neutral-700 p-3 sm:p-6 flex justify-between gap-2">
           <button
             onClick={handleBack}
             disabled={stepIndex === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition text-sm sm:text-base"
           >
-            <ArrowLeft size={20} />
-            Back
+            <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           <button
             onClick={handleNext}
             disabled={!canProceedToNext()}
-            className="flex items-center gap-2 px-6 py-2 btn-luminous rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 btn-luminous rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition text-sm sm:text-base"
           >
             {currentStep === 'REFLECTION' ? 'Complete' : 'Next'}
-            {currentStep !== 'REFLECTION' && <ArrowRight size={20} />}
+            {currentStep !== 'REFLECTION' && <ArrowRight size={18} className="sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>
