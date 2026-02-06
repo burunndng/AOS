@@ -65,5 +65,6 @@ export {
   refinePractice,
   suggestSubjectObjectExperiments,
   summarizeIFSSession,
-  getAttachmentExplorationResponse
+  getAttachmentExplorationResponse,
+  generatePolaritySynthesis
 } from './aiService.original';

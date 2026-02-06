@@ -428,7 +428,15 @@ export interface PerspectiveShifterSession {
 // ---------------------------------------------------------------------------
 // Note: Schema Detective / Schema Therapy types are defined later in the file (around line 2116+)
 
-export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'COMPLETE';
+export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'SYNTHESIS' | 'COMPLETE';
+
+export interface PolaritySynthesis {
+  keyTension: string;
+  oscillationStrategy: string;
+  warningSignsA: string[];
+  warningSignsB: string[];
+  actionSteps: string[];
+}
 
 export interface PolarityMap {
   id: string;
@@ -440,6 +448,7 @@ export interface PolarityMap {
   poleB_name: string;
   poleB_upside: string;
   poleB_downside: string;
+  synthesis?: PolaritySynthesis;
 }
 
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
