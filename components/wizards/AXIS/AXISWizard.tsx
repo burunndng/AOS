@@ -96,30 +96,31 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 md:p-6">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4 md:p-6" style={{ height: '100dvh' }}>
+      <div className="bg-slate-900 border-x border-slate-800 sm:border w-full max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+
         {/* Accessible label for screen readers */}
         <h2 className="sr-only">AXIS Session Wizard</h2>
 
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center">
-              <div className="w-4 h-4 rounded-full border-2 border-indigo-400" />
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 sm:py-4 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center shrink-0">
+              <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-indigo-400" />
             </div>
-            <h1 className="text-xl font-semibold text-slate-100">AXIS</h1>
+            <h1 className="text-base sm:text-xl font-semibold text-slate-100 truncate">AXIS</h1>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100 shrink-0 -mr-1 sm:mr-0"
+            aria-label="Close AXIS wizard"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* View Container */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6" style={{ WebkitOverflowScrolling: 'touch' }}>
           {/* Real-time Practice Lever (RPL) Banner */}
           {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
             <div className="mb-6">

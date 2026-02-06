@@ -61,20 +61,19 @@ export function WizardFrame({
       <div className="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
-        <div className="flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <h2 className="text-base sm:text-xl font-bold text-slate-100 truncate">{title}</h2>
-            <span className="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
-              <span className="hidden sm:inline">Step {currentStep}/{totalSteps}</span>
-              <span className="sm:hidden">{currentStep}/{totalSteps}</span>
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
+            <h2 className="text-sm sm:text-xl font-bold text-slate-100 truncate">{title}</h2>
+            <span className="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
+              {currentStep}/{totalSteps}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors shrink-0"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors shrink-0 -mr-1 sm:mr-0"
             aria-label="Close wizard"
           >
-            <X className="w-4 sm:w-5 h-4 sm:h-5" />
+            <X className="w-5 sm:w-5 h-5 sm:h-5" />
           </button>
         </div>
 
