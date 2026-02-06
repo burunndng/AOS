@@ -249,10 +249,10 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         />
 
         {/* View Tabs */}
-        <div className="flex gap-2 border-b border-neutral-700">
+        <div className="flex gap-2 border-b border-neutral-700 overflow-x-auto">
           <button
             onClick={() => setView('overview')}
-            className={`px-4 py-2 font-medium transition border-b-2 ${
+            className={`px-3 sm:px-4 py-2 font-medium transition border-b-2 text-sm sm:text-base whitespace-nowrap ${
               view === 'overview'
                 ? 'border-accent text-accent'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -263,7 +263,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
           {isFormJhana && (
             <button
               onClick={() => setView('factors')}
-              className={`px-4 py-2 font-medium transition border-b-2 ${
+              className={`px-3 sm:px-4 py-2 font-medium transition border-b-2 text-sm sm:text-base whitespace-nowrap ${
                 view === 'factors'
                   ? 'border-accent text-accent'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -276,52 +276,52 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
 
         {/* Content */}
         {view === 'overview' && (
-          <div className="space-y-6 animate-fade-in">
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
-              <h3 className="text-xl font-bold text-slate-100 mb-3">{selectedJhana}</h3>
-              <p className="text-slate-300 leading-relaxed">{jhana.description}</p>
+          <div className="space-y-4 sm:space-y-6 animate-fade-in">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-6">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2 sm:mb-3">{selectedJhana}</h3>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{jhana.description}</p>
             </div>
 
-            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-5">
+            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
-                <Target className="text-blue-400" size={20} />
-                <h4 className="font-bold text-slate-100">How to Recognize This State</h4>
+                <Target className="text-blue-400" size={18} />
+                <h4 className="font-bold text-slate-100 text-sm sm:text-base">How to Recognize This State</h4>
               </div>
-              <p className="text-slate-300 text-sm leading-relaxed">{jhana.howToRecognize}</p>
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{jhana.howToRecognize}</p>
             </div>
 
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
-              <h4 className="font-bold text-slate-100 mb-3">Key Markers:</h4>
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-5">
+              <h4 className="font-bold text-slate-100 mb-3 text-sm sm:text-base">Key Markers:</h4>
               <ul className="space-y-2">
                 {jhana.markers.map((marker, i) => (
-                  <li key={i} className="flex items-start gap-2 text-slate-300 text-sm">
-                    <CheckCircle size={16} className="text-green-400 mt-0.5 flex-shrink-0" />
+                  <li key={i} className="flex items-start gap-2 text-slate-300 text-xs sm:text-sm">
+                    <CheckCircle size={14} className="text-green-400 mt-0.5 flex-shrink-0 sm:w-4 sm:h-4" />
                     <span>{marker}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-orange-900/20 border border-orange-700/50 rounded-lg p-5">
+            <div className="bg-orange-900/20 border border-orange-700/50 rounded-lg p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
-                <Info className="text-orange-400" size={20} />
-                <h4 className="font-bold text-slate-100">Common Mistakes</h4>
+                <Info className="text-orange-400" size={18} />
+                <h4 className="font-bold text-slate-100 text-sm sm:text-base">Common Mistakes</h4>
               </div>
               <ul className="space-y-2">
                 {jhana.commonMistakes.map((mistake, i) => (
-                  <li key={i} className="text-slate-300 text-sm">• {mistake}</li>
+                  <li key={i} className="text-slate-300 text-xs sm:text-sm">• {mistake}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-green-900/20 border border-green-700/50 rounded-lg p-5">
+            <div className="bg-green-900/20 border border-green-700/50 rounded-lg p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="text-green-400" size={20} />
-                <h4 className="font-bold text-slate-100">Development Tips</h4>
+                <Lightbulb className="text-green-400" size={18} />
+                <h4 className="font-bold text-slate-100 text-sm sm:text-base">Development Tips</h4>
               </div>
               <ul className="space-y-2">
                 {jhana.developmentTips.map((tip, i) => (
-                  <li key={i} className="text-slate-300 text-sm">• {tip}</li>
+                  <li key={i} className="text-slate-300 text-xs sm:text-sm">• {tip}</li>
                 ))}
               </ul>
             </div>
@@ -444,23 +444,23 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
-      <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-neutral-900 border-x border-neutral-700 sm:border rounded-none sm:rounded-xl w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-6 z-10">
+        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-4 sm:p-6 z-10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Sparkles size={28} className="text-accent" />
-              <h1 className="text-2xl font-bold text-slate-100">Jhana/Samadhi Guide</h1>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Sparkles size={24} className="text-accent sm:w-7 sm:h-7" />
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-100">Jhana/Samadhi Guide</h1>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
+            <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-neutral-800 rounded-lg transition">
               <X size={24} className="text-slate-400" />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {mode === 'guide' ? renderGuideMode() : renderPracticeLog()}
         </div>
       </div>

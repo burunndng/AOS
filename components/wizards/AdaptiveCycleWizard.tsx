@@ -3,7 +3,7 @@ import { X, ArrowLeft, ArrowRight, RefreshCw, Loader, TrendingUp, Shield, Zap } 
 import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, AdaptiveCycleQuadrantAnalysis, IntegratedInsight } from '../../types.ts';
 import { generateFullAdaptiveCycleLandscape } from '../../services/adaptiveCycleService.ts';
 
-type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'LANDSCAPE' | 'COMPLETE';
+type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'ENERGY_AUDIT' | 'LANDSCAPE' | 'COMPLETE';
 
 interface AdaptiveCycleWizardProps {
   onClose: () => void;
@@ -23,6 +23,12 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
   const [cycleMap, setCycleMap] = useState<AdaptiveCycleSession['cycleMap'] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [skipSelfAssessment, setSkipSelfAssessment] = useState(false);
+  const [energyDistribution, setEnergyDistribution] = useState({
+    r: 25,
+    K: 25,
+    Ω: 25,
+    α: 25,
+  });
 
   const handleNext = async () => {
     switch (step) {
@@ -33,6 +39,9 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
         setStep('SELF_ASSESSMENT');
         break;
       case 'SELF_ASSESSMENT':
+        setStep('ENERGY_AUDIT');
+        break;
+      case 'ENERGY_AUDIT':
         // Generate full landscape
         setIsLoading(true);
         try {
@@ -85,8 +94,11 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
       case 'SELF_ASSESSMENT':
         setStep('CONTEXT');
         break;
-      case 'LANDSCAPE':
+      case 'ENERGY_AUDIT':
         setStep('SELF_ASSESSMENT');
+        break;
+      case 'LANDSCAPE':
+        setStep('ENERGY_AUDIT');
         break;
       case 'COMPLETE':
         setStep('LANDSCAPE');
@@ -101,6 +113,8 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
       case 'CONTEXT':
         return systemToAnalyze.trim().length > 10;
       case 'SELF_ASSESSMENT':
+        return true;
+      case 'ENERGY_AUDIT':
         return true;
       case 'LANDSCAPE':
         return !!cycleMap;
@@ -315,6 +329,222 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
           </div>
         );
 
+      case 'ENERGY_AUDIT':
+        const totalEnergy = energyDistribution.r + energyDistribution.K + energyDistribution.Ω + energyDistribution.α;
+        const getEnergyInsight = () => {
+          const sortedPhases = Object.entries(energyDistribution).sort(([, a], [, b]) => b - a);
+          const [dominant, secondDominant] = sortedPhases;
+
+          const phaseNames = {
+            r: 'Growth/Expansion',
+            K: 'Conservation/Stability',
+            Ω: 'Release/Letting Go',
+            α: 'Reorganization/Innovation'
+          };
+
+          const insights = {
+            r: 'You\'re investing heavily in growth and new possibilities. Make sure you\'re building sustainable structures.',
+            K: 'You\'re heavily invested in conservation and stability. Consider what might need releasing or transformation.',
+            Ω: 'You\'re in a period of significant release and letting go. This creates space for new growth.',
+            α: 'You\'re focused on reorganization and innovation. This is the seedbed of future growth.'
+          };
+
+          if (dominant[1] > 40) {
+            return `Your energy is concentrated in ${phaseNames[dominant[0] as keyof typeof phaseNames]}. ${insights[dominant[0] as keyof typeof insights]}`;
+          } else if (dominant[1] > 30 && secondDominant[1] > 25) {
+            return `Your energy is balanced between ${phaseNames[dominant[0] as keyof typeof phaseNames]} and ${phaseNames[secondDominant[0] as keyof typeof phaseNames]}. You're navigating a transition between phases.`;
+          } else {
+            return 'Your energy is well-distributed across all phases. You\'re maintaining balance in the full cycle.';
+          }
+        };
+
+        return (
+          <div className="space-y-6">
+            <h3 className="text-xl font-semibold font-mono text-slate-100">Energy Audit</h3>
+            <p className="text-slate-400 text-sm">
+              Where is your energy currently invested across the four phases of the Adaptive Cycle?
+              Distribute 100 units of energy across the phases. Use the sliders to show where you're directing your attention and resources.
+            </p>
+
+            <div className="space-y-4">
+              {/* Growth (r) */}
+              <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
+                <label className="block text-sm font-semibold text-emerald-400 mb-3">
+                  Growth/Expansion (r) — rapid experimentation, new opportunities
+                </label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={energyDistribution.r}
+                    onChange={(e) => setEnergyDistribution(prev => ({ ...prev, r: parseInt(e.target.value) }))}
+                    className="flex-1"
+                    style={{
+                      accentColor: '#10b981'
+                    }}
+                  />
+                  <span className="text-2xl font-bold text-emerald-400 w-16 text-center">{energyDistribution.r}</span>
+                </div>
+              </div>
+
+              {/* Conservation (K) */}
+              <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
+                <label className="block text-sm font-semibold text-amber-400 mb-3">
+                  Conservation/Stability (K) — maintaining systems, efficiency, predictability
+                </label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={energyDistribution.K}
+                    onChange={(e) => setEnergyDistribution(prev => ({ ...prev, K: parseInt(e.target.value) }))}
+                    className="flex-1"
+                    style={{
+                      accentColor: '#f59e0b'
+                    }}
+                  />
+                  <span className="text-2xl font-bold text-amber-400 w-16 text-center">{energyDistribution.K}</span>
+                </div>
+              </div>
+
+              {/* Release (Ω) */}
+              <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
+                <label className="block text-sm font-semibold text-rose-400 mb-3">
+                  Release/Letting Go (Ω) — breaking down old patterns, clearing space
+                </label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={energyDistribution.Ω}
+                    onChange={(e) => setEnergyDistribution(prev => ({ ...prev, Ω: parseInt(e.target.value) }))}
+                    className="flex-1"
+                    style={{
+                      accentColor: '#f43f5e'
+                    }}
+                  />
+                  <span className="text-2xl font-bold text-rose-400 w-16 text-center">{energyDistribution.Ω}</span>
+                </div>
+              </div>
+
+              {/* Reorganization (α) */}
+              <div className="bg-neutral-800/30 border border-neutral-700 rounded-lg p-4">
+                <label className="block text-sm font-semibold text-violet-400 mb-3">
+                  Reorganization/Innovation (α) — exploring new possibilities, creative renewal
+                </label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={energyDistribution.α}
+                    onChange={(e) => setEnergyDistribution(prev => ({ ...prev, α: parseInt(e.target.value) }))}
+                    className="flex-1"
+                    style={{
+                      accentColor: '#8b5cf6'
+                    }}
+                  />
+                  <span className="text-2xl font-bold text-violet-400 w-16 text-center">{energyDistribution.α}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Radial Visualization */}
+            <div className="bg-stone-950 border border-neutral-700 rounded-lg p-6">
+              <h4 className="text-sm font-semibold text-slate-300 mb-4 text-center">Energy Distribution Visualization</h4>
+
+              {/* Total Energy Counter */}
+              <div className="text-center mb-4">
+                <span className="text-xs text-slate-400">Total Energy: </span>
+                <span className={`text-lg font-bold ${totalEnergy === 100 ? 'text-cyan-400' : 'text-amber-400'}`}>
+                  {totalEnergy}/100
+                </span>
+              </div>
+
+              {/* CSS-based Radial Chart */}
+              <div className="relative w-64 h-64 mx-auto">
+                <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
+                  {/* Background circle */}
+                  <circle cx="100" cy="100" r="80" fill="none" stroke="#1f2937" strokeWidth="40" />
+
+                  {/* Energy segments (drawn as circle arcs) */}
+                  {(() => {
+                    const radius = 80;
+                    const circumference = 2 * Math.PI * radius;
+                    let offset = 0;
+
+                    const segments = [
+                      { key: 'r', value: energyDistribution.r, color: '#10b981', label: 'r' },
+                      { key: 'K', value: energyDistribution.K, color: '#f59e0b', label: 'K' },
+                      { key: 'Ω', value: energyDistribution.Ω, color: '#f43f5e', label: 'Ω' },
+                      { key: 'α', value: energyDistribution.α, color: '#8b5cf6', label: 'α' },
+                    ];
+
+                    return segments.map((segment) => {
+                      const segmentLength = (segment.value / 100) * circumference;
+                      const currentOffset = offset;
+                      offset += segmentLength;
+
+                      return (
+                        <circle
+                          key={segment.key}
+                          cx="100"
+                          cy="100"
+                          r={radius}
+                          fill="none"
+                          stroke={segment.color}
+                          strokeWidth="40"
+                          strokeDasharray={`${segmentLength} ${circumference}`}
+                          strokeDashoffset={-currentOffset}
+                          style={{ transition: 'stroke-dasharray 0.3s ease, stroke-dashoffset 0.3s ease' }}
+                        />
+                      );
+                    });
+                  })()}
+                </svg>
+
+                {/* Center label */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-cyan-400">{totalEnergy}</div>
+                    <div className="text-xs text-slate-400">total</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Legend */}
+              <div className="grid grid-cols-2 gap-3 mt-6">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded-full bg-emerald-500"></div>
+                  <span className="text-xs text-slate-300">Growth (r): {energyDistribution.r}%</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded-full bg-amber-500"></div>
+                  <span className="text-xs text-slate-300">Conservation (K): {energyDistribution.K}%</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded-full bg-rose-500"></div>
+                  <span className="text-xs text-slate-300">Release (Ω): {energyDistribution.Ω}%</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded-full bg-violet-500"></div>
+                  <span className="text-xs text-slate-300">Reorganization (α): {energyDistribution.α}%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Insight */}
+            <div className="bg-cyan-900/20 border border-cyan-700/50 rounded-lg p-4">
+              <p className="text-sm text-cyan-200">
+                <strong>Insight:</strong> {getEnergyInsight()}
+              </p>
+            </div>
+          </div>
+        );
+
       case 'LANDSCAPE':
         return (
           <div className="space-y-6">
@@ -426,7 +656,7 @@ export default function AdaptiveCycleWizard({ onClose, onSave, insightContext, m
                 disabled={!canProceedToNext() || isLoading}
                 className="btn-luminous px-4 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {step === 'SELF_ASSESSMENT' ? 'Generate Landscape' : step === 'LANDSCAPE' ? 'Save & Close' : 'Next'}
+                {step === 'ENERGY_AUDIT' ? 'Generate Landscape' : step === 'LANDSCAPE' ? 'Save & Close' : 'Next'}
                 {!isLoading && <ArrowRight size={16} />}
                 {isLoading && <Loader size={16} className="animate-spin" />}
               </button>
