@@ -404,34 +404,34 @@ export default function IntegralBodyArchitectWizard({
   }, [step]);
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-neutral-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-6 flex justify-between items-center z-10">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+      <div className="bg-neutral-800 rounded-none sm:rounded-lg max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-3 sm:p-6 flex justify-between items-center z-10">
           <div>
-            <h2 className="text-2xl font-bold text-slate-100 font-mono">The Integral Body Architect</h2>
-            <p className="text-sm text-slate-400 mt-1">Master planner for Yang & Yin integration</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-100 font-mono">The Integral Body Architect</h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">Master planner for Yang & Yin integration</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close">
             <X size={24} />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3 sm:p-6">
           <ProgressHeader currentStep={step} completedSteps={completedSteps} />
           {renderContent()}
 
           {step === 'BLUEPRINT' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={onClose}
-                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleGenerate}
                 disabled={isLoading}
-                className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
                 Generate Plan <ArrowRight size={20} />
               </button>
@@ -439,16 +439,16 @@ export default function IntegralBodyArchitectWizard({
           )}
 
           {step === 'DELIVERY' && (
-            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={() => setStep('BLUEPRINT')}
-                className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Regenerate
               </button>
               <button
                 onClick={handleSavePlan}
-                className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
                 Save & Continue <ArrowRight size={20} />
               </button>
@@ -457,7 +457,7 @@ export default function IntegralBodyArchitectWizard({
 
           {step === 'HANDOFF' && (
             <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-neutral-700">
-              <div className="flex flex-wrap gap-3 justify-center">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
                 <button
                   onClick={() => {
                     if (generatedPlan) {
@@ -465,7 +465,7 @@ export default function IntegralBodyArchitectWizard({
                       downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'txt');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
                   <FileText size={18} />
                   Download as TXT
@@ -477,7 +477,7 @@ export default function IntegralBodyArchitectWizard({
                       downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'pdf');
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
                   <Download size={18} />
                   Download as PDF
@@ -486,7 +486,7 @@ export default function IntegralBodyArchitectWizard({
               <div className="flex justify-center">
                 <button
                   onClick={onClose}
-                  className="btn-luminous px-8 py-3 rounded-md font-medium"
+                  className="btn-luminous px-8 py-3 rounded-md font-medium w-full sm:w-auto"
                 >
                   Close
                 </button>
@@ -647,7 +647,7 @@ function BlueprintStep(props: BlueprintStepProps) {
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
-      <div className="bg-neutral-900/40 border border-neutral-700 p-4 rounded-md text-sm text-slate-300">
+      <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300">
         <p className="font-semibold mb-2">Welcome to The Integral Body Architect</p>
         <p>This master planner synthesizes a 7-day schedule that balances Yang (training, sleep, nutrition) and Yin (subtle energy, breath, Qigong) for coherent progress.</p>
       </div>
@@ -1252,11 +1252,11 @@ function CollapsibleSection({
     <div className="border border-neutral-700 rounded-md overflow-hidden bg-neutral-900/30">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-center justify-between hover:bg-neutral-800/50 transition text-left min-h-12"
+        className="w-full p-3 sm:p-4 flex items-center justify-between hover:bg-neutral-800/50 transition text-left min-h-[44px]"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {icon}
-          <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-slate-200">{title}</h3>
         </div>
         {isExpanded ? (
           <ChevronUp size={18} className="text-slate-400 flex-shrink-0" />
@@ -1265,7 +1265,7 @@ function CollapsibleSection({
         )}
       </button>
       {isExpanded && (
-        <div className="border-t border-neutral-700 px-4 py-4 space-y-4">
+        <div className="border-t border-neutral-700 px-3 py-3 sm:px-4 sm:py-4 space-y-4">
           {children}
         </div>
       )}
@@ -1473,11 +1473,11 @@ interface DeliveryStepProps {
 
 function DeliveryStep({ plan, expandedDay, onToggleDay, onLaunchYin, onLaunchYang }: DeliveryStepProps) {
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-blue-700 rounded-lg p-5">
-        <h3 className="text-xl font-bold text-slate-100 mb-2">Integrated Weekly Blueprint</h3>
-        <p className="text-slate-300 text-sm">{plan.weekSummary}</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-blue-700 rounded-lg p-4 sm:p-5">
+        <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2">Integrated Weekly Blueprint</h3>
+        <p className="text-slate-300 text-xs sm:text-sm">{plan.weekSummary}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 sm:mt-4">
           <StatCard label="Daily Protein" value={`${plan.dailyTargets.proteinGrams}g`} accent="text-accent" />
           <StatCard label="Workouts" value={`${plan.dailyTargets.workoutDays}x`} accent="text-blue-400" />
           <StatCard label="Yin Practice" value={`${plan.dailyTargets.yinPracticeMinutes}min`} accent="text-teal-400" />
@@ -1677,9 +1677,9 @@ function SectionHeading({ icon, title }: { icon: React.ReactNode; title: string;
 
 function StatCard({ label, value, accent }: { label: string; value: string; accent: string; }) {
   return (
-    <div className="bg-neutral-900/50 rounded-md p-3 text-center">
-      <div className={`text-2xl font-bold ${accent}`}>{value}</div>
-      <div className="text-xs text-slate-400 mt-1">{label}</div>
+    <div className="bg-neutral-900/50 rounded-md p-2 sm:p-3 text-center">
+      <div className={`text-lg sm:text-2xl font-bold ${accent}`}>{value}</div>
+      <div className="text-[10px] sm:text-xs text-slate-400 mt-1">{label}</div>
     </div>
   );
 }

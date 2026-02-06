@@ -524,13 +524,13 @@ export default function BigMindProcessWizard({
           <div className="space-y-8 py-4 animate-fade-in">
             {session.summary && (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+                  <div className="space-y-4 sm:space-y-6">
                     <section>
-                      <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-4">Primary Archetypes</h3>
+                      <h3 className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-3 sm:mb-4">Primary Archetypes</h3>
                       <div className="flex flex-wrap gap-2">
                         {session.summary.primaryVoices.map(voice => (
-                          <span key={voice} className="bg-amber-500/10 border border-amber-500/30 text-amber-200 px-4 py-1.5 rounded-full text-xs font-serif italic">
+                          <span key={voice} className="bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-serif italic">
                             {voice}
                           </span>
                         ))}
@@ -538,23 +538,23 @@ export default function BigMindProcessWizard({
                     </section>
 
                     <section>
-                      <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-4">Core Commitments</h3>
-                      <ul className="space-y-3">
+                      <h3 className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-3 sm:mb-4">Core Commitments</h3>
+                      <ul className="space-y-2 sm:space-y-3">
                         {session.summary.integrationCommitments.map((commitment, idx) => (
-                          <li key={idx} className="flex gap-3 group">
+                          <li key={idx} className="flex gap-2 sm:gap-3 group">
                             <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500/40 group-hover:bg-emerald-500 transition-colors shrink-0" />
-                            <span className="text-stone-300 text-sm leading-relaxed italic">{commitment}</span>
+                            <span className="text-stone-300 text-xs sm:text-sm leading-relaxed italic">{commitment}</span>
                           </li>
                         ))}
                       </ul>
                     </section>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-4 sm:space-y-6">
                     <section>
-                      <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-4">Witness Synthesis</h3>
-                      <div className={`${effects.glassDark} border border-stone-800 p-5 rounded-2xl`}>
-                        <p className="text-stone-300 text-sm leading-relaxed italic font-serif">"{session.summary.witnessPerspective}"</p>
+                      <h3 className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-3 sm:mb-4">Witness Synthesis</h3>
+                      <div className={`${effects.glassDark} border border-stone-800 p-4 sm:p-5 rounded-2xl`}>
+                        <p className="text-stone-300 text-xs sm:text-sm leading-relaxed italic font-serif">"{session.summary.witnessPerspective}"</p>
                       </div>
                     </section>
                   </div>
@@ -562,27 +562,27 @@ export default function BigMindProcessWizard({
 
                 {session.summary.recommendedPractices.length > 0 && (
                   <section className="pt-4">
-                    <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-4">Practice Field Upgrades</h3>
+                    <h3 className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-3 sm:mb-4">Practice Field Upgrades</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {session.summary.recommendedPractices.map((practice, idx) => (
                         <div
                           key={idx}
-                          className="bg-stone-900/40 border border-stone-800 rounded-2xl p-4 flex justify-between items-center gap-4 hover:border-stone-700 transition-colors group"
+                          className="bg-stone-900/40 border border-stone-800 rounded-2xl p-3 sm:p-4 flex justify-between items-center gap-3 sm:gap-4 hover:border-stone-700 transition-colors group"
                         >
                           <div>
-                            <p className="font-semibold text-stone-200 group-hover:text-amber-400 transition-colors">{practice.practiceName}</p>
-                            <p className="text-xs text-stone-500 mt-1">{practice.rationale}</p>
+                            <p className="font-semibold text-stone-200 group-hover:text-amber-400 transition-colors text-sm">{practice.practiceName}</p>
+                            <p className="text-[11px] sm:text-xs text-stone-500 mt-1">{practice.rationale}</p>
                           </div>
                           {!practice.alreadyInStack ? (
                             <button
                               onClick={() => handleAddPracticeToStack(practice.practiceId)}
-                              className="bg-stone-800 hover:bg-stone-700 text-amber-500 border border-amber-500/20 p-2.5 rounded-xl transition-all"
+                              className="bg-stone-800 hover:bg-stone-700 text-amber-500 border border-amber-500/20 p-2.5 rounded-xl transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="Add to Stack"
                             >
                               <Plus size={18} />
                             </button>
                           ) : (
-                            <div className="bg-stone-950/50 p-2.5 rounded-xl text-stone-600" title="Already in stack">
+                            <div className="bg-stone-950/50 p-2.5 rounded-xl text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center" title="Already in stack">
                               <Save size={18} />
                             </div>
                           )}
@@ -611,10 +611,10 @@ export default function BigMindProcessWizard({
               <Brain size={20} className="text-amber-500" />
             </div>
             <div>
-              <h2 className={`${typography.h3} text-stone-100 font-serif italic`}>Big Mind</h2>
+              <h2 className={`${typography.h3} text-stone-100 font-serif italic text-lg sm:text-xl`}>Big Mind</h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 animate-pulse" />
-                <span className="text-[9px] uppercase tracking-widest text-stone-500 font-bold">Shadow Dialogue Construct</span>
+                <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-stone-500 font-bold">Shadow Dialogue Construct</span>
               </div>
             </div>
           </div>
