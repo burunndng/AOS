@@ -160,6 +160,7 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
   const [probeSession, setProbeSession] = useState<KeganProbeSession | null>(null);
   const [ragSyncing, setRagSyncing] = useState(false);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
+  const [showDomainTransition, setShowDomainTransition] = useState<string | null>(null);
 
   useEffect(() => { if (draft) setSession(draft); }, [draft]);
 
@@ -171,6 +172,13 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
   }, [insightContext]);
 
   const handleSaveDraftAndClose = () => { setDraft(session); onClose(); };
+
+  const domainTransitions: Record<string, { completed: string; next: string }> = {
+    'WORK_PURPOSE': { completed: 'Relationships', next: 'Work & Purpose' },
+    'VALUES_BELIEFS': { completed: 'Work & Purpose', next: 'Values & Beliefs' },
+    'CONFLICT_FEEDBACK': { completed: 'Values & Beliefs', next: 'Conflict & Feedback' },
+    'IDENTITY_SELF': { completed: 'Conflict & Feedback', next: 'Identity & Self' },
+  };
 
   const handleCompleteWithRAG = async (completedSession: KeganAssessmentSession) => {
     setRagSyncing(true);
@@ -290,6 +298,10 @@ export default function KeganAssessmentWizard({ onClose, onSave, session: draft,
                 nextStep = 'ANALYSIS';
             } else {
                 nextStep = STEPS[currentStepIndex + 1]; // Move to next domain step (e.g., WORK_PURPOSE)
+                // Set domain transition state
+                setShowDomainTransition(nextStep);
+                // Clear after 3 seconds
+                setTimeout(() => setShowDomainTransition(null), 3000);
             }
         } else {
             // Not all prompts for the current domain are collected yet. Stay on this domain step.
@@ -476,6 +488,16 @@ ${session.selfReflection || 'Not yet completed'}
 
     return (
       <div className="space-y-4 sm:space-y-6 animate-fade-in">
+        {showDomainTransition && domainTransitions[showDomainTransition] && (
+          <div className="bg-accent/10 border border-accent/30 rounded-lg p-3 sm:p-4 mb-4 animate-fade-in">
+            <p className="text-xs sm:text-sm text-slate-300">
+              <span className="text-accent font-semibold">✓ {domainTransitions[showDomainTransition].completed}</span> complete.
+              Now let's explore <span className="font-semibold text-slate-100">{domainTransitions[showDomainTransition].next}</span>.
+            </p>
+            <p className="text-xs text-slate-500 mt-1">Take a breath if you need a moment before continuing.</p>
+          </div>
+        )}
+
         <div className="flex items-center gap-2 sm:gap-3">
           <Icon size={24} className="text-accent shrink-0" />
           <div className="min-w-0">
@@ -499,21 +521,49 @@ ${session.selfReflection || 'Not yet completed'}
             placeholder="Write about your experience..."
           />
 
-          <p className="text-xs text-slate-500">
-            Minimum 30 characters. Current: {currentResponse.length}
-          </p>
+          <div className="flex items-center gap-2 text-xs">
+            <div className={`h-1.5 flex-1 rounded-full ${
+              currentResponse.length >= 150 ? 'bg-green-500' :
+              currentResponse.length >= 50 ? 'bg-amber-500' :
+              currentResponse.length >= 30 ? 'bg-blue-500' :
+              'bg-neutral-700'
+            }`}>
+              <div className="h-full rounded-full bg-current transition-all" style={{ width: `${Math.min(100, (currentResponse.length / 150) * 100)}%` }} />
+            </div>
+            <span className={`whitespace-nowrap ${
+              currentResponse.length >= 150 ? 'text-green-400' :
+              currentResponse.length >= 50 ? 'text-amber-400' :
+              currentResponse.length >= 30 ? 'text-blue-400' :
+              'text-slate-500'
+            }`}>
+              {currentResponse.length < 30 ? `${30 - currentResponse.length} more chars needed` :
+               currentResponse.length < 50 ? 'Good start — can you add a concrete example?' :
+               currentResponse.length < 150 ? 'Nice depth — keep going if you have more' :
+               'Great depth of reflection'}
+            </span>
+          </div>
+
+          <details className="mt-2 text-xs">
+            <summary className="text-slate-500 cursor-pointer">See an example response</summary>
+            <div className="mt-2 bg-neutral-900/40 border border-neutral-700 rounded-md p-2 sm:p-3 text-slate-400 italic">
+              {currentPrompt.id === 'rel-1' && '"Last week my partner questioned a decision I made about our finances. I immediately felt my chest tighten and went into defense mode — explaining all my reasoning before even hearing their perspective. What felt most difficult was this underlying sense that if they didn\'t agree with me, it meant they didn\'t trust my judgment, which somehow felt like they didn\'t trust me as a person."'}
+              {currentPrompt.id === 'rel-2' && '"When my manager gave me critical feedback on my presentation, I initially felt crushed — like my whole body deflated. I spent the rest of the day replaying the conversation and looking for evidence that she still respected me. It took me about two days to actually consider whether the feedback had merit."'}
+              {currentPrompt.id === 'work-1' && '"Honestly, I know my work matters when my team tells me it was helpful. If I finish a project and nobody comments on it, I feel anxious — like maybe it wasn\'t good enough. I wish I could just feel satisfied with my own standards, but the truth is external recognition is what really settles me."'}
+              {currentPrompt.id === 'work-2' && '"If I couldn\'t be an engineer anymore, I think I\'d feel lost for a while. Not because I can\'t do other things, but because so much of how I see myself is wrapped up in being good at solving technical problems. I\'d need to rebuild not just a career but my sense of who I am."'}
+              {currentPrompt.id === 'values-1' && '"I deeply value honesty. I think I absorbed it from my father who was always direct, sometimes painfully so. I\'ve examined it as an adult and still choose it, though I\'ve softened it with more compassion. I could imagine becoming more diplomatic, but I can\'t imagine being comfortable with deception."'}
+              {currentPrompt.id === 'values-2' && '"My values of loyalty and honesty clashed when a close friend asked me to cover for them at work. I felt genuinely torn — my loyalty said \'protect them\' but my honesty said \'this isn\'t right.\' I ended up being honest but it cost the friendship, and I still wonder if I made the right call."'}
+              {currentPrompt.id === 'conflict-1' && '"When someone tells me I\'m being controlling, my first reaction is denial — I internally build a case for why I\'m actually being helpful. Then about an hour later, doubt creeps in and I swing to the opposite extreme, wondering if everything I do is controlling. It takes me a day or two to find a middle ground."'}
+              {currentPrompt.id === 'conflict-2' && '"I once had to disagree with my whole team about a project direction. The hardest part wasn\'t the disagreement itself but the silence afterward — people stopped inviting me to casual conversations. I stood my ground because I believed in my position, but the social cost was genuinely painful."'}
+              {currentPrompt.id === 'identity-1' && '"I am a father. I am someone who values growth. I am a person who overthinks. Looking at these — being a father feels like something I AM, inseparable from me. Valuing growth feels like something I chose. Overthinking feels like something I could potentially change, so maybe I HAVE that tendency."'}
+              {currentPrompt.id === 'identity-2' && '"If I fundamentally changed, I think I\'d lose the thread of my story — the narrative that connects who I was to who I am. That continuity feels essential, even though I know intellectually that I\'ve already changed enormously since my twenties. The fear isn\'t really about loss — it\'s about losing the sense of a coherent self."'}
+            </div>
+          </details>
         </div>
 
-        <details className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-2 sm:p-4">
-          <summary className="text-xs sm:text-sm font-semibold text-blue-300 cursor-pointer">
-            What to look for
-          </summary>
-          <div className="mt-2 sm:mt-3 space-y-1 sm:space-y-2 text-xs text-slate-300">
-            <p><strong className="text-blue-300">Socialized Mind signs:</strong> {currentPrompt.stage3Indicator}</p>
-            <p><strong className="text-purple-300">Self-Authoring signs:</strong> {currentPrompt.stage4Indicator}</p>
-            <p><strong className="text-amber-300">Self-Transforming signs:</strong> {currentPrompt.stage5Indicator}</p>
-          </div>
-        </details>
+        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-2 sm:p-4">
+          <p className="text-xs sm:text-sm font-semibold text-blue-300 mb-1">Reflection tip</p>
+          <p className="text-xs text-slate-400">Try to describe your actual experience, not what you think the "right" answer is. There are no better or worse responses — honest self-observation is what matters most.</p>
+        </div>
       </div>
     );
   };
@@ -647,7 +697,44 @@ ${session.selfReflection || 'Not yet completed'}
               </li>
             ))}
           </ul>
+
+          <div className="border-t border-neutral-700 pt-4 mt-4">
+            <h4 className="text-sm font-semibold text-slate-200 mb-3">Explore with AOS Tools</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-xs sm:text-sm">
+                <p className="text-slate-300 font-medium">Subject-Object Explorer</p>
+                <p className="text-slate-500 text-xs mt-1">Work with specific patterns you're "subject to" — make them visible so you can choose how to respond.</p>
+              </div>
+              <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-xs sm:text-sm">
+                <p className="text-slate-300 font-medium">3-2-1 Shadow Process</p>
+                <p className="text-slate-500 text-xs mt-1">Explore disowned parts that may be operating below your awareness and limiting your development.</p>
+              </div>
+              <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-xs sm:text-sm">
+                <p className="text-slate-300 font-medium">Immunity to Change</p>
+                <p className="text-slate-500 text-xs mt-1">Uncover hidden competing commitments that keep you stuck at your current developmental stage.</p>
+              </div>
+              <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-xs sm:text-sm">
+                <p className="text-slate-300 font-medium">Polarity Mapper</p>
+                <p className="text-slate-500 text-xs mt-1">Map the both/and tensions in your life — a key capacity of later developmental stages.</p>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <details className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6">
+          <summary className="text-xl font-bold text-slate-100 cursor-pointer">Stage Indicators (Educational Reference)</summary>
+          <p className="text-sm text-slate-400 mt-2 mb-4">These are the indicators used during analysis. Reviewing them after your assessment can deepen understanding.</p>
+          <div className="space-y-4">
+            {KEGAN_PROMPTS.map(prompt => (
+              <div key={prompt.id} className="border-l-2 border-neutral-600 pl-4 space-y-1">
+                <p className="text-sm font-semibold text-slate-200">{prompt.prompt}</p>
+                <p className="text-xs text-blue-300"><strong>Socialized:</strong> {prompt.stage3Indicator}</p>
+                <p className="text-xs text-purple-300"><strong>Self-Authoring:</strong> {prompt.stage4Indicator}</p>
+                <p className="text-xs text-amber-300"><strong>Self-Transforming:</strong> {prompt.stage5Indicator}</p>
+              </div>
+            ))}
+          </div>
+        </details>
 
         <div className="bg-amber-900/20 border border-amber-700/50 rounded-lg p-4">
           <p className="text-sm text-slate-300">

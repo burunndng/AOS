@@ -385,7 +385,7 @@ export interface BiasDetectiveSession {
   linkedInsightId?: string; // Intelligence Hub integration
 }
 
-export type SubjectObjectStep = 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
+export type SubjectObjectStep = 'WELCOME' | 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
 
 export interface SubjectObjectSession {
   id: string;
@@ -428,7 +428,7 @@ export interface PerspectiveShifterSession {
 // ---------------------------------------------------------------------------
 // Note: Schema Detective / Schema Therapy types are defined later in the file (around line 2116+)
 
-export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'SYNTHESIS' | 'COMPLETE';
+export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'SELF_ASSESSMENT' | 'SYNTHESIS' | 'ACTION_COMMITMENT' | 'COMPLETE';
 
 export interface PolaritySynthesis {
   keyTension: string;
@@ -449,6 +449,9 @@ export interface PolarityMap {
   poleB_upside: string;
   poleB_downside: string;
   synthesis?: PolaritySynthesis;
+  currentPosition?: number;
+  positionDuration?: string;
+  committedActions?: string[];
 }
 
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
