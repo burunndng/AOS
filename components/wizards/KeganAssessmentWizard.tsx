@@ -455,10 +455,15 @@ ${session.selfReflection || 'Not yet completed'}
         </ul>
       </div>
 
-      <p className="text-slate-400 text-center text-sm">
-        You'll be asked 10 questions across 5 domains. Take your time and be honest.
-        Your answers will be analyzed to identify your developmental center of gravity.
-      </p>
+      <div className="text-center space-y-2">
+        <p className="text-slate-400 text-sm">
+          You'll be asked 10 questions across 5 domains. Take your time and be honest.
+          Your answers will be analyzed to identify your developmental center of gravity.
+        </p>
+        <p className="text-accent text-sm font-semibold">
+          ⏱️ Estimated time: 15-20 minutes
+        </p>
+      </div>
     </div>
   );
 
@@ -752,9 +757,14 @@ ${session.selfReflection || 'Not yet completed'}
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-[10px] sm:text-xs text-slate-500 mt-1.5 sm:mt-2 text-center">
-            Step {stepIndex + 1} of {STEPS.length}
-          </p>
+          <div className="flex items-center justify-between mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-slate-500">
+            <span>Step {stepIndex + 1} of {STEPS.length}</span>
+            {['RELATIONSHIPS', 'WORK_PURPOSE', 'VALUES_BELIEFS', 'CONFLICT_FEEDBACK', 'IDENTITY_SELF'].includes(currentStep) && (
+              <span className="text-accent font-semibold">
+                Question {session.responses.length + 1} of {KEGAN_PROMPTS.length}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Content */}
