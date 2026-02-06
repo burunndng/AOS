@@ -419,21 +419,21 @@ ${completedSession.analysis.integralFraming}
   // ============================================================
 
   const renderTopicInput = () => (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {insightContext && (
-        <div className="bg-amber-900/10 border border-amber-500/20 rounded-2xl p-5">
-          <p className="text-[10px] uppercase tracking-widest text-amber-500/60 font-bold mb-1">
+        <div className="bg-amber-900/10 border border-amber-500/20 rounded-xl sm:rounded-2xl p-3 sm:p-5">
+          <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-amber-500/60 font-bold mb-1">
             Linked Insight
           </p>
-          <p className="text-stone-200 leading-relaxed font-serif italic">
+          <p className="text-xs sm:text-sm text-stone-200 leading-relaxed font-serif italic">
             "{insightContext.detectedPattern}"
           </p>
         </div>
       )}
 
       <div>
-        <h2 className="text-2xl font-bold text-slate-100 mb-2">What's on your mind?</h2>
-        <p className="text-slate-400 mb-6">
+        <h2 className="text-lg sm:text-2xl font-bold text-slate-100 mb-2">What's on your mind?</h2>
+        <p className="text-sm sm:text-base text-slate-400 mb-4 sm:mb-6">
           Describe the decision or transition you're considering. Be as specific as you like.
         </p>
 
@@ -441,8 +441,8 @@ ${completedSession.analysis.integralFraming}
           value={session.topic}
           onChange={(e) => handleTopicChange(e.target.value)}
           placeholder="e.g., I'm 40 and considering a career change to nursing..."
-          className="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-          rows={6}
+          className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 sm:p-4 text-sm sm:text-base text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          rows={5}
           disabled={session.status === 'generating'}
         />
       </div>
@@ -450,17 +450,19 @@ ${completedSession.analysis.integralFraming}
       <button
         onClick={generateOptions}
         disabled={!session.topic.trim() || session.status === 'generating'}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-xl transition flex items-center justify-center gap-2"
+        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base"
       >
         {session.status === 'generating' ? (
           <>
-            <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
-            Generating Questions...
+            <div className="animate-spin h-4 w-4 sm:h-5 sm:w-5 border-2 border-white border-t-transparent rounded-full" />
+            <span className="hidden sm:inline">Generating Questions...</span>
+            <span className="sm:hidden">Generating...</span>
           </>
         ) : (
           <>
-            <Sparkles size={20} />
-            Generate My Questions
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline">Generate My Questions</span>
+            <span className="sm:hidden">Generate Questions</span>
           </>
         )}
       </button>
@@ -475,17 +477,17 @@ ${completedSession.analysis.integralFraming}
     const config = CATEGORY_CONFIG[currentCategory];
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
             {config.icon}
-            <h2 className="text-xl font-bold text-slate-100">{config.title}</h2>
+            <h2 className="text-base sm:text-xl font-bold text-slate-100">{config.title}</h2>
           </div>
-          <p className="text-lg text-slate-300 mb-2">{config.question}</p>
-          <p className="text-sm text-slate-500">Select all that apply</p>
+          <p className="text-sm sm:text-lg text-slate-300 mb-2">{config.question}</p>
+          <p className="text-xs sm:text-sm text-slate-500">Select all that apply</p>
         </div>
 
-        <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-2">
+        <div className="space-y-2 sm:space-y-3 max-h-[50vh] overflow-y-auto pr-1 sm:pr-2">
           {currentOptions.map((option, index) => {
             const isSelected = currentSelected.includes(option);
             const isCustom = option.startsWith('My own: ');
@@ -494,22 +496,22 @@ ${completedSession.analysis.integralFraming}
               <button
                 key={index}
                 onClick={() => handleToggleOption(currentCategory, option)}
-                className={`w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 transition-all ${
+                className={`w-full text-left flex items-start gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 transition-all ${
                   isSelected
                     ? 'bg-blue-500/10 border-blue-500 shadow-lg'
                     : 'bg-slate-900/40 border-slate-700 hover:border-slate-600'
                 }`}
               >
                 <div
-                  className={`flex-shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all ${
+                  className={`flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border-2 flex items-center justify-center transition-all ${
                     isSelected
                       ? 'bg-blue-600 border-blue-600'
                       : 'border-slate-600'
                   }`}
                 >
-                  {isSelected && <CheckCircle size={16} className="text-white" />}
+                  {isSelected && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-white" />}
                 </div>
-                <span className={`flex-1 text-sm leading-relaxed ${
+                <span className={`flex-1 text-xs sm:text-sm leading-relaxed min-w-0 break-words ${
                   isSelected ? 'text-slate-100 font-medium' : 'text-slate-300'
                 } ${isCustom ? 'italic' : ''}`}>
                   {option}
@@ -522,10 +524,10 @@ ${completedSession.analysis.integralFraming}
           {!showCustomInput[currentCategory] ? (
             <button
               onClick={() => setShowCustomInput(prev => ({ ...prev, [currentCategory]: true }))}
-              className="w-full flex items-center gap-2 p-4 rounded-xl border-2 border-dashed border-slate-700 hover:border-blue-500/50 bg-slate-900/20 hover:bg-slate-900/40 text-slate-400 hover:text-blue-400 transition-all"
+              className="w-full flex items-center gap-2 p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 border-dashed border-slate-700 hover:border-blue-500/50 bg-slate-900/20 hover:bg-slate-900/40 text-slate-400 hover:text-blue-400 transition-all"
             >
-              <Plus size={20} />
-              <span className="text-sm font-medium">Add Your Own</span>
+              <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-xs sm:text-sm font-medium">Add Your Own</span>
             </button>
           ) : (
             <div className="flex gap-2">
@@ -538,13 +540,13 @@ ${completedSession.analysis.integralFraming}
                   if (e.key === 'Escape') setShowCustomInput(prev => ({ ...prev, [currentCategory]: false }));
                 }}
                 placeholder="Type your own reason..."
-                className="flex-1 bg-slate-900 border border-blue-500 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 bg-slate-900 border border-blue-500 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               />
               <button
                 onClick={() => handleAddCustom(currentCategory)}
                 disabled={!customInputs[currentCategory].trim()}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium transition"
+                className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition text-xs sm:text-sm"
               >
                 Add
               </button>
@@ -563,45 +565,45 @@ ${completedSession.analysis.integralFraming}
     if (!session.analysis) return null;
 
     return (
-      <div className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+      <div className="space-y-4 sm:space-y-6 max-h-[60vh] overflow-y-auto pr-1 sm:pr-2">
         <div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-4 text-center">Your Reflection</h2>
+          <h2 className="text-lg sm:text-2xl font-bold text-slate-100 mb-3 sm:mb-4 text-center">Your Reflection</h2>
         </div>
 
         {/* Original Topic */}
-        <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-500 font-bold mb-2">Your Situation</p>
-          <p className="text-slate-300 italic">"{session.topic}"</p>
+        <div className="bg-slate-900/50 border border-slate-800 rounded-lg sm:rounded-xl p-3 sm:p-4">
+          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-slate-500 font-bold mb-2">Your Situation</p>
+          <p className="text-xs sm:text-sm text-slate-300 italic break-words">"{session.topic}"</p>
         </div>
 
         {/* Synthesis */}
         <div>
-          <p className="text-xs uppercase tracking-widest text-blue-400 font-bold mb-2">What Emerged</p>
-          <p className="text-slate-200 leading-relaxed">{session.analysis.synthesis}</p>
+          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-blue-400 font-bold mb-2">What Emerged</p>
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{session.analysis.synthesis}</p>
         </div>
 
         {/* Integral Framing */}
         <div>
-          <p className="text-xs uppercase tracking-widest text-purple-400 font-bold mb-2">A Deeper View</p>
-          <p className="text-slate-200 leading-relaxed">{session.analysis.integralFraming}</p>
+          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-purple-400 font-bold mb-2">A Deeper View</p>
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{session.analysis.integralFraming}</p>
         </div>
 
         {/* Contemplations */}
         <div>
-          <p className="text-xs uppercase tracking-widest text-amber-400 font-bold mb-3">Questions to Sit With</p>
+          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-amber-400 font-bold mb-2 sm:mb-3">Questions to Sit With</p>
           <div className="space-y-2">
             {session.analysis.contemplations.map((q, i) => (
               <div key={i} className="flex items-start gap-2">
-                <span className="text-amber-400 mt-1">•</span>
-                <p className="text-slate-300 leading-relaxed flex-1">{q}</p>
+                <span className="text-amber-400 mt-0.5 sm:mt-1 text-sm">•</span>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed flex-1 min-w-0 break-words">{q}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Closing */}
-        <div className="bg-gradient-to-r from-blue-950/30 to-purple-950/30 border-l-4 border-blue-500 rounded-lg p-5">
-          <p className="text-blue-200 italic leading-relaxed">{session.analysis.closing}</p>
+        <div className="bg-gradient-to-r from-blue-950/30 to-purple-950/30 border-l-4 border-blue-500 rounded-lg p-3 sm:p-5">
+          <p className="text-xs sm:text-sm text-blue-200 italic leading-relaxed">{session.analysis.closing}</p>
         </div>
       </div>
     );
@@ -657,13 +659,13 @@ ${completedSession.analysis.integralFraming}
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-2 sm:p-4">
+      <div className="bg-slate-950 border border-slate-800 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-800">
+        <div className="flex items-center justify-between p-3 sm:p-6 border-b border-slate-800">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-slate-100">Decision Wizard</h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-100">Decision Wizard</h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Step {currentStep} of 5
             </p>
           </div>
@@ -672,7 +674,7 @@ ${completedSession.analysis.integralFraming}
             className="p-2 hover:bg-slate-800 rounded-lg transition"
             aria-label="Close"
           >
-            <X size={24} className="text-slate-400" />
+            <X size={20} className="text-slate-400 sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -685,38 +687,39 @@ ${completedSession.analysis.integralFraming}
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           {renderContent()}
         </div>
 
         {/* Footer */}
         {session.status === 'quiz' && (
-          <div className="flex items-center justify-between gap-4 p-6 border-t border-slate-800">
+          <div className="flex items-center justify-between gap-3 sm:gap-4 p-3 sm:p-6 border-t border-slate-800">
             <button
               onClick={handlePrevMCQStep}
               disabled={mcqStepIndex === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-300 rounded-lg transition"
+              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-300 rounded-lg transition text-xs sm:text-sm"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
               Back
             </button>
 
             <button
               onClick={handleNextMCQStep}
               disabled={!canProceedMCQ}
-              className="flex items-center gap-2 px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition text-xs sm:text-sm"
             >
-              {mcqStepIndex === MCQ_STEPS.length - 1 ? 'Get Reflection' : 'Next'}
-              <ArrowRight size={16} />
+              <span className="hidden sm:inline">{mcqStepIndex === MCQ_STEPS.length - 1 ? 'Get Reflection' : 'Next'}</span>
+              <span className="sm:hidden">{mcqStepIndex === MCQ_STEPS.length - 1 ? 'Reflect' : 'Next'}</span>
+              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
             </button>
           </div>
         )}
 
         {session.status === 'complete' && (
-          <div className="p-6 border-t border-slate-800">
+          <div className="p-3 sm:p-6 border-t border-slate-800">
             <button
               onClick={onClose}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 sm:py-3 rounded-xl transition text-sm sm:text-base"
             >
               Close
             </button>

@@ -407,34 +407,34 @@ export default function EightZonesWizard({
     switch (session.currentStep) {
       case 'ONBOARDING':
         return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">
+          <div className="space-y-4 sm:space-y-6">
+            <h3 className="text-xl sm:text-2xl font-bold font-mono text-slate-100">
               8 Zones of Knowing: Integral Analysis
             </h3>
-            <p className="text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               The 8 Zones of Knowing framework (Ken Wilber's Integral Theory) provides a comprehensive
               map for understanding any complex topic through eight distinct but interconnected perspectives.
             </p>
-            <ul className="space-y-3 text-slate-300">
-              <li className="flex items-start gap-3">
+            <ul className="space-y-2 sm:space-y-3 text-sm sm:text-base text-slate-300">
+              <li className="flex items-start gap-2 sm:gap-3">
                 <span className="text-cyan-400 font-bold">1.</span>
                 <span>Define your focal question or issue</span>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2 sm:gap-3">
                 <span className="text-cyan-400 font-bold">2.</span>
                 <span>Explore all 8 zones systematically</span>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2 sm:gap-3">
                 <span className="text-cyan-400 font-bold">3.</span>
                 <span>Receive AI-enhanced insights for each zone</span>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2 sm:gap-3">
                 <span className="text-cyan-400 font-bold">4.</span>
                 <span>Synthesize an integrated, holistic understanding</span>
               </li>
             </ul>
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-4 mt-6">
-              <p className="text-emerald-200 text-sm font-medium">
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 sm:p-4 mt-4 sm:mt-6">
+              <p className="text-emerald-200 text-xs sm:text-sm font-medium">
                 💡 This process avoids "flatland" thinking—single-perspective analysis that misses critical
                 dimensions of complex issues.
               </p>
@@ -665,17 +665,17 @@ export default function EightZonesWizard({
   const progress = ((currentStepIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div className="bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-8">
-        <div className="p-6 border-b border-neutral-700 flex items-center justify-between">
-          <div className="flex-1">
-            <h2 className="text-2xl font-bold text-slate-100">8 Zones of Knowing</h2>
-            <div className="text-sm text-slate-400 mt-1">
+    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+      <div className="bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 rounded-none sm:rounded-xl w-full max-w-4xl border border-neutral-700 shadow-2xl my-2 sm:my-8">
+        <div className="p-3 sm:p-6 border-b border-neutral-700 flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-slate-100">8 Zones of Knowing</h2>
+            <div className="text-xs sm:text-sm text-slate-400 mt-1">
               Step {currentStepIndex + 1} of {STEPS.length}: {session.currentStep.replace(/_/g, ' ')}
             </div>
           </div>
-          <button onClick={handleSaveDraftAndClose} className="text-slate-400 hover:text-slate-200 transition">
-            <X size={24} />
+          <button onClick={handleSaveDraftAndClose} className="text-slate-400 hover:text-slate-200 transition flex-shrink-0">
+            <X size={20} className="sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -686,14 +686,14 @@ export default function EightZonesWizard({
           />
         </div>
 
-        <div className="p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
+        <div className="p-3 sm:p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
           {error && (
-            <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-              <div className="text-red-200 font-medium mb-2">Error</div>
-              <div className="text-red-300 text-sm">{error}</div>
+            <div className="mb-4 sm:mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-3 sm:p-4">
+              <div className="text-red-200 font-medium mb-2 text-sm sm:text-base">Error</div>
+              <div className="text-red-300 text-xs sm:text-sm">{error}</div>
               <button
                 onClick={() => setError(null)}
-                className="mt-3 px-4 py-2 bg-red-900/30 hover:bg-red-900/50 rounded text-red-200 text-sm transition"
+                className="mt-3 px-3 sm:px-4 py-1.5 sm:py-2 bg-red-900/30 hover:bg-red-900/50 rounded text-red-200 text-xs sm:text-sm transition"
               >
                 Retry
               </button>
@@ -701,8 +701,8 @@ export default function EightZonesWizard({
           )}
 
           {insightContext && (
-            <div className="mb-6 bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-              <p className="text-sm text-blue-200">
+            <div className="mb-4 sm:mb-6 bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4">
+              <p className="text-xs sm:text-sm text-blue-200">
                 <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
               </p>
             </div>
@@ -711,13 +711,13 @@ export default function EightZonesWizard({
           {renderStep()}
         </div>
 
-        <div className="p-6 border-t border-neutral-700 flex items-center justify-between bg-neutral-900/50">
+        <div className="p-3 sm:p-6 border-t border-neutral-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-neutral-900/50">
           <button
             onClick={handleBack}
             disabled={currentStepIndex === 0 || session.currentStep === 'COMPLETE'}
-            className="flex items-center gap-2 px-6 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} className="sm:w-[18px] sm:h-[18px]" />
             Back
           </button>
 
@@ -725,7 +725,7 @@ export default function EightZonesWizard({
             <button
               onClick={handleNext}
               disabled={!canProceedToNext()}
-              className="flex items-center gap-2 px-6 py-2 btn-luminous rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 btn-luminous rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
             >
               {isLoading ? (
                 <>
@@ -735,7 +735,7 @@ export default function EightZonesWizard({
               ) : (
                 <>
                   Next
-                  <ArrowRight size={18} />
+                  <ArrowRight size={16} className="sm:w-[18px] sm:h-[18px]" />
                 </>
               )}
             </button>
