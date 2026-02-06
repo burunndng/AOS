@@ -25,6 +25,26 @@ const moduleColors: Record<string, string> = {
   shadow: 'accent-purple'
 };
 
+const moduleBorderColors: Record<string, string> = {
+  body: 'border-l-emerald-500',
+  mind: 'border-l-cyan-500',
+  spirit: 'border-l-yellow-500',
+  shadow: 'border-l-purple-500'
+};
+
+const moduleHoverGlow: Record<string, string> = {
+  body: 'hover:shadow-emerald-500/10',
+  mind: 'hover:shadow-cyan-500/10',
+  spirit: 'hover:shadow-yellow-500/10',
+  shadow: 'hover:shadow-purple-500/10'
+};
+
+const roiBadgeStyles: Record<string, string> = {
+  EXTREME: 'bg-amber-500/15 text-amber-400 border-amber-500/20',
+  'VERY HIGH': 'bg-amber-500/10 text-amber-500/70 border-amber-500/10',
+  HIGH: 'bg-slate-700/50 text-slate-300 border-slate-600/30',
+};
+
 export const PracticeCard = memo(function PracticeCard({
   practice,
   isInStack,
@@ -43,7 +63,7 @@ export const PracticeCard = memo(function PracticeCard({
   return (
     <div
       id={`practice-${practice.id}`}
-      className={`card-accent ${moduleColors[moduleKey] || 'accent-neutral'} p-5 flex flex-col justify-between cursor-pointer group animate-fade-in-up ${isHighlighted ? 'ring-2 ring-accent shadow-lg shadow-accent/20' : ''}`}
+      className={`card-accent ${moduleColors[moduleKey] || 'accent-neutral'} border-l-[3px] ${moduleBorderColors[moduleKey] || ''} p-5 flex flex-col justify-between cursor-pointer group animate-fade-in-up hover:shadow-lg ${moduleHoverGlow[moduleKey] || ''} transition-all ${isHighlighted ? 'ring-2 ring-accent shadow-lg shadow-accent/20' : ''}`}
       onClick={() => onSelect(practice)}
     >
       <div>
@@ -52,8 +72,10 @@ export const PracticeCard = memo(function PracticeCard({
             {moduleIcons[moduleKey] || <Activity size={18} />}
           </div>
           <div className="flex gap-2">
-            {practice.roi === 'EXTREME' && (
-              <span className="text-[10px] font-bold bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded uppercase tracking-wider">High ROI</span>
+            {roiBadgeStyles[practice.roi] && (
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${roiBadgeStyles[practice.roi]}`}>
+                {practice.roi === 'EXTREME' ? 'Extreme' : practice.roi === 'VERY HIGH' ? 'Very High' : 'High'} ROI
+              </span>
             )}
           </div>
         </div>
@@ -66,7 +88,7 @@ export const PracticeCard = memo(function PracticeCard({
           {practice.description}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2">
           <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium">
             <BarChart3 size={12} />
             <span>{practice.difficulty}</span>
@@ -78,6 +100,21 @@ export const PracticeCard = memo(function PracticeCard({
             </div>
           )}
         </div>
+
+        {practice.affectsSystem && practice.affectsSystem.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {practice.affectsSystem.slice(0, 3).map((system) => (
+              <span key={system} className="text-[9px] font-medium text-slate-500 bg-slate-800/60 px-1.5 py-0.5 rounded">
+                {system}
+              </span>
+            ))}
+            {practice.affectsSystem.length > 3 && (
+              <span className="text-[9px] font-medium text-slate-600 px-1 py-0.5">
+                +{practice.affectsSystem.length - 3} more
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-700/30">
