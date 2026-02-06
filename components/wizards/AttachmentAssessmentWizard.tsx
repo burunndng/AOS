@@ -200,27 +200,27 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
   if (step === 'intro') {
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
-          <div className="flex justify-between items-start">
-            <div className="flex items-center gap-3">
-              <Heart className="text-red-500" size={32} />
-              <h1 className="text-3xl font-bold text-slate-100">Attachment Assessment</h1>
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border-x sm:border border-neutral-700 rounded-none sm:rounded-lg max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] p-4 sm:p-8 space-y-4 sm:space-y-6 overflow-y-auto my-auto">
+          <div className="flex justify-between items-start gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Heart className="text-red-500 flex-shrink-0" size={24} />
+              <h1 className="text-xl sm:text-3xl font-bold text-slate-100 truncate">Attachment Assessment</h1>
             </div>
-            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
-              <X size={24} />
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200 flex-shrink-0">
+              <X size={20} className="sm:w-6 sm:h-6" />
             </button>
           </div>
 
-          <div className="space-y-4 text-slate-300">
-            <p>
+          <div className="space-y-3 sm:space-y-4 text-slate-300">
+            <p className="text-sm sm:text-base">
               This 30-question assessment helps you understand your attachment patterns in relationships.
               Attachment theory describes how we connect, seek support, and manage emotions with romantic partners.
             </p>
 
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-3">
-              <h3 className="font-semibold text-slate-100">What you'll discover:</h3>
-              <ul className="space-y-2 text-sm">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4 space-y-2 sm:space-y-3">
+              <h3 className="font-semibold text-slate-100 text-sm sm:text-base">What you'll discover:</h3>
+              <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
                 <li>✓ Your primary attachment style (Secure, Anxious, Avoidant, or Fearful)</li>
                 <li>✓ Your anxiety and avoidance scores</li>
                 <li>✓ Personalized practices to support your attachment healing</li>
@@ -228,21 +228,21 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               </ul>
             </div>
 
-            <p className="text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               Takes about 5-7 minutes. Answer based on how you typically feel in romantic relationships.
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <button
               onClick={handleClose}
-              className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition"
+              className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition text-sm sm:text-base"
             >
               Cancel
             </button>
             <button
               onClick={() => setStep('questions')}
-              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg"
+              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition shadow-lg text-sm sm:text-base"
             >
               Start Assessment
             </button>
@@ -256,15 +256,15 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     const question = attachmentQuestions[currentQuestion];
 
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 my-auto">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border-x sm:border border-neutral-700 rounded-none sm:rounded-lg max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] p-4 sm:p-8 space-y-4 sm:space-y-6 overflow-y-auto my-auto">
           {/* Header */}
-          <div className="flex justify-between items-start">
-            <div className="text-sm text-slate-400">
+          <div className="flex justify-between items-start gap-2">
+            <div className="text-xs sm:text-sm text-slate-400">
               Question {currentQuestion + 1} of {totalQuestions}
             </div>
-            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
-              <X size={24} />
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200 flex-shrink-0">
+              <X size={20} className="sm:w-6 sm:h-6" />
             </button>
           </div>
 
@@ -274,20 +274,20 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Question */}
-          <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-slate-100 leading-relaxed">
+          <div className="space-y-4 sm:space-y-6">
+            <h2 className="text-base sm:text-xl font-semibold text-slate-100 leading-relaxed">
               {question.question}
             </h2>
 
             {/* Response Scale */}
-            <div className="space-y-3">
-              <div className="flex justify-between text-xs text-slate-400 px-1">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-[10px] sm:text-xs text-slate-400 px-1">
                 <span>Strongly Disagree</span>
                 <span className="hidden sm:inline">Neutral</span>
                 <span>Strongly Agree</span>
               </div>
 
-              <div className="grid grid-cols-7 sm:grid-cols-7 gap-1 sm:gap-2">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {[1, 2, 3, 4, 5, 6, 7].map(score => (
                   <button
                     key={score}
@@ -305,13 +305,13 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Navigation */}
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <button
               onClick={() => setCurrentQuestion(Math.max(0, currentQuestion - 1))}
               disabled={currentQuestion === 0}
-              className="px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-3 sm:px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-200 hover:border-neutral-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 sm:gap-2 text-sm sm:text-base"
             >
-              <ChevronLeft size={18} /> Back
+              <ChevronLeft size={16} className="sm:w-5 sm:h-5" /> <span className="hidden sm:inline">Back</span>
             </button>
 
             <div className="flex-1" />
@@ -319,9 +319,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
             {answers[question.id] && (
               <button
                 onClick={() => handleAnswer(answers[question.id])}
-                className="px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition flex items-center gap-2 shadow-lg"
+                className="px-4 sm:px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition flex items-center gap-1 sm:gap-2 shadow-lg text-sm sm:text-base"
               >
-                {currentQuestion === totalQuestions - 1 ? 'Complete' : 'Next'} <ChevronRight size={18} />
+                {currentQuestion === totalQuestions - 1 ? 'Complete' : 'Next'} <ChevronRight size={16} className="sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
@@ -350,42 +350,42 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     };
 
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full p-8 space-y-6 max-h-[90vh] overflow-y-auto my-auto">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border-x sm:border border-neutral-700 rounded-none sm:rounded-lg max-w-2xl w-full h-full sm:h-auto max-h-full sm:max-h-[90vh] p-4 sm:p-8 space-y-4 sm:space-y-6 overflow-y-auto my-auto">
           {/* Close Button */}
           <div className="flex justify-end">
             <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
-              <X size={24} />
+              <X size={20} className="sm:w-6 sm:h-6" />
             </button>
           </div>
 
           {/* Results Header */}
-          <div className={`bg-gradient-to-br ${styleColors[result.style]} rounded-lg p-6 text-center space-y-3`}>
-            <div className="text-5xl">{styleEmojis[result.style]}</div>
-            <h2 className="text-3xl font-bold text-slate-100">
+          <div className={`bg-gradient-to-br ${styleColors[result.style]} rounded-lg p-4 sm:p-6 text-center space-y-2 sm:space-y-3`}>
+            <div className="text-4xl sm:text-5xl">{styleEmojis[result.style]}</div>
+            <h2 className="text-xl sm:text-3xl font-bold text-slate-100">
               {result.style === 'secure' && 'Secure Attachment'}
               {result.style === 'anxious' && 'Anxious-Preoccupied'}
               {result.style === 'avoidant' && 'Dismissive-Avoidant'}
               {result.style === 'fearful' && 'Fearful-Avoidant'}
             </h2>
-            <p className="text-slate-200 text-sm font-semibold">
+            <p className="text-slate-200 text-xs sm:text-sm font-semibold">
               Anxiety: {scores.anxiety.toFixed(1)} ({getScoreLabel(scores.anxiety)})
             </p>
-            <p className="text-slate-200 text-sm font-semibold">
+            <p className="text-slate-200 text-xs sm:text-sm font-semibold">
               Avoidance: {scores.avoidance.toFixed(1)} ({getScoreLabel(scores.avoidance)})
             </p>
           </div>
 
           {/* Description */}
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-            <p className="text-slate-300 leading-relaxed">{result.description}</p>
+          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+            <p className="text-slate-300 leading-relaxed text-sm sm:text-base">{result.description}</p>
           </div>
 
           {/* Score Breakdown */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4 space-y-1.5 sm:space-y-2">
               <p className="text-xs font-semibold text-orange-300 uppercase tracking-wide">Attachment Anxiety</p>
-              <p className="text-2xl font-bold text-slate-100">{scores.anxiety.toFixed(2)}</p>
+              <p className="text-xl sm:text-2xl font-bold text-slate-100">{scores.anxiety.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
                 {scores.anxiety < 3.5
                   ? 'You feel relatively secure in relationships'
@@ -393,9 +393,9 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
               </p>
             </div>
 
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
+            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4 space-y-1.5 sm:space-y-2">
               <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Attachment Avoidance</p>
-              <p className="text-2xl font-bold text-slate-100">{scores.avoidance.toFixed(2)}</p>
+              <p className="text-xl sm:text-2xl font-bold text-slate-100">{scores.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
                 {scores.avoidance < 3.5
                   ? 'You\'re comfortable with closeness'
@@ -405,19 +405,19 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Action Buttons */}
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             {/* AI Exploration Button */}
             <button
               onClick={handleStartExploration}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-purple-500 hover:to-indigo-500 transition shadow-lg flex items-center justify-center gap-2"
+              className="w-full px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-purple-500 hover:to-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base"
             >
-              <MessageCircle size={20} />
+              <MessageCircle size={18} className="sm:w-5 sm:h-5" />
               Explore My Results with AI Coach
             </button>
 
             <button
               onClick={handleClose}
-              className="w-full px-6 py-3 bg-neutral-800 border border-neutral-700 text-slate-200 rounded-lg font-semibold hover:border-neutral-600 transition"
+              className="w-full px-4 sm:px-6 py-2.5 sm:py-3 bg-neutral-800 border border-neutral-700 text-slate-200 rounded-lg font-semibold hover:border-neutral-600 transition text-sm sm:text-base"
             >
               View Recommended Practices
             </button>
@@ -439,38 +439,38 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     };
 
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border border-neutral-700 rounded-lg max-w-2xl w-full h-[85vh] flex flex-col my-auto">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border-x sm:border border-neutral-700 rounded-none sm:rounded-lg max-w-2xl w-full h-full sm:h-[85vh] flex flex-col my-auto">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-neutral-800">
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-neutral-800 border ${styleColors[result.style]}`}>
-                <Heart className="text-red-400" size={20} />
+          <div className="flex items-center justify-between p-3 sm:p-4 border-b border-neutral-800 gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className={`p-1.5 sm:p-2 rounded-lg bg-neutral-800 border ${styleColors[result.style]} flex-shrink-0`}>
+                <Heart className="text-red-400" size={18} />
               </div>
-              <div>
-                <h2 className="text-lg font-semibold text-slate-100">Explore Your Attachment Style</h2>
-                <p className="text-xs text-slate-500">AI-guided conversation about your patterns</p>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-lg font-semibold text-slate-100 truncate">Explore Your Attachment Style</h2>
+                <p className="text-xs text-slate-500 hidden sm:block">AI-guided conversation about your patterns</p>
               </div>
             </div>
-            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200">
-              <X size={24} />
+            <button onClick={handleClose} className="text-slate-400 hover:text-slate-200 flex-shrink-0">
+              <X size={20} className="sm:w-6 sm:h-6" />
             </button>
           </div>
 
           {/* Chat Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
             {chatMessages.map((msg, idx) => (
               <div
                 key={idx}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-xl px-4 py-3 ${msg.role === 'user'
+                  className={`max-w-[85%] rounded-xl px-3 sm:px-4 py-2 sm:py-3 ${msg.role === 'user'
                     ? 'bg-purple-600 text-white'
                     : 'bg-neutral-800 border border-neutral-700 text-slate-200'
                     }`}
                 >
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                  <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                 </div>
               </div>
             ))}
@@ -488,7 +488,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Chat Input */}
-          <div className="p-4 border-t border-neutral-800">
+          <div className="p-3 sm:p-4 border-t border-neutral-800">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -496,21 +496,21 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleChatSubmit()}
                 placeholder="Ask about your attachment pattern..."
-                className="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50"
+                className="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50"
                 disabled={isAiLoading}
               />
               <button
                 onClick={handleChatSubmit}
                 disabled={isAiLoading || !chatInput.trim()}
-                className="px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="px-3 sm:px-4 py-2 sm:py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition flex-shrink-0"
               >
-                <Send size={20} />
+                <Send size={18} className="sm:w-5 sm:h-5" />
               </button>
             </div>
 
             {/* Quick Suggestions */}
             {chatMessages.length === 1 && (
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-2 sm:mt-3">
                 {[
                   "What caused this pattern?",
                   "How does this affect relationships?",
@@ -521,7 +521,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
                     onClick={() => {
                       setChatInput(suggestion);
                     }}
-                    className="text-xs px-3 py-1.5 bg-neutral-800 border border-neutral-700 rounded-full text-slate-400 hover:text-slate-200 hover:border-neutral-600 transition"
+                    className="text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 bg-neutral-800 border border-neutral-700 rounded-full text-slate-400 hover:text-slate-200 hover:border-neutral-600 transition"
                   >
                     {suggestion}
                   </button>
@@ -531,16 +531,16 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 border-t border-neutral-800 flex gap-2">
+          <div className="p-3 sm:p-4 border-t border-neutral-800 flex gap-2">
             <button
               onClick={() => setStep('results')}
-              className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-300 hover:border-neutral-600 transition text-sm"
+              className="flex-1 px-3 sm:px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-300 hover:border-neutral-600 transition text-xs sm:text-sm"
             >
               Back to Results
             </button>
             <button
               onClick={handleClose}
-              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition text-sm"
+              className="flex-1 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition text-xs sm:text-sm"
             >
               View Practices
             </button>

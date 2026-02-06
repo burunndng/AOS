@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Mic, MicOff, Sparkles, Save, Lightbulb } from 'lucide-react';
+import { X, Mic, MicOff, Sparkles, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
@@ -165,6 +165,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
   const [hasStartedSession, setHasStartedSession] = useState(!!draft); // Show intro unless loading draft
+  const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -640,6 +641,108 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
+  const renderMobileInfoPanel = () => (
+    <div className="lg:hidden border-t border-neutral-700 bg-neutral-900/80">
+      {/* Toggle Bar */}
+      <button
+        onClick={() => setShowMobilePanel(!showMobilePanel)}
+        className="w-full px-3 py-2 flex items-center justify-between text-sm bg-neutral-800/60 hover:bg-neutral-800 transition"
+      >
+        <span className="text-slate-300 font-medium">
+          {PHASE_CONFIG[currentPhase].label}
+        </span>
+        {showMobilePanel ? <ChevronDown size={18} className="text-slate-400" /> : <ChevronUp size={18} className="text-slate-400" />}
+      </button>
+
+      {/* Collapsible Content */}
+      {showMobilePanel && (
+        <div className="p-3 space-y-3 max-h-[40vh] overflow-y-auto animate-fade-in">
+          {/* Current Phase */}
+          <div>
+            <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5 rounded`}>
+              <div className="bg-neutral-800 p-2.5 rounded">
+                <p className="font-semibold text-slate-100 text-xs">{PHASE_CONFIG[currentPhase].label}</p>
+                <p className="text-[11px] text-slate-300 mt-1">{PHASE_CONFIG[currentPhase].description}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Part Profile (if available) */}
+          {session && currentPhase !== 'CLOSING' && (session.partName || session.partRole || isAnalyzingPartProfile) && (
+            <div className="bg-neutral-700/50 p-2.5 rounded-md text-xs text-slate-300">
+              <p className="font-semibold mb-1.5 flex items-center gap-2">
+                <Sparkles size={14} className="text-cyan-400" />
+                Part Profile
+                {isAnalyzingPartProfile && (
+                  <span className="ml-auto text-[10px] text-cyan-400 flex items-center gap-1">
+                    <div className="w-2.5 h-2.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                    Analyzing...
+                  </span>
+                )}
+              </p>
+              {isAnalyzingPartProfile ? (
+                <div className="text-slate-400 text-[11px] italic">
+                  Analyzing the transcript...
+                </div>
+              ) : (
+                <>
+                  <p className="text-[11px]"><span className="font-semibold">Name:</span> <span className="text-cyan-300">{session.partName || 'N/A'}</span></p>
+                  <p className="text-[11px]"><span className="font-semibold">Role:</span> {session.partRole || 'N/A'}</p>
+                  <p className="text-[11px]"><span className="font-semibold">Fears:</span> {session.partFears || 'N/A'}</p>
+                  <p className="text-[11px]"><span className="font-semibold">Intent:</span> {session.partPositiveIntent || 'N/A'}</p>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Insight Context */}
+          {insightContext && (
+            <div className="bg-neutral-900/30 border border-neutral-700 rounded-md p-2.5 text-xs text-neutral-200 space-y-1.5">
+              <p className="font-bold flex items-center gap-1.5"><Lightbulb size={14} /> Context from Insight:</p>
+              <p className="text-neutral-300 text-[11px]">{insightContext.detectedPattern}</p>
+              <p className="text-[10px] text-neutral-400">From: {insightContext.mindToolType}</p>
+            </div>
+          )}
+
+          {/* Phase Suggestion (if any) */}
+          {phaseSuggestion && (
+            <div className="bg-purple-800 border border-purple-600 rounded-lg p-2.5">
+              <p className="text-xs text-purple-100 mb-2">Aura suggests moving to <strong>{phaseSuggestion.replace('_', ' ')}</strong></p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    if (!phaseSuggestion) return;
+                    const nextPhase = phaseSuggestion;
+                    setCurrentPhase(nextPhase);
+                    setPhaseSuggestion(null);
+                    setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
+
+                    if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+                      setTimeout(() => getPartInfo(), 500);
+                    }
+
+                    if (nextPhase === 'CLOSING' && !summaryData) {
+                      setTimeout(() => summarizeSession(), 500);
+                    }
+                  }}
+                  className="flex-1 px-2.5 py-1.5 bg-purple-600 hover:bg-purple-500 rounded text-white text-xs font-semibold"
+                >
+                  Proceed
+                </button>
+                <button
+                  onClick={() => setPhaseSuggestion(null)}
+                  className="flex-1 px-2.5 py-1.5 bg-purple-900 hover:bg-purple-800 rounded text-purple-200 text-xs"
+                >
+                  Stay Here
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden bg-neutral-900/50">
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4 space-y-2 sm:space-y-4">
@@ -793,6 +896,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
         <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           {renderChat()}
+
+          {/* Mobile Info Panel */}
+          {renderMobileInfoPanel()}
 
           <aside className="hidden lg:flex w-full lg:w-56 flex-col bg-neutral-900/60 border-t lg:border-t-0 lg:border-l border-neutral-700 p-3 lg:p-4 flex-shrink-0 overflow-y-auto space-y-3 lg:space-y-4">
             <div>

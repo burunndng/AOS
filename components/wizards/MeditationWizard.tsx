@@ -159,26 +159,26 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mt-8">
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <BookOpen className="text-neutral-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">12 Practice Styles</h3>
-          <p className="text-sm text-slate-400">From Samatha to MBSR, we cover major meditation traditions</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-3xl mx-auto mt-8">
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <BookOpen className="text-neutral-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">12 Practice Styles</h3>
+          <p className="text-xs sm:text-sm text-slate-400">From Samatha to MBSR, we cover major meditation traditions</p>
         </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <Target className="text-green-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">Personalized Matching</h3>
-          <p className="text-sm text-slate-400">Smart algorithm considers your goals, personality, and lifestyle</p>
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <Target className="text-green-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Personalized Matching</h3>
+          <p className="text-xs sm:text-sm text-slate-400">Smart algorithm considers your goals, personality, and lifestyle</p>
         </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <Users className="text-neutral-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">Evidence-Based</h3>
-          <p className="text-sm text-slate-400">Research-backed recommendations with scientific studies</p>
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <Users className="text-neutral-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Evidence-Based</h3>
+          <p className="text-xs sm:text-sm text-slate-400">Research-backed recommendations with scientific studies</p>
         </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-          <Clock className="text-amber-400 mb-2" size={24} />
-          <h3 className="font-semibold text-slate-100 mb-1">5-Minute Assessment</h3>
-          <p className="text-sm text-slate-400">Quick questionnaire to find your perfect practice</p>
+        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
+          <Clock className="text-amber-400 mb-2" size={20} />
+          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">5-Minute Assessment</h3>
+          <p className="text-xs sm:text-sm text-slate-400">Quick questionnaire to find your perfect practice</p>
         </div>
       </div>
 
@@ -422,22 +422,22 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             </div>
 
             {/* Score breakdown */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.goalAlignment * 100)}%</div>
-                <div className="text-xs text-slate-400 mt-1">Goal Match</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
+                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.goalAlignment * 100)}%</div>
+                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Goal Match</div>
               </div>
-              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.personalityFit * 100)}%</div>
-                <div className="text-xs text-slate-400 mt-1">Personality Fit</div>
+              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
+                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.personalityFit * 100)}%</div>
+                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Personality Fit</div>
               </div>
-              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.practicalFit * 100)}%</div>
-                <div className="text-xs text-slate-400 mt-1">Practical Fit</div>
+              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
+                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.practicalFit * 100)}%</div>
+                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Practical Fit</div>
               </div>
-              <div className="bg-neutral-900/50 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.culturalAlignment * 100)}%</div>
-                <div className="text-xs text-slate-400 mt-1">Cultural Fit</div>
+              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
+                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.culturalAlignment * 100)}%</div>
+                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Cultural Fit</div>
               </div>
             </div>
 
@@ -584,8 +584,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
         {/* Research Benefits */}
         <div className="space-y-3">
-          <h3 className="text-xl font-bold text-slate-100">Research-Backed Benefits</h3>
-          <div className="grid md:grid-cols-3 gap-3">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-100">Research-Backed Benefits</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-3">
               <h4 className="font-semibold text-neutral-400 text-sm mb-2">Cognitive</h4>
               <ul className="space-y-1">
@@ -629,7 +629,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         </div>
 
         {/* Pros & Cons */}
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <h4 className="font-semibold text-green-400">Pros</h4>
             <ul className="space-y-1">
@@ -662,28 +662,28 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       {showIntroScreens && (
         <MeditationIntroductionScreens onClose={() => setShowIntroScreens(false)} />
       )}
-      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border border-neutral-700 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div className="bg-neutral-900 border-x border-neutral-700 sm:border rounded-none sm:rounded-xl w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
           {/* Header */}
-          <div className="flex-shrink-0 border-b border-neutral-700 p-6">
+          <div className="sticky top-0 z-10 flex-shrink-0 border-b border-neutral-700 p-4 sm:p-6 bg-neutral-900">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Sparkles size={28} className="text-accent" />
-                <h1 className="text-2xl font-bold text-slate-100">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <Sparkles size={24} className="text-accent sm:w-7 sm:h-7" />
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-100">
                   {step === 'welcome' && 'Meditation Practice Finder'}
                   {step === 'assessment' && 'Assessment'}
                   {step === 'results' && 'Your Recommendations'}
                   {step === 'practice-details' && 'Practice Details'}
                 </h1>
               </div>
-              <button onClick={onClose} className="p-2 hover:bg-neutral-800 rounded-lg transition">
+              <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-neutral-800 rounded-lg transition">
                 <X size={24} className="text-slate-400" />
               </button>
             </div>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {step === 'welcome' && renderWelcome()}
             {step === 'assessment' && renderAssessment()}
             {step === 'results' && renderResults()}

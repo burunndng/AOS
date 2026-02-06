@@ -455,10 +455,15 @@ ${session.selfReflection || 'Not yet completed'}
         </ul>
       </div>
 
-      <p className="text-slate-400 text-center text-sm">
-        You'll be asked 10 questions across 5 domains. Take your time and be honest.
-        Your answers will be analyzed to identify your developmental center of gravity.
-      </p>
+      <div className="text-center space-y-2">
+        <p className="text-slate-400 text-sm">
+          You'll be asked 10 questions across 5 domains. Take your time and be honest.
+          Your answers will be analyzed to identify your developmental center of gravity.
+        </p>
+        <p className="text-accent text-sm font-semibold">
+          ⏱️ Estimated time: 15-20 minutes
+        </p>
+      </div>
     </div>
   );
 
@@ -610,16 +615,16 @@ ${session.selfReflection || 'Not yet completed'}
           <p className="text-sm text-slate-400 mb-4">
             You may show different stages in different life areas. This is normal.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
             {Object.entries(domainVariation).map(([domain, stage]) => {
               const Icon = domainIcons[domain as KeganDomain];
               const typedStage = stage as KeganStage;
               return (
-                <div key={domain} className="bg-neutral-900/50 rounded-lg p-4 flex items-center gap-3">
-                  <Icon size={24} className="text-accent flex-shrink-0" />
+                <div key={domain} className="bg-neutral-900/50 rounded-lg p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                  <Icon size={20} className="text-accent flex-shrink-0 sm:w-6 sm:h-6" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-200">{domain}</p>
-                    <p className={`text-xs ${stageColors[typedStage]}`}>{typedStage}</p>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-200">{domain}</p>
+                    <p className={`text-xs ${stageColors[typedStage]} truncate`}>{typedStage}</p>
                   </div>
                 </div>
               );
@@ -752,9 +757,14 @@ ${session.selfReflection || 'Not yet completed'}
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-[10px] sm:text-xs text-slate-500 mt-1.5 sm:mt-2 text-center">
-            Step {stepIndex + 1} of {STEPS.length}
-          </p>
+          <div className="flex items-center justify-between mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-slate-500">
+            <span>Step {stepIndex + 1} of {STEPS.length}</span>
+            {['RELATIONSHIPS', 'WORK_PURPOSE', 'VALUES_BELIEFS', 'CONFLICT_FEEDBACK', 'IDENTITY_SELF'].includes(currentStep) && (
+              <span className="text-accent font-semibold">
+                Question {session.responses.length + 1} of {KEGAN_PROMPTS.length}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Content */}
@@ -773,23 +783,23 @@ ${session.selfReflection || 'Not yet completed'}
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 bg-neutral-900 border-t border-neutral-700 p-6 flex justify-between">
+        <div className="sticky bottom-0 bg-neutral-900 border-t border-neutral-700 p-3 sm:p-6 flex justify-between gap-2">
           <button
             onClick={handleBack}
             disabled={stepIndex === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-neutral-800 text-slate-300 rounded-lg hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition text-sm sm:text-base"
           >
-            <ArrowLeft size={20} />
-            Back
+            <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           <button
             onClick={handleNext}
             disabled={!canProceedToNext()}
-            className="flex items-center gap-2 px-6 py-2 btn-luminous rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 btn-luminous rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition text-sm sm:text-base"
           >
             {currentStep === 'REFLECTION' ? 'Complete' : 'Next'}
-            {currentStep !== 'REFLECTION' && <ArrowRight size={20} />}
+            {currentStep !== 'REFLECTION' && <ArrowRight size={18} className="sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>
