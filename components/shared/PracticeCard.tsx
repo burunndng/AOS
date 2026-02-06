@@ -74,7 +74,7 @@ export const PracticeCard = memo(function PracticeCard({
           <div className="flex gap-2">
             {roiBadgeStyles[practice.roi] && (
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${roiBadgeStyles[practice.roi]}`}>
-                {practice.roi === 'EXTREME' ? 'High ROI' : practice.roi === 'VERY HIGH' ? 'Very High' : 'High'} ROI
+                {practice.roi === 'EXTREME' ? 'Extreme' : practice.roi === 'VERY HIGH' ? 'Very High' : 'High'} ROI
               </span>
             )}
           </div>
