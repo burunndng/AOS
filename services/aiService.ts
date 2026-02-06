@@ -66,5 +66,7 @@ export {
   suggestSubjectObjectExperiments,
   summarizeIFSSession,
   getAttachmentExplorationResponse,
-  generatePolaritySynthesis
+  generatePolaritySynthesis,
+  suggestCounterEvidence,
+  validatePolarity
 } from './aiService.original';
