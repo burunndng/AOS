@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Practice, ModuleKey } from '../../types.ts';
 import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen } from 'lucide-react';
 
@@ -46,6 +46,23 @@ export default function PracticeInfoModal({
         document.body.style.overflow = originalOverflow;
       };
     }
+  }, [practice]);
+
+  const parsedSteps = useMemo(() => {
+    if (!practice) return [];
+    let stepNum = 0;
+    return practice.how.reduce<Array<{ type: 'section'; title: string; key: number } | { type: 'step'; num: number; text: string; key: number }>>((acc, step, index) => {
+      if (!step || step.trim() === '') return acc;
+      const sectionMatch = step.match(/^═+\s*(.+?)\s*═+$/);
+      if (sectionMatch) {
+        stepNum = 0;
+        acc.push({ type: 'section', title: sectionMatch[1], key: index });
+      } else {
+        stepNum++;
+        acc.push({ type: 'step', num: stepNum, text: step, key: index });
+      }
+      return acc;
+    }, []);
   }, [practice]);
 
   if (!practice) return null;
@@ -128,34 +145,22 @@ export default function PracticeInfoModal({
               <h3>Protocol Steps</h3>
             </div>
             <ul className="space-y-3">
-              {(() => {
-                let stepNum = 0;
-                return practice.how.map((step, index) => {
-                  // Skip empty entries
-                  if (!step || step.trim() === '') return null;
-                  // Detect ═══ SECTION ═══ headers
-                  const sectionMatch = step.match(/^═+\s*(.+?)\s*═+$/);
-                  if (sectionMatch) {
-                    stepNum = 0; // Reset numbering for new section
-                    return (
-                      <li key={index} className="pt-3 first:pt-0">
-                        <div className="text-xs font-bold uppercase tracking-widest text-slate-400 border-b border-slate-700/50 pb-2 mb-1">
-                          {sectionMatch[1]}
-                        </div>
-                      </li>
-                    );
-                  }
-                  stepNum++;
-                  return (
-                    <li key={index} className="flex gap-4 p-4 rounded-2xl bg-slate-950/30 border border-slate-800/30 group hover:border-slate-700 transition-colors">
-                      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-accent group-hover:text-white transition-colors">
-                        {stepNum}
-                      </span>
-                      <span className="text-slate-300 text-sm leading-relaxed">{step}</span>
-                    </li>
-                  );
-                });
-              })()}
+              {parsedSteps.map((item) =>
+                item.type === 'section' ? (
+                  <li key={item.key} className="pt-3 first:pt-0">
+                    <div className="text-xs font-bold uppercase tracking-widest text-slate-400 border-b border-slate-700/50 pb-2 mb-1">
+                      {item.title}
+                    </div>
+                  </li>
+                ) : (
+                  <li key={item.key} className="flex gap-4 p-4 rounded-2xl bg-slate-950/30 border border-slate-800/30 group hover:border-slate-700 transition-colors">
+                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:bg-accent group-hover:text-white transition-colors">
+                      {item.num}
+                    </span>
+                    <span className="text-slate-300 text-sm leading-relaxed">{item.text}</span>
+                  </li>
+                )
+              )}
             </ul>
           </div>
 
@@ -194,7 +199,7 @@ export default function PracticeInfoModal({
 
             {onPracticeWithAI && (
               <button
-                onClick={() => { if (hasAttachmentAssessment) onPracticeWithAI(practice); }}
+                onClick={() => onPracticeWithAI(practice)}
                 disabled={!hasAttachmentAssessment}
                 className={`sm:flex-[0.6] font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 ${
                   hasAttachmentAssessment
