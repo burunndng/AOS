@@ -1,11 +1,42 @@
 # Project Status Update
 
-**Date:** February 6, 2026 (Mind Tools Wizard Deep Improvements)
-**Latest Focus:** Subject-Object Explorer, Polarity Mapper, and Kegan Assessment deep UX/rigor improvements
+**Date:** February 6, 2026 (Browse Practices UX Upgrade)
+**Latest Focus:** Browse Practices tab — protocol rendering fix, module filter chips, card visual polish, mobile layout
 
 ---
 
-## 🚀 CURRENT: Mind Tools Wizard Improvements (Feb 6, 2026)
+## Browse Practices — Significant UX Upgrade (Feb 6, 2026)
+
+### Protocol Rendering Fix (PracticeInfoModal)
+- `═══ SECTION ═══` markers now render as **bold section subheaders** instead of numbered list items
+- Empty string entries in `how` arrays are skipped (no more blank numbered lines)
+- Step numbering resets per section for correct sequential numbering
+- Footer buttons stack vertically on mobile for easier thumb reach
+- "Practice with AI" button now always visible — shows disabled state when no Attachment Assessment exists
+
+### Module Filter Chips (BrowseTab)
+- Added horizontal filter chip row: All / Body / Mind / Spirit / Shadow
+- Each chip colored per module (emerald/cyan/yellow/purple) with active/inactive states
+- Chips combine with text search (search within selected module)
+- Practice count shown per module chip, in header subtitle, and next to each section heading
+- Improved empty state with "Clear filters" button when no results match
+
+### Card Visual Polish (PracticeCard)
+- Colored left border (3px) per module for instant visual distinction
+- ROI badges for all levels: EXTREME (amber bright), VERY HIGH (amber dim), HIGH (slate)
+- `affectsSystem` tags shown as small pills (max 3, with "+N more" overflow)
+- Module-colored hover glow effect on cards
+
+### Files Modified
+- `components/modals/PracticeInfoModal.tsx` — Protocol section rendering, mobile footer, button layout
+- `components/tabs/BrowseTab.tsx` — Module filter chips, practice counts, empty state
+- `components/shared/PracticeCard.tsx` — Visual polish, ROI badges, system tags, module colors
+
+### Build Status: Clean build passes
+
+---
+
+## Previous: Mind Tools Wizard Improvements (Feb 6, 2026)
 
 ### Subject-Object Explorer (4 improvements)
 - **1A** Welcome onboarding step with subject/object explainer and concrete before/after example
