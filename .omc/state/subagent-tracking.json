@@ -53,10 +53,69 @@
       "status": "completed",
       "completed_at": "2026-02-07T10:10:41.075Z",
       "duration_ms": 114794
+    },
+    {
+      "agent_id": "a0ce549",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T10:11:54.616Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T10:15:07.810Z",
+      "duration_ms": 193194
+    },
+    {
+      "agent_id": "a0ce549",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T10:13:13.667Z",
+      "parent_mode": "none",
+      "status": "running"
+    },
+    {
+      "agent_id": "a41b5ca",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T10:21:38.169Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T10:23:17.564Z",
+      "duration_ms": 99395
+    },
+    {
+      "agent_id": "a445db9",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T10:23:28.730Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T10:24:59.837Z",
+      "duration_ms": 91107
+    },
+    {
+      "agent_id": "a5207c8",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T15:19:59.799Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T15:21:01.439Z",
+      "duration_ms": 61640
+    },
+    {
+      "agent_id": "a6e8ad8",
+      "agent_type": "oh-my-claudecode:executor-low",
+      "started_at": "2026-02-07T15:40:19.801Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T15:41:05.038Z",
+      "duration_ms": 45237
+    },
+    {
+      "agent_id": "ac06199",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-07T15:50:36.259Z",
+      "parent_mode": "none",
+      "status": "running"
     }
   ],
-  "total_spawned": 6,
-  "total_completed": 6,
+  "total_spawned": 13,
+  "total_completed": 11,
   "total_failed": 0,
-  "last_updated": "2026-02-07T10:10:41.177Z"
+  "last_updated": "2026-02-07T15:50:36.362Z"
 }
