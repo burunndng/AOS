@@ -19,6 +19,8 @@ export interface Practice {
   imageUrl?: string;
   customizationQuestion?: string;
   hidden?: boolean;
+  aiEnabled?: boolean;           // NEW: Enable AI voice guidance
+  aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {

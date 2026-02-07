@@ -120,11 +120,20 @@
       "agent_type": "oh-my-claudecode:executor",
       "started_at": "2026-02-07T15:58:20.933Z",
       "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-07T16:04:53.447Z",
+      "duration_ms": 392514
+    },
+    {
+      "agent_id": "a63d4e6",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-07T16:50:24.007Z",
+      "parent_mode": "none",
       "status": "running"
     }
   ],
-  "total_spawned": 14,
-  "total_completed": 12,
+  "total_spawned": 15,
+  "total_completed": 13,
   "total_failed": 0,
-  "last_updated": "2026-02-07T15:58:21.035Z"
+  "last_updated": "2026-02-07T16:50:24.111Z"
 }
