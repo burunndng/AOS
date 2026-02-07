@@ -54,3 +54,5 @@
 {"t":0,"agent":"ac06199","agent_type":"executor","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"ac06199","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":246131}
 {"t":0,"agent":"ad17bad","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ad17bad","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":392514}
+{"t":0,"agent":"a63d4e6","agent_type":"executor","event":"agent_start","parent_mode":"none"}

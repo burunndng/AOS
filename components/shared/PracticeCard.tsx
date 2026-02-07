@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Check, Plus, Clock, BarChart3, Activity, Brain, Ghost, Compass } from 'lucide-react';
 import { Practice, ModuleKey } from '../../types';
+import { PracticeAIButton } from './PracticeAIButton';
 
 interface PracticeCardProps {
   practice: Practice;
@@ -117,20 +118,28 @@ export const PracticeCard = memo(function PracticeCard({
         )}
       </div>
 
-      <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-700/30">
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{moduleKey}</span>
+      <div className="mt-6 pt-4 border-t border-slate-700/30">
+        <div className="flex justify-between items-center">
+          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{moduleKey}</span>
 
-        {isInStack ? (
-          <div className="text-xs font-bold text-green-400 flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full border border-green-400/20">
-            <Check size={14} /> <span>In Stack</span>
+          {isInStack ? (
+            <div className="text-xs font-bold text-green-400 flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full border border-green-400/20">
+              <Check size={14} /> <span>In Stack</span>
+            </div>
+          ) : (
+            <button
+              className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1.5 px-4 py-2 rounded-full shadow-md"
+              onClick={handleAddClick}
+            >
+              <Plus size={14} /> Add to Stack
+            </button>
+          )}
+        </div>
+
+        {practice.aiEnabled && practice.aiPrompt && (
+          <div className="mt-3 flex justify-end">
+            <PracticeAIButton aiPrompt={practice.aiPrompt} practiceName={practice.name} />
           </div>
-        ) : (
-          <button
-            className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1.5 px-4 py-2 rounded-full shadow-md"
-            onClick={handleAddClick}
-          >
-            <Plus size={14} /> Add to Stack
-          </button>
         )}
       </div>
     </div>
