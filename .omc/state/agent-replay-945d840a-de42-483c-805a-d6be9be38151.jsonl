@@ -18,3 +18,16 @@
 {"t":0,"agent":"aaac099","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"ad58447","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":79230}
 {"t":0,"agent":"aaac099","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":93447}
+{"t":0,"agent":"a97927b","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"system","event":"keyword_detected","keyword":"research"}
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:research"}
+{"t":0,"agent":"system","event":"keyword_detected","keyword":"ecomode"}
+{"t":0,"agent":"system","event":"mode_change","mode_from":"none","mode_to":"ecomode"}
+{"t":0,"agent":"ac6fa82","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"aad885c","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a0b344e","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a0b344e","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":81787}
+{"t":0,"agent":"ac6fa82","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":92377}
+{"t":0,"agent":"aad885c","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":115384}
+{"t":0,"agent":"ac3a17c","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ac3a17c","agent_type":"executor-low","event":"agent_stop","success":true,"duration_ms":114794}

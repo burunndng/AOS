@@ -570,34 +570,50 @@ function CrossModalPatternsSection({
   allPractices: AllPractice[];
   onAddPractice: (practice: AllPractice) => void;
 }) {
-  const [crossModalPatterns, setCrossModalPatterns] = useState<CrossModalPattern[]>([]);
+  const [crossModalPattern, setCrossModalPattern] = useState<string>('');
   const [isLoadingPatterns, setIsLoadingPatterns] = useState(false);
 
   useEffect(() => {
     async function loadPatterns() {
       setIsLoadingPatterns(true);
       try {
-        const sessions = integratedInsights.map((insight) => ({
-          id: insight.id,
-          date: insight.dateCreated,
-          ...insight,
-        })) as any[];
-        const patterns = await detectCrossModalPatternsWithAI(sessions);
-        setCrossModalPatterns(patterns);
+        // Aggregate insights by modality
+        const bodyInsights = integratedInsights
+          .filter((i) => i.mindToolType?.includes('Body'))
+          .map((i) => i.detectedPattern)
+          .join('; ')
+          .substring(0, 500);
+
+        const mindInsights = integratedInsights
+          .filter((i) => i.mindToolType?.includes('Mind'))
+          .map((i) => i.detectedPattern)
+          .join('; ')
+          .substring(0, 500);
+
+        const spiritInsights = integratedInsights
+          .filter((i) => i.mindToolType?.includes('Spirit'))
+          .map((i) => i.detectedPattern)
+          .join('; ')
+          .substring(0, 500);
+
+        const shadowInsights = integratedInsights
+          .filter((i) => i.mindToolType?.includes('Shadow'))
+          .map((i) => i.detectedPattern)
+          .join('; ')
+          .substring(0, 500);
+
+        const priorContext = {
+          body: bodyInsights || '(No body practices yet)',
+          mind: mindInsights || '(No mind practices yet)',
+          spirit: spiritInsights || '(No spirit practices yet)',
+          shadow: shadowInsights || '(No shadow practices yet)',
+        };
+
+        const pattern = await detectCrossModalPatternsWithAI(priorContext);
+        setCrossModalPattern(pattern);
       } catch (error) {
-        console.error('[RecommendationsTab] AI pattern detection failed, using fallback:', error);
-        try {
-          const sessions = integratedInsights.map((insight) => ({
-            id: insight.id,
-            date: insight.dateCreated,
-            ...insight,
-          })) as any[];
-          const fallbackPatterns = detectCrossModalPatterns(sessions);
-          setCrossModalPatterns(fallbackPatterns);
-        } catch (fallbackError) {
-          console.error('[RecommendationsTab] Fallback pattern detection also failed:', fallbackError);
-          setCrossModalPatterns([]);
-        }
+        console.error('[RecommendationsTab] AI pattern detection failed:', error);
+        setCrossModalPattern('');
       } finally {
         setIsLoadingPatterns(false);
       }
@@ -606,7 +622,7 @@ function CrossModalPatternsSection({
     if (integratedInsights.length > 0) {
       loadPatterns();
     } else {
-      setCrossModalPatterns([]);
+      setCrossModalPattern('');
     }
   }, [integratedInsights]);
 
@@ -621,116 +637,35 @@ function CrossModalPatternsSection({
     );
   }
 
-  if (crossModalPatterns.length === 0) {
+  if (!crossModalPattern || crossModalPattern.trim().length === 0) {
     return null;
   }
-
-  const modalityConfig = {
-    shadow: { label: 'Shadow', color: 'bg-slate-700', textColor: 'text-slate-300' },
-    body: { label: 'Body', color: 'bg-red-600', textColor: 'text-red-200' },
-    mind: { label: 'Mind', color: 'bg-blue-600', textColor: 'text-blue-200' },
-    spirit: { label: 'Spirit', color: 'bg-purple-600', textColor: 'text-purple-200' },
-  };
 
   return (
     <div className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 border border-emerald-500/50 rounded-lg p-5 space-y-4">
       <div className="flex items-center gap-2">
         <Zap className="text-emerald-400" size={20} />
-        <h3 className="text-lg font-semibold text-slate-100">Cross-Modal Patterns</h3>
+        <h3 className="text-lg font-semibold text-slate-100">Cross-Modal Pattern</h3>
       </div>
 
       <p className="text-slate-300 text-sm">
-        Multi-dimensional patterns showing how shadow themes surface across your practice:
+        Multi-dimensional pattern showing how themes surface across your Body, Mind, Spirit, and Shadow practices:
       </p>
 
-      <div className="space-y-3">
-        {crossModalPatterns.map((pattern) => {
-          const practices = findComplementaryPractices(pattern);
-          const modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'> = [];
-          if (pattern.shadowTheme) modalitiesInvolved.push('shadow');
-          if (pattern.somaticPattern) modalitiesInvolved.push('body');
-          if (pattern.mindPattern) modalitiesInvolved.push('mind');
-          if (pattern.spiritPattern) modalitiesInvolved.push('spirit');
-
-          return (
-            <div
-              key={pattern.id}
-              className="bg-slate-800/40 border border-emerald-500/30 rounded-lg p-4 hover:border-emerald-400/50 transition-all"
-            >
-              {/* Pattern Header */}
-              <div className="flex items-start justify-between mb-3">
-                <h4 className="font-semibold text-slate-100">
-                  {pattern.shadowTheme ? `${pattern.shadowTheme.charAt(0).toUpperCase() + pattern.shadowTheme.slice(1)}` : 'Multi-Dimensional Pattern'}
-                </h4>
-                <span className="text-xs font-mono px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">
-                  {Math.round(pattern.strength * 100)}% strength
-                </span>
-              </div>
-
-              {/* Pattern Description */}
-              <p className="text-sm text-slate-300 mb-3">
-                {pattern.shadowTheme && `Shadow: ${pattern.shadowTheme}`}
-                {pattern.somaticPattern && ` • Body: ${pattern.somaticPattern}`}
-                {pattern.mindPattern && ` • Mind: ${pattern.mindPattern}`}
-                {pattern.spiritPattern && ` • Spirit: ${pattern.spiritPattern}`}
-              </p>
-
-              {/* Modalities Involved */}
-              <div className="flex flex-wrap gap-2 mb-3">
-                {modalitiesInvolved.map((modality) => {
-                  const config = modalityConfig[modality];
-                  return (
-                    <span
-                      key={modality}
-                      className={`text-xs font-medium px-2 py-1 rounded ${config.color} ${config.textColor}`}
-                    >
-                      {config.label}
-                    </span>
-                  );
-                })}
-              </div>
-
-              {/* Recommended Practices */}
-              {(practices.shadow.length > 0 || practices.nextSteps.length > 0) && (
-                <div className="space-y-2 border-t border-slate-700/50 pt-3">
-                  <p className="text-xs text-slate-400 font-semibold">Complementary Practices:</p>
-                  <div className="space-y-1">
-                    {practices.shadow.map((rec, idx) => {
-                      const practice = allPractices.find((p) => p.id === rec.practiceId);
-                      return practice ? (
-                        <button
-                          key={`shadow-${idx}`}
-                          onClick={() => onAddPractice(practice)}
-                          className="w-full text-left text-xs p-2 bg-slate-700/30 hover:bg-slate-700/50 rounded border border-slate-600/30 hover:border-emerald-500/50 transition"
-                        >
-                          <span className="font-medium text-slate-200 hover:text-emerald-300">
-                            {rec.practiceName}
-                          </span>
-                          <span className="text-slate-400 ml-1">- {rec.rationale}</span>
-                        </button>
-                      ) : null;
-                    })}
-                    {practices.nextSteps.map((rec, idx) => {
-                      const practice = allPractices.find((p) => p.id === rec.practiceId);
-                      return practice ? (
-                        <button
-                          key={`next-${idx}`}
-                          onClick={() => onAddPractice(practice)}
-                          className="w-full text-left text-xs p-2 bg-slate-700/30 hover:bg-slate-700/50 rounded border border-slate-600/30 hover:border-emerald-500/50 transition"
-                        >
-                          <span className="font-medium text-slate-200 hover:text-emerald-300">
-                            {rec.practiceName}
-                          </span>
-                          <span className="text-slate-400 ml-1">- {rec.rationale}</span>
-                        </button>
-                      ) : null;
-                    })}
-                  </div>
-                </div>
-              )}
+      <div className="bg-slate-800/40 border border-emerald-500/30 rounded-lg p-4">
+        {/* AI-Detected Pattern */}
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 mt-0.5">
+            <div className="flex items-center justify-center h-8 w-8 rounded-full bg-emerald-500/20">
+              <Zap className="text-emerald-400" size={16} />
             </div>
-          );
-        })}
+          </div>
+          <div className="flex-1">
+            <p className="text-slate-100 text-sm leading-relaxed">
+              {crossModalPattern}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
