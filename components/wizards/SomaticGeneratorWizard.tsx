@@ -299,8 +299,9 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     try {
       const fullScriptText = practice.script.map(s => s.instruction).join('\n\n');
 
-      // Generate audio using Gemini 2.5 Flash Native Audio
-      const audioBuffer = await generateAudioWithGemini(fullScriptText, { speed: 0.95 });
+      // Generate audio using Gemini 2.5 Flash TTS
+      // Using default "Kore" voice (calm, therapeutic tone)
+      const audioBuffer = await generateAudioWithGemini(fullScriptText, { voiceName: 'Kore' });
 
       // Convert to base64 for storage
       const base64 = arrayBufferToBase64(audioBuffer);

@@ -425,8 +425,9 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
         setIsLoading(true);
         setError('');
         try {
-          // Generate audio using Gemini 2.5 Flash Native Audio
-          const audioBuffer = await generateAudioWithGemini(currentPractice.script, { speed: 0.95 });
+          // Generate audio using Gemini 2.5 Flash TTS
+          // Using default "Kore" voice (calm, therapeutic tone)
+          const audioBuffer = await generateAudioWithGemini(currentPractice.script, { voiceName: 'Kore' });
 
           // Convert to base64 for storage
           const newAudioBase64 = arrayBufferToBase64(audioBuffer);
