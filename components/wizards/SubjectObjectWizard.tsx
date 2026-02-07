@@ -3,6 +3,9 @@ import { SubjectObjectSession, SubjectObjectStep, IntegratedInsight } from '../.
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, RefreshCw } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
+import { buildPriorContext } from '../../services/priorInsightContext';
+import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
+import type { PriorInsightSummary } from '../../types';
 
 interface SubjectObjectWizardProps {
   onClose: () => void;
@@ -22,6 +25,10 @@ const TOTAL_STEPS = STEPS.length;
 
 
 export default function SubjectObjectWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: SubjectObjectWizardProps) {
+  // Note: insights would come from useInsights() hook if InsightsContext is available
+  // For now, we'll use an empty array as fallback
+  const insights: IntegratedInsight[] = [];
+
   const [session, setSession] = useState<SubjectObjectSession>(draft || {
       id: `so-${Date.now()}`, date: new Date().toISOString(), currentStep: 'WELCOME',
       pattern: '', truthFeelings: '', subjectToStatement: '', evidenceChecks: {}, origin: '',
@@ -116,7 +123,13 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
             updateField('subjectToStatement', subjectStatement);
             nextStep = 'NAME_SUBJECT';
         } else if (session.currentStep === 'COST') {
-            const experiments = await aiService.suggestSubjectObjectExperiments(session.pattern, session.subjectToStatement, [session.cost]);
+            // Build prior context from insights
+            const priorContext = buildPriorContext(insights || []);
+            if (priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow) {
+              priorContext.crossModalPatterns = await detectCrossModalPatternsWithAI(priorContext);
+            }
+
+            const experiments = await aiService.suggestSubjectObjectExperiments(session.pattern, session.subjectToStatement, [session.cost], priorContext);
             updateField('ongoingPracticePlan', experiments);
             nextStep = 'FIRST_OBSERVATION';
         } else if (session.currentStep === 'INTEGRATION_SHIFT') {

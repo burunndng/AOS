@@ -540,6 +540,18 @@ export interface IntegratedInsight {
 }
 
 /**
+ * Summary of prior insights organized by modality
+ * Used to provide AI context about cross-modal patterns
+ */
+export interface PriorInsightSummary {
+  body: string;      // Summary of body/somatic insights (max 250 chars)
+  mind: string;      // Summary of mind/cognitive insights (max 250 chars)
+  spirit: string;    // Summary of spirit/contemplative insights (max 250 chars)
+  shadow: string;    // Summary of shadow/emotional insights (max 250 chars)
+  crossModalPatterns: string; // AI-detected patterns across modalities (max 500 chars)
+}
+
+/**
  * Insight Tracking - User's personal tracking status for IntegratedInsights
  * Stored in insight_tracking table, allows users to mark insights as addressed/archived
  */

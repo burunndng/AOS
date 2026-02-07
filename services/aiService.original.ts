@@ -7,7 +7,7 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 import { ErrorHandler } from '../.claude/lib/errorHandler';
 import { safeJsonParse } from '../.claude/lib/safeJson';
-import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext } from '../types.ts';
+import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext, PriorInsightSummary } from '../types.ts';
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
@@ -626,10 +626,10 @@ export async function articulateSubjectTo(pattern: string, feelings: string): Pr
 
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash-lite via Google API
-export async function suggestSubjectObjectExperiments(pattern: string, subjectToStatement: string, costs: string[]): Promise<string[]> {
+export async function suggestSubjectObjectExperiments(pattern: string, subjectToStatement: string, costs: string[], priorContext?: PriorInsightSummary): Promise<string[]> {
   const { data } = await ErrorHandler.wrapAsync(
     async () => {
-      const prompt = `A user is working on making a pattern object.
+      let prompt = `A user is working on making a pattern object.
 - Pattern: "${pattern}"
 - Subject to: "${subjectToStatement}"
 - Costs: "${costs.join(', ')}"
@@ -638,6 +638,21 @@ Suggest 3 small, safe, actionable experiments they could try for one week to gen
 Return a JSON array of strings.
 Example: ["For one day, what if you acted as if the opposite were true?", "Notice the physical sensation just before the pattern starts."]
 Return ONLY the JSON array.`;
+
+      if (priorContext && (priorContext.crossModalPatterns || priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow)) {
+        prompt += `
+
+PRIOR CONTEXT - Cross-Modal Patterns:
+${priorContext.crossModalPatterns || ''}
+
+Recent insights:
+- Body: ${priorContext.body || 'None'}
+- Mind: ${priorContext.mind || 'None'}
+- Spirit: ${priorContext.spirit || 'None'}
+- Shadow: ${priorContext.shadow || 'None'}
+
+Consider these patterns when generating your response.`;
+      }
 
       const schema = z.array(z.string());
 
@@ -725,12 +740,12 @@ export async function extractPartInfo(transcript: string): Promise<{ role: strin
 
 // MIGRATED: Now uses Grok 4.1 via OpenRouter (was gemini-2.5-pro)
 // PRIMARY: Grok 4.1 via OpenRouter
-export async function summarizeIFSSession(transcript: string, partInfo: { role: string, fears: string, positiveIntent: string }): Promise<{ summary: string, aiIndications: string[] }> {
+export async function summarizeIFSSession(transcript: string, partInfo: { role: string, fears: string, positiveIntent: string }, priorContext?: PriorInsightSummary): Promise<{ summary: string, aiIndications: string[] }> {
   const fallback = { summary: 'Session summary unavailable.', aiIndications: [] };
 
   const { data } = await ErrorHandler.wrapAsync(
     async () => {
-      const prompt = `Analyze this IFS session transcript and part info.
+      let prompt = `Analyze this IFS session transcript and part info.
     Part Info:
     - Role: ${partInfo.role}
     - Fears: ${partInfo.fears}
@@ -743,6 +758,21 @@ export async function summarizeIFSSession(transcript: string, partInfo: { role: 
     Provide a 2-3 sentence summary of the session. **Avoid all therapist-speak (e.g., 'it takes courage', 'deeply real').** Stick to the raw data of what occurred. Then, provide 2-3 "AI Indications" - potential themes, connections to other parts, or areas for future exploration.
     Return a JSON object with keys: "summary" (string) and "aiIndications" (array of strings).
     Return ONLY the JSON object.`;
+
+      if (priorContext && (priorContext.crossModalPatterns || priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow)) {
+        prompt += `
+
+PRIOR CONTEXT - Cross-Modal Patterns:
+${priorContext.crossModalPatterns || ''}
+
+Recent insights:
+- Body: ${priorContext.body || 'None'}
+- Mind: ${priorContext.mind || 'None'}
+- Spirit: ${priorContext.spirit || 'None'}
+- Shadow: ${priorContext.shadow || 'None'}
+
+Consider these patterns when generating your response.`;
+      }
 
       // Use Grok 4.1 via OpenRouter
       const responseText = await callOpenRouterGrokPrimary(prompt, 2500);
@@ -1094,7 +1124,7 @@ export async function detectPatternsAndSuggestShadowWork(
 }
 
 // Kegan Developmental Stage Assessment Analysis
-export async function analyzeKeganStage(responses: KeganResponse[]): Promise<{
+export async function analyzeKeganStage(responses: KeganResponse[], priorContext?: PriorInsightSummary): Promise<{
   centerOfGravity: KeganStage;
   confidence: 'Low' | 'Medium' | 'High';
   domainVariation: Record<KeganDomain, KeganStage>;
@@ -1197,6 +1227,21 @@ Important:
 - Later stages aren't "better" - be descriptive, not prescriptive.
 - Base assessment on actual response content, not assumptions.
 - If responses show inconsistency, note lower confidence.`;
+
+      if (priorContext && (priorContext.crossModalPatterns || priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow)) {
+        prompt += `
+
+PRIOR CONTEXT - Cross-Modal Patterns:
+${priorContext.crossModalPatterns || ''}
+
+Recent insights:
+- Body: ${priorContext.body || 'None'}
+- Mind: ${priorContext.mind || 'None'}
+- Spirit: ${priorContext.spirit || 'None'}
+- Shadow: ${priorContext.shadow || 'None'}
+
+Consider these patterns when generating your response.`;
+      }
 
       const schema = z.object({
         centerOfGravity: z.string(),
@@ -2318,7 +2363,8 @@ export async function generatePolaritySynthesis(
   poleA_downside: string,
   poleB_name: string,
   poleB_upside: string,
-  poleB_downside: string
+  poleB_downside: string,
+  priorContext?: PriorInsightSummary
 ): Promise<{
   keyTension: string;
   oscillationStrategy: string;
@@ -2326,7 +2372,7 @@ export async function generatePolaritySynthesis(
   warningSignsB: string[];
   actionSteps: string[];
 }> {
-  const prompt = `You are an expert in Polarity Management (Barry Johnson's framework). Analyze this polarity map and provide synthesis insights.
+  let prompt = `You are an expert in Polarity Management (Barry Johnson's framework). Analyze this polarity map and provide synthesis insights.
 
 # THE POLARITY
 **Dilemma:** ${dilemma}
@@ -2384,6 +2430,19 @@ GUIDELINES:
 - Action steps must be specific and implementable this week
 - Oscillation strategy should acknowledge both poles have value
 - Avoid "pick a side" language—emphasize both/and thinking`;
+
+  // Append prior context if provided
+  if (priorContext && priorContext.crossModalPatterns) {
+    let contextSection = `\n---\n\nPRIOR CONTEXT - Cross-Modal Patterns:\n${priorContext.crossModalPatterns}\n\nRecent insights:`;
+
+    if (priorContext.body) contextSection += `\n- Body: ${priorContext.body}`;
+    if (priorContext.mind) contextSection += `\n- Mind: ${priorContext.mind}`;
+    if (priorContext.spirit) contextSection += `\n- Spirit: ${priorContext.spirit}`;
+    if (priorContext.shadow) contextSection += `\n- Shadow: ${priorContext.shadow}`;
+
+    contextSection += `\n\nConsider these patterns when generating your response.`;
+    prompt += contextSection;
+  }
 
   try {
     const schema = z.object({
