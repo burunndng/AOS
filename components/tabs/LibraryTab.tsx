@@ -9,7 +9,14 @@ import HealingAudios from '../shared/HealingAudios';
 import VideoLibraryItem from '../shared/VideoLibraryItem';
 import LibraryFilters from '../shared/LibraryFilters';
 import { libraryVideos } from '../../data/libraryVideos';
-import { Hexagon, Octagon, Circle, Play, BookOpen, Headphones } from 'lucide-react';
+import {
+  PatternMandalaIcon,
+  StructuralLatticeIcon,
+  ConsciousNodeIcon,
+  TransformativeArcIcon,
+  EngramArchiveIcon,
+  ResonatorIcon,
+} from '../visualizations/SacredGeometryIcons';
 
 const ILPKnowledgeGraph = lazy(() => import('../visualizations/ILPKnowledgeGraph.tsx').then(module => ({ default: module.ILPKnowledgeGraph })));
 
@@ -78,7 +85,7 @@ export default function LibraryTab() {
         <section id="knowledge-graph" className="scroll-mt-20 mb-12">
           <div className="flex items-center gap-3 mb-6 px-1">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900/80 border border-stone-800">
-              <Hexagon size={16} strokeWidth={1.5} className="text-violet-400" />
+              <PatternMandalaIcon size={16} className="text-violet-400" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-stone-200 tracking-wide">Integral Practice Map</h2>
@@ -90,7 +97,7 @@ export default function LibraryTab() {
             <Suspense fallback={
               <div className="flex items-center justify-center h-96">
                 <div className="flex flex-col items-center gap-3">
-                  <Hexagon size={32} strokeWidth={1} className="text-stone-700 animate-pulse" />
+                  <PatternMandalaIcon size={32} className="text-stone-700 animate-pulse" />
                   <div className="text-stone-600 text-sm font-mono animate-pulse">Initializing Knowledge Manifest...</div>
                 </div>
               </div>
@@ -103,7 +110,7 @@ export default function LibraryTab() {
         {/* Divider with ornament */}
         <div className="flex items-center gap-4 my-12">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
-          <Octagon size={10} strokeWidth={1} className="text-stone-800" />
+          <StructuralLatticeIcon size={10} className="text-stone-800" />
           <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
         </div>
 
@@ -112,7 +119,7 @@ export default function LibraryTab() {
           <section id="audio-practices" className="scroll-mt-20 mb-12">
             <div className="flex items-center gap-3 mb-6 px-1">
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900/80 border border-stone-800">
-                <Headphones size={16} strokeWidth={1.5} className="text-emerald-400" />
+                <ResonatorIcon size={16} className="text-emerald-400" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-stone-200 tracking-wide">Somatic Recordings</h2>
@@ -126,7 +133,7 @@ export default function LibraryTab() {
         {/* Divider with ornament */}
         <div className="flex items-center gap-4 my-12">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
-          <Circle size={8} strokeWidth={1} className="text-stone-800" />
+          <ConsciousNodeIcon size={8} className="text-stone-800" />
           <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
         </div>
 
@@ -135,7 +142,7 @@ export default function LibraryTab() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 px-1">
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900/80 border border-stone-800">
-                <Play size={16} strokeWidth={1.5} className="text-amber-400" />
+                <TransformativeArcIcon size={16} className="text-amber-400" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-stone-200 tracking-wide">Transformative Teachings</h2>
@@ -158,7 +165,7 @@ export default function LibraryTab() {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 bg-stone-900/30 border border-dashed border-stone-800 rounded-xl">
-              <BookOpen size={32} strokeWidth={1} className="text-stone-700 mb-3" />
+              <EngramArchiveIcon size={32} className="text-stone-700 mb-3" />
               <div className="text-stone-600 text-sm mb-3">No resources found matching your criteria.</div>
               <button
                 onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
@@ -174,13 +181,13 @@ export default function LibraryTab() {
         <div className="mt-16 flex items-center justify-center gap-4">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-stone-800" />
           <div className="flex items-center gap-2 text-stone-700">
-            <Hexagon size={12} strokeWidth={1} />
+            <PatternMandalaIcon size={12} />
             <span className="text-[10px] uppercase tracking-[0.2em]">Knowledge</span>
             <span className="text-stone-800">·</span>
             <span className="text-[10px] uppercase tracking-[0.2em]">Practice</span>
             <span className="text-stone-800">·</span>
             <span className="text-[10px] uppercase tracking-[0.2em]">Transformation</span>
-            <Octagon size={12} strokeWidth={1} />
+            <StructuralLatticeIcon size={12} />
           </div>
           <div className="h-px flex-1 bg-gradient-to-l from-transparent to-stone-800" />
         </div>
