@@ -62,9 +62,8 @@ const ProgressBar = ({ currentStep }: { currentStep: PolarityMapperStep }) => {
 
 
 export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft, userId, insightContext, markInsightAsAddressed }: PolarityMapperWizardProps) {
-  // Note: insights would come from useInsights() hook if InsightsContext is available
-  // For now, we'll use an empty array as fallback
-  const insights: IntegratedInsight[] = [];
+  // Build insights array from insightContext if available
+  const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [currentStep, setCurrentStep] = useState<PolarityMapperStep>(draft?.currentStep || 'INTRODUCTION');
   const [dilemma, setDilemma] = useState('');
