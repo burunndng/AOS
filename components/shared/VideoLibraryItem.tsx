@@ -1,6 +1,13 @@
 import React from 'react';
-import { Play, Clock, Tag } from 'lucide-react';
+import { Play, Tag } from 'lucide-react';
 import { LibraryVideo } from '../../types.ts';
+import {
+    SynapseNetworkIcon,
+    ResonatorIcon,
+    VoidEclipseIcon,
+    CelestialRoseIcon,
+    WorldEngineIcon,
+} from '../visualizations/SacredGeometryIcons';
 
 interface VideoLibraryItemProps {
     video: LibraryVideo;
@@ -14,7 +21,28 @@ const domainColors: Record<string, string> = {
     Theory: 'text-blue-400 border-blue-500/30 bg-blue-500/10',
 };
 
+// Map domains to modality icons
+const getDomainIcon = (domain: string): React.ComponentType<{ size?: number; className?: string }> => {
+    switch (domain) {
+        case 'Mind':
+            return SynapseNetworkIcon;
+        case 'Body':
+            return ResonatorIcon;
+        case 'Shadow':
+            return VoidEclipseIcon;
+        case 'Spirit':
+            return CelestialRoseIcon;
+        case 'Theory':
+            return WorldEngineIcon;
+        default:
+            return WorldEngineIcon;
+    }
+};
+
 export default function VideoLibraryItem({ video }: VideoLibraryItemProps) {
+    const DomainIcon = getDomainIcon(video.domain);
+    const domainColor = domainColors[video.domain] || domainColors.Theory;
+
     return (
         <div className="group relative flex flex-col bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden hover:border-purple-500/50 transition-all duration-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.15)]">
             {/* Video Preview / Thumbnail Area */}
@@ -39,16 +67,19 @@ export default function VideoLibraryItem({ video }: VideoLibraryItemProps) {
                     </div>
                 )}
 
-                {/* Symbol Overlay */}
-                <div className="absolute top-2 left-2 text-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-300">
-                    {video.symbol}
+                {/* Domain Icon Overlay */}
+                <div className={`absolute top-2 left-2 transition-opacity duration-300 opacity-30 group-hover:opacity-50 ${domainColor.split(' ')[0]}`}>
+                    <DomainIcon size={20} />
                 </div>
             </div>
 
             {/* Content Area */}
             <div className="p-4 flex flex-col flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${domainColors[video.domain] || domainColors.Theory}`}>
+                    <div className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 ${domainColor}`}>
+                        <DomainIcon size={12} />
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${domainColor}`}>
                         {video.domain}
                     </span>
                     <span className="text-[10px] text-slate-500 font-mono uppercase tracking-widest flex items-center gap-1">
