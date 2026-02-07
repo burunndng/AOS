@@ -147,9 +147,8 @@ const domainIcons: Record<KeganDomain, ElementType> = {
 };
 
 export default function KeganAssessmentWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: KeganAssessmentWizardProps) {
-  // Note: insights would come from useInsights() hook if InsightsContext is available
-  // For now, we'll use an empty array as fallback
-  const insights: IntegratedInsight[] = [];
+  // Build insights array from insightContext if available
+  const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [session, setSession] = useState<KeganAssessmentSession>(draft || {
     id: `kegan-${Date.now()}`,
