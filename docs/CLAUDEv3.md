@@ -1,3 +1,0 @@
-# CLAUDEv3 Documentation
-
-This file outlines the CLAUDEv3 related updates and integration...
