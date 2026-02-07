@@ -1,0 +1,18 @@
+{
+  "_frame_metadata": {
+    "purpose": "Project structure and module map for AI assistants",
+    "forClaude": "Read this file FIRST when starting work on this project. It contains the module structure, data flow, and conventions. Update this file when you add new modules or change the architecture.",
+    "lastUpdated": "2026-01-31",
+    "generatedBy": "Frame"
+  },
+  "version": "1.0",
+  "description": "AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak - update this description",
+  "architecture": {
+    "type": "",
+    "entryPoint": "",
+    "notes": ""
+  },
+  "modules": {},
+  "dataFlow": [],
+  "conventions": {}
+}
