@@ -11,6 +11,24 @@ npm run type-check && npm run build   # MUST pass before commit
 npm run test                           # Vitest suite
 ```
 
+## Task Tracking (Beads) — **USE THIS**
+
+**At the start of EVERY work session, create beads tasks for your work:**
+
+```bash
+bd create "Task description"        # Create a new task
+bd close <id>                       # Mark task complete
+bd sync                             # Sync task state
+```
+
+**This is how you track work, not just a nice-to-have.** Add tasks for:
+- Features or bug fixes
+- Files to modify
+- Tests to write or verify
+- Validation steps
+
+State file: `.beads/export-state/` — checked into git for continuity.
+
 ## Architecture
 
 **Pure frontend SPA** -- no backend server. Everything runs client-side.
