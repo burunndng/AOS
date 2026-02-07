@@ -1,0 +1,15 @@
+{
+  "created_at": "2026-01-31T02:33:17.985Z",
+  "trigger": "auto",
+  "active_modes": {
+    "ultrawork": {
+      "original_prompt": "no, i want to change thaat. I should be albe to use ultrawork and any others with Haiku"
+    }
+  },
+  "todo_summary": {
+    "pending": 0,
+    "in_progress": 0,
+    "completed": 0
+  },
+  "wisdom_exported": false
+}

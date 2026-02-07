@@ -10,8 +10,10 @@ import type {
   CrossModalInsight,
   IntegratedInsight,
   AllPractice,
+  PriorInsightSummary,
 } from '../types';
 import { practices as allPractices } from '../constants';
+import { generateOpenRouterResponse, type OpenRouterMessage } from './openRouterService';
 
 const CROSS_MODAL_STORAGE_KEY = 'crossModalPatterns';
 
@@ -264,9 +266,112 @@ export function retrieveCrossModalPatterns(): CrossModalPattern[] {
   }
 }
 
+/**
+ * Detect cross-modal patterns using AI analysis
+ * Analyzes summaries from all 4 modalities and uses Grok to identify connecting patterns
+ *
+ * @param priorContext - Summaries of prior insights organized by modality
+ * @returns Concise summary of detected cross-modal patterns (max 500 chars)
+ */
+export async function detectCrossModalPatternsWithAI(
+  priorContext: PriorInsightSummary,
+): Promise<string> {
+  try {
+    // Check if all 4 modalities have content
+    const hasAllModalities =
+      priorContext.body.trim().length > 0 &&
+      priorContext.mind.trim().length > 0 &&
+      priorContext.spirit.trim().length > 0 &&
+      priorContext.shadow.trim().length > 0;
+
+    if (!hasAllModalities) {
+      console.log('[CrossModalAnalyzer] Not all modalities have content, using keyword-based fallback');
+      return keywordBasedCrossModalFallback(priorContext);
+    }
+
+    // Build AI prompt
+    const prompt = `Analyze these practice insights across 4 modalities and identify 1-2 key cross-modal patterns:
+
+Body: ${priorContext.body}
+Mind: ${priorContext.mind}
+Spirit: ${priorContext.spirit}
+Shadow: ${priorContext.shadow}
+
+Respond in 1-2 sentences (max 500 chars) identifying the main pattern connecting these modalities.`;
+
+    // Call OpenRouter with Grok 4.1 Fast
+    const messages: OpenRouterMessage[] = [
+      {
+        role: 'user',
+        content: prompt,
+      },
+    ];
+
+    const response = await generateOpenRouterResponse(messages, undefined, {
+      model: 'x-ai/grok-4.1-fast',
+      maxTokens: 200,
+      temperature: 0.3,
+    });
+
+    if (response.success && response.text.trim().length > 0) {
+      // Truncate to max 500 chars as specified
+      const result = response.text.trim().substring(0, 500);
+      console.log('[CrossModalAnalyzer] AI detected cross-modal pattern:', result);
+      return result;
+    }
+
+    // Fall back to keyword-based if AI response is empty
+    console.log('[CrossModalAnalyzer] AI response empty, using keyword-based fallback');
+    return keywordBasedCrossModalFallback(priorContext);
+  } catch (error) {
+    console.error('[CrossModalAnalyzer] AI cross-modal detection failed:', error);
+    // Use keyword-based fallback on error
+    return keywordBasedCrossModalFallback(priorContext);
+  }
+}
+
 // ============================================================================
 // Internal Helper Functions
 // ============================================================================
+
+/**
+ * Keyword-based fallback for detecting cross-modal patterns
+ * Used when AI is unavailable or all modalities don't have content
+ */
+function keywordBasedCrossModalFallback(priorContext: PriorInsightSummary): string {
+  const patterns: string[] = [];
+  const allText = `${priorContext.body} ${priorContext.mind} ${priorContext.spirit} ${priorContext.shadow}`.toLowerCase();
+
+  // Look for common theme keywords
+  const commonThemes = {
+    control: ['control', 'rigid', 'perfectionism', 'stuck'],
+    connection: ['disconnected', 'isolated', 'separate', 'alone'],
+    release: ['tension', 'holding', 'contracted', 'blocked'],
+    expansion: ['open', 'flow', 'expansion', 'freedom'],
+    fear: ['fear', 'anxiety', 'scared', 'unsafe'],
+    shame: ['shame', 'inadequate', 'unworthy', 'embarrassed'],
+    grief: ['grief', 'loss', 'sadness', 'mourning'],
+  };
+
+  // Detect which themes appear across the modalities
+  for (const [theme, keywords] of Object.entries(commonThemes)) {
+    const count = keywords.filter((k) => allText.includes(k)).length;
+    if (count >= 2) {
+      patterns.push(theme);
+    }
+  }
+
+  if (patterns.length === 0) {
+    return 'Multiple dimensions of practice are developing. Continue integrating insights across modalities.';
+  }
+
+  const mainTheme = patterns[0];
+  const themeName =
+    mainTheme.charAt(0).toUpperCase() +
+    mainTheme.slice(1);
+
+  return `${themeName} is showing up as a key pattern across your body, mind, spirit, and shadow practices. Integrated work addressing this theme across all dimensions may accelerate transformation.`;
+}
 
 /**
  * Categorize sessions by modality (Shadow/Body/Mind/Spirit)
