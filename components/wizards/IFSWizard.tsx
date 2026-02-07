@@ -4,6 +4,9 @@ import { X, Mic, MicOff, Sparkles, Save, Lightbulb, ChevronDown, ChevronUp } fro
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
+import { buildPriorContext } from '../../services/priorInsightContext';
+import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
+import type { PriorInsightSummary } from '../../types';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 
 // --- Audio Helper Functions ---
@@ -151,6 +154,10 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; co
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
+  // Note: insights would come from useInsights() hook if InsightsContext is available
+  // For now, we'll use an empty array as fallback
+  const insights: IntegratedInsight[] = [];
+
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
   const [isSaving, setIsSaving] = useState(false);
@@ -621,6 +628,12 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     // FIX: Use setError hook to update error state
     setError('');
     try {
+      // Build prior context from insights
+      const priorContext = buildPriorContext(insights || []);
+      if (priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow) {
+        priorContext.crossModalPatterns = await detectCrossModalPatternsWithAI(priorContext);
+      }
+
       const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
       // FIX: Use the correct properties for part info when summarizing.
       const partInfo = {
@@ -628,7 +641,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         fears: session.partFears || '',
         positiveIntent: session.partPositiveIntent || '',
       };
-      const { summary, aiIndications } = await summarizeIFSSession(fullTranscript, partInfo);
+      const { summary, aiIndications } = await summarizeIFSSession(fullTranscript, partInfo, priorContext);
       setSummaryData({ summary, aiIndications });
       setSession(prev => ({ ...prev!, summary, aiIndications, currentPhase: 'CLOSING' }));
       setCurrentPhase('CLOSING');

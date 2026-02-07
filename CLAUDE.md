@@ -214,7 +214,10 @@ All keys prefixed `aura-*`. Managed by `src/lib/storageManager.ts`.
 | D3/Viz | `viz-god` |
 | LLM debug | `llm-debugger` |
 | Psychology | `psychology-therapy-devsmi` (SHANNON) |
-| Design review | `auraos-design-specialist` |
+| Design review | `.claude/agents/auraos-design-expert` (local expert agent) |
+| Design consistency audit | `.claude/agents/auraos-design-expert` |
+| Theme/styling guidance | `.claude/agents/auraos-design-expert` |
+| Component design validation | `.claude/agents/auraos-design-expert` |
 | Icons | `.claude/subagents/icon-generator.md` via Task tool |
 
 ## Deployment
