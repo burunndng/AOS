@@ -229,7 +229,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
           </div>
 
           <div className="relative w-full md:w-80 group">
-            <WorldEngineIcon size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent transition-colors" color="currentColor" />
+            <WorldEngineIcon size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent transition-colors" />
             <input
               type="text"
               placeholder="Filter practices..."
@@ -268,7 +268,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
                 onClick={() => { setSearchTerm(''); setFilterModule('all'); }}
                 className="text-sm text-accent hover:underline flex items-center gap-1.5 mx-auto"
               >
-                <VoidEclipseIcon size={14} color="currentColor" /> Clear filters
+                <VoidEclipseIcon size={14} /> Clear filters
               </button>
             )}
           </div>
