@@ -1,12 +1,12 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 // FIX: Add file extension to import path.
-import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary } from '../../types.ts';
+import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern } from '../../types.ts';
 import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
-import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
+import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplementaryPractices } from '../../services/crossModalAnalyzer.ts';
 import TransparencyButton from '../shared/TransparencyButton.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
@@ -570,21 +570,56 @@ function CrossModalPatternsSection({
   allPractices: AllPractice[];
   onAddPractice: (practice: AllPractice) => void;
 }) {
-  // Detect cross-modal patterns from integrated insights
-  const crossModalPatterns = useMemo(() => {
-    if (integratedInsights.length === 0) return [];
-    try {
-      const sessions = integratedInsights.map((insight) => ({
-        id: insight.id,
-        date: insight.dateCreated,
-        ...insight,
-      })) as any[];
-      return detectCrossModalPatterns(sessions);
-    } catch (error) {
-      console.error('[RecommendationsTab] Error detecting cross-modal patterns:', error);
-      return [];
+  const [crossModalPatterns, setCrossModalPatterns] = useState<CrossModalPattern[]>([]);
+  const [isLoadingPatterns, setIsLoadingPatterns] = useState(false);
+
+  useEffect(() => {
+    async function loadPatterns() {
+      setIsLoadingPatterns(true);
+      try {
+        const sessions = integratedInsights.map((insight) => ({
+          id: insight.id,
+          date: insight.dateCreated,
+          ...insight,
+        })) as any[];
+        const patterns = await detectCrossModalPatternsWithAI(sessions);
+        setCrossModalPatterns(patterns);
+      } catch (error) {
+        console.error('[RecommendationsTab] AI pattern detection failed, using fallback:', error);
+        try {
+          const sessions = integratedInsights.map((insight) => ({
+            id: insight.id,
+            date: insight.dateCreated,
+            ...insight,
+          })) as any[];
+          const fallbackPatterns = detectCrossModalPatterns(sessions);
+          setCrossModalPatterns(fallbackPatterns);
+        } catch (fallbackError) {
+          console.error('[RecommendationsTab] Fallback pattern detection also failed:', fallbackError);
+          setCrossModalPatterns([]);
+        }
+      } finally {
+        setIsLoadingPatterns(false);
+      }
+    }
+
+    if (integratedInsights.length > 0) {
+      loadPatterns();
+    } else {
+      setCrossModalPatterns([]);
     }
   }, [integratedInsights]);
+
+  if (isLoadingPatterns) {
+    return (
+      <div className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 border border-emerald-500/50 rounded-lg p-5">
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+          <h3 className="text-lg font-semibold text-slate-100">Analyzing cross-modal patterns...</h3>
+        </div>
+      </div>
+    );
+  }
 
   if (crossModalPatterns.length === 0) {
     return null;
