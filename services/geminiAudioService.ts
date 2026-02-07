@@ -1,10 +1,9 @@
 // services/geminiAudioService.ts
-// Gemini 2.5 Flash Native Audio service for text-to-speech synthesis
-// Uses Google's Gemini 2.5 Flash preview with native audio output
+// Gemini 2.5 Flash TTS service for text-to-speech synthesis
+// Uses Google's Gemini API with audio output modality
 
 interface GeminiVoiceConfig {
-  speed?: number;
-  pitch?: number;
+  voiceName?: string; // One of 30 prebuilt voices (default: "Kore")
 }
 
 interface GeminiAudioRequest {
@@ -13,10 +12,15 @@ interface GeminiAudioRequest {
       text: string;
     }>;
   }>;
-  generationConfig?: {
-    temperature?: number;
-    topK?: number;
-    topP?: number;
+  generationConfig: {
+    responseModalities: ['AUDIO'];
+    speechConfig: {
+      voiceConfig: {
+        prebuiltVoiceConfig: {
+          voiceName: string;
+        };
+      };
+    };
   };
 }
 
@@ -27,7 +31,7 @@ interface GeminiAudioResponse {
         text?: string;
         inlineData?: {
           mimeType: string;
-          data: string; // base64 encoded audio
+          data: string; // base64 encoded PCM audio (24kHz, mono)
         };
       }>;
     };
@@ -40,10 +44,10 @@ interface GeminiAudioResponse {
 }
 
 /**
- * Generate audio using Gemini 2.5 Flash Native Audio Preview API
+ * Generate audio using Gemini 2.5 Flash TTS API
  * @param text The text to synthesize
- * @param voiceConfig Optional voice configuration (speed, pitch)
- * @returns ArrayBuffer containing the audio data
+ * @param voiceConfig Optional voice configuration (voiceName)
+ * @returns ArrayBuffer containing the PCM audio data (24kHz, mono)
  */
 export async function generateAudioWithGemini(
   text: string,
@@ -55,38 +59,36 @@ export async function generateAudioWithGemini(
     throw new Error('VITE_GEMINI_API_KEY not set. Add it to your environment variables.');
   }
 
-  // Build the prompt with voice instructions
-  let prompt = `Please read this text aloud in a calm, therapeutic voice:\n\n${text}`;
-
-  if (voiceConfig?.speed) {
-    const speedDesc = voiceConfig.speed < 1 ? 'slower' : voiceConfig.speed > 1 ? 'faster' : 'normal';
-    prompt += `\n\nSpeak at a ${speedDesc} pace.`;
-  }
-
-  if (voiceConfig?.pitch) {
-    const pitchDesc = voiceConfig.pitch < 1 ? 'lower' : voiceConfig.pitch > 1 ? 'higher' : 'normal';
-    prompt += ` Use a ${pitchDesc} pitch.`;
-  }
+  // Available voices: Zephyr, Puck, Charon, Kore, Fenrir, Leda, Orus, Aoede, Callirrhoe,
+  // Autonoe, Enceladus, Iapetus, Umbriel, Algieba, Despina, Erinome, Algenib, Rasalgethi,
+  // Laomedeia, Achernar, Alnilam, Schedar, Gacrux, Pulcherrima, Achird, Zubenelgenubi,
+  // Vindemiatrix, Sadachbia, Sadaltager, Sulafat
+  const voiceName = voiceConfig?.voiceName || 'Kore'; // Default: calm, therapeutic voice
 
   const requestBody: GeminiAudioRequest = {
     contents: [
       {
         parts: [
           {
-            text: prompt
+            text: text
           }
         ]
       }
     ],
     generationConfig: {
-      temperature: 0.7,
-      topK: 40,
-      topP: 0.95,
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: {
+            voiceName: voiceName
+          }
+        }
+      }
     }
   };
 
-  // Model: gemini-2.5-flash-native-audio-preview-12-2025
-  const model = 'gemini-2.5-flash-native-audio-preview-12-2025';
+  // Model: gemini-2.5-flash-preview-tts (TTS-specific model)
+  const model = 'gemini-2.5-flash-preview-tts';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   try {
@@ -101,8 +103,8 @@ export async function generateAudioWithGemini(
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(
-        `Gemini API request failed: ${response.status} ${response.statusText}. ${
-          errorData.error?.message || ''
+        `Gemini TTS API request failed: ${response.status} ${response.statusText}. ${
+          errorData.error?.message || 'Check that VITE_GEMINI_API_KEY is valid and TTS API is enabled.'
         }`
       );
     }
@@ -110,16 +112,16 @@ export async function generateAudioWithGemini(
     const data: GeminiAudioResponse = await response.json();
 
     if (data.error) {
-      throw new Error(`Gemini API error: ${data.error.message}`);
+      throw new Error(`Gemini TTS API error: ${data.error.message}`);
     }
 
-    // Extract audio from response
+    // Extract audio from response (PCM audio at 24kHz, mono)
     const audioData = data.candidates?.[0]?.content?.parts?.find(
       (part) => part.inlineData?.mimeType.startsWith('audio/')
     )?.inlineData?.data;
 
     if (!audioData) {
-      throw new Error('No audio data returned from Gemini API');
+      throw new Error('No audio data returned from Gemini TTS API. The response may not contain audio output.');
     }
 
     // Decode base64 to ArrayBuffer
@@ -137,7 +139,7 @@ export async function generateAudioWithGemini(
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error('Failed to generate audio with Gemini. Please try again.');
+    throw new Error('Failed to generate audio with Gemini TTS. Please check your API key and try again.');
   }
 }
 
