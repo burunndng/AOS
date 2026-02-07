@@ -14,6 +14,62 @@ interface IntelligenceHubDisplayProps {
   allPractices?: AllPractice[];
 }
 
+/**
+ * Convert AI-generated pattern text into structured CrossModalPattern objects
+ * AI returns narrative text like "Shame is showing up across your practice..."
+ * This extracts key themes and creates pattern objects
+ */
+function convertAITextToPatterns(aiText: string, sessions: any[]): CrossModalPattern[] {
+  const patterns: CrossModalPattern[] = [];
+
+  // Extract potential shadow theme from AI text (first significant word)
+  const shadowThemeMatch = aiText.match(/\b(shame|fear|anger|grief|rejection|control)\b/i);
+  const shadowTheme = shadowThemeMatch ? shadowThemeMatch[1].toLowerCase() : undefined;
+
+  if (!shadowTheme) {
+    // If no specific theme detected, create a generic pattern from AI text
+    const pattern: CrossModalPattern = {
+      id: `ai-pattern-${Date.now()}`,
+      shadowTheme: 'multi-dimensional',
+      strength: 0.6,
+      relatedInsights: [],
+      relatedSessions: sessions
+        .slice(0, 3)
+        .map((s) => ({
+          sessionId: s.id,
+          sessionType: 'AI-detected',
+          modality: 'shadow' as const,
+          date: s.date,
+        })),
+      firstDetected: new Date().toISOString(),
+      lastObserved: new Date().toISOString(),
+    };
+    patterns.push(pattern);
+    return patterns;
+  }
+
+  // Create pattern from detected theme
+  const pattern: CrossModalPattern = {
+    id: `ai-pattern-${Date.now()}-${shadowTheme}`,
+    shadowTheme,
+    strength: 0.75, // AI-detected patterns have higher confidence
+    relatedInsights: [],
+    relatedSessions: sessions
+      .slice(0, 5)
+      .map((s) => ({
+        sessionId: s.id,
+        sessionType: 'AI-detected',
+        modality: 'shadow' as const,
+        date: s.date,
+      })),
+    firstDetected: new Date().toISOString(),
+    lastObserved: new Date().toISOString(),
+  };
+
+  patterns.push(pattern);
+  return patterns;
+}
+
 export function IntelligenceHubDisplay({
   guidance,
   onLaunchWizard,
@@ -63,12 +119,13 @@ export function IntelligenceHubDisplay({
           shadow: sessions.filter((s) => 'trigger' in s || 'partName' in s).map((s) => (s as any).notes || '').join(' '),
         });
 
-        // Fall back to keyword-based detection if AI fails or returns empty
-        if (!aiPatternText || aiPatternText.trim().length === 0) {
-          const fallbackPatterns = detectCrossModalPatterns(sessions);
-          setCrossModalPatterns(fallbackPatterns);
+        // Use AI result if available, otherwise fall back to keyword-based detection
+        if (aiPatternText && aiPatternText.trim().length > 0) {
+          // Convert AI text into CrossModalPattern objects
+          const aiPatterns = convertAITextToPatterns(aiPatternText, sessions);
+          setCrossModalPatterns(aiPatterns);
         } else {
-          // Use keyword-based detection as fallback when AI pattern text is generated
+          // Fall back to keyword-based detection if AI returns empty
           const fallbackPatterns = detectCrossModalPatterns(sessions);
           setCrossModalPatterns(fallbackPatterns);
         }

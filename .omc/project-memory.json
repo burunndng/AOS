@@ -404,26 +404,26 @@
     },
     {
       "path": "components/wizards/PolarityMapperWizard.tsx",
-      "accessCount": 44,
-      "lastAccessed": 1770457413056,
+      "accessCount": 46,
+      "lastAccessed": 1770458811049,
       "type": "file"
     },
     {
       "path": "types.ts",
-      "accessCount": 39,
-      "lastAccessed": 1770458053260,
+      "accessCount": 41,
+      "lastAccessed": 1770458804917,
       "type": "file"
     },
     {
       "path": "components/wizards/SubjectObjectWizard.tsx",
-      "accessCount": 30,
-      "lastAccessed": 1770457317945,
+      "accessCount": 32,
+      "lastAccessed": 1770458816100,
       "type": "file"
     },
     {
       "path": "components/wizards/KeganAssessmentWizard.tsx",
-      "accessCount": 28,
-      "lastAccessed": 1770457341619,
+      "accessCount": 30,
+      "lastAccessed": 1770458821175,
       "type": "file"
     },
     {
@@ -436,6 +436,12 @@
       "path": "components/wizards/SchemaDetectiveWizard.tsx",
       "accessCount": 19,
       "lastAccessed": 1770410653949,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/IFSWizard.tsx",
+      "accessCount": 16,
+      "lastAccessed": 1770458826982,
       "type": "file"
     },
     {
@@ -454,12 +460,6 @@
       "path": "components/wizards/BiasFinderWizard.tsx",
       "accessCount": 14,
       "lastAccessed": 1770410842199,
-      "type": "file"
-    },
-    {
-      "path": "components/wizards/IFSWizard.tsx",
-      "accessCount": 14,
-      "lastAccessed": 1770457366430,
       "type": "file"
     },
     {
@@ -490,6 +490,12 @@
       "path": "components/wizards/RoleAlignmentWizard.tsx",
       "accessCount": 9,
       "lastAccessed": 1770410740988,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 9,
+      "lastAccessed": 1770458456389,
       "type": "file"
     },
     {
@@ -538,12 +544,6 @@
       "path": "services/ai/aiCore.ts",
       "accessCount": 6,
       "lastAccessed": 1770424923746,
-      "type": "file"
-    },
-    {
-      "path": "CLAUDE.md",
-      "accessCount": 6,
-      "lastAccessed": 1770457426127,
       "type": "file"
     },
     {

@@ -25,9 +25,8 @@ const TOTAL_STEPS = STEPS.length;
 
 
 export default function SubjectObjectWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: SubjectObjectWizardProps) {
-  // Note: insights would come from useInsights() hook if InsightsContext is available
-  // For now, we'll use an empty array as fallback
-  const insights: IntegratedInsight[] = [];
+  // Build insights array from insightContext if available
+  const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [session, setSession] = useState<SubjectObjectSession>(draft || {
       id: `so-${Date.now()}`, date: new Date().toISOString(), currentStep: 'WELCOME',
