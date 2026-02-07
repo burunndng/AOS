@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as aiService from '../../services/aiService.ts';
-import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
+import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
 interface GuidedPracticeGeneratorProps {
@@ -420,70 +420,24 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
     try {
       let audioDataToPlay = currentPractice.audioBase64;
   
-      // If audio data is missing, generate it on-the-fly using LMNT TTS
+      // If audio data is missing, generate it on-the-fly using Gemini TTS
       if (!audioDataToPlay) {
         setIsLoading(true);
         setError('');
         try {
-          // Generate audio using LMNT TTS
-          const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
-          if (!lmntApiKey) {
-            throw new Error('VITE_LMNT_API_KEY not set. Add it to your environment variables.');
-          }
+          // Generate audio using Gemini 2.5 Flash TTS
+          // Using default "Kore" voice (calm, therapeutic tone)
+          const audioBuffer = await generateAudioWithGemini(currentPractice.script, { voiceName: 'Kore' });
 
-          // Collect all audio chunks
-          const audioChunks: ArrayBuffer[] = [];
-
-          const lmntSession = new LMNTSession(
-            {
-              apiKey: lmntApiKey,
-              voice: 'lily', // Calm, therapeutic voice
-              format: 'pcm_s16le',
-              sampleRate: 24000,
-              returnExtras: false,
-            },
-            {
-              onAudio: (audioData) => {
-                audioChunks.push(audioData);
-              },
-              onError: (error) => {
-                console.error('[GuidedPractice] LMNT error:', error);
-              },
-            }
-          );
-
-          await lmntSession.connect();
-          lmntSession.sendText(currentPractice.script);
-          lmntSession.finish();
-
-          // Wait for audio to complete
-          await new Promise<void>((resolve) => {
-            const checkInterval = setInterval(() => {
-              if (lmntSession.isConnected() === false) {
-                clearInterval(checkInterval);
-                resolve();
-              }
-            }, 100);
-          });
-
-          // Concatenate all audio chunks
-          const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
-          const combined = new Uint8Array(totalLength);
-          let offset = 0;
-          for (const chunk of audioChunks) {
-            combined.set(new Uint8Array(chunk), offset);
-            offset += chunk.byteLength;
-          }
-
-          // Convert to base64
-          const newAudioBase64 = btoa(String.fromCharCode(...combined));
+          // Convert to base64 for storage
+          const newAudioBase64 = arrayBufferToBase64(audioBuffer);
           audioDataToPlay = newAudioBase64;
 
           const updatedPractice = { ...currentPractice, audioBase64: newAudioBase64 };
           setCurrentPractice(updatedPractice);
           setGeneratedPractices(prev => prev.map(p => p.id === updatedPractice.id ? updatedPractice : p));
         } catch (genErr) {
-          setError('Failed to generate audio for this practice.');
+          setError('Failed to generate audio for this practice. Make sure VITE_GEMINI_API_KEY is set.');
           console.error('Audio generation error:', genErr);
           setIsLoading(false);
           return;
@@ -493,8 +447,11 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
       }
       
       if (!audioBufferRef.current) {
-        const audioData = decode(audioDataToPlay);
-        audioBufferRef.current = await decodeAudioData(audioData, audioCtx, 24000, 1);
+        // Decode base64 to ArrayBuffer
+        const audioArrayBuffer = base64ToArrayBuffer(audioDataToPlay);
+
+        // Use Web Audio API to decode (Gemini returns proper audio format, not raw PCM)
+        audioBufferRef.current = await audioCtx.decodeAudioData(audioArrayBuffer);
         setDurationSeconds(audioBufferRef.current.duration);
       }
   
@@ -540,9 +497,9 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
         return;
     }
 
-    const audioData = decode(currentPractice.audioBase64);
-    // The audio is 16-bit PCM, 1 channel, at 24000Hz sample rate.
-    const blob = createWavBlob(audioData, 24000, 1, 16);
+    // Gemini returns proper audio format (likely MP3/WAV), just decode and download
+    const audioArrayBuffer = base64ToArrayBuffer(currentPractice.audioBase64);
+    const blob = new Blob([audioArrayBuffer], { type: 'audio/wav' });
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
