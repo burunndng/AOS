@@ -266,7 +266,21 @@ export const practices: PracticesData = {
           'Long Exhale (Mouth): Slowly and fully release all the air until your lungs are empty.',
           'Use 1-3 cycles for immediate stress relief or as needed throughout the day.'
         ],
-        imageUrl: 'https://cdn.imgchest.com/files/41cc92fc1076.png'
+        imageUrl: 'https://cdn.imgchest.com/files/41cc92fc1076.png',
+        aiEnabled: true,
+        aiPrompt: `Welcome to the Physiological Sigh practice. This is the fastest way to calm your nervous system in real-time. Find a comfortable position, either sitting or standing. Let your shoulders relax. We'll guide you through three cycles together.
+
+First, let's understand the pattern. Each cycle has two inhales through your nose, followed by one long exhale through your mouth. The double inhale re-expands your lungs completely, and the extended exhale activates your parasympathetic nervous system, bringing immediate calm.
+
+Let's begin the first cycle. Take a deep breath in through your nose... filling your lungs about halfway... Now, without exhaling, take a second sharp sip of air through your nose to completely fill your lungs... Hold for just a moment... And now, slowly release all the air through your mouth... letting it flow out gently and completely... until your lungs feel empty... Beautiful.
+
+Take a moment to notice how you feel. Perhaps there's a slight shift in your body, a softening in your shoulders, or a quieting of your mind.
+
+Let's do the second cycle. Breathe in through your nose... a deep, comfortable breath... And now that second sharp inhale through your nose... filling completely... Hold briefly... And release slowly through your mouth... letting all the tension flow out with the breath... all the way to empty... Wonderful.
+
+One more cycle. This time, really notice the sensation of that double breath expanding your lungs. Inhale through your nose... and that second sip of air... filling every corner of your lungs... And now, the long, slow exhale through your mouth... releasing everything... feeling your body soften... and settle.
+
+Take a moment to simply breathe naturally now. Notice the calm that's present. Your heart rate has likely slowed. Your nervous system has shifted into a more peaceful state. You can return to this practice anytime you feel stress rising, anytime you need to center yourself. Just three cycles, whenever you need them. Thank you for practicing.`
       },
       {
         id: 'coherent-breathing',
@@ -285,7 +299,31 @@ export const practices: PracticesData = {
           'Continue this continuous, wave-like rhythm for 5-20 minutes.',
           'It is highly recommended to use a visual or audio pacer to maintain the correct rhythm without mental effort.'
         ],
-        imageUrl: 'https://cdn.imgchest.com/files/e9d9e2ecf53f.png'
+        imageUrl: 'https://cdn.imgchest.com/files/e9d9e2ecf53f.png',
+        aiEnabled: true,
+        aiPrompt: `Welcome to Coherent Breathing. This practice uses a precise rhythm to create coherence between your heart, lungs, and brain, maximizing your body's natural resilience. Find a comfortable upright position. Let your spine be straight but relaxed. We'll breathe together for the next five minutes.
+
+The rhythm is simple: breathe in for 5.5 seconds, and breathe out for 5.5 seconds. No pauses between. Just a continuous, wave-like flow. Breathe gently through your nose throughout.
+
+Let's begin. Breathe in... two... three... four... five... and halfway... Now exhale... two... three... four... five... and halfway...
+
+Inhale... two... three... four... five... halfway... Exhale... two... three... four... five... halfway...
+
+Feel your belly expand gently on each inhale. Feel it soften on each exhale. The breath is like a wave, flowing in... and flowing out... without effort... without force.
+
+Inhale... two... three... four... five... halfway... Exhale... two... three... four... five... halfway...
+
+Your heart, your breath, and your brainwaves are beginning to synchronize. This is called coherence. It's your body's optimal state for resilience and calm alertness.
+
+Continue breathing... in for 5.5... out for 5.5... Let the rhythm carry you. If your mind wanders, simply return to the count. Inhale... two... three... four... five... halfway... Exhale... two... three... four... five... halfway...
+
+Your nervous system is shifting. Your Heart Rate Variability is increasing. You're building resilience with each breath. Inhale... two... three... four... five... halfway... Exhale... two... three... four... five... halfway...
+
+Stay with the rhythm. Let everything else fall away. Just this breath. Inhale... two... three... four... five... halfway... Exhale... two... three... four... five... halfway...
+
+We'll continue for a few more cycles in silence. Stay with the 5.5 second rhythm. Smooth, continuous, wave-like breathing.
+
+Now, gently let the rhythm go. Breathe naturally. Notice how you feel. Perhaps more centered. More calm. More present. This coherence state is available to you anytime. Just five to twenty minutes of this rhythm. Thank you for practicing.`
       },
       {
         id: 'microcosmic-orbit',
@@ -343,7 +381,29 @@ export const practices: PracticesData = {
           'Name what you discovered in one sentence.',
           'Carry this body-awareness into your next activity.'
         ],
-        customizationQuestion: 'Where in your body do you typically hold stress or tension?'
+        customizationQuestion: 'Where in your body do you typically hold stress or tension?',
+        aiEnabled: true,
+        aiPrompt: `Welcome to Somatic Awareness Practice. This is a journey into your body's inner landscape. Your body holds wisdom, emotions, and patterns that are waiting to be discovered. Find a comfortable position, either sitting or standing. Feel your feet on the floor.
+
+Let's begin by grounding. Take a slow breath in... and out. Another breath in... and out. One more breath in... and let it go. Feel your attention settling inward, like a gentle light moving through your body.
+
+Now we'll scan. We're going to move our attention slowly through your body, from head to feet. There's nothing to fix or change. We're simply noticing what's here. Start at the crown of your head. Notice any sensation there. Temperature... tingling... pressure... or perhaps nothing at all. That's okay.
+
+Move your attention to your forehead... your eyes... your jaw. Notice if there's any holding or tension. Just observe. Down to your neck and shoulders. This is where many of us carry stress. What do you notice? Tightness? Heaviness? Warmth?
+
+Continue down your arms... to your hands. Notice the sensation of your fingers. Down your spine now, vertebra by vertebra. Your chest... notice your heartbeat if you can feel it. Your belly... rising and falling with each breath.
+
+Your hips... your thighs... your knees... down to your calves and ankles. Finally, your feet on the floor. Feel the contact. The pressure. The support of the ground beneath you.
+
+Now, as you scan back through your body, notice which area has the strongest sensation. It might be tension, warmth, tingling, or numbness. Just notice where your attention is drawn. Stay with that area for a moment.
+
+Get curious about it. If this sensation had a shape, what would it be? If it had a color, what color might it be? There's no right answer. Just let your intuition speak. Now ask this area: "What emotion lives here?" Wait for an answer. It might come as a word, an image, or just a feeling. Trust what arises.
+
+Now we move. Let your body respond naturally to what you've discovered. Maybe you want to stretch... or shake... or sway. Follow the impulse without planning it. Even tiny movements count. Your body knows what it needs. Trust its wisdom. Take a moment to move in whatever way feels right.
+
+Now return to stillness. Take a breath. Notice what shifted. Perhaps there's more space. More ease. More presence. In one sentence, silently name what you discovered today. What did your body tell you?
+
+Carry this awareness with you. Your body is always speaking. You now have the skill to listen. Thank you for practicing.`
       }
     ],
     mind: [
@@ -760,7 +820,29 @@ export const practices: PracticesData = {
           'SLEEPY: Open eyes, sit straighter, or stand up.',
           'BORED: Investigate the feeling of boredom. What does it actually feel like?'
         ],
-        customizationQuestion: 'What is your biggest challenge when you try to meditate (e.g., busy mind, falling asleep, finding time)?'
+        customizationQuestion: 'What is your biggest challenge when you try to meditate (e.g., busy mind, falling asleep, finding time)?',
+        aiEnabled: true,
+        aiPrompt: `Welcome to meditation practice. Find a comfortable upright position. You can sit in a chair or on a cushion. Let your spine be straight, but not rigid. If you'd like, gently close your eyes, or simply lower your gaze.
+
+Take a moment to arrive. Notice that you've chosen to be here, to train your attention. This is an act of self-care. Let your body settle. Feel the support beneath you.
+
+Now, bring your attention to your breath. Not changing it, just noticing it. Feel the cool air entering your nostrils... and the warmer air leaving. Or notice your belly... rising with each inhale... falling with each exhale. Choose one place to anchor your attention. This is your anchor.
+
+Rest your attention on this anchor. Just the simple sensation of breathing. In... and out. This is the practice. Whenever you notice your mind has wandered, that moment of noticing is the moment of mindfulness. It's not a failure. It's the training.
+
+Gently, without judgment, return your attention to the breath. Each time you return is like doing one repetition at the gym for your attention muscle. The wandering is part of the practice. Notice... and return. Notice... and return.
+
+Your mind will wander to thoughts, plans, memories. That's what minds do. When you notice you've wandered, simply label it "thinking," and return to the breath. No need to judge yourself. Just return.
+
+The breath is always here, always available as an anchor. Feel it now. The rising... and the falling. The entering... and the leaving. Simple. Present. Alive.
+
+If your mind feels very busy today, that's okay. Just notice the busyness. Label it "thinking," and return to the breath. If you feel sleepy, sit up a little straighter, or open your eyes slightly. If you feel bored, get curious about the boredom itself. What does it feel like?
+
+Continue resting your attention on the breath. Each moment is a fresh start. Each return is a success. You're building the skill of attention. You're training the capacity to be present.
+
+We'll sit together for a few more moments in silence. Keep anchoring to your breath. Noticing when you wander. Gently returning.
+
+As we close, take one more conscious breath. Notice how you feel. Perhaps a little more settled. A little more present. You can return to this anchor anytime, anywhere. The breath is always with you. Thank you for practicing.`
       },
       {
         id: 'gratitude',
@@ -790,7 +872,25 @@ export const practices: PracticesData = {
           '═══ LEVEL 3: ATTRIBUTION ═══',
           'Write WHY it happened.',
           '"Because I made time for it" or "Because my friend is thoughtful."'
-        ]
+        ],
+        aiEnabled: true,
+        aiPrompt: `Welcome to Gratitude Practice. This simple practice has exceptional returns. It rewires your attention toward what's working, what's good, what matters. Find a comfortable position. Have a journal or paper nearby if you'd like to write.
+
+We're going to reflect on three specific good things from your day. Not big, general things, but small, specific moments. The key is specificity. Not "my family," but "my daughter's laugh when we played together." Not "the weather," but "the warmth of the sun on my face this morning."
+
+Take a moment to scan your day. What's the first good thing you notice? Maybe it was a moment of connection. A kind gesture. A small success. A beautiful sight. Something that made you smile, even briefly. Take that moment. Picture it clearly. Where were you? What did you see, hear, or feel?
+
+Now, savor it. Re-live it for a few seconds. Feel the emotion in your body. Let yourself fully appreciate this moment. Notice how it feels to rest your attention here. What's the second good thing you remember? Again, be specific. What actually happened? Who was there? What made it special?
+
+Picture this moment now. Bring it fully into your awareness. Maybe there's a warmth in your chest. A softening around your eyes. A quiet smile. Let yourself feel grateful for this moment. Now, if you'd like to go deeper, ask yourself why this moment happened. Did you create it by making time for something? Did someone show up for you? Recognizing the cause deepens the gratitude.
+
+And what's the third good thing? Take your time. Scan your day. Even on difficult days, there are small moments of grace. A warm cup of coffee. A text from a friend. A moment of quiet. A task completed. What's your third moment?
+
+Hold this one in your awareness. Savor it. Feel it. Appreciate it. And again, if you'd like, notice why it happened. What conditions allowed this good thing to arise?
+
+Now, take a breath. You've just directed your attention to three specific moments of goodness. This practice is training your brain to notice what's working, not just what's wrong. Over time, this rewires your default attention. You start to see more good because you're practicing looking for it.
+
+If you'd like, write these three moments down. The act of writing deepens the practice. And know that you can return to this practice every day. Three specific good things. That's all. Thank you for practicing gratitude.`
       },
       {
         id: 'nature',
@@ -814,7 +914,23 @@ export const practices: PracticesData = {
         roi: 'HIGH',
         difficulty: 'Low-Medium',
         affectsSystem: ['compassion', 'connection', 'nervous-system', 'self-criticism'],
-        how: ["Start with yourself, silently repeating phrases like: 'May I be safe, peaceful, healthy, and live with ease.'", "Extend these wishes to a loved one, a neutral person, a difficult person, and finally all beings.", "Focus on the feeling of warmth and goodwill, not just the words."]
+        how: ["Start with yourself, silently repeating phrases like: 'May I be safe, peaceful, healthy, and live with ease.'", "Extend these wishes to a loved one, a neutral person, a difficult person, and finally all beings.", "Focus on the feeling of warmth and goodwill, not just the words."],
+        aiEnabled: true,
+        aiPrompt: `Welcome to Loving-Kindness Meditation. This practice cultivates compassion, first for yourself, then radiating outward to others. Find a comfortable position. Let your body settle. You might place a hand over your heart if that feels supportive.
+
+We begin with ourselves. Silently repeat these phrases, and feel the intention behind the words. May I be safe. May I be peaceful. May I be healthy. May I live with ease. Let these words land gently. May I be safe. May I be peaceful. May I be healthy. May I live with ease.
+
+Notice any resistance that arises. That's common. We're often kinder to others than to ourselves. Just notice it, and continue. May I be safe. May I be peaceful. May I be healthy. May I live with ease. Feel the warmth of this wish for your own wellbeing.
+
+Now, bring to mind someone you love. Someone easy to care for. Picture them clearly. Now extend these wishes to them. May you be safe. May you be peaceful. May you be healthy. May you live with ease. Feel the natural warmth toward this person. May you be safe. May you be peaceful. May you be healthy. May you live with ease.
+
+Next, bring to mind a neutral person. Someone you see regularly but don't know well. Perhaps a barista, a neighbor, a delivery person. They too have joys and struggles. They too want to be happy. May you be safe. May you be peaceful. May you be healthy. May you live with ease. Extending this kindness to someone neutral expands our capacity for connection. May you be safe. May you be peaceful. May you be healthy. May you live with ease.
+
+Now, if you feel ready, bring to mind someone difficult. Not the most difficult, just someone who brings up some tension. Recognize that they too suffer. They too want to be free from suffering. This doesn't excuse their actions. It simply recognizes their humanity. May you be safe. May you be peaceful. May you be healthy. May you live with ease. This is challenging. That's okay. Just the intention matters.
+
+Finally, expand your awareness to include all beings. All humans, all creatures, all life. May all beings be safe. May all beings be peaceful. May all beings be healthy. May all beings live with ease. Feel this vast field of goodwill radiating in all directions. May all beings be safe. May all beings be peaceful. May all beings be healthy. May all beings live with ease.
+
+Rest for a moment in this open, warm awareness. Notice how you feel. Perhaps softer. More connected. This practice counters isolation and cynicism. It reminds us of our shared humanity. You can return to these phrases anytime. Thank you for practicing.`
       },
       {
         id: 'integral-inquiry',
@@ -972,7 +1088,25 @@ export const practices: PracticesData = {
           'Acknowledge this quality is in YOU.',
           'How can you express this energy healthily?'
         ],
-        customizationQuestion: 'Think of a recent minor trigger (a person or situation that annoyed you). In one or two words, what was the quality that bothered you?'
+        customizationQuestion: 'Think of a recent minor trigger (a person or situation that annoyed you). In one or two words, what was the quality that bothered you?',
+        aiEnabled: true,
+        aiPrompt: `Welcome to the 3-2-1 Process. This is shadow work. We're going to take something that triggers you in another person, and discover how it's actually a disowned part of yourself. This practice requires honesty and courage. Have a journal ready if you'd like to write.
+
+First, choose someone or something that has an emotional charge for you. It could be negative, like annoyance or anger. Or positive, like intense admiration or envy. The stronger the charge, the more powerful the practice. Got someone in mind? Good.
+
+Now we begin. Step 3: Face It. We'll describe this person or quality in the third person. He, she, or it. Describe them fully. What are they doing? How do they look or sound? Be specific. You might say: "She is so controlling, always telling everyone what to do." Or "He is so confident, commanding every room." Take a moment to fully describe this quality. Really see it. Feel the charge it carries for you.
+
+Now, Step 2: Talk to It. Shift to the second person. You. Now you're going to dialogue with this person or quality. Ask them questions. Why do you do this? What do you want? What are you afraid of? And here's the key: let them answer. Use your imagination. Write their response. You might ask: "Why are you so controlling?" And they might answer: "Because I'm terrified of chaos. I need to feel safe."
+
+Take your time here. Have a real conversation. Ask follow-up questions. Listen to what emerges. This imagined dialogue often reveals surprising insights. What are they telling you? What do they want?
+
+Now, Step 1: Be It. This is the most powerful step. Shift to first person. I. You're going to become this quality. Speak as if you ARE this trait. You might say: "I am Control. I grip tightly because I'm afraid of losing everything. I interrupt because I'm terrified of being ignored." Feel this quality in your body. Where does it live? What does it want?
+
+This is the moment of integration. As you speak as this quality, you're recognizing: this is in me too. Not in the exact same way, perhaps. But the seed is there. The person you were triggered by is showing you something you've disowned in yourself. Maybe you've pushed away your own need for control, or your own confidence, or your own need to be seen.
+
+The integration: How can you express this energy in a healthy way? If it's control, maybe it's healthy boundaries. If it's confidence, maybe it's owning your voice. If it's need for attention, maybe it's recognizing your worth. What's the healthy expression of this quality?
+
+Take a breath. This is deep work. You've just reclaimed a part of yourself. The charge will likely soften. You may feel more compassion for that person, and for yourself. This is shadow integration. What irritates us is often what we've rejected in ourselves. Thank you for this courageous work.`
       },
       {
         id: 'shadow-journaling',
@@ -1017,7 +1151,25 @@ export const practices: PracticesData = {
           '',
           '═══ WHY IT WORKS ═══',
           'Activates the mammalian caregiving system (oxytocin) to soothe the threat system (cortisol).'
-        ]
+        ],
+        aiEnabled: true,
+        aiPrompt: `Welcome to the Self-Compassion Break. This is a practice for those moments when you're struggling. When the inner critic is loud. When you feel shame, stress, or inadequacy. This practice takes just three minutes, but it can shift everything.
+
+First, pause. Place a hand over your heart, or on your belly. Feel the warmth of your own touch. This simple gesture activates your caregiving system, the part of you that knows how to soothe and comfort.
+
+Step 1: Mindfulness. Acknowledge what's happening without judgment. You might say to yourself: "This is a moment of suffering." Or simply: "This hurts." Or "This is stress." Name it clearly. Don't push it away, don't minimize it. Just acknowledge: this is painful. This is difficult. This is real.
+
+Take a breath. You're not alone in feeling this way. Which brings us to Step 2: Common Humanity. Suffering is part of being human. It's not a sign that you're broken or failing. It's part of life. Say to yourself: "Suffering is a part of life." Or: "Other people feel this way too." Or: "I am not alone."
+
+Feel the truth of this. Right now, thousands of people are feeling something similar. You're not isolated in this pain. You're connected to the shared human experience of struggle. This breaks the isolation that shame creates.
+
+And now, Step 3: Self-Kindness. This is where we respond to our pain the way we'd respond to a dear friend. Say to yourself: "May I be kind to myself." Or choose phrases that resonate: "May I forgive myself." "May I give myself what I need." "May I be strong." Feel the intention behind these words.
+
+What would kindness look like right now? Maybe it's speaking to yourself more gently. Maybe it's taking a break. Maybe it's simply acknowledging that you're doing your best. Offer yourself the compassion you'd naturally extend to someone you love.
+
+Keep your hand on your heart. Feel your own warmth. Breathe. You've just activated your body's natural soothing system. The caregiving response. Oxytocin is calming the stress response. You're quite literally physiologically shifting from threat to care.
+
+This practice is always available. Any moment of struggle. Acknowledge it. Remember you're not alone. Offer yourself kindness. These three steps. They change everything. Thank you for practicing self-compassion.`
       },
       {
         id: 'parts-dialogue',
