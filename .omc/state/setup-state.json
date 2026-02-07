@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-02-06T00:00:00Z",
+  "lastCompletedStep": 8,
+  "configLocation": "global",
+  "hudSetup": true,
+  "cliInstalled": true,
+  "astToolsInstalled": true,
+  "mcpConfigured": "context7,github"
+}

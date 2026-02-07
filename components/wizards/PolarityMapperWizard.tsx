@@ -4,6 +4,9 @@ import { PolarityMap, PolarityMapperStep, PolarityMapDraft, IntegratedInsight, P
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, GitCompareArrows, Check, Sparkles, Loader, AlertTriangle } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
 import { generatePolaritySynthesis, validatePolarity } from '../../services/aiService.ts';
+import { buildPriorContext } from '../../services/priorInsightContext';
+import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
+import type { PriorInsightSummary } from '../../types';
 
 interface PolarityMapperWizardProps {
   onClose: (draft: PolarityMapDraft | null) => void;
@@ -59,6 +62,10 @@ const ProgressBar = ({ currentStep }: { currentStep: PolarityMapperStep }) => {
 
 
 export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft, userId, insightContext, markInsightAsAddressed }: PolarityMapperWizardProps) {
+  // Note: insights would come from useInsights() hook if InsightsContext is available
+  // For now, we'll use an empty array as fallback
+  const insights: IntegratedInsight[] = [];
+
   const [currentStep, setCurrentStep] = useState<PolarityMapperStep>(draft?.currentStep || 'INTRODUCTION');
   const [dilemma, setDilemma] = useState('');
   const [poleA_name, setPoleA_name] = useState('');
@@ -151,6 +158,12 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
         // Generate AI synthesis
         setIsGeneratingSynthesis(true);
         try {
+          // Build prior context from insights
+          const priorContext = buildPriorContext(insights || []);
+          if (priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow) {
+            priorContext.crossModalPatterns = await detectCrossModalPatternsWithAI(priorContext);
+          }
+
           const synthesisResult = await generatePolaritySynthesis(
             dilemma,
             poleA_name,
@@ -158,7 +171,8 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
             poleA_downside,
             poleB_name,
             poleB_upside,
-            poleB_downside
+            poleB_downside,
+            priorContext
           );
           setSynthesis(synthesisResult);
           setCurrentStep('SYNTHESIS');

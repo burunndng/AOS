@@ -12,6 +12,9 @@ import {
 import { X, ArrowLeft, ArrowRight, Sparkles, Brain, Users, Target, MessageSquare, User, Download } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
+import { buildPriorContext } from '../../services/priorInsightContext';
+import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
+import type { PriorInsightSummary } from '../../types';
 import KeganPostDialogueProbe from '../shared/KeganPostDialogueProbe.tsx';
 
 interface KeganAssessmentWizardProps {
@@ -144,6 +147,10 @@ const domainIcons: Record<KeganDomain, ElementType> = {
 };
 
 export default function KeganAssessmentWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: KeganAssessmentWizardProps) {
+  // Note: insights would come from useInsights() hook if InsightsContext is available
+  // For now, we'll use an empty array as fallback
+  const insights: IntegratedInsight[] = [];
+
   const [session, setSession] = useState<KeganAssessmentSession>(draft || {
     id: `kegan-${Date.now()}`,
     date: new Date().toISOString(),
@@ -381,7 +388,13 @@ ${session.selfReflection || 'Not yet completed'}
     setIsAnalyzing(true);
     setAnalysisError(null);
     try {
-      const interpretation = await aiService.analyzeKeganStage(session.responses); 
+      // Build prior context from insights
+      const priorContext = buildPriorContext(insights || []);
+      if (priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow) {
+        priorContext.crossModalPatterns = await detectCrossModalPatternsWithAI(priorContext);
+      }
+
+      const interpretation = await aiService.analyzeKeganStage(session.responses, priorContext);
       setSession(prev => ({
         ...prev,
         overallInterpretation: interpretation
