@@ -154,9 +154,8 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; co
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
-  // Note: insights would come from useInsights() hook if InsightsContext is available
-  // For now, we'll use an empty array as fallback
-  const insights: IntegratedInsight[] = [];
+  // Build insights array from insightContext if available
+  const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [session, setSession] = useState<IFSSession | null>(null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
