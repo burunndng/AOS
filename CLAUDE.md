@@ -52,10 +52,11 @@ All browser-exposed vars need `VITE_` prefix. Set in `.env` locally, Vercel dash
 | `VITE_SUPABASE_URL` | Yes | Supabase dashboard → Settings → API |
 | `VITE_SUPABASE_ANON_KEY` | Yes | Same (public, RLS-scoped) |
 | `VITE_OPENROUTER_API_KEY` | Yes | https://openrouter.ai/keys |
-| `VITE_LMNT_API_KEY` | No | TTS for IFS Wizard voice mode |
+| `VITE_GEMINI_API_KEY` | Yes | https://aistudio.google.com/app/apikey (for voice/audio generation) |
 | `VITE_BOT_USER_ID` | No | UUID of AI Coach forum bot user |
 | `VITE_OPENAI_API_KEY` | No | RAG embeddings only |
 | `VITE_SUPABASE_S3_*` | No | RAG document upload (S3 storage) |
+| `VITE_LMNT_API_KEY` | Deprecated | Legacy TTS (replaced by Gemini) |
 
 ## Supabase
 

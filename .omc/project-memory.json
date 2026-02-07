@@ -404,8 +404,8 @@
     },
     {
       "path": "components/wizards/PolarityMapperWizard.tsx",
-      "accessCount": 46,
-      "lastAccessed": 1770458811049,
+      "accessCount": 49,
+      "lastAccessed": 1770459263144,
       "type": "file"
     },
     {
@@ -416,14 +416,14 @@
     },
     {
       "path": "components/wizards/SubjectObjectWizard.tsx",
-      "accessCount": 32,
-      "lastAccessed": 1770458816100,
+      "accessCount": 33,
+      "lastAccessed": 1770459141486,
       "type": "file"
     },
     {
       "path": "components/wizards/KeganAssessmentWizard.tsx",
-      "accessCount": 30,
-      "lastAccessed": 1770458821175,
+      "accessCount": 31,
+      "lastAccessed": 1770459141921,
       "type": "file"
     },
     {
@@ -440,15 +440,27 @@
     },
     {
       "path": "components/wizards/IFSWizard.tsx",
-      "accessCount": 16,
-      "lastAccessed": 1770458826982,
+      "accessCount": 19,
+      "lastAccessed": 1770459263835,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 18,
+      "lastAccessed": 1770459323941,
       "type": "file"
     },
     {
       "path": "",
-      "accessCount": 15,
-      "lastAccessed": 1770456857647,
+      "accessCount": 16,
+      "lastAccessed": 1770459258721,
       "type": "directory"
+    },
+    {
+      "path": "components/wizards/SomaticGeneratorWizard.tsx",
+      "accessCount": 15,
+      "lastAccessed": 1770479588094,
+      "type": "file"
     },
     {
       "path": "components/wizards/AdaptiveCycleWizard.tsx",
@@ -475,27 +487,21 @@
       "type": "file"
     },
     {
-      "path": "STATUS.md",
-      "accessCount": 13,
-      "lastAccessed": 1770458211110,
-      "type": "file"
-    },
-    {
       "path": "components/wizards/DecisionWizard.tsx",
       "accessCount": 11,
       "lastAccessed": 1770410741029,
       "type": "file"
     },
     {
-      "path": "components/wizards/RoleAlignmentWizard.tsx",
-      "accessCount": 9,
-      "lastAccessed": 1770410740988,
+      "path": "CLAUDE.md",
+      "accessCount": 11,
+      "lastAccessed": 1770479601477,
       "type": "file"
     },
     {
-      "path": "CLAUDE.md",
+      "path": "components/wizards/RoleAlignmentWizard.tsx",
       "accessCount": 9,
-      "lastAccessed": 1770458456389,
+      "lastAccessed": 1770410740988,
       "type": "file"
     },
     {
@@ -547,15 +553,15 @@
       "type": "file"
     },
     {
-      "path": "components/wizards/EightZonesWizard.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1770410778317,
+      "path": "MIND_TOOLS_WIZARD_EVALUATION.md",
+      "accessCount": 6,
+      "lastAccessed": 1770459217451,
       "type": "file"
     },
     {
-      "path": "components/wizards/SomaticGeneratorWizard.tsx",
+      "path": "components/wizards/EightZonesWizard.tsx",
       "accessCount": 5,
-      "lastAccessed": 1770414726044,
+      "lastAccessed": 1770410778317,
       "type": "file"
     },
     {
@@ -595,12 +601,6 @@
       "type": "file"
     },
     {
-      "path": "MIND_TOOLS_WIZARD_EVALUATION.md",
-      "accessCount": 4,
-      "lastAccessed": 1770418692618,
-      "type": "file"
-    },
-    {
       "path": "src/types.ts",
       "accessCount": 4,
       "lastAccessed": 1770418936080,
@@ -619,6 +619,12 @@
       "type": "file"
     },
     {
+      "path": "SHADOW_TOOLS_WIZARD_EVALUATION.md",
+      "accessCount": 3,
+      "lastAccessed": 1770459217958,
+      "type": "file"
+    },
+    {
       "path": "components/tabs/ShadowToolsTab.tsx",
       "accessCount": 2,
       "lastAccessed": 1770414508828,
@@ -629,6 +635,12 @@
       "accessCount": 2,
       "lastAccessed": 1770414575118,
       "type": "file"
+    },
+    {
+      "path": "components/tabs",
+      "accessCount": 2,
+      "lastAccessed": 1770477666856,
+      "type": "directory"
     },
     {
       "path": "components/tabs/MindToolsTab.tsx",
@@ -643,21 +655,9 @@
       "type": "directory"
     },
     {
-      "path": "components/tabs",
-      "accessCount": 1,
-      "lastAccessed": 1770413585887,
-      "type": "directory"
-    },
-    {
       "path": "App.tsx",
       "accessCount": 1,
       "lastAccessed": 1770413616355,
-      "type": "file"
-    },
-    {
-      "path": "SHADOW_TOOLS_WIZARD_EVALUATION.md",
-      "accessCount": 1,
-      "lastAccessed": 1770413761607,
       "type": "file"
     },
     {

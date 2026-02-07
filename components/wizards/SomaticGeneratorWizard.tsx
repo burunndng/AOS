@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
-import { LMNTSession } from '../../services/lmntService.ts';
+import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
 import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../../constants.ts';
 
@@ -299,61 +299,15 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     try {
       const fullScriptText = practice.script.map(s => s.instruction).join('\n\n');
 
-      // Generate audio using LMNT TTS
-      const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
-      if (!lmntApiKey) {
-        throw new Error('VITE_LMNT_API_KEY not set. Add it to your environment variables.');
-      }
+      // Generate audio using Gemini 2.5 Flash Native Audio
+      const audioBuffer = await generateAudioWithGemini(fullScriptText, { speed: 0.95 });
 
-      // Collect all audio chunks
-      const audioChunks: ArrayBuffer[] = [];
-
-      const lmntSession = new LMNTSession(
-        {
-          apiKey: lmntApiKey,
-          voice: 'lily', // Calm, therapeutic voice
-          format: 'pcm_s16le',
-          sampleRate: 24000,
-          returnExtras: false,
-        },
-        {
-          onAudio: (audioData) => {
-            audioChunks.push(audioData);
-          },
-          onError: (error) => {
-            console.error('[SomaticGenerator] LMNT error:', error);
-          },
-        }
-      );
-
-      await lmntSession.connect();
-      lmntSession.sendText(fullScriptText);
-      lmntSession.finish();
-
-      // Wait for audio to complete
-      await new Promise<void>((resolve) => {
-        const checkInterval = setInterval(() => {
-          if (lmntSession.isConnected() === false) {
-            clearInterval(checkInterval);
-            resolve();
-          }
-        }, 100);
-      });
-
-      // Concatenate all audio chunks
-      const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
-      const combined = new Uint8Array(totalLength);
-      let offset = 0;
-      for (const chunk of audioChunks) {
-        combined.set(new Uint8Array(chunk), offset);
-        offset += chunk.byteLength;
-      }
-
-      // Convert to base64
-      const base64 = btoa(String.fromCharCode(...combined));
+      // Convert to base64 for storage
+      const base64 = arrayBufferToBase64(audioBuffer);
       setAudioBase64(base64);
     } catch(e) {
-      setError(e instanceof Error ? e.message : "Failed to generate audio.");
+      setError(e instanceof Error ? e.message : "Failed to generate audio. Make sure VITE_GEMINI_API_KEY is set.");
+      console.error('[SomaticGenerator] Audio generation error:', e);
     } finally {
       setIsLoading(false);
     }
@@ -367,8 +321,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
         return;
     }
     const audioCtx = audioContextRef.current;
-    const audioData = decode(audioBase64);
-    const audioBuffer = await decodeAudioData(audioData, audioCtx, 24000, 1);
+
+    // Decode base64 to ArrayBuffer (Gemini returns proper audio format)
+    const audioArrayBuffer = base64ToArrayBuffer(audioBase64);
+    const audioBuffer = await audioCtx.decodeAudioData(audioArrayBuffer);
+
     const source = audioCtx.createBufferSource();
     source.buffer = audioBuffer;
     source.connect(audioCtx.destination);
@@ -380,8 +337,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   
   const handleDownload = () => {
     if (!audioBase64 || !practice) return;
-    const audioData = decode(audioBase64);
-    const blob = createWavBlob(audioData, 24000, 1, 16);
+
+    // Gemini returns proper audio format, just decode and download
+    const audioArrayBuffer = base64ToArrayBuffer(audioBase64);
+    const blob = new Blob([audioArrayBuffer], { type: 'audio/wav' });
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
