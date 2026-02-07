@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latture Word Generator v1.0</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --panel-bg: #141418;
+            --text-color: #e0e0e0;
+            --accent-color: #00ff9d;
+            --secondary-accent: #64b5f6;
+            --ghost-color: #bf5af2;
+            --warn-color: #ff9800;
+            --error-color: #ff5252;
+            --border-radius: 4px;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: var(--border-radius);
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--secondary-accent);
+            font-size: 1rem;
+            margin: 20px 0 10px 0;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--secondary-accent);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            background-color: #000;
+            border: 1px solid #333;
+            color: var(--text-color);
+            font-family: var(--font-main);
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        button {
+            background-color: #222;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 12px 20px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            border-radius: var(--border-radius);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--accent-color);
+            color: #000;
+        }
+
+        .btn-ghost {
+            color: var(--ghost-color);
+            border-color: var(--ghost-color);
+        }
+
+        .btn-ghost:hover {
+            background-color: var(--ghost-color);
+            color: #fff;
+        }
+
+        .output-box {
+            background-color: #000;
+            border: 1px solid var(--accent-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            min-height: 60px;
+            font-size: 1.2rem;
+        }
+
+        .output-word {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .output-ghost {
+            color: var(--ghost-color);
+        }
+
+        .breakdown {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dotted #333;
+        }
+
+        .breakdown-item {
+            margin: 5px 0;
+        }
+
+        .morpheme {
+            color: var(--secondary-accent);
+            font-weight: bold;
+        }
+
+        .log-area {
+            background-color: #000;
+            border: 1px solid #333;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            font-size: 0.75rem;
+            height: 200px;
+            overflow-y: auto;
+            color: #666;
+        }
+
+        .log-entry {
+            margin: 3px 0;
+        }
+
+        .log-success { color: var(--accent-color); }
+        .log-warn { color: var(--warn-color); }
+        .log-error { color: var(--error-color); }
+
+        .derivation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .derivation-grid button {
+            margin-top: 0;
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+
+        .example-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .word-chip {
+            background-color: #1a1a1e;
+            border: 1px solid #333;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .word-chip:hover {
+            border-color: var(--accent-color);
+            background-color: #222;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-box {
+            background-color: #1a1a1e;
+            border: 1px solid #333;
+            padding: 10px;
+            text-align: center;
+            border-radius: var(--border-radius);
+        }
+
+        .stat-value {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- LEFT PANEL: New Root Generator -->
+    <div class="panel">
+        <h1>🔧 Root Generator</h1>
+        
+        <div class="input-group">
+            <label>Semantic Domain</label>
+            <select id="domain">
+                <option value="body">Body / Biology</option>
+                <option value="tech">Technology / Cyber</option>
+                <option value="abstract">Abstract / Philosophy</option>
+                <option value="action">Action / Motion</option>
+                <option value="nature">Nature / Environment</option>
+                <option value="social">Social / Relations</option>
+                <option value="military">Military / Tactical</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Complexity</label>
+            <select id="complexity">
+                <option value="simple">Simple (CVC)</option>
+                <option value="complex">Complex (CCVC)</option>
+                <option value="compound">Compound (CVC-CVC)</option>
+            </select>
+        </div>
+
+        <button onclick="generateNewRoot()">Generate New Root</button>
+        <button class="btn-ghost" onclick="generateGhostPair()">Generate Ghost Pair</button>
+
+        <div class="output-box">
+            <div id="new-root-output" class="output-word">---</div>
+            <div id="root-breakdown" class="breakdown"></div>
+        </div>
+
+        <h2>Quick Examples</h2>
+        <div class="example-words" id="examples"></div>
+
+        <h2>Generation Log</h2>
+        <div class="log-area" id="gen-log">
+            <div class="log-entry">> System ready...</div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: Derivation Engine -->
+    <div class="panel">
+        <h1>⚗️ Derivation Engine</h1>
+        
+        <div class="input-group">
+            <label>Existing Root (from lexicon or generated)</label>
+            <input type="text" id="base-root" placeholder="vwer, hlor, mop, etc.">
+        </div>
+
+        <div class="input-group">
+            <label>Root Meaning (optional, for context)</label>
+            <input type="text" id="root-meaning" placeholder="to go, to eat, to know, etc.">
+        </div>
+
+        <h2>Derivation Options</h2>
+        <div class="derivation-grid">
+            <button onclick="derive('wo')">+ Agent (-wo)</button>
+            <button onclick="derive('lë')">+ Action (-lë)</button>
+            <button onclick="derive('swe')">+ Adjective (-swe)</button>
+            <button onclick="derive('om')">+ Verb (-om)</button>
+            <button onclick="derive('ng')">+ Adverb (-ng)</button>
+            <button onclick="derive('ha')">+ Instrument (-ha)</button>
+            <button onclick="derive('hos')">+ Diminutive (-hos)</button>
+            <button onclick="derive('sep')">+ Augmentative (-sep)</button>
+            <button onclick="derive('kwo-')">+ Privative (kwo-)</button>
+            <button class="btn-ghost" onclick="applyGhostShift()">Ghost Shift</button>
+        </div>
+
+        <div class="output-box">
+            <div id="derived-output" class="output-word">---</div>
+            <div id="derived-breakdown" class="breakdown"></div>
+        </div>
+
+        <h2>Compound Builder</h2>
+        <div class="input-group">
+            <label>Root 1 (Modifier)</label>
+            <input type="text" id="compound-1" placeholder="pyòv (water)">
+        </div>
+        <div class="input-group">
+            <label>Root 2 (Head)</label>
+            <input type="text" id="compound-2" placeholder="krer (river)">
+        </div>
+        <button onclick="createCompound()">Build Compound</button>
+
+        <h2>Session Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="stat-generated">0</div>
+                <div class="stat-label">Generated</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-derived">0</div>
+                <div class="stat-label">Derived</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-compounds">0</div>
+                <div class="stat-label">Compounds</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================================
+// PHONOLOGICAL RULES
+// ============================================================================
+
+const ONSETS = {
+    simple: ["b", "d", "k", "m", "n", "p", "s", "t", "v", "z", "sh", "ng", "l", "r"],
+    complex: ["pl", "bl", "kl", "tr", "dr", "pr", "br", "sl", "shl", "vl", "vr", "zr", "sp", "st", "sk"],
+    domain_specific: {
+        body: ["b", "d", "m", "n", "sh", "ng", "w"],
+        tech: ["k", "t", "s", "z", "str", "sk", "st"],
+        abstract: ["v", "l", "r", "h", "vr"],
+        action: ["bl", "tr", "dr", "pr", "shl", "br"],
+        nature: ["d", "sh", "z", "sl", "vl"],
+        social: ["p", "b", "m", "n", "ny"],
+        military: ["str", "sk", "kr", "gr", "spr"]
+    }
+};
+
+const VOWELS = ["a", "e", "i", "o", "u", "ò", "ë"];
+const CODAS = ["", "b", "d", "k", "m", "n", "p", "s", "t", "l", "r", "ng"];
+
+const GHOST_MAP = {
+    'a': 'u', 'e': 'ü', 'ë': 'ü', 'o': 'u', 'ò': 'u', 'i': 'ï', 'u': 'ū'
+};
+
+// Statistics
+let stats = { generated: 0, derived: 0, compounds: 0 };
+
+// ============================================================================
+// GENERATOR FUNCTIONS
+// ============================================================================
+
+function random(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateNewRoot() {
+    const domain = document.getElementById('domain').value;
+    const complexity = document.getElementById('complexity').value;
+    
+    let root = '';
+    
+    if (complexity === 'simple') {
+        const onset = random(ONSETS.domain_specific[domain] || ONSETS.simple);
+        const nucleus = random(VOWELS);
+        const coda = random(CODAS);
+        root = onset + nucleus + coda;
+    } 
+    else if (complexity === 'complex') {
+        const onset = random(ONSETS.complex);
+        const nucleus = random(VOWELS);
+        const coda = random(CODAS);
+        root = onset + nucleus + coda;
+    }
+    else if (complexity === 'compound') {
+        const onset1 = random(ONSETS.domain_specific[domain] || ONSETS.simple);
+        const nucleus1 = random(VOWELS);
+        const coda1 = random(CODAS.filter(c => c !== ''));
+        
+        const onset2 = random(ONSETS.simple);
+        const nucleus2 = random(VOWELS);
+        const coda2 = random(CODAS);
+        
+        root = onset1 + nucleus1 + coda1 + onset2 + nucleus2 + coda2;
+    }
+    
+    document.getElementById('new-root-output').textContent = root;
+    document.getElementById('root-breakdown').innerHTML = `
+        <div class="breakdown-item">Domain: <span class="morpheme">${domain}</span></div>
+        <div class="breakdown-item">Structure: <span class="morpheme">${complexity}</span></div>
+        <div class="breakdown-item">Syllables: <span class="morpheme">${countSyllables(root)}</span></div>
+    `;
+    
+    log(`Generated: ${root} [${domain}, ${complexity}]`, 'success');
+    stats.generated++;
+    updateStats();
+    
+    // Auto-populate derivation input
+    document.getElementById('base-root').value = root;
+}
+
+function generateGhostPair() {
+    generateNewRoot();
+    const publicForm = document.getElementById('new-root-output').textContent;
+    const ghostForm = applyGhostShiftToWord(publicForm);
+    
+    document.getElementById('new-root-output').innerHTML = `
+        <div>Public: ${publicForm}</div>
+        <div class="output-ghost">Covert: ${ghostForm}</div>
+    `;
+    
+    document.getElementById('root-breakdown').innerHTML += `
+        <div class="breakdown-item">Ghost transformation applied</div>
+        <div class="breakdown-item">Public → Covert semantic shift</div>
+    `;
+    
+    log(`Ghost pair: ${publicForm} → ${ghostForm}`, 'success');
+}
+
+function countSyllables(word) {
+    return (word.match(/[aeiouòëïū]/g) || []).length;
+}
+
+// ============================================================================
+// DERIVATION FUNCTIONS
+// ============================================================================
+
+function derive(suffix) {
+    const root = document.getElementById('base-root').value.trim();
+    if (!root) {
+        log('Error: No root specified', 'error');
+        return;
+    }
+    
+    let derived = '';
+    let explanation = '';
+    
+    if (suffix === 'kwo-') {
+        derived = 'kwo' + root;
+        explanation = 'Privative: without/lacking ' + root;
+    } else {
+        derived = root + suffix;
+        explanation = getSuffixMeaning(suffix, root);
+    }
+    
+    document.getElementById('derived-output').textContent = derived;
+    document.getElementById('derived-breakdown').innerHTML = `
+        <div class="breakdown-item">Base: <span class="morpheme">${root}</span></div>
+        <div class="breakdown-item">Derivation: <span class="morpheme">${suffix}</span></div>
+        <div class="breakdown-item">Meaning: ${explanation}</div>
+    `;
+    
+    log(`Derived: ${root} + ${suffix} = ${derived}`, 'success');
+    stats.derived++;
+    updateStats();
+}
+
+function getSuffixMeaning(suffix, root) {
+    const meanings = {
+        'wo': `person who performs ${root}`,
+        'lë': `act/state of ${root}`,
+        'swe': `having quality of ${root}`,
+        'om': `to make/do ${root}`,
+        'ng': `in a ${root} manner`,
+        'ha': `instrument for ${root}`,
+        'hos': `small ${root}`,
+        'sep': `large ${root}`
+    };
+    return meanings[suffix] || 'derived form';
+}
+
+function applyGhostShift() {
+    const root = document.getElementById('base-root').value.trim();
+    if (!root) {
+        log('Error: No root specified', 'error');
+        return;
+    }
+    
+    const ghostForm = applyGhostShiftToWord(root);
+    
+    document.getElementById('derived-output').innerHTML = `
+        <div class="output-ghost">${ghostForm}</div>
+    `;
+    document.getElementById('derived-breakdown').innerHTML = `
+        <div class="breakdown-item">Public: <span class="morpheme">${root}</span></div>
+        <div class="breakdown-item">Covert: <span class="morpheme output-ghost">${ghostForm}</span></div>
+        <div class="breakdown-item">Semantic shift: standard → tactical/covert</div>
+    `;
+    
+    log(`Ghost shift: ${root} → ${ghostForm}`, 'success');
+    stats.derived++;
+    updateStats();
+}
+
+function applyGhostShiftToWord(word) {
+    return word.split('').map(char => GHOST_MAP[char] || char).join('');
+}
+
+function createCompound() {
+    const root1 = document.getElementById('compound-1').value.trim();
+    const root2 = document.getElementById('compound-2').value.trim();
+    
+    if (!root1 || !root2) {
+        log('Error: Both roots required for compound', 'error');
+        return;
+    }
+    
+    const compound = root1 + root2;
+    
+    document.getElementById('derived-output').textContent = compound;
+    document.getElementById('derived-breakdown').innerHTML = `
+        <div class="breakdown-item">Modifier: <span class="morpheme">${root1}</span></div>
+        <div class="breakdown-item">Head: <span class="morpheme">${root2}</span></div>
+        <div class="breakdown-item">Pattern: Right-headed compound</div>
+        <div class="breakdown-item">Meaning: ${root2} that is ${root1}</div>
+    `;
+    
+    log(`Compound: ${root1} + ${root2} = ${compound}`, 'success');
+    stats.compounds++;
+    updateStats();
+}
+
+// ============================================================================
+// UI HELPERS
+// ============================================================================
+
+function log(message, type = 'info') {
+    const logArea = document.getElementById('gen-log');
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type}`;
+    entry.textContent = `> ${message}`;
+    logArea.appendChild(entry);
+    logArea.scrollTop = logArea.scrollHeight;
+}
+
+function updateStats() {
+    document.getElementById('stat-generated').textContent = stats.generated;
+    document.getElementById('stat-derived').textContent = stats.derived;
+    document.getElementById('stat-compounds').textContent = stats.compounds;
+}
+
+// ============================================================================
+// INITIALIZATION
+// ============================================================================
+
+window.onload = function() {
+    // Generate example words
+    const examplesContainer = document.getElementById('examples');
+    const exampleDomains = ['body', 'tech', 'abstract', 'action'];
+    
+    exampleDomains.forEach(domain => {
+        const onset = random(ONSETS.domain_specific[domain]);
+        const nucleus = random(VOWELS);
+        const coda = random(CODAS);
+        const word = onset + nucleus + coda;
+        
+        const chip = document.createElement('div');
+        chip.className = 'word-chip';
+        chip.textContent = word;
+        chip.title = `${domain} example`;
+        chip.onclick = () => {
+            document.getElementById('base-root').value = word;
+            log(`Selected example: ${word}`, 'info');
+        };
+        examplesContainer.appendChild(chip);
+    });
+    
+    log('Word generator initialized', 'success');
+};
+</script>
+
+</body>
+</html>
