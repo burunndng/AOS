@@ -9,7 +9,8 @@ import { Practice, ModuleKey, AllPractice, AttachmentAssessmentSession } from '.
 import { practices, modules } from '../../constants.ts';
 
 
-import { Search, X as XIcon } from 'lucide-react';
+import WorldEngineIcon from '../visualizations/SacredGeometryIcons/WorldEngineIcon';
+import VoidEclipseIcon from '../visualizations/SacredGeometryIcons/VoidEclipseIcon';
 
 
 import PracticeInfoModal from '../modals/PracticeInfoModal.tsx';
@@ -228,7 +229,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
           </div>
 
           <div className="relative w-full md:w-80 group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent transition-colors" size={20} />
+            <WorldEngineIcon size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent transition-colors" color="currentColor" />
             <input
               type="text"
               placeholder="Filter practices..."
@@ -267,7 +268,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
                 onClick={() => { setSearchTerm(''); setFilterModule('all'); }}
                 className="text-sm text-accent hover:underline flex items-center gap-1.5 mx-auto"
               >
-                <XIcon size={14} /> Clear filters
+                <VoidEclipseIcon size={14} color="currentColor" /> Clear filters
               </button>
             )}
           </div>
