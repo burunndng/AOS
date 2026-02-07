@@ -451,16 +451,16 @@
       "type": "file"
     },
     {
+      "path": "components/wizards/SomaticGeneratorWizard.tsx",
+      "accessCount": 17,
+      "lastAccessed": 1770480216820,
+      "type": "file"
+    },
+    {
       "path": "",
       "accessCount": 16,
       "lastAccessed": 1770459258721,
       "type": "directory"
-    },
-    {
-      "path": "components/wizards/SomaticGeneratorWizard.tsx",
-      "accessCount": 15,
-      "lastAccessed": 1770479588094,
-      "type": "file"
     },
     {
       "path": "components/wizards/AdaptiveCycleWizard.tsx",
@@ -643,6 +643,12 @@
       "type": "directory"
     },
     {
+      "path": "package.json",
+      "accessCount": 2,
+      "lastAccessed": 1770479944535,
+      "type": "file"
+    },
+    {
       "path": "components/tabs/MindToolsTab.tsx",
       "accessCount": 1,
       "lastAccessed": 1770404410891,
@@ -682,12 +688,6 @@
       "path": "components/visualizations/InsightOuroborosVisualizer.tsx",
       "accessCount": 1,
       "lastAccessed": 1770414584665,
-      "type": "file"
-    },
-    {
-      "path": "package.json",
-      "accessCount": 1,
-      "lastAccessed": 1770420272194,
       "type": "file"
     },
     {
