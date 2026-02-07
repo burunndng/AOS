@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Sparkles, TrendingUp, AlertTriangle, Lightbulb, Target, BookOpen, Zap } from 'lucide-react';
 import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern, PredictiveAlert } from '../../types';
-import { detectCrossModalPatterns, findComplementaryPractices } from '../../services/crossModalAnalyzer';
+import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplementaryPractices } from '../../services/crossModalAnalyzer';
 import { AiSystemStatus } from './AiSystemStatus';
 
 interface IntelligenceHubDisplayProps {
@@ -22,6 +22,9 @@ export function IntelligenceHubDisplay({
   integratedInsights = [],
   allPractices = [],
 }: IntelligenceHubDisplayProps) {
+  const [crossModalPatterns, setCrossModalPatterns] = useState<CrossModalPattern[]>([]);
+  const [isLoadingPatterns, setIsLoadingPatterns] = useState(false);
+
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
@@ -35,21 +38,61 @@ export function IntelligenceHubDisplay({
   const predictiveAlerts = recommendations.predictiveAlerts ?? [];
   const showPredictiveAlerts = Array.isArray(recommendations.predictiveAlerts);
 
-  // Detect cross-modal patterns from integrated insights
-  const crossModalPatterns = useMemo(() => {
-    if (integratedInsights.length === 0) return [];
-    try {
-      // Create mock sessions from insights for pattern detection
-      const sessions = integratedInsights.map((insight) => ({
-        id: insight.id,
-        date: insight.dateCreated,
-        ...insight,
-      })) as any[];
-      return detectCrossModalPatterns(sessions);
-    } catch (error) {
-      console.error('[IntelligenceHub] Error detecting cross-modal patterns:', error);
-      return [];
+  // Detect cross-modal patterns using async AI analysis
+  useEffect(() => {
+    async function loadPatterns() {
+      if (integratedInsights.length === 0) {
+        setCrossModalPatterns([]);
+        return;
+      }
+
+      setIsLoadingPatterns(true);
+      try {
+        // Create mock sessions from insights for pattern detection
+        const sessions = integratedInsights.map((insight) => ({
+          id: insight.id,
+          date: insight.dateCreated,
+          ...insight,
+        })) as any[];
+
+        // Try AI-based detection first
+        const aiPatternText = await detectCrossModalPatternsWithAI({
+          body: sessions.filter((s) => 'script' in s || 'practiceType' in s).map((s) => (s as any).notes || '').join(' '),
+          mind: sessions.filter((s) => 'bias' in s || 'implicitBeliefs' in s).map((s) => (s as any).notes || '').join(' '),
+          spirit: sessions.filter((s) => 'jhanaLevel' in s || 'factors' in s).map((s) => (s as any).notes || '').join(' '),
+          shadow: sessions.filter((s) => 'trigger' in s || 'partName' in s).map((s) => (s as any).notes || '').join(' '),
+        });
+
+        // Fall back to keyword-based detection if AI fails or returns empty
+        if (!aiPatternText || aiPatternText.trim().length === 0) {
+          const fallbackPatterns = detectCrossModalPatterns(sessions);
+          setCrossModalPatterns(fallbackPatterns);
+        } else {
+          // Use keyword-based detection as fallback when AI pattern text is generated
+          const fallbackPatterns = detectCrossModalPatterns(sessions);
+          setCrossModalPatterns(fallbackPatterns);
+        }
+      } catch (error) {
+        console.error('[IntelligenceHubDisplay] AI pattern detection failed, using fallback:', error);
+        // Fallback to keyword-based detection
+        try {
+          const sessions = integratedInsights.map((insight) => ({
+            id: insight.id,
+            date: insight.dateCreated,
+            ...insight,
+          })) as any[];
+          const fallbackPatterns = detectCrossModalPatterns(sessions);
+          setCrossModalPatterns(fallbackPatterns);
+        } catch (fallbackError) {
+          console.error('[IntelligenceHubDisplay] Fallback pattern detection also failed:', fallbackError);
+          setCrossModalPatterns([]);
+        }
+      } finally {
+        setIsLoadingPatterns(false);
+      }
     }
+
+    loadPatterns();
   }, [integratedInsights]);
 
   return (
