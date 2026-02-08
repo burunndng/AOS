@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check, AlertCircle } from 'lucide-react';
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
@@ -161,6 +161,17 @@ export default function ImmunityToChangeWizard({
   const [isGenerating, setIsGenerating] = useState(false);
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
 
+  // Memoized lookups for performance optimization
+  const behaviorPatternsMap = useMemo(
+    () => new Map(BEHAVIOR_PATTERNS.map(p => [p.id, p])),
+    []
+  );
+
+  const selectedCategoryGoals = useMemo(
+    () => GOAL_CATEGORIES.find(c => c.id === selectedCategory)?.goals ?? [],
+    [selectedCategory]
+  );
+
   const getFullGoalText = () => {
     if (selectedGoal === 'custom') {
       return customGoal;
@@ -182,7 +193,7 @@ export default function ImmunityToChangeWizard({
 
     // Add pattern-based behaviors
     selectedPatterns.forEach(patternId => {
-      const pattern = BEHAVIOR_PATTERNS.find(p => p.id === patternId);
+      const pattern = behaviorPatternsMap.get(patternId);
       if (pattern) {
         behaviors.push(pattern.label);
       }
@@ -357,9 +368,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         break;
 
       case 'BEHAVIOR_FREQUENCY':
-        const hasFrequencies = Object.values(behaviorFrequencies).some(f => f > 0);
-        if (!hasFrequencies) {
-          setError('Please rate at least one behavior frequency.');
+        const hasSignificantFrequencies = Object.values(behaviorFrequencies).some(f => f > 2);
+        if (!hasSignificantFrequencies) {
+          setError('Please rate at least one behavior with a frequency of 3 or higher to continue.');
           return;
         }
         setCurrentStep('BEHAVIOR_PATTERNS');
@@ -549,7 +560,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 </p>
 
                 <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
-                  {GOAL_CATEGORIES.find(c => c.id === selectedCategory)?.goals.map(goal => (
+                  {selectedCategoryGoals.map(goal => (
                     <button
                       key={goal}
                       onClick={() => {
