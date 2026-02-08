@@ -3,6 +3,7 @@ import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbu
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface ImmunityToChangeWizardProps {
   onClose: () => void;
@@ -34,76 +35,120 @@ interface AIRevealedData {
 
 const STORAGE_KEY = 'aura-immunity-to-change-sessions';
 
-// Goal categories with common examples
+// Goal categories with rigorous, academically-framed examples
 const GOAL_CATEGORIES = [
   {
     id: 'relationships',
-    label: 'Relationships & Communication',
-    icon: '💬',
+    label: 'Relational Systems & Communication',
+    iconName: 'PulseMatrix',
     goals: [
-      'Set clearer boundaries',
-      'Speak up more in conversations',
-      'Express my needs directly',
-      'Be more vulnerable with others',
-      'Reduce people-pleasing',
+      'Establish and maintain relational boundaries with greater consistency',
+      'Increase authentic self-expression in interpersonal contexts',
+      'Articulate genuine needs and preferences in relationships',
+      'Develop greater psychological vulnerability and authentic presence',
+      'Reduce compensatory people-pleasing behavioral patterns',
     ]
   },
   {
     id: 'work',
-    label: 'Work & Performance',
-    icon: '💼',
+    label: 'Organizational & Professional Development',
+    iconName: 'Algorithm',
     goals: [
-      'Delegate tasks more effectively',
-      'Take on more leadership',
-      'Ask for help when needed',
-      'Stop overworking',
-      'Speak up in meetings',
+      'Distribute task authority and delegation more strategically',
+      'Assume expanded leadership roles and decision-making responsibilities',
+      'Request instrumental support and collaborative resources',
+      'Establish boundaries around work intensity and productivity expectations',
+      'Increase voice and perspective contribution in professional settings',
     ]
   },
   {
     id: 'habits',
-    label: 'Health & Habits',
-    icon: '🏃',
+    label: 'Embodied Practices & Health Integration',
+    iconName: 'AscensionFlame',
     goals: [
-      'Exercise consistently (3+ times/week)',
-      'Eat healthier meals',
-      'Get 7-8 hours of sleep',
-      'Reduce screen time',
-      'Practice meditation daily',
+      'Establish consistent physical practice routines (3+ sessions weekly)',
+      'Optimize nutritional patterns and dietary consistency',
+      'Achieve adequate restorative sleep (7-8 hours nightly)',
+      'Reduce screen-mediated stimulation and attentional fragmentation',
+      'Develop sustained contemplative or somatic practice',
     ]
   },
   {
     id: 'growth',
-    label: 'Personal Growth',
-    icon: '🌱',
+    label: 'Developmental Expansion & Self-Authorship',
+    iconName: 'TransformativeArc',
     goals: [
-      'Try new things outside comfort zone',
-      'Process emotions instead of avoiding',
-      'Stop perfectionism',
-      'Take more risks',
-      'Accept criticism constructively',
+      'Engage with novel experiences beyond established comfort zones',
+      'Develop greater capacity for emotional processing and integration',
+      'Transcend perfectionist cognitive patterns and associated paralysis',
+      'Increase willingness to assume uncertainty and appropriate risk',
+      'Cultivate constructive receptivity to critical feedback and perspective',
     ]
   }
 ];
 
-// Common behavior patterns that undermine goals
+// Rigorous behavioral frequency questionnaire framed in Kegan/Lahey terms
+const BEHAVIOR_FREQUENCY_QUESTIONS = [
+  {
+    id: 'avoidance',
+    question: 'To what extent do you avoid or remove yourself from situations where this change would need to be enacted?',
+    descriptor: 'Situational avoidance'
+  },
+  {
+    id: 'rationalization',
+    question: 'How frequently do you generate compelling rationales or justifications for why this change cannot be made?',
+    descriptor: 'Cognitive rationalization'
+  },
+  {
+    id: 'delay',
+    question: 'How often do you postpone, delay, or continuously reschedule engagement with this improvement goal?',
+    descriptor: 'Temporal postponement'
+  },
+  {
+    id: 'distraction',
+    question: 'To what degree do you redirect your attention and energy toward seemingly more urgent or important activities?',
+    descriptor: 'Attentional redirection'
+  },
+  {
+    id: 'contradiction',
+    question: 'How frequently do you take actions that directly contradict your stated improvement goal?',
+    descriptor: 'Behavioral contradiction'
+  },
+  {
+    id: 'performance',
+    question: 'How often do you engage surface-level efforts that create an appearance of progress while maintaining the status quo?',
+    descriptor: 'Performative action'
+  },
+  {
+    id: 'externalize',
+    question: 'To what extent do you attribute barriers to this change to external circumstances beyond your agency?',
+    descriptor: 'Externalized causation'
+  },
+  {
+    id: 'invalidation',
+    question: 'How frequently do you intellectually dispute or invalidate the value of this improvement goal?',
+    descriptor: 'Cognitive invalidation'
+  },
+];
+
+// Common behavior patterns that undermine goals - academically framed
 const BEHAVIOR_PATTERNS = [
-  { id: 'avoidance', label: 'I avoid the situation entirely', icon: '🚪' },
-  { id: 'delay', label: 'I delay or procrastinate', icon: '⏰' },
-  { id: 'distraction', label: 'I distract myself with other tasks', icon: '📱' },
-  { id: 'rationalize', label: 'I rationalize why I can\'t do it', icon: '🤔' },
-  { id: 'perfectionism', label: 'I wait for perfect conditions', icon: '✨' },
-  { id: 'busy', label: 'I stay too busy to act', icon: '🏃' },
-  { id: 'undermine', label: 'I sabotage my own progress', icon: '💥' },
-  { id: 'forget', label: 'I "forget" or deprioritize it', icon: '🤷' },
+  { id: 'avoidance', label: 'Systematic avoidance of change-relevant contexts', iconName: 'VoidEclipse' },
+  { id: 'delay', label: 'Chronic postponement and temporal displacement', iconName: 'Chronolith' },
+  { id: 'distraction', label: 'Attentional redirection toward competing demands', iconName: 'FocusAperture' },
+  { id: 'rationalize', label: 'Constructive rationalization and cognitive justification', iconName: 'Algorithm' },
+  { id: 'perfectionism', label: 'Perfectionist paralysis and conditional readiness', iconName: 'Crucible' },
+  { id: 'busy', label: 'Excessive commitments and strategic overload', iconName: 'PulseMatrix' },
+  { id: 'undermine', label: 'Self-sabotage and unconscious contradictory action', iconName: 'ParadoxGate' },
+  { id: 'forget', label: 'Deprioritization and strategic amnesia', iconName: 'EngramArchive' },
 ];
 
 const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
   const steps: { label: string; value: WizardStep }[] = [
     { label: 'Intro', value: 'INTRODUCTION' },
-    { label: 'Goal', value: 'GOAL_CATEGORY' },
-    { label: 'Details', value: 'GOAL_DETAILS' },
-    { label: 'Frequency', value: 'BEHAVIOR_FREQUENCY' },
+    { label: 'Domain', value: 'GOAL_CATEGORY' },
+    { label: 'Goal', value: 'GOAL_DETAILS' },
+    { label: 'Behaviors', value: 'BEHAVIOR_FREQUENCY' },
     { label: 'Patterns', value: 'BEHAVIOR_PATTERNS' },
     { label: 'Reveal', value: 'REVELATION' },
     { label: 'Complete', value: 'COMPLETE' },
@@ -185,9 +230,12 @@ export default function ImmunityToChangeWizard({
     const behaviors: string[] = [];
 
     // Add frequency-based behaviors
-    Object.entries(behaviorFrequencies).forEach(([behavior, frequency]) => {
+    Object.entries(behaviorFrequencies).forEach(([behaviorId, frequency]) => {
       if (frequency > 2) {
-        behaviors.push(`I ${behavior} (frequency: ${frequency}/5)`);
+        const question = BEHAVIOR_FREQUENCY_QUESTIONS.find(q => q.id === behaviorId);
+        if (question) {
+          behaviors.push(`${question.descriptor} (intensity: ${frequency}/5)`);
+        }
       }
     });
 
@@ -309,32 +357,33 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
   };
 
   const exportToMarkdown = () => {
-    const markdown = `# Immunity to Change Map
+    const markdown = `# Immunity to Change Analysis
 
 **Date**: ${new Date().toLocaleDateString()}
 
-## Column 1: Improvement Goal
+## Column 1: Articulated Improvement Goal
 ${getFullGoalText()}
 
-## Column 2: What I'm Doing/Not Doing Instead (Behaviors)
+## Column 2: Observable Behavioral Patterns & Contradictions
 ${getBehaviorDescriptions().map((b, i) => `${i + 1}. ${b}`).join('\n')}
 
 ## Column 3: Hidden Competing Commitments
 ${hiddenCommitments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
 
-## Column 4: Big Assumptions
+## Column 4: Underlying Big Assumptions
 ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
 ---
 
-*Based on Robert Kegan & Lisa Lahey's "Immunity to Change" framework*
+*Framework: Robert Kegan & Lisa Lahey's "Immunity to Change" Model*
+*Purpose: Revealing the unconscious dynamics that maintain homeostasis and resist developmental change*
 `;
 
     const blob = new Blob([markdown], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `immunity-to-change-map-${Date.now()}.md`;
+    a.download = `immunity-to-change-analysis-${Date.now()}.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -349,7 +398,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
       case 'GOAL_CATEGORY':
         if (!selectedCategory) {
-          setError('Please select a goal category.');
+          setError('Please select a developmental domain.');
           return;
         }
         setCurrentStep('GOAL_DETAILS');
@@ -357,11 +406,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
       case 'GOAL_DETAILS':
         if (!selectedGoal) {
-          setError('Please select or enter a goal.');
+          setError('Please select or specify your improvement goal.');
           return;
         }
         if (selectedGoal === 'custom' && !customGoal.trim()) {
-          setError('Please describe your custom goal.');
+          setError('Please articulate your improvement goal.');
           return;
         }
         setCurrentStep('BEHAVIOR_FREQUENCY');
@@ -370,7 +419,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
       case 'BEHAVIOR_FREQUENCY':
         const hasSignificantFrequencies = Object.values(behaviorFrequencies).some(f => f > 2);
         if (!hasSignificantFrequencies) {
-          setError('Please rate at least one behavior with a frequency of 3 or higher to continue.');
+          setError('Please rate at least one behavioral pattern with intensity of 3 or higher.');
           return;
         }
         setCurrentStep('BEHAVIOR_PATTERNS');
@@ -378,7 +427,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
       case 'BEHAVIOR_PATTERNS':
         if (selectedPatterns.length === 0 && !customBehavior.trim()) {
-          setError('Please select at least one behavior pattern or describe your own.');
+          setError('Please identify at least one behavioral pattern or specify your own.');
           return;
         }
         await revealHiddenCommitmentsAndAssumptions();
@@ -436,7 +485,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             Immunity to Change
           </h1>
           <p className="text-xs sm:text-sm text-cyan-100/70 mt-1 sm:mt-2 font-sans">
-            Uncover hidden commitments blocking change
+            Kegan & Lahey framework for revealing hidden competing commitments
           </p>
         </div>
 
@@ -452,37 +501,37 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             <div className="space-y-6 max-w-4xl mx-auto">
               <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border border-cyan-500/30 rounded-xl p-6 sm:p-8">
                 <h2 className="text-xl sm:text-2xl font-bold text-cyan-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                  Why We Resist Change
+                  The Architecture of Immunity to Change
                 </h2>
                 <p className="text-slate-300 leading-relaxed mb-4 text-sm sm:text-base">
-                  Most change efforts fail not from lack of motivation, but from hidden competing commitments. Your "immune system" protects you from change that feels threatening.
+                  Persistent, contradictory behavioral patterns often reflect not a lack of commitment or willpower, but rather hidden competing commitments—unconscious allegiances that protect us from perceived threats while simultaneously preventing desired development.
                 </p>
                 <p className="text-slate-300 leading-relaxed mb-6 text-sm sm:text-base">
-                  This four-column process reveals what's actually blocking your progress and enables genuine transformation.
+                  This assessment reveals the four-column structure that illuminates the psychological homeostasis maintaining your current state, enabling genuine transformation through conscious engagement with your system's deeper logic.
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
                   <div className="bg-neutral-900/60 border border-cyan-500/20 rounded-lg p-3 sm:p-4 text-center">
-                    <div className="text-cyan-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 1</div>
-                    <div className="text-slate-300 text-xs">Improvement Goal</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you want</div>
+                    <div className="text-cyan-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">I. Goal</div>
+                    <div className="text-slate-300 text-xs">Stated improvement</div>
+                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you aspire to</div>
                   </div>
                   <div className="bg-neutral-900/60 border border-orange-500/20 rounded-lg p-3 sm:p-4 text-center">
-                    <div className="text-orange-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 2</div>
-                    <div className="text-slate-300 text-xs">Behaviors</div>
+                    <div className="text-orange-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">II. Behaviors</div>
+                    <div className="text-slate-300 text-xs">Contradictory patterns</div>
                     <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you do instead</div>
                   </div>
                   <div className="bg-neutral-900/60 border border-purple-500/20 rounded-lg p-3 sm:p-4 text-center relative">
                     <Lock size={14} className="absolute top-2 right-2 text-purple-400 opacity-50" />
-                    <div className="text-purple-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 3</div>
-                    <div className="text-slate-300 text-xs">Hidden Commitments</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">AI reveals these</div>
+                    <div className="text-purple-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">III. Commitments</div>
+                    <div className="text-slate-300 text-xs">Hidden allegiances</div>
+                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">Unconscious protection</div>
                   </div>
                   <div className="bg-neutral-900/60 border border-pink-500/20 rounded-lg p-3 sm:p-4 text-center relative">
                     <Lock size={14} className="absolute top-2 right-2 text-pink-400 opacity-50" />
-                    <div className="text-pink-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">Column 4</div>
-                    <div className="text-slate-300 text-xs">Big Assumptions</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">AI challenges these</div>
+                    <div className="text-pink-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">IV. Assumptions</div>
+                    <div className="text-slate-300 text-xs">Deep beliefs</div>
+                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What makes it necessary</div>
                   </div>
                 </div>
 
@@ -490,7 +539,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   <div className="flex items-start gap-3">
                     <Lightbulb size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
                     <div className="text-xs sm:text-sm text-slate-300">
-                      <strong className="text-cyan-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control" → Big Assumption: "If I don't do it, it won't be done right"
+                      <strong className="text-cyan-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
                     </div>
                   </div>
                 </div>
@@ -507,11 +556,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-cyan-300 font-bold text-sm">1</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Choose Your Focus Area
+                    Select Developmental Domain
                   </h2>
                 </div>
                 <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  What area of life are you trying to change?
+                  Which life domain contains the improvement goal you want to explore?
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -529,11 +578,13 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="text-2xl sm:text-3xl">{category.icon}</span>
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 text-cyan-400/70">
+                          {React.createElement(getIconComponent(category.iconName) || 'div', { size: 32 })}
+                        </div>
                         <h3 className="font-bold text-slate-100 text-sm sm:text-base">{category.label}</h3>
                       </div>
                       <p className="text-xs text-slate-400">
-                        {category.goals.length} common goals
+                        {category.goals.length} domains
                       </p>
                     </button>
                   ))}
@@ -551,12 +602,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-cyan-300 font-bold text-sm">1</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Select Your Goal
+                    Specify Your Goal
                   </h2>
                 </div>
 
                 <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  What specific change do you want to make?
+                  Select the specific improvement you seek, or articulate your own developmental aim.
                 </p>
 
                 <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
@@ -585,20 +636,20 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                         : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-cyan-500/50'
                     }`}
                   >
-                    ✏️ Write my own goal...
+                    ✎ Articulate a custom goal...
                   </button>
                 </div>
 
                 {selectedGoal === 'custom' && (
                   <div className="mb-4 sm:mb-6">
                     <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
-                      Describe your goal (keep it brief):
+                      Specify your improvement goal:
                     </label>
                     <input
                       type="text"
                       value={customGoal}
                       onChange={(e) => setCustomGoal(e.target.value)}
-                      placeholder="e.g., Stop overthinking decisions"
+                      placeholder="e.g., Increase epistemic humility in decision-making"
                       className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={100}
                     />
@@ -608,13 +659,13 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 {selectedGoal && selectedGoal !== 'custom' && (
                   <div>
                     <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
-                      Any specific context? (optional)
+                      Contextual specification (optional):
                     </label>
                     <input
                       type="text"
                       value={goalClarification}
                       onChange={(e) => setGoalClarification(e.target.value)}
-                      placeholder="e.g., especially with my manager"
+                      placeholder="e.g., specifically within professional hierarchies"
                       className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={80}
                     />
@@ -633,38 +684,32 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-orange-300 font-bold text-sm">2</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    How Often Do You...
+                    Behavioral Frequency Assessment
                   </h2>
                 </div>
 
                 <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  Rate how frequently these behaviors occur (0 = never, 5 = constantly):
+                  For each dimension below, rate the frequency/intensity on a 0-5 scale, where 0 = never/not present and 5 = constantly/pervasive.
                 </p>
 
                 <div className="space-y-4 sm:space-y-6">
-                  {[
-                    'avoid or delay taking action',
-                    'rationalize why I can\'t do it',
-                    'tell myself I\'ll do it later',
-                    'make excuses to myself or others',
-                    'start but don\'t follow through',
-                  ].map((behavior, index) => (
-                    <div key={index} className="bg-neutral-900/60 rounded-lg p-3 sm:p-4">
-                      <label className="block text-slate-200 text-xs sm:text-sm mb-2 sm:mb-3 font-medium">
-                        {behavior}
+                  {BEHAVIOR_FREQUENCY_QUESTIONS.map((question, index) => (
+                    <div key={index} className="bg-neutral-900/60 rounded-lg p-3 sm:p-4 border border-slate-800">
+                      <label className="block text-slate-200 text-xs sm:text-sm mb-2 sm:mb-3 font-medium leading-snug">
+                        {question.question}
                       </label>
                       <div className="flex items-center gap-2 sm:gap-4">
-                        <span className="text-slate-500 text-xs">Never</span>
+                        <span className="text-slate-500 text-xs whitespace-nowrap">0: Not present</span>
                         <div className="flex-1 flex gap-1 sm:gap-2">
                           {[0, 1, 2, 3, 4, 5].map(value => (
                             <button
                               key={value}
                               onClick={() => setBehaviorFrequencies(prev => ({
                                 ...prev,
-                                [behavior]: value
+                                [question.id]: value
                               }))}
                               className={`flex-1 h-8 sm:h-10 rounded-lg border-2 transition-all text-xs sm:text-sm font-bold ${
-                                behaviorFrequencies[behavior] === value
+                                behaviorFrequencies[question.id] === value
                                   ? 'bg-orange-500 border-orange-400 text-white scale-110'
                                   : 'bg-neutral-800 border-slate-700 text-slate-400 hover:border-orange-500/50'
                               }`}
@@ -673,7 +718,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                             </button>
                           ))}
                         </div>
-                        <span className="text-slate-500 text-xs">Always</span>
+                        <span className="text-slate-500 text-xs whitespace-nowrap">5: Pervasive</span>
                       </div>
                     </div>
                   ))}
@@ -683,7 +728,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   <div className="flex items-start gap-2 sm:gap-3">
                     <AlertCircle size={16} className="text-orange-400 flex-shrink-0 mt-1" />
                     <p className="text-xs sm:text-sm text-slate-300">
-                      Be honest—higher ratings help reveal stronger competing commitments.
+                      Precise honesty in this assessment enables more penetrating revelation of your system's underlying logic and commitments.
                     </p>
                   </div>
                 </div>
@@ -700,12 +745,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-orange-300 font-bold text-sm">2</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Your Behavior Patterns
+                    Behavioral Pattern Identification
                   </h2>
                 </div>
 
                 <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  Select all patterns that resonate with you:
+                  Select all patterns that characterize your defensive engagement with this change process:
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
@@ -720,7 +765,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }`}
                     >
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <span className="text-xl sm:text-2xl">{pattern.icon}</span>
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 text-orange-400/70 flex-shrink-0">
+                          {React.createElement(getIconComponent(pattern.iconName) || 'div', { size: 24 })}
+                        </div>
                         <span className={`text-xs sm:text-sm ${
                           selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
                         }`}>
@@ -734,15 +781,15 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   ))}
                 </div>
 
-                <div className="bg-neutral-900/60 rounded-lg p-3 sm:p-4">
+                <div className="bg-neutral-900/60 rounded-lg p-3 sm:p-4 border border-slate-800">
                   <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
-                    Other behaviors you notice (optional):
+                    Additional patterns you observe (optional):
                   </label>
                   <input
                     type="text"
                     value={customBehavior}
                     onChange={(e) => setCustomBehavior(e.target.value)}
-                    placeholder="e.g., I always find something 'more urgent' to do"
+                    placeholder="e.g., Strategic reframing of threats to maintain psychological safety"
                     className="w-full px-3 sm:px-4 py-2 bg-neutral-800 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                     maxLength={120}
                   />
@@ -757,8 +804,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               {isGenerating ? (
                 <div className="text-center py-12 sm:py-16">
                   <div className="inline-block animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-4 border-cyan-500 border-t-transparent mb-4"></div>
-                  <p className="text-slate-300 text-base sm:text-lg">Revealing your immunity to change...</p>
-                  <p className="text-slate-500 text-xs sm:text-sm mt-2">Analyzing patterns with AI</p>
+                  <p className="text-slate-300 text-base sm:text-lg">Analyzing psychological homeostasis patterns...</p>
+                  <p className="text-slate-500 text-xs sm:text-sm mt-2">Revealing hidden competing commitments</p>
                 </div>
               ) : (
                 <>
@@ -767,7 +814,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 sm:p-6">
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-cyan-300 font-bold text-xs sm:text-sm">1</span>
+                          <span className="text-cyan-300 font-bold text-xs sm:text-sm">I</span>
                         </div>
                         <h3 className="text-sm sm:text-lg font-bold text-cyan-100">Improvement Goal</h3>
                       </div>
@@ -777,9 +824,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg p-4 sm:p-6">
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-orange-300 font-bold text-xs sm:text-sm">2</span>
+                          <span className="text-orange-300 font-bold text-xs sm:text-sm">II</span>
                         </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-orange-100">Behaviors</h3>
+                        <h3 className="text-sm sm:text-lg font-bold text-orange-100">Behavioral Patterns</h3>
                       </div>
                       <ul className="text-slate-300 text-xs sm:text-sm space-y-1">
                         {getBehaviorDescriptions().slice(0, 5).map((b, i) => (
@@ -803,11 +850,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <div className="bg-purple-900/20 border-2 border-purple-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right">
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-purple-300 font-bold text-xs sm:text-sm">3</span>
+                          <span className="text-purple-300 font-bold text-xs sm:text-sm">III</span>
                         </div>
                         <h3 className="text-sm sm:text-lg font-bold text-purple-100">Hidden Competing Commitments</h3>
                       </div>
-                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">What you're unconsciously committed to that blocks change:</p>
+                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">Unconscious allegiances protecting the current system:</p>
                       <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
                         {hiddenCommitments.map((c, i) => (
                           <li key={i} className="bg-purple-500/10 border border-purple-500/30 rounded p-2 sm:p-3">
@@ -820,11 +867,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <div className="bg-pink-900/20 border-2 border-pink-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-pink-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-pink-300 font-bold text-xs sm:text-sm">4</span>
+                          <span className="text-pink-300 font-bold text-xs sm:text-sm">IV</span>
                         </div>
                         <h3 className="text-sm sm:text-lg font-bold text-pink-100">Big Assumptions</h3>
                       </div>
-                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">The beliefs that make the competing commitments feel necessary:</p>
+                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">Foundational beliefs that make competing commitments feel necessary:</p>
                       <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
                         {bigAssumptions.map((a, i) => (
                           <li key={i} className="bg-pink-500/10 border border-pink-500/30 rounded p-2 sm:p-3">
@@ -840,10 +887,10 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       <Lightbulb size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
                       <div className="text-xs sm:text-sm text-slate-300 space-y-2">
                         <p>
-                          <strong className="text-cyan-300">Next Steps:</strong> Test these assumptions through small experiments. Ask yourself: "What would happen if this assumption weren't true?"
+                          <strong className="text-cyan-300">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
                         </p>
                         <p className="text-slate-400 text-xs">
-                          Recommended reading: "Immunity to Change" by Robert Kegan & Lisa Lahey
+                          <strong>Reference:</strong> Kegan, R., & Lahey, L. L. (2009). Immunity to Change: How to Overcome It and Unlock Potential in Yourself and Your Organization. Harvard Business School Press.
                         </p>
                       </div>
                     </div>
@@ -855,7 +902,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       className="px-3 sm:px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
                     >
                       <Download size={16} />
-                      Export Map
+                      Export Analysis
                     </button>
                   </div>
                 </>
@@ -870,14 +917,14 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <Check size={32} className="text-cyan-400 sm:w-10 sm:h-10" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                Immunity Revealed!
+                System Revealed
               </h2>
               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-                Your Immunity to Change map has been saved. You now have visibility into the hidden dynamics that have been blocking your progress.
+                Your Immunity to Change analysis has been saved. You now possess explicit visibility into the psychological homeostasis that maintains your current equilibrium—the foundation for genuine developmental transformation.
               </p>
               <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 sm:p-6">
                 <p className="text-slate-300 text-xs sm:text-sm">
-                  <strong className="text-cyan-300">Remember:</strong> The goal isn't to eliminate your competing commitments—they're protecting something important. The goal is to test your big assumptions and find ways to honor both commitments.
+                  <strong className="text-cyan-300">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
                 </p>
               </div>
             </div>
