@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 // FIX: Add file extension to import path.
-import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern } from '../../types.ts';
+import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern, ActiveTab } from '../../types.ts';
 import { Sparkles, CheckCircle, Lightbulb, ArrowRight, Clock, Target, AlertTriangle, TrendingUp, RefreshCw, Zap } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
@@ -26,6 +26,7 @@ interface RecommendationsTabProps {
   allPractices: AllPractice[];
   addToStack: (practice: AllPractice) => void;
   personalizationSummary?: PersonalizationSummary | null;
+  setActiveTab?: (tab: ActiveTab) => void;
 }
 
 export default function RecommendationsTab({
@@ -41,7 +42,8 @@ export default function RecommendationsTab({
   integratedInsights,
   allPractices,
   addToStack,
-  personalizationSummary
+  personalizationSummary,
+  setActiveTab
 }: RecommendationsTabProps) {
   const { addToast } = useToast();
   /**
@@ -90,6 +92,9 @@ export default function RecommendationsTab({
   const handleAddPracticeToStack = (practice: AllPractice) => {
     addToStack(practice);
     addToast(`${practice.name} added to your stack`, 'success');
+    if (setActiveTab) {
+      setActiveTab('browse');
+    }
   };
 
   return (
