@@ -56,3 +56,10 @@
 {"t":0,"agent":"ad17bad","agent_type":"executor","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"ad17bad","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":392514}
 {"t":0,"agent":"a63d4e6","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a63d4e6","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":2201434}
+{"t":0,"agent":"ac2fe25","agent_type":"executor-low","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ae52e4d","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ae52e4d","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:ecomode"}
+{"t":0,"agent":"ae52e4d","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":762498}
+{"t":0,"agent":"a195190","agent_type":"unknown","event":"agent_stop","success":true}
