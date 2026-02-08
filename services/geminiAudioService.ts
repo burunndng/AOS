@@ -1,6 +1,6 @@
 // services/geminiAudioService.ts
-// Gemini 2.5 Flash TTS service for text-to-speech synthesis
-// Uses Google's Gemini API with audio output modality
+// Gemini 2.5 Flash audio synthesis service for text-to-speech
+// Uses Google's Gemini API with audio response modality
 
 interface GeminiVoiceConfig {
   voiceName?: string; // One of 30 prebuilt voices (default: "Kore")
@@ -44,7 +44,7 @@ interface GeminiAudioResponse {
 }
 
 /**
- * Generate audio using Gemini 2.5 Flash TTS API
+ * Generate audio using Gemini 2.5 Flash with audio response modality
  * @param text The text to synthesize
  * @param voiceConfig Optional voice configuration (voiceName)
  * @returns ArrayBuffer containing the PCM audio data (24kHz, mono)
@@ -87,8 +87,8 @@ export async function generateAudioWithGemini(
     }
   };
 
-  // Model: gemini-2.5-flash-preview-tts (TTS-specific model)
-  const model = 'gemini-2.5-flash-preview-tts';
+  // Model: gemini-2.5-flash with audio response modality
+  const model = 'gemini-2.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   try {
@@ -103,8 +103,8 @@ export async function generateAudioWithGemini(
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(
-        `Gemini TTS API request failed: ${response.status} ${response.statusText}. ${
-          errorData.error?.message || 'Check that VITE_GEMINI_API_KEY is valid and TTS API is enabled.'
+        `Gemini audio synthesis request failed: ${response.status} ${response.statusText}. ${
+          errorData.error?.message || 'Check that VITE_GEMINI_API_KEY is valid and audio output is enabled.'
         }`
       );
     }
@@ -112,7 +112,7 @@ export async function generateAudioWithGemini(
     const data: GeminiAudioResponse = await response.json();
 
     if (data.error) {
-      throw new Error(`Gemini TTS API error: ${data.error.message}`);
+      throw new Error(`Gemini audio synthesis error: ${data.error.message}`);
     }
 
     // Extract audio from response (PCM audio at 24kHz, mono)
@@ -121,7 +121,7 @@ export async function generateAudioWithGemini(
     )?.inlineData?.data;
 
     if (!audioData) {
-      throw new Error('No audio data returned from Gemini TTS API. The response may not contain audio output.');
+      throw new Error('No audio data returned from Gemini audio synthesis. The response may not contain audio output.');
     }
 
     // Decode base64 to ArrayBuffer
@@ -139,7 +139,7 @@ export async function generateAudioWithGemini(
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error('Failed to generate audio with Gemini TTS. Please check your API key and try again.');
+    throw new Error('Failed to synthesize audio with Gemini. Please check your API key and try again.');
   }
 }
 
