@@ -107,6 +107,11 @@ export interface GeminiLiveConfig {
 }
 
 /**
+ * Model identifier for Gemini Live API
+ */
+const GEMINI_LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
+
+/**
  * Audio configuration constants
  * Gemini Live API requirements:
  * - Input: 16-bit PCM, 16kHz, mono
@@ -147,8 +152,6 @@ export class GeminiLiveClient {
       throw new Error('VITE_GEMINI_API_KEY not set. Add it to your environment variables.');
     }
 
-    // Model: gemini-2.5-flash-native-audio-preview-12-2025
-    const model = 'gemini-2.5-flash-native-audio-preview-12-2025';
     const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;
 
     return new Promise((resolve, reject) => {
@@ -163,7 +166,7 @@ export class GeminiLiveClient {
 
         this.ws.onmessage = (event) => {
           this.handleMessage(event.data);
-          if (this.isSetupComplete && !resolve.prototype) {
+          if (this.isSetupComplete) {
             resolve();
           }
         };
@@ -200,7 +203,7 @@ export class GeminiLiveClient {
   private sendSetup(): void {
     const setupMessage: LiveSetupMessage = {
       setup: {
-        model: 'models/gemini-2.5-flash-native-audio-preview-12-2025',
+        model: `models/${GEMINI_LIVE_MODEL}`,
         generationConfig: {
           responseModalities: ['AUDIO'],
           speechConfig: {
