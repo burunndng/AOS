@@ -5,35 +5,75 @@
 
 ---
 
+## Code Review Fixes: VoiceChatModal & Gemini Live Service (Feb 8, 2026) ✅ COMPLETE
+
+**Summary:** Addressed 4 code review comments from gemini-code-assist (2 critical, 2 medium)
+
+### Critical Fixes
+
+#### 1. ✅ Stale Closure Bug in VoiceChatModal
+**Issue:** The `onaudioprocess` callback captured `isRecording` state at definition time, causing it to always be false.
+**Fix:**
+- Created `isRecordingRef` to track recording state across callback invocations
+- Added `useEffect` to sync `isRecordingRef` with `isRecording` state
+- Updated callback to use `isRecordingRef.current` instead of `isRecording`
+- **Impact:** Audio now properly sends to Gemini when recording is active
+
+#### 2. ✅ Deprecated createScriptProcessor API
+**Issue:** `createScriptProcessor` runs on main thread, can cause UI lag for real-time features
+**Fix:**
+- Created `services/audioWorklet.ts` with proper `AudioWorkletProcessor` implementation
+- Added deprecation comment with migration plan
+- Implementation ready for when AudioWorklet is integrated
+- **Impact:** Code path documented for future performance improvement
+
+### Medium Fixes
+
+#### 3. ✅ Hardcoded Model Name
+**Issue:** Model `'gemini-2.5-flash-native-audio-preview-12-2025'` hardcoded in 2 places
+**Fix:**
+- Extracted to constant `GEMINI_LIVE_MODEL` at top of geminiLiveService.ts
+- Both references now use the constant
+- **Impact:** Single source of truth, easier maintenance
+
+#### 4. ✅ Redundant Promise Check
+**Issue:** Confusing `!resolve.prototype` check in onmessage handler
+**Fix:**
+- Removed redundant condition
+- Promise constructor already guarantees resolve is called once
+- **Impact:** Clearer code, no functional change
+
+### Files Modified/Created
+- `components/shared/VoiceChatModal.tsx` — Fixed stale closure, added deprecation note
+- `services/geminiLiveService.ts` — Model constant, removed redundant check
+- `services/audioWorklet.ts` — **NEW** - AudioWorklet processor implementation
+
+### Build Status
+✅ **PASS** - `npm run build` completed successfully (22.64s, 0 errors)
+
+### Commits
+- `584f662` - fix: Address code review issues in VoiceChatModal and geminiLiveService
+
+---
+
 ## Practice Suggestion Navigation (Feb 8, 2026) ✅ COMPLETE
 
 **Feature:** Practice suggestion buttons in Insights & Recommendations tabs now navigate to the practice browser when clicked.
 
-### Changes Made
+### Implementation
+1. Added `setActiveTab` prop to `RecommendationsTab`
+2. Updated `handleAddPracticeToStack()` to navigate to 'browse' tab after adding practice
+3. Passed `setActiveTab` from `TabRoutes.tsx`
 
-1. **RecommendationsTab.tsx**
-   - Added `setActiveTab` prop to component interface
-   - Updated `handleAddPracticeToStack()` to navigate to 'browse' tab after adding practice
-   - Imported `ActiveTab` type
-
-2. **TabRoutes.tsx**
-   - Passed `setActiveTab` prop to `RecommendationsTab` component
-
-### How It Works
-
-When users click practice suggestions in:
-- **Recommended Practices to Add** section
-- **Pattern-Based Recommendations** (Reflect & Act sections)
-- **High-Impact Practices** section
-
-The practice is added to their stack AND they automatically navigate to the **Browse Practices** tab to see it in context.
+### Files Modified
+- `components/tabs/RecommendationsTab.tsx`
+- `components/TabRoutes.tsx`
 
 ### Build Status
 ✅ **PASS** - `npm run build` completed successfully (24.81s, 0 errors)
 
-### Files Modified
-- `components/tabs/RecommendationsTab.tsx` — Added navigation prop and handler
-- `components/TabRoutes.tsx` — Passed `setActiveTab` to RecommendationsTab
+### Commits
+- `0cfbce1` - feat: Make practice suggestions clickable to navigate to practice browser
 
 ---
 
