@@ -1,7 +1,44 @@
 # Project Status Update
 
-**Date:** February 7, 2026 (Insight Feedback Loop + AI-Powered Cross-Modal Analysis + PR Review Fixes)
-**Latest Focus:** Critical PR review fixes — AI result handling, wizard insights wiring, Python validation
+**Date:** February 8, 2026 (Practice Navigation + Insights/Recommendations Enhancement)
+**Latest Focus:** UX improvement — practice suggestion buttons now navigate to practice browser
+
+---
+
+## Practice Suggestion Navigation (Feb 8, 2026) ✅ COMPLETE
+
+**Feature:** Practice suggestion buttons in Insights & Recommendations tabs now navigate to the practice browser when clicked.
+
+### Changes Made
+
+1. **RecommendationsTab.tsx**
+   - Added `setActiveTab` prop to component interface
+   - Updated `handleAddPracticeToStack()` to navigate to 'browse' tab after adding practice
+   - Imported `ActiveTab` type
+
+2. **TabRoutes.tsx**
+   - Passed `setActiveTab` prop to `RecommendationsTab` component
+
+### How It Works
+
+When users click practice suggestions in:
+- **Recommended Practices to Add** section
+- **Pattern-Based Recommendations** (Reflect & Act sections)
+- **High-Impact Practices** section
+
+The practice is added to their stack AND they automatically navigate to the **Browse Practices** tab to see it in context.
+
+### Build Status
+✅ **PASS** - `npm run build` completed successfully (24.81s, 0 errors)
+
+### Files Modified
+- `components/tabs/RecommendationsTab.tsx` — Added navigation prop and handler
+- `components/TabRoutes.tsx` — Passed `setActiveTab` to RecommendationsTab
+
+---
+
+**Previous Date:** February 7, 2026 (Insight Feedback Loop + AI-Powered Cross-Modal Analysis + PR Review Fixes)
+**Previous Focus:** Critical PR review fixes — AI result handling, wizard insights wiring, Python validation
 
 ---
 

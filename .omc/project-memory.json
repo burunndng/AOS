@@ -410,8 +410,8 @@
     },
     {
       "path": "types.ts",
-      "accessCount": 45,
-      "lastAccessed": 1770483101209,
+      "accessCount": 47,
+      "lastAccessed": 1770485717373,
       "type": "file"
     },
     {
@@ -427,16 +427,16 @@
       "type": "file"
     },
     {
+      "path": "",
+      "accessCount": 22,
+      "lastAccessed": 1770486142725,
+      "type": "directory"
+    },
+    {
       "path": "components/wizards/PerspectiveShifterWizard.tsx",
       "accessCount": 20,
       "lastAccessed": 1770410909977,
       "type": "file"
-    },
-    {
-      "path": "",
-      "accessCount": 20,
-      "lastAccessed": 1770483051142,
-      "type": "directory"
     },
     {
       "path": "components/wizards/SchemaDetectiveWizard.tsx",
@@ -607,6 +607,12 @@
       "type": "file"
     },
     {
+      "path": "package.json",
+      "accessCount": 4,
+      "lastAccessed": 1770485691242,
+      "type": "file"
+    },
+    {
       "path": "components/wizards/ShadowJournalingWizard.tsx",
       "accessCount": 3,
       "lastAccessed": 1770414574862,
@@ -641,12 +647,6 @@
       "accessCount": 2,
       "lastAccessed": 1770477666856,
       "type": "directory"
-    },
-    {
-      "path": "package.json",
-      "accessCount": 2,
-      "lastAccessed": 1770479944535,
-      "type": "file"
     },
     {
       "path": "components/tabs/MindToolsTab.tsx",
