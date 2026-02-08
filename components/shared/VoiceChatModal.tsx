@@ -37,7 +37,13 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioQueueRef = useRef<AudioBuffer[]>([]);
   const isPlayingRef = useRef(false);
+  const isRecordingRef = useRef(false);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
+
+  // Keep isRecordingRef in sync with isRecording state
+  useEffect(() => {
+    isRecordingRef.current = isRecording;
+  }, [isRecording]);
 
   // Scroll to bottom when transcript updates
   useEffect(() => {
@@ -82,11 +88,15 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
       source.connect(analyser);
 
       // Create processor for audio streaming
+      // NOTE: createScriptProcessor is deprecated. Consider migrating to AudioWorklet for better performance.
+      // AudioWorklet runs in a separate thread and won't block the UI thread.
+      // Migration plan: Create audioWorklet.ts processor and use audioContext.audioWorklet.addModule()
       const processor = audioContextRef.current.createScriptProcessor(4096, 1, 1);
       processorRef.current = processor;
 
       processor.onaudioprocess = (event) => {
-        if (!isRecording || !clientRef.current?.isReady()) return;
+        // Use ref to avoid stale closure - captures current isRecording state
+        if (!isRecordingRef.current || !clientRef.current?.isReady()) return;
 
         const inputData = event.inputBuffer.getChannelData(0);
 
@@ -116,7 +126,7 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
       console.error('[VoiceChat] Error starting recording:', err);
       setError('Failed to access microphone. Please check permissions.');
     }
-  }, [initAudioContext, isRecording]);
+  }, [initAudioContext]);
 
   // Stop microphone recording
   const stopRecording = useCallback(() => {
