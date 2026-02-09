@@ -12,10 +12,7 @@ interface ShadowToolsTabProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (linkedInsightId?: string) => void;
   onStartShadowJournal: () => void;
-  onStartPsychedelicPrep: () => void;
-  onResumePsychedelicPrep: (linkedInsightId?: string) => void;
-  onStartPsychedelicIntegration: () => void;
-  onResumePsychedelicIntegration: (linkedInsightId?: string) => void;
+  onOpenPsychedelicHub: () => void;
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
@@ -137,10 +134,7 @@ export default function ShadowToolsTab({
   onStartMemoryRecon,
   onResumeMemoryRecon,
   onStartShadowJournal,
-  onStartPsychedelicPrep,
-  onResumePsychedelicPrep,
-  onStartPsychedelicIntegration,
-  onResumePsychedelicIntegration,
+  onOpenPsychedelicHub,
   setActiveWizard,
   sessionHistory321,
   sessionHistoryIFS,
@@ -210,26 +204,50 @@ export default function ShadowToolsTab({
             draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
             ariaLabel="Memory Reconsolidation tool"
           />
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('Merkaba') || 'div', { size: 28, className: 'text-yellow-400' })}
-            title="Psychedelic Prep"
-            description="Prepare for a psychedelic experience with intention-setting, safety planning, and readiness assessment."
-            onStart={() => onStartPsychedelicPrep()}
-            onResume={(linkedInsightId) => onResumePsychedelicPrep(linkedInsightId)}
-            hasDraft={!!draftPsychedelicJourney}
-            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
-            ariaLabel="Psychedelic Prep tool"
-          />
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-amber-300' })}
-            title="Psychedelic Integration"
-            description="Process and integrate insights from a psychedelic experience with narrative reflection and meaning-making."
-            onStart={() => onStartPsychedelicIntegration()}
-            onResume={(linkedInsightId) => onResumePsychedelicIntegration(linkedInsightId)}
-            hasDraft={!!draftPsychedelicJourney}
-            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
-            ariaLabel="Psychedelic Integration tool"
-          />
+          {/* Psychedelic Journeys - Unified Entry Point */}
+          <div
+            onClick={onOpenPsychedelicHub}
+            className="group relative bg-gradient-to-br from-cyan-950/40 to-teal-950/40 border-2 border-cyan-500/40 hover:border-cyan-400/60 rounded-lg p-6 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10 cursor-pointer lg:col-span-2"
+            role="button"
+            aria-label="Open Psychedelic Journeys hub"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenPsychedelicHub();
+              }
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-teal-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <div className="flex gap-2">
+                  {React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 28, className: 'text-cyan-400' })}
+                  {React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 28, className: 'text-teal-400' })}
+                </div>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-100">Psychedelic Journeys</h2>
+                {draftPsychedelicJourney && (
+                  <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold border border-cyan-500/30">
+                    In Progress
+                  </span>
+                )}
+              </div>
+              <p className="text-slate-300 mb-5 flex-grow">
+                Comprehensive support for psychedelic experiences: preparation with intention-setting and safety planning,
+                plus integration with narrative processing and meaning-making.
+              </p>
+              <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  {React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 16, className: 'text-cyan-400' })}
+                  <span className="text-slate-400">Preparation</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 16, className: 'text-teal-400' })}
+                  <span className="text-slate-400">Integration</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-2" role="region" aria-label="AXIS AI Prompt Generator tool">
             <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

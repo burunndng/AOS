@@ -1165,7 +1165,7 @@ export async function analyzeKeganStage(responses: KeganResponse[], priorContext
         `Domain: ${r.domain}\nResponse: ${r.response}`
       ).join('\n\n---\n\n');
 
-      const prompt = `You are a developmental psychologist trained in Robert Kegan's constructive-developmental theory. Analyze these responses from a self-assessment based on Kegan's framework.
+      let prompt = `You are a developmental psychologist trained in Robert Kegan's constructive-developmental theory. Analyze these responses from a self-assessment based on Kegan's framework.
 
 # Kegan's Framework Overview
 
