@@ -1223,9 +1223,6 @@ export default function PsychedelicJourneyWizard({
       totalSteps={8}
       accentColor="cyan"
       onClose={onClose}
-      error={error}
-      isLoading={isLoading}
-      renderContent={renderStep}
       onBack={handleBack}
       onNext={handleNext}
       showBackButton={phase !== 'substance-context'}
@@ -1236,6 +1233,8 @@ export default function PsychedelicJourneyWizard({
             ? 'Close & Resume Later'
             : 'Next'
       }
-    />
+    >
+      {renderStep()}
+    </WizardFrame>
   );
 }
