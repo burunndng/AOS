@@ -57,6 +57,9 @@ export type IconName =
   // Synthesis & Entanglement Icons (AI Emergence, Quantum Connection)
   | 'NeuralConvergence'
   | 'QuantumEntanglement'
+  // Psychedelic & Sacred Emergence Icons (Master Craft Edition)
+  | 'Merkaba'
+  | 'SeedOfLife'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
