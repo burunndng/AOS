@@ -1709,8 +1709,19 @@ export interface PsychedelicJourneySession {
   followUpDate?: string;  // ISO string
   completedAt?: string;  // ISO string
 
+  // ===== CHAT CONVERSATION (Optional Final Step) =====
+  chatMessages?: PsychedelicChatMessage[];  // Conversation history
+  chatSkipped?: boolean;  // User chose to skip chat
+
   // Safety tracking
   crisisLevel?: CrisisLevel;
+}
+
+export interface PsychedelicChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;  // ISO string
 }
 
 // ============================================================================
