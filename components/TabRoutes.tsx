@@ -90,6 +90,8 @@ interface TabRoutesProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (id: string) => void;
   onStartShadowJournal: () => void;
+  onStartPsychedelicJourney: () => void;
+  onResumePsychedelicJourney: (id: string) => void;
   onViewShadowSession: (session: any) => void;
   history321: any[];
   historyIFS: any[];
@@ -98,6 +100,7 @@ interface TabRoutesProps {
   draft321: any;
   draftIFS: any;
   draftMemoryRecon: any;
+  draftPsychedelicJourney: any;
   setDraft321: (session: any) => void;
   setDraftIFS: (session: any) => void;
   partsLibrary: any[];
@@ -230,7 +233,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     case 'mind-tools':
       return <MindToolsTab setActiveWizard={setActiveWizardAndLink} attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined} onCompleteAttachmentAssessment={handleSaveAttachmentAssessment} addToStack={addToStack} practiceStack={practiceStack} userId={userId} />;
     case 'shadow-tools':
-      return <ShadowToolsTab onStart321={onStart321} onResume321={onResume321} onStartIFS={onStartIFS} onResumeIFS={onResumeIFS} onStartMemoryRecon={onStartMemoryRecon} onResumeMemoryRecon={onResumeMemoryRecon} onStartShadowJournal={onStartShadowJournal} onViewShadowSession={onViewShadowSession} setActiveWizard={setActiveWizardAndLink} sessionHistory321={history321} sessionHistoryIFS={historyIFS} memoryReconHistory={memoryReconHistory} shadowSessionHistory={shadowSessionHistory} draft321Session={draft321} draftIFSSession={draftIFS} draftMemoryRecon={draftMemoryRecon} setDraft321Session={setDraft321} setDraftIFS={setDraftIFS} partsLibrary={partsLibrary} markInsightAsAddressed={markInsightAsAddressed} onOpenEnergyWorkGuide={openEnergyWorkGuide} />;
+      return <ShadowToolsTab onStart321={onStart321} onResume321={onResume321} onStartIFS={onStartIFS} onResumeIFS={onResumeIFS} onStartMemoryRecon={onStartMemoryRecon} onResumeMemoryRecon={onResumeMemoryRecon} onStartShadowJournal={onStartShadowJournal} onStartPsychedelicJourney={onStartPsychedelicJourney} onResumePsychedelicJourney={onResumePsychedelicJourney} onViewShadowSession={onViewShadowSession} setActiveWizard={setActiveWizardAndLink} sessionHistory321={history321} sessionHistoryIFS={historyIFS} memoryReconHistory={memoryReconHistory} shadowSessionHistory={shadowSessionHistory} draft321Session={draft321} draftIFSSession={draftIFS} draftMemoryRecon={draftMemoryRecon} draftPsychedelicJourney={draftPsychedelicJourney} setDraft321Session={setDraft321} setDraftIFS={setDraftIFS} partsLibrary={partsLibrary} markInsightAsAddressed={markInsightAsAddressed} onOpenEnergyWorkGuide={openEnergyWorkGuide} />;
     case 'body-tools':
       return <BodyToolsTab setActiveWizard={setActiveWizardAndLink} integralBodyPlans={integralBodyPlans} workoutPrograms={workoutPrograms} planHistory={planHistory} onLogPlanFeedback={logPlanFeedback} getPlanProgress={getPlanProgress} onUpdatePlanStatus={updatePlanStatus} />;
     case 'spirit-tools':

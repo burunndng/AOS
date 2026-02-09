@@ -47,7 +47,8 @@ interface InsightGenerationInput {
     | 'Schema Detective'
     | 'Bioenergetics'
     | 'Meditation Finder'
-    | 'Decision Wizard';
+    | 'Decision Wizard'
+    | 'Psychedelic Journey';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
