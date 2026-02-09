@@ -60,6 +60,17 @@ export type IconName =
   // Psychedelic & Sacred Emergence Icons (Master Craft Edition)
   | 'Merkaba'
   | 'SeedOfLife'
+  // Universal & Esoteric Icons (Future Library Reserve)
+  | 'OuroborosGate'
+  | 'CrystalLattice'
+  | 'AstralCompass'
+  // The Luminous Triad (Genesis, Integration, Infinite Descent)
+  | 'VesicaSacra'
+  | 'EnsoTriunity'
+  // The Embodied Triad (Resonance, Connection, Grounding)
+  | 'ResonanceField'
+  | 'DyadBridge'
+  | 'SomaticPillar'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
@@ -118,7 +129,7 @@ export const mindTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'attachment-assessment',
     module: 'mind',
-    iconName: 'SynapseNetwork'
+    iconName: 'DyadBridge'
   },
   {
     id: 'kegan-stage',
@@ -178,7 +189,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'schema-reflection',
     module: 'mind',
-    iconName: 'Algorithm'
+    iconName: 'CrystalLattice'
   },
   {
     id: 'bias-finder',
@@ -193,7 +204,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'biasfinder',
     module: 'mind',
-    iconName: 'Algorithm'
+    iconName: 'CipherWeave'
   },
   {
     id: 'cobis',
@@ -208,7 +219,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'cobis',
     module: 'mind',
-    iconName: 'SynapseNetwork'
+    iconName: 'NeuralConvergence'
   },
   {
     id: 'perspective-shifter',
@@ -283,7 +294,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'eight-zones',
     module: 'mind',
-    iconName: 'WorldEngine'
+    iconName: 'HyperTesseract'
   },
   {
     id: 'adaptive-cycle',
@@ -335,7 +346,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'ifs',
     module: 'shadow',
-    iconName: 'UmbraFragment'
+    iconName: 'QuantumEntanglement'
   },
   {
     id: 'memory-recon',
@@ -350,7 +361,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'memory-recon',
     module: 'shadow',
-    iconName: 'VoidEclipse'
+    iconName: 'EchoSphere'
   },
   {
     id: 'shadow-journaling',
@@ -365,7 +376,7 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'shadow-journaling',
     module: 'shadow',
-    iconName: 'VoidEclipse'
+    iconName: 'VoidBloom'
   },
   {
     id: 'axis',
@@ -395,7 +406,7 @@ export const shadowTools: Tool[] = [
     depth: 'Transformative Work',
     wizardId: 'psychedelic-prep',
     module: 'shadow',
-    iconName: 'LuminousVortex'
+    iconName: 'VesicaSacra'
   },
   {
     id: 'psychedelic-integration',
@@ -410,7 +421,7 @@ export const shadowTools: Tool[] = [
     depth: 'Transformative Work',
     wizardId: 'psychedelic-integration',
     module: 'shadow',
-    iconName: 'LuminousVortex'
+    iconName: 'EnsoTriunity'
   }
 ];
 
@@ -462,7 +473,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'somatic-practice',
     module: 'body',
-    iconName: 'SenseMandala'
+    iconName: 'SomaticPillar'
   },
   {
     id: 'bioenergetics',
@@ -477,7 +488,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'bioenergetics',
     module: 'body',
-    iconName: 'PulseMatrix'
+    iconName: 'ResonanceField'
   }
 ];
 
@@ -499,7 +510,7 @@ export const spiritTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'meditation-finder',
     module: 'spirit',
-    iconName: 'InfiniteBridge'
+    iconName: 'AstralCompass'
   },
   {
     id: 'big-mind',
@@ -514,7 +525,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'big-mind',
     module: 'spirit',
-    iconName: 'InfiniteBridge'
+    iconName: 'OuroborosGate'
   },
   {
     id: 'jhana-guide',
@@ -529,7 +540,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'jhana-guide',
     module: 'spirit',
-    iconName: 'AscensionFlame'
+    iconName: 'SeedOfLife'
   },
   {
     id: 'consciousness-graph',
@@ -544,7 +555,7 @@ export const spiritTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'consciousness-graph',
     module: 'spirit',
-    iconName: 'AscensionFlame'
+    iconName: 'OrbitEclipse'
   },
   {
     id: 'insight-map',
@@ -559,7 +570,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'insight-map',
     module: 'spirit',
-    iconName: 'InfiniteBridge'
+    iconName: 'OuroborosKey'
   }
 ];
 
