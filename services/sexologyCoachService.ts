@@ -70,7 +70,7 @@ export async function callScarlettVex(
       openRouterMessages,
       undefined,
       {
-        model: 'grok-4.1-fast',
+        model: 'x-ai/grok-4.1-fast',
         maxTokens: 200,
         temperature: 0.75,
       }
