@@ -78,6 +78,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     setDraftMeditation: () => {},
     draftDecision: null,
     setDraftDecision: () => {},
+    draftPsychedelicJourney: null,
+    setDraftPsychedelicJourney: () => {},
   },
   // History arrays (empty)
   history: {
@@ -139,6 +141,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     setContextAIHistory: () => {},
     decisionWizardHistory: [],
     setDecisionWizardHistory: () => {},
+    psychedelicJourneyHistory: [],
+    setPsychedelicJourneyHistory: () => {},
   },
   // Handlers (no-ops)
   handlers: {
@@ -168,6 +172,7 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     handleImmunityToChangeSubmit: async () => {},
     handleContextAISubmit: async () => {},
     handleSaveDecisionSession: async () => {},
+    handleSavePsychedelicJourneySession: async () => {},
   },
 } as any;
 
