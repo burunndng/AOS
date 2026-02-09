@@ -24,11 +24,13 @@ import {
   analyzeNarrative,
   synthesizeIntegration,
 } from '../../services/aiService';
+import { PsychedelicChatStep } from './PsychedelicChatStep';
 import type {
   PsychedelicJourneySession,
   PsychedelicJourneySubstance,
   IntegratedInsight,
   CrisisLevel,
+  PsychedelicChatMessage,
 } from '../../types';
 
 interface PsychedelicJourneyWizardProps {
@@ -48,26 +50,29 @@ type WizardPhase =
   | 'welcome-back'
   | 'narrative'
   | 'meaning-insights'
-  | 'integration';
+  | 'integration'
+  | 'chat';
 
-// Relative step numbers for prep mode (steps 1-4)
+// Relative step numbers for prep mode (steps 1-5)
 const PREP_PHASE_TO_STEP: Record<WizardPhase, number> = {
   'substance-context': 1,
   'set': 2,
   'setting-intentions': 3,
   'ready': 4,
+  'chat': 5,
   'welcome-back': 0, // Not used in prep
   'narrative': 0,
   'meaning-insights': 0,
   'integration': 0,
 };
 
-// Relative step numbers for integration mode (steps 1-4)
+// Relative step numbers for integration mode (steps 1-5)
 const INTEGRATION_PHASE_TO_STEP: Record<WizardPhase, number> = {
   'welcome-back': 1,
   'narrative': 2,
   'meaning-insights': 3,
   'integration': 4,
+  'chat': 5,
   'substance-context': 0, // Not used in integration
   'set': 0,
   'setting-intentions': 0,
@@ -266,7 +271,7 @@ export default function PsychedelicJourneyWizard({
     return 'substance-context'; // Start at prep
   };
 
-  const totalSteps = 4; // Each path has 4 steps
+  const totalSteps = 5; // Each path has 5 steps
 
   const [phase, setPhase] = useState<WizardPhase>(getInitialPhase());
   const [isLoading, setIsLoading] = useState(false);
@@ -360,6 +365,7 @@ export default function PsychedelicJourneyWizard({
           status: 'prepared',
           prepCompletedAt: new Date().toISOString(),
         }));
+        setPhase('chat');
         break;
 
       case 'welcome-back':
@@ -398,115 +404,104 @@ export default function PsychedelicJourneyWizard({
         break;
 
       case 'integration':
-        setIsLoading(true);
-        try {
-          const result = await synthesizeIntegration(session);
-          const completedSession: PsychedelicJourneySession = {
-            id: session.id || `psychedelic-${Date.now()}`,
-            date: session.date || new Date().toISOString(),
-            status: 'complete',
-            substance: session.substance as PsychedelicJourneySubstance,
-            substanceOther: session.substanceOther,
-            dosageDescription: session.dosageDescription,
-            plannedDate: session.plannedDate,
-            previousExperience: session.previousExperience,
-            currentEmotions: session.currentEmotions || [],
-            mindState: session.mindState || '',
-            bodyState: session.bodyState,
-            concerns: session.concerns || '',
-            aiReflection: session.aiReflection,
-            environment: session.environment || '',
-            companions: session.companions,
-            companionDetails: session.companionDetails,
-            safetyChecklist: session.safetyChecklist || {},
-            rawIntention: session.rawIntention || '',
-            refinedIntention: session.refinedIntention,
-            useRefinedIntention: session.useRefinedIntention,
-            sessionGuideGenerated: true,
-            prepCompletedAt: session.prepCompletedAt,
-            integrationStartedAt: new Date().toISOString(),
-            daysSinceSession: session.daysSinceSession,
-            currentPostEmotions: session.currentPostEmotions,
-            overallTone: session.overallTone,
-            narrative: session.narrative,
-            keyMoments: session.keyMoments,
-            emotionsExperienced: session.emotionsExperienced,
-            peakDescription: session.peakDescription,
-            challengingMoments: session.challengingMoments,
-            aiThemes: session.aiThemes,
-            quadrantMapping: session.quadrantMapping,
-            connectionToIntention: session.connectionToIntention,
-            userInsights: session.userInsights,
-            practices: result.practices,
-            concreteSteps: session.concreteSteps,
-            aiSynthesis: result.synthesis,
-            suggestedFollowUpWizards: result.suggestedWizards,
-            followUpDate: session.followUpDate,
-            completedAt: new Date().toISOString(),
-            crisisLevel,
-          };
-
-          onSave(completedSession);
-
-          if (insightContext?.id && markInsightAsAddressed) {
-            markInsightAsAddressed(
-              insightContext.id,
-              'Psychedelic Journey',
-              completedSession.id
-            );
-          }
-        } catch (err) {
-          console.error('Error synthesizing integration:', err);
-          const completedSession: PsychedelicJourneySession = {
-            id: session.id || `psychedelic-${Date.now()}`,
-            date: session.date || new Date().toISOString(),
-            status: 'complete',
-            substance: session.substance as PsychedelicJourneySubstance,
-            substanceOther: session.substanceOther,
-            dosageDescription: session.dosageDescription,
-            plannedDate: session.plannedDate,
-            previousExperience: session.previousExperience,
-            currentEmotions: session.currentEmotions || [],
-            mindState: session.mindState || '',
-            bodyState: session.bodyState,
-            concerns: session.concerns || '',
-            aiReflection: session.aiReflection,
-            environment: session.environment || '',
-            companions: session.companions,
-            companionDetails: session.companionDetails,
-            safetyChecklist: session.safetyChecklist || {},
-            rawIntention: session.rawIntention || '',
-            refinedIntention: session.refinedIntention,
-            useRefinedIntention: session.useRefinedIntention,
-            sessionGuideGenerated: true,
-            prepCompletedAt: session.prepCompletedAt,
-            integrationStartedAt: new Date().toISOString(),
-            daysSinceSession: session.daysSinceSession,
-            currentPostEmotions: session.currentPostEmotions,
-            overallTone: session.overallTone,
-            narrative: session.narrative,
-            keyMoments: session.keyMoments,
-            emotionsExperienced: session.emotionsExperienced,
-            peakDescription: session.peakDescription,
-            challengingMoments: session.challengingMoments,
-            aiThemes: session.aiThemes,
-            quadrantMapping: session.quadrantMapping,
-            connectionToIntention: session.connectionToIntention,
-            userInsights: session.userInsights,
-            practices: [],
-            concreteSteps: session.concreteSteps,
-            aiSynthesis: 'Your journey revealed meaningful patterns worth continued exploration.',
-            suggestedFollowUpWizards: [],
-            followUpDate: session.followUpDate,
-            completedAt: new Date().toISOString(),
-            crisisLevel,
-          };
-
-          onSave(completedSession);
-        } finally {
-          setIsLoading(false);
-        }
+        setPhase('chat');
         break;
+
+      case 'chat':
+        // This case is handled by handleChatFinish, not handleNext
+        break;
+    }
+  };
+
+  const handleChatFinish = async (messages: PsychedelicChatMessage[], skipped: boolean) => {
+    const effectiveMode = mode || 'prep';
+
+    if (effectiveMode === 'integration') {
+      // Integration mode - run synthesis then save
+      setIsLoading(true);
+      try {
+        const result = await synthesizeIntegration(session);
+        const completedSession: PsychedelicJourneySession = {
+          id: session.id || `psychedelic-${Date.now()}`,
+          date: session.date || new Date().toISOString(),
+          status: 'complete',
+          substance: session.substance as PsychedelicJourneySubstance,
+          substanceOther: session.substanceOther,
+          dosageDescription: session.dosageDescription,
+          plannedDate: session.plannedDate,
+          previousExperience: session.previousExperience,
+          currentEmotions: session.currentEmotions || [],
+          mindState: session.mindState || '',
+          bodyState: session.bodyState,
+          concerns: session.concerns || '',
+          aiReflection: session.aiReflection,
+          environment: session.environment || '',
+          companions: session.companions,
+          companionDetails: session.companionDetails,
+          safetyChecklist: session.safetyChecklist || {},
+          rawIntention: session.rawIntention || '',
+          refinedIntention: session.refinedIntention,
+          useRefinedIntention: session.useRefinedIntention,
+          sessionGuideGenerated: false,
+          prepCompletedAt: session.prepCompletedAt,
+          integrationStartedAt: session.integrationStartedAt || new Date().toISOString(),
+          daysSinceSession: session.daysSinceSession,
+          currentPostEmotions: session.currentPostEmotions,
+          overallTone: session.overallTone,
+          narrative: session.narrative,
+          keyMoments: session.keyMoments,
+          emotionsExperienced: session.emotionsExperienced,
+          peakDescription: session.peakDescription,
+          challengingMoments: session.challengingMoments,
+          aiThemes: result.themes || session.aiThemes,
+          quadrantMapping: result.quadrantMapping || session.quadrantMapping,
+          connectionToIntention: result.connectionToIntention || session.connectionToIntention,
+          userInsights: session.userInsights,
+          practices: result.practices || [],
+          concreteSteps: result.concreteSteps || session.concreteSteps,
+          aiSynthesis: result.synthesis || '',
+          suggestedFollowUpWizards: result.suggestedWizards || [],
+          followUpDate: session.followUpDate,
+          completedAt: new Date().toISOString(),
+          chatMessages: messages,
+          chatSkipped: skipped,
+          crisisLevel: session.crisisLevel || crisisLevel || 'none',
+        };
+        onSave(completedSession);
+        if (insightContext?.id && markInsightAsAddressed) {
+          markInsightAsAddressed(insightContext.id, 'Psychedelic Journey', completedSession.id);
+        }
+      } catch (err) {
+        console.error('Error synthesizing:', err);
+        // Save without synthesis on error
+        onSave({
+          ...session,
+          id: session.id || `psychedelic-${Date.now()}`,
+          date: session.date || new Date().toISOString(),
+          status: 'complete',
+          substance: session.substance as PsychedelicJourneySubstance,
+          completedAt: new Date().toISOString(),
+          chatMessages: messages,
+          chatSkipped: skipped,
+          aiSynthesis: 'Your journey revealed meaningful patterns worth continued exploration.',
+          practices: [],
+          suggestedFollowUpWizards: [],
+          crisisLevel: session.crisisLevel || crisisLevel || 'none',
+        } as PsychedelicJourneySession);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      // Prep mode - save as prepared
+      onSave({
+        ...session,
+        id: session.id || `psychedelic-${Date.now()}`,
+        date: session.date || new Date().toISOString(),
+        status: 'prepared',
+        prepCompletedAt: session.prepCompletedAt || new Date().toISOString(),
+        chatMessages: messages,
+        chatSkipped: skipped,
+      } as PsychedelicJourneySession);
     }
   };
 
@@ -520,6 +515,14 @@ export default function PsychedelicJourneyWizard({
         break;
       case 'ready':
         setPhase('setting-intentions');
+        break;
+      case 'chat':
+        // Back from chat goes to the last wizard step
+        if (mode === 'integration') {
+          setPhase('integration');
+        } else {
+          setPhase('ready');
+        }
         break;
       case 'welcome-back':
         onClose();
@@ -1223,11 +1226,27 @@ export default function PsychedelicJourneyWizard({
                   <strong>You're ready to complete your journey!</strong>
                 </p>
                 <p className="text-emerald-300">
-                  Click "Finish" to save your session and generate integration insights.
+                  Click "Next" to continue to the chat step.
                 </p>
               </div>
             )}
           </div>
+        );
+
+      case 'chat':
+        return (
+          <PsychedelicChatStep
+            session={session}
+            mode={mode || 'prep'}
+            onFinish={handleChatFinish}
+            onBack={() => {
+              if (mode === 'integration') {
+                setPhase('integration');
+              } else {
+                setPhase('ready');
+              }
+            }}
+          />
         );
 
       default:
@@ -1246,10 +1265,10 @@ export default function PsychedelicJourneyWizard({
       onNext={handleNext}
       showBackButton={phase !== 'substance-context'}
       nextButtonText={
-        phase === 'integration'
-          ? 'Finish'
-          : phase === 'ready'
-            ? 'Close & Resume Later'
+        phase === 'chat'
+          ? null // PsychedelicChatStep handles its own buttons
+          : phase === 'integration' || phase === 'ready'
+            ? 'Next'
             : 'Next'
       }
     >
