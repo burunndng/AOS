@@ -65,6 +65,11 @@ export const iconComponentMap: Record<IconName, any> = {
   Merkaba: SacredIcons.MerkabaIcon,
   SeedOfLife: SacredIcons.SeedOfLifeIcon,
 
+  // === UNIVERSAL & ESOTERIC ICONS (SET 11) ===
+  OuroborosGate: SacredIcons.OuroborosGateIcon,
+  CrystalLattice: SacredIcons.CrystalLatticeIcon,
+  AstralCompass: SacredIcons.AstralCompassIcon,
+
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
   // transition from old Lucide names to the new Sacred names.
