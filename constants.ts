@@ -60,6 +60,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Export Data',     // Data export tool
     'Forum Thread',    // Social sharing tool
     'Meditation Finder', // Quick reference/recommender
+    'Sexology Coach',  // Private sexual health coaching (no insights)
   ] as const,
 
   /**
