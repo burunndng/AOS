@@ -564,7 +564,7 @@ export default function PsychedelicJourneyWizard({
                     substance: e.target.value as PsychedelicJourneySubstance,
                   }))
                 }
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
               >
                 {SUBSTANCE_OPTIONS.map(sub => (
                   <option key={sub} value={sub}>
@@ -586,7 +586,7 @@ export default function PsychedelicJourneyWizard({
                     setSession(prev => ({ ...prev, substanceOther: e.target.value }))
                   }
                   placeholder="e.g., Ibogaine, ketamine-assisted therapy"
-                  className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                  className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
                 />
               </div>
             )}
@@ -600,7 +600,7 @@ export default function PsychedelicJourneyWizard({
                   setSession(prev => ({ ...prev, dosageDescription: e.target.value }))
                 }
                 placeholder="e.g., 3g dried, 1 tab, 75mg"
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
               />
             </div>
 
@@ -617,7 +617,7 @@ export default function PsychedelicJourneyWizard({
                     plannedDate: e.target.value ? new Date(e.target.value).toISOString() : '',
                   }))
                 }
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
               />
             </div>
 
@@ -679,7 +679,7 @@ export default function PsychedelicJourneyWizard({
                     }}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm rounded min-h-[32px] sm:min-h-[36px] flex items-center justify-center transition-colors ${
                       session.currentEmotions?.includes(emotion)
-                        ? 'bg-cyan-600 text-white'
+                        ? 'bg-purple-600 text-white'
                         : 'bg-slate-800 text-slate-300 border border-slate-700'
                     }`}
                   >
@@ -697,7 +697,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.mindState || ''}
                 onChange={e => setSession(prev => ({ ...prev, mindState: e.target.value }))}
                 placeholder="My mind feels..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px] sm:min-h-[100px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px] sm:min-h-[100px]"
               />
             </div>
 
@@ -709,7 +709,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.bodyState || ''}
                 onChange={e => setSession(prev => ({ ...prev, bodyState: e.target.value }))}
                 placeholder="My body feels..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
             </div>
 
@@ -721,7 +721,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.concerns || ''}
                 onChange={e => setSession(prev => ({ ...prev, concerns: e.target.value }))}
                 placeholder="I'm worried about..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
             </div>
 
@@ -745,7 +745,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.environment || ''}
                 onChange={e => setSession(prev => ({ ...prev, environment: e.target.value }))}
                 placeholder="I'll be in... (location, lighting, music, atmosphere)"
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
             </div>
 
@@ -782,7 +782,7 @@ export default function PsychedelicJourneyWizard({
                     setSession(prev => ({ ...prev, companionDetails: e.target.value }))
                   }
                   placeholder="e.g., trained guide, experienced friend, therapist"
-                  className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                  className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
                 />
               </div>
             )}
@@ -822,10 +822,10 @@ export default function PsychedelicJourneyWizard({
                 value={session.rawIntention || ''}
                 onChange={e => setSession(prev => ({ ...prev, rawIntention: e.target.value }))}
                 placeholder="My intention is to..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
               {session.aiReflection && (
-                <div className="mt-2 p-2 sm:p-3 bg-slate-800 border border-cyan-500 rounded text-xs sm:text-sm">
+                <div className="mt-2 p-2 sm:p-3 bg-stone-800 border border-purple-500 rounded text-xs sm:text-sm">
                   <p className="font-semibold mb-1">Reflection on your state:</p>
                   <p className="text-slate-300">{session.aiReflection}</p>
                 </div>
@@ -844,7 +844,7 @@ export default function PsychedelicJourneyWizard({
               Review your preparation and generate your session guide.
             </p>
 
-            <div className="bg-slate-800 border border-cyan-500 rounded p-3 sm:p-4 space-y-2 text-xs sm:text-sm">
+            <div className="bg-stone-800 border border-purple-500 rounded p-3 sm:p-4 space-y-2 text-xs sm:text-sm">
               <div>
                 <strong>Substance:</strong>{' '}
                 {SUBSTANCE_LABELS[session.substance as PsychedelicJourneySubstance]}
@@ -872,7 +872,7 @@ export default function PsychedelicJourneyWizard({
               </p>
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-3 sm:px-4 py-2 rounded text-xs sm:text-sm font-medium transition-colors min-h-[44px] justify-center"
+                className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-3 sm:px-4 py-2 rounded text-xs sm:text-sm font-medium transition-colors min-h-[44px] justify-center"
               >
                 <Printer className="w-4 h-4" />
                 Print Session Guide
@@ -943,7 +943,7 @@ export default function PsychedelicJourneyWizard({
                   }))
                 }
                 placeholder="e.g., 1"
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
               />
             </div>
 
@@ -969,7 +969,7 @@ export default function PsychedelicJourneyWizard({
                     }}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm rounded min-h-[32px] sm:min-h-[36px] flex items-center justify-center transition-colors ${
                       session.currentPostEmotions?.includes(emotion)
-                        ? 'bg-cyan-600 text-white'
+                        ? 'bg-purple-600 text-white'
                         : 'bg-slate-800 text-slate-300 border border-slate-700'
                     }`}
                   >
@@ -997,7 +997,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.narrative || ''}
                 onChange={e => setSession(prev => ({ ...prev, narrative: e.target.value }))}
                 placeholder="I took the substance and... (describe the journey)"
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[120px] sm:min-h-[150px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[120px] sm:min-h-[150px]"
               />
             </div>
 
@@ -1019,7 +1019,7 @@ export default function PsychedelicJourneyWizard({
                       });
                     }}
                     placeholder={`Moment ${i + 1}...`}
-                    className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                    className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
                   />
                 ))}
               </div>
@@ -1033,7 +1033,7 @@ export default function PsychedelicJourneyWizard({
                 value={session.peakDescription || ''}
                 onChange={e => setSession(prev => ({ ...prev, peakDescription: e.target.value }))}
                 placeholder="The most intense or meaningful moment was..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
             </div>
 
@@ -1047,7 +1047,7 @@ export default function PsychedelicJourneyWizard({
                   setSession(prev => ({ ...prev, challengingMoments: e.target.value }))
                 }
                 placeholder="Things that were difficult..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[80px]"
               />
             </div>
 
@@ -1073,7 +1073,7 @@ export default function PsychedelicJourneyWizard({
                     }}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm rounded min-h-[32px] sm:min-h-[36px] flex items-center justify-center transition-colors ${
                       session.emotionsExperienced?.includes(emotion)
-                        ? 'bg-cyan-600 text-white'
+                        ? 'bg-purple-600 text-white'
                         : 'bg-slate-800 text-slate-300 border border-slate-700'
                     }`}
                   >
@@ -1100,7 +1100,7 @@ export default function PsychedelicJourneyWizard({
                 <label className="block text-xs sm:text-sm font-medium mb-2">
                   Themes we detected:
                 </label>
-                <div className="bg-slate-800 border border-cyan-500 rounded p-2 sm:p-3">
+                <div className="bg-stone-800 border border-purple-500 rounded p-2 sm:p-3">
                   <ul className="space-y-1 text-xs sm:text-sm text-slate-300">
                     {session.aiThemes.map((theme, i) => (
                       <li key={i} className="flex items-start">
@@ -1155,12 +1155,12 @@ export default function PsychedelicJourneyWizard({
                 value={session.userInsights || ''}
                 onChange={e => setSession(prev => ({ ...prev, userInsights: e.target.value }))}
                 placeholder="What I'm learning from this experience..."
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[100px]"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white min-h-[100px]"
               />
             </div>
 
             {session.connectionToIntention && (
-              <div className="bg-slate-800 border border-cyan-500 rounded p-2 sm:p-3 text-xs sm:text-sm">
+              <div className="bg-stone-800 border border-purple-500 rounded p-2 sm:p-3 text-xs sm:text-sm">
                 <p className="font-semibold mb-1">Connection to your original intention:</p>
                 <p className="text-slate-300">{session.connectionToIntention}</p>
               </div>
@@ -1194,7 +1194,7 @@ export default function PsychedelicJourneyWizard({
                       });
                     }}
                     placeholder={`Action ${i + 1}...`}
-                    className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                    className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
                   />
                 ))}
               </div>
@@ -1213,7 +1213,7 @@ export default function PsychedelicJourneyWizard({
                     followUpDate: e.target.value ? new Date(e.target.value).toISOString() : '',
                   }))
                 }
-                className="w-full bg-slate-900 border border-cyan-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
+                className="w-full bg-stone-900 border border-purple-500 rounded px-2 sm:px-3 py-2 text-xs sm:text-sm text-white"
               />
             </div>
 
@@ -1240,7 +1240,7 @@ export default function PsychedelicJourneyWizard({
       title={mode === 'integration' ? 'Psychedelic Integration' : 'Psychedelic Prep'}
       currentStep={currentStep}
       totalSteps={totalSteps}
-      accentColor="cyan"
+      accentColor="purple"
       onClose={onClose}
       onBack={handleBack}
       onNext={handleNext}
