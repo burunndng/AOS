@@ -299,6 +299,64 @@ export const EightZonesDraftSchema = z.object({
   linkedInsightId: z.string().optional(),
 });
 
+// Psychedelic Journey Session Schema
+export const PsychedelicJourneySessionSchema = z.object({
+  id: z.string(),
+  date: z.string(),
+  status: z.enum(['preparing', 'prepared', 'integrating', 'complete']),
+  linkedInsightId: z.string().optional(),
+
+  // Pre-session
+  substance: z.string(),
+  substanceOther: z.string().optional(),
+  dosageDescription: z.string().optional(),
+  plannedDate: z.string().optional(),
+  previousExperience: z.enum(['none', 'few', 'moderate', 'extensive']).optional(),
+  currentEmotions: z.array(z.string()),
+  mindState: z.string(),
+  bodyState: z.string().optional(),
+  concerns: z.string(),
+  aiReflection: z.string().optional(),
+  environment: z.string(),
+  companions: z.enum(['alone', 'sitter', 'guide', 'group', 'therapist', 'other']),
+  companionDetails: z.string().optional(),
+  safetyChecklist: z.record(z.boolean()),
+  rawIntention: z.string(),
+  refinedIntention: z.string().optional(),
+  useRefinedIntention: z.boolean().optional(),
+  sessionGuideGenerated: z.boolean().optional(),
+  prepCompletedAt: z.string().optional(),
+
+  // Post-session
+  integrationStartedAt: z.string().optional(),
+  daysSinceSession: z.number().optional(),
+  currentPostEmotions: z.array(z.string()).optional(),
+  overallTone: z.enum(['grateful', 'confused', 'overwhelmed', 'peaceful', 'mixed', 'difficult']).optional(),
+  narrative: z.string().optional(),
+  keyMoments: z.array(z.string()).optional(),
+  emotionsExperienced: z.array(z.string()).optional(),
+  peakDescription: z.string().optional(),
+  challengingMoments: z.string().optional(),
+  aiThemes: z.array(z.string()).optional(),
+  quadrantMapping: z.object({
+    body: z.string().optional(),
+    mind: z.string().optional(),
+    spirit: z.string().optional(),
+    shadow: z.string().optional(),
+  }).optional(),
+  connectionToIntention: z.string().optional(),
+  userInsights: z.string().optional(),
+  practices: z.array(z.string()).optional(),
+  concreteSteps: z.array(z.string()).optional(),
+  aiSynthesis: z.string().optional(),
+  suggestedFollowUpWizards: z.array(z.string()).optional(),
+  followUpDate: z.string().optional(),
+  completedAt: z.string().optional(),
+  crisisLevel: z.enum(['none', 'concern', 'high']).optional(),
+});
+
+export const PsychedelicJourneySessionArraySchema = z.array(PsychedelicJourneySessionSchema);
+
 // Adaptive Cycle Session Schema
 export const AdaptiveCycleSessionSchema = z.object({
   id: z.string(),
@@ -579,6 +637,7 @@ export const STORAGE_KEYS = {
   DRAFT_EIGHT_ZONES: 'draftEightZones',
   DRAFT_ADAPTIVE_CYCLE: 'draftAdaptiveCycle',
   DRAFT_SCHEMA_SESSION: 'draftSchemaSession',
+  DRAFT_PSYCHEDELIC_JOURNEY: 'draftPsychedelicJourney',
 
   // Wizard Session Histories
   HISTORY_321: 'history321',
@@ -597,6 +656,7 @@ export const STORAGE_KEYS = {
   HISTORY_ADAPTIVE_CYCLE: 'adaptiveCycleHistory',
   HISTORY_ATTACHMENT: 'historyAttachment',
   HISTORY_BIG_MIND: 'historyBigMind',
+  HISTORY_PSYCHEDELIC_JOURNEY: 'psychedelicJourneyHistory',
   SHADOW_SESSIONS: 'shadowSessions',
   SOMATIC_PRACTICE_HISTORY: 'somaticPracticeHistory',
   SCHEMA_DETECTIVE_SESSIONS: 'schemaDetectiveSessions',
@@ -653,6 +713,7 @@ export const STORAGE_SCHEMAS = {
   [STORAGE_KEYS.DRAFT_EIGHT_ZONES]: EightZonesDraftSchema.nullable(),
   [STORAGE_KEYS.DRAFT_ADAPTIVE_CYCLE]: AdaptiveCycleSessionSchema.nullable(),
   [STORAGE_KEYS.DRAFT_SCHEMA_SESSION]: SchemaSessionSchema.nullable(),
+  [STORAGE_KEYS.DRAFT_PSYCHEDELIC_JOURNEY]: PsychedelicJourneySessionSchema.partial().nullable(),
 
   // Wizard Session Histories
   [STORAGE_KEYS.HISTORY_321]: ThreeTwoOneSessionArraySchema,
@@ -671,6 +732,7 @@ export const STORAGE_SCHEMAS = {
   [STORAGE_KEYS.HISTORY_ADAPTIVE_CYCLE]: AdaptiveCycleSessionArraySchema,
   [STORAGE_KEYS.HISTORY_ATTACHMENT]: AttachmentAssessmentSessionArraySchema,
   [STORAGE_KEYS.HISTORY_BIG_MIND]: BigMindSessionArraySchema,
+  [STORAGE_KEYS.HISTORY_PSYCHEDELIC_JOURNEY]: PsychedelicJourneySessionArraySchema,
   [STORAGE_KEYS.SHADOW_SESSIONS]: ShadowSessionResultArraySchema,
   [STORAGE_KEYS.SOMATIC_PRACTICE_HISTORY]: SomaticPracticeSessionArraySchema,
   [STORAGE_KEYS.SCHEMA_DETECTIVE_SESSIONS]: SchemaSessionArraySchema,
@@ -722,6 +784,7 @@ export const STORAGE_VERSIONS = {
   [STORAGE_KEYS.DRAFT_EIGHT_ZONES]: 1,
   [STORAGE_KEYS.DRAFT_ADAPTIVE_CYCLE]: 1,
   [STORAGE_KEYS.DRAFT_SCHEMA_SESSION]: 1,
+  [STORAGE_KEYS.DRAFT_PSYCHEDELIC_JOURNEY]: 1,
 
   [STORAGE_KEYS.HISTORY_321]: 1,
   [STORAGE_KEYS.HISTORY_IFS]: 1,
@@ -739,6 +802,7 @@ export const STORAGE_VERSIONS = {
   [STORAGE_KEYS.HISTORY_ADAPTIVE_CYCLE]: 1,
   [STORAGE_KEYS.HISTORY_ATTACHMENT]: 1,
   [STORAGE_KEYS.HISTORY_BIG_MIND]: 1,
+  [STORAGE_KEYS.HISTORY_PSYCHEDELIC_JOURNEY]: 1,
   [STORAGE_KEYS.SHADOW_SESSIONS]: 1,
   [STORAGE_KEYS.SOMATIC_PRACTICE_HISTORY]: 1,
   [STORAGE_KEYS.SCHEMA_DETECTIVE_SESSIONS]: 1,

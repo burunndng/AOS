@@ -12,6 +12,8 @@ interface ShadowToolsTabProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (linkedInsightId?: string) => void;
   onStartShadowJournal: () => void;
+  onStartPsychedelicJourney: () => void;
+  onResumePsychedelicJourney: (linkedInsightId?: string) => void;
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
@@ -21,6 +23,7 @@ interface ShadowToolsTabProps {
   draft321Session: Partial<ThreeTwoOneSession> | null;
   draftIFSSession: IFSSession | null;
   draftMemoryRecon: MemoryReconsolidationDraft | null;
+  draftPsychedelicJourney: any | null;
   setDraft321Session: (draft: Partial<ThreeTwoOneSession> | null) => void;
   setDraftIFS: (draft: IFSSession | null) => void;
   partsLibrary: IFSPart[];
@@ -132,6 +135,8 @@ export default function ShadowToolsTab({
   onStartMemoryRecon,
   onResumeMemoryRecon,
   onStartShadowJournal,
+  onStartPsychedelicJourney,
+  onResumePsychedelicJourney,
   setActiveWizard,
   sessionHistory321,
   sessionHistoryIFS,
@@ -141,6 +146,7 @@ export default function ShadowToolsTab({
   draft321Session,
   draftIFSSession,
   draftMemoryRecon,
+  draftPsychedelicJourney,
   onOpenEnergyWorkGuide,
 }: ShadowToolsTabProps) {
   return (
@@ -199,6 +205,16 @@ export default function ShadowToolsTab({
             hasDraft={!!draftMemoryRecon}
             draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
             ariaLabel="Memory Reconsolidation tool"
+          />
+          <ShadowToolCard
+            icon={React.createElement(getIconComponent('LuminousVortex') || 'div', { size: 28, className: 'text-cyan-400' })}
+            title="Psychedelic Journey"
+            description="Prepare for and integrate psychedelic experiences with structured guidance for intention-setting, safety, and meaning-making."
+            onStart={() => onStartPsychedelicJourney()}
+            onResume={(linkedInsightId) => onResumePsychedelicJourney(linkedInsightId)}
+            hasDraft={!!draftPsychedelicJourney}
+            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
+            ariaLabel="Psychedelic Journey preparation and integration tool"
           />
 
           <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-2" role="region" aria-label="AXIS AI Prompt Generator tool">

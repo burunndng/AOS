@@ -2566,3 +2566,194 @@ Return JSON:
   }
 }
 
+// ============================================================================
+// Psychedelic Journey AI Functions
+// ============================================================================
+
+export async function reflectAndRefineIntention(
+  session: Partial<import('../types.ts').PsychedelicJourneySession>
+): Promise<{ reflection: string; refinedIntention: string }> {
+  const prompt = `You are a compassionate psychedelic preparation guide trained in harm reduction and set/setting optimization.
+
+# User's Current State
+- Substance: ${session.substance}
+- Previous experience: ${session.previousExperience || 'Not specified'}
+- Current emotions: ${session.currentEmotions?.join(', ')}
+- Mind state: ${session.mindState}
+- Body state: ${session.bodyState || 'Not specified'}
+- Concerns: ${session.concerns}
+- Environment: ${session.environment}
+- Companions: ${session.companions}
+
+# User's Raw Intention
+${session.rawIntention}
+
+# Your Task
+1. Reflect back their inner landscape with warmth and validation (2-3 sentences)
+2. Acknowledge concerns without dismissal - normalize nervousness
+3. Refine their intention into a clearer, more process-focused form
+   - Keep it open-ended (not outcome-focused)
+   - Make it grounded and accessible during the experience
+   - Honor their original meaning
+
+Return JSON:
+{
+  "reflection": "Warm reflection on their current state (2-3 sentences)",
+  "refinedIntention": "Refined version of their intention"
+}`;
+
+  const schema = z.object({
+    reflection: z.string(),
+    refinedIntention: z.string(),
+  });
+
+  try {
+    return await callGrokThenAIJson('PsychedelicJourney', prompt, 'fallback', schema);
+  } catch (error) {
+    console.error('[PsychedelicJourney] reflectAndRefineIntention error:', error);
+    return {
+      reflection: 'Your preparation shows thoughtful self-awareness. Trust in the work you have done to ready yourself for this experience.',
+      refinedIntention: session.rawIntention || 'To be present with whatever arises.',
+    };
+  }
+}
+
+export async function analyzeNarrative(
+  session: Partial<import('../types.ts').PsychedelicJourneySession>
+): Promise<{
+  themes: string[];
+  quadrantMapping: {
+    body?: string;
+    mind?: string;
+    spirit?: string;
+    shadow?: string;
+  };
+  connectionToIntention: string;
+}> {
+  const prompt = `You are an integration specialist trained in psychedelic therapy and developmental psychology.
+
+# Original Intention
+${session.useRefinedIntention ? session.refinedIntention : session.rawIntention}
+
+# Experience Narrative
+${session.narrative}
+
+# Key Moments
+${session.keyMoments?.map(m => `- ${m}`).join('\n') || 'None specified'}
+
+# Peak Experience
+${session.peakDescription || 'Not described'}
+
+# Challenging Moments
+${session.challengingMoments || 'None noted'}
+
+# Emotions During Session
+${session.emotionsExperienced?.join(', ') || 'Not specified'}
+
+# Your Task
+1. Identify 3-5 major themes that emerged (be specific, not generic)
+2. Map insights to AQAL quadrants:
+   - Body: Somatic/physical insights, energy shifts, embodied knowing
+   - Mind: Cognitive insights, perspective shifts, belief changes
+   - Spirit: Transcendent experiences, connection to larger whole, meaning
+   - Shadow: Hidden material revealed, suppressed emotions, wounds surfaced
+3. Analyze how the experience connected to their original intention
+
+Be exploratory, not definitive. Honor their experience without over-interpreting.
+
+Return JSON:
+{
+  "themes": ["theme 1", "theme 2", ...],
+  "quadrantMapping": {
+    "body": "Somatic insights (if present)",
+    "mind": "Cognitive insights (if present)",
+    "spirit": "Spiritual insights (if present)",
+    "shadow": "Shadow material (if present)"
+  },
+  "connectionToIntention": "Analysis of intention-experience connection (2-3 sentences)"
+}`;
+
+  const schema = z.object({
+    themes: z.array(z.string()),
+    quadrantMapping: z.object({
+      body: z.string().optional(),
+      mind: z.string().optional(),
+      spirit: z.string().optional(),
+      shadow: z.string().optional(),
+    }),
+    connectionToIntention: z.string(),
+  });
+
+  try {
+    return await callGrokThenAIJson('PsychedelicJourney', prompt, 'fallback', schema);
+  } catch (error) {
+    console.error('[PsychedelicJourney] analyzeNarrative error:', error);
+    return {
+      themes: ['Personal transformation', 'Self-discovery'],
+      quadrantMapping: {},
+      connectionToIntention: 'Your experience contained elements that connect to your stated intention.',
+    };
+  }
+}
+
+export async function synthesizeIntegration(
+  session: Partial<import('../types.ts').PsychedelicJourneySession>
+): Promise<{
+  synthesis: string;
+  practices: string[];
+  suggestedWizards: string[];
+}> {
+  const prompt = `You are an integration specialist creating a synthesis for ongoing psychedelic integration.
+
+# Journey Overview
+- Substance: ${session.substance}
+- Original intention: ${session.useRefinedIntention ? session.refinedIntention : session.rawIntention}
+- Days since session: ${session.daysSinceSession || 'Not specified'}
+- Overall tone: ${session.overallTone || 'Not specified'}
+
+# Themes Identified
+${session.aiThemes?.map(t => `- ${t}`).join('\n')}
+
+# Quadrant Insights
+- Body: ${session.quadrantMapping?.body || 'None noted'}
+- Mind: ${session.quadrantMapping?.mind || 'None noted'}
+- Spirit: ${session.quadrantMapping?.spirit || 'None noted'}
+- Shadow: ${session.quadrantMapping?.shadow || 'None noted'}
+
+# User's Own Insights
+${session.userInsights}
+
+# Your Task
+1. Write a 3-4 sentence synthesis that weaves themes together
+2. Suggest 3-5 integration practices from: Journaling, Meditation, Body work, Nature time, Creative expression, Movement, Therapy, Group integration
+3. Suggest 1-3 follow-up AOS wizards based on what emerged:
+   - If shadow material: 'ifs' (IFS), 'shadow-journaling', '321' (3-2-1), 'memory-reconsolidation'
+   - If body insights: 'bioenergetics', 'somatic-generator', 'meditation'
+   - If spiritual opening: 'meditation', 'role-alignment'
+   - If cognitive shifts: 'subject-object', 'kegan-assessment'
+
+Return JSON:
+{
+  "synthesis": "Integration synthesis (3-4 sentences)",
+  "practices": ["practice 1", "practice 2", ...],
+  "suggestedWizards": ["wizard-id-1", "wizard-id-2", ...]
+}`;
+
+  const schema = z.object({
+    synthesis: z.string(),
+    practices: z.array(z.string()),
+    suggestedWizards: z.array(z.string()),
+  });
+
+  try {
+    return await callGrokThenAIJson('PsychedelicJourney', prompt, 'fallback', schema);
+  } catch (error) {
+    console.error('[PsychedelicJourney] synthesizeIntegration error:', error);
+    return {
+      synthesis: 'Your journey revealed meaningful patterns worth continued exploration. The integration work you do now will help these insights take root.',
+      practices: ['Journaling', 'Meditation', 'Body awareness'],
+      suggestedWizards: ['shadow-journaling', 'ifs'],
+    };
+  }
+}
+
