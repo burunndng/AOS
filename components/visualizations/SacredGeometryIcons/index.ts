@@ -75,3 +75,7 @@ export { default as CipherWeaveIcon } from './CipherWeaveIcon';
 // SET 9: Synthesis & Entanglement Icons (AI Emergence, Quantum Connection)
 export { default as NeuralConvergenceIcon } from './NeuralConvergenceIcon';
 export { default as QuantumEntanglementIcon } from './QuantumEntanglementIcon';
+
+// SET 10: Psychedelic & Sacred Emergence Icons (Master Craft Edition)
+export { default as MerkabaIcon } from './MerkabaIcon';
+export { default as SeedOfLifeIcon } from './SeedOfLifeIcon';
