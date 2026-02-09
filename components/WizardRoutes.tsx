@@ -32,6 +32,7 @@ const ImmunityToChangeWizard = lazy(() => import('./wizards/ImmunityToChangeWiza
 const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
 const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
 const SchemaReflectionWizard = lazy(() => import('./wizards/SchemaReflectionWizard/index.tsx'));
+const PsychedelicJourneyWizard = lazy(() => import('./wizards/PsychedelicJourneyWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -409,6 +410,16 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               <SchemaReflectionWizard
                 onClose={() => navigateBack()}
                 userId={userId}
+              />
+            );
+          case 'psychedelic-journey':
+            return (
+              <PsychedelicJourneyWizard
+                onClose={() => navigateBack()}
+                onSave={handlers.handleSavePsychedelicJourneySession}
+                session={drafts.draftPsychedelicJourney}
+                insightContext={insightContext}
+                markInsightAsAddressed={markInsightAsAddressed}
               />
             );
           default:
