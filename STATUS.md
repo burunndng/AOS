@@ -1,7 +1,109 @@
 # Project Status Update
 
-**Date:** February 8, 2026 (Practice Navigation + Insights/Recommendations Enhancement)
-**Latest Focus:** UX improvement — practice suggestion buttons now navigate to practice browser
+**Date:** February 9, 2026 (Psychedelic Journey Wizard Implementation)
+**Latest Focus:** Completed psychedelic therapy wizard with two independent paths (prep & integration)
+
+---
+
+## Psychedelic Journey Wizard (Feb 9, 2026) ✅ COMPLETE
+
+**Summary:** Implemented 8-step psychedelic therapy wizard split into two independent paths for preparation and integration phases.
+
+### Implementation Phases
+
+#### Phase A: Type Definitions ✅
+- Added `PsychedelicJourneySession` interface with full 8-step session tracking
+- Includes crisis detection, substance tracking, safety checklist, AI analysis fields
+
+#### Phase B: AI Service Layer ✅
+- Created 3 AI functions in `aiService.original.ts`:
+  - `reflectAndRefineIntention()` - Refine preparation intentions (steps 1-4)
+  - `analyzeNarrative()` - Analyze post-journey narrative (step 5)
+  - `synthesizeIntegration()` - Generate integration practices (step 8)
+- Model chain: Grok 4.1 Fast → Qwen 3 30B fallback
+
+#### Phase C: Storage & State Management ✅
+- Added draft/history storage in `useWizardSessions` hook
+- Implemented `handleSavePsychedelicJourneySession` handler
+- WizardContext defaults for offline functionality
+
+#### Phase D: Main Wizard Component ✅
+- `PsychedelicJourneyWizard.tsx` (1000+ lines)
+- 8-step flow with relative step numbering per mode
+- Crisis detection on free-text fields
+- Session guide printable component with @media print styling
+- Supports both prep (steps 1-4) and integration (steps 5-8) modes
+
+#### Phase E: Routing & Navigation ✅
+- Separate handlers for prep and integration paths:
+  - `onStartPsychedelicPrep` / `onResumePsychedelicPrep`
+  - `onStartPsychedelicIntegration` / `onResumePsychedelicIntegration`
+- WizardRoutes cases for 'psychedelic-prep' and 'psychedelic-integration'
+- Each passes appropriate `mode` prop to wizard component
+
+#### Phase F: UI Integration ✅
+- Updated ShadowToolsTab with two separate cards:
+  - **Psychedelic Prep** (InquiryVortex icon, cyan) - steps 1-4 only
+  - **Psychedelic Integration** (EvolutionaryUnfolding icon, teal) - steps 5-8 only
+- Both cards show relative 1/4 progress (not absolute 1/8)
+- Independent draft save/resume for each path
+- Both paths work standalone or sequentially
+
+### Key Features
+
+✅ **Two Independent Paths** - Users can complete prep-only, integration-only, or both
+✅ **Crisis Detection** - Monitors free-text responses for safety concerns
+✅ **AI Analysis** - Grok-powered reflection at key transition points
+✅ **Session Guide** - Printable summary with safety checklist & AI insights
+✅ **Draft Persistence** - Resume interrupted sessions via localStorage
+✅ **AOS Icons** - InquiryVortex (prep) + EvolutionaryUnfolding (integration)
+
+### Files Modified/Created
+
+**Created:**
+- `components/wizards/PsychedelicJourneyWizard.tsx` (1000+ lines)
+
+**Modified:**
+- `types.ts` - Added PsychedelicJourneySession interface
+- `services/aiService.original.ts` - Added 3 AI functions
+- `hooks/useWizardSessions.ts` - Added handler & storage
+- `contexts/WizardContext.tsx` - Added defaults
+- `data/toolsData.ts` - Two tool entries (prep/integration)
+- `components/tabs/ShadowToolsTab.tsx` - Two cards with icons
+- `components/TabRoutes.tsx` - Separate prop handlers, cases for both paths
+- `components/WizardRoutes.tsx` - Routing logic for both paths
+- `App.tsx` - Four handler functions
+
+### Bug Fixes Applied
+
+1. ✅ Handler names refactored from single to dual paths
+2. ✅ Missing `draftPsychedelicJourney` destructuring in TabRoutes
+3. ✅ ShadowToolsTab function signature updated
+4. ✅ Props formatting improved for readability
+
+### Build Status
+✅ **PASS** - Clean build (20-21 seconds, 0 errors)
+
+### Commits
+- `36ce955` - Refactor psychedelic journey wizard into two independent paths
+- `81a6fc3` - Fix: update handler name references in TabRoutes and ShadowToolsTab
+- `f41c0ba` - Refactor: improve TabRoutes ShadowToolsTab readability
+- `e81716f` - Fix: add missing draftPsychedelicJourney to TabRoutes destructuring
+- `61e985c` - Update psychedelic wizard icons to AOS sacred geometry
+
+### Testing Checklist
+- ✅ Both wizard cards visible in Shadow Tools tab
+- ✅ Prep card launches prep mode (steps 1-4, shows 1/4)
+- ✅ Integration card launches integration mode (steps 5-8, shows 1/4)
+- ✅ Draft save/resume works independently
+- ✅ Crisis detection active
+- ✅ AI functions callable
+- ✅ Icons render correctly (InquiryVortex, EvolutionaryUnfolding)
+
+---
+
+**Previous Date:** February 8, 2026 (Practice Navigation + Insights/Recommendations Enhancement)
+**Previous Focus:** UX improvement — practice suggestion buttons now navigate to practice browser
 
 ---
 

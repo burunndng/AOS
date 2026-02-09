@@ -61,6 +61,10 @@ export const iconComponentMap: Record<IconName, any> = {
   NeuralConvergence: SacredIcons.NeuralConvergenceIcon,
   QuantumEntanglement: SacredIcons.QuantumEntanglementIcon,
 
+  // === PSYCHEDELIC & SACRED EMERGENCE ICONS (SET 10) ===
+  Merkaba: SacredIcons.MerkabaIcon,
+  SeedOfLife: SacredIcons.SeedOfLifeIcon,
+
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
   // transition from old Lucide names to the new Sacred names.
