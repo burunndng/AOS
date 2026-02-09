@@ -380,18 +380,32 @@ export const shadowTools: Tool[] = [
     iconName: 'ParadoxGate'
   },
   {
-    id: 'psychedelic-journey',
-    name: 'Psychedelic Journey',
-    description: 'Prepare for and integrate psychedelic experiences with AI-guided preparation, intention-setting, and post-session integration',
+    id: 'psychedelic-prep',
+    name: 'Psychedelic Prep',
+    description: 'Prepare for a psychedelic experience with AI-guided intention-setting, safety planning, and mental/emotional readiness assessment',
     whenToUse: [
       'Planning a psychedelic therapy or ceremonial experience',
       'Need preparation guidance and safety support',
-      'Want structured integration after a journey',
-      'Seeking meaning-making from a transformative experience'
+      'Want to clarify intention and set before the journey'
     ],
-    timeEstimate: '45-90 mins total (split across two sessions)',
+    timeEstimate: '30-45 mins',
     depth: 'Transformative Work',
-    wizardId: 'psychedelic-journey',
+    wizardId: 'psychedelic-prep',
+    module: 'shadow',
+    iconName: 'LuminousVortex'
+  },
+  {
+    id: 'psychedelic-integration',
+    name: 'Psychedelic Integration',
+    description: 'Process and integrate a psychedelic experience with narrative reflection, meaning-making, and concrete integration practices',
+    whenToUse: [
+      'Integrating insights from a recent psychedelic journey',
+      'Seeking meaning-making from a transformative experience',
+      'Want structured follow-up after the experience'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Transformative Work',
+    wizardId: 'psychedelic-integration',
     module: 'shadow',
     iconName: 'LuminousVortex'
   }

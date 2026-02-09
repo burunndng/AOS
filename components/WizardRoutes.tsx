@@ -412,7 +412,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 userId={userId}
               />
             );
-          case 'psychedelic-journey':
+          case 'psychedelic-prep':
             return (
               <PsychedelicJourneyWizard
                 onClose={() => navigateBack()}
@@ -420,6 +420,18 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 session={drafts.draftPsychedelicJourney}
                 insightContext={insightContext}
                 markInsightAsAddressed={markInsightAsAddressed}
+                mode="prep"
+              />
+            );
+          case 'psychedelic-integration':
+            return (
+              <PsychedelicJourneyWizard
+                onClose={() => navigateBack()}
+                onSave={handlers.handleSavePsychedelicJourneySession}
+                session={drafts.draftPsychedelicJourney}
+                insightContext={insightContext}
+                markInsightAsAddressed={markInsightAsAddressed}
+                mode="integration"
               />
             );
           default:
