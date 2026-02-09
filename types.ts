@@ -3019,4 +3019,20 @@ export interface ForumPaginationParams {
   offset?: number;
 }
 
+// ============================================================================
+// Sexology Coach Types
+// ============================================================================
+
+export interface SexologyMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: number;
+}
+
+export interface SexologySession {
+  id: string;
+  messages: SexologyMessage[];
+  createdAt: number;
+  updatedAt: number;
+}
 
