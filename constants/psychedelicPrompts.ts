@@ -46,6 +46,7 @@ If they mention: no trip-sitter for high doses, dangerous combinations, active p
 
 Begin by acknowledging what they've shared in the wizard and asking what feels most alive or unresolved as they prepare.`;
 
+
 // ============================================================================
 // Integration Chat System Prompt
 // ============================================================================
