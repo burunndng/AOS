@@ -200,22 +200,8 @@ function AuraApp() {
     setActiveWizardAndLink('shadow-journaling');
   }, [setActiveWizardAndLink]);
 
-  const onStartPsychedelicPrep = useCallback(() => {
-    wizards.drafts.setDraftPsychedelicJourney(null);
-    setActiveWizardAndLink('psychedelic-prep');
-  }, [wizards.drafts.setDraftPsychedelicJourney, setActiveWizardAndLink]);
-
-  const onResumePsychedelicPrep = useCallback((id: string) => {
-    setActiveWizardAndLink('psychedelic-prep', id);
-  }, [setActiveWizardAndLink]);
-
-  const onStartPsychedelicIntegration = useCallback(() => {
-    wizards.drafts.setDraftPsychedelicJourney(null);
-    setActiveWizardAndLink('psychedelic-integration');
-  }, [wizards.drafts.setDraftPsychedelicJourney, setActiveWizardAndLink]);
-
-  const onResumePsychedelicIntegration = useCallback((id: string) => {
-    setActiveWizardAndLink('psychedelic-integration', id);
+  const onOpenPsychedelicHub = useCallback(() => {
+    setActiveWizardAndLink('psychedelic-hub');
   }, [setActiveWizardAndLink]);
 
   const onViewShadowSession = useCallback((session: any) => {
@@ -361,10 +347,7 @@ function AuraApp() {
               onStartMemoryRecon={onStartMemoryRecon}
               onResumeMemoryRecon={onResumeMemoryRecon}
               onStartShadowJournal={onStartShadowJournal}
-              onStartPsychedelicPrep={onStartPsychedelicPrep}
-              onResumePsychedelicPrep={onResumePsychedelicPrep}
-              onStartPsychedelicIntegration={onStartPsychedelicIntegration}
-              onResumePsychedelicIntegration={onResumePsychedelicIntegration}
+              onOpenPsychedelicHub={onOpenPsychedelicHub}
               onViewShadowSession={onViewShadowSession}
             />
           </Suspense>

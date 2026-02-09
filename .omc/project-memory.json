@@ -397,9 +397,105 @@
   },
   "hotPaths": [
     {
+      "path": "components/wizards/PsychedelicJourneyWizard.tsx",
+      "accessCount": 29,
+      "lastAccessed": 1770665142694,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/ShadowToolsTab.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1770662846420,
+      "type": "file"
+    },
+    {
+      "path": "components/TabRoutes.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1770662884556,
+      "type": "directory"
+    },
+    {
+      "path": "types.ts",
+      "accessCount": 5,
+      "lastAccessed": 1770663048574,
+      "type": "directory"
+    },
+    {
+      "path": "services/aiService.original.ts",
+      "accessCount": 4,
+      "lastAccessed": 1770665285292,
+      "type": "file"
+    },
+    {
+      "path": "components/WizardRoutes.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1770662860325,
+      "type": "file"
+    },
+    {
+      "path": "App.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1770662905410,
+      "type": "directory"
+    },
+    {
+      "path": "constants/psychedelicPrompts.ts",
+      "accessCount": 2,
+      "lastAccessed": 1770662735496,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 2,
+      "lastAccessed": 1770662748763,
+      "type": "directory"
+    },
+    {
+      "path": "data/toolsData.ts",
+      "accessCount": 2,
+      "lastAccessed": 1770662751280,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/PsychedelicChatStep.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1770665117783,
+      "type": "file"
+    },
+    {
       "path": "STATUS.md",
       "accessCount": 1,
       "lastAccessed": 1770662085314,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs",
+      "accessCount": 1,
+      "lastAccessed": 1770662152654,
+      "type": "directory"
+    },
+    {
+      "path": "components",
+      "accessCount": 1,
+      "lastAccessed": 1770662154142,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/RelationalPatternChatbot.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1770662169943,
+      "type": "file"
+    },
+    {
+      "path": "components/shared/PracticeChatbot.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1770662170739,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/PsychedelicJourneyHub.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1770662804461,
       "type": "file"
     }
   ],
