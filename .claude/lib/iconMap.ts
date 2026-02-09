@@ -73,7 +73,6 @@ export const iconComponentMap: Record<IconName, any> = {
   // === THE LUMINOUS TRIAD (SET 12) ===
   VesicaSacra: SacredIcons.VesicaSacraIcon,
   EnsoTriunity: SacredIcons.EnsoTriunityIcon,
-  RecursionWell: SacredIcons.RecursionWellIcon,
 
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
