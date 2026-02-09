@@ -180,6 +180,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     draft321,
     draftIFS,
     draftMemoryRecon,
+    draftPsychedelicJourney,
     setDraft321,
     setDraftIFS,
     partsLibrary,
