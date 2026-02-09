@@ -90,10 +90,7 @@ interface TabRoutesProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (id: string) => void;
   onStartShadowJournal: () => void;
-  onStartPsychedelicPrep: () => void;
-  onResumePsychedelicPrep: (id: string) => void;
-  onStartPsychedelicIntegration: () => void;
-  onResumePsychedelicIntegration: (id: string) => void;
+  onOpenPsychedelicHub: () => void;
   onViewShadowSession: (session: any) => void;
   history321: any[];
   historyIFS: any[];
@@ -168,10 +165,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     onStartMemoryRecon,
     onResumeMemoryRecon,
     onStartShadowJournal,
-    onStartPsychedelicPrep,
-    onResumePsychedelicPrep,
-    onStartPsychedelicIntegration,
-    onResumePsychedelicIntegration,
+    onOpenPsychedelicHub,
     onViewShadowSession,
     history321,
     historyIFS,
@@ -249,10 +243,7 @@ export default function TabRoutes(props: TabRoutesProps) {
           onStartMemoryRecon={onStartMemoryRecon}
           onResumeMemoryRecon={onResumeMemoryRecon}
           onStartShadowJournal={onStartShadowJournal}
-          onStartPsychedelicPrep={onStartPsychedelicPrep}
-          onResumePsychedelicPrep={onResumePsychedelicPrep}
-          onStartPsychedelicIntegration={onStartPsychedelicIntegration}
-          onResumePsychedelicIntegration={onResumePsychedelicIntegration}
+          onOpenPsychedelicHub={onOpenPsychedelicHub}
           onViewShadowSession={onViewShadowSession}
           setActiveWizard={setActiveWizardAndLink}
           sessionHistory321={history321}
