@@ -88,3 +88,8 @@ export { default as AstralCompassIcon } from './AstralCompassIcon';
 // SET 12: The Luminous Triad (Genesis, Integration, Infinite Descent)
 export { default as VesicaSacraIcon } from './VesicaSacraIcon';
 export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
+
+// SET 13: The Embodied Triad (Resonance, Connection, Grounding)
+export { default as ResonanceFieldIcon } from './ResonanceFieldIcon';
+export { default as DyadBridgeIcon } from './DyadBridgeIcon';
+export { default as SomaticPillarIcon } from './SomaticPillarIcon';
