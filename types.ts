@@ -495,6 +495,7 @@ export interface IntegratedInsight {
   | 'Immunity to Change'
   | 'Schema Reflection'
   | 'AXIS'
+  | 'Psychedelic Journey'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -1618,6 +1619,98 @@ export interface EightZonesDraft extends Partial<EightZonesSession> {
   id?: string;
   userId: string;
   linkedInsightId?: string; // Intelligence Hub integration
+}
+
+// ============================================================================
+// Psychedelic Journey Session
+// ============================================================================
+
+export type PsychedelicJourneyStatus = 'preparing' | 'prepared' | 'integrating' | 'complete';
+
+export type PsychedelicJourneySubstance =
+  | 'psilocybin'
+  | 'lsd'
+  | 'mdma'
+  | 'ayahuasca'
+  | 'dmt'
+  | 'mescaline'
+  | 'ketamine'
+  | 'cannabis'
+  | 'breathwork'
+  | 'holotropic'
+  | 'other';
+
+export interface PsychedelicJourneySession {
+  id: string;
+  date: string;  // ISO string, creation date
+  status: PsychedelicJourneyStatus;
+  linkedInsightId?: string;
+
+  // ===== PRE-SESSION (Steps 1-4) =====
+
+  // Step 1: Substance & Context
+  substance: PsychedelicJourneySubstance;
+  substanceOther?: string;  // if substance === 'other'
+  dosageDescription?: string;
+  plannedDate?: string;  // ISO string
+  previousExperience?: 'none' | 'few' | 'moderate' | 'extensive';
+
+  // Step 2: Set (Inner Landscape)
+  currentEmotions: string[];  // multi-select
+  mindState: string;  // freeform
+  bodyState?: string;  // freeform
+  concerns: string;  // freeform
+  aiReflection?: string;  // AI-generated
+
+  // Step 3: Setting & Intentions
+  environment: string;  // freeform description
+  companions: 'alone' | 'sitter' | 'guide' | 'group' | 'therapist' | 'other';
+  companionDetails?: string;
+  safetyChecklist: Record<string, boolean>;
+  rawIntention: string;  // user's initial intention
+  refinedIntention?: string;  // AI-refined
+  useRefinedIntention?: boolean;  // did they accept AI refinement
+
+  // Step 4: Ready (Summary)
+  sessionGuideGenerated?: boolean;
+  prepCompletedAt?: string;  // ISO string
+
+  // ===== POST-SESSION (Steps 5-8) =====
+
+  // Step 5: Welcome Back
+  integrationStartedAt?: string;  // ISO string
+  daysSinceSession?: number;  // user-reported
+  currentPostEmotions?: string[];
+  overallTone?: 'grateful' | 'confused' | 'overwhelmed' | 'peaceful' | 'mixed' | 'difficult';
+
+  // Step 6: What Happened
+  narrative?: string;  // freeform account
+  keyMoments?: string[];  // up to 5 key moments
+  emotionsExperienced?: string[];
+  peakDescription?: string;
+  challengingMoments?: string;
+
+  // Step 7: Meaning & Insights
+  aiThemes?: string[];  // AI-detected themes
+  quadrantMapping?: {
+    body?: string;
+    mind?: string;
+    spirit?: string;
+    shadow?: string;
+  };
+  connectionToIntention?: string;  // AI analysis
+  userInsights?: string;  // user's own meaning-making
+
+  // Step 8: Integration & Actions
+  practices?: string[];  // suggested practices
+  concreteSteps?: string[];  // user-committed actions
+  aiSynthesis?: string;  // final AI synthesis
+  suggestedFollowUpWizards?: string[];  // wizard IDs
+  followUpDate?: string;  // ISO string
+  completedAt?: string;  // ISO string
+
+  // Safety tracking
+  crisisLevel?: CrisisLevel;
 }
 
 // ============================================================================
