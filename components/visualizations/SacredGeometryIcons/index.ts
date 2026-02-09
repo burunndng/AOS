@@ -79,3 +79,17 @@ export { default as QuantumEntanglementIcon } from './QuantumEntanglementIcon';
 // SET 10: Psychedelic & Sacred Emergence Icons (Master Craft Edition)
 export { default as MerkabaIcon } from './MerkabaIcon';
 export { default as SeedOfLifeIcon } from './SeedOfLifeIcon';
+
+// SET 11: Universal & Esoteric Icons (Future Library Reserve)
+export { default as OuroborosGateIcon } from './OuroborosGateIcon';
+export { default as CrystalLatticeIcon } from './CrystalLatticeIcon';
+export { default as AstralCompassIcon } from './AstralCompassIcon';
+
+// SET 12: The Luminous Triad (Genesis, Integration, Infinite Descent)
+export { default as VesicaSacraIcon } from './VesicaSacraIcon';
+export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
+
+// SET 13: The Embodied Triad (Resonance, Connection, Grounding)
+export { default as ResonanceFieldIcon } from './ResonanceFieldIcon';
+export { default as DyadBridgeIcon } from './DyadBridgeIcon';
+export { default as SomaticPillarIcon } from './SomaticPillarIcon';
