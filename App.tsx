@@ -200,6 +200,15 @@ function AuraApp() {
     setActiveWizardAndLink('shadow-journaling');
   }, [setActiveWizardAndLink]);
 
+  const onStartPsychedelicJourney = useCallback(() => {
+    wizards.drafts.setDraftPsychedelicJourney(null);
+    setActiveWizardAndLink('psychedelic-journey');
+  }, [wizards.drafts.setDraftPsychedelicJourney, setActiveWizardAndLink]);
+
+  const onResumePsychedelicJourney = useCallback((id: string) => {
+    setActiveWizardAndLink('psychedelic-journey', id);
+  }, [setActiveWizardAndLink]);
+
   const onViewShadowSession = useCallback((session: any) => {
     modals.setViewingShadowSession(session);
   }, [modals.setViewingShadowSession]);
@@ -322,6 +331,7 @@ function AuraApp() {
               draft321={wizards.drafts.draft321}
               draftIFS={wizards.drafts.draftIFS}
               draftMemoryRecon={wizards.drafts.draftMemoryRecon}
+              draftPsychedelicJourney={wizards.drafts.draftPsychedelicJourney}
               setDraft321={wizards.drafts.setDraft321}
               setDraftIFS={wizards.drafts.setDraftIFS}
               partsLibrary={wizards.history.partsLibrary}
@@ -342,6 +352,8 @@ function AuraApp() {
               onStartMemoryRecon={onStartMemoryRecon}
               onResumeMemoryRecon={onResumeMemoryRecon}
               onStartShadowJournal={onStartShadowJournal}
+              onStartPsychedelicJourney={onStartPsychedelicJourney}
+              onResumePsychedelicJourney={onResumePsychedelicJourney}
               onViewShadowSession={onViewShadowSession}
             />
           </Suspense>
