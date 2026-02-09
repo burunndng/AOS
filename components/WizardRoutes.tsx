@@ -33,6 +33,7 @@ const DecisionWizard = lazy(() => import('./wizards/DecisionWizard.tsx'));
 const ExaminingCoreBeliefWizard = lazy(() => import('./wizards/ExaminingCoreBeliefWizard.tsx'));
 const SchemaReflectionWizard = lazy(() => import('./wizards/SchemaReflectionWizard/index.tsx'));
 const PsychedelicJourneyHub = lazy(() => import('./wizards/PsychedelicJourneyHub.tsx'));
+const SexologyCoachWizard = lazy(() => import('./wizards/SexologyCoachWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -420,6 +421,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 draft={drafts.draftPsychedelicJourney}
                 insightContext={insightContext}
                 markInsightAsAddressed={markInsightAsAddressed}
+              />
+            );
+          case 'sexology-coach':
+            return (
+              <SexologyCoachWizard
+                onClose={() => navigateBack()}
+                userId={userId}
               />
             );
           default:
