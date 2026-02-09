@@ -60,6 +60,10 @@ export type IconName =
   // Psychedelic & Sacred Emergence Icons (Master Craft Edition)
   | 'Merkaba'
   | 'SeedOfLife'
+  // Universal & Esoteric Icons (Future Library Reserve)
+  | 'OuroborosGate'
+  | 'CrystalLattice'
+  | 'AstralCompass'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
