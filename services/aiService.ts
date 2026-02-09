@@ -68,5 +68,8 @@ export {
   getAttachmentExplorationResponse,
   generatePolaritySynthesis,
   suggestCounterEvidence,
-  validatePolarity
+  validatePolarity,
+  reflectAndRefineIntention,
+  analyzeNarrative,
+  synthesizeIntegration
 } from './aiService.original';

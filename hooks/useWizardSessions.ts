@@ -46,6 +46,7 @@ export function useWizardSessions(
   const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
   const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
+  const [draftPsychedelicJourney, setDraftPsychedelicJourney] = useLocalStorage<Partial<coreTypes.PsychedelicJourneySession> | null>('draftPsychedelicJourney', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -78,6 +79,7 @@ export function useWizardSessions(
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
   const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
   const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession[]>('examiningCoreBeliefHistory', []);
+  const [psychedelicJourneyHistory, setPsychedelicJourneyHistory] = useLocalStorage<coreTypes.PsychedelicJourneySession[]>('psychedelicJourneyHistory', []);
 
   // --- Initial Sync from Supabase ---
   useEffect(() => {
@@ -112,6 +114,7 @@ export function useWizardSessions(
         'immunity_to_change': [immunityToChangeHistory, setImmunityToChangeHistory, 'immunityToChangeHistory'],
         'context_ai_root_cause': [contextAIHistory, setContextAIHistory, 'contextAIHistory'],
         'decision_wizard': [decisionWizardHistory, setDecisionWizardHistory, 'decisionWizardHistory'],
+        'psychedelic_journey': [psychedelicJourneyHistory, setPsychedelicJourneyHistory, 'psychedelicJourneyHistory'],
       };
 
       for (const [dbType, [localHistory, setter, name]] of Object.entries(typeMap)) {
@@ -1140,6 +1143,131 @@ ${session.analysis.closing}
     }
   }, [userId, navigateBack, setExaminingCoreBeliefHistory, setDraftExaminingCoreBelief, setIntegratedInsights]);
 
+  const handleSavePsychedelicJourneySession = useCallback(async (session: coreTypes.PsychedelicJourneySession) => {
+    // Save to history, clear draft
+    setPsychedelicJourneyHistory(prev => [
+      ...prev.filter(s => s.id !== session.id),
+      session
+    ]);
+    setDraftPsychedelicJourney(null);
+    navigateBack();
+
+    // Supabase sync (if authenticated)
+    if (userId) {
+      await wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'psychedelic_journey',
+        content: session,
+        created_at: session.date
+      });
+    }
+
+    // Build report for IntegratedInsight
+    const report = buildPsychedelicJourneyReport(session);
+    const summary = `${session.substance} journey - ${session.useRefinedIntention ? session.refinedIntention?.substring(0, 80) : session.rawIntention.substring(0, 80)}...`;
+
+    // Generate IntegratedInsight
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Psychedelic Journey',
+        sessionId: session.id,
+        sessionName: 'Psychedelic Journey Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+        dataContext: {
+          totalSessions: psychedelicJourneyHistory.length,
+          sessionsInLastWeek: psychedelicJourneyHistory.filter(
+            s => Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.filter(
+            i => i.mindToolType === 'Psychedelic Journey'
+          ).length
+        }
+      });
+
+      if (insight) {
+        setIntegratedInsights(prev => [...prev, insight]);
+      }
+    } catch (err) {
+      console.error('[Psychedelic Journey] Failed to generate insight:', err);
+    }
+  }, [
+    userId,
+    userProfile,
+    generateInsightAndRefreshGuidance,
+    navigateBack,
+    setPsychedelicJourneyHistory,
+    setDraftPsychedelicJourney,
+    setIntegratedInsights,
+    psychedelicJourneyHistory,
+    integratedInsights
+  ]);
+
+  // Helper function to build markdown report
+  function buildPsychedelicJourneyReport(session: coreTypes.PsychedelicJourneySession): string {
+    return `
+# Psychedelic Journey Report
+
+**Substance:** ${session.substance}${session.substanceOther ? ` (${session.substanceOther})` : ''}
+**Date:** ${new Date(session.date).toLocaleDateString()}
+**Dosage:** ${session.dosageDescription || 'Not specified'}
+
+## Intention
+${session.useRefinedIntention ? session.refinedIntention : session.rawIntention}
+
+## Set & Setting
+- **Environment:** ${session.environment}
+- **Companions:** ${session.companions}${session.companionDetails ? ` - ${session.companionDetails}` : ''}
+- **Concerns prior:** ${session.concerns}
+
+## Experience
+
+${session.narrative || 'No narrative provided'}
+
+### Key Moments
+${session.keyMoments?.map(m => `- ${m}`).join('\n') || 'None recorded'}
+
+### Peak Experience
+${session.peakDescription || 'Not described'}
+
+${session.challengingMoments ? `### Challenging Moments\n${session.challengingMoments}` : ''}
+
+## Integration Insights
+
+### Themes
+${session.aiThemes?.map(t => `- ${t}`).join('\n') || 'No themes identified'}
+
+### Quadrant Mapping
+- **Body:** ${session.quadrantMapping?.body || 'None noted'}
+- **Mind:** ${session.quadrantMapping?.mind || 'None noted'}
+- **Spirit:** ${session.quadrantMapping?.spirit || 'None noted'}
+- **Shadow:** ${session.quadrantMapping?.shadow || 'None noted'}
+
+### User Insights
+${session.userInsights || 'None recorded'}
+
+### Connection to Intention
+${session.connectionToIntention || 'Not analyzed'}
+
+## Integration Plan
+
+### Practices
+${session.practices?.map(p => `- ${p}`).join('\n') || 'None specified'}
+
+### Concrete Steps
+${session.concreteSteps?.map(s => `- ${s}`).join('\n') || 'None committed'}
+
+### AI Synthesis
+${session.aiSynthesis || 'Not generated'}
+
+${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDate).toLocaleDateString()}` : ''}
+    `.trim();
+  }
+
   return {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
@@ -1149,7 +1277,8 @@ ${session.analysis.closing}
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
       setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
-      draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief
+      draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief,
+      draftPsychedelicJourney, setDraftPsychedelicJourney
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -1158,7 +1287,7 @@ ${session.analysis.closing}
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
       planProgressByDay, bioenergeneticsHistory, meditationWizardHistory, decisionWizardHistory,
-      examiningCoreBeliefHistory
+      examiningCoreBeliefHistory, psychedelicJourneyHistory
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -1195,7 +1324,8 @@ ${session.analysis.closing}
       handleSaveImmunityToChange,
       handleSaveContextAIRootCause,
       handleSaveDecisionSession,
-      handleSaveExaminingCoreBelief
+      handleSaveExaminingCoreBelief,
+      handleSavePsychedelicJourneySession
     }
   };
 }
