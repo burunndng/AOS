@@ -12,10 +12,7 @@ interface ShadowToolsTabProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (linkedInsightId?: string) => void;
   onStartShadowJournal: () => void;
-  onStartPsychedelicPrep: () => void;
-  onResumePsychedelicPrep: (linkedInsightId?: string) => void;
-  onStartPsychedelicIntegration: () => void;
-  onResumePsychedelicIntegration: (linkedInsightId?: string) => void;
+  onOpenPsychedelicHub: () => void;
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
@@ -34,20 +31,20 @@ interface ShadowToolsTabProps {
 }
 
 const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string }) => (
-  <div className="group relative bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10" role="region" aria-label={ariaLabel}>
+  <div className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10" role="region" aria-label={ariaLabel}>
     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
     <div className="relative z-10">
       <div className="flex items-center gap-4 mb-3">
         {icon}
-        <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
+        <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">{title}</h2>
       </div>
-      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
+      <p className="text-xs sm:text-sm text-slate-400 mb-5 flex-grow">{description}</p>
       <div className="flex gap-4">
-        <button onClick={() => onStart()} className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
+        <button onClick={() => onStart()} className="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
           Start New
         </button>
         {hasDraft && (
-          <button onClick={() => onResume(draftLinkedInsightId)} className="bg-slate-800 hover:bg-slate-700 border border-purple-500/30 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
+          <button onClick={() => onResume(draftLinkedInsightId)} className="bg-stone-900 hover:bg-stone-800 border border-purple-500/30 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
             Resume Draft
           </button>
         )}
@@ -137,10 +134,7 @@ export default function ShadowToolsTab({
   onStartMemoryRecon,
   onResumeMemoryRecon,
   onStartShadowJournal,
-  onStartPsychedelicPrep,
-  onResumePsychedelicPrep,
-  onStartPsychedelicIntegration,
-  onResumePsychedelicIntegration,
+  onOpenPsychedelicHub,
   setActiveWizard,
   sessionHistory321,
   sessionHistoryIFS,
@@ -169,7 +163,7 @@ export default function ShadowToolsTab({
       <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-28 lg:pb-20">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-indigo-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-purple-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent tracking-tighter pl-4">Shadow Tools</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif bg-gradient-to-r from-purple-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent tracking-tight pl-4">Shadow Tools</h1>
           <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
         </header>
 
@@ -210,26 +204,50 @@ export default function ShadowToolsTab({
             draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
             ariaLabel="Memory Reconsolidation tool"
           />
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('Merkaba') || 'div', { size: 28, className: 'text-yellow-400' })}
-            title="Psychedelic Prep"
-            description="Prepare for a psychedelic experience with intention-setting, safety planning, and readiness assessment."
-            onStart={() => onStartPsychedelicPrep()}
-            onResume={(linkedInsightId) => onResumePsychedelicPrep(linkedInsightId)}
-            hasDraft={!!draftPsychedelicJourney}
-            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
-            ariaLabel="Psychedelic Prep tool"
-          />
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-amber-300' })}
-            title="Psychedelic Integration"
-            description="Process and integrate insights from a psychedelic experience with narrative reflection and meaning-making."
-            onStart={() => onStartPsychedelicIntegration()}
-            onResume={(linkedInsightId) => onResumePsychedelicIntegration(linkedInsightId)}
-            hasDraft={!!draftPsychedelicJourney}
-            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
-            ariaLabel="Psychedelic Integration tool"
-          />
+          {/* Psychedelic Journeys - Unified Entry Point */}
+          <div
+            onClick={onOpenPsychedelicHub}
+            className="group relative bg-gradient-to-br from-purple-950/60 to-indigo-950/60 border-2 border-purple-500/40 hover:border-purple-400/60 rounded-lg p-6 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 cursor-pointer lg:col-span-2"
+            role="button"
+            aria-label="Open Psychedelic Journeys hub"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenPsychedelicHub();
+              }
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                <div className="flex gap-2">
+                  {React.createElement(getIconComponent('MerkabaIcon') || 'div', { size: 28, className: 'text-purple-400' })}
+                  {React.createElement(getIconComponent('SeedOfLifeIcon') || 'div', { size: 28, className: 'text-indigo-400' })}
+                </div>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Psychedelic Journeys</h2>
+                {draftPsychedelicJourney && (
+                  <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
+                    In Progress
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
+                Comprehensive support for psychedelic experiences: preparation with intention-setting and safety planning,
+                plus integration with narrative processing and meaning-making.
+              </p>
+              <div className="flex items-center gap-6 text-xs sm:text-sm">
+                <div className="flex items-center gap-2">
+                  {React.createElement(getIconComponent('MerkabaIcon') || 'div', { size: 16, className: 'text-purple-400' })}
+                  <span className="text-slate-400">Preparation</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {React.createElement(getIconComponent('SeedOfLifeIcon') || 'div', { size: 16, className: 'text-indigo-400' })}
+                  <span className="text-slate-400">Integration</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-2" role="region" aria-label="AXIS AI Prompt Generator tool">
             <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -238,10 +256,10 @@ export default function ShadowToolsTab({
                 <div className="p-2 bg-rose-700/20 rounded-lg">
                   <SacredHexagon size={28} className="text-rose-400" />
                 </div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-100">AXIS</h2>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">AXIS</h2>
               </div>
-              <p className="text-slate-400 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
-              <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400" aria-label="Start new AXIS prompt generation session">
+              <p className="text-xs sm:text-sm text-slate-400 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
+              <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400" aria-label="Start new AXIS prompt generation session">
                 Start New
               </button>
             </div>
@@ -253,16 +271,16 @@ export default function ShadowToolsTab({
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 32, className: 'text-purple-400' })}
-                <h2 className="text-2xl font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
                 <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">Structured Exercises + AI Reflection</span>
               </div>
-              <p className="text-slate-300 mb-5 flex-grow">
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
                 Work with 6 structured shadow journaling exercises (Projection Inventory, Golden Shadow, Trigger Tracking, Shame Archaeology, Letter to Shadow, Integration Statement).
                 Complete guided prompts and receive an AI reflection that acknowledges, mirrors, inquires, and returns agency.
               </p>
               <button
                 onClick={() => onStartShadowJournal()}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                className="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
                 aria-label="Start new Shadow Journaling session"
               >
                 Start Shadow Journaling
@@ -276,17 +294,17 @@ export default function ShadowToolsTab({
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('VectorGate') || 'div', { size: 32, className: 'text-indigo-400' })}
-                <h2 className="text-2xl font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
                 <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full font-semibold border border-indigo-500/30">AI Chatbot</span>
               </div>
-              <p className="text-slate-300 mb-5 flex-grow">
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
                 Explore how you show up in different relationships through an interactive conversation.
                 Identify reactive patterns across romantic, family, work, and social contexts. Uncover the unconscious
                 fears and needs driving your automatic behaviors.
               </p>
               <button
                 onClick={() => setActiveWizard('relational')}
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm self-start shadow-md hover:shadow-indigo-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                className="bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-600 hover:to-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-indigo-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
                 aria-label="Start Relational Pattern Tracker conversation"
               >
                 Start Conversation
@@ -296,9 +314,9 @@ export default function ShadowToolsTab({
         </div>
 
         {/* Recent Shadow Sessions */}
-        <div className="bg-slate-900/60 border border-purple-500/30 rounded-lg p-6 space-y-4">
+        <div className="bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
+            <h3 className="text-lg sm:text-xl font-serif font-semibold text-slate-100 flex items-center gap-2">
               {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 20, className: 'text-purple-400' })} Recent Shadow Sessions
             </h3>
             <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
@@ -306,13 +324,13 @@ export default function ShadowToolsTab({
             </span>
           </div>
           {shadowSessionHistory.length === 0 ? (
-            <p className="text-slate-400 text-sm">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
+            <p className="text-xs sm:text-sm text-slate-400">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
           ) : (
             <div className="space-y-3">
               {shadowSessionHistory.slice(-5).reverse().map(session => (
                 <div
                   key={session.id}
-                  className="bg-slate-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col gap-1 transition-all duration-300 hover:border-purple-400/40"
+                  className="bg-stone-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col gap-1 transition-all duration-300 hover:border-purple-400/40"
                 >
                   <div className="flex items-center justify-between text-sm text-slate-400">
                     <span>{new Date(session.createdAt).toLocaleDateString()}</span>
@@ -344,9 +362,9 @@ export default function ShadowToolsTab({
 
         {/* Memory Reconsolidation History */}
         {memoryReconHistory.length > 0 && (
-          <div className="bg-slate-900/60 border border-indigo-500/30 rounded-lg p-6 space-y-4">
+          <div className="bg-stone-950/80 border border-indigo-500/30 rounded-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-semibold text-slate-100">Recent Memory Reconsolidation Sessions</h3>
+              <h3 className="text-lg sm:text-xl font-serif font-semibold text-slate-100">Recent Memory Reconsolidation Sessions</h3>
               <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded-full font-semibold border border-emerald-500/30">Shift Metrics</span>
             </div>
             <div className="grid gap-3">
@@ -357,7 +375,7 @@ export default function ShadowToolsTab({
                 const shiftPercent = baseline ? Math.round((shiftRaw / baseline) * 100) : 0;
                 const completion = session.completedAt ? new Date(session.completedAt).toLocaleDateString() : new Date(session.date).toLocaleDateString();
                 return (
-                  <div key={session.id} className="bg-slate-900/50 border border-indigo-500/20 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 hover:border-indigo-400/40">
+                  <div key={session.id} className="bg-stone-900/50 border border-indigo-500/20 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 hover:border-indigo-400/40">
                     <div>
                       <div className="text-sm text-slate-400 uppercase tracking-wide">{completion}</div>
                       <div className="text-lg font-semibold text-slate-100">{belief}</div>
