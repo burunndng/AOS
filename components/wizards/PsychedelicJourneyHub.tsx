@@ -71,13 +71,13 @@ export default function PsychedelicJourneyHub({
   const EvolutionaryUnfoldingIcon = getIconComponent('EvolutionaryUnfolding');
 
   return (
-    <div className="fixed inset-0 bg-neutral-950 z-50 flex flex-col">
+    <div className="fixed inset-0 bg-stone-950 z-50 flex flex-col">
       {/* Header */}
-      <div className="border-b border-purple-500/30 bg-slate-900/60 px-4 sm:px-8 py-4 flex justify-between items-center">
+      <div className="border-b border-purple-500/30 bg-stone-900/80 px-4 sm:px-8 py-4 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-200 transition p-2 hover:bg-slate-800 rounded-lg"
+            className="text-slate-400 hover:text-slate-200 transition p-2 hover:bg-stone-800 rounded-lg"
             aria-label="Close psychedelic journeys hub"
           >
             <ArrowLeft size={20} />
@@ -98,9 +98,9 @@ export default function PsychedelicJourneyHub({
         <div className="max-w-6xl mx-auto">
           {/* Connection indicator if prep is complete */}
           {prepComplete && !integrationStarted && (
-            <div className="mb-6 p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg flex items-center gap-3">
-              <CheckCircle2 size={20} className="text-cyan-400 flex-shrink-0" />
-              <p className="text-sm text-cyan-200">
+            <div className="mb-6 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg flex items-center gap-3">
+              <CheckCircle2 size={20} className="text-purple-400 flex-shrink-0" />
+              <p className="text-xs sm:text-sm text-purple-200">
                 You've completed your preparation. Ready to integrate your journey?
               </p>
             </div>
@@ -111,25 +111,25 @@ export default function PsychedelicJourneyHub({
             {/* Preparation Card */}
             <button
               onClick={() => setView('prep-wizard')}
-              className="group relative bg-slate-900/60 border border-cyan-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-cyan-400/60 hover:shadow-lg hover:shadow-cyan-500/10 text-left"
+              className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/20 text-left"
               aria-label="Start or resume psychedelic preparation"
             >
               {/* Hover glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-teal-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Content */}
               <div className="relative z-10 flex flex-col h-full">
                 {/* Icon and title */}
                 <div className="flex items-start gap-4 mb-4">
                   <div className="flex-shrink-0">
-                    <InquiryVortexIcon className="w-12 h-12 sm:w-16 sm:h-16 text-cyan-400" />
+                    <InquiryVortexIcon className="w-12 h-12 sm:w-16 sm:h-16 text-purple-400" />
                   </div>
                   <div className="flex-1">
                     <h2 className="text-xl sm:text-2xl font-serif font-bold text-slate-100 mb-2">
                       Preparation
                     </h2>
                     {prepComplete && (
-                      <span className="inline-flex items-center gap-1 text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded">
+                      <span className="inline-flex items-center gap-1 text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">
                         <CheckCircle2 size={12} />
                         Complete
                       </span>
@@ -138,16 +138,16 @@ export default function PsychedelicJourneyHub({
                 </div>
 
                 {/* Description */}
-                <p className="text-sm sm:text-base text-slate-400 mb-6 flex-grow">
+                <p className="text-xs sm:text-sm text-slate-400 mb-6 flex-grow">
                   Set intention, assess readiness, optimize set and setting, and create a safety plan for your psychedelic journey.
                 </p>
 
                 {/* When to use */}
                 <div className="mb-6">
-                  <h3 className="text-xs font-semibold text-cyan-300 mb-2 uppercase tracking-wide">
+                  <h3 className="text-xs font-semibold text-purple-300 mb-2 uppercase tracking-wide">
                     When to Use
                   </h3>
-                  <ul className="text-xs sm:text-sm text-slate-400 space-y-1">
+                  <ul className="text-xs text-slate-400 space-y-1">
                     <li>• Planning a psychedelic therapy or ceremonial experience</li>
                     <li>• Need preparation guidance and safety support</li>
                     <li>• Want to clarify intention and set before the journey</li>
@@ -157,7 +157,7 @@ export default function PsychedelicJourneyHub({
                 {/* Action button area */}
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-500">30-45 minutes</span>
-                  <span className="text-sm font-medium text-cyan-400 group-hover:text-cyan-300 transition">
+                  <span className="text-xs sm:text-sm font-medium text-purple-400 group-hover:text-purple-300 transition">
                     {hasDraft && !prepComplete ? 'Resume →' : 'Start →'}
                   </span>
                 </div>
@@ -167,25 +167,25 @@ export default function PsychedelicJourneyHub({
             {/* Integration Card */}
             <button
               onClick={() => setView('integration-wizard')}
-              className="group relative bg-slate-900/60 border border-teal-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-teal-400/60 hover:shadow-lg hover:shadow-teal-500/10 text-left"
+              className="group relative bg-stone-950/80 border border-indigo-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-indigo-400/60 hover:shadow-lg hover:shadow-indigo-500/20 text-left"
               aria-label="Start or resume psychedelic integration"
             >
               {/* Hover glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-teal-500/5 to-emerald-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Content */}
               <div className="relative z-10 flex flex-col h-full">
                 {/* Icon and title */}
                 <div className="flex items-start gap-4 mb-4">
                   <div className="flex-shrink-0">
-                    <EvolutionaryUnfoldingIcon className="w-12 h-12 sm:w-16 sm:h-16 text-teal-400" />
+                    <EvolutionaryUnfoldingIcon className="w-12 h-12 sm:w-16 sm:h-16 text-indigo-400" />
                   </div>
                   <div className="flex-1">
                     <h2 className="text-xl sm:text-2xl font-serif font-bold text-slate-100 mb-2">
                       Integration
                     </h2>
                     {integrationStarted && (
-                      <span className="inline-flex items-center gap-1 text-xs bg-teal-500/20 text-teal-300 px-2 py-1 rounded">
+                      <span className="inline-flex items-center gap-1 text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded">
                         <CheckCircle2 size={12} />
                         In Progress
                       </span>
@@ -194,16 +194,16 @@ export default function PsychedelicJourneyHub({
                 </div>
 
                 {/* Description */}
-                <p className="text-sm sm:text-base text-slate-400 mb-6 flex-grow">
+                <p className="text-xs sm:text-sm text-slate-400 mb-6 flex-grow">
                   Process narrative, make meaning of insights, explore somatic integration, and create concrete follow-up practices.
                 </p>
 
                 {/* When to use */}
                 <div className="mb-6">
-                  <h3 className="text-xs font-semibold text-teal-300 mb-2 uppercase tracking-wide">
+                  <h3 className="text-xs font-semibold text-indigo-300 mb-2 uppercase tracking-wide">
                     When to Use
                   </h3>
-                  <ul className="text-xs sm:text-sm text-slate-400 space-y-1">
+                  <ul className="text-xs text-slate-400 space-y-1">
                     <li>• Integrating insights from a recent psychedelic journey</li>
                     <li>• Seeking meaning-making from a transformative experience</li>
                     <li>• Want structured follow-up after the experience</li>
@@ -213,7 +213,7 @@ export default function PsychedelicJourneyHub({
                 {/* Action button area */}
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-500">30-45 minutes</span>
-                  <span className="text-sm font-medium text-teal-400 group-hover:text-teal-300 transition">
+                  <span className="text-xs sm:text-sm font-medium text-indigo-400 group-hover:text-indigo-300 transition">
                     {hasDraft && integrationStarted ? 'Resume →' : 'Start →'}
                   </span>
                 </div>
