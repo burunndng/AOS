@@ -12,8 +12,10 @@ interface ShadowToolsTabProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (linkedInsightId?: string) => void;
   onStartShadowJournal: () => void;
-  onStartPsychedelicJourney: () => void;
-  onResumePsychedelicJourney: (linkedInsightId?: string) => void;
+  onStartPsychedelicPrep: () => void;
+  onResumePsychedelicPrep: (linkedInsightId?: string) => void;
+  onStartPsychedelicIntegration: () => void;
+  onResumePsychedelicIntegration: (linkedInsightId?: string) => void;
   setActiveWizard: (wizardName: string | null) => void;
   sessionHistory321: ThreeTwoOneSession[];
   sessionHistoryIFS: IFSSession[];
@@ -208,13 +210,23 @@ export default function ShadowToolsTab({
           />
           <ShadowToolCard
             icon={React.createElement(getIconComponent('LuminousVortex') || 'div', { size: 28, className: 'text-cyan-400' })}
-            title="Psychedelic Journey"
-            description="Prepare for and integrate psychedelic experiences with structured guidance for intention-setting, safety, and meaning-making."
-            onStart={() => onStartPsychedelicJourney()}
-            onResume={(linkedInsightId) => onResumePsychedelicJourney(linkedInsightId)}
+            title="Psychedelic Prep"
+            description="Prepare for a psychedelic experience with intention-setting, safety planning, and readiness assessment."
+            onStart={() => onStartPsychedelicPrep()}
+            onResume={(linkedInsightId) => onResumePsychedelicPrep(linkedInsightId)}
             hasDraft={!!draftPsychedelicJourney}
             draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
-            ariaLabel="Psychedelic Journey preparation and integration tool"
+            ariaLabel="Psychedelic Prep tool"
+          />
+          <ShadowToolCard
+            icon={React.createElement(getIconComponent('LuminousVortex') || 'div', { size: 28, className: 'text-teal-400' })}
+            title="Psychedelic Integration"
+            description="Process and integrate insights from a psychedelic experience with narrative reflection and meaning-making."
+            onStart={() => onStartPsychedelicIntegration()}
+            onResume={(linkedInsightId) => onResumePsychedelicIntegration(linkedInsightId)}
+            hasDraft={!!draftPsychedelicJourney}
+            draftLinkedInsightId={draftPsychedelicJourney?.linkedInsightId}
+            ariaLabel="Psychedelic Integration tool"
           />
 
           <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-2" role="region" aria-label="AXIS AI Prompt Generator tool">
