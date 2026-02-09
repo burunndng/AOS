@@ -89,17 +89,22 @@ export function PsychedelicChatStep({
       }));
 
       // Call OpenRouter API
-      const aiResponse = await generateOpenRouterResponse(conversationHistory, {
+      const response = await generateOpenRouterResponse(conversationHistory, undefined, {
         systemPrompt,
         model: 'x-ai/grok-4.1-fast',
         maxTokens: 800,
         temperature: 0.7,
       });
 
+      if (!response.success || !response.text) {
+        setError(response.error || 'Failed to get response');
+        return;
+      }
+
       const assistantMessage: PsychedelicChatMessage = {
         id: `msg-${Date.now()}`,
         role: 'assistant',
-        content: aiResponse,
+        content: response.text,
         timestamp: new Date().toISOString(),
       };
 
