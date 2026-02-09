@@ -12,7 +12,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, X, ArrowRight } from 'lucide-react';
-import { generateText } from '../../services/openRouterService';
+import { generateOpenRouterResponse } from '../../services/openRouterService';
 import {
   buildSystemPrompt,
   generateOpeningMessage,
@@ -88,14 +88,13 @@ export function PsychedelicChatStep({
         content: msg.content,
       }));
 
-      // Call OpenRouter API with grok-4.1-fast
-      const aiResponse = await generateText(
-        conversationHistory,
+      // Call OpenRouter API
+      const aiResponse = await generateOpenRouterResponse(conversationHistory, {
         systemPrompt,
-        'grok-4.1-fast',
-        800, // max tokens
-        0.7  // temperature
-      );
+        model: 'x-ai/grok-4.1-fast',
+        maxTokens: 800,
+        temperature: 0.7,
+      });
 
       const assistantMessage: PsychedelicChatMessage = {
         id: `msg-${Date.now()}`,
