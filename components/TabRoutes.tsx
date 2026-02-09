@@ -90,8 +90,10 @@ interface TabRoutesProps {
   onStartMemoryRecon: () => void;
   onResumeMemoryRecon: (id: string) => void;
   onStartShadowJournal: () => void;
-  onStartPsychedelicJourney: () => void;
-  onResumePsychedelicJourney: (id: string) => void;
+  onStartPsychedelicPrep: () => void;
+  onResumePsychedelicPrep: (id: string) => void;
+  onStartPsychedelicIntegration: () => void;
+  onResumePsychedelicIntegration: (id: string) => void;
   onViewShadowSession: (session: any) => void;
   history321: any[];
   historyIFS: any[];
@@ -166,6 +168,10 @@ export default function TabRoutes(props: TabRoutesProps) {
     onStartMemoryRecon,
     onResumeMemoryRecon,
     onStartShadowJournal,
+    onStartPsychedelicPrep,
+    onResumePsychedelicPrep,
+    onStartPsychedelicIntegration,
+    onResumePsychedelicIntegration,
     onViewShadowSession,
     history321,
     historyIFS,

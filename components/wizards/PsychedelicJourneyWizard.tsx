@@ -37,6 +37,7 @@ interface PsychedelicJourneyWizardProps {
   session?: Partial<PsychedelicJourneySession> | null;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
+  mode?: 'prep' | 'integration'; // Which path: preparation only or integration only
 }
 
 type WizardPhase =
@@ -49,15 +50,28 @@ type WizardPhase =
   | 'meaning-insights'
   | 'integration';
 
-const PHASE_TO_STEP: Record<WizardPhase, number> = {
+// Relative step numbers for prep mode (steps 1-4)
+const PREP_PHASE_TO_STEP: Record<WizardPhase, number> = {
   'substance-context': 1,
   'set': 2,
   'setting-intentions': 3,
   'ready': 4,
-  'welcome-back': 5,
-  'narrative': 6,
-  'meaning-insights': 7,
-  'integration': 8,
+  'welcome-back': 0, // Not used in prep
+  'narrative': 0,
+  'meaning-insights': 0,
+  'integration': 0,
+};
+
+// Relative step numbers for integration mode (steps 1-4)
+const INTEGRATION_PHASE_TO_STEP: Record<WizardPhase, number> = {
+  'welcome-back': 1,
+  'narrative': 2,
+  'meaning-insights': 3,
+  'integration': 4,
+  'substance-context': 0, // Not used in integration
+  'set': 0,
+  'setting-intentions': 0,
+  'ready': 0,
 };
 
 const EMOTION_PRESETS = [
@@ -243,13 +257,16 @@ export default function PsychedelicJourneyWizard({
   session: initialSession,
   insightContext,
   markInsightAsAddressed,
+  mode = 'prep',
 }: PsychedelicJourneyWizardProps) {
   const getInitialPhase = (): WizardPhase => {
-    if (initialSession?.status === 'prepared') {
-      return 'welcome-back';
+    if (mode === 'integration') {
+      return 'welcome-back'; // Start at integration
     }
-    return 'substance-context';
+    return 'substance-context'; // Start at prep
   };
+
+  const totalSteps = 4; // Each path has 4 steps
 
   const [phase, setPhase] = useState<WizardPhase>(getInitialPhase());
   const [isLoading, setIsLoading] = useState(false);
@@ -286,6 +303,8 @@ export default function PsychedelicJourneyWizard({
     }
   }, [session.concerns, session.mindState, session.narrative, session.challengingMoments]);
 
+  // Use relative step mapping based on mode
+  const PHASE_TO_STEP = mode === 'integration' ? INTEGRATION_PHASE_TO_STEP : PREP_PHASE_TO_STEP;
   const currentStep = PHASE_TO_STEP[phase];
 
   const handleNext = async () => {
@@ -1218,9 +1237,9 @@ export default function PsychedelicJourneyWizard({
 
   return (
     <WizardFrame
-      title="Psychedelic Journey"
+      title={mode === 'integration' ? 'Psychedelic Integration' : 'Psychedelic Prep'}
       currentStep={currentStep}
-      totalSteps={8}
+      totalSteps={totalSteps}
       accentColor="cyan"
       onClose={onClose}
       onBack={handleBack}
