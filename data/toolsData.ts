@@ -67,7 +67,6 @@ export type IconName =
   // The Luminous Triad (Genesis, Integration, Infinite Descent)
   | 'VesicaSacra'
   | 'EnsoTriunity'
-  | 'RecursionWell'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
