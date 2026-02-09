@@ -131,6 +131,12 @@ export default function BodyToolsTab({
             description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
             onStart={() => setActiveWizard('bioenergetics')}
           />
+          <BodyToolCard
+            icon={React.createElement(getIconComponent('Flame') || 'div', { size: 28, className: 'text-rose-400' })}
+            title="Sexology Coach"
+            description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Scarlett Vex."
+            onStart={() => setActiveWizard('sexology-coach')}
+          />
         </div>
 
         {/* Saved Reports Section */}
