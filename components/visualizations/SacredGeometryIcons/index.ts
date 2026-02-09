@@ -88,4 +88,3 @@ export { default as AstralCompassIcon } from './AstralCompassIcon';
 // SET 12: The Luminous Triad (Genesis, Integration, Infinite Descent)
 export { default as VesicaSacraIcon } from './VesicaSacraIcon';
 export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
-export { default as RecursionWellIcon } from './RecursionWellIcon';
