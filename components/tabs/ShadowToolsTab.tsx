@@ -211,7 +211,7 @@ export default function ShadowToolsTab({
             ariaLabel="Memory Reconsolidation tool"
           />
           <ShadowToolCard
-            icon={React.createElement(getIconComponent('LuminousVortex') || 'div', { size: 28, className: 'text-cyan-400' })}
+            icon={React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 28, className: 'text-cyan-400' })}
             title="Psychedelic Prep"
             description="Prepare for a psychedelic experience with intention-setting, safety planning, and readiness assessment."
             onStart={() => onStartPsychedelicPrep()}
@@ -221,7 +221,7 @@ export default function ShadowToolsTab({
             ariaLabel="Psychedelic Prep tool"
           />
           <ShadowToolCard
-            icon={React.createElement(getIconComponent('LuminousVortex') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 28, className: 'text-teal-400' })}
             title="Psychedelic Integration"
             description="Process and integrate insights from a psychedelic experience with narrative reflection and meaning-making."
             onStart={() => onStartPsychedelicIntegration()}
