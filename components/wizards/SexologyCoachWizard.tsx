@@ -208,7 +208,6 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   }
 
   // Main chat interface
-  const SomaticPillarIcon = getIconComponent('SomaticPillar');
   return (
     <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
       <div className="bg-stone-950 border border-rose-500/30 rounded-xl w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl">
@@ -222,7 +221,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {SomaticPillarIcon && <SomaticPillarIcon className="w-6 h-6 text-rose-300" />}
+            {React.createElement(getIconComponent('ResonanceField') || 'div', { size: 24, className: 'text-rose-300' })}
             <button
               onClick={onClose}
               className="p-2 hover:bg-rose-500/10 rounded-lg transition"
