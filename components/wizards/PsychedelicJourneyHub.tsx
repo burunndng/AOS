@@ -69,6 +69,7 @@ export default function PsychedelicJourneyHub({
   // Render selector view
   const InquiryVortexIcon = getIconComponent('InquiryVortex');
   const EvolutionaryUnfoldingIcon = getIconComponent('EvolutionaryUnfolding');
+  const AOSIcon = getIconComponent('AOS');
 
   return (
     <div className="fixed inset-0 bg-stone-950 z-50 flex flex-col">
@@ -91,6 +92,7 @@ export default function PsychedelicJourneyHub({
             </p>
           </div>
         </div>
+        <AOSIcon className="w-8 h-8 text-purple-400/60" />
       </div>
 
       {/* Selector Cards Container */}
