@@ -69,7 +69,6 @@ export default function PsychedelicJourneyHub({
   // Render selector view
   const InquiryVortexIcon = getIconComponent('InquiryVortex');
   const EvolutionaryUnfoldingIcon = getIconComponent('EvolutionaryUnfolding');
-  const MerkabaIcon = getIconComponent('Merkaba');
 
   return (
     <div className="fixed inset-0 bg-stone-950 z-50 flex flex-col">
@@ -92,7 +91,7 @@ export default function PsychedelicJourneyHub({
             </p>
           </div>
         </div>
-        {MerkabaIcon && <MerkabaIcon className="w-8 h-8 text-purple-300" />}
+        {React.createElement(getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-purple-300' })}
       </div>
 
       {/* Selector Cards Container */}
