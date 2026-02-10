@@ -398,14 +398,62 @@
   "hotPaths": [
     {
       "path": "components/wizards/PsychedelicJourneyWizard.tsx",
-      "accessCount": 29,
-      "lastAccessed": 1770665142694,
+      "accessCount": 63,
+      "lastAccessed": 1770678198538,
       "type": "file"
     },
     {
       "path": "components/tabs/ShadowToolsTab.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1770662846420,
+      "accessCount": 19,
+      "lastAccessed": 1770723242827,
+      "type": "file"
+    },
+    {
+      "path": "types.ts",
+      "accessCount": 13,
+      "lastAccessed": 1770678706428,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/PsychedelicChatStep.tsx",
+      "accessCount": 11,
+      "lastAccessed": 1770678505290,
+      "type": "file"
+    },
+    {
+      "path": "components/WizardRoutes.tsx",
+      "accessCount": 11,
+      "lastAccessed": 1770678742277,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/PsychedelicJourneyHub.tsx",
+      "accessCount": 9,
+      "lastAccessed": 1770666245853,
+      "type": "file"
+    },
+    {
+      "path": "constants.ts",
+      "accessCount": 7,
+      "lastAccessed": 1770678713556,
+      "type": "file"
+    },
+    {
+      "path": "services/aiService.original.ts",
+      "accessCount": 6,
+      "lastAccessed": 1770678511374,
+      "type": "file"
+    },
+    {
+      "path": "services/openRouterService.ts",
+      "accessCount": 6,
+      "lastAccessed": 1770678644908,
+      "type": "directory"
+    },
+    {
+      "path": "components/tabs/BodyToolsTab.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1770723242055,
       "type": "file"
     },
     {
@@ -415,21 +463,21 @@
       "type": "directory"
     },
     {
-      "path": "types.ts",
+      "path": "components/wizards/RelationalPatternChatbot.tsx",
       "accessCount": 5,
-      "lastAccessed": 1770663048574,
-      "type": "directory"
-    },
-    {
-      "path": "services/aiService.original.ts",
-      "accessCount": 4,
-      "lastAccessed": 1770665285292,
+      "lastAccessed": 1770678645196,
       "type": "file"
     },
     {
-      "path": "components/WizardRoutes.tsx",
-      "accessCount": 3,
-      "lastAccessed": 1770662860325,
+      "path": "services/sexologyCoachService.ts",
+      "accessCount": 5,
+      "lastAccessed": 1770681030189,
+      "type": "file"
+    },
+    {
+      "path": "constants/psychedelicPrompts.ts",
+      "accessCount": 4,
+      "lastAccessed": 1770678028416,
       "type": "file"
     },
     {
@@ -439,9 +487,15 @@
       "type": "directory"
     },
     {
-      "path": "constants/psychedelicPrompts.ts",
-      "accessCount": 2,
-      "lastAccessed": 1770662735496,
+      "path": "components/visualizations/SacredGeometryIcons/index.ts",
+      "accessCount": 3,
+      "lastAccessed": 1770678503130,
+      "type": "file"
+    },
+    {
+      "path": "config/scarlettVexPrompt.ts",
+      "accessCount": 3,
+      "lastAccessed": 1770680377922,
       "type": "file"
     },
     {
@@ -457,9 +511,9 @@
       "type": "file"
     },
     {
-      "path": "components/wizards/PsychedelicChatStep.tsx",
+      "path": "components/shared/PracticeChatbot.tsx",
       "accessCount": 2,
-      "lastAccessed": 1770665117783,
+      "lastAccessed": 1770678490219,
       "type": "file"
     },
     {
@@ -481,21 +535,51 @@
       "type": "directory"
     },
     {
-      "path": "components/wizards/RelationalPatternChatbot.tsx",
+      "path": "components/wizards/SubjectObjectWizard.tsx",
       "accessCount": 1,
-      "lastAccessed": 1770662169943,
+      "lastAccessed": 1770665396095,
       "type": "file"
     },
     {
-      "path": "components/shared/PracticeChatbot.tsx",
+      "path": "services",
       "accessCount": 1,
-      "lastAccessed": 1770662170739,
+      "lastAccessed": 1770666362127,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/SchemaReflectionWizard/SchemaChat.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1770678491230,
       "type": "file"
     },
     {
-      "path": "components/wizards/PsychedelicJourneyHub.tsx",
+      "path": "components/shared/TestResultsChat.tsx",
       "accessCount": 1,
-      "lastAccessed": 1770662804461,
+      "lastAccessed": 1770678491838,
+      "type": "file"
+    },
+    {
+      "path": ".claude/lib/systemPrompts.ts",
+      "accessCount": 1,
+      "lastAccessed": 1770678503094,
+      "type": "file"
+    },
+    {
+      "path": "services/coachChatService.ts",
+      "accessCount": 1,
+      "lastAccessed": 1770678503948,
+      "type": "file"
+    },
+    {
+      "path": "services/shadowGuideService.ts",
+      "accessCount": 1,
+      "lastAccessed": 1770678504557,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/SexologyCoachWizard.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1770678689604,
       "type": "file"
     }
   ],
