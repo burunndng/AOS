@@ -133,8 +133,8 @@ export default function BodyToolsTab({
           />
           <BodyToolCard
             icon={React.createElement(getIconComponent('Flame') || 'div', { size: 28, className: 'text-rose-400' })}
-            title="Sexology Coach"
-            description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Scarlett Vex."
+            title="Scarlett"
+            description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
             onStart={() => setActiveWizard('sexology-coach')}
           />
         </div>
