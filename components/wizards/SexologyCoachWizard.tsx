@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Sparkles } from 'lucide-react';
+import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
 
 interface SexologyMessage {
@@ -207,6 +208,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   }
 
   // Main chat interface
+  const AOSIcon = getIconComponent('AOS');
   return (
     <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
       <div className="bg-stone-950 border border-rose-500/30 rounded-xl w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl">
@@ -219,13 +221,16 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               <p className="text-xs sm:text-sm text-slate-400">Sexology Coach • Private Session</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-rose-500/10 rounded-lg transition"
-            title="Close"
-          >
-            <X size={24} className="text-slate-400" />
-          </button>
+          <div className="flex items-center gap-2">
+            <AOSIcon className="w-6 h-6 text-rose-400/60" />
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-rose-500/10 rounded-lg transition"
+              title="Close"
+            >
+              <X size={24} className="text-slate-400" />
+            </button>
+          </div>
         </div>
 
         {/* Messages */}
