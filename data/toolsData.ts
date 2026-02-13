@@ -571,6 +571,21 @@ export const spiritTools: Tool[] = [
     wizardId: 'insight-map',
     module: 'spirit',
     iconName: 'OuroborosKey'
+  },
+  {
+    id: 'tree-of-life',
+    name: 'Tree of Life Coaching',
+    description: 'Kabbalistic coaching through the 11 Sephirot. Explore consciousness development via archetypal wisdom',
+    whenToUse: [
+      'Seeking archetypal developmental guidance',
+      'Working with Kabbalistic frameworks',
+      'Want perspective shift through Sephirotic lenses'
+    ],
+    timeEstimate: '20-45 mins',
+    depth: 'Deep Work',
+    wizardId: 'tree-of-life',
+    module: 'spirit',
+    iconName: 'TwinPillars'
   }
 ];
 
