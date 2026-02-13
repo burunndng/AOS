@@ -38,6 +38,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Adaptive Cycle Lens',
     'Context AI Root Cause',
     'Bias Finder',
+    'Tree of Life Coaching',
   ] as const,
 
   /**
