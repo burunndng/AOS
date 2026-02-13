@@ -496,6 +496,17 @@ export interface IntegratedInsight {
   | 'Schema Reflection'
   | 'AXIS'
   | 'Psychedelic Journey'
+  | 'treeOfLife-kether'
+  | 'treeOfLife-chokmah'
+  | 'treeOfLife-binah'
+  | 'treeOfLife-chesed'
+  | 'treeOfLife-gevurah'
+  | 'treeOfLife-tiferet'
+  | 'treeOfLife-netzach'
+  | 'treeOfLife-hod'
+  | 'treeOfLife-yesod'
+  | 'treeOfLife-malkuth'
+  | 'treeOfLife-daat'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -540,6 +551,31 @@ export interface IntegratedInsight {
   lineageId?: string; // Reference to synthesisLineageService lineage record
   generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user'; // Which AI model generated this insight, or user for AXIS
   confidenceScore?: number; // 0-1 confidence in the insight
+}
+
+/**
+ * Tree of Life coaching session data
+ */
+export interface TreeOfLifeSession {
+  id: string;
+  sephiraId: string;
+  sephiraName: string;
+  date: string;
+  conversationMessages: TreeOfLifeChatMessage[];
+  summarizedHistory?: TreeOfLifeChatMessage; // role: 'summary'
+  messageCount: number;
+  aiSummary?: string;
+  linkedInsightId?: string;
+}
+
+/**
+ * Individual chat message in Tree of Life coaching
+ */
+export interface TreeOfLifeChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'summary';
+  content: string;
+  timestamp: number;
 }
 
 /**
