@@ -308,47 +308,47 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Kabbalistic Developmental Coaching</h2>
             <p className="text-sm text-slate-400">Archetypal wisdom through the 11 Sephirot of the Tree of Life</p>
           </div>
-          <div className="relative bg-gradient-to-br from-purple-950/40 to-indigo-950/40 border-2 border-purple-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-indigo-500/5" />
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('TwinPillars') || 'div', { size: 32, className: 'text-purple-400' })}
+                {React.createElement(getIconComponent('TwinPillars') || 'div', { size: 32, className: 'text-orange-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Tree of Life Coaching</h3>
-                <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">AI Coach</span>
+                <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full font-semibold border border-orange-500/30">AI Coach</span>
               </div>
               <p className="text-slate-300 mb-4 leading-relaxed">
                 Engage with archetypal coaching through the 11 Sephirot of the Kabbalistic Tree of Life. Each Sephira—from
                 Kether (the Crown) to Malkuth (the Kingdom)—offers a unique lens for developmental insight. Choose the Sephira
                 that resonates with your current question and receive guided coaching rooted in its symbolic wisdom.
               </p>
-              <div className="bg-purple-950/30 border border-purple-500/30 rounded-lg p-4 mb-4">
-                <p className="text-sm text-purple-200">
+              <div className="bg-orange-950/30 border border-orange-500/30 rounded-lg p-4 mb-4">
+                <p className="text-sm text-orange-200">
                   <strong>Explore 11 Dimensions:</strong> Kether (Potential), Chokmah (Wisdom), Binah (Understanding),
                   Chesed (Mercy), Gevurah (Severity), Tiferet (Beauty), Netzach (Victory), Hod (Splendor),
                   Yesod (Foundation), Malkuth (Kingdom), and Daat (Knowledge)
                 </p>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-purple-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">11</div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">11</div>
                   <div className="text-xs text-slate-400 mt-1">Sephirot</div>
                 </div>
-                <div className="bg-slate-950/50 border border-purple-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">∞</div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">∞</div>
                   <div className="text-xs text-slate-400 mt-1">Perspectives</div>
                 </div>
-                <div className="bg-slate-950/50 border border-purple-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">AI</div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">AI</div>
                   <div className="text-xs text-slate-400 mt-1">Coaching</div>
                 </div>
-                <div className="bg-slate-950/50 border border-purple-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">🌳</div>
+                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-orange-400">🌳</div>
                   <div className="text-xs text-slate-400 mt-1">Esoteric</div>
                 </div>
               </div>
               <button
                 onClick={() => setActiveWizard('tree-of-life')}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-purple-500/25"
+                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25"
               >
                 Begin Tree of Life Coaching
               </button>
