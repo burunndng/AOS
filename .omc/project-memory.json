@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastScanned": 1770662050735,
+  "lastScanned": 1771061436022,
   "projectRoot": "/home/trip/Videos/AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak",
   "techStack": {
     "languages": [
@@ -93,7 +93,7 @@
       "path": "Frame",
       "purpose": null,
       "fileCount": 12,
-      "lastAccessed": 1770662050688,
+      "lastAccessed": 1771061435992,
       "keyFiles": [
         "LICENSE",
         "PROJECT_NOTES.md",
@@ -106,7 +106,7 @@
       "path": "api",
       "purpose": "API routes",
       "fileCount": 1,
-      "lastAccessed": 1770662050689,
+      "lastAccessed": 1771061435993,
       "keyFiles": [
         "initialize-bot.ts"
       ]
@@ -115,7 +115,7 @@
       "path": "components",
       "purpose": "UI components",
       "fileCount": 4,
-      "lastAccessed": 1770662050716,
+      "lastAccessed": 1771061436010,
       "keyFiles": [
         "AuthCallback.tsx",
         "ModalRoutes.tsx",
@@ -126,17 +126,28 @@
     "config": {
       "path": "config",
       "purpose": "Configuration files",
-      "fileCount": 1,
-      "lastAccessed": 1770662050722,
+      "fileCount": 2,
+      "lastAccessed": 1771061436013,
       "keyFiles": [
+        "scarlettVexPrompt.ts",
         "specialistAgents.ts"
+      ]
+    },
+    "constants": {
+      "path": "constants",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1771061436014,
+      "keyFiles": [
+        "psychedelicPrompts.ts",
+        "treeOfLifePrompts.ts"
       ]
     },
     "contexts": {
       "path": "contexts",
       "purpose": null,
       "fileCount": 10,
-      "lastAccessed": 1770662050723,
+      "lastAccessed": 1771061436014,
       "keyFiles": [
         "AIContext.tsx",
         "AuthContext.tsx",
@@ -149,7 +160,7 @@
       "path": "data",
       "purpose": "Data files",
       "fileCount": 15,
-      "lastAccessed": 1770662050723,
+      "lastAccessed": 1771061436014,
       "keyFiles": [
         "attachmentAssessment.ts",
         "attachmentMappings.ts",
@@ -162,7 +173,7 @@
       "path": "dist",
       "purpose": "Distribution/build output",
       "fileCount": 12,
-      "lastAccessed": 1770662050723,
+      "lastAccessed": 1771061436014,
       "keyFiles": [
         "404.html",
         "glitch-token-catalog.json",
@@ -175,7 +186,7 @@
       "path": "docs",
       "purpose": "Documentation",
       "fileCount": 90,
-      "lastAccessed": 1770662050724,
+      "lastAccessed": 1771061436015,
       "keyFiles": [
         "ADAPTIVE_TUNING_ADR.md",
         "ADAPTIVE_TUNING_IMPLEMENTATION.md",
@@ -188,7 +199,7 @@
       "path": "frontend-design",
       "purpose": null,
       "fileCount": 3,
-      "lastAccessed": 1770662050724,
+      "lastAccessed": 1771061436015,
       "keyFiles": [
         "component-library.md",
         "frontend-design-SKILL.md",
@@ -199,7 +210,7 @@
       "path": "hooks",
       "purpose": null,
       "fileCount": 18,
-      "lastAccessed": 1770662050725,
+      "lastAccessed": 1771061436015,
       "keyFiles": [
         "useAIServices.ts",
         "useErrorHandler.ts",
@@ -212,7 +223,7 @@
       "path": "public",
       "purpose": "Public files",
       "fileCount": 7,
-      "lastAccessed": 1770662050725,
+      "lastAccessed": 1771061436015,
       "keyFiles": [
         "404.html",
         "glitch-token-catalog.json",
@@ -225,7 +236,7 @@
       "path": "scripts",
       "purpose": "Build/utility scripts",
       "fileCount": 16,
-      "lastAccessed": 1770662050725,
+      "lastAccessed": 1771061436016,
       "keyFiles": [
         "chuncker.ts",
         "chunkMarkdown.ts",
@@ -237,8 +248,8 @@
     "services": {
       "path": "services",
       "purpose": "Business logic services",
-      "fileCount": 85,
-      "lastAccessed": 1770662050726,
+      "fileCount": 87,
+      "lastAccessed": 1771061436016,
       "keyFiles": [
         "AXISService.ts",
         "adaptiveCycleService.ts",
@@ -251,14 +262,14 @@
       "path": "shannon",
       "purpose": null,
       "fileCount": 0,
-      "lastAccessed": 1770662050727,
+      "lastAccessed": 1771061436017,
       "keyFiles": []
     },
     "src": {
       "path": "src",
       "purpose": "Source code",
       "fileCount": 2,
-      "lastAccessed": 1770662050728,
+      "lastAccessed": 1771061436017,
       "keyFiles": [
         "types.ts",
         "vite-env.d.ts"
@@ -268,14 +279,14 @@
       "path": "supabase",
       "purpose": null,
       "fileCount": 0,
-      "lastAccessed": 1770662050728,
+      "lastAccessed": 1771061436018,
       "keyFiles": []
     },
     "supabase_migrations": {
       "path": "supabase_migrations",
       "purpose": null,
       "fileCount": 2,
-      "lastAccessed": 1770662050729,
+      "lastAccessed": 1771061436018,
       "keyFiles": [
         "forum_schema.sql",
         "setup_ai_coach_bot.sql"
@@ -285,7 +296,7 @@
       "path": "tests",
       "purpose": "Test files",
       "fileCount": 1,
-      "lastAccessed": 1770662050729,
+      "lastAccessed": 1771061436018,
       "keyFiles": [
         "setup.ts"
       ]
@@ -294,7 +305,7 @@
       "path": "utils",
       "purpose": "Utility functions",
       "fileCount": 11,
-      "lastAccessed": 1770662050730,
+      "lastAccessed": 1771061436018,
       "keyFiles": [
         "apiErrors.ts",
         "contextAggregator.ts",
@@ -306,11 +317,11 @@
     "dist/assets": {
       "path": "dist/assets",
       "purpose": "Static assets",
-      "fileCount": 101,
-      "lastAccessed": 1770662050731,
+      "fileCount": 103,
+      "lastAccessed": 1771061436019,
       "keyFiles": [
         "AQALLearningTab-CiuklQbY.js",
-        "AQALQuadrantsVisualization-CGpXsuyo.js",
+        "AQALQuadrantsVisualization-D6ruEBjj.js",
         "AXISWizard-Be98W5fA.js"
       ]
     },
@@ -318,7 +329,7 @@
       "path": "services/__tests__",
       "purpose": "Test files",
       "fileCount": 15,
-      "lastAccessed": 1770662050733,
+      "lastAccessed": 1771061436020,
       "keyFiles": [
         "confidenceValidation.test.ts",
         "crossModalAnalyzer.test.ts",
@@ -329,7 +340,7 @@
       "path": "src/components",
       "purpose": "UI components",
       "fileCount": 2,
-      "lastAccessed": 1770662050733,
+      "lastAccessed": 1771061436021,
       "keyFiles": [
         "NavSidebar.tsx",
         "TabRoutes.tsx"
@@ -339,7 +350,7 @@
       "path": "src/data",
       "purpose": "Data files",
       "fileCount": 1,
-      "lastAccessed": 1770662050734,
+      "lastAccessed": 1771061436021,
       "keyFiles": [
         "sensemakingPatterns.ts"
       ]
@@ -348,7 +359,7 @@
       "path": "src/services",
       "purpose": "Business logic services",
       "fileCount": 3,
-      "lastAccessed": 1770662050734,
+      "lastAccessed": 1771061436021,
       "keyFiles": [
         "dataSanitizer.ts",
         "ilpRAGService.ts",
@@ -359,7 +370,7 @@
       "path": "src/types",
       "purpose": "Type definitions",
       "fileCount": 1,
-      "lastAccessed": 1770662050734,
+      "lastAccessed": 1771061436021,
       "keyFiles": [
         "placeholder.txt"
       ]
@@ -368,7 +379,7 @@
       "path": "supabase/migrations",
       "purpose": "Database migrations",
       "fileCount": 4,
-      "lastAccessed": 1770662050734,
+      "lastAccessed": 1771061436021,
       "keyFiles": [
         "20260109_coach_tables.sql",
         "20260110_user_authentication.sql",
@@ -379,7 +390,7 @@
       "path": "tests/mocks",
       "purpose": "Mock data",
       "fileCount": 2,
-      "lastAccessed": 1770662050735,
+      "lastAccessed": 1771061436022,
       "keyFiles": [
         "api-mocks.ts",
         "llm-mocks.ts"
@@ -389,7 +400,7 @@
       "path": "tests/utils",
       "purpose": "Utility functions",
       "fileCount": 1,
-      "lastAccessed": 1770662050735,
+      "lastAccessed": 1771061436022,
       "keyFiles": [
         "test-utils.tsx"
       ]
@@ -397,189 +408,159 @@
   },
   "hotPaths": [
     {
-      "path": "components/wizards/PsychedelicJourneyWizard.tsx",
-      "accessCount": 63,
-      "lastAccessed": 1770678198538,
-      "type": "file"
-    },
-    {
-      "path": "components/tabs/ShadowToolsTab.tsx",
+      "path": "components/visualizations/TreeOfLifeVisualization.tsx",
       "accessCount": 19,
-      "lastAccessed": 1770723242827,
-      "type": "file"
-    },
-    {
-      "path": "types.ts",
-      "accessCount": 13,
-      "lastAccessed": 1770678706428,
-      "type": "directory"
-    },
-    {
-      "path": "components/wizards/PsychedelicChatStep.tsx",
-      "accessCount": 11,
-      "lastAccessed": 1770678505290,
+      "lastAccessed": 1771062934831,
       "type": "file"
     },
     {
       "path": "components/WizardRoutes.tsx",
+      "accessCount": 14,
+      "lastAccessed": 1771063980524,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/TreeOfLifeWizard.tsx",
       "accessCount": 11,
-      "lastAccessed": 1770678742277,
+      "lastAccessed": 1771062815535,
       "type": "file"
     },
     {
-      "path": "components/wizards/PsychedelicJourneyHub.tsx",
-      "accessCount": 9,
-      "lastAccessed": 1770666245853,
+      "path": "types.ts",
+      "accessCount": 8,
+      "lastAccessed": 1771063989875,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/SpiritToolsTab.tsx",
+      "accessCount": 8,
+      "lastAccessed": 1771064227236,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/ShadowToolsTab.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1771061775016,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/BodyToolsTab.tsx",
+      "accessCount": 4,
+      "lastAccessed": 1771061772137,
       "type": "file"
     },
     {
       "path": "constants.ts",
-      "accessCount": 7,
-      "lastAccessed": 1770678713556,
-      "type": "file"
-    },
-    {
-      "path": "services/aiService.original.ts",
-      "accessCount": 6,
-      "lastAccessed": 1770678511374,
-      "type": "file"
-    },
-    {
-      "path": "services/openRouterService.ts",
-      "accessCount": 6,
-      "lastAccessed": 1770678644908,
-      "type": "directory"
-    },
-    {
-      "path": "components/tabs/BodyToolsTab.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1770723242055,
-      "type": "file"
-    },
-    {
-      "path": "components/TabRoutes.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1770662884556,
-      "type": "directory"
-    },
-    {
-      "path": "components/wizards/RelationalPatternChatbot.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1770678645196,
-      "type": "file"
-    },
-    {
-      "path": "services/sexologyCoachService.ts",
-      "accessCount": 5,
-      "lastAccessed": 1770681030189,
-      "type": "file"
-    },
-    {
-      "path": "constants/psychedelicPrompts.ts",
       "accessCount": 4,
-      "lastAccessed": 1770678028416,
+      "lastAccessed": 1771063996983,
       "type": "file"
     },
     {
-      "path": "App.tsx",
+      "path": "constants/treeOfLifePrompts.ts",
       "accessCount": 3,
-      "lastAccessed": 1770662905410,
-      "type": "directory"
+      "lastAccessed": 1771062010507,
+      "type": "file"
     },
     {
-      "path": "components/visualizations/SacredGeometryIcons/index.ts",
+      "path": "components/wizards/TreeOfLifeWrapper.tsx",
       "accessCount": 3,
-      "lastAccessed": 1770678503130,
+      "lastAccessed": 1771062815796,
       "type": "file"
     },
     {
-      "path": "config/scarlettVexPrompt.ts",
-      "accessCount": 3,
-      "lastAccessed": 1770680377922,
-      "type": "file"
-    },
-    {
-      "path": "",
+      "path": "components/visualizations/ConsciousnessGraph.tsx",
       "accessCount": 2,
-      "lastAccessed": 1770662748763,
-      "type": "directory"
-    },
-    {
-      "path": "data/toolsData.ts",
-      "accessCount": 2,
-      "lastAccessed": 1770662751280,
-      "type": "file"
-    },
-    {
-      "path": "components/shared/PracticeChatbot.tsx",
-      "accessCount": 2,
-      "lastAccessed": 1770678490219,
+      "lastAccessed": 1771062026082,
       "type": "file"
     },
     {
       "path": "STATUS.md",
-      "accessCount": 1,
-      "lastAccessed": 1770662085314,
+      "accessCount": 2,
+      "lastAccessed": 1771063104366,
       "type": "file"
     },
     {
-      "path": "components/tabs",
+      "path": "CLAUDE.md",
+      "accessCount": 2,
+      "lastAccessed": 1771063151627,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/RelationalPatternChatbot.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771063912519,
+      "type": "file"
+    },
+    {
+      "path": ".claude/lib/iconMap.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771063913210,
+      "type": "file"
+    },
+    {
+      "path": "services/ai/aiCore.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771064080468,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AdvaitaMasterCoach.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771064121596,
+      "type": "file"
+    },
+    {
+      "path": "data/toolsData.ts",
       "accessCount": 1,
-      "lastAccessed": 1770662152654,
+      "lastAccessed": 1771061563913,
+      "type": "file"
+    },
+    {
+      "path": "components/visualizations/SacredGeometryIcons/RosaCrucisIcon.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771061783385,
+      "type": "file"
+    },
+    {
+      "path": "components/visualizations/SacredGeometryIcons/MerkabaIcon.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771061784194,
+      "type": "file"
+    },
+    {
+      "path": "components/visualizations/SacredGeometryIcons/SeedOfLifeIcon.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771061785108,
+      "type": "file"
+    },
+    {
+      "path": "components/visualizations/SpiralDynamicsVisualization.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771061995051,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 1,
+      "lastAccessed": 1771062017248,
       "type": "directory"
     },
     {
-      "path": "components",
+      "path": "components/visualizations/ILPKnowledgeGraph.tsx",
       "accessCount": 1,
-      "lastAccessed": 1770662154142,
-      "type": "directory"
-    },
-    {
-      "path": "components/wizards/SubjectObjectWizard.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1770665396095,
+      "lastAccessed": 1771062026849,
       "type": "file"
     },
     {
-      "path": "services",
+      "path": "components/wizards/RoleAlignmentWizard.tsx",
       "accessCount": 1,
-      "lastAccessed": 1770666362127,
-      "type": "directory"
-    },
-    {
-      "path": "components/wizards/SchemaReflectionWizard/SchemaChat.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1770678491230,
+      "lastAccessed": 1771063902832,
       "type": "file"
     },
     {
-      "path": "components/shared/TestResultsChat.tsx",
+      "path": "components/visualizations/SacredGeometryIcons/TwinPillarsIcon.tsx",
       "accessCount": 1,
-      "lastAccessed": 1770678491838,
-      "type": "file"
-    },
-    {
-      "path": ".claude/lib/systemPrompts.ts",
-      "accessCount": 1,
-      "lastAccessed": 1770678503094,
-      "type": "file"
-    },
-    {
-      "path": "services/coachChatService.ts",
-      "accessCount": 1,
-      "lastAccessed": 1770678503948,
-      "type": "file"
-    },
-    {
-      "path": "services/shadowGuideService.ts",
-      "accessCount": 1,
-      "lastAccessed": 1770678504557,
-      "type": "file"
-    },
-    {
-      "path": "components/wizards/SexologyCoachWizard.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1770678689604,
+      "lastAccessed": 1771063912098,
       "type": "file"
     }
   ],

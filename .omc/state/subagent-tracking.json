@@ -1,0 +1,53 @@
+{
+  "agents": [
+    {
+      "agent_id": "a83177e",
+      "agent_type": "viz-god",
+      "started_at": "2026-02-14T09:40:05.660Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-14T09:42:10.390Z",
+      "duration_ms": 124730
+    },
+    {
+      "agent_id": "a5192b9",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-14T09:45:15.137Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-14T09:46:07.450Z",
+      "duration_ms": 52313
+    },
+    {
+      "agent_id": "a5c07d4",
+      "agent_type": "auraos-design-specialist",
+      "started_at": "2026-02-14T09:53:02.423Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-14T09:54:11.843Z",
+      "duration_ms": 69420
+    },
+    {
+      "agent_id": "af4638a",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-14T09:54:35.311Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-14T09:56:20.067Z",
+      "duration_ms": 104756
+    },
+    {
+      "agent_id": "a2246c3",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-14T10:11:33.569Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-14T10:16:44.059Z",
+      "duration_ms": 310490
+    }
+  ],
+  "total_spawned": 8,
+  "total_completed": 6,
+  "total_failed": 0,
+  "last_updated": "2026-02-14T10:16:44.163Z"
+}
