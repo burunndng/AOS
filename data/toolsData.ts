@@ -489,6 +489,21 @@ export const bodyTools: Tool[] = [
     wizardId: 'bioenergetics',
     module: 'body',
     iconName: 'ResonanceField'
+  },
+  {
+    id: 'scarlett',
+    name: 'Scarlett',
+    description: 'Sacred geometry breathwork and energetic activation. Release trapped energy and align with your somatic wisdom',
+    whenToUse: [
+      'Want to activate energetic flow',
+      'Feeling stuck or dense in the body',
+      'Seeking somatic release through geometry and breath'
+    ],
+    timeEstimate: '15-25 mins',
+    depth: 'Practice',
+    wizardId: 'scarlett',
+    module: 'body',
+    iconName: 'RosaCrucis'
   }
 ];
 
@@ -586,6 +601,21 @@ export const spiritTools: Tool[] = [
     wizardId: 'tree-of-life',
     module: 'spirit',
     iconName: 'TwinPillars'
+  },
+  {
+    id: 'advaita-master',
+    name: 'Advaita Master Coach',
+    description: 'Non-dual philosophy transmission. Direct pointing to the nature of Self through Advaita Vedanta inquiry',
+    whenToUse: [
+      'Seeking non-dual philosophy guidance',
+      'Want direct pointing to the Self',
+      'Exploring dissolution of seeker through inquiry'
+    ],
+    timeEstimate: '20-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'advaita',
+    module: 'spirit',
+    iconName: 'Merkaba'
   }
 ];
 
