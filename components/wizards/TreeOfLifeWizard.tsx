@@ -234,7 +234,7 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-neutral-700">
           <div className="flex items-center gap-3">
-            <Zap className="w-5 h-5 text-purple-400" />
+            <Zap className="w-5 h-5 text-amber-400" />
             <div>
               <h2 className="font-semibold text-slate-200">Tree of Life Coach</h2>
               {selectedSephira && (
@@ -269,7 +269,7 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
                   <div
                     className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${
                       msg.role === 'user'
-                        ? 'bg-purple-600/30 text-slate-200'
+                        ? 'bg-amber-600/30 text-slate-200'
                         : 'bg-neutral-800 text-slate-300'
                     }`}
                   >
@@ -286,7 +286,7 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
                   <button
                     key={sephira.id}
                     onClick={() => handleSephiraSelect(sephira.id)}
-                    className="p-3 rounded border border-neutral-700 hover:border-purple-500/50 hover:bg-neutral-800/50 transition text-left"
+                    className="p-3 rounded border border-neutral-700 hover:border-amber-500/50 hover:bg-neutral-800/50 transition text-left"
                   >
                     <p className="text-xs font-semibold text-slate-200">
                       {sephira.name}
@@ -310,7 +310,7 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
                   <div
                     className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${
                       msg.role === 'user'
-                        ? 'bg-purple-600/30 text-slate-200'
+                        ? 'bg-amber-600/30 text-slate-200'
                         : 'bg-neutral-800 text-slate-300'
                     }`}
                   >
@@ -325,7 +325,7 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
                 <div className="flex justify-start">
                   <div className="bg-neutral-800 px-4 py-2 rounded-lg">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-purple-400 animate-spin" />
+                      <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
                       <p className="text-xs text-slate-400">Coaching...</p>
                     </div>
                   </div>
@@ -352,12 +352,12 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
               }}
               placeholder="Share what's on your heart..."
               disabled={isThinking}
-              className="flex-1 bg-neutral-800 border border-neutral-700 rounded px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500/50 disabled:opacity-50"
+              className="flex-1 bg-neutral-800 border border-neutral-700 rounded px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/50 disabled:opacity-50"
             />
             <button
               onClick={handleSend}
               disabled={isThinking || !inputText.trim()}
-              className="px-4 py-2 bg-purple-600/20 border border-purple-500/30 rounded hover:bg-purple-600/30 disabled:opacity-50 transition flex items-center gap-2"
+              className="px-4 py-2 bg-amber-600/20 border border-amber-500/30 rounded hover:bg-amber-600/30 disabled:opacity-50 transition flex items-center gap-2"
             >
               <Send className="w-4 h-4" />
             </button>
