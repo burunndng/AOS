@@ -55,11 +55,15 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
     ...getPosition(sephira),
   }));
 
+  // Mobile detection
+  const [isMobile, setIsMobile] = useState(false);
+
   // Responsive resize handling
   useEffect(() => {
     const handleResize = () => {
       if (!containerRef.current) return;
       const { width, height } = containerRef.current.getBoundingClientRect();
+      setIsMobile(width < 640);
       setDimensions({
         width: Math.max(320, Math.min(width, 1200)),
         height: Math.max(600, Math.min(height, 1000))
@@ -104,7 +108,7 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
       .attr('height', '100%')
       .attr('fill', 'url(#bg-gradient)');
 
-    // Add glow filter for nodes
+    // Add glow filter for nodes (dual-layer for enhanced effect)
     const filter = defs.append('filter')
       .attr('id', 'glow')
       .attr('x', '-50%')
@@ -113,26 +117,32 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
       .attr('height', '200%');
 
     filter.append('feGaussianBlur')
-      .attr('stdDeviation', '4')
+      .attr('stdDeviation', '5.5')
       .attr('result', 'coloredBlur');
 
+    filter.append('feGaussianBlur')
+      .attr('stdDeviation', '2')
+      .attr('in', 'coloredBlur')
+      .attr('result', 'coloredBlur2');
+
     const feMerge = filter.append('feMerge');
-    feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+    feMerge.append('feMergeNode').attr('in', 'coloredBlur2');
     feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
 
     // Strong glow filter for selected/hovered nodes
     const strongFilter = defs.append('filter')
       .attr('id', 'strong-glow')
-      .attr('x', '-100%')
-      .attr('y', '-100%')
-      .attr('width', '300%')
-      .attr('height', '300%');
+      .attr('x', '-150%')
+      .attr('y', '-150%')
+      .attr('width', '400%')
+      .attr('height', '400%');
 
     strongFilter.append('feGaussianBlur')
-      .attr('stdDeviation', '8')
+      .attr('stdDeviation', '12')
       .attr('result', 'coloredBlur');
 
     const strongMerge = strongFilter.append('feMerge');
+    strongMerge.append('feMergeNode').attr('in', 'coloredBlur');
     strongMerge.append('feMergeNode').attr('in', 'coloredBlur');
     strongMerge.append('feMergeNode').attr('in', 'coloredBlur');
     strongMerge.append('feMergeNode').attr('in', 'SourceGraphic');
@@ -169,9 +179,10 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
       .attr('transform', d => `translate(${d.x},${d.y})`)
       .style('cursor', 'pointer');
 
-    // Node circles
+    // Node circles (responsive to mobile)
+    const baseRadius = isMobile ? 32 : 40;
     nodes.append('circle')
-      .attr('r', 40)
+      .attr('r', baseRadius)
       .attr('fill', d => d.color)
       .attr('fill-opacity', 0.2)
       .attr('stroke', d => d.color)
@@ -182,10 +193,11 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
     // Node labels (name)
     nodes.append('text')
       .attr('text-anchor', 'middle')
-      .attr('dy', '-0.5em')
+      .attr('dy', '-0.2em')
       .attr('fill', d => d.color)
-      .attr('font-size', '14px')
+      .attr('font-size', '15px')
       .attr('font-weight', 'bold')
+      .attr('letter-spacing', '0.5px')
       .attr('class', 'node-name')
       .style('pointer-events', 'none')
       .text(d => d.name);
@@ -193,10 +205,10 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
     // Hebrew text
     nodes.append('text')
       .attr('text-anchor', 'middle')
-      .attr('dy', '1.2em')
+      .attr('dy', '1.5em')
       .attr('fill', d => d.color)
-      .attr('fill-opacity', 0.7)
-      .attr('font-size', '12px')
+      .attr('fill-opacity', 0.5)
+      .attr('font-size', '11px')
       .attr('class', 'node-hebrew')
       .style('pointer-events', 'none')
       .text(d => d.hebrew);
@@ -223,17 +235,22 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
       .on('mouseenter', function(event, d) {
         setHoveredSephira(d.id);
 
-        // Enlarge node
+        // Enlarge node with enhanced hover state
+        const hoverRadius = isMobile ? 38 : 48;
         d3.select(this).select('.node-circle')
           .transition()
           .duration(200)
-          .attr('r', 45)
+          .attr('r', hoverRadius)
+          .attr('stroke-width', 3)
+          .attr('fill-opacity', 0.35)
           .style('filter', 'url(#strong-glow)');
 
         d3.select(this).select('.node-name')
           .transition()
           .duration(200)
-          .attr('font-size', '16px');
+          .attr('font-size', '17px')
+          .attr('font-weight', '800')
+          .attr('letter-spacing', '0.75px');
 
         // Brighten connected paths
         PATHS.forEach(path => {
@@ -241,18 +258,18 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
             d3.select(`.path-${path.from}-${path.to}`)
               .transition()
               .duration(200)
-              .attr('stroke-opacity', 0.6)
-              .attr('stroke-width', 3);
+              .attr('stroke-opacity', 0.7)
+              .attr('stroke-width', 4);
           }
         });
 
-        // Show tooltip
+        // Show tooltip with enhanced styling
         tooltip.transition()
           .duration(200)
           .style('opacity', 1);
 
         tooltip.html(`
-          <div style="font-family: serif; font-size: 16px; font-weight: bold; color: ${d.color}; margin-bottom: 8px;">
+          <div style="font-family: serif; font-size: 16px; font-weight: bold; color: ${d.color}; margin-bottom: 8px; text-shadow: 0 0 10px ${d.color}40;">
             ${d.name}
           </div>
           <div style="font-weight: 600; color: #d4a574; margin-bottom: 6px;">
@@ -273,17 +290,22 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
       .on('mouseleave', function(event, d) {
         setHoveredSephira(null);
 
-        // Reset node size
+        // Reset node size to base (responsive)
+        const baseRadius = isMobile ? 32 : 40;
         d3.select(this).select('.node-circle')
           .transition()
           .duration(200)
-          .attr('r', 40)
+          .attr('r', baseRadius)
+          .attr('stroke-width', 2)
+          .attr('fill-opacity', 0.2)
           .style('filter', 'url(#glow)');
 
         d3.select(this).select('.node-name')
           .transition()
           .duration(200)
-          .attr('font-size', '14px');
+          .attr('font-size', '15px')
+          .attr('font-weight', 'bold')
+          .attr('letter-spacing', '0.5px');
 
         // Reset paths
         PATHS.forEach(path => {
@@ -370,10 +392,10 @@ export default function TreeOfLifeVisualization({ onSelectSephira, onSkip }: Tre
 
       {/* Skip Button */}
       {onSkip && (
-        <div className="absolute bottom-0 left-0 right-0 z-10 p-4 sm:p-6 text-center">
+        <div className="absolute bottom-0 left-0 right-0 z-10 p-4 sm:p-8 text-center">
           <button
             onClick={onSkip}
-            className="px-6 py-3 bg-stone-800/80 hover:bg-stone-700/80 text-amber-200 rounded-lg transition-all duration-300 border border-amber-800/30 hover:border-amber-600/50 text-sm sm:text-base font-medium"
+            className="px-8 py-4 bg-gradient-to-r from-amber-600/40 to-amber-500/40 hover:from-amber-600/60 hover:to-amber-500/60 text-amber-100 rounded-lg transition-all duration-300 border border-amber-700/50 hover:border-amber-500/70 text-sm sm:text-lg font-bold shadow-lg hover:shadow-xl hover:shadow-amber-500/20"
             aria-label="Skip visualization and go directly to open conversation"
           >
             Skip to Open Conversation
