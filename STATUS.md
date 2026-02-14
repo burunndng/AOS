@@ -1,6 +1,51 @@
+# Advaita Master Coach - Implementation Complete ✓
+
+## Latest: Advaita Vedanta Non-Dual Philosophy Chatbot (2026-02-14)
+
+**Session:** Ecomode execution with token-efficient Haiku model
+**Status:** ✅ COMPLETE - Wizard implemented, integrated into Spirit Tools, pushed to feat/tree-of-life-visualization
+
+### Implementation Summary
+
+**Component Created:**
+- `components/wizards/AdvaitaMasterCoach.tsx` (285 lines) — AI-powered non-dual philosophy transmission
+- System prompt: ~2400 words of Advaita Vedanta teaching methodology grounded in the lineage of Adi Shankara, Ramana Maharshi, Nisargadatta, Papaji, and Robert Adams
+- Eight teaching methods: Atma Vichara, Neti Neti, Drig-Drishya Viveka, Avastha Traya, Mahavakya Contemplation, Direct Pointing, Paradox & Silence, Everyday Pointing
+- Four-stage student recognition: Shravana, Manana, Nididhyasana, Sahaja
+- Full quote library from the Upanishads, Shankara, and contemporary masters
+
+**Features:**
+- One-message-at-a-time interaction for contemplative depth
+- localStorage persistence: `aura-advaitaMaster-messages` (max 75 messages, auto-summarize >18)
+- AI Service: Grok 4.1 Fast (primary) → Qwen 3 30B (fallback) → static fallback
+- Responsive design: indigo/teal theme, stone-950 background, Alchemical Void aesthetic
+- Mobile-first: 85% scaling on <640px, dvh units, 44px touch targets
+
+**Integration Points:**
+- `types.ts`: Added 'advaitaMaster' to IntegratedInsight.mindToolType
+- `constants.ts`: Added to WIZARD_INSIGHT_POLICY.interactive wizards array
+- `WizardRoutes.tsx`: Lazy-loaded route `/advaita` returning AdvaitaMasterCoach
+- `components/tabs/SpiritToolsTab.tsx`: New "Non-Dual Philosophy & Self-Inquiry" section with Advaita card
+- **Icon:** Merkaba (represents divine transcendence, distinct from Tree of Life's TwinPillars)
+- **Colors:** Indigo-600/500 primary, indigo-950/40 gradient background, indigo glow effects
+
+**Build Verification:**
+✅ `npm run build` - Success (15.23s)
+✅ No new TypeScript errors
+✅ AdvaitaMasterCoach bundle lazy-loaded with other wizards
+
+**Git Commits:**
+1. `feat: Add Advaita Master Coach wizard to Spirit Tools` - Initial implementation
+2. `fix: Change Advaita Master Coach icon from TwinPillars to Merkaba to avoid duplicate` - Icon refinement
+
+**Branch:** `feat/tree-of-life-visualization`
+**Ready for:** QA testing and user feedback
+
+---
+
 # Tree of Life Visualization & Design Polish - Complete ✓
 
-## Latest: Tree of Life Interactive Visualization + Design Enhancements (2026-02-14)
+## Previous: Tree of Life Interactive Visualization + Design Enhancements (2026-02-14)
 
 **Session:** Ecomode execution with parallel design review and implementation
 **Status:** ✅ COMPLETE - All design improvements merged, pushed to feat/tree-of-life-visualization
