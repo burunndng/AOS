@@ -493,15 +493,15 @@ export const bodyTools: Tool[] = [
   {
     id: 'scarlett',
     name: 'Scarlett',
-    description: 'Sacred geometry breathwork and energetic activation. Release trapped energy and align with your somatic wisdom',
+    description: 'Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex.',
     whenToUse: [
-      'Want to activate energetic flow',
-      'Feeling stuck or dense in the body',
-      'Seeking somatic release through geometry and breath'
+      'Seeking guidance on sexual health and desire',
+      'Want to explore pleasure and embodiment',
+      'Interested in somatic sexuality practices'
     ],
-    timeEstimate: '15-25 mins',
-    depth: 'Practice',
-    wizardId: 'scarlett',
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'sexology-coach',
     module: 'body',
     iconName: 'RosaCrucis'
   }
