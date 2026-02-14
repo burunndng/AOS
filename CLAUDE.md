@@ -253,3 +253,27 @@ All keys prefixed `aura-*`. Managed by `src/lib/storageManager.ts`.
 2. Make changes, validate with `npm run build`
 3. Update `STATUS.md` with what you modified
 4. Commit and push
+
+## Current Session Notes (2026-02-14)
+
+**Branch:** `feat/tree-of-life-visualization` (feature branch for visualization work)
+
+**Completed Work:**
+- ✅ Icon fixes: Scarlett (RosaCrucis), Psychedelic Journeys (Merkaba/SeedOfLife)
+- ✅ Tree of Life D3.js visualization with 11 Sephiroth (interactive diagram)
+- ✅ TreeOfLifeWrapper component for visualization → chatbot transition
+- ✅ Design polish: enhanced glow effects, node label hierarchy, hover states, mobile responsive, WCAG AA accessibility
+- ✅ All changes tested and built successfully
+
+**Files Modified:**
+- `components/visualizations/TreeOfLifeVisualization.tsx` (new, then enhanced)
+- `components/wizards/TreeOfLifeWrapper.tsx` (new)
+- `components/wizards/TreeOfLifeWizard.tsx` (added initialSephiraId prop)
+- `components/WizardRoutes.tsx` (uses wrapper instead of wizard)
+- `components/tabs/BodyToolsTab.tsx` (icon fix)
+- `components/tabs/ShadowToolsTab.tsx` (icon fix)
+
+**Next Steps:**
+- Create PR from `feat/tree-of-life-visualization` to main branch
+- QA test the visualization flow
+- Deploy to production when ready
