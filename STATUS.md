@@ -1,6 +1,49 @@
+# ShadowToolsTab Layout Fix - Complete ✓
+
+## Latest: Fixed Card Distribution and Organization (2026-02-14)
+
+**Session:** Layout fix for ShadowToolsTab grid overflow issue
+**Status:** ✅ COMPLETE - Layout fixed, build verified, beads task closed
+
+### Problem Fixed
+
+**Grid Overflow Issue:** The `lg:grid-cols-3` layout had Row 2 with two cards (Psychedelic Journeys + AXIS) each taking 2 columns, totaling 4 columns which caused overflow and layout breaking on large screens.
+
+### Changes Made
+
+**File:** `components/tabs/ShadowToolsTab.tsx`
+
+1. **Psychedelic Journeys card** (line 210):
+   - Changed from `lg:col-span-2` to `lg:col-span-3` (full width)
+   - Justification: Dual-mode tool (prep + integration) deserves full width emphasis
+
+2. **AXIS card** (line 252):
+   - Changed from `lg:col-span-2` to `lg:col-span-3` (full width)
+   - Justification: Maintains visual importance with unique rose theme
+
+### New Layout Structure
+
+- **Row 1:** 3-2-1, IFS, Memory Recon (3 × 1-col cards) ✓
+- **Row 2:** Psychedelic Journeys (full width) ✓
+- **Row 3:** AXIS (full width) ✓
+- **Row 4:** Shadow Journaling (full width) ✓
+- **Row 5:** Relational Pattern Tracker (full width) ✓
+
+### Build Verification
+
+✅ `npm run build` - Success (13.59s)
+✅ No new TypeScript errors
+✅ Layout now properly balanced with no grid overflow
+✅ All major tools get equal visual emphasis
+
+**Branch:** `feat/tree-of-life-visualization`
+**Ready for:** Visual QA testing
+
+---
+
 # Advaita Master Coach - Implementation Complete ✓
 
-## Latest: Advaita Vedanta Non-Dual Philosophy Chatbot (2026-02-14)
+## Previous: Advaita Vedanta Non-Dual Philosophy Chatbot (2026-02-14)
 
 **Session:** Ecomode execution with token-efficient Haiku model
 **Status:** ✅ COMPLETE - Wizard implemented, integrated into Spirit Tools, pushed to feat/tree-of-life-visualization
