@@ -438,6 +438,12 @@
       "type": "file"
     },
     {
+      "path": "data/toolsData.ts",
+      "accessCount": 7,
+      "lastAccessed": 1771065346324,
+      "type": "file"
+    },
+    {
       "path": "components/tabs/ShadowToolsTab.tsx",
       "accessCount": 6,
       "lastAccessed": 1771061775016,
@@ -510,12 +516,6 @@
       "type": "file"
     },
     {
-      "path": "data/toolsData.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771061563913,
-      "type": "file"
-    },
-    {
       "path": "components/visualizations/SacredGeometryIcons/RosaCrucisIcon.tsx",
       "accessCount": 1,
       "lastAccessed": 1771061783385,
@@ -561,6 +561,12 @@
       "path": "components/visualizations/SacredGeometryIcons/TwinPillarsIcon.tsx",
       "accessCount": 1,
       "lastAccessed": 1771063912098,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/ToolGuideTab.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771065291484,
       "type": "file"
     }
   ],
