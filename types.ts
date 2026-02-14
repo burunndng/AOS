@@ -496,6 +496,7 @@ export interface IntegratedInsight {
   | 'Schema Reflection'
   | 'AXIS'
   | 'Psychedelic Journey'
+  | 'Advaita Master Coach'
   | 'treeOfLife-kether'
   | 'treeOfLife-chokmah'
   | 'treeOfLife-binah'
