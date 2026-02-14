@@ -426,21 +426,27 @@
       "type": "file"
     },
     {
+      "path": "components/tabs/SpiritToolsTab.tsx",
+      "accessCount": 9,
+      "lastAccessed": 1771064425715,
+      "type": "file"
+    },
+    {
       "path": "types.ts",
       "accessCount": 8,
       "lastAccessed": 1771063989875,
       "type": "file"
     },
     {
-      "path": "components/tabs/SpiritToolsTab.tsx",
-      "accessCount": 8,
-      "lastAccessed": 1771064227236,
-      "type": "file"
-    },
-    {
       "path": "components/tabs/ShadowToolsTab.tsx",
       "accessCount": 6,
       "lastAccessed": 1771061775016,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 5,
+      "lastAccessed": 1771064291544,
       "type": "file"
     },
     {
@@ -471,12 +477,6 @@
       "path": "components/visualizations/ConsciousnessGraph.tsx",
       "accessCount": 2,
       "lastAccessed": 1771062026082,
-      "type": "file"
-    },
-    {
-      "path": "STATUS.md",
-      "accessCount": 2,
-      "lastAccessed": 1771063104366,
       "type": "file"
     },
     {
