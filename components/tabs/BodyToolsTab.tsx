@@ -132,7 +132,7 @@ export default function BodyToolsTab({
             onStart={() => setActiveWizard('bioenergetics')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('Flame') || 'div', { size: 28, className: 'text-rose-400' })}
+            icon={React.createElement(getIconComponent('RosaCrucis') || 'div', { size: 28, className: 'text-rose-400' })}
             title="Scarlett"
             description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
             onStart={() => setActiveWizard('sexology-coach')}

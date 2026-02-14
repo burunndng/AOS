@@ -222,8 +222,8 @@ export default function ShadowToolsTab({
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 <div className="flex gap-2">
-                  {React.createElement(getIconComponent('MerkabaIcon') || 'div', { size: 28, className: 'text-purple-400' })}
-                  {React.createElement(getIconComponent('SeedOfLifeIcon') || 'div', { size: 28, className: 'text-indigo-400' })}
+                  {React.createElement(getIconComponent('Merkaba') || 'div', { size: 28, className: 'text-purple-400' })}
+                  {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-indigo-400' })}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Psychedelic Journeys</h2>
                 {draftPsychedelicJourney && (
@@ -238,11 +238,11 @@ export default function ShadowToolsTab({
               </p>
               <div className="flex items-center gap-6 text-xs sm:text-sm">
                 <div className="flex items-center gap-2">
-                  {React.createElement(getIconComponent('MerkabaIcon') || 'div', { size: 16, className: 'text-purple-400' })}
+                  {React.createElement(getIconComponent('Merkaba') || 'div', { size: 16, className: 'text-purple-400' })}
                   <span className="text-slate-400">Preparation</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {React.createElement(getIconComponent('SeedOfLifeIcon') || 'div', { size: 16, className: 'text-indigo-400' })}
+                  {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 16, className: 'text-indigo-400' })}
                   <span className="text-slate-400">Integration</span>
                 </div>
               </div>
