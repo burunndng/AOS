@@ -364,46 +364,46 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Non-Dual Philosophy & Self-Inquiry</h2>
             <p className="text-sm text-slate-400">Direct transmission of Advaita Vedanta wisdom</p>
           </div>
-          <div className="relative bg-gradient-to-br from-indigo-950/40 to-teal-950/40 border-2 border-indigo-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-teal-500/5" />
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('Merkaba') || 'div', { size: 32, className: 'text-indigo-400' })}
+                {React.createElement(getIconComponent('Merkaba') || 'div', { size: 32, className: 'text-amber-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Advaita Master Coach</h3>
-                <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full font-semibold border border-indigo-500/30">AI Guide</span>
+                <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">AI Guide</span>
               </div>
               <p className="text-slate-300 mb-4 leading-relaxed">
                 Engage directly with the teachings of Advaita Vedanta through an AI transmission grounded in non-dual philosophy.
                 Through inquiry and direct pointing, explore the nature of the Self, the dissolution of the seeker, and recognition
                 of what you already are. Not a practice, not a technique—a transmission of the simple, radical truth of non-duality.
               </p>
-              <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-lg p-4 mb-4">
-                <p className="text-sm text-indigo-200">
+              <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-4 mb-4">
+                <p className="text-sm text-amber-200">
                   <strong>Core Teaching:</strong> Atman is non-dual with Brahman. There is only one consciousness. The search for truth
                   presupposes a seeker—dissolution of this assumption is the gateway.
                 </p>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-indigo-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-indigo-400">∞</div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">∞</div>
                   <div className="text-xs text-slate-400 mt-1">Non-Dual</div>
                 </div>
-                <div className="bg-slate-950/50 border border-indigo-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-indigo-400">?</div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">?</div>
                   <div className="text-xs text-slate-400 mt-1">Self-Inquiry</div>
                 </div>
-                <div className="bg-slate-950/50 border border-indigo-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-indigo-400">→</div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">→</div>
                   <div className="text-xs text-slate-400 mt-1">Direct Pointing</div>
                 </div>
-                <div className="bg-slate-950/50 border border-indigo-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-indigo-400">✧</div>
+                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
+                  <div className="text-2xl font-bold text-amber-400">✧</div>
                   <div className="text-xs text-slate-400 mt-1">Recognition</div>
                 </div>
               </div>
               <button
                 onClick={() => setActiveWizard('advaita')}
-                className="bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-indigo-500/25"
+                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25"
               >
                 Begin Inquiry
               </button>
