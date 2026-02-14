@@ -39,6 +39,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Context AI Root Cause',
     'Bias Finder',
     'Tree of Life Coaching',
+    'Advaita Master Coach',
   ] as const,
 
   /**
