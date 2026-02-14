@@ -24,16 +24,20 @@ function postProcessResponse(text: string): string {
   let cleaned = text.replace(/^(Well|Ah|Look|So|Hmm),?\s+/i, '');
   cleaned = cleaned.replace(/^(Yeah|Actually|I mean|You know),?\s+/i, '');
 
-  // Remove markdown
-  cleaned = cleaned.replace(/\*\*(.+?)\*\*/g, '$1'); // Bold
-  cleaned = cleaned.replace(/\*(.+?)\*/g, '$1'); // Italic
+  // Remove markdown (comprehensive)
+  cleaned = cleaned.replace(/\*\*(.+?)\*\*/g, '$1'); // Bold **text**
+  cleaned = cleaned.replace(/\*(.+?)\*/g, '$1'); // Italic *text*
+  cleaned = cleaned.replace(/_(.+?)_/g, '$1'); // Italic _text_
   cleaned = cleaned.replace(/^#+\s+(.+)$/gm, '$1'); // Headers
-  cleaned = cleaned.replace(/^\s*[-*+]\s+/gm, ''); // Lists
+  cleaned = cleaned.replace(/^\s*[-*+]\s+/gm, ''); // Unordered lists
+  cleaned = cleaned.replace(/^\s*\d+\.\s+/gm, ''); // Numbered lists
+  cleaned = cleaned.replace(/`(.+?)`/g, '$1'); // Inline code
+  cleaned = cleaned.replace(/\[(.+?)\]\(.+?\)/g, '$1'); // Links [text](url)
 
-  // Enforce 200-word limit for coaching responses (allowing more nuance than Scarlett)
+  // Enforce 130-word limit (same as Scarlett for consistency)
   const words = cleaned.split(/\s+/).filter(w => w.length > 0);
-  if (words.length > 200) {
-    cleaned = words.slice(0, 200).join(' ');
+  if (words.length > 130) {
+    cleaned = words.slice(0, 130).join(' ');
     const lastPeriod = cleaned.lastIndexOf('.');
     if (lastPeriod > cleaned.length - 20) {
       cleaned = cleaned.substring(0, lastPeriod + 1);
