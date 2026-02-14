@@ -7,6 +7,7 @@ import { SEPHIROT, getSephira } from '../../constants/treeOfLifePrompts';
 interface TreeOfLifeWizardProps {
   onClose: () => void;
   userId?: string;
+  initialSephiraId?: string | null;
 }
 
 const SEPHIRA_SELECTOR_MESSAGE = `Welcome to the Tree of Life Coaching System. 🌳
@@ -28,7 +29,7 @@ Each Sephira on the Tree represents a different dimension of consciousness and d
 
 Which Sephira calls to you?`;
 
-export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardProps) {
+export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: TreeOfLifeWizardProps) {
   const [session, setSession] = useState<TreeOfLifeSession | null>(null);
   const [selectedSephiraId, setSelectedSephiraId] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
@@ -87,6 +88,13 @@ export default function TreeOfLifeWizard({ onClose, userId }: TreeOfLifeWizardPr
       localStorage.setItem('aura-treeOfLife', JSON.stringify(session));
     }
   }, [session]);
+
+  // Auto-select sephira if provided
+  useEffect(() => {
+    if (initialSephiraId && !selectedSephiraId && session) {
+      handleSephiraSelect(initialSephiraId);
+    }
+  }, [initialSephiraId]);
 
   const handleSephiraSelect = async (sephiraId: string) => {
     const sephira = getSephira(sephiraId);
