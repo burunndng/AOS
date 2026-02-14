@@ -368,7 +368,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-teal-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('TwinPillars') || 'div', { size: 32, className: 'text-indigo-400' })}
+                {React.createElement(getIconComponent('Merkaba') || 'div', { size: 32, className: 'text-indigo-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">Advaita Master Coach</h3>
                 <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full font-semibold border border-indigo-500/30">AI Guide</span>
               </div>
