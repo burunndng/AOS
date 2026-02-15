@@ -38,7 +38,7 @@ const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft,
         {icon}
         <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">{title}</h2>
       </div>
-      <p className="text-xs sm:text-sm text-slate-400 mb-5 flex-grow">{description}</p>
+      <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">{description}</p>
       <div className="flex gap-4">
         <button onClick={() => onStart()} className="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
           Start New
@@ -164,7 +164,7 @@ export default function ShadowToolsTab({
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-indigo-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif bg-gradient-to-r from-purple-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent tracking-tight pl-4">Shadow Tools</h1>
-          <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
+          <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
         </header>
 
         <SectionDivider />
@@ -226,7 +226,7 @@ export default function ShadowToolsTab({
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">DBT Skills Coach</h2>
                 <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">AI-Powered</span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mb-5">
+              <p className="text-xs sm:text-sm text-slate-300 mb-5">
                 Learn and practice Dialectical Behavior Therapy (DBT) skills for managing emotions, distress tolerance, and interpersonal effectiveness. Privacy-first: all data stays in your browser.
               </p>
               <div className="flex flex-wrap gap-2 text-xs">
@@ -273,11 +273,11 @@ export default function ShadowToolsTab({
               <div className="flex items-center gap-6 text-xs sm:text-sm">
                 <div className="flex items-center gap-2">
                   {React.createElement(getIconComponent('Merkaba') || 'div', { size: 16, className: 'text-purple-400' })}
-                  <span className="text-slate-400">Preparation</span>
+                  <span className="text-slate-300">Preparation</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 16, className: 'text-indigo-400' })}
-                  <span className="text-slate-400">Integration</span>
+                  <span className="text-slate-300">Integration</span>
                 </div>
               </div>
             </div>
@@ -304,7 +304,7 @@ export default function ShadowToolsTab({
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Therapy Style Assessment</h2>
                 <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">Educational</span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mb-5">
+              <p className="text-xs sm:text-sm text-slate-300 mb-5">
                 Discover which psychotherapy approaches align with your situation, goals, and preferences. Personalized recommendations based on 10 modalities: CBT, DBT, ACT, Psychodynamic, EMDR, IFS, Somatic, Narrative, SFBT, and EFT.
               </p>
               <div className="flex flex-wrap gap-2 text-xs">
@@ -324,7 +324,7 @@ export default function ShadowToolsTab({
                 </div>
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">AXIS</h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
               <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400" aria-label="Start new AXIS prompt generation session">
                 Start New
               </button>
@@ -390,7 +390,7 @@ export default function ShadowToolsTab({
             </span>
           </div>
           {shadowSessionHistory.length === 0 ? (
-            <p className="text-xs sm:text-sm text-slate-400">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
+            <p className="text-xs sm:text-sm text-slate-300">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
           ) : (
             <div className="space-y-3">
               {shadowSessionHistory.slice(-5).reverse().map(session => (
@@ -398,7 +398,7 @@ export default function ShadowToolsTab({
                   key={session.id}
                   className="bg-stone-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col gap-1 transition-all duration-300 hover:border-purple-400/40"
                 >
-                  <div className="flex items-center justify-between text-sm text-slate-400">
+                  <div className="flex items-center justify-between text-sm text-slate-300">
                     <span>{new Date(session.createdAt).toLocaleDateString()}</span>
                     <span className="capitalize bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full text-xs border border-purple-500/30">{session.exercisePhase}</span>
                   </div>
@@ -409,7 +409,7 @@ export default function ShadowToolsTab({
                     </div>
                   )}
                   <div className="flex items-center justify-between mt-3 text-sm">
-                    <span className="text-slate-400">
+                    <span className="text-slate-300">
                       {session.wordToCarry ? `Word: ${session.wordToCarry}` : 'View entry & reflection'}
                     </span>
                     <button
@@ -443,19 +443,19 @@ export default function ShadowToolsTab({
                 return (
                   <div key={session.id} className="bg-stone-900/50 border border-indigo-500/20 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 hover:border-indigo-400/40">
                     <div>
-                      <div className="text-sm text-slate-400 uppercase tracking-wide">{completion}</div>
+                      <div className="text-sm text-slate-300 uppercase tracking-wide">{completion}</div>
                       <div className="text-lg font-semibold text-slate-100">{belief}</div>
-                      <div className="text-xs text-slate-400 mt-1">
+                      <div className="text-xs text-slate-300 mt-1">
                         Integration: {session.completionSummary?.selectedPractices?.map(p => p.practiceName).join(', ') || '—'}
                       </div>
                     </div>
                     <div className="flex items-center gap-6">
                       <div>
-                        <div className="text-xs text-slate-400">Baseline</div>
+                        <div className="text-xs text-slate-300">Baseline</div>
                         <div className="text-lg font-semibold text-amber-400">{baseline}/10</div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-400">Shift</div>
+                        <div className="text-xs text-slate-300">Shift</div>
                         <div className={`text-lg font-semibold ${shiftPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                           {shiftPercent >= 0 ? `-${shiftPercent}%` : `+${Math.abs(shiftPercent)}%`}
                         </div>
@@ -476,7 +476,7 @@ export default function ShadowToolsTab({
           >
             <div className="bg-gradient-to-br from-purple-950/30 to-indigo-950/30 border border-purple-500/30 hover:border-purple-400/60 rounded-lg p-4 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10">
               <p className="text-purple-400 font-semibold group-hover:text-purple-300 transition text-left text-sm">Energy Work Guide</p>
-              <p className="text-slate-400 text-xs text-left">Coming soon...</p>
+              <p className="text-slate-300 text-xs text-left">Coming soon...</p>
             </div>
           </button>
         </div>
