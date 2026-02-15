@@ -108,7 +108,7 @@ function QuestionStep({
                 min-h-[44px] cursor-pointer
                 ${
                   isSelected
-                    ? 'bg-teal-950/60 border-teal-600/60 text-stone-100 shadow-sm shadow-teal-900/30'
+                    ? 'bg-purple-950/60 border-purple-600/60 text-stone-100 shadow-sm shadow-purple-900/30'
                     : 'bg-stone-900/40 border-stone-700/40 text-stone-300 hover:bg-stone-800/60 hover:border-stone-600/50'
                 }`}
             >
@@ -116,7 +116,7 @@ function QuestionStep({
                 <div
                   className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                     isSelected
-                      ? 'border-teal-500 bg-teal-500'
+                      ? 'border-purple-500 bg-purple-500'
                       : 'border-stone-600'
                   }`}
                 >
@@ -213,7 +213,7 @@ function ModalityCard({
             <h3 className="font-serif text-lg sm:text-xl text-stone-100">
               {info.name}
             </h3>
-            <p className="text-sm text-teal-400/80 italic mt-0.5">
+            <p className="text-sm text-purple-400/80 italic mt-0.5">
               {info.tagline}
             </p>
           </div>
@@ -496,7 +496,7 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
 function LoadingScreen() {
   return (
     <div className="text-center py-16 animate-in fade-in duration-300">
-      <div className="inline-block w-10 h-10 border-2 border-teal-600/30 border-t-teal-400 rounded-full animate-spin mb-4" />
+      <div className="inline-block w-10 h-10 border-2 border-purple-600/30 border-t-purple-400 rounded-full animate-spin mb-4" />
       <h2 className="font-serif text-xl text-stone-200 mb-2">
         Analyzing your profile
       </h2>
