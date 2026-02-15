@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
-import AnimatedMerkabaCoach from '../shared/AnimatedMerkabaCoach';
 import {
   getDBTState,
   saveDBTState,
@@ -121,7 +120,7 @@ export function DBTCoachWizard() {
   };
 
   if (!state) {
-    return <div className="flex justify-center p-8"><AnimatedMerkabaCoach size={64} state="thinking" /></div>;
+    return <div className="flex justify-center p-8"><div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center"><div className="animate-spin text-3xl">⏳</div></div></div>;
   }
 
   return (
@@ -136,7 +135,9 @@ export function DBTCoachWizard() {
         {phase === 'consent' && (
           <div className="space-y-6">
             <div className="flex justify-center mb-6">
-              <AnimatedMerkabaCoach size={80} state="idle" />
+              <div className="w-20 h-20 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
+                <div className="text-4xl">✨</div>
+              </div>
             </div>
 
             <div className="bg-purple-950/30 border border-purple-700/50 rounded-lg p-6">
@@ -221,7 +222,9 @@ export function DBTCoachWizard() {
             <div className="bg-stone-900/50 border border-purple-500/30 rounded-lg p-4 max-h-[60dvh] overflow-y-auto">
               {state.currentSession.messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <AnimatedMerkabaCoach size={64} state="idle" />
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
+                    <div className="text-3xl">🧠</div>
+                  </div>
                   <p className="mt-4 text-slate-400 text-sm">
                     {state.currentMode === 'cope_now'
                       ? "What's happening right now? I'm here to help."
@@ -274,7 +277,7 @@ export function DBTCoachWizard() {
                 disabled={isLoading || !userInput.trim()}
                 className="px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:bg-stone-700 text-white rounded-lg font-medium transition-colors min-w-[80px]"
               >
-                {isLoading ? <AnimatedMerkabaCoach size={20} state="thinking" /> : 'Send'}
+                {isLoading ? '⏳' : 'Send'}
               </button>
             </div>
 
@@ -320,7 +323,9 @@ export function DBTCoachWizard() {
         {phase === 'complete' && (
           <div className="space-y-4">
             <div className="flex flex-col items-center text-center">
-              <AnimatedMerkabaCoach size={80} state="idle" />
+              <div className="w-20 h-20 bg-gradient-to-br from-emerald-600/40 to-teal-600/40 rounded-full flex items-center justify-center">
+                <div className="text-4xl">✓</div>
+              </div>
               <h3 className="text-xl font-serif font-bold text-purple-100 mt-4 mb-2">Session Complete</h3>
               <p className="text-sm text-slate-400 mb-6">
                 Great work practicing DBT skills today.
