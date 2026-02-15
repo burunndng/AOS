@@ -442,7 +442,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               />
             );
           case 'dbt-coach':
-            return <DBTCoachWizard />;
+            return <DBTCoachWizard onClose={() => navigateBack()} />;
 
           case 'advaita':
             return (
