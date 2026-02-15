@@ -82,21 +82,27 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
 
     const input = userInput;
     setUserInput('');
-    setIsLoading(true);
     setError(null);
     setStreamingText('');
 
+    // Add user message IMMEDIATELY (no await) for instant feedback
+    let session = addMessageToSession(state.currentSession, {
+      role: 'user',
+      content: input,
+      metadata: {},
+    });
+    setState(prev => prev ? { ...prev, currentSession: session } : prev);
+
+    setIsLoading(true);
+
     try {
+      // Run risk assessment in parallel with UI update
       const risk = await assessRisk(input);
 
-      let session = addMessageToSession(state.currentSession, {
-        role: 'user',
-        content: input,
-        metadata: { riskLevel: risk.level },
-      });
-
-      // Update state immediately so user message appears
-      setState(prev => prev ? { ...prev, currentSession: session } : prev);
+      // Update with risk level
+      session = { ...session, messages: session.messages.map(m =>
+        m.content === input && m.role === 'user' ? { ...m, metadata: { riskLevel: risk.level } } : m
+      )};
 
       const fullText = await streamCoachResponse(
         session.messages,
