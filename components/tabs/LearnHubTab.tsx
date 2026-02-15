@@ -180,7 +180,7 @@ export default function LearnHubTab({ setActiveTab }: LearnHubTabProps) {
                 <div className="text-center mb-12">
                     <div className="inline-flex items-center gap-2 mb-4">
                         <span className="w-2 h-2 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50" />
-                        <span className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Learn Hub</span>
+                        <span className="text-xs font-bold text-slate-300 uppercase tracking-[0.2em]">Learn Hub</span>
                     </div>
 
                     <h1 className="text-4xl md:text-5xl font-serif font-light text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 mb-4">

@@ -68,7 +68,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
               Tool Guide Hub
             </h1>
           </div>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
             Discover your practice path across the four integral domains of transformation
           </p>
         </motion.div>
@@ -119,7 +119,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
                     </span>
                     {expandedModuleData.label}
                   </h2>
-                  <p className="text-slate-400 text-sm">
+                  <p className="text-slate-300 text-sm">
                     {expandedModuleData.description}
                   </p>
                 </div>
@@ -140,14 +140,14 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="text-slate-400 group-hover:text-slate-300 transition-colors flex-shrink-0 mt-1">
+                        <div className="text-slate-300 group-hover:text-slate-300 transition-colors flex-shrink-0 mt-1">
                           {React.createElement(getIconComponent(tool.iconName) || 'div', { size: 20 })}
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-semibold text-slate-100 text-sm leading-tight">
                             {tool.name}
                           </h3>
-                          <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+                          <p className="text-xs text-slate-300 mt-1 line-clamp-2">
                             {tool.description}
                           </p>
                         </div>
@@ -167,7 +167,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
             animate={{ opacity: 1 }}
             className="text-center py-12"
           >
-            <p className="text-slate-400 text-lg">
+            <p className="text-slate-300 text-lg">
               Click a module above to explore its tools
             </p>
           </motion.div>
@@ -183,7 +183,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
             <h3 className="text-xl font-bold text-slate-100">
               Explore the Four Domains of Integral Development
             </h3>
-            <p className="text-slate-400 max-w-2xl mx-auto">
+            <p className="text-slate-300 max-w-2xl mx-auto">
               Click any module above to see all available tools. Each tool is designed to support specific growth
               edges and transformation goals across mind, shadow, body, and spirit.
             </p>

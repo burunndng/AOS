@@ -154,6 +154,9 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; co
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
+  // Early return BEFORE hooks to satisfy Rules of Hooks
+  if (!isOpen) return null;
+
   // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
@@ -858,8 +861,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   );
 
   // If intro not started, show standalone intro screen
-  if (!isOpen) return null;
-
   if (!hasStartedSession) {
     return (
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
