@@ -273,7 +273,5 @@ All keys prefixed `aura-*`. Managed by `src/lib/storageManager.ts`.
 - `components/tabs/BodyToolsTab.tsx` (icon fix)
 - `components/tabs/ShadowToolsTab.tsx` (icon fix)
 
-**Next Steps:**
-- Create PR from `feat/tree-of-life-visualization` to main branch
-- QA test the visualization flow
-- Deploy to production when ready
+**Next Steps:**=
+- See STATUS.md

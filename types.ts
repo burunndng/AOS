@@ -3171,3 +3171,70 @@ export interface DBTCoachResponse {
   checkInQuestion?: string;
 }
 
+// ============================================================
+// Psychotherapy Style Assessment Types
+// ============================================================
+
+export type TherapyModalityId =
+  | 'cbt' | 'dbt' | 'act' | 'psychodynamic' | 'emdr'
+  | 'ifs' | 'somatic' | 'narrative' | 'sfbt' | 'eft';
+
+export interface TherapyModalityInfo {
+  id: TherapyModalityId;
+  name: string;
+  tagline: string;
+  description: string;
+  bestFor: string[];
+  approach: string;
+  typicalDuration: string;
+  sessionFeel: string;
+  requiresReadiness: string[];
+  relatedModalities: TherapyModalityId[];
+  contraindicatedWhen: string[];
+}
+
+export interface TherapyAssessmentOption {
+  label: string;
+  value: string;
+  scores: Partial<Record<TherapyModalityId, number>>;
+}
+
+export interface TherapyAssessmentQuestion {
+  id: string;
+  stage: number;
+  construct: string;
+  text: string;
+  subtext?: string;
+  type: 'single' | 'multi';
+  maxSelections?: number;
+  options: TherapyAssessmentOption[];
+}
+
+export interface TherapyRecommendation {
+  modality: TherapyModalityId;
+  rawScore: number;
+  normalizedScore: number;
+  fitLabel: 'Excellent fit' | 'Strong fit' | 'Good fit' | 'Possible fit';
+  contributingFactors: string[];
+}
+
+export interface TherapyClinicalFlag {
+  type: 'crisis' | 'contraindication' | 'modifier';
+  message: string;
+  affectedModalities?: TherapyModalityId[];
+}
+
+export interface TherapyScoringResult {
+  rawScores: Record<TherapyModalityId, number>;
+  normalizedScores: Record<TherapyModalityId, number>;
+  topRecommendations: TherapyRecommendation[];
+  flags: TherapyClinicalFlag[];
+}
+
+export interface TherapyAssessmentResults {
+  narrative: string;
+  recommendations: TherapyRecommendation[];
+  flags: TherapyClinicalFlag[];
+  allScores: Record<TherapyModalityId, number>;
+}
+
