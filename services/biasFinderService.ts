@@ -12,17 +12,24 @@ import {
   BiasFinderMessage
 } from '../types';
 import { getBiasById, getLikelyBiases, BIAS_LIBRARY } from '../data/biasLibrary';
-import { getOpenRouterClient } from './apiClientFactory';
 
 async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
       model: 'x-ai/grok-4.1-fast',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: maxTokens
+        })
     });
-    return response.choices[0]?.message?.content || '';
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`Grok 4.1 primary failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -32,7 +39,12 @@ async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promi
 
   try {
 
-    const response = await getOpenRouterClient().chat.completions.create({
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
 
       model: 'qwen/qwen3-30b-a3b-instruct-2507',
 
@@ -43,13 +55,17 @@ async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promi
           role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: maxTokens
+        })
     });
-    return response.choices[0]?.message?.content || '';
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
+const PROXY_URL = '/api/openrouter-proxy';
 /**
  * System prompt for the Bias Finder protocol
  * Designed for flexible, conversational analysis with transparent reasoning

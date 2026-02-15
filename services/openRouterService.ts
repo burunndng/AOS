@@ -1,6 +1,5 @@
 // services/openRouterService.ts
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-import { getOpenRouterClient } from './apiClientFactory';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 
 // Default model - Qwen3-30b fast (optimized for low latency)
@@ -11,6 +10,8 @@ export const QWEN_FAST_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
 
 // Default DeepSeek model (kept for backward compatibility)
 export const DEEPSEEK_MODEL = 'deepseek/deepseek-v3.2-exp';
+
+const PROXY_URL = '/api/openrouter-proxy';
 
 export interface OpenRouterMessage {
   role: 'system' | 'user' | 'assistant';
@@ -39,7 +40,7 @@ interface ChatResponse {
 }
 
 /**
- * Helper function to call Qwen as fallback via OpenRouter
+ * Helper function to call Qwen as fallback via proxy
  */
 async function callQwenFallback(
   messages: OpenRouterMessage[],
@@ -47,21 +48,32 @@ async function callQwenFallback(
   temperature: number = 0.7
 ): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: QWEN_FAST_MODEL,
-      messages,
-      max_tokens: maxTokens,
-      temperature,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: QWEN_FAST_MODEL,
+        messages,
+        max_tokens: maxTokens,
+        temperature,
+      })
     });
 
-    return response.choices[0]?.message?.content || '';
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 /**
- * Generate a response using OpenRouter with streaming support
+ * Generate a response using proxy with streaming support
  */
 export async function generateOpenRouterResponse(
   messages: OpenRouterMessage[],
@@ -94,71 +106,109 @@ export async function generateOpenRouterResponse(
     model,
     async (primaryModel) => {
       try {
-        console.log('[OpenRouter] API call started');
+        console.log('[OpenRouter] Proxy call started');
         console.log('[OpenRouter] Model:', primaryModel);
         console.log('[OpenRouter] Messages:', messages.length);
         console.log('[OpenRouter] Max tokens:', maxTokens);
 
-        // Check if OpenRouter API key is available
-        if (!import.meta.env.VITE_OPENROUTER_API_KEY) {
-          console.error('[OpenRouter] API key is missing!');
-          return {
-            success: false,
-            text: '',
-            error: 'OpenRouter API key is not configured.'
-          };
-        }
-
-        console.log('[OpenRouter] API key is configured');
+        console.log('[OpenRouter] Proxy configured');
 
         // Use streaming if callback provided
         if (onStreamChunk) {
           console.log('[OpenRouter] Using streaming mode');
           console.log('[OpenRouter] Creating stream...');
-          const stream = await getOpenRouterClient().chat.completions.create({
-            model: primaryModel,
-            messages,
-            max_tokens: maxTokens,
-            temperature,
-            stream: true,
-            ...(preset ? { preset } : {}),
-            ...(reasoning ? { reasoning } : {}),
-            ...(provider ? { provider } : {}),
+
+          const response = await fetch(PROXY_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: primaryModel,
+              messages,
+              max_tokens: maxTokens,
+              temperature,
+              stream: true,
+              ...(preset ? { preset } : {}),
+              ...(reasoning ? { reasoning } : {}),
+              ...(provider ? { provider } : {}),
+            })
           });
+
+          if (!response.ok) {
+            throw new Error(`Proxy error: ${response.status}`);
+          }
 
           console.log('[OpenRouter] Stream created, reading chunks...');
           let fullText = '';
           let chunkCount = 0;
-          for await (const chunk of stream) {
-            const text = chunk.choices[0]?.delta?.content || '';
-            fullText += text;
-            chunkCount++;
-            if (text) {
-              onStreamChunk(text);
+          const reader = response.body?.getReader();
+          if (!reader) throw new Error('No response stream available');
+
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const data = line.slice(6).trim();
+              if (data === '[DONE]') break;
+
+              try {
+                const parsed = JSON.parse(data);
+                const text = parsed.choices[0]?.delta?.content || '';
+                fullText += text;
+                chunkCount++;
+                if (text) {
+                  onStreamChunk(text);
+                }
+              } catch {
+                // Skip malformed SSE chunks
+              }
             }
           }
+
           console.log('[OpenRouter] Stream completed. Chunks:', chunkCount, 'Total length:', fullText.length);
           return { success: true, text: fullText };
         } else {
           // Fallback to non-streaming
           console.log('[OpenRouter] Using non-streaming mode');
-          console.log('[OpenRouter] Making API call...');
-          const response = await getOpenRouterClient().chat.completions.create({
-            model: primaryModel,
-            messages,
-            max_tokens: maxTokens,
-            temperature,
-            ...(preset ? { preset } : {}),
-            ...(reasoning ? { reasoning } : {}),
-            ...(provider ? { provider } : {}),
+          console.log('[OpenRouter] Making proxy call...');
+
+          const response = await fetch(PROXY_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: primaryModel,
+              messages,
+              max_tokens: maxTokens,
+              temperature,
+              ...(preset ? { preset } : {}),
+              ...(reasoning ? { reasoning } : {}),
+              ...(provider ? { provider } : {}),
+            })
           });
 
-          const text = response.choices[0]?.message?.content || '';
+          if (!response.ok) {
+            throw new Error(`Proxy error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const text = data.choices[0]?.message?.content || '';
           console.log('[OpenRouter] Response received. Length:', text.length);
           return { success: true, text };
         }
       } catch (error) {
-        console.error('OpenRouter API error:', error);
+        console.error('Proxy API error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
 
         return {
@@ -175,7 +225,7 @@ export async function generateOpenRouterResponse(
         console.log('[OpenRouter] Qwen fallback succeeded. Length:', text.length);
         return { success: true, text };
       } catch (error) {
-        console.error('OpenRouter Qwen fallback error:', error);
+        console.error('Proxy Qwen fallback error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
         return {
           success: false,
@@ -201,7 +251,7 @@ export function buildMessagesWithSystem(
 }
 
 /**
- * Generate a print report using Deepseek-v3.2-speciale
+ * Generate a print report using Deepseek-v3.2-speciale via proxy
  */
 export async function callDeepseekReport(dataText: string): Promise<string> {
   const messages: OpenRouterMessage[] = [

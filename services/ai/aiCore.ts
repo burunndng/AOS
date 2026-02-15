@@ -1,121 +1,148 @@
 // services/ai/aiCore.ts
 // Core LLM functions extracted from aiService.ts
-// Primary: Grok 4.1 via OpenRouter
-// Fallback: Qwen 3 30B Instruct
-import OpenAI from 'openai';
+// Primary: Grok 4.1 via /api/openrouter-proxy
+// Fallback: Qwen 3 30B Instruct via /api/openrouter-proxy
 import { z } from 'zod';
 import { ErrorHandler } from '../../.claude/lib/errorHandler';
 import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
 
-// Initialize OpenRouter client for fallback (lazy initialization)
-let openRouter: OpenAI | null = null;
-
-export function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = import.meta.env.VITE_OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('VITE_OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-      defaultHeaders: {
-        "HTTP-Referer": import.meta.env.VITE_SITE_URL || "https://auraos.app",
-        "X-Title": "Aura OS - Integral Life Practice"
-      }
-    });
-  }
-  return openRouter;
-}
+const PROXY_URL = '/api/openrouter-proxy';
 
 /**
- * Helper function to call OpenRouter API for fallback from Gemini
+ * Helper function to call proxy for fallback model
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await (getOpenRouterClient().chat.completions as any).create({
-      model: 'openai/gpt-oss-120b:exacto',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-120b:exacto',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens
+      })
     });
-    return response.choices[0]?.message?.content || '';
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 /**
- * Helper function to call OpenRouter Grok 4.1 as PRIMARY model
+ * Helper function to call proxy for Grok 4.1 as PRIMARY model
  * Used for most text generation tasks where Grok is preferred
  */
 export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'x-ai/grok-4.1-fast',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'x-ai/grok-4.1-fast',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+      })
     });
-    return response.choices[0]?.message?.content || '';
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter Grok 4.1 call failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 /**
- * Helper function to call OpenRouter Qwen as FALLBACK model
+ * Helper function to call proxy for Qwen as FALLBACK model
  * Used when Grok 4.1 fails
  */
 export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+      })
     });
-    return response.choices[0]?.message?.content || '';
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 /**
- * Helper function to call OpenRouter DeepSeek v3.2
+ * Helper function to call proxy for DeepSeek v3.2
  * Used for automated forum posts and creative content generation
  */
 export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'deepseek/deepseek-v3.2',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.8,
-      max_tokens: maxTokens,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'deepseek/deepseek-v3.2',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.8,
+        max_tokens: maxTokens,
+      })
     });
-    return response.choices[0]?.message?.content || '';
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter DeepSeek call failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -129,7 +156,7 @@ export async function callGeminiFallback(
   prompt: string,
   maxTokens: number = 2000
 ): Promise<string> {
-  // Redirect all Gemini fallbacks to Qwen via OpenRouter
+  // Redirect all Gemini fallbacks to Qwen via proxy
   return await callOpenRouterQwenFallback(prompt, maxTokens);
 }
 
@@ -148,7 +175,7 @@ export async function callGrokThenAIJson<T>(
   const parseAndValidate = (text: string, source: string): T => {
     const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
     if (!parsed) throw new Error(`${source} JSON parsing failed`);
-    
+
     if (responseSchema) {
       const result = responseSchema.safeParse(parsed);
       if (!result.success) {
@@ -180,8 +207,8 @@ export async function callGrokThenAIJson<T>(
 }
 
 // Helper function to generate text
-// PRIMARY: Grok 4.1 via OpenRouter
-// FALLBACK: Qwen 2.5 72B Instruct via OpenRouter
+// PRIMARY: Grok 4.1 via proxy
+// FALLBACK: Qwen 2.5 72B Instruct via proxy
 export async function generateText(prompt: string): Promise<string> {
   const { data, error } = await ErrorHandler.wrapAsync(
     async () => {
