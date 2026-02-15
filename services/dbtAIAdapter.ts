@@ -1,10 +1,25 @@
 import type { z } from 'zod';
 
-const PROXY_URL = '/api/openrouter-proxy';
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_MODEL = '@preset/32exp'; // OpenRouter OR preset: uses fastest available model
 const FALLBACK_MODEL = 'deepseek/deepseek-v3.2-exp';
 const DEFAULT_TEMP = 0.3; // Lower = faster token generation
 const CALL_TIMEOUT = 60_000;
+
+function getApiKey(): string {
+  const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error('No OpenRouter API key configured');
+  return apiKey;
+}
+
+function buildHeaders(apiKey: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`,
+    'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://auraos.space',
+    'X-Title': 'AuraOS DBT Coach',
+  };
+}
 
 function cleanResponse(content: string): string {
   // Strip any <think> blocks (DeepSeek reasoning models)
@@ -24,15 +39,14 @@ export async function dbtAICall<T>(
   schema: z.ZodSchema<T>,
   options?: { model?: string; temperature?: number }
 ): Promise<T> {
+  const apiKey = getApiKey();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CALL_TIMEOUT);
 
   const tryModel = async (model: string): Promise<T> => {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetch(OPENROUTER_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: buildHeaders(apiKey),
       body: JSON.stringify({
         model,
         messages: [
@@ -47,8 +61,8 @@ export async function dbtAICall<T>(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Proxy error:', errorText);
-      throw new Error(`Proxy API error: ${response.status}`);
+      console.error('OpenRouter error:', errorText);
+      throw new Error(`OpenRouter API error: ${response.status}`);
     }
 
     const data = await response.json();
@@ -87,6 +101,7 @@ export async function dbtAIStream(
   onChunk: (text: string) => void,
   options?: { model?: string; temperature?: number; reasoning?: boolean }
 ): Promise<string> {
+  const apiKey = getApiKey();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CALL_TIMEOUT);
   const model = options?.model || DEFAULT_MODEL;
@@ -107,19 +122,17 @@ export async function dbtAIStream(
   }
 
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetch(OPENROUTER_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: buildHeaders(apiKey),
       body: JSON.stringify(body),
       signal: controller.signal,
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Proxy stream error:', errorText);
-      throw new Error(`Proxy API error: ${response.status}`);
+      console.error('OpenRouter stream error:', errorText);
+      throw new Error(`OpenRouter API error: ${response.status}`);
     }
 
     const reader = response.body?.getReader();
