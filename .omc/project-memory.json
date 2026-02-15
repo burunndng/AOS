@@ -408,15 +408,15 @@
   },
   "hotPaths": [
     {
-      "path": "components/tabs/ShadowToolsTab.tsx",
-      "accessCount": 10,
-      "lastAccessed": 1771155256542,
+      "path": "components/wizards/TherapyStyleWizard.tsx",
+      "accessCount": 11,
+      "lastAccessed": 1771155774183,
       "type": "file"
     },
     {
-      "path": "components/wizards/TherapyStyleWizard.tsx",
+      "path": "components/tabs/ShadowToolsTab.tsx",
       "accessCount": 10,
-      "lastAccessed": 1771155379621,
+      "lastAccessed": 1771155256542,
       "type": "file"
     },
     {
