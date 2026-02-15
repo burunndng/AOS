@@ -35,7 +35,7 @@ const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.React
         {icon}
         <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
       </div>
-      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
+      <p className="text-slate-300 mb-5 flex-grow">{description}</p>
       <button onClick={onStart} className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-emerald-500/25">
         Start New Session
       </button>
@@ -101,7 +101,7 @@ export default function BodyToolsTab({
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent tracking-tighter pl-4">Body Tools</h1>
-          <p className="text-slate-400 mt-2 pl-4">Wizards and guided experiences for physical and energetic cultivation.</p>
+          <p className="text-slate-300 mt-2 pl-4">Wizards and guided experiences for physical and energetic cultivation.</p>
         </header>
 
         <SectionDivider />
@@ -224,14 +224,14 @@ function PlanReportCard({
             {React.createElement(getIconComponent('Chronolith') || 'div', { size: 18, className: 'text-emerald-400' })}
             <h4 className="text-lg font-semibold text-slate-100">{plan.goalStatement}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-slate-400">
+          <div className="flex flex-wrap gap-4 text-sm text-slate-300">
             <span>📅 Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
             <span>🏋️ {plan.dailyTargets.workoutDays}x workouts</span>
             <span>🧘 {plan.dailyTargets.yinPracticeMinutes}min Yin daily</span>
             <span>💪 {plan.dailyTargets.proteinGrams}g protein target</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-emerald-400" /> : <ChevronDown size={20} className="text-slate-400" />}
+        {isExpanded ? <ChevronUp size={20} className="text-emerald-400" /> : <ChevronDown size={20} className="text-slate-300" />}
       </button>
 
       {isExpanded && (
@@ -273,7 +273,7 @@ function PlanReportCard({
               {plan.days.map((day, idx) => (
                 <div key={idx} className="bg-slate-900/50 border border-emerald-500/20 rounded p-3">
                   <h6 className="font-medium text-slate-100 mb-1">{day.dayName}</h6>
-                  <p className="text-xs text-slate-400">{day.summary}</p>
+                  <p className="text-xs text-slate-300">{day.summary}</p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
                     {day.workout && (
                       <span className="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded border border-emerald-500/30">
@@ -333,12 +333,12 @@ function WorkoutReportCard({
             {React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 18, className: 'text-teal-400' })}
             <h4 className="text-lg font-semibold text-slate-100">{program.title}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-slate-400">
+          <div className="flex flex-wrap gap-4 text-sm text-slate-300">
             <span>📅 {new Date(program.date).toLocaleDateString()}</span>
             <span>💪 {program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-teal-400" /> : <ChevronDown size={20} className="text-slate-400" />}
+        {isExpanded ? <ChevronUp size={20} className="text-teal-400" /> : <ChevronDown size={20} className="text-slate-300" />}
       </button>
 
       {isExpanded && (
@@ -396,7 +396,7 @@ function WorkoutReportCard({
                       {workout.intensity}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-400 space-y-1">
+                  <div className="text-xs text-slate-300 space-y-1">
                     <p>⏱️ {workout.duration}min • 🎯 {workout.muscleGroupsFocused.join(', ')}</p>
                     <p>📝 {workout.exercises.length} exercises</p>
                   </div>

@@ -36,12 +36,12 @@ const PracticeTrackerItem: React.FC<PracticeTrackerItemProps> = ({ practice, isC
           {isComplete && <Check size={20} className="text-white animate-pop-in" />}
         </button>
         <div className="ml-5 flex-grow">
-          <h3 className={`font-medium font-mono text-base transition-all ${isComplete ? 'line-through text-slate-400 font-light' : 'text-slate-100'}`}>{practice.name}</h3>
-          <p className={`text-sm transition-all ${isComplete ? 'line-through text-slate-500 font-light' : 'text-slate-400 group-hover:text-slate-300'}`}>{practice.description}</p>
+          <h3 className={`font-medium font-mono text-base transition-all ${isComplete ? 'line-through text-slate-300 font-light' : 'text-slate-100'}`}>{practice.name}</h3>
+          <p className={`text-sm transition-all ${isComplete ? 'line-through text-slate-500 font-light' : 'text-slate-300 group-hover:text-slate-300'}`}>{practice.description}</p>
         </div>
         <button
           onClick={() => setIsNoteOpen(!isNoteOpen)}
-          className="text-slate-400 hover:text-accent p-2 ml-4 transition-colors rounded-lg hover:bg-slate-700/30"
+          className="text-slate-300 hover:text-accent p-2 ml-4 transition-colors rounded-lg hover:bg-slate-700/30"
         >
           {isNoteOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
         </button>
@@ -88,7 +88,7 @@ export default function TrackerTab({
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Daily Tracker</h1>
-        <p className="text-slate-400 mt-2">Track your practices for {todayFormatted}.</p>
+        <p className="text-slate-300 mt-2">Track your practices for {todayFormatted}.</p>
       </header>
 
       {practiceStack.length > 0 ? (
@@ -98,7 +98,7 @@ export default function TrackerTab({
               <h2 className="text-lg font-bold text-slate-100">Today's Progress</h2>
               <div className="flex items-center gap-2">
                 <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">{completedCount}</span>
-                <span className="text-sm text-slate-400">/ {totalCount}</span>
+                <span className="text-sm text-slate-300">/ {totalCount}</span>
               </div>
             </div>
             <div className="space-y-2">
@@ -120,7 +120,7 @@ export default function TrackerTab({
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse rounded-full"></div>
                 </div>
               </div>
-              <div className="flex justify-between text-xs text-slate-400">
+              <div className="flex justify-between text-xs text-slate-300">
                 <span>0%</span>
                 <span>50%</span>
                 <span>100%</span>

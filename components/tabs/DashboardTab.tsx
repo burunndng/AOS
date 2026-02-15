@@ -74,7 +74,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </h1>
 
           {/* Subtitle with better spacing and hierarchy */}
-          <p className="text-lg text-slate-400 mt-6 max-w-2xl mx-auto leading-relaxed font-light">
+          <p className="text-lg text-slate-300 mt-6 max-w-2xl mx-auto leading-relaxed font-light">
             Your operating system for conscious development. Choose from evidence-based practices, or generate a custom journey tailored to your goals.
           </p>
         </header>
@@ -144,7 +144,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         <div className="max-w-6xl mx-auto mt-16">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
-            <p className="text-lg text-slate-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
+            <p className="text-lg text-slate-300 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
           {!show3DVisualization ? (
@@ -173,7 +173,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           )}
 
           <div className="mt-6 text-center">
-            <p className="text-slate-400 text-sm">
+            <p className="text-slate-300 text-sm">
               Explore the four quadrants of AQAL: Interior-Individual (I), Exterior-Individual (IT), Interior-Collective (WE), and Exterior-Collective (ITS)
             </p>
           </div>

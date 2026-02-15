@@ -222,7 +222,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-mono text-white tracking-tighter mb-4 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
               Practice Library
             </h1>
-            <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
               {totalFilteredCount} curated protocols from the Integral Life Practice system.
               Select practices to build your custom growth stack.
             </p>
