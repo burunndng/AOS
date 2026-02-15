@@ -426,6 +426,12 @@
       "type": "file"
     },
     {
+      "path": "services/therapyAssessmentAI.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771155879134,
+      "type": "file"
+    },
+    {
       "path": "types.ts",
       "accessCount": 3,
       "lastAccessed": 1771153688383,
@@ -483,12 +489,6 @@
       "path": "services/therapyAssessmentScoring.ts",
       "accessCount": 1,
       "lastAccessed": 1771154188301,
-      "type": "file"
-    },
-    {
-      "path": "services/therapyAssessmentAI.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771154201799,
       "type": "file"
     },
     {
