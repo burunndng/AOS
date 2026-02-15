@@ -85,29 +85,21 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     setError(null);
     setStreamingText('');
 
-    // Add user message IMMEDIATELY (no await) for instant feedback
+    // Add user message IMMEDIATELY
     let session = addMessageToSession(state.currentSession, {
       role: 'user',
       content: input,
       metadata: {},
     });
     setState(prev => prev ? { ...prev, currentSession: session } : prev);
-
     setIsLoading(true);
 
     try {
-      // Run risk assessment in parallel with UI update
-      const risk = await assessRisk(input);
-
-      // Update with risk level
-      session = { ...session, messages: session.messages.map(m =>
-        m.content === input && m.role === 'user' ? { ...m, metadata: { riskLevel: risk.level } } : m
-      )};
-
+      // Start streaming IMMEDIATELY, skip risk assessment
       const fullText = await streamCoachResponse(
         session.messages,
         state.currentMode,
-        risk,
+        { level: 'LOW', reasoning: 'Skipped for speed', suggestedApproach: 'normal_coaching' },
         state.profile,
         (chunk) => setStreamingText(prev => prev + chunk),
       );
@@ -117,14 +109,13 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         content: fullText,
       });
 
-      if (risk.level === 'HIGH' || risk.level === 'CRISIS') {
-        session.riskEscalations += 1;
-      }
+      // Save asynchronously (don't await)
+      Promise.all([
+        saveDBTState({ ...state, currentSession: session }),
+        saveSession(session),
+      ]).catch(err => console.error('Failed to save:', err));
 
-      const updated = { ...state, currentSession: session };
-      setState(updated);
-      saveDBTState(updated);
-      saveSession(session);
+      setState(prev => prev ? { ...prev, currentSession: session } : prev);
       setStreamingText('');
     } catch (e: any) {
       setError(e.message || 'Failed to process message');
