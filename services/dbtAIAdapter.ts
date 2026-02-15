@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'qwen/qwen-2.5-72b-instruct'; // Faster than grok-4.1-fast
+const DEFAULT_MODEL = 'deepseek/deepseek-v3.2-exp';
 const FALLBACK_MODEL = 'deepseek/deepseek-v3.2';
 const DEFAULT_TEMP = 0.3; // Lower = faster token generation
 const CALL_TIMEOUT = 60_000;
