@@ -12,6 +12,8 @@
  * - Gemini Model --> Fallback to: Grok 4.1 (reversed from original)
  */
 
+import { PRIMARY_MODELS } from '../config/modelConfig';
+
 export type ModelProvider = 'google' | 'openrouter' | 'groq' | 'grok' | 'anthropic';
 
 export interface ModelConfig {
@@ -71,7 +73,7 @@ export function getFallbackModel(primaryModel: string): FallbackConfig {
     return {
       model: primaryModel,
       provider: 'openrouter',
-      fallbackModel: 'xai/grok-4.1-fast',
+      fallbackModel: PRIMARY_MODELS.GROK_4_1_FAST,
       fallbackProvider: 'openrouter',
     };
   }
@@ -81,7 +83,7 @@ export function getFallbackModel(primaryModel: string): FallbackConfig {
     return {
       model: primaryModel,
       provider: 'google',
-      fallbackModel: 'x-ai/grok-4.1-fast',
+      fallbackModel: PRIMARY_MODELS.GROK_4_1_FAST,
       fallbackProvider: 'openrouter',
     };
   }

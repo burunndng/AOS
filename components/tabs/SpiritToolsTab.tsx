@@ -16,7 +16,7 @@ const SpiritToolCard = ({ icon, title, description, onStart }: { icon: React.Rea
         {icon}
         <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
       </div>
-      <p className="text-slate-400 mb-5 flex-grow">{description}</p>
+      <p className="text-slate-300 mb-5 flex-grow">{description}</p>
       <button onClick={onStart} className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-amber-500/25">
         Start New Session
       </button>
@@ -62,7 +62,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-amber-400 via-amber-300 to-orange-400 bg-clip-text text-transparent tracking-tighter pl-4">Spirit Tools</h1>
-          <p className="text-sm sm:text-base text-slate-400 mt-2 pl-4">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
+          <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
         </header>
 
         <SectionDivider />
@@ -73,7 +73,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Discover Your Practice</h2>
-            <p className="text-sm text-slate-400">Find the meditation practice that matches your goals and personality</p>
+            <p className="text-sm text-slate-300">Find the meditation practice that matches your goals and personality</p>
           </div>
           <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
@@ -91,19 +91,19 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">12</div>
-                  <div className="text-xs text-slate-400 mt-1">Practices</div>
+                  <div className="text-xs text-slate-300 mt-1">Practices</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">5min</div>
-                  <div className="text-xs text-slate-400 mt-1">Assessment</div>
+                  <div className="text-xs text-slate-300 mt-1">Assessment</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">✓</div>
-                  <div className="text-xs text-slate-400 mt-1">Research-Based</div>
+                  <div className="text-xs text-slate-300 mt-1">Research-Based</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">∞</div>
-                  <div className="text-xs text-slate-400 mt-1">Personalized</div>
+                  <div className="text-xs text-slate-300 mt-1">Personalized</div>
                 </div>
               </div>
               <button
@@ -122,7 +122,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Consciousness Maps & Models</h2>
-            <p className="text-sm text-slate-400">Explore frameworks for understanding states, stages, and development</p>
+            <p className="text-sm text-slate-300">Explore frameworks for understanding states, stages, and development</p>
           </div>
           <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
@@ -147,19 +147,19 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">8</div>
-                  <div className="text-xs text-slate-400 mt-1">Circuits</div>
+                  <div className="text-xs text-slate-300 mt-1">Circuits</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">∞</div>
-                  <div className="text-xs text-slate-400 mt-1">Stages</div>
+                  <div className="text-xs text-slate-300 mt-1">Stages</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">✓</div>
-                  <div className="text-xs text-slate-400 mt-1">Interactive</div>
+                  <div className="text-xs text-slate-300 mt-1">Interactive</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">⚡</div>
-                  <div className="text-xs text-slate-400 mt-1">Deep Dive</div>
+                  <div className="text-xs text-slate-300 mt-1">Deep Dive</div>
                 </div>
               </div>
               <button
@@ -178,7 +178,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Inner Voice Work & Integration</h2>
-            <p className="text-sm text-slate-400">Explore and integrate the diverse voices within your consciousness</p>
+            <p className="text-sm text-slate-300">Explore and integrate the diverse voices within your consciousness</p>
           </div>
           <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
@@ -201,19 +201,19 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">5</div>
-                  <div className="text-xs text-slate-400 mt-1">Stages</div>
+                  <div className="text-xs text-slate-300 mt-1">Stages</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">🎭</div>
-                  <div className="text-xs text-slate-400 mt-1">Parts Work</div>
+                  <div className="text-xs text-slate-300 mt-1">Parts Work</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">↔️</div>
-                  <div className="text-xs text-slate-400 mt-1">Dialogue</div>
+                  <div className="text-xs text-slate-300 mt-1">Dialogue</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">✨</div>
-                  <div className="text-xs text-slate-400 mt-1">Integration</div>
+                  <div className="text-xs text-slate-300 mt-1">Integration</div>
                 </div>
               </div>
               <button
@@ -241,7 +241,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                         {new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                       {session.summary?.primaryVoices && (
-                        <div className="text-xs text-slate-400 mt-1">
+                        <div className="text-xs text-slate-300 mt-1">
                           Voices: {session.summary.primaryVoices.join(', ')}
                         </div>
                       )}
@@ -270,7 +270,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Concentration & Absorption States</h2>
-            <p className="text-sm text-slate-400">Deepen your meditation practice with structured guidance on jhana states</p>
+            <p className="text-sm text-slate-300">Deepen your meditation practice with structured guidance on jhana states</p>
           </div>
           <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
@@ -285,7 +285,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 Learn about the eight jhanas, the five factors of absorption, nimittas (signs), and how to recognize
                 and deepen these states in your meditation.
               </p>
-              <p className="text-sm text-slate-400 mb-5 italic">
+              <p className="text-sm text-slate-300 mb-5 italic">
                 Based on Theravada jhana maps. Provides detailed explanations of all 8 jhanas, access concentration,
                 the five factors, and practical guidance for recognizing and stabilizing these states. Perfect for
                 practitioners working with samatha/jhana practice.
@@ -306,7 +306,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Kabbalistic Developmental Coaching</h2>
-            <p className="text-sm text-slate-400">Archetypal wisdom through the 11 Sephirot of the Tree of Life</p>
+            <p className="text-sm text-slate-300">Archetypal wisdom through the 11 Sephirot of the Tree of Life</p>
           </div>
           <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
@@ -331,19 +331,19 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">11</div>
-                  <div className="text-xs text-slate-400 mt-1">Sephirot</div>
+                  <div className="text-xs text-slate-300 mt-1">Sephirot</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">∞</div>
-                  <div className="text-xs text-slate-400 mt-1">Perspectives</div>
+                  <div className="text-xs text-slate-300 mt-1">Perspectives</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">AI</div>
-                  <div className="text-xs text-slate-400 mt-1">Coaching</div>
+                  <div className="text-xs text-slate-300 mt-1">Coaching</div>
                 </div>
                 <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-orange-400">🌳</div>
-                  <div className="text-xs text-slate-400 mt-1">Esoteric</div>
+                  <div className="text-xs text-slate-300 mt-1">Esoteric</div>
                 </div>
               </div>
               <button
@@ -362,7 +362,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Non-Dual Philosophy & Self-Inquiry</h2>
-            <p className="text-sm text-slate-400">Direct transmission of Advaita Vedanta wisdom</p>
+            <p className="text-sm text-slate-300">Direct transmission of Advaita Vedanta wisdom</p>
           </div>
           <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
@@ -386,19 +386,19 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">∞</div>
-                  <div className="text-xs text-slate-400 mt-1">Non-Dual</div>
+                  <div className="text-xs text-slate-300 mt-1">Non-Dual</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">?</div>
-                  <div className="text-xs text-slate-400 mt-1">Self-Inquiry</div>
+                  <div className="text-xs text-slate-300 mt-1">Self-Inquiry</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">→</div>
-                  <div className="text-xs text-slate-400 mt-1">Direct Pointing</div>
+                  <div className="text-xs text-slate-300 mt-1">Direct Pointing</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">✧</div>
-                  <div className="text-xs text-slate-400 mt-1">Recognition</div>
+                  <div className="text-xs text-slate-300 mt-1">Recognition</div>
                 </div>
               </div>
               <button
@@ -417,7 +417,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Progress of Insight</h2>
-            <p className="text-sm text-slate-400">Navigate the 16 stages through an interactive 3D sacred cycle</p>
+            <p className="text-sm text-slate-300">Navigate the 16 stages through an interactive 3D sacred cycle</p>
           </div>
           <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
@@ -435,22 +435,22 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">16</div>
-                  <div className="text-xs text-slate-400 mt-1">Ñanas</div>
+                  <div className="text-xs text-slate-300 mt-1">Ñanas</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">3D</div>
-                  <div className="text-xs text-slate-400 mt-1">Interactive</div>
+                  <div className="text-xs text-slate-300 mt-1">Interactive</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">🐍</div>
-                  <div className="text-xs text-slate-400 mt-1">Sacred Cycle</div>
+                  <div className="text-xs text-slate-300 mt-1">Sacred Cycle</div>
                 </div>
                 <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-amber-400">✨</div>
-                  <div className="text-xs text-slate-400 mt-1">Visual Map</div>
+                  <div className="text-xs text-slate-300 mt-1">Visual Map</div>
                 </div>
               </div>
-              <p className="text-sm text-slate-400 mb-5 italic">
+              <p className="text-sm text-slate-300 mb-5 italic">
                 Based on Mahasi Sayadaw's Progress of Insight framework. A stunning 3D visualization with particle flow,
                 asymmetric narrative arc, and interactive node selection. Side panel displays stage details: name, phase,
                 description, key markers, and duration. Perfect for practitioners exploring the full journey through vipassana meditation.
@@ -471,7 +471,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Coming Soon</h2>
-            <p className="text-sm text-slate-400">Future spiritual tools in development</p>
+            <p className="text-sm text-slate-300">Future spiritual tools in development</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
             <div className="bg-slate-900/40 border border-amber-500/20 rounded-lg p-6">
@@ -479,7 +479,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 28, className: 'text-amber-400' })}
                 <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
               </div>
-              <p className="text-slate-400 text-sm">Coming soon...</p>
+              <p className="text-slate-300 text-sm">Coming soon...</p>
             </div>
           </div>
         </section>
