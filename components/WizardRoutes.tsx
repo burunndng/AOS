@@ -453,7 +453,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             );
           case 'therapy-style':
             return (
-              <TherapyStyleWizard />
+              <TherapyStyleWizard onClose={() => navigateBack()} />
             );
           default:
             return null;
