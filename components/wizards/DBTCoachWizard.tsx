@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import {
+  DBTMindfulnessIcon,
+  DBTDistressToleranceIcon,
+  DBTEmotionRegulationIcon,
+  DBTInterpersonalIcon,
+  DBTCoachMandalaIcon
+} from '../visualizations/SacredGeometryIcons/DBTIcons';
+import {
   getDBTState,
   saveDBTState,
   createSession,
@@ -120,7 +127,13 @@ export function DBTCoachWizard() {
   };
 
   if (!state) {
-    return <div className="flex justify-center p-8"><div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center"><span role="img" aria-label="loading" className="animate-spin text-3xl">⏳</span></div></div>;
+    return (
+      <div className="flex justify-center p-8">
+        <div className="w-16 h-16 bg-gradient-to-br from-purple-600/10 to-indigo-600/10 rounded-full flex items-center justify-center animate-pulse">
+          <DBTCoachMandalaIcon size={56} color="currentColor" className="text-purple-400" />
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -135,8 +148,8 @@ export function DBTCoachWizard() {
         {phase === 'consent' && (
           <div className="space-y-6">
             <div className="flex justify-center mb-6">
-              <div className="w-20 h-20 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
-                <span role="img" aria-label="welcome" className="text-4xl">✨</span>
+              <div className="w-24 h-24 bg-gradient-to-br from-purple-600/10 to-indigo-600/10 rounded-full flex items-center justify-center">
+                <DBTCoachMandalaIcon size={80} color="currentColor" className="text-purple-400" />
               </div>
             </div>
 
@@ -180,38 +193,66 @@ export function DBTCoachWizard() {
         {/* MODE SELECT */}
         {phase === 'mode-select' && (
           <div className="space-y-4">
-            <h3 className="text-xl font-serif font-bold text-slate-100 mb-6">Choose a Mode</h3>
+            <h3 className="text-xl font-serif font-bold text-slate-100 mb-6">Choose Your Path</h3>
 
             <button
               onClick={() => handleModeSelect('cope_now')}
               className="w-full p-6 bg-stone-900/80 border border-rose-500/30 rounded-lg text-left hover:border-rose-400/60 transition-all group"
             >
-              <h4 className="text-lg font-serif font-bold text-rose-300 mb-2">Cope Now</h4>
-              <p className="text-sm text-slate-400">I need help managing distress RIGHT NOW</p>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 flex-shrink-0 mt-1">
+                  <DBTDistressToleranceIcon size={48} color="currentColor" className="text-rose-300" />
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif font-bold text-rose-300 mb-1">Cope Now</h4>
+                  <p className="text-sm text-slate-400">I need help managing distress RIGHT NOW</p>
+                </div>
+              </div>
             </button>
 
             <button
               onClick={() => handleModeSelect('learn')}
               className="w-full p-6 bg-stone-900/80 border border-purple-500/30 rounded-lg text-left hover:border-purple-400/60 transition-all group"
             >
-              <h4 className="text-lg font-serif font-bold text-purple-300 mb-2">Learn Skills</h4>
-              <p className="text-sm text-slate-400">Explore and practice DBT skills systematically</p>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 flex-shrink-0 mt-1">
+                  <DBTMindfulnessIcon size={48} color="currentColor" className="text-purple-300" />
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif font-bold text-purple-300 mb-1">Learn Skills</h4>
+                  <p className="text-sm text-slate-400">Explore and practice DBT skills systematically</p>
+                </div>
+              </div>
             </button>
 
             <button
               onClick={() => handleModeSelect('diary')}
               className="w-full p-6 bg-stone-900/80 border border-indigo-500/30 rounded-lg text-left hover:border-indigo-400/60 transition-all group"
             >
-              <h4 className="text-lg font-serif font-bold text-indigo-300 mb-2">Diary Card</h4>
-              <p className="text-sm text-slate-400">Track emotions, urges, and skills used today</p>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 flex-shrink-0 mt-1">
+                  <DBTEmotionRegulationIcon size={48} color="currentColor" className="text-indigo-300" />
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif font-bold text-indigo-300 mb-1">Diary Card</h4>
+                  <p className="text-sm text-slate-400">Track emotions, urges, and skills used today</p>
+                </div>
+              </div>
             </button>
 
             <button
               onClick={() => handleModeSelect('chain_analysis')}
               className="w-full p-6 bg-stone-900/80 border border-purple-500/30 rounded-lg text-left hover:border-purple-400/60 transition-all group"
             >
-              <h4 className="text-lg font-serif font-bold text-purple-300 mb-2">Chain Analysis</h4>
-              <p className="text-sm text-slate-400">Understand a challenging behavior step-by-step</p>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 flex-shrink-0 mt-1">
+                  <DBTInterpersonalIcon size={48} color="currentColor" className="text-purple-300" />
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif font-bold text-purple-300 mb-1">Chain Analysis</h4>
+                  <p className="text-sm text-slate-400">Understand a challenging behavior step-by-step</p>
+                </div>
+              </div>
             </button>
           </div>
         )}
@@ -222,8 +263,8 @@ export function DBTCoachWizard() {
             <div className="bg-stone-900/50 border border-purple-500/30 rounded-lg p-4 max-h-[60dvh] overflow-y-auto">
               {state.currentSession.messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
-                    <span role="img" aria-label="brain" className="text-3xl">🧠</span>
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-600/10 to-indigo-600/10 rounded-full flex items-center justify-center">
+                    <DBTMindfulnessIcon size={56} color="currentColor" className="text-purple-400" />
                   </div>
                   <p className="mt-4 text-slate-400 text-sm">
                     {state.currentMode === 'cope_now'
@@ -303,8 +344,8 @@ export function DBTCoachWizard() {
         {phase === 'diary' && (
           <div className="space-y-4">
             <div className="bg-indigo-950/30 border border-indigo-700/50 rounded-lg p-6 text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-indigo-600/40 to-purple-600/40 rounded-full flex items-center justify-center mx-auto">
-                <span role="img" aria-label="diary" className="text-4xl">📔</span>
+              <div className="w-16 h-16 bg-gradient-to-br from-indigo-600/10 to-purple-600/10 rounded-full flex items-center justify-center mx-auto">
+                <DBTEmotionRegulationIcon size={56} color="currentColor" className="text-indigo-400" />
               </div>
               <h3 className="text-lg font-serif font-bold text-indigo-100 mt-4 mb-2">Diary Card</h3>
               <p className="text-sm text-slate-400 mb-4">
@@ -325,8 +366,8 @@ export function DBTCoachWizard() {
         {phase === 'complete' && (
           <div className="space-y-4">
             <div className="flex flex-col items-center text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-emerald-600/40 to-teal-600/40 rounded-full flex items-center justify-center">
-                <span role="img" aria-label="complete" className="text-4xl">✓</span>
+              <div className="w-20 h-20 bg-gradient-to-br from-emerald-600/10 to-teal-600/10 rounded-full flex items-center justify-center">
+                <DBTCoachMandalaIcon size={72} color="currentColor" className="text-emerald-400" />
               </div>
               <h3 className="text-xl font-serif font-bold text-purple-100 mt-4 mb-2">Session Complete</h3>
               <p className="text-sm text-slate-400 mb-6">
