@@ -120,7 +120,7 @@ export function DBTCoachWizard() {
   };
 
   if (!state) {
-    return <div className="flex justify-center p-8"><div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center"><div className="animate-spin text-3xl">⏳</div></div></div>;
+    return <div className="flex justify-center p-8"><div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center"><span role="img" aria-label="loading" className="animate-spin text-3xl">⏳</span></div></div>;
   }
 
   return (
@@ -136,7 +136,7 @@ export function DBTCoachWizard() {
           <div className="space-y-6">
             <div className="flex justify-center mb-6">
               <div className="w-20 h-20 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
-                <div className="text-4xl">✨</div>
+                <span role="img" aria-label="welcome" className="text-4xl">✨</span>
               </div>
             </div>
 
@@ -223,7 +223,7 @@ export function DBTCoachWizard() {
               {state.currentSession.messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <div className="w-16 h-16 bg-gradient-to-br from-purple-600/40 to-indigo-600/40 rounded-full flex items-center justify-center">
-                    <div className="text-3xl">🧠</div>
+                    <span role="img" aria-label="brain" className="text-3xl">🧠</span>
                   </div>
                   <p className="mt-4 text-slate-400 text-sm">
                     {state.currentMode === 'cope_now'
@@ -277,7 +277,7 @@ export function DBTCoachWizard() {
                 disabled={isLoading || !userInput.trim()}
                 className="px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:bg-stone-700 text-white rounded-lg font-medium transition-colors min-w-[80px]"
               >
-                {isLoading ? '⏳' : 'Send'}
+                {isLoading ? <span role="img" aria-label="loading">⏳</span> : 'Send'}
               </button>
             </div>
 
@@ -303,7 +303,9 @@ export function DBTCoachWizard() {
         {phase === 'diary' && (
           <div className="space-y-4">
             <div className="bg-indigo-950/30 border border-indigo-700/50 rounded-lg p-6 text-center">
-              <AnimatedMerkabaCoach size={64} state="idle" />
+              <div className="w-16 h-16 bg-gradient-to-br from-indigo-600/40 to-purple-600/40 rounded-full flex items-center justify-center mx-auto">
+                <span role="img" aria-label="diary" className="text-4xl">📔</span>
+              </div>
               <h3 className="text-lg font-serif font-bold text-indigo-100 mt-4 mb-2">Diary Card</h3>
               <p className="text-sm text-slate-400 mb-4">
                 Track your emotions, urges, and skills used today.
@@ -324,7 +326,7 @@ export function DBTCoachWizard() {
           <div className="space-y-4">
             <div className="flex flex-col items-center text-center">
               <div className="w-20 h-20 bg-gradient-to-br from-emerald-600/40 to-teal-600/40 rounded-full flex items-center justify-center">
-                <div className="text-4xl">✓</div>
+                <span role="img" aria-label="complete" className="text-4xl">✓</span>
               </div>
               <h3 className="text-xl font-serif font-bold text-purple-100 mt-4 mb-2">Session Complete</h3>
               <p className="text-sm text-slate-400 mb-6">
