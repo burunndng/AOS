@@ -22,7 +22,7 @@ import type { DBTCoachMode, DBTCoachState, DBTMessage } from '../../types';
 
 type Phase = 'consent' | 'mode-select' | 'chat' | 'diary' | 'complete';
 
-export function DBTCoachWizard() {
+function DBTCoachWizard() {
   const [phase, setPhase] = useState<Phase>('consent');
   const [state, setState] = useState<DBTCoachState | null>(null);
   const [userInput, setUserInput] = useState('');
@@ -395,3 +395,5 @@ export function DBTCoachWizard() {
     </WizardFrame>
   );
 }
+
+export default DBTCoachWizard;
