@@ -17,17 +17,17 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
   const pct = Math.round((current / total) * 100);
   return (
     <div className="mb-6 sm:mb-8">
-      <div className="flex justify-between text-xs text-stone-500 mb-1.5">
-        <span>Question {current} of {total}</span>
-        <span>{pct}%</span>
+      <div className="flex justify-between text-xs text-stone-400 mb-2">
+        <span className="font-serif">Question {current} of {total}</span>
+        <span className="font-medium text-purple-400">{pct}%</span>
       </div>
-      <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
+      <div className="h-2 bg-stone-900 rounded-full overflow-hidden shadow-inner">
         <div
-          className="h-full bg-gradient-to-r from-purple-700 to-purple-500 rounded-full transition-all duration-500 ease-out"
+          className="h-full bg-gradient-to-r from-purple-600 via-purple-500 to-purple-400 rounded-full transition-all duration-700 ease-out shadow-lg shadow-purple-500/30"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="flex justify-between mt-2">
+      <div className="flex justify-between mt-3 gap-1">
         {THERAPY_ASSESSMENT_STAGES.map((stage) => {
           const stageQuestions = therapyAssessmentQuestions.filter(
             (q) => q.stage === stage.id
@@ -36,7 +36,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
           // Guard against empty stage (robustness improvement)
           if (stageQuestions.length === 0) {
             return (
-              <div key={stage.id} className="text-[10px] sm:text-xs text-stone-700">
+              <div key={stage.id} className="text-[10px] sm:text-xs text-stone-700 font-serif">
                 {stage.title}
               </div>
             );
@@ -49,11 +49,11 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
           return (
             <div
               key={stage.id}
-              className={`text-[10px] sm:text-xs transition-colors ${
+              className={`text-[10px] sm:text-xs transition-all duration-300 font-serif ${
                 isActive
-                  ? 'text-purple-400 font-medium'
+                  ? 'text-purple-300 font-semibold drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]'
                   : isComplete
-                  ? 'text-stone-500'
+                  ? 'text-purple-600/60'
                   : 'text-stone-700'
               }`}
             >
