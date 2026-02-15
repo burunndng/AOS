@@ -330,7 +330,7 @@ export async function streamCoachResponse(
       systemPrompt,
       conversationStr,
       onChunk,
-      { temperature: risk.level === 'HIGH' ? 0.3 : 0.6 }
+      { temperature: 0.3 } // Fast, focused responses
     );
 
     const validation = validateOutput(fullText, risk.level);
