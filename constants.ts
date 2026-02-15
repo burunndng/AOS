@@ -30,6 +30,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Attachment Assessment',
     'Shadow Journaling',
     'Immunity to Change',
+    'DBT Coach',
     'Schema Detective',
     'Bioenergetics',
     'Decision Wizard',
