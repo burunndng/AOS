@@ -50,7 +50,7 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
             </span>
           </div>
           <h3 className="font-bold font-mono text-lg text-slate-100 group-hover:text-white transition-colors">{practice.name}</h3>
-          <p className="text-sm text-slate-400 mt-1 line-clamp-2">{practice.description}</p>
+          <p className="text-sm text-slate-300 mt-1 line-clamp-2">{practice.description}</p>
         </div>
 
         <button
@@ -74,7 +74,7 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setIsEditing(false)}
-                className="text-xs text-slate-400 hover:text-slate-200 px-3 py-1.5"
+                className="text-xs text-slate-300 hover:text-slate-200 px-3 py-1.5"
               >
                 Cancel
               </button>
@@ -135,7 +135,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
       <header className="flex flex-col md:flex-row justify-between md:items-end gap-6 pb-6 border-b border-white/10">
         <div>
           <h1 className="text-4xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 tracking-tighter">My Practice Stack</h1>
-          <p className="text-slate-400 mt-2 max-w-2xl">Your personal daily curriculum. Review, refine, and track your core practices here.</p>
+          <p className="text-slate-300 mt-2 max-w-2xl">Your personal daily curriculum. Review, refine, and track your core practices here.</p>
         </div>
         <div className="flex gap-3 flex-shrink-0">
           <button
@@ -155,7 +155,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
 
       {practiceStack.length > 0 ? (
         <div className="space-y-6">
-          <div className="flex items-center gap-3 text-sm text-slate-400 bg-slate-900/50 p-3 rounded-lg border border-slate-800 w-fit">
+          <div className="flex items-center gap-3 text-sm text-slate-300 bg-slate-900/50 p-3 rounded-lg border border-slate-800 w-fit">
             <CheckCircle2 size={16} className="text-accent" />
             <span>{practiceStack.length} {practiceStack.length === 1 ? 'practice' : 'practices'} in your active stack</span>
           </div>
@@ -191,13 +191,13 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
             {Object.values(starterStacks).map(stack => (
               <div key={stack.name} className="bg-slate-800/50 border border-slate-800 rounded-lg p-5 flex flex-col card-luminous-hover hover:shadow-lg transition-all">
                 <h3 className="text-xl font-bold font-mono text-slate-100">{stack.name}</h3>
-                <p className="text-sm text-slate-400 mt-1">{stack.description}</p>
+                <p className="text-sm text-slate-300 mt-1">{stack.description}</p>
                 <p className="text-xs text-slate-500 mt-2">Difficulty: {stack.difficulty}</p>
                 <div className="mt-4 border-t border-slate-700/50 pt-3">
                   <p className="text-sm font-semibold text-slate-300 mb-2">Includes:</p>
                   <ul className="space-y-1">
                     {stack.practices.map(pId => (
-                      <li key={pId} className="text-xs text-slate-400 flex items-center gap-2">
+                      <li key={pId} className="text-xs text-slate-300 flex items-center gap-2">
                         <CheckCircle size={14} className="text-green-500 flex-shrink-0" /> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                       </li>
                     ))}
