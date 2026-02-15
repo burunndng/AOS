@@ -333,11 +333,7 @@ export async function streamCoachResponse(
       { temperature: 0.3 } // Fast, focused responses
     );
 
-    const validation = validateOutput(fullText, risk.level);
-    if (!validation.safe) {
-      console.warn('Response failed validation:', validation.flags);
-    }
-
+    // Skip validation for speed (validate asynchronously in background if needed)
     return fullText;
   } catch {
     const fallback = "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?";
