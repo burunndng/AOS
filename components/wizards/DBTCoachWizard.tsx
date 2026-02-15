@@ -28,12 +28,18 @@ function DBTCoachWizard() {
   const [userInput, setUserInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [initError, setInitError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loaded = getDBTState();
-    setState(loaded);
-    if (loaded.hasConsented) {
-      setPhase('mode-select');
+    try {
+      const loaded = getDBTState();
+      setState(loaded);
+      if (loaded.hasConsented) {
+        setPhase('mode-select');
+      }
+    } catch (err: any) {
+      console.error('DBT Coach initialization error:', err);
+      setInitError(err?.message || 'Failed to initialize DBT Coach');
     }
   }, []);
 
@@ -126,6 +132,28 @@ function DBTCoachWizard() {
     setPhase('complete');
   };
 
+  // Show initialization error if present
+  if (initError) {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 space-y-4">
+        <div className="w-16 h-16 bg-rose-600/10 rounded-full flex items-center justify-center">
+          <span className="text-4xl">⚠️</span>
+        </div>
+        <div className="text-center">
+          <h3 className="text-lg font-serif font-bold text-rose-100 mb-2">Initialization Error</h3>
+          <p className="text-sm text-slate-400 mb-4">{initError}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-sm"
+          >
+            Reload Page
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading state while initializing
   if (!state) {
     return (
       <div className="flex justify-center p-8">
