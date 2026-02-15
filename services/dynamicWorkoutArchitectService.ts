@@ -1,5 +1,6 @@
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
-import { getOpenRouterClient } from './apiClientFactory';
+
+const PROXY_URL = '/api/openrouter-proxy';
 
 export interface WorkoutExercise {
   name: string;
@@ -188,23 +189,31 @@ const WORKOUT_RESPONSE_SCHEMA = {
 };
 
 /**
- * Helper function to call Qwen as fallback via OpenRouter
+ * Helper function to call Qwen as fallback via proxy
  */
 async function callQwenFallback(prompt: string): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 8000,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 8000,
+      })
     });
 
-    return response.choices[0]?.message?.content || '';
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -278,16 +287,26 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
     'x-ai/grok-4.1-fast',
     async (primaryModel) => {
       try {
-        const apiPromise = getOpenRouterClient().chat.completions.create({
-          model: primaryModel,
-          messages: [
-            {
-              role: 'user',
-              content: prompt
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 8000
+        const apiPromise = fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 8000
+          })
+        }).then(async (response) => {
+          if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+          const data = await response.json();
+          return data;
         });
 
         const timeoutPromise = new Promise<never>((_, reject) =>

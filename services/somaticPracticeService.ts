@@ -1,7 +1,8 @@
 import { executeWithFallback } from '../utils/modelFallback';
 import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, SomaticPracticeType } from "../types.ts";
 import { PRACTICE_TYPES } from "../constants.ts";
-import { getOpenRouterClient } from './apiClientFactory';
+
+const PROXY_URL = '/api/openrouter-proxy';
 
 interface SomaticScriptSegment {
     instruction: string;
@@ -136,24 +137,38 @@ export async function generateSomaticScript(
         'SomaticPracticeGenerator',
         'x-ai/grok-4.1-fast',
         async (primaryModel) => {
-            const response = await getOpenRouterClient().chat.completions.create({
-                model: primaryModel,
-                messages: [{ role: 'user', content: prompt }],
-                temperature: 0.7,
-                max_tokens: 2000,
+            const response = await fetch(PROXY_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    model: primaryModel,
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: 0.7,
+                    max_tokens: 2000,
+                })
             });
-            return response.choices[0]?.message?.content || '';
+            if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+            const data = await response.json();
+            return data.choices[0]?.message?.content || '';
         },
         async (fallbackModel) => {
-                const response = await getOpenRouterClient().chat.completions.create({
-                  model: 'qwen/qwen3-30b-a3b-instruct-2507',
-                  messages: [
-                    {
-                      role: 'user', content: prompt }],
-                temperature: 0.7,
-                max_tokens: 2000,
+            const response = await fetch(PROXY_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    model: 'qwen/qwen3-30b-a3b-instruct-2507',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: 0.7,
+                    max_tokens: 2000,
+                })
             });
-            return response.choices[0]?.message?.content || '';
+            if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+            const data = await response.json();
+            return data.choices[0]?.message?.content || '';
         }
     );
 
