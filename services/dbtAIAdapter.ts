@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'x-ai/grok-2-1212';
-const FALLBACK_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
-const DEFAULT_TEMP = 0.6;
+const DEFAULT_MODEL = 'x-ai/grok-4.1-fast';
+const FALLBACK_MODEL = 'deepseek/deepseek-v3.2';
+const DEFAULT_TEMP = 0.5;
 const CALL_TIMEOUT = 30_000;
 
 export async function dbtAICall<T>(
