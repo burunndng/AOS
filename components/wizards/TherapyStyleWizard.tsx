@@ -32,6 +32,16 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
           const stageQuestions = therapyAssessmentQuestions.filter(
             (q) => q.stage === stage.id
           );
+
+          // Guard against empty stage (robustness improvement)
+          if (stageQuestions.length === 0) {
+            return (
+              <div key={stage.id} className="text-[10px] sm:text-xs text-stone-700">
+                {stage.title}
+              </div>
+            );
+          }
+
           const firstQ = therapyAssessmentQuestions.indexOf(stageQuestions[0]) + 1;
           const isActive = current >= firstQ && current <= firstQ + stageQuestions.length - 1;
           const isComplete = current > firstQ + stageQuestions.length - 1;
