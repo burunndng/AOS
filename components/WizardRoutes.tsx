@@ -36,6 +36,7 @@ const PsychedelicJourneyHub = lazy(() => import('./wizards/PsychedelicJourneyHub
 const SexologyCoachWizard = lazy(() => import('./wizards/SexologyCoachWizard.tsx'));
 const TreeOfLifeWrapper = lazy(() => import('./wizards/TreeOfLifeWrapper.tsx'));
 const AdvaitaMasterCoach = lazy(() => import('./wizards/AdvaitaMasterCoach.tsx'));
+const DBTCoachWizard = lazy(() => import('./wizards/DBTCoachWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -439,6 +440,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 userId={userId}
               />
             );
+          case 'dbt-coach':
+            return <DBTCoachWizard />;
+
           case 'advaita':
             return (
               <AdvaitaMasterCoach

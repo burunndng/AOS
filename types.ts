@@ -508,6 +508,7 @@ export interface IntegratedInsight {
   | 'treeOfLife-yesod'
   | 'treeOfLife-malkuth'
   | 'treeOfLife-daat'
+  | 'DBT Coach'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -3071,5 +3072,102 @@ export interface SexologySession {
   messages: SexologyMessage[];
   createdAt: number;
   updatedAt: number;
+}
+
+// ============================================================================
+// DBT COACH TYPES
+// ============================================================================
+
+export type DBTModule =
+  | 'mindfulness'
+  | 'distress_tolerance'
+  | 'emotion_regulation'
+  | 'interpersonal_effectiveness';
+
+export type DBTSkill =
+  | 'wise_mind' | 'observe' | 'describe' | 'participate' | 'nonjudgmental' | 'one_mindfully' | 'effectiveness'
+  | 'tipp' | 'stop' | 'pros_cons' | 'radical_acceptance' | 'distract_accepts' | 'self_soothe' | 'improve_moment'
+  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead'
+  | 'dearman' | 'give' | 'fast' | 'dialectics';
+
+export type DBTRiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRISIS';
+
+export type DBTCoachMode = 'learn' | 'cope_now' | 'diary' | 'chain_analysis';
+
+export interface DBTUserProfile {
+  primaryConcerns: string[];
+  skillLevel: 'novice' | 'intermediate' | 'practiced';
+  completedSkills: DBTSkill[];
+  preferredPace: 'brief' | 'detailed';
+  lastSessionDate?: string;
+}
+
+export interface DBTMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+  metadata?: {
+    skillTaught?: DBTSkill;
+    riskLevel?: DBTRiskLevel;
+    validationLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  };
+}
+
+export interface DBTDiaryEntry {
+  id: string;
+  date: string;
+  emotions: Array<{ name: string; intensity: number; trigger?: string }>;
+  urges: Array<{ type: string; intensity: number; actedOn: boolean }>;
+  skillsUsed: Array<{ skill: DBTSkill; module: DBTModule; effectiveness: number }>;
+  notes?: string;
+}
+
+export interface DBTChainAnalysis {
+  id: string;
+  date: string;
+  targetBehavior: string;
+  vulnerability: string[];
+  promptingEvent: string;
+  links: Array<{ thought?: string; emotion?: string; sensation?: string; action?: string }>;
+  consequences: string[];
+  solutionAnalysis: Array<{ linkIndex: number; alternativeSkill: DBTSkill; howToApply: string }>;
+}
+
+export interface DBTSession {
+  id: string;
+  startTime: string;
+  endTime?: string;
+  mode: DBTCoachMode;
+  messages: DBTMessage[];
+  skillsIntroduced: DBTSkill[];
+  skillsPracticed: DBTSkill[];
+  riskEscalations: number;
+  userFeedback?: { helpfulness: 1 | 2 | 3 | 4 | 5; skillConfidence: 1 | 2 | 3 | 4 | 5; comments?: string };
+}
+
+export interface DBTCoachState {
+  hasConsented: boolean;
+  profile: DBTUserProfile;
+  currentMode: DBTCoachMode;
+  currentSession: DBTSession | null;
+  diaryEntries: DBTDiaryEntry[];
+  chainAnalyses: DBTChainAnalysis[];
+  sessionHistory: DBTSession[];
+}
+
+export interface DBTRiskAssessment {
+  level: DBTRiskLevel;
+  reasoning: string;
+  suggestedApproach: 'crisis_protocol' | 'distress_first' | 'normal_coaching';
+}
+
+export interface DBTCoachResponse {
+  message: string;
+  internalReasoning?: string;
+  skillTaught?: DBTSkill;
+  validationLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  practicePrompt?: string;
+  checkInQuestion?: string;
 }
 
