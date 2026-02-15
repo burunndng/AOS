@@ -53,7 +53,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-100 mb-3">
                     Insights
                 </h1>
-                <p className="text-slate-400 text-lg">
+                <p className="text-slate-300 text-lg">
                     Analyze your progress and discover patterns
                 </p>
             </div>
@@ -101,7 +101,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                                     <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif italic">
                                         {item.label}
                                     </h3>
-                                    <p className="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
+                                    <p className="text-sm text-slate-300 group-hover:text-slate-300 transition-colors">
                                         {item.description}
                                     </p>
                                 </div>
