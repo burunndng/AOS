@@ -509,7 +509,7 @@ function LoadingScreen() {
   );
 }
 
-export default function TherapyStyleWizard() {
+export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }) {
   const [phase, setPhase] = useState<'welcome' | 'questions' | 'loading' | 'results'>('welcome');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
@@ -578,7 +578,17 @@ export default function TherapyStyleWizard() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-stone-950 text-stone-100">
+    <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 overflow-y-auto" style={{ height: '100dvh' }}>
+      {/* Close button */}
+      <button
+        onClick={() => onClose?.()}
+        className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/80 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors"
+        aria-label="Close assessment"
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {phase === 'welcome' && (
           <WelcomeScreen onStart={() => setPhase('questions')} />
