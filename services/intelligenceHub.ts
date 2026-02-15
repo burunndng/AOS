@@ -64,12 +64,21 @@ const allPracticesFlat = [
 ];
 
 // Practice lookup map for O(1) access (instead of O(n) find)
-const practiceMap = new Map(
-  allPracticesFlat.flatMap(p => [
-    [p.id, p],
-    [p.name, p]
-  ])
-);
+// Build with duplicate detection to ensure data integrity
+const practiceMap = new Map<string, typeof allPracticesFlat[0]>();
+for (const p of allPracticesFlat) {
+  // Map by ID (should always be unique)
+  if (practiceMap.has(p.id)) {
+    console.warn(`[IntelligenceHub] Duplicate practice ID found: ${p.id}`);
+  }
+  practiceMap.set(p.id, p);
+
+  // Map by name (warn if not unique - potential data integrity issue)
+  if (practiceMap.has(p.name)) {
+    console.warn(`[IntelligenceHub] Duplicate practice name found: ${p.name} (from ${p.id}). Previous entry will be overwritten.`);
+  }
+  practiceMap.set(p.name, p);
+}
 
 // Request deduplication - prevents concurrent identical requests
 const pendingRequests = new Map<string, Promise<IntelligentGuidance>>();
