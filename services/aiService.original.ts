@@ -13,47 +13,47 @@ import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attach
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 
 
-// Initialize OpenRouter client for fallback (lazy initialization)
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const openRouterKey = import.meta.env.VITE_OPENROUTER_API_KEY || '';
-    if (!openRouterKey) {
-      throw new Error('VITE_OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey: openRouterKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-      defaultHeaders: {
-        "HTTP-Referer": import.meta.env.VITE_SITE_URL || "https://auraos.app",
-        "X-Title": "Aura OS - Integral Life Practice"
-      }
+/**
+ * Call OpenRouter API through the proxy endpoint
+ * Keeps API key server-side, client sends requests to /api/openrouter-proxy
+ */
+async function callOpenRouterProxy(model: string, prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await fetch('/api/openrouter-proxy', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+      }),
     });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(`OpenRouter proxy error (${response.status}): ${error.details || error.error}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter proxy call failed: ${error instanceof Error ? error.message : String(error)}`);
   }
-  return openRouter;
 }
 
 /**
  * Helper function to call OpenRouter API for fallback from Gemini
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  try {
-          const response = await getOpenRouterClient().chat.completions.create({
-            model: 'openai/gpt-oss-120b:exacto',
-            messages: [
-              {
-                role: 'user',
-                content: prompt
-              }
-            ],
-            temperature: 0.7,
-            max_tokens: maxTokens
-          } as any);    return response.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  return callOpenRouterProxy('openai/gpt-oss-120b:exacto', prompt, maxTokens);
 }
 
 /**
@@ -61,22 +61,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
  * Used for most text generation tasks where Grok is preferred
  */
 async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
-  try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'x-ai/grok-4.1-fast',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
-    });
-    return response.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`OpenRouter Grok 4.1 call failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  return callOpenRouterProxy('x-ai/grok-4.1-fast', prompt, maxTokens);
 }
 
 /**
@@ -84,22 +69,7 @@ async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 200
  * Used when Grok 4.1 fails
  */
 async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
-    });
-    return response.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`OpenRouter Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  return callOpenRouterProxy('qwen/qwen3-30b-a3b-instruct-2507', prompt, maxTokens);
 }
 
 /**
@@ -527,15 +497,27 @@ As an IFS facilitator, respond to the user's latest message with compassion, cur
         }))
       ];
 
-      // Call Grok 4.1 via OpenRouter with proper message format
-      const response = await getOpenRouterClient().chat.completions.create({
-        model: 'x-ai/grok-4.1-fast',
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 2000,
+      // Call Grok 4.1 via OpenRouter proxy with proper message format
+      const response = await fetch('/api/openrouter-proxy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'x-ai/grok-4.1-fast',
+          messages: messages,
+          temperature: 0.7,
+          max_tokens: 2000,
+        }),
       });
 
-      return response.choices[0]?.message?.content || '';
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(`OpenRouter proxy error (${response.status}): ${error.details || error.error}`);
+      }
+
+      const data = await response.json();
+      return data.choices[0]?.message?.content || '';
     },
     {
       context: 'aiService.getCoachResponse',

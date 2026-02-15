@@ -119,11 +119,10 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
         }
       }
 
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const response = await fetch('/api/openrouter-proxy', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.REACT_APP_OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: 'x-ai/grok-4.1-fast',

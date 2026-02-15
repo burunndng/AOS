@@ -36,7 +36,7 @@ import type {
   SchemaSeverity,
   SchemaSeverityLevel
 } from '../types';
-import { getOpenRouterClient } from './apiClientFactory';
+const PROXY_URL = '/api/openrouter-proxy';
 
 // ============================================================================
 // Question Banks
@@ -1264,45 +1264,61 @@ export function getActiveSchemaTests(): SchemaTestDefinition[] {
 // ============================================================================
 
 /**
- * Call Grok 4.1 as primary LLM
+ * Call Grok 4.1 as primary LLM via proxy
  */
 async function callGrokPrimary(prompt: string, maxTokens: number = 3000): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'x-ai/grok-4.1-fast',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.7,
-      max_tokens: maxTokens
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'x-ai/grok-4.1-fast',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: maxTokens
+      })
     });
-    return response.choices[0]?.message?.content || '';
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`Grok 4.1 primary failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 /**
- * Call Qwen as fallback via OpenRouter
+ * Call Qwen as fallback via proxy
  */
 async function callQwenFallback(
   prompt: string,
   maxTokens: number = 2000
 ): Promise<string> {
   try {
-    const response = await getOpenRouterClient().chat.completions.create({
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: maxTokens,
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+      })
     });
-    
-    const content = response.choices[0]?.message?.content || '';
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+
+    const content = data.choices[0]?.message?.content || '';
     if (!content) {
-      throw new Error('OpenRouter response returned empty text');
+      throw new Error('Proxy response returned empty text');
     }
 
     return content;

@@ -33,6 +33,8 @@ STRUCTURE:
 
 5. DISCLAIMER (separate paragraph): "This assessment is educational and informational only. It is not a clinical diagnosis, not therapy, and not a substitute for consultation with a licensed mental health professional. If you are in crisis, please contact the 988 Suicide & Crisis Lifeline (call or text 988)."`;
 
+const PROXY_URL = '/api/openrouter-proxy';
+
 export async function generateTherapyNarrative(
   answers: Record<string, string[]>,
   topRecommendations: TherapyRecommendation[],
@@ -60,13 +62,10 @@ ${
 Generate the personalized results narrative.`;
 
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetch(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': window.location.origin,
-        'X-Title': 'AuraOS Therapy Assessment',
       },
       body: JSON.stringify({
         model: 'deepseek/deepseek-v3.2',
@@ -81,7 +80,7 @@ Generate the personalized results narrative.`;
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenRouter API error:', response.status, errorText);
+      console.error('Proxy API error:', response.status, errorText);
       throw new Error(`API error: ${response.status}`);
     }
 
