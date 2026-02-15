@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ErrorHandler } from '../../.claude/lib/errorHandler';
 import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
+import { PRIMARY_MODELS, FALLBACK_MODELS } from '../../config/modelConfig';
 
 const PROXY_URL = '/api/openrouter-proxy';
 
@@ -20,7 +21,7 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openai/gpt-oss-120b:exacto',
+        model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
         messages: [
           {
             role: 'user',
@@ -55,7 +56,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'x-ai/grok-4.1-fast',
+        model: PRIMARY_MODELS.GROK_4_1_FAST,
         messages: [
           {
             role: 'user',
@@ -90,7 +91,7 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        model: FALLBACK_MODELS.QWEN_3_30B,
         messages: [
           {
             role: 'user',

@@ -310,7 +310,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                                   ? `bg-gradient-to-r ${rColors.bg} to-transparent text-amber-50 font-medium border-l-2 border-amber-500 pl-2.5`
                                   : isCardComplete
                                     ? 'text-slate-500 hover:bg-slate-800/40 hover:text-slate-300'
-                                    : 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-200'
+                                    : 'text-slate-300 hover:bg-slate-800/40 hover:text-slate-200'
                                 }`}
                             >
                               <span className="truncate pr-2 flex-1 text-xs">{card.title}</span>
