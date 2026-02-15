@@ -55,6 +55,22 @@ const CONFIG = {
   INCREMENTAL_MAX_UPDATES: 5       // Force full reanalysis after 5 updates
 } as const;
 
+// Memoized practices array (computed once at module load)
+const allPracticesFlat = [
+  ...Object.values(allPractices.body),
+  ...Object.values(allPractices.mind),
+  ...Object.values(allPractices.spirit),
+  ...Object.values(allPractices.shadow),
+];
+
+// Practice lookup map for O(1) access (instead of O(n) find)
+const practiceMap = new Map(
+  allPracticesFlat.flatMap(p => [
+    [p.id, p],
+    [p.name, p]
+  ])
+);
+
 // Request deduplication - prevents concurrent identical requests
 const pendingRequests = new Map<string, Promise<IntelligentGuidance>>();
 
@@ -664,15 +680,9 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       modify: Array.isArray(practiceChangesRaw.modify) ? practiceChangesRaw.modify : [],
     };
 
-    const allPracticesFlat = [
-      ...Object.values(allPractices.body),
-      ...Object.values(allPractices.mind),
-      ...Object.values(allPractices.spirit),
-      ...Object.values(allPractices.shadow),
-    ];
-
+    // Use memoized practice map for O(1) lookup instead of O(n) find
     practiceChanges.add = practiceChanges.add.map((rec: any) => {
-      const practice = allPracticesFlat.find((p) => p.id === rec.practiceId || p.name === rec.practiceName);
+      const practice = practiceMap.get(rec.practiceId) || practiceMap.get(rec.practiceName);
       return {
         practice: practice || { id: rec.practiceId || 'unknown', name: rec.practiceName || 'Unknown Practice' },
         reason: rec.reason || 'Recommended for your development',

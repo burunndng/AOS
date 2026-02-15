@@ -261,10 +261,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
-  if (!isOpen) {
-    return null;
-  }
-
   // Initialize session or load draft
   useEffect(() => {
     if (draft) {
@@ -884,6 +880,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         </div>
       </div>
     );
+  }
+
+  // Early return if wizard is not open
+  if (!isOpen) {
+    return null;
   }
 
   // Main session view
