@@ -22,7 +22,11 @@ import type { DBTCoachMode, DBTCoachState, DBTMessage } from '../../types';
 
 type Phase = 'consent' | 'mode-select' | 'chat' | 'diary' | 'complete';
 
-function DBTCoachWizard() {
+interface DBTCoachWizardProps {
+  onClose?: () => void;
+}
+
+function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
   const [phase, setPhase] = useState<Phase>('consent');
   const [state, setState] = useState<DBTCoachState | null>(null);
   const [userInput, setUserInput] = useState('');
@@ -167,9 +171,12 @@ function DBTCoachWizard() {
   return (
     <WizardFrame
       title="DBT Skills Coach"
-      description="Learn and practice evidence-based DBT skills for emotional regulation"
       currentStep={1}
       totalSteps={1}
+      onClose={() => onClose?.()}
+      onBack={() => onClose?.()}
+      onNext={() => {}}
+      accentColor="purple"
     >
       <div className="max-w-2xl mx-auto">
         {/* CONSENT */}
