@@ -23,7 +23,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
       </div>
       <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-purple-600 to-purple-400 rounded-full transition-all duration-500 ease-out"
+          className="h-full bg-gradient-to-r from-purple-700 to-purple-500 rounded-full transition-all duration-500 ease-out"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -184,9 +184,9 @@ function ModalityCard({
   const [expanded, setExpanded] = useState(false);
 
   const accentColors: Record<number, string> = {
-    0: 'from-teal-500 to-teal-400',
+    0: 'from-purple-500 to-purple-400',
     1: 'from-amber-500 to-amber-400',
-    2: 'from-purple-500 to-purple-400',
+    2: 'from-indigo-500 to-indigo-400',
   };
 
   return (
@@ -201,7 +201,7 @@ function ModalityCard({
               <span
                 className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   fitLabel === 'Excellent fit'
-                    ? 'bg-teal-900/60 text-teal-300'
+                    ? 'bg-purple-900/60 text-purple-300'
                     : fitLabel === 'Strong fit'
                     ? 'bg-amber-900/60 text-amber-300'
                     : 'bg-stone-800 text-stone-400'
@@ -230,9 +230,7 @@ function ModalityCard({
 
         <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden mt-3 mb-4">
           <div
-            className={`h-full bg-gradient-to-r ${
-              accentColors[rank] || accentColors[2]
-            } rounded-full transition-all duration-700 ease-out`}
+            className="h-full bg-gradient-to-r from-purple-700 to-purple-500 rounded-full transition-all duration-700 ease-out"
             style={{ width: `${normalizedScore}%` }}
           />
         </div>
@@ -244,7 +242,7 @@ function ModalityCard({
 
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full px-4 sm:px-5 py-3 text-left text-sm text-teal-400 hover:text-teal-300
+        className="w-full px-4 sm:px-5 py-3 text-left text-sm text-purple-400 hover:text-purple-300
           border-t border-stone-800/60 transition-colors flex items-center justify-between"
       >
         <span>{expanded ? 'Show less' : 'Learn more about this approach'}</span>
@@ -308,7 +306,7 @@ function ModalityCard({
               <ul className="text-sm text-stone-400 space-y-1">
                 {info.requiresReadiness.map((r) => (
                   <li key={r} className="flex items-start gap-2">
-                    <span className="text-teal-600 mt-0.5">·</span>
+                    <span className="text-purple-600 mt-0.5">·</span>
                     {r}
                   </li>
                 ))}
@@ -406,7 +404,7 @@ function ResultsView({
                   </div>
                   <div className="h-2 bg-stone-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-teal-700 to-teal-500 rounded-full transition-all duration-700"
+                      className="h-full bg-gradient-to-r from-purple-700 to-purple-500 rounded-full transition-all duration-700"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -464,19 +462,19 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
         </h3>
         <ul className="text-sm text-stone-400 space-y-1.5">
           <li className="flex items-start gap-2">
-            <span className="text-teal-600 mt-0.5">·</span>
+            <span className="text-purple-600 mt-0.5">·</span>
             There are no right or wrong answers
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-teal-600 mt-0.5">·</span>
+            <span className="text-purple-600 mt-0.5">·</span>
             Your responses are not stored or shared
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-teal-600 mt-0.5">·</span>
+            <span className="text-purple-600 mt-0.5">·</span>
             This is educational — not a clinical recommendation
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-teal-600 mt-0.5">·</span>
+            <span className="text-purple-600 mt-0.5">·</span>
             You'll get personalized insights about 10 therapy modalities
           </li>
         </ul>
@@ -484,9 +482,9 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
 
       <button
         onClick={onStart}
-        className="px-8 py-3.5 bg-gradient-to-r from-teal-700 to-teal-600
-          text-stone-100 rounded-xl font-medium hover:from-teal-600 hover:to-teal-500
-          transition-all duration-200 shadow-lg shadow-teal-900/30
+        className="px-8 py-3.5 bg-gradient-to-r from-purple-700 to-purple-600
+          text-stone-100 rounded-xl font-medium hover:from-purple-600 hover:to-purple-500
+          transition-all duration-200 shadow-lg shadow-purple-900/30
           min-h-[44px] text-sm sm:text-base"
       >
         Begin Assessment
@@ -582,7 +580,7 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
       {/* Close button */}
       <button
         onClick={() => onClose?.()}
-        className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/80 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors"
+        className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
         aria-label="Close assessment"
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -617,9 +615,9 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
               <button
                 onClick={handleNext}
                 disabled={!canProceed}
-                className="px-7 py-2.5 bg-gradient-to-r from-teal-700 to-teal-600
+                className="px-7 py-2.5 bg-gradient-to-r from-purple-700 to-purple-600
                   text-stone-100 rounded-xl font-medium
-                  hover:from-teal-600 hover:to-teal-500
+                  hover:from-purple-600 hover:to-purple-500
                   disabled:opacity-40 disabled:cursor-not-allowed
                   transition-all duration-200 min-h-[44px] text-sm"
               >
