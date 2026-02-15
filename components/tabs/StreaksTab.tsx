@@ -124,7 +124,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">Practice Streaks</h1>
-          <p className="text-slate-400 mt-2">Consistency is key. Build streaks, unlock achievements, and celebrate your commitment.</p>
+          <p className="text-slate-300 mt-2">Consistency is key. Build streaks, unlock achievements, and celebrate your commitment.</p>
         </div>
         <button
           onClick={() => setShowHeatmap(true)}
@@ -150,14 +150,14 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
               if (streaks.current >= 30) return 'text-yellow-300';
               if (streaks.current >= 7) return 'text-orange-400';
               if (streaks.current > 0) return 'text-green-400';
-              return 'text-slate-400';
+              return 'text-slate-300';
             };
 
             const getLongestColor = () => {
               if (streaks.longest >= 100) return 'text-yellow-300';
               if (streaks.longest >= 30) return 'text-orange-400';
               if (streaks.longest >= 7) return 'text-green-400';
-              return 'text-slate-400';
+              return 'text-slate-300';
             };
 
             return (
@@ -176,7 +176,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
                 <div className="p-5 flex items-center justify-between relative z-10">
                   <div className="flex-grow">
                     <h3 className="font-semibold text-base text-slate-100 group-hover:text-white transition-colors">{practice.name}</h3>
-                    <p className="text-sm text-slate-400 mt-1">{moduleInfo.name} Practice</p>
+                    <p className="text-sm text-slate-300 mt-1">{moduleInfo.name} Practice</p>
                   </div>
 
                   <div className="flex items-center gap-8 text-center">
@@ -188,7 +188,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
                           {streaks.current}
                         </p>
                       </div>
-                      <p className="text-xs text-slate-400 mt-2 font-semibold">CURRENT</p>
+                      <p className="text-xs text-slate-300 mt-2 font-semibold">CURRENT</p>
                       {streaks.current > 0 && <p className="text-xs text-orange-400 font-bold mt-1">🔥 Active</p>}
                     </div>
 
@@ -202,7 +202,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
                           {streaks.longest}
                         </p>
                       </div>
-                      <p className="text-xs text-slate-400 mt-2 font-semibold">LONGEST</p>
+                      <p className="text-xs text-slate-300 mt-2 font-semibold">LONGEST</p>
                       <MilestoneBadge days={streaks.longest} />
                     </div>
                   </div>

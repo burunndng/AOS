@@ -62,7 +62,7 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
                 <h1 className="text-3xl md:text-4xl font-bold text-slate-100 mb-3">
                     Practice Tools
                 </h1>
-                <p className="text-slate-400 text-lg">
+                <p className="text-slate-300 text-lg">
                     Explore the four ILP modules and synthesis lab
                 </p>
             </div>
@@ -112,7 +112,7 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
                                     <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif italic">
                                         {tool.label}
                                     </h3>
-                                    <p className="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
+                                    <p className="text-sm text-slate-300 group-hover:text-slate-300 transition-colors">
                                         {tool.description}
                                     </p>
                                 </div>

@@ -125,7 +125,7 @@ export default function PrintReportTab() {
             <div className="flex items-center gap-3">
               <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-sm">
                 <Shield className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-[10px] font-medium text-slate-400 uppercase tracking-tighter">E2E Privacy Encrypted</span>
+                <span className="text-[10px] font-medium text-slate-300 uppercase tracking-tighter">E2E Privacy Encrypted</span>
               </div>
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function PrintReportTab() {
                         Practice Evolution
                       </span>
                     </h2>
-                    <p className="text-lg text-slate-400 leading-relaxed max-w-xl">
+                    <p className="text-lg text-slate-300 leading-relaxed max-w-xl">
                       Synthesize your entire local database into a hyper-personalized neural report. No data leaves your machine unredacted.
                     </p>
                   </div>
@@ -279,7 +279,7 @@ export default function PrintReportTab() {
 
                   <div className="lg:col-span-3 p-10 rounded-2xl border border-white/5 bg-white/[0.01] backdrop-blur-xl relative overflow-hidden group">
                     
-                    <div className="relative prose prose-invert max-w-none prose-p:text-slate-300 prose-p:leading-relaxed prose-headings:text-white prose-li:text-slate-400">
+                    <div className="relative prose prose-invert max-w-none prose-p:text-slate-300 prose-p:leading-relaxed prose-headings:text-white prose-li:text-slate-300">
                       {reportText.split('\n').map((line, idx) => {
                         if (line.startsWith('## ')) {
                           return <h2 key={idx} className="text-xl font-bold mb-4 mt-8 first:mt-0 text-purple-400 font-mono tracking-tight underline decoration-purple-500/30 underline-offset-8">{line.replace('## ', '')}</h2>;

@@ -149,7 +149,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
         <div className="mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <span className="w-2 h-2 rounded-full bg-cyan-500 shadow-lg shadow-cyan-500/50" />
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">
+            <span className="text-xs font-bold text-slate-300 uppercase tracking-[0.2em]">
               Community Forum
             </span>
           </div>
