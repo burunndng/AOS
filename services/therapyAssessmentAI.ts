@@ -69,7 +69,7 @@ Generate the personalized results narrative.`;
         'X-Title': 'AuraOS Therapy Assessment',
       },
       body: JSON.stringify({
-        model: 'deepseek/deepseek-chat-v3-0324:free',
+        model: 'deepseek/deepseek-v3.2',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userPrompt },
