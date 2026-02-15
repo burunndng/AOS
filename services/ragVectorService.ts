@@ -107,7 +107,7 @@ export async function searchSimilarChunks(
 
     // Generate embedding for the query
     if (!embeddingService.isConfigured()) {
-      console.warn('[RAG Vector] ⚠️ Embedding service NOT configured - VITE_OPENROUTER_API_KEY is missing from .env');
+      console.warn('[RAG Vector] ⚠️ Embedding service NOT configured - embedding proxy endpoint is unavailable');
       console.warn('[RAG Vector] Coach will respond without knowledge base context');
       return []; // Return empty results instead of throwing
     }
