@@ -13,7 +13,7 @@
  *
  * Environment Requirements:
  * - BOT_USER_ID: UUID of the AI Coach bot user (stored in constants)
- * - VITE_OPENROUTER_API_KEY: API key for LLM inference
+ * - Server-side OPENROUTER_API_KEY (kept secure in proxy endpoint)
  */
 
 import { supabase } from './supabaseClient';
