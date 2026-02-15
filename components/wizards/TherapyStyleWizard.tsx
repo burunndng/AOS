@@ -571,15 +571,13 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
       setPhase('loading');
 
       const scoringResult = calculateTherapyScores(answers);
-      const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY || '';
 
       let narrative = '';
       try {
         narrative = await generateTherapyNarrative(
           answers,
           scoringResult.topRecommendations,
-          scoringResult.flags,
-          apiKey
+          scoringResult.flags
         );
       } catch (e) {
         console.error('Narrative generation failed:', e);
