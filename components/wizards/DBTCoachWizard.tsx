@@ -14,7 +14,7 @@ import {
   addMessageToSession,
   saveSession,
   assessRisk,
-  generateCoachResponse,
+  streamCoachResponse,
   CRISIS_RESOURCES,
   DBT_SKILLS_METADATA
 } from '../../services/dbtService';
@@ -75,35 +75,40 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     }
   };
 
+  const [streamingText, setStreamingText] = useState('');
+
   const handleSendMessage = async () => {
     if (!state || !state.currentSession || !userInput.trim()) return;
 
+    const input = userInput;
+    setUserInput('');
     setIsLoading(true);
     setError(null);
+    setStreamingText('');
 
     try {
-      const risk = await assessRisk(userInput);
+      const risk = await assessRisk(input);
 
       let session = addMessageToSession(state.currentSession, {
         role: 'user',
-        content: userInput,
+        content: input,
         metadata: { riskLevel: risk.level },
       });
 
-      const response = await generateCoachResponse(
+      // Update state immediately so user message appears
+      setState(prev => prev ? { ...prev, currentSession: session } : prev);
+
+      const fullText = await streamCoachResponse(
         session.messages,
         state.currentMode,
         risk,
-        state.profile
+        state.profile,
+        (chunk) => setStreamingText(prev => prev + chunk),
       );
 
       session = addMessageToSession(session, {
         role: 'assistant',
-        content: response.message,
-        metadata: {
-          skillTaught: response.skillTaught as any,
-          validationLevel: response.validationLevel,
-        },
+        content: fullText,
       });
 
       if (risk.level === 'HIGH' || risk.level === 'CRISIS') {
@@ -114,9 +119,10 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
       setState(updated);
       saveDBTState(updated);
       saveSession(session);
-      setUserInput('');
+      setStreamingText('');
     } catch (e: any) {
       setError(e.message || 'Failed to process message');
+      setStreamingText('');
     } finally {
       setIsLoading(false);
     }
@@ -353,6 +359,23 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                       )}
                     </div>
                   ))}
+                  {isLoading && streamingText && (
+                    <div className="p-3.5 rounded-xl bg-stone-800/50 mr-6 sm:mr-12 border border-stone-700/30">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500">Coach</span>
+                      </div>
+                      <p className="text-sm text-stone-200 whitespace-pre-wrap leading-relaxed">{streamingText}</p>
+                    </div>
+                  )}
+                  {isLoading && !streamingText && (
+                    <div className="p-3.5 rounded-xl bg-stone-800/50 mr-6 sm:mr-12 border border-stone-700/30">
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
+                        <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse [animation-delay:150ms]" />
+                        <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse [animation-delay:300ms]" />
+                      </div>
+                    </div>
+                  )}
                   <div ref={chatEndRef} />
                 </>
               )}
