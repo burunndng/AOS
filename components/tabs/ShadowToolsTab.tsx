@@ -204,6 +204,40 @@ export default function ShadowToolsTab({
             draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
             ariaLabel="Memory Reconsolidation tool"
           />
+
+          {/* DBT Skills Coach */}
+          <div
+            onClick={() => setActiveWizard('dbt-coach')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer lg:col-span-3"
+            role="button"
+            aria-label="Open DBT Skills Coach"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveWizard('dbt-coach');
+              }
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">DBT Skills Coach</h2>
+                <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">AI-Powered</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 mb-5">
+                Learn and practice Dialectical Behavior Therapy (DBT) skills for managing emotions, distress tolerance, and interpersonal effectiveness. Privacy-first: all data stays in your browser.
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Mindfulness</span>
+                <span className="bg-indigo-900/40 border border-indigo-600/30 text-indigo-300 px-3 py-1 rounded-full">Distress Tolerance</span>
+                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Emotion Regulation</span>
+                <span className="bg-indigo-900/40 border border-indigo-600/30 text-indigo-300 px-3 py-1 rounded-full">Interpersonal Skills</span>
+              </div>
+            </div>
+          </div>
+
           {/* Psychedelic Journeys - Unified Entry Point */}
           <div
             onClick={onOpenPsychedelicHub}
