@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = '@preset/32exp'; // OpenRouter OR preset: uses fastest available model
-const FALLBACK_MODEL = 'deepseek/deepseek-v3.2-exp';
-const DEFAULT_TEMP = 0.3; // Lower = faster token generation
+const DEFAULT_MODEL = 'deepseek/deepseek-v3.2@preset/32exp';
+const FALLBACK_MODEL = 'deepseek/deepseek-v3.2';
+const DEFAULT_TEMP = 0.3;
 const CALL_TIMEOUT = 60_000;
 
 function getApiKey(): string {
@@ -22,16 +22,13 @@ function buildHeaders(apiKey: string): Record<string, string> {
 }
 
 function cleanResponse(content: string): string {
-  // Strip any <think> blocks (DeepSeek reasoning models)
   let cleaned = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-  // Strip markdown code fences if present
   cleaned = cleaned.replace(/^```json?\s*/i, '').replace(/\s*```$/i, '').trim();
   return cleaned;
 }
 
 /**
- * Structured JSON call for DBT Coach — used for risk assessment, skill teaching, etc.
- * Uses response_format: json_object + system prompt for reliable structured output.
+ * Structured JSON call for DBT Coach
  */
 export async function dbtAICall<T>(
   systemPrompt: string,
@@ -92,8 +89,7 @@ export async function dbtAICall<T>(
 }
 
 /**
- * Streaming text call for DBT Coach chat — enables real-time token-by-token display.
- * Supports Grok 4.1 Fast reasoning via extended thinking.
+ * Streaming text call for DBT Coach chat
  */
 export async function dbtAIStream(
   systemPrompt: string,
@@ -116,7 +112,6 @@ export async function dbtAIStream(
     stream: true,
   };
 
-  // Enable reasoning for Grok models that support it
   if (options?.reasoning && model.includes('grok')) {
     body.reasoning = { effort: 'low' };
   }
@@ -168,7 +163,6 @@ export async function dbtAIStream(
       }
     }
 
-    // Clean any reasoning artifacts from the final text
     return cleanResponse(fullText);
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
