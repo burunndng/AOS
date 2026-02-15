@@ -283,6 +283,38 @@ export default function ShadowToolsTab({
             </div>
           </div>
 
+          {/* Psychotherapy Style Assessment */}
+          <div
+            onClick={() => setActiveWizard('therapy-style')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer lg:col-span-3"
+            role="button"
+            aria-label="Open Psychotherapy Style Assessment"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveWizard('therapy-style');
+              }
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('AstralCompass') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Therapy Style Assessment</h2>
+                <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">Educational</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 mb-5">
+                Discover which psychotherapy approaches align with your situation, goals, and preferences. Personalized recommendations based on 10 modalities: CBT, DBT, ACT, Psychodynamic, EMDR, IFS, Somatic, Narrative, SFBT, and EFT.
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">11-Question Assessment</span>
+                <span className="bg-indigo-900/40 border border-indigo-600/30 text-indigo-300 px-3 py-1 rounded-full">AI-Personalized Narrative</span>
+                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Privacy-First</span>
+              </div>
+            </div>
+          </div>
+
           <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-3" role="region" aria-label="AXIS AI Prompt Generator tool">
             <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
