@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dbtAICall } from './dbtAIAdapter';
+import { dbtAICall, dbtAIStream } from './dbtAIAdapter';
 import { assessRisk, validateOutput } from './dbtSafety';
 import { DBTPrivacy } from './dbtPrivacy';
 import type {
@@ -289,6 +289,60 @@ export async function generateCoachResponse(
       message: "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?",
       validationLevel: 2,
     };
+  }
+}
+
+/**
+ * Streaming version of generateCoachResponse — tokens appear as they arrive.
+ * Returns the full message text when done.
+ */
+export async function streamCoachResponse(
+  messages: DBTMessage[],
+  mode: DBTCoachMode,
+  risk: DBTRiskAssessment,
+  profile: DBTUserProfile,
+  onChunk: (text: string) => void,
+  diaryContext?: string
+): Promise<string> {
+  if (risk.level === 'CRISIS') {
+    onChunk(CRISIS_RESPONSE);
+    return CRISIS_RESPONSE;
+  }
+
+  let systemPrompt = BASE_SYSTEM_PROMPT + MODE_EXTENSIONS[mode];
+
+  if (risk.level === 'HIGH') {
+    systemPrompt += `\n\n## RISK CONTEXT\nUser is in significant distress. Prioritize validation and distress tolerance. Include crisis resources (988).`;
+  }
+
+  systemPrompt += `\n\n## USER CONTEXT\nSkill level: ${profile.skillLevel}\nCompleted: ${profile.completedSkills.join(', ') || 'None'}\nPace: ${profile.preferredPace}\nConcerns: ${profile.primaryConcerns.join(', ') || 'Not specified'}`;
+
+  if (diaryContext) {
+    systemPrompt += `\n\n## DIARY PATTERNS\n${diaryContext}\nReference naturally without reciting data.`;
+  }
+
+  systemPrompt += `\n\nRespond conversationally as a DBT coach. Do NOT use JSON formatting. Speak directly to the user.`;
+
+  const conversationStr = messages.slice(-10).map(m => `${m.role}: ${m.content}`).join('\n');
+
+  try {
+    const fullText = await dbtAIStream(
+      systemPrompt,
+      conversationStr,
+      onChunk,
+      { temperature: risk.level === 'HIGH' ? 0.3 : 0.6 }
+    );
+
+    const validation = validateOutput(fullText, risk.level);
+    if (!validation.safe) {
+      console.warn('Response failed validation:', validation.flags);
+    }
+
+    return fullText;
+  } catch {
+    const fallback = "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?";
+    onChunk(fallback);
+    return fallback;
   }
 }
 
