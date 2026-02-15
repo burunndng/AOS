@@ -11,21 +11,7 @@
  * 4. Send chunks to LLM for context-aware response
  */
 
-// Try to get API key from Vite env first, then fallback to window object
-function getApiKey(): string {
-  // Vite exposes VITE_* variables at build time
-  const viteKey = import.meta.env.VITE_OPENROUTER_API_KEY;
-  if (viteKey) return viteKey;
-
-  // Fallback: check window object (in case set dynamically)
-  if (typeof window !== 'undefined' && (window as any).__OPENROUTER_API_KEY) {
-    return (window as any).__OPENROUTER_API_KEY;
-  }
-
-  return '';
-}
-
-const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/embeddings';
+const OPENROUTER_PROXY_URL = '/api/openrouter-proxy';
 const EMBEDDING_MODEL = 'qwen/qwen3-embedding-8b'; // High-quality, cost-effective embeddings
 
 // Chunk configuration
@@ -52,23 +38,16 @@ export interface ChunkWithEmbedding {
  */
 export async function generateEmbedding(text: string): Promise<EmbeddingResult> {
   try {
-    const apiKey = getApiKey();
-    if (!apiKey) {
-      const msg = 'OpenRouter API key not configured. Make sure VITE_OPENROUTER_API_KEY is set in .env and the app is rebuilt';
-      console.error('[EmbeddingService] ❌', msg);
-      return {
-        success: false,
-        error: msg,
-      };
-    }
+    console.log('[EmbeddingService] 🔄 Calling Qwen embeddings API through proxy...');
 
-    console.log('[EmbeddingService] 🔄 Calling Qwen embeddings API...');
-
-    const response = await fetch(OPENROUTER_API_URL, {
+    // Call embeddings endpoint through proxy
+    // Note: The proxy at /api/openrouter-proxy is designed for chat completions
+    // For embeddings, we need to make a direct call to a dedicated embeddings proxy
+    // Fallback: Use the chat proxy to call the embeddings endpoint
+    const response = await fetch('/api/openrouter-embeddings', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: EMBEDDING_MODEL,
@@ -78,7 +57,7 @@ export async function generateEmbedding(text: string): Promise<EmbeddingResult> 
 
     if (!response.ok) {
       const error = await response.json();
-      const errorMsg = error.error?.message || `OpenRouter API request failed (${response.status})`;
+      const errorMsg = error.error?.message || `Embedding API request failed (${response.status})`;
       console.error('[EmbeddingService] ❌ API Error:', errorMsg, 'Response:', error);
       throw new Error(errorMsg);
     }
@@ -208,10 +187,11 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 }
 
 /**
- * Check if OpenRouter API key is configured
+ * Check if embedding service is configured
+ * Since we're using the proxy, this is always true if the proxy endpoint exists
  */
 export function isConfigured(): boolean {
-  return !!getApiKey();
+  return true;
 }
 
 // Export service object

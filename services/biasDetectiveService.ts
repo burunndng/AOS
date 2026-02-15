@@ -1,17 +1,30 @@
 // services/biasDetectiveService.ts
 import { executeWithFallback } from '../utils/modelFallback';
-import { getOpenRouterClient } from './apiClientFactory';
+
+const PROXY_URL = '/api/openrouter-proxy';
 
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await (getOpenRouterClient().chat.completions as any).create({
-      model: 'openai/gpt-oss-120b:exacto',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.7,
-      max_tokens: maxTokens,
-      provider: { quantizations: ['bf16'] }
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-120b:exacto',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+        provider: { quantizations: ['bf16'] }
+      })
     });
-    return response.choices[0]?.message?.content || '';
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -74,18 +87,29 @@ export async function generateBiasedDecisionAnalysis(
     'x-ai/grok-4.1-fast',
     async (primaryModel) => {
       try {
-        const response = await getOpenRouterClient().chat.completions.create({
-          model: primaryModel,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          max_tokens: 2000,
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
         });
 
-        if (!response.choices[0]?.message?.content) {
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!data.choices[0]?.message?.content) {
           throw new Error('API response returned empty text');
         }
 
-        return response.choices[0].message.content;
+        return data.choices[0].message.content;
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         throw new Error(`Failed to generate biased decision analysis: ${errorMessage}`);
@@ -131,23 +155,47 @@ export async function generateBiasScenarios(
       'BiasDetective_Scenarios',
       'x-ai/grok-4.1-fast',
       async (primaryModel) => {
-        const response = await getOpenRouterClient().chat.completions.create({
-          model: primaryModel,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          max_tokens: 2000,
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
         });
-        return response.choices[0]?.message?.content || '';
+
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.choices[0]?.message?.content || '';
       },
       async (fallbackModel) => {
-        // Fallback to Qwen via OpenRouter
-        const response = await getOpenRouterClient().chat.completions.create({
-          model: 'qwen/qwen3-30b-a3b-instruct-2507',
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          max_tokens: 2000,
+        // Fallback to Qwen via proxy
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'qwen/qwen3-30b-a3b-instruct-2507',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
         });
-        return response.choices[0]?.message?.content || '';
+
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.choices[0]?.message?.content || '';
       }
     );
 
