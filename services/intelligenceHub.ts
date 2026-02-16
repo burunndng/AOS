@@ -20,6 +20,7 @@ import { hashContext, type UserProfile } from '../utils/contextAggregator';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
 import { buildToneInstructions } from './tonalShifter';
 import { calculateConfidenceFromDataVolume } from './confidenceValidator';
+import { StorageManager } from '../.claude/lib/storageManager';
 import {
   analyzeTrajectoriesForRisk,
   forecastNextChallenge,
@@ -883,7 +884,7 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
  * Clear cached guidance (useful when user wants fresh analysis)
  */
 export async function clearGuidanceCache(userId: string): Promise<void> {
-  localStorage.removeItem(CONFIG.CACHE_KEY);
+  StorageManager.delete(CONFIG.CACHE_KEY);
   try {
     await guidanceDatabaseService.deleteGuidance(userId);
   } catch (err) {

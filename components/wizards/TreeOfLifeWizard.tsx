@@ -3,6 +3,7 @@ import { X, Send, Sparkles, Zap } from 'lucide-react';
 import { TreeOfLifeSession, TreeOfLifeChatMessage } from '../../types';
 import { callTreeOfLifeCoach } from '../../services/treeOfLifeCoachingService';
 import { SEPHIROT, getSephira } from '../../constants/treeOfLifePrompts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface TreeOfLifeWizardProps {
   onClose: () => void;
@@ -40,14 +41,14 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
   // Load session from localStorage on mount
   useEffect(() => {
     const storageKey = 'aura-treeOfLife';
-    const saved = localStorage.getItem(storageKey);
+    const saved = StorageManager.getUntyped(storageKey);
     if (saved) {
       try {
-        setSession(JSON.parse(saved));
-        const firstMsg = JSON.parse(saved).conversationMessages[1];
+        setSession(saved as TreeOfLifeSession);
+        const firstMsg = (saved as any).conversationMessages[1];
         if (firstMsg?.role === 'user') {
           // Extract sephira ID from first user message or stored value
-          setSelectedSephiraId(JSON.parse(saved).sephiraId);
+          setSelectedSephiraId((saved as any).sephiraId);
         }
       } catch (e) {
         console.error('Failed to load tree of life session:', e);
@@ -85,7 +86,7 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
   // Save session to localStorage whenever it changes
   useEffect(() => {
     if (session) {
-      localStorage.setItem('aura-treeOfLife', JSON.stringify(session));
+      StorageManager.setUntyped('aura-treeOfLife', session);
     }
   }, [session]);
 

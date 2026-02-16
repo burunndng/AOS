@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
+import { StorageManager } from '../../../.claude/lib/storageManager';
 
 // Accent colors for additional frameworks
 const accentColors = {
@@ -1392,12 +1393,11 @@ export default function FrameworkEncyclopedia() {
   // Load user data
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = StorageManager.getUntyped(STORAGE_KEY) as any | null;
       if (saved) {
-        const parsed = JSON.parse(saved);
-        setUserData({ ...defaultUserData, ...parsed });
-        setViewMode(parsed.preferredView || 'grid');
-        setSortMode(parsed.preferredSort || 'alphabetical');
+        setUserData({ ...defaultUserData, ...saved });
+        setViewMode(saved.preferredView || 'grid');
+        setSortMode(saved.preferredSort || 'alphabetical');
       }
     } catch (e) {
       console.error('Failed to load user data:', e);
@@ -1408,7 +1408,7 @@ export default function FrameworkEncyclopedia() {
   const saveUserData = (newData: Partial<UserData>) => {
     const updated = { ...userData, ...newData };
     setUserData(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    StorageManager.setUntyped(STORAGE_KEY, updated);
   };
 
   const toggleBookmark = (id: string) => {

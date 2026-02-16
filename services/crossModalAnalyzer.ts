@@ -14,6 +14,7 @@ import type {
 } from '../types';
 import { practices as allPractices } from '../constants';
 import { generateOpenRouterResponse, type OpenRouterMessage } from './openRouterService';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 const CROSS_MODAL_STORAGE_KEY = 'crossModalPatterns';
 
@@ -235,12 +236,12 @@ export function findComplementaryPractices(pattern: CrossModalPattern): {
  */
 export function persistCrossModalPatterns(patterns: CrossModalPattern[]): void {
   try {
-    localStorage.setItem(
+    StorageManager.setUntyped(
       CROSS_MODAL_STORAGE_KEY,
-      JSON.stringify({
+      {
         patterns,
         savedAt: Date.now(),
-      }),
+      },
     );
     console.log(`[CrossModalAnalyzer] Persisted ${patterns.length} patterns`);
   } catch (error) {
@@ -255,10 +256,10 @@ export function persistCrossModalPatterns(patterns: CrossModalPattern[]): void {
  */
 export function retrieveCrossModalPatterns(): CrossModalPattern[] {
   try {
-    const stored = localStorage.getItem(CROSS_MODAL_STORAGE_KEY);
+    const stored = StorageManager.getUntyped(CROSS_MODAL_STORAGE_KEY);
     if (!stored) return [];
 
-    const data = JSON.parse(stored);
+    const data = stored as any;
     return data.patterns || [];
   } catch (error) {
     console.error('[CrossModalAnalyzer] Failed to retrieve patterns:', error);

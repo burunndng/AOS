@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import type { IntegratedInsight } from '../../types';
 import {
   clusterInsights,
@@ -89,12 +90,12 @@ function createSimilarInsights(baseReport: string, count: number): IntegratedIns
 
 describe('Pattern Recognition Engine', () => {
   beforeEach(() => {
-    localStorage.clear();
+    StorageManager.clearAll();
     vi.clearAllMocks();
   });
 
   afterEach(() => {
-    localStorage.clear();
+    StorageManager.clearAll();
   });
 
   describe('clusterInsights', () => {
@@ -503,9 +504,9 @@ describe('Pattern Recognition Engine', () => {
 
       persistClusters(clusters);
 
-      const stored = localStorage.getItem('patternClusters');
+      const stored = StorageManager.getUntyped('patternClusters');
       expect(stored).toBeTruthy();
-      const parsed = JSON.parse(stored!);
+      const parsed = stored as any;
       expect(parsed.clusters).toHaveLength(clusters.length);
     });
 
@@ -541,8 +542,8 @@ describe('Pattern Recognition Engine', () => {
 
       persistClusters(clusters);
 
-      const stored = localStorage.getItem('patternClusters');
-      const parsed = JSON.parse(stored!);
+      const stored = StorageManager.getUntyped('patternClusters');
+      const parsed = stored as any;
       expect(parsed.savedAt).toBeTruthy();
       expect(typeof parsed.savedAt).toBe('number');
     });
@@ -560,7 +561,7 @@ describe('Pattern Recognition Engine', () => {
     });
 
     it('should handle corrupted localStorage data', () => {
-      localStorage.setItem('patternClusters', 'invalid json {]');
+      StorageManager.setUntyped('patternClusters', 'invalid json {]' as any);
 
       const result = retrievePersistedClusters();
       expect(result).toEqual([]);

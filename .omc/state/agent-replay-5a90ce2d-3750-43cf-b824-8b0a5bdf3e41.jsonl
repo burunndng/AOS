@@ -1,0 +1,8 @@
+{"t":0,"agent":"system","event":"keyword_detected","keyword":"ecomode"}
+{"t":0,"agent":"system","event":"mode_change","mode_from":"none","mode_to":"ecomode"}
+{"t":0,"agent":"a684066","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a684066","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":142822}
+{"t":0,"agent":"a989e6b","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a989e6b","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":1266462}
+{"t":0,"agent":"a38eb47","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a38eb47","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":845393}

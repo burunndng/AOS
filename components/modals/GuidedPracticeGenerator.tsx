@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as aiService from '../../services/aiService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
 interface GuidedPracticeGeneratorProps {
@@ -302,13 +303,13 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
   // Load history on mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('generatedPractices');
+      const saved = StorageManager.getUntyped('generatedPractices') as any[] | null;
       if (saved) {
-        const historyItems = JSON.parse(saved);
+        const historyItems = Array.isArray(saved) ? saved : [];
         // Add the empty audioBase64 property so the state shape is consistent
         const practicesWithEmptyAudio = historyItems.map((item: Omit<GeneratedPractice, 'audioBase64'>) => ({
             ...item,
-            audioBase64: '', 
+            audioBase64: '',
         }));
         setGeneratedPractices(practicesWithEmptyAudio);
       }
@@ -319,11 +320,11 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
 
   // Save history when it changes, omitting the large audio data
   useEffect(() => {
-    if (generatedPractices.length === 0 && !localStorage.getItem('generatedPractices')) return;
+    if (generatedPractices.length === 0 && !StorageManager.getUntyped('generatedPractices')) return;
     try {
       // Create a version of the practices for storage without the large audio data.
       const practicesForStorage = generatedPractices.map(({ audioBase64, ...rest }) => rest);
-      localStorage.setItem('generatedPractices', JSON.stringify(practicesForStorage.slice(0, 20)));
+      StorageManager.setUntyped('generatedPractices', practicesForStorage.slice(0, 20));
     } catch (err) {
       console.error('Failed to save practice history:', err);
       setError("Could not save practice history. Your browser's storage might be full.");

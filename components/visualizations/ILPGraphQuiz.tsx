@@ -12,6 +12,7 @@ import {
   QUIZ_RESULTS_STORAGE_KEY,
   getCategoryStats,
 } from '../../data/ilpGraphQuizzes';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import { calculateStreak, processSessionGamification, Achievement } from '../../.claude/lib/quizGamification';
 import { generateId } from '../../utils/helpers';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
@@ -80,9 +81,8 @@ export const ILPGraphQuiz: React.FC = () => {
   }, []);
 
   const loadStats = () => {
-    const resultsJson = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
-    if (resultsJson) {
-      const quizResults: QuizResult[] = JSON.parse(resultsJson);
+    const quizResults = StorageManager.getUntyped(QUIZ_RESULTS_STORAGE_KEY) as QuizResult[] | null;
+    if (quizResults) {
       if (quizResults.length > 0) {
         const totalTaken = quizResults.length;
         const averageScore =
@@ -336,10 +336,10 @@ export const ILPGraphQuiz: React.FC = () => {
       answers: answersWithCorrectness,
     };
 
-    const existingResults = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
-    const allResults: QuizResult[] = existingResults ? JSON.parse(existingResults) : [];
+    const existingResults = (StorageManager.getUntyped(QUIZ_RESULTS_STORAGE_KEY) as QuizResult[] | null) || [];
+    const allResults: QuizResult[] = Array.isArray(existingResults) ? existingResults : [];
     allResults.push(quizResult);
-    localStorage.setItem(QUIZ_RESULTS_STORAGE_KEY, JSON.stringify(allResults));
+    StorageManager.setUntyped(QUIZ_RESULTS_STORAGE_KEY, allResults);
 
     // Process Gamification (XP, Concepts, Achievements)
     const { newAchievements } = processSessionGamification(quizResult, questions, totalPoints);

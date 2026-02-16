@@ -3,6 +3,7 @@ import { RelationalPatternSession, RelationalPatternMessage, RelationshipContext
 import { X, Send, Download, Sparkles, Users, RotateCcw } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
 import { attachmentProfiles } from '../../data/attachmentMappings.ts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface RelationalPatternChatbotProps {
   onClose: () => void;
@@ -142,11 +143,10 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
   useEffect(() => {
     if (userId && !draft) {
       const storageKey = `relational-pattern-draft-${userId}`;
-      const savedSession = localStorage.getItem(storageKey);
+      const savedSession = StorageManager.getUntyped(storageKey);
       if (savedSession) {
         try {
-          const recovered = JSON.parse(savedSession);
-          setRecoverySession(recovered);
+          setRecoverySession(savedSession as RelationalPatternSession);
           setShowRecoveryPrompt(true);
         } catch (e) {
           console.error('Failed to parse recovery session:', e);
@@ -158,7 +158,7 @@ export default function RelationalPatternChatbot({ onClose, onSave, session: dra
   const handleSaveDraftAndClose = () => {
     // Save to localStorage
     if (userId) {
-      localStorage.setItem(`relational-pattern-draft-${userId}`, JSON.stringify(session));
+      StorageManager.setUntyped(`relational-pattern-draft-${userId}`, session);
     }
     setDraft(session);
     onClose();

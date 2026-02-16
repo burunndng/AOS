@@ -14,6 +14,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle, Home, Play, Pause } from 'lucide-react';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import type {
   SchemaTestId,
   SchemaTestResponse,
@@ -148,10 +149,10 @@ function SchemaDetectiveWizard({
 
     allTests.forEach(testId => {
       const key = `${STORAGE_PREFIX}${testId}`;
-      const stored = localStorage.getItem(key);
+      const stored = StorageManager.getUntyped(key);
       if (stored) {
         try {
-          loadedResponses[testId] = JSON.parse(stored);
+          loadedResponses[testId] = Array.isArray(stored) ? stored : [];
         } catch (err) {
           console.error(`[SchemaDetective] Failed to load responses for ${testId}:`, err);
           loadedResponses[testId] = [];
@@ -179,7 +180,7 @@ function SchemaDetectiveWizard({
       // Save all pending data
       Object.entries(pendingSavesRef.current).forEach(([id, data]) => {
         const key = `${STORAGE_PREFIX}${id}`;
-        localStorage.setItem(key, JSON.stringify(data));
+        StorageManager.setUntyped(key, data);
       });
       pendingSavesRef.current = {};
     }, 500);
