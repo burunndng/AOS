@@ -391,6 +391,76 @@ Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
   return '';
 }
 
+/**
+ * Generate a one-line crystallization of the shadow's gift
+ */
+export async function generateShadowGift(session: ThreeTwoOneSession): Promise<string> {
+  const prompt = `From this 3-2-1 shadow work session, distill the ONE core gift that was discovered in the shadow.
+
+Trigger: "${session.trigger}"
+Embodiment: "${session.embodimentAnalysis?.embodimentStatement || session.embodiment}"
+Core message: "${session.embodimentAnalysis?.coreMessage || ''}"
+Re-owning: "${session.integrationPlan?.reowningStatement || session.integration}"
+
+Return EXACTLY ONE sentence (max 15 words) that names the gift. Format: "The gift of [quality]: [what it offers]"
+Example: "The gift of anger: fierce clarity about what matters most."
+Return ONLY the sentence.`;
+
+  return await generateText(prompt);
+}
+
+/**
+ * Generate a "watch for" warning about when this shadow might re-emerge
+ */
+export async function generateWatchFor(session: ThreeTwoOneSession): Promise<string> {
+  const prompt = `Based on this 3-2-1 shadow work session, predict when this shadow pattern might re-emerge.
+
+Trigger: "${session.trigger}"
+Situation: "${session.triggerSituation || session.triggerDescription || ''}"
+Emotions triggered: ${session.faceItAnalysis?.triggeredEmotions?.join(', ') || 'N/A'}
+Pattern recurrence: "${session.faceItAnalysis?.patternRecurrence || ''}"
+
+Write 1-2 sentences warning the person about specific situations where this shadow projection might return. Be concrete and practical, not abstract.
+Example: "Watch for this pattern when someone at work takes credit for your ideas — the old projection of 'arrogance' may flare before you recognize it as your own unowned ambition."
+Return ONLY the warning.`;
+
+  return await generateText(prompt);
+}
+
+/**
+ * Enhanced Socratic probe with dialogue phase awareness
+ * Phases: opening (explore), exploring (probe intention), approaching (name gift), gift (confirm integration)
+ */
+export async function generatePhasedSocraticProbe(
+  dialogueHistory: Array<{ role: string; text: string }>,
+  trigger: string,
+  phase: 'opening' | 'exploring' | 'approaching' | 'gift'
+): Promise<string> {
+  const conversationContext = dialogueHistory
+    .map(entry => `${entry.role === 'user' ? 'User' : 'Quality'}: ${entry.text}`)
+    .join('\n');
+
+  const phaseInstructions: Record<string, string> = {
+    opening: `You are in the OPENING phase. Ask an open, welcoming question that invites the quality to speak about itself. Be curious, not probing. Example: "Tell me about yourself. What do you do? What's your role?"`,
+    exploring: `You are in the EXPLORING phase. The quality has started talking. Now probe deeper toward its MOTIVATION and INTENTION. What is it trying to protect or achieve? Example: "What would happen if you weren't here? What are you guarding?"`,
+    approaching: `You are in the APPROACHING phase. The positive intention is becoming visible. Help name the GIFT explicitly. What strength, wisdom, or protection does this quality offer? Example: "So what you're really offering is... Would you say your gift is [X]?"`,
+    gift: `You are in the GIFT phase. The gift has been named or is close. Now help the quality express what it needs to feel valued and integrated rather than rejected. Example: "If they accepted you, how would you show up differently? What would integration look like?"`,
+  };
+
+  const prompt = `You are facilitating a 3-2-1 shadow dialogue. The person is talking TO the projected quality "${trigger}" in 2nd person.
+
+${phaseInstructions[phase]}
+
+Conversation so far:
+${conversationContext}
+
+Respond AS THE QUALITY (in first person from the quality's perspective). Be authentic, not saccharine. Shadow parts can be fierce, protective, or tender — honor whatever energy is present.
+
+Return ONLY the quality's response (1-3 sentences). No meta-commentary.`;
+
+  return await generateText(prompt);
+}
+
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash via Google API
 // Generates an AQAL (All Quadrants All Levels) report based on user's practice data
