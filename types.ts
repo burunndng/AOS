@@ -204,6 +204,8 @@ export interface FaceItAnalysis {
   objectiveDescription: string; // What does the trigger do/act like?
   specificActions: string[]; // Specific behaviors or actions
   triggeredEmotions: string[]; // Emotions triggered by this quality
+  intensityRating?: number; // 1-10 how strongly this triggers you
+  patternRecurrence?: string; // Where else does this pattern show up?
 }
 
 export interface DialogueEntry {
@@ -215,6 +217,8 @@ export interface EmbodimentAnalysis {
   embodimentStatement: string; // "I am..." statement from the quality's perspective
   somaticLocation: string; // Where is this felt in the body?
   coreMessage: string; // What is the core message of this quality?
+  intensityRating?: number; // 1-10 how it feels to BE this quality
+  shiftNoticed?: string; // What do you notice shifting after embodiment?
 }
 
 export interface IntegrationPlan {
@@ -290,11 +294,19 @@ export interface ThreeTwoOneSession {
   aiSummary?: string;
   linkedInsightId?: string;
 
-  // New structured fields (Phase 5)
+  // Structured fields
   faceItAnalysis?: FaceItAnalysis;
-  dialogueTranscript?: DialogueEntry[]; // Chat interface transcription
+  dialogueTranscript?: DialogueEntry[];
   embodimentAnalysis?: EmbodimentAnalysis;
   integrationPlan?: IntegrationPlan;
+
+  // Elevation fields
+  triggerSituation?: string; // Expanded situation description
+  triggerReminder?: string; // "Who does this remind you of?"
+  shadowGift?: string; // AI-generated one-line crystallization
+  watchFor?: string; // AI-generated re-emergence warning
+  dialogueDepth?: number; // Number of exchanges completed
+  compactMode?: boolean; // Experienced user compact mode
 }
 
 export type WizardPhase = 'IDENTIFY' | 'EXPLORE' | 'DEEPEN' | 'UNBURDEN' | 'INTEGRATE' | 'CLOSING';

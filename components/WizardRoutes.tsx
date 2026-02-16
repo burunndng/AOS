@@ -2,7 +2,7 @@ import React, { lazy, Suspense } from 'react';
 
 // Wizard components
 const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Moved to lazy load
-const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.refactored.tsx'));
+const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
 const IFSWizard = lazy(() => import('./wizards/IFSWizard.refactored.tsx'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
 const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
