@@ -5,6 +5,7 @@
  */
 
 import { supabase } from './supabaseClient'; // Kept for types if needed, but not used for queries
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface CoachConversation {
   id?: string;
@@ -63,8 +64,8 @@ export async function saveConversation(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const key = LOCAL_STORAGE_KEYS.HISTORY(userId);
-    const stored = localStorage.getItem(key);
-    const history = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    const history = stored ? (stored as any[]) : [];
 
     history.push({
       user_id: userId,
@@ -79,7 +80,7 @@ export async function saveConversation(
 
     // Keep last 100 messages
     const trimmed = history.slice(-100);
-    localStorage.setItem(key, JSON.stringify(trimmed));
+    StorageManager.setUntyped(key, trimmed);
     return { success: true };
   } catch (err) {
     console.error('[CoachDB] Error saving to localStorage:', err);
@@ -97,8 +98,8 @@ export async function getConversationHistory(
 ): Promise<{ success: boolean; conversations: CoachConversation[]; error?: string }> {
   try {
     const key = LOCAL_STORAGE_KEYS.HISTORY(userId);
-    const stored = localStorage.getItem(key);
-    let history = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    let history = stored ? (stored as any[]) : [];
 
     if (sessionId) {
       history = history.filter((m: any) => m.session_id === sessionId);
@@ -123,8 +124,8 @@ export async function saveUnlock(
 ): Promise<{ success: boolean; error?: string; alreadyUnlocked?: boolean }> {
   try {
     const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
-    const stored = localStorage.getItem(key);
-    const unlocks = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    const unlocks = stored ? (stored as any[]) : [];
 
     if (unlocks.find((u: any) => u.unlock_key === unlockKey)) {
       return { success: true, alreadyUnlocked: true };
@@ -139,7 +140,7 @@ export async function saveUnlock(
       metadata,
     });
 
-    localStorage.setItem(key, JSON.stringify(unlocks));
+    StorageManager.setUntyped(key, unlocks);
     return { success: true, alreadyUnlocked: false };
   } catch (err) {
     console.error('[CoachDB] Error saving unlock to localStorage:', err);
@@ -156,8 +157,8 @@ export async function hasUnlock(
 ): Promise<{ hasUnlock: boolean; unlock?: CoachUnlock }> {
   try {
     const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
-    const stored = localStorage.getItem(key);
-    const unlocks = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    const unlocks = stored ? (stored as any[]) : [];
     const unlock = unlocks.find((u: any) => u.unlock_key === unlockKey);
 
     return { hasUnlock: !!unlock, unlock };
@@ -174,8 +175,8 @@ export async function getUserUnlocks(
 ): Promise<{ success: boolean; unlocks: CoachUnlock[]; error?: string }> {
   try {
     const key = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
-    const stored = localStorage.getItem(key);
-    const unlocks = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    const unlocks = stored ? (stored as CoachUnlock[]) : [];
     return { success: true, unlocks };
   } catch (err) {
     return { success: false, unlocks: [], error: String(err) };
@@ -192,8 +193,8 @@ export async function logAnalyticsEvent(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const key = LOCAL_STORAGE_KEYS.ANALYTICS(userId);
-    const stored = localStorage.getItem(key);
-    const analytics = stored ? JSON.parse(stored) : [];
+    const stored = StorageManager.getUntyped(key);
+    const analytics = stored ? (stored as any[]) : [];
 
     analytics.push({
       user_id: userId,
@@ -204,7 +205,7 @@ export async function logAnalyticsEvent(
 
     // Keep last 200 events
     const trimmed = analytics.slice(-200);
-    localStorage.setItem(key, JSON.stringify(trimmed));
+    StorageManager.setUntyped(key, trimmed);
     return { success: true };
   } catch (err) {
     console.error('[CoachDB] Error saving analytics to localStorage:', err);
@@ -232,9 +233,9 @@ export async function getAnalyticsSummary(
     const unlockKey = LOCAL_STORAGE_KEYS.UNLOCKS(userId);
     const analyticKey = LOCAL_STORAGE_KEYS.ANALYTICS(userId);
 
-    const history = JSON.parse(localStorage.getItem(histKey) || '[]');
-    const unlocks = JSON.parse(localStorage.getItem(unlockKey) || '[]');
-    const events = JSON.parse(localStorage.getItem(analyticKey) || '[]');
+    const history = (StorageManager.getUntyped(histKey) as any[]) || [];
+    const unlocks = (StorageManager.getUntyped(unlockKey) as any[]) || [];
+    const events = (StorageManager.getUntyped(analyticKey) as any[]) || [];
 
     const eventCounts = (events || []).reduce((acc: any, event: any) => {
       acc[event.event_type] = (acc[event.event_type] || 0) + 1;

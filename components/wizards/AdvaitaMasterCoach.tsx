@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Loader2 } from 'lucide-react';
 import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from '../../services/ai/aiCore';
 import TwinPillarsIcon from '../visualizations/SacredGeometryIcons/TwinPillarsIcon';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface AdvaitaMasterCoachProps {
   onClose: () => void;
@@ -76,11 +77,10 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
   // Load messages from localStorage on mount
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(storageKey);
+      const stored = StorageManager.getUntyped(storageKey);
       if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed);
+        if (Array.isArray(stored) && stored.length > 0) {
+          setMessages(stored as Message[]);
         }
       }
     } catch (error) {
@@ -105,9 +105,9 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
         const firstMsg = toSave[0];
         const lastSix = toSave.slice(-6);
         const compressed = [firstMsg, ...lastSix];
-        localStorage.setItem(storageKey, JSON.stringify(compressed));
+        StorageManager.setUntyped(storageKey, compressed);
       } else {
-        localStorage.setItem(storageKey, JSON.stringify(toSave));
+        StorageManager.setUntyped(storageKey, toSave);
       }
     } catch (error) {
       console.error('Failed to save messages:', error);

@@ -20,6 +20,7 @@ import {
   ChatMessage
 } from '../../../services/schemaReflectionService';
 import { schemas } from './schemaContent';
+import { StorageManager } from '../../../.claude/lib/storageManager.ts';
 import SchemaIntro from './SchemaIntro';
 import SchemaBrowser from './SchemaBrowser';
 import SchemaDeepDive from './SchemaDeepDive';
@@ -60,10 +61,10 @@ export default function SchemaReflectionWizard({
 
   // Initialize from storage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('aura-schema-reflection-session');
+    const saved = StorageManager.getUntyped('aura-schema-reflection-session');
     if (saved) {
       try {
-        const savedSession = JSON.parse(saved) as SchemaReflectionSession;
+        const savedSession = saved as SchemaReflectionSession;
         setSession(savedSession);
         // Reconstruct selected schemas map from session
         const schemaMap = new Map<string, number>();
@@ -101,7 +102,7 @@ export default function SchemaReflectionWizard({
   useEffect(() => {
     if (session) {
       try {
-        localStorage.setItem('aura-schema-reflection-session', JSON.stringify(session));
+        StorageManager.setUntyped('aura-schema-reflection-session', session);
       } catch (error) {
         console.error('[SchemaReflectionWizard] Error saving session:', error);
       }
@@ -116,7 +117,7 @@ export default function SchemaReflectionWizard({
           ...session,
           reflection_prompts: structuredQuestions.map(q => q.question)
         };
-        localStorage.setItem('aura-schema-reflection-session', JSON.stringify(draft));
+        StorageManager.setUntyped('aura-schema-reflection-session', draft);
       } catch (error) {
         console.error('[SchemaReflectionWizard] Error saving questions:', error);
       }
@@ -132,7 +133,7 @@ export default function SchemaReflectionWizard({
             ...session,
             reflection_responses: Array.from(responses.values())
           };
-          localStorage.setItem('aura-schema-reflection-session', JSON.stringify(draft));
+          StorageManager.setUntyped('aura-schema-reflection-session', draft);
         } catch (error) {
           console.error('[SchemaReflectionWizard] Error saving responses:', error);
         }
@@ -150,7 +151,7 @@ export default function SchemaReflectionWizard({
           ...session,
           ai_analysis: aiAnalysis
         };
-        localStorage.setItem('aura-schema-reflection-session', JSON.stringify(draft));
+        StorageManager.setUntyped('aura-schema-reflection-session', draft);
       } catch (error) {
         console.error('[SchemaReflectionWizard] Error saving analysis:', error);
       }
@@ -165,7 +166,7 @@ export default function SchemaReflectionWizard({
           ...session,
           chat_history: chatMessages
         };
-        localStorage.setItem('aura-schema-reflection-session', JSON.stringify(draft));
+        StorageManager.setUntyped('aura-schema-reflection-session', draft);
       } catch (error) {
         console.error('[SchemaReflectionWizard] Error saving chat history:', error);
       }
@@ -385,7 +386,7 @@ export default function SchemaReflectionWizard({
 
       case 'summary':
         // Clear storage and close
-        localStorage.removeItem('aura-schema-reflection-session');
+        StorageManager.delete('aura-schema-reflection-session');
         onClose();
         break;
 

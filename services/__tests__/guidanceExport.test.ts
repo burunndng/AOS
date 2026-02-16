@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import {
   exportAsMarkdown,
   exportAsJSON,
@@ -21,7 +22,7 @@ import type { IntelligentGuidance } from '../../types';
 describe('Guidance Export & Journaling', () => {
   beforeEach(() => {
     clearAllSnapshots();
-    localStorage.clear();
+    StorageManager.clearAll();
   });
 
   afterEach(() => {
@@ -245,7 +246,7 @@ describe('Guidance Export & Journaling', () => {
       // Manually adjust timestamp for testing
       const snapshots = getAllSnapshots();
       snapshots[0].timestamp = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString();
-      localStorage.setItem('guidanceSnapshots', JSON.stringify(snapshots));
+      StorageManager.setUntyped('guidanceSnapshots', snapshots);
 
       saveSnapshot(guidance); // Recent snapshot
 

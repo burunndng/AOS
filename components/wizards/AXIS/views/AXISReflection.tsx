@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { AXISSession, AXISReflection } from '../../../../types';
+import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 
 const MAX_REFLECTION_LENGTH = 2000;
 const DRAFT_STORAGE_PREFIX = 'aura-AXIS-reflection-draft-';
@@ -23,10 +24,10 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
 
   // Load draft on mount
   useEffect(() => {
-    const raw = localStorage.getItem(draftKey);
+    const raw = StorageManager.getUntyped(draftKey);
     if (raw) {
       try {
-        const draft = JSON.parse(raw);
+        const draft = raw as any;
         setSalience(draft.salience);
         setDelta(draft.delta);
         setResidue(draft.residue);
@@ -40,7 +41,7 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
   useEffect(() => {
     const draft = { salience, delta, residue };
     try {
-      localStorage.setItem(draftKey, JSON.stringify(draft));
+      StorageManager.setUntyped(draftKey, draft);
     } catch (e) {
       console.error('[AXIS] Failed to save reflection draft:', e);
     }
@@ -51,7 +52,7 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
   const handleContinue = () => {
     if (canContinue) {
       // Clear draft on success
-      localStorage.removeItem(draftKey);
+      StorageManager.delete(draftKey);
       onComplete({
         salience: salience.trim(),
         delta: delta.trim() || undefined,

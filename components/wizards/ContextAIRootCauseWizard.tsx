@@ -3,6 +3,7 @@ import { X, ArrowLeft, ArrowRight, Download, Edit2, Plus, Trash2, Check } from '
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
+import { StorageManager } from '../../.claude/lib/storageManager.ts';
 
 interface ContextAIRootCauseWizardProps {
   onClose: () => void;
@@ -255,10 +256,10 @@ Return JSON:
     if (onSave) {
       onSave(session);
     } else {
-      // Fallback to direct localStorage for standalone usage
-      const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      // Fallback to StorageManager for standalone usage
+      const existingSessions = (StorageManager.getUntyped(STORAGE_KEY) as ContextAISession[]) || [];
       existingSessions.push(session);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
+      StorageManager.setUntyped(STORAGE_KEY, existingSessions);
 
       if (linkedInsightId && markInsightAsAddressed) {
         markInsightAsAddressed(linkedInsightId, 'context-ai', session.id);

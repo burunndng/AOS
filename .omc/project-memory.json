@@ -409,38 +409,176 @@
   "hotPaths": [
     {
       "path": "components/wizards/TherapyStyleWizard.tsx",
-      "accessCount": 11,
-      "lastAccessed": 1771155774183,
+      "accessCount": 26,
+      "lastAccessed": 1771164291330,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 23,
+      "lastAccessed": 1771196025631,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards",
+      "accessCount": 15,
+      "lastAccessed": 1771192176016,
+      "type": "directory"
+    },
+    {
+      "path": "services/ai/aiCore.ts",
+      "accessCount": 15,
+      "lastAccessed": 1771197388146,
       "type": "file"
     },
     {
       "path": "components/tabs/ShadowToolsTab.tsx",
-      "accessCount": 10,
-      "lastAccessed": 1771155256542,
+      "accessCount": 14,
+      "lastAccessed": 1771196610708,
       "type": "file"
     },
     {
       "path": "components/WizardRoutes.tsx",
+      "accessCount": 13,
+      "lastAccessed": 1771197303300,
+      "type": "file"
+    },
+    {
+      "path": "services/dbtAIAdapter.ts",
+      "accessCount": 8,
+      "lastAccessed": 1771175184016,
+      "type": "file"
+    },
+    {
+      "path": "index.css",
+      "accessCount": 8,
+      "lastAccessed": 1771196437470,
+      "type": "file"
+    },
+    {
+      "path": "services/perspectiveShifterService.ts",
       "accessCount": 7,
-      "lastAccessed": 1771155246710,
+      "lastAccessed": 1771161007509,
       "type": "file"
     },
     {
       "path": "services/therapyAssessmentAI.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771160343942,
+      "type": "file"
+    },
+    {
+      "path": "api/openrouter-proxy.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771163424743,
+      "type": "file"
+    },
+    {
+      "path": "services/aiService.original.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771163540618,
+      "type": "file"
+    },
+    {
+      "path": "services/dynamicWorkoutArchitectService.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771161028294,
+      "type": "file"
+    },
+    {
+      "path": "services/somaticPracticeService.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771161048697,
+      "type": "file"
+    },
+    {
+      "path": "services/schemaTherapyService.original.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771161472807,
+      "type": "file"
+    },
+    {
+      "path": "services/apiClientFactory.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771161504361,
+      "type": "file"
+    },
+    {
+      "path": "services/forumAIService.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771163471390,
+      "type": "file"
+    },
+    {
+      "path": "services/openRouterService.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771192196476,
+      "type": "file"
+    },
+    {
+      "path": "services/embeddingService.ts",
       "accessCount": 4,
-      "lastAccessed": 1771155879134,
+      "lastAccessed": 1771163457379,
+      "type": "file"
+    },
+    {
+      "path": "services/ragVectorService.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771163478922,
       "type": "file"
     },
     {
       "path": "types.ts",
-      "accessCount": 3,
-      "lastAccessed": 1771153688383,
+      "accessCount": 4,
+      "lastAccessed": 1771192174553,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 4,
+      "lastAccessed": 1771196280691,
+      "type": "file"
+    },
+    {
+      "path": "package.json",
+      "accessCount": 4,
+      "lastAccessed": 1771198377321,
       "type": "file"
     },
     {
       "path": "components/visualizations/SacredGeometryIcons/PatternMandalaIcon.tsx",
       "accessCount": 3,
       "lastAccessed": 1771154855027,
+      "type": "file"
+    },
+    {
+      "path": "api/initialize-bot.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771160106774,
+      "type": "file"
+    },
+    {
+      "path": "vercel.json",
+      "accessCount": 3,
+      "lastAccessed": 1771160110483,
+      "type": "file"
+    },
+    {
+      "path": "services/biasFinderService.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771160461869,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/MindToolsTab.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1771196611814,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/BodyToolsTab.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1771196617482,
       "type": "file"
     },
     {
@@ -462,15 +600,39 @@
       "type": "file"
     },
     {
-      "path": "CLAUDE.md",
-      "accessCount": 1,
-      "lastAccessed": 1771153499767,
+      "path": "components/wizards/IFSWizard.refactored.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771158106662,
       "type": "file"
     },
     {
-      "path": "STATUS.md",
-      "accessCount": 1,
-      "lastAccessed": 1771153499891,
+      "path": "components/wizards/ThreeTwoOneWizard.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771158107883,
+      "type": "file"
+    },
+    {
+      "path": ".env.example",
+      "accessCount": 2,
+      "lastAccessed": 1771158852768,
+      "type": "file"
+    },
+    {
+      "path": "services/biasDetectiveService.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771160401816,
+      "type": "file"
+    },
+    {
+      "path": "components/shared/TestResultsChat.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771164293991,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 2,
+      "lastAccessed": 1771191931552,
       "type": "file"
     },
     {
@@ -520,7 +682,35 @@
       "accessCount": 1,
       "lastAccessed": 1771154858502,
       "type": "file"
+    },
+    {
+      "path": "docs/SERVERLESS_FUNCTIONS_AUDIT.md",
+      "accessCount": 1,
+      "lastAccessed": 1771158811578,
+      "type": "file"
+    },
+    {
+      "path": "services/geminiAudioService.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771158816428,
+      "type": "file"
+    },
+    {
+      "path": "vite.config.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771158816811,
+      "type": "file"
+    },
+    {
+      "path": "api/openrouter-embeddings.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771163594463,
+      "type": "file"
     }
   ],
-  "userDirectives": []
+  "userDirectives": [],
+  "security": "✅ OpenRouter API Key Migrated to Server-Side Proxy (Feb 2026). All client-side calls now route through Vercel endpoints (/api/openrouter-proxy, /api/openrouter-embeddings). API key moved from VITE_OPENROUTER_API_KEY (client) to OPENROUTER_API_KEY (server env var). Zero API key exposure in browser bundle.",
+  "aiServiceArchitecture": "All AI calls route through Vercel serverless proxy. Pattern: Client calls /api/openrouter-proxy with {model, messages, temperature, max_tokens, response_format}. Server reads OPENROUTER_API_KEY from env, forwards to OpenRouter, returns response. Embeddings use /api/openrouter-embeddings endpoint. Primary model: Grok 4.1 Fast, fallback: Qwen 3 30B.",
+  "vercelEndpoints": "/api/openrouter-proxy (chat completions), /api/openrouter-embeddings (embeddings). Both validate input, enforce max_tokens limit, set CORS for auraos.space origin only. Never expose API key in response headers.",
+  "deploymentSteps": "1. Add OPENROUTER_API_KEY to Vercel env vars (no VITE_ prefix) 2. Deploy to prod 3. All AI features work through secure proxy 4. Local dev: Vite dev server routes /api/ automatically"
 }

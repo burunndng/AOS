@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import {
   detectCrossModalPatterns,
   createCrossModalInsight,
@@ -45,6 +46,7 @@ Object.defineProperty(global, 'localStorage', {
 describe('Cross-Modal Symptom Detection', () => {
   beforeEach(() => {
     localStorageMock.clear();
+    StorageManager.clearAll();
     vi.clearAllMocks();
   });
 
@@ -300,10 +302,10 @@ describe('Cross-Modal Symptom Detection', () => {
 
       persistCrossModalPatterns(patterns);
 
-      const stored = localStorage.getItem('crossModalPatterns');
+      const stored = StorageManager.getUntyped('crossModalPatterns');
       expect(stored).toBeTruthy();
 
-      const parsed = JSON.parse(stored!);
+      const parsed = stored as any;
       expect(parsed.patterns).toHaveLength(1);
       expect(parsed.patterns[0].id).toBe('test-pattern-7');
     });
@@ -334,7 +336,7 @@ describe('Cross-Modal Symptom Detection', () => {
     });
 
     it('should handle corrupted localStorage gracefully', () => {
-      localStorage.setItem('crossModalPatterns', 'invalid-json');
+      StorageManager.setUntyped('crossModalPatterns', 'invalid-json' as any);
       const patterns = retrieveCrossModalPatterns();
       expect(patterns).toEqual([]);
     });

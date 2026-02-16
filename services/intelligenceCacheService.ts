@@ -4,6 +4,7 @@
  */
 
 import type { IntelligentGuidance, IntelligenceContext } from '../types';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export type CacheSection =
   | 'synthesis'
@@ -78,7 +79,7 @@ export function cacheGuidance(context: IntelligenceContext, guidance: Intelligen
       },
     };
 
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    StorageManager.setUntyped(CACHE_KEY, cacheData);
   } catch (err) {
     console.warn('[CacheService] Failed to cache guidance:', err);
   }
@@ -89,10 +90,10 @@ export function cacheGuidance(context: IntelligenceContext, guidance: Intelligen
  */
 export function getCachedGuidance(): IntelligentGuidance | null {
   try {
-    const data = localStorage.getItem(CACHE_KEY);
+    const data = StorageManager.getUntyped(CACHE_KEY);
     if (!data) return null;
 
-    const cacheData: CacheData = JSON.parse(data);
+    const cacheData: CacheData = data as CacheData;
 
     // Check if overall cache is expired
     const age = Date.now() - cacheData.metadata.lastUpdate;
@@ -112,10 +113,10 @@ export function getCachedGuidance(): IntelligentGuidance | null {
  */
 export function getCacheMetadata(): CacheMetadata | null {
   try {
-    const data = localStorage.getItem(CACHE_KEY);
+    const data = StorageManager.getUntyped(CACHE_KEY);
     if (!data) return null;
 
-    const cacheData: CacheData = JSON.parse(data);
+    const cacheData: CacheData = data as CacheData;
     return cacheData.metadata;
   } catch (err) {
     console.warn('[CacheService] Failed to get cache metadata:', err);
@@ -128,13 +129,13 @@ export function getCacheMetadata(): CacheMetadata | null {
  */
 export function invalidateSection(context: IntelligenceContext, section: CacheSection): void {
   try {
-    const data = localStorage.getItem(CACHE_KEY);
+    const data = StorageManager.getUntyped(CACHE_KEY);
     if (!data) return;
 
-    const cacheData: CacheData = JSON.parse(data);
+    const cacheData: CacheData = data as CacheData;
     cacheData.metadata[section].cachedAt = Date.now();
 
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    StorageManager.setUntyped(CACHE_KEY, cacheData);
     console.log(`[CacheService] Invalidated section: ${section}`);
   } catch (err) {
     console.warn('[CacheService] Failed to invalidate section:', err);
@@ -150,7 +151,7 @@ export function shouldRegenerate(context: IntelligenceContext): {
   cachedGuidance?: IntelligentGuidance;
 } {
   try {
-    const data = localStorage.getItem(CACHE_KEY);
+    const data = StorageManager.getUntyped(CACHE_KEY);
     if (!data) {
       return {
         shouldRegenerate: true,
@@ -164,7 +165,7 @@ export function shouldRegenerate(context: IntelligenceContext): {
       };
     }
 
-    const cacheData: CacheData = JSON.parse(data);
+    const cacheData: CacheData = data as CacheData;
     const now = Date.now();
     const sectionsToRegenerate: CacheSection[] = [];
 
@@ -246,13 +247,13 @@ export function updateCachedSections(
   updates: Partial<Record<CacheSection, any>>
 ): void {
   try {
-    const data = localStorage.getItem(CACHE_KEY);
+    const data = StorageManager.getUntyped(CACHE_KEY);
     if (!data) {
       console.warn('[CacheService] No cache to update');
       return;
     }
 
-    const cacheData: CacheData = JSON.parse(data);
+    const cacheData: CacheData = data as CacheData;
     const now = Date.now();
 
     // Update guidance sections
@@ -281,7 +282,7 @@ export function updateCachedSections(
       cacheData.metadata.stack_balance.cachedAt = now;
     }
 
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    StorageManager.setUntyped(CACHE_KEY, cacheData);
     console.log('[CacheService] Updated cache sections:', Object.keys(updates));
   } catch (err) {
     console.warn('[CacheService] Failed to update cache sections:', err);
@@ -293,7 +294,7 @@ export function updateCachedSections(
  */
 export function clearCache(): void {
   try {
-    localStorage.removeItem(CACHE_KEY);
+    StorageManager.delete(CACHE_KEY);
     console.log('[CacheService] Cache cleared');
   } catch (err) {
     console.warn('[CacheService] Failed to clear cache:', err);
