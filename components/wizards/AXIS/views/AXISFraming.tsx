@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronDown } from 'lucide-react';
 import SacredHexagon from '../../../icons/SacredHexagon';
+import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 
 const MAX_TOPIC_LENGTH = 100;
 const MAX_PROMPT_LENGTH = 800;
@@ -34,10 +35,10 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   // Load draft on mount
   useEffect(() => {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    const raw = StorageManager.getUntyped(DRAFT_STORAGE_KEY);
     if (raw) {
       try {
-        const draft = JSON.parse(raw);
+        const draft = raw as any;
         setTopic(draft.topic || '');
         setPrompt(draft.prompt || '');
         setContext(draft.context || '');
@@ -58,7 +59,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
     if (topic || prompt || context || helpType || challengeLevel || urgency || broaderContext || priorBrief) {
       const draft = { topic, prompt, context, priorBrief, helpType, challengeLevel, urgency, broaderContext, broaderDetails };
       try {
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        StorageManager.setUntyped(DRAFT_STORAGE_KEY, draft);
       } catch (e) {
         console.error('[AXIS] Failed to save prompt draft:', e);
       }
@@ -69,7 +70,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   const handleContinue = () => {
     if (canContinue) {
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      StorageManager.delete(DRAFT_STORAGE_KEY);
       const contextData = {
         helpType,
         challengeLevel,

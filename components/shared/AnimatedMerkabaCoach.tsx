@@ -5,6 +5,7 @@ import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../
 import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
 import { practices } from '../../constants.ts';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
+import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import {
   detectEasterEggKeyword,
   detectUserIntent,
@@ -564,7 +565,7 @@ export default function AnimatedMerkabaCoach({
   const [currentSuggestion, setCurrentSuggestion] = useState<{ text: string; module?: ModuleKey } | null>(null);
   const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(() => {
-    return localStorage.getItem('aura-coach-opened') === 'true';
+    return StorageManager.getUntyped('aura-coach-opened') === 'true';
   });
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -598,7 +599,7 @@ export default function AnimatedMerkabaCoach({
   const handleOpen = useCallback(() => {
     setIsOpen(true);
     setHasEverOpened(true);
-    localStorage.setItem('aura-coach-opened', 'true');
+    StorageManager.setUntyped('aura-coach-opened', 'true');
   }, []);
 
   const handleClearChat = useCallback(() => {

@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import type { IntelligenceContext, PredictiveAlert } from '../../types';
 import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
 import * as predictiveEngine from '../predictiveGuidanceEngine';
@@ -69,7 +70,7 @@ const createWizardSession = (id: number) => ({
 describe('Intelligence Hub Service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    StorageManager.clearAll();
 
     // Setup OpenRouter mock
     vi.mocked(generateOpenRouterResponse).mockResolvedValue({

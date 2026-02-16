@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { AXISAnchor } from '../../../../types';
+import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 
 const STORAGE_KEY = 'aura-AXIS-anchor';
 
@@ -14,10 +15,10 @@ export function useAXISAnchor() {
 
   // Load from localStorage
   useEffect(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = StorageManager.getUntyped(STORAGE_KEY);
     if (raw) {
       try {
-        const data = JSON.parse(raw) as AXISAnchor;
+        const data = raw as AXISAnchor;
         setAnchor(data);
       } catch (e) {
         console.error('[AXIS] Failed to parse anchor:', e);
@@ -34,7 +35,7 @@ export function useAXISAnchor() {
     };
     setAnchor(newAnchor);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newAnchor));
+      StorageManager.setUntyped(STORAGE_KEY, newAnchor);
     } catch (e) {
       console.error('[AXIS] Failed to save anchor:', e);
     }
