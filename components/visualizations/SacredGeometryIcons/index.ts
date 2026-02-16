@@ -1,0 +1,99 @@
+/**
+ * Sacred Geometry Icons Library
+ *
+ * A collection of mathematically precise, thematically aligned SVG icons
+ * representing alchemical, eastern esoteric, and sacred geometric concepts.
+ *
+ * All icons inherit `currentColor` for seamless theming integration with AOS.
+ * Designed to complement the Alchemical Void aesthetic.
+ */
+
+// SET 1: Original Sacred Geometry Icons
+export { default as HermeticVesselIcon } from './HermeticVesselIcon';
+export { default as SushumnaIcon } from './SushumnaIcon';
+export { default as ResonatorIcon } from './ResonatorIcon';
+export { default as TesseractIcon } from './TesseractIcon';
+export { default as CelestialRoseIcon } from './CelestialRoseIcon';
+export { default as ThirdEyeIcon } from './ThirdEyeIcon';
+
+// SET 3: Cyber-Sigil System (Universal & Domain-Specific)
+// Universal/General Tools
+export { default as WorldEngineIcon } from './WorldEngineIcon';
+export { default as VectorGateIcon } from './VectorGateIcon';
+export { default as AlgorithmIcon } from './AlgorithmIcon';
+export { default as ChronolithIcon } from './ChronolithIcon';
+export { default as CrucibleIcon } from './CrucibleIcon';
+export { default as AegisIcon } from './AegisIcon';
+
+// Body Module Icons
+export { default as VesselFrameIcon } from './VesselFrameIcon';
+export { default as PulseMatrixIcon } from './PulseMatrixIcon';
+export { default as SenseMandalaIcon } from './SenseMandalaIcon';
+
+// Mind Module Icons
+export { default as SynapseNetworkIcon } from './SynapseNetworkIcon';
+export { default as EngramArchiveIcon } from './EngramArchiveIcon';
+export { default as FocusApertureIcon } from './FocusApertureIcon';
+
+// Spirit Module Icons
+export { default as AscensionFlameIcon } from './AscensionFlameIcon';
+export { default as InfiniteBridgeIcon } from './InfiniteBridgeIcon';
+
+// Shadow Module Icons
+export { default as VoidEclipseIcon } from './VoidEclipseIcon';
+export { default as UmbraFragmentIcon } from './UmbraFragmentIcon';
+
+// SET 4: Sensemaking Lab Icons
+export { default as InquiryVortexIcon } from './InquiryVortexIcon';
+export { default as PatternMandalaIcon } from './PatternMandalaIcon';
+export { default as StructuralLatticeIcon } from './StructuralLatticeIcon';
+export { default as TransformativeArcIcon } from './TransformativeArcIcon';
+export { default as EvolutionaryUnfoldingIcon } from './EvolutionaryUnfoldingIcon';
+export { default as ConsciousNodeIcon } from './ConsciousNodeIcon';
+
+// SET 5: Transcendent Icons (Philosophical & Esoteric)
+export { default as RecursionWellIcon } from './RecursionWellIcon';
+export { default as AetherBreathIcon } from './AetherBreathIcon';
+export { default as ParadoxGateIcon } from './ParadoxGateIcon';
+export { default as RosaCrucisIcon } from './RosaCrucisIcon';
+export { default as TwinPillarsIcon } from './TwinPillarsIcon';
+export { default as LightningPathIcon } from './LightningPathIcon';
+
+// SET 6: Intelligence & Wisdom Icons
+export { default as NoosphereNodeIcon } from './NoosphereNodeIcon';
+
+// SET 7: Original Transcendent Icons (Creation, Consciousness, Liberation)
+export { default as VoidBloomIcon } from './VoidBloomIcon';
+export { default as EchoSphereIcon } from './EchoSphereIcon';
+export { default as OuroborosKeyIcon } from './OuroborosKeyIcon';
+
+// SET 8: Dimensional Alignment Icons (Dimensionality, Celestial Harmony, Connectivity)
+export { default as HyperTesseractIcon } from './HyperTesseractIcon';
+export { default as OrbitEclipseIcon } from './OrbitEclipseIcon';
+export { default as CipherWeaveIcon } from './CipherWeaveIcon';
+
+// SET 9: Synthesis & Entanglement Icons (AI Emergence, Quantum Connection)
+export { default as NeuralConvergenceIcon } from './NeuralConvergenceIcon';
+export { default as QuantumEntanglementIcon } from './QuantumEntanglementIcon';
+
+// SET 10: Psychedelic & Sacred Emergence Icons (Master Craft Edition)
+export { default as MerkabaIcon } from './MerkabaIcon';
+export { default as SeedOfLifeIcon } from './SeedOfLifeIcon';
+
+// SET 11: Universal & Esoteric Icons (Future Library Reserve)
+export { default as OuroborosGateIcon } from './OuroborosGateIcon';
+export { default as CrystalLatticeIcon } from './CrystalLatticeIcon';
+export { default as AstralCompassIcon } from './AstralCompassIcon';
+
+// SET 12: The Luminous Triad (Genesis, Integration, Infinite Descent)
+export { default as VesicaSacraIcon } from './VesicaSacraIcon';
+export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
+
+// SET 13: The Embodied Triad (Resonance, Connection, Grounding)
+export { default as ResonanceFieldIcon } from './ResonanceFieldIcon';
+export { default as DyadBridgeIcon } from './DyadBridgeIcon';
+export { default as SomaticPillarIcon } from './SomaticPillarIcon';
+
+// SET 14: AETHON Icons (Gateway, Bloom)
+export { default as AethonGatewayIcon } from './AethonGatewayIcon';
+export { default as AethonBloomIcon } from './AethonBloomIcon';
