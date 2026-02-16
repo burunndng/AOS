@@ -1,3 +1,5 @@
+import { StorageManager } from '../.claude/lib/storageManager';
+
 export const DBTPrivacy = {
   saveSensitive(key: string, data: unknown, expiryHours: number = 720): void {
     const wrapped = {
@@ -5,16 +7,16 @@ export const DBTPrivacy = {
       expiresAt: Date.now() + expiryHours * 60 * 60 * 1000,
       v: 1,
     };
-    localStorage.setItem(key, JSON.stringify(wrapped));
+    StorageManager.setUntyped(key, wrapped);
   },
 
   loadSensitive<T>(key: string): T | null {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = StorageManager.getUntyped(key);
       if (!raw) return null;
-      const wrapped = JSON.parse(raw);
+      const wrapped = raw as any;
       if (wrapped.expiresAt && Date.now() > wrapped.expiresAt) {
-        localStorage.removeItem(key);
+        StorageManager.delete(key);
         return null;
       }
       return wrapped.data as T;
@@ -24,8 +26,9 @@ export const DBTPrivacy = {
   },
 
   clearAllDBTData(): void {
-    Object.keys(localStorage)
+    const allKeys = Object.keys(localStorage);
+    allKeys
       .filter(k => k.startsWith('aura-dbt-'))
-      .forEach(k => localStorage.removeItem(k));
+      .forEach(k => StorageManager.delete(k));
   },
 };

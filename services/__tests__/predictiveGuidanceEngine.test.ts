@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import {
   analyzeTrajectoriesForRisk,
   forecastNextChallenge,
@@ -20,7 +21,9 @@ import type {
   PatternCluster,
 } from '../../types';
 
-// Mock localStorage
+// Mock localStorage using StorageManager
+// Note: StorageManager internally uses localStorage, so we mock localStorage
+// and StorageManager will use it transparently
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
   return {
@@ -435,10 +438,10 @@ describe('Predictive Guidance Engine', () => {
 
       persistPredictiveGuidance(alerts, forecasts);
 
-      const stored = localStorage.getItem('predictiveGuidance');
+      const stored = StorageManager.getUntyped('predictiveGuidance');
       expect(stored).toBeTruthy();
 
-      const parsed = JSON.parse(stored!);
+      const parsed = stored as any;
       expect(parsed.alerts).toHaveLength(1);
       expect(parsed.forecasts).toHaveLength(1);
     });
@@ -481,7 +484,7 @@ describe('Predictive Guidance Engine', () => {
     });
 
     it('should handle corrupted localStorage gracefully', () => {
-      localStorage.setItem('predictiveGuidance', 'invalid-json');
+      StorageManager.setUntyped('predictiveGuidance', 'invalid-json' as any);
       const guidance = retrievePredictiveGuidance();
       expect(guidance.alerts).toEqual([]);
       expect(guidance.forecasts).toEqual([]);

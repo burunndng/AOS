@@ -3,6 +3,7 @@ import { Lightbulb, Trash2, Upload, Brain, Loader, Search, X } from 'lucide-reac
 import { getIntelligentGuidance } from '../../../services/intelligenceHub';
 import type { IntelligenceContext } from '../../../types';
 import { colors, spacing } from '../../../theme';
+import { StorageManager } from '../../../.claude/lib/storageManager';
 
 // NOTE: This is intentionally self-contained and uses localStorage keys:
 // - aura-sensemaking-lab-draft
@@ -36,8 +37,9 @@ const SESSIONS_KEY = 'aura-sensemaking-lab-sessions';
 const INSIGHTS_KEY = 'aura-sensemaking-lab-insights';
 const INSIGHT_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
-function safeJsonParse<T>(value: string | null): T | null {
+function safeJsonParse<T>(value: unknown): T | null {
   if (!value) return null;
+  if (typeof value !== 'string') return value as T;
   try {
     return JSON.parse(value) as T;
   } catch {
@@ -85,28 +87,28 @@ export default function SensemakingLab(props: {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [draft, setDraft] = useState<SensemakingLabDraft>(() => {
-    const saved = safeJsonParse<SensemakingLabDraft>(localStorage.getItem(DRAFT_KEY));
+    const saved = safeJsonParse<SensemakingLabDraft>(StorageManager.getUntyped(DRAFT_KEY));
     return saved ?? emptyDraft();
   });
 
   const [sessions, setSessions] = useState<SensemakingLabSession[]>(() => {
-    const saved = safeJsonParse<SensemakingLabSession[]>(localStorage.getItem(SESSIONS_KEY)) ?? [];
+    const saved = (safeJsonParse<SensemakingLabSession[]>(StorageManager.getUntyped(SESSIONS_KEY))) ?? [];
     return saved.sort((a, b) => b.createdAt - a.createdAt);
   });
 
   // Persist draft
   useEffect(() => {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    StorageManager.setUntyped(DRAFT_KEY, draft);
   }, [draft]);
 
   // Persist sessions
   useEffect(() => {
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    StorageManager.setUntyped(SESSIONS_KEY, sessions);
   }, [sessions]);
 
   // Load cached AI insight on mount
   useEffect(() => {
-    const cached = safeJsonParse<SensemakingLabInsight>(localStorage.getItem(INSIGHTS_KEY));
+    const cached = safeJsonParse<SensemakingLabInsight>(StorageManager.getUntyped(INSIGHTS_KEY));
     if (cached && cached.focalQuestion === draft.focalQuestion) {
       const age = Date.now() - cached.cachedAt;
       if (age < INSIGHT_CACHE_DURATION) {
@@ -151,7 +153,7 @@ export default function SensemakingLab(props: {
     };
     const updated = [next, ...sessions];
     setSessions(updated);
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(updated));
+    StorageManager.setUntyped(SESSIONS_KEY, updated);
 
     // Reset draft after saving
     resetDraft();
@@ -161,7 +163,7 @@ export default function SensemakingLab(props: {
     if (!confirm('Delete this session?')) return;
     const updated = sessions.filter((s) => s.id !== id);
     setSessions(updated);
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(updated));
+    StorageManager.setUntyped(SESSIONS_KEY, updated);
   };
 
   const loadSession = (session: SensemakingLabSession) => {

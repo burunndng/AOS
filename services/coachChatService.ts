@@ -16,6 +16,7 @@ import {
 } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 import { ragVectorService } from './ragVectorService';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface CoachMessage {
   role: 'user' | 'coach';
@@ -104,9 +105,9 @@ function isBrowser(): boolean {
 function getRecentInsights(): any[] {
   try {
     if (!isBrowser()) return [];
-    const stored = window.localStorage.getItem('integratedInsights');
+    const stored = StorageManager.getUntyped('integratedInsights');
     if (!stored) return [];
-    const insights = JSON.parse(stored);
+    const insights = stored as any[];
     return Array.isArray(insights)
       ? insights
           .sort(
@@ -126,9 +127,9 @@ function getRecentInsights(): any[] {
 function getKeganStageInfo(): string {
   try {
     if (!isBrowser()) return '';
-    const stored = window.localStorage.getItem('historyKegan');
+    const stored = StorageManager.getUntyped('historyKegan');
     if (!stored) return '';
-    const history = JSON.parse(stored);
+    const history = stored as any[];
     if (!Array.isArray(history) || history.length === 0) return '';
     const latest = history[history.length - 1];
     if (!latest?.report?.centerOfGravity) return '';

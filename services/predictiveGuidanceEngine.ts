@@ -15,6 +15,7 @@ import type {
   KeganStage,
 } from '../types';
 import type { WizardSessionSummary } from '../types';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 const PREDICTIVE_STORAGE_KEY = 'predictiveGuidance';
 
@@ -240,13 +241,13 @@ export function predictDevelopmentalStage(
  */
 export function persistPredictiveGuidance(alerts: PredictiveAlert[], forecasts: Forecast[]): void {
   try {
-    localStorage.setItem(
+    StorageManager.setUntyped(
       PREDICTIVE_STORAGE_KEY,
-      JSON.stringify({
+      {
         alerts,
         forecasts,
         savedAt: Date.now(),
-      }),
+      },
     );
     console.log(`[PredictiveGuidance] Persisted ${alerts.length} alerts, ${forecasts.length} forecasts`);
   } catch (error) {
@@ -261,10 +262,10 @@ export function persistPredictiveGuidance(alerts: PredictiveAlert[], forecasts: 
  */
 export function retrievePredictiveGuidance(): { alerts: PredictiveAlert[]; forecasts: Forecast[] } {
   try {
-    const stored = localStorage.getItem(PREDICTIVE_STORAGE_KEY);
+    const stored = StorageManager.getUntyped(PREDICTIVE_STORAGE_KEY);
     if (!stored) return { alerts: [], forecasts: [] };
 
-    const data = JSON.parse(stored);
+    const data = stored as any;
     return {
       alerts: data.alerts || [],
       forecasts: data.forecasts || [],
