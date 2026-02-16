@@ -280,7 +280,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     };
 
     // Module 2: Enhance with practice sequencing
-    if (validatedRecommendations.isValid !== false) {
+    if (validatedRecommendations.isValid) {
       recommendations = enhanceRecommendationsWithSequencing(
         { ...parsed, recommendations },
         context
