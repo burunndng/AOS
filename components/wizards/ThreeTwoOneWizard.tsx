@@ -45,22 +45,22 @@ function SacredGeometryBackground() {
       <defs>
         <pattern id="sg" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
           <!-- Flower of Life circles -->
-          <circle cx="100" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.12"/>
-          <circle cx="140" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <circle cx="60" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <circle cx="120" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <circle cx="80" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <circle cx="120" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <circle cx="80" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
+          <circle cx="100" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="1" opacity="0.28"/>
+          <circle cx="140" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
+          <circle cx="60" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
+          <circle cx="120" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
+          <circle cx="80" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
+          <circle cx="120" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
+          <circle cx="80" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
           <!-- Inner hexagonal geometry -->
-          <polygon points="100,60 134.6,80 134.6,120 100,140 65.4,120 65.4,80" fill="none" stroke="rgb(168,85,247)" stroke-width="0.3" opacity="0.06"/>
-          <polygon points="100,72 125.6,86 125.6,114 100,128 74.4,114 74.4,86" fill="none" stroke="rgb(139,92,246)" stroke-width="0.3" opacity="0.05"/>
+          <polygon points="100,60 134.6,80 134.6,120 100,140 65.4,120 65.4,80" fill="none" stroke="rgb(168,85,247)" stroke-width="0.6" opacity="0.15"/>
+          <polygon points="100,72 125.6,86 125.6,114 100,128 74.4,114 74.4,86" fill="none" stroke="rgb(139,92,246)" stroke-width="0.6" opacity="0.12"/>
           <!-- Seed of Life center -->
-          <circle cx="100" cy="100" r="20" fill="none" stroke="rgb(192,132,252)" stroke-width="0.3" opacity="0.06"/>
+          <circle cx="100" cy="100" r="20" fill="none" stroke="rgb(192,132,252)" stroke-width="0.6" opacity="0.14"/>
           <!-- Subtle radiating lines -->
-          <line x1="100" y1="60" x2="100" y2="140" stroke="rgb(168,85,247)" stroke-width="0.2" opacity="0.04"/>
-          <line x1="65.4" y1="80" x2="134.6" y2="120" stroke="rgb(168,85,247)" stroke-width="0.2" opacity="0.04"/>
-          <line x1="65.4" y1="120" x2="134.6" y2="80" stroke="rgb(168,85,247)" stroke-width="0.2" opacity="0.04"/>
+          <line x1="100" y1="60" x2="100" y2="140" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
+          <line x1="65.4" y1="80" x2="134.6" y2="120" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
+          <line x1="65.4" y1="120" x2="134.6" y2="80" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
         </pattern>
       </defs>
       <rect width="200" height="200" fill="url(#sg)"/>
@@ -76,8 +76,8 @@ function SacredGeometryBackground() {
         backgroundImage: `url("${encodedSvg}")`,
         backgroundRepeat: 'repeat',
         backgroundSize: '200px 200px',
-        opacity: 0.6,
-        mixBlendMode: 'screen',
+        opacity: 0.85,
+        mixBlendMode: 'multiply',
       }}
       aria-hidden="true"
     />
@@ -964,7 +964,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
       headerSlot={headerSlot}
       leftFooterSlot={leftFooterSlot}
     >
-      <div className="relative min-h-full">
+      <div className="relative min-h-full" style={{ backgroundColor: '#1a1626' }}>
         <SacredGeometryBackground />
         <div className="relative z-10">
           {renderStep()}
