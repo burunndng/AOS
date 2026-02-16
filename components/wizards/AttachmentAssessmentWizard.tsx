@@ -4,6 +4,7 @@ import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyl
 import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Loader, Send } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';
 import { getAttachmentExplorationResponse } from '../../services/aiService.ts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface AttachmentAssessmentWizardProps {
   onClose: () => void;
@@ -35,10 +36,10 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
 
   // Load draft from localStorage on mount
   useEffect(() => {
-    const savedDraft = localStorage.getItem('aura-draft-attachment');
+    const savedDraft = StorageManager.getUntyped('aura-draft-attachment');
     if (savedDraft) {
       try {
-        const { step: savedStep, currentQuestion: savedQuestion, answers: savedAnswers } = JSON.parse(savedDraft);
+        const { step: savedStep, currentQuestion: savedQuestion, answers: savedAnswers } = savedDraft as any;
         setStep(savedStep || 'intro');
         setCurrentQuestion(savedQuestion || 0);
         setAnswers(savedAnswers || {});
@@ -51,12 +52,12 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
   // Save draft to localStorage on change
   useEffect(() => {
     if (step === 'questions') {
-      localStorage.setItem('aura-draft-attachment', JSON.stringify({
+      StorageManager.setUntyped('aura-draft-attachment', {
         step,
         currentQuestion,
         answers,
         lastUpdated: new Date().toISOString()
-      }));
+      });
     }
   }, [step, currentQuestion, answers]);
 
@@ -106,7 +107,7 @@ export default function AttachmentAssessmentWizard({ onClose, onComplete, userId
     };
 
     // Clear draft on completion
-    localStorage.removeItem('aura-draft-attachment');
+    StorageManager.delete('aura-draft-attachment');
 
     setCompletedSession(session);
     // DON'T call onComplete yet - let user view results first

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
 import { IntegratedInsight } from '../../types.ts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import { MeditationPractice } from '../../data/meditationPractices.ts';
 import {
   assessmentQuestions,
@@ -133,8 +134,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     } else {
       // Fallback: Save to localStorage directly
       try {
-        const existing = JSON.parse(localStorage.getItem('meditationWizardSessions') || '[]');
-        localStorage.setItem('meditationWizardSessions', JSON.stringify([...existing, session]));
+        const existing = (StorageManager.getUntyped('meditationWizardSessions') || []) as any[];
+        StorageManager.setUntyped('meditationWizardSessions', [...existing, session]);
         console.log('[MeditationWizard] Session saved');
 
         // Mark insight as addressed in Intelligence Hub
