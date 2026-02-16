@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
-import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
-import { practices } from '../../constants.ts';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import {
