@@ -16,6 +16,7 @@ import {
   saveUnlock,
   logAnalyticsEvent,
 } from '../../services/coachDatabaseService.ts';
+import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
 import { typography, effects, theme, buttonSystem } from '../../theme.ts';
 
 const MAX_COACH_MESSAGES = 10;
