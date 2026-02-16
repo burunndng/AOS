@@ -298,10 +298,10 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     // Module 2: Enhance with practice sequencing (only if validation passed)
     if (validationResult.isValid !== false) {
       const sequenced = enhanceRecommendationsWithSequencing(
-        { ...parsed, recommendations },
+        recommendations,
         context
       );
-      recommendations = sequenced.recommendations;
+      recommendations = sequenced;
     }
 
     return {
@@ -1097,13 +1097,8 @@ export function enhanceRecommendationsWithSequencing(
   }
 
   try {
-    // Flatten practices data from structure: { body: [], mind: [], spirit: [], shadow: [] }
-    const allPracticesFlattened: AllPractice[] = [
-      ...(allPractices.body || []),
-      ...(allPractices.mind || []),
-      ...(allPractices.spirit || []),
-      ...(allPractices.shadow || []),
-    ];
+    // Use memoized practices array
+    const allPracticesFlattened = allPracticesFlat;
 
     // Get recommended practices
     const recommendedPractices = baseRecommendations.practiceChanges.add

@@ -1877,6 +1877,31 @@ export interface CachedGuidance {
 }
 
 // ============================================================================
+// Practice Sequencing Types
+// ============================================================================
+
+export interface PracticeSequencePhase {
+  name: string;
+  description: string;
+  practices: PracticeRecommendation[];
+}
+
+export interface PracticeSequencing {
+  phases: PracticeSequencePhase[];
+  totalWeeks: number;
+  guidance: string;
+}
+
+export interface IntelligentGuidanceWithSequencing extends IntelligentGuidance {
+  sequencing?: PracticeSequencing;
+  recommendations: IntelligentGuidance['recommendations'] & {
+    practiceChanges: (IntelligentGuidance['recommendations']['practiceChanges'] & {
+      sequenced?: PracticeRecommendation[];
+    });
+  };
+}
+
+// ============================================================================
 // Confidence Validation & Tonal Shifts
 // ============================================================================
 
