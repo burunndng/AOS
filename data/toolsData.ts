@@ -71,6 +71,9 @@ export type IconName =
   | 'ResonanceField'
   | 'DyadBridge'
   | 'SomaticPillar'
+  // AETHON Icons (Gateway, Bloom)
+  | 'AethonGateway'
+  | 'AethonBloom'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'

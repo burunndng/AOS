@@ -93,3 +93,7 @@ export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
 export { default as ResonanceFieldIcon } from './ResonanceFieldIcon';
 export { default as DyadBridgeIcon } from './DyadBridgeIcon';
 export { default as SomaticPillarIcon } from './SomaticPillarIcon';
+
+// SET 14: AETHON Icons (Gateway, Bloom)
+export { default as AethonGatewayIcon } from './AethonGatewayIcon';
+export { default as AethonBloomIcon } from './AethonBloomIcon';
