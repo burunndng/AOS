@@ -9,6 +9,8 @@
  * - API keys and credentials
  */
 
+import { StorageManager } from '../../.claude/lib/storageManager';
+
 export interface SanitizationOptions {
   redactEmails?: boolean;
   redactTokens?: boolean;
@@ -153,10 +155,10 @@ export function sanitizeLocalStorage(
     'apikey',
   ];
 
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key) continue;
+  // Use StorageManager's exportAll to get all localStorage data
+  const allData = StorageManager.exportAll();
 
+  for (const [key, value] of Object.entries(allData)) {
     // Remove known sensitive localStorage keys
     if (aosSensitiveKeys.includes(key)) {
       sanitized[key] = '[REDACTED]';
@@ -175,20 +177,17 @@ export function sanitizeLocalStorage(
       continue;
     }
 
-    const value = localStorage.getItem(key);
     try {
-      const parsed = value ? JSON.parse(value) : null;
-      sanitized[key] = sanitizeForSharing(parsed, options);
+      sanitized[key] = sanitizeForSharing(value, options);
     } catch {
-      // If not JSON, include as-is but sanitize the string
+      // If error, include as-is but sanitize the string
       sanitized[key] = sanitizeForSharing(value, options);
     }
 
     // AOS-specific: Summarize history arrays
     if (
       key === 'historyIFS' ||
-      key.includes('history') &&
-      Array.isArray(sanitized[key])
+      (key.includes('history') && Array.isArray(sanitized[key]))
     ) {
       sanitized[key] = `[${(sanitized[key] as any[]).length} items - redacted]`;
     }

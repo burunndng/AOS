@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Sparkles } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface SexologyMessage {
   role: 'user' | 'assistant';
@@ -44,10 +45,10 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   useEffect(() => {
     if (!showAgeGate) {
       const storageKey = 'aura-sexologyCoach';
-      const saved = localStorage.getItem(storageKey);
+      const saved = StorageManager.getUntyped(storageKey);
       if (saved && !session) {
         try {
-          setSession(JSON.parse(saved));
+          setSession(saved as SexologySession);
         } catch (e) {
           console.error('Failed to load sexology session:', e);
           setSession({
@@ -80,7 +81,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   // Save session to localStorage whenever it changes
   useEffect(() => {
     if (session) {
-      localStorage.setItem('aura-sexologyCoach', JSON.stringify(session));
+      StorageManager.setUntyped('aura-sexologyCoach', session);
     }
   }, [session]);
 

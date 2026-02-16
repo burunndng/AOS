@@ -7,6 +7,7 @@
  */
 
 import type { IntelligentGuidance } from '../types';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export type RecommendationType = 'wizard' | 'practice_add' | 'practice_remove' | 'practice_modify';
 export type UserAction = 'accepted' | 'rejected' | 'completed' | 'abandoned' | 'dismissed';
@@ -69,7 +70,7 @@ export function recordRecommendationFeedback(feedback: RecommendationFeedback): 
     const existing = getAllFeedback();
     existing.push(feedback);
 
-    localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(existing));
+    StorageManager.setUntyped(FEEDBACK_STORAGE_KEY, existing);
     console.log(`[RecommendationLearning] Recorded feedback:`, feedback.type, feedback.userAction);
   } catch (error) {
     console.error('[RecommendationLearning] Failed to record feedback:', error);
@@ -81,10 +82,10 @@ export function recordRecommendationFeedback(feedback: RecommendationFeedback): 
  */
 export function getAllFeedback(): RecommendationFeedback[] {
   try {
-    const stored = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+    const stored = StorageManager.getUntyped(FEEDBACK_STORAGE_KEY);
     if (!stored) return [];
 
-    return JSON.parse(stored) as RecommendationFeedback[];
+    return stored as RecommendationFeedback[];
   } catch (error) {
     console.warn('[RecommendationLearning] Failed to load feedback:', error);
     return [];
@@ -111,7 +112,7 @@ export function updateFeedbackOutcome(
 
     if (index !== -1) {
       allFeedback[index].outcome = outcome;
-      localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(allFeedback));
+      StorageManager.setUntyped(FEEDBACK_STORAGE_KEY, allFeedback);
       console.log(`[RecommendationLearning] Updated outcome for feedback ${feedbackId}`);
     }
   } catch (error) {
@@ -343,6 +344,6 @@ export function generateFeedbackId(): string {
  * Clear all recommendation feedback (for testing or reset)
  */
 export function clearAllFeedback(): void {
-  localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+  StorageManager.delete(FEEDBACK_STORAGE_KEY);
   console.log('[RecommendationLearning] Cleared all feedback');
 }

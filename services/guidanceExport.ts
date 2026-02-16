@@ -6,6 +6,7 @@
  */
 
 import type { IntelligentGuidance } from '../types';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface GuidanceSnapshot {
   id: string;
@@ -221,7 +222,7 @@ export function saveSnapshot(
     const existingSnapshots = getAllSnapshots();
     existingSnapshots.push(snapshot);
 
-    localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(existingSnapshots));
+    StorageManager.setUntyped(SNAPSHOTS_STORAGE_KEY, existingSnapshots);
     console.log(`[GuidanceExport] Saved snapshot ${snapshot.id}`);
 
     return snapshot;
@@ -236,10 +237,10 @@ export function saveSnapshot(
  */
 export function getAllSnapshots(): GuidanceSnapshot[] {
   try {
-    const stored = localStorage.getItem(SNAPSHOTS_STORAGE_KEY);
+    const stored = StorageManager.getUntyped(SNAPSHOTS_STORAGE_KEY);
     if (!stored) return [];
 
-    return JSON.parse(stored) as GuidanceSnapshot[];
+    return stored as GuidanceSnapshot[];
   } catch (error) {
     console.warn('[GuidanceExport] Failed to load snapshots:', error);
     return [];
@@ -262,7 +263,7 @@ export function deleteSnapshot(id: string): void {
     const snapshots = getAllSnapshots();
     const filtered = snapshots.filter(s => s.id !== id);
 
-    localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(filtered));
+    StorageManager.setUntyped(SNAPSHOTS_STORAGE_KEY, filtered);
     console.log(`[GuidanceExport] Deleted snapshot ${id}`);
   } catch (error) {
     console.error('[GuidanceExport] Failed to delete snapshot:', error);
@@ -279,7 +280,7 @@ export function updateSnapshotReflections(id: string, reflections: string): void
 
     if (index !== -1) {
       snapshots[index].userReflections = reflections;
-      localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(snapshots));
+      StorageManager.setUntyped(SNAPSHOTS_STORAGE_KEY, snapshots);
       console.log(`[GuidanceExport] Updated reflections for snapshot ${id}`);
     }
   } catch (error) {
@@ -425,6 +426,6 @@ export function compareSnapshots(snapshot1: GuidanceSnapshot, snapshot2: Guidanc
  * Clear all snapshots
  */
 export function clearAllSnapshots(): void {
-  localStorage.removeItem(SNAPSHOTS_STORAGE_KEY);
+  StorageManager.delete(SNAPSHOTS_STORAGE_KEY);
   console.log('[GuidanceExport] Cleared all snapshots');
 }
