@@ -18,8 +18,12 @@ export function useAXISAnchor() {
     const raw = StorageManager.getUntyped(STORAGE_KEY);
     if (raw) {
       try {
-        const data = raw as AXISAnchor;
-        setAnchor(data);
+        const data = raw as any;
+        if (data && typeof data === 'object' && 'content' in data) {
+          setAnchor(data as AXISAnchor);
+        } else {
+          console.error('[AXIS] Invalid anchor data found in storage:', raw);
+        }
       } catch (e) {
         console.error('[AXIS] Failed to parse anchor:', e);
       }
