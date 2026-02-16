@@ -338,7 +338,7 @@ export async function generateCoachResponse(
   useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
-    if (!process.env.OPENROUTER_API_KEY) {
+    if (!import.meta.env.VITE_OPENROUTER_API_KEY) {
       return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
     }
 

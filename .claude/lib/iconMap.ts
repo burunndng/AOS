@@ -47,6 +47,10 @@ export const iconComponentMap: Record<IconName, any> = {
   // === INTELLIGENCE & WISDOM ICONS (SET 6) ===
   NoosphereNode: SacredIcons.NoosphereNodeIcon,
 
+  // === AETHON ICONS (SET 14) ===
+  AethonGateway: SacredIcons.AethonGatewayIcon,
+  AethonBloom: SacredIcons.AethonBloomIcon,
+
   // === ORIGINAL TRANSCENDENT ICONS (SET 7) ===
   VoidBloom: SacredIcons.VoidBloomIcon,
   EchoSphere: SacredIcons.EchoSphereIcon,

@@ -10,6 +10,7 @@ import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplemen
 import TransparencyButton from '../shared/TransparencyButton.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
+import AethonGatewayIcon from '../visualizations/SacredGeometryIcons/AethonGatewayIcon';
 
 interface RecommendationsTabProps {
   starterStacks: Record<string, StarterStack>;
@@ -105,7 +106,11 @@ export default function RecommendationsTab({
       </header>
 
       {/* Intelligent Guidance Section - Primary Feature */}
-      <section className="bg-gradient-to-br from-purple-900/30 to-blue-900/30 border border-purple-500/50 rounded-lg p-6 shadow-xl">
+      <section className="relative bg-gradient-to-br from-purple-900/30 to-blue-900/30 border border-purple-500/50 rounded-lg p-6 shadow-xl overflow-hidden">
+        {/* Background icon - Aethon Gateway */}
+        <AethonGatewayIcon className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 text-purple-400/10 pointer-events-none" size={400} />
+
+        <div className="relative z-10">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
@@ -359,6 +364,7 @@ export default function RecommendationsTab({
             </p>
           </div>
         )}
+        </div>{/* End z-10 wrapper */}
       </section>
 
       <SectionDivider />
