@@ -226,8 +226,18 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
   let crossModalPatterns: string[] = [];
   try {
-    crossModalPatterns = detectCrossModalPatterns(context.wizardSessions || [])
-      .map(p => p.description)
+    const patterns = detectCrossModalPatterns(context.wizardSessions || []);
+    // Map CrossModalPattern to readable strings (no description field exists)
+    crossModalPatterns = patterns
+      .map(p => {
+        const parts: string[] = [];
+        if (p.shadowTheme) parts.push(`Shadow: ${p.shadowTheme}`);
+        if (p.somaticPattern) parts.push(`Body: ${p.somaticPattern}`);
+        if (p.mindPattern) parts.push(`Mind: ${p.mindPattern}`);
+        if (p.spiritPattern) parts.push(`Spirit: ${p.spiritPattern}`);
+        return parts.length > 0 ? parts.join(' | ') : null;
+      })
+      .filter((s): s is string => s !== null)
       .slice(0, 5); // Limit to top 5 for token efficiency
     if (crossModalPatterns.length > 0) {
       console.log('[IntelligenceHub] Cross-modal patterns detected:', crossModalPatterns.length);
@@ -267,7 +277,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     const predictiveAlerts = await predictiveAlertsPromise;
 
     // Module 3: Validate confidence claims against data volume
-    const validatedRecommendations = validateConfidence(
+    const validationResult = validateConfidence(
       JSON.stringify(parsed),
       dataConfidence,
       context.integratedInsights.length
@@ -279,16 +289,24 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       predictiveAlerts,
     };
 
-    // Module 2: Enhance with practice sequencing
-    if (validatedRecommendations.isValid !== false) {
-      recommendations = enhanceRecommendationsWithSequencing(
+    // Add confidence caveat if overconfidence detected
+    let cautions = [...(parsed.cautions || [])];
+    if (validationResult.mismatchType === 'overconfident' && validationResult.suggestion) {
+      cautions.push(validationResult.suggestion);
+    }
+
+    // Module 2: Enhance with practice sequencing (only if validation passed)
+    if (validationResult.isValid !== false) {
+      const sequenced = enhanceRecommendationsWithSequencing(
         { ...parsed, recommendations },
         context
-      ).recommendations;
+      );
+      recommendations = sequenced.recommendations;
     }
 
     return {
       ...parsed,
+      cautions,
       recommendations,
       generatedAt: new Date().toISOString(),
     };
