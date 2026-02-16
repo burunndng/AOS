@@ -38,51 +38,98 @@ function getOrdinalSuffix(num: number): string {
 }
 
 // --- Sacred Geometry Background ---
-function SacredGeometryBackground() {
-  // Flower of Life / Metatron's Cube inspired SVG pattern
-  const svgPattern = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-      <defs>
-        <pattern id="sg" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
-          <!-- Flower of Life circles -->
-          <circle cx="100" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="1" opacity="0.28"/>
-          <circle cx="140" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <circle cx="60" cy="100" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <circle cx="120" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <circle cx="80" cy="65" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <circle cx="120" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <circle cx="80" cy="135" r="40" fill="none" stroke="rgb(168,85,247)" stroke-width="0.8" opacity="0.18"/>
-          <!-- Inner hexagonal geometry -->
-          <polygon points="100,60 134.6,80 134.6,120 100,140 65.4,120 65.4,80" fill="none" stroke="rgb(168,85,247)" stroke-width="0.6" opacity="0.15"/>
-          <polygon points="100,72 125.6,86 125.6,114 100,128 74.4,114 74.4,86" fill="none" stroke="rgb(139,92,246)" stroke-width="0.6" opacity="0.12"/>
-          <!-- Seed of Life center -->
-          <circle cx="100" cy="100" r="20" fill="none" stroke="rgb(192,132,252)" stroke-width="0.6" opacity="0.14"/>
-          <!-- Subtle radiating lines -->
-          <line x1="100" y1="60" x2="100" y2="140" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <line x1="65.4" y1="80" x2="134.6" y2="120" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-          <line x1="65.4" y1="120" x2="134.6" y2="80" stroke="rgb(168,85,247)" stroke-width="0.5" opacity="0.08"/>
-        </pattern>
-      </defs>
-      <rect width="200" height="200" fill="url(#sg)"/>
-    </svg>
-  `.replace(/\n\s*/g, '');
+// Composed from actual SacredGeometryIcons paths: SeedOfLife, VoidBloom, EnsoTriunity.
+// Large tile (480x480) with multiple motifs at varying scales and opacity.
+const SACRED_GEOMETRY_SVG = (() => {
+  const p = 'rgba(168,130,255,'; // purple base for strokes
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" stroke-linecap="round" stroke-linejoin="round">',
 
-  const encodedSvg = `data:image/svg+xml,${encodeURIComponent(svgPattern)}`;
+    // === SEED OF LIFE — center-left (scaled 8x from 24→192, translated to 40,40) ===
+    '<g transform="translate(40,40) scale(8)" opacity="0.9">',
+      // Outer containment
+      `<circle cx="12" cy="12" r="10.5" stroke="${p}0.06)" stroke-width="0.4"/>`,
+      // Six petal circles
+      `<circle cx="12" cy="7.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      `<circle cx="15.9" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      `<circle cx="15.9" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      `<circle cx="12" cy="16.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      `<circle cx="8.1" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      `<circle cx="8.1" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+      // Central circle
+      `<circle cx="12" cy="12" r="4.5" stroke="${p}0.14)" stroke-width="0.7"/>`,
+      // Inner hexagon
+      `<polygon points="12,7.5 15.9,9.75 15.9,14.25 12,16.5 8.1,14.25 8.1,9.75" stroke="${p}0.08)" stroke-width="0.4"/>`,
+      // Center spokes
+      `<line x1="12" y1="12" x2="12" y2="7.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<line x1="12" y1="12" x2="15.9" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<line x1="12" y1="12" x2="15.9" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<line x1="12" y1="12" x2="12" y2="16.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<line x1="12" y1="12" x2="8.1" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<line x1="12" y1="12" x2="8.1" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      // Seed dot
+      `<circle cx="12" cy="12" r="0.8" fill="${p}0.12)" stroke="none"/>`,
+    '</g>',
 
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 z-0"
-      style={{
-        backgroundImage: `url("${encodedSvg}")`,
-        backgroundRepeat: 'repeat',
-        backgroundSize: '200px 200px',
-        opacity: 0.85,
-        mixBlendMode: 'multiply',
-      }}
-      aria-hidden="true"
-    />
-  );
-}
+    // === VOID BLOOM — upper-right (scaled 10x, translated to 260,20) ===
+    '<g transform="translate(260,20) scale(10)" opacity="0.85">',
+      // Void boundary (dashed)
+      `<circle cx="12" cy="12" r="2.5" stroke="${p}0.09)" stroke-width="0.4" stroke-dasharray="1.5 1"/>`,
+      // Emergence rays
+      `<g stroke="${p}0.07)" stroke-width="0.4">`,
+        '<path d="M14.5 12 L19 12"/><path d="M13.25 10.5 L16 5"/><path d="M10.75 10.5 L8 5"/>',
+        '<path d="M9.5 12 L5 12"/><path d="M10.75 13.5 L8 19"/><path d="M13.25 13.5 L16 19"/>',
+      '</g>',
+      // Inner hexagonal threshold
+      `<path d="M17 12 L14.5 7.5 L9.5 7.5 L7 12 L9.5 16.5 L14.5 16.5 Z" stroke="${p}0.08)" stroke-width="0.4"/>`,
+      // Six petals
+      `<g stroke="${p}0.11)" stroke-width="0.6">`,
+        '<path d="M14.5 12 Q17 10 20 12 Q17 14 14.5 12"/>',
+        '<path d="M13.25 10 Q16 7 16 4 Q13 7 13.25 10"/>',
+        '<path d="M10.75 10 Q8 7 8 4 Q11 7 10.75 10"/>',
+        '<path d="M9.5 12 Q7 10 4 12 Q7 14 9.5 12"/>',
+        '<path d="M10.75 14 Q8 17 8 20 Q11 17 10.75 14"/>',
+        '<path d="M13.25 14 Q16 17 16 20 Q13 17 13.25 14"/>',
+      '</g>',
+      // Containment circle
+      `<circle cx="12" cy="12" r="10" stroke="${p}0.04)" stroke-width="0.3"/>`,
+    '</g>',
+
+    // === ENSO TRIUNITY — bottom-center (scaled 9x, translated to 150,270) ===
+    '<g transform="translate(150,270) scale(9)" opacity="0.85">',
+      // The Enso brushstroke
+      `<path d="M20 8C21 10.5 21 14 19.5 17C17 21 12 22 7.5 20C3 17.5 2 12 4 7.5C6 3.5 11 2 15.5 3.5" stroke="${p}0.12)" stroke-width="0.8"/>`,
+      // Inner triunity arcs
+      `<path d="M12 6C14.5 6 16.5 8 16.5 10.5C16.5 11.5 16 12.5 15 13" stroke="${p}0.09)" stroke-width="0.5"/>`,
+      `<path d="M9 13C7.5 12 7 10 8 8C8.5 7 9.5 6.5 10.5 6.5" stroke="${p}0.09)" stroke-width="0.5"/>`,
+      `<path d="M15 14.5C15.5 16 14.5 18 12 18.5C10.5 18.5 9 17.5 8.5 16" stroke="${p}0.09)" stroke-width="0.5"/>`,
+      // Inner triangle
+      `<path d="M12 6L8.5 16L15.5 13.5Z" stroke="${p}0.06)" stroke-width="0.4"/>`,
+      // Breath lines from gap
+      `<path d="M18 5L20 3" stroke="${p}0.07)" stroke-width="0.4"/>`,
+      `<path d="M19.5 6.5L21.5 5.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+      `<path d="M16.5 4L17.5 2" stroke="${p}0.06)" stroke-width="0.3"/>`,
+      // Inner circulation
+      `<circle cx="12" cy="12" r="3" stroke="${p}0.06)" stroke-width="0.3"/>`,
+      // Center spiral
+      `<path d="M12 10.5C13 10.5 13.5 11 13.5 12C13.5 13 12.5 13.5 11.5 13C10.5 12.5 10.5 11.5 11 11" stroke="${p}0.07)" stroke-width="0.3"/>`,
+      // Unity point
+      `<circle cx="12" cy="12" r="0.6" fill="${p}0.10)" stroke="none"/>`,
+    '</g>',
+
+    // === Connecting geometry — faint lines linking the three motifs ===
+    `<line x1="136" y1="136" x2="380" y2="140" stroke="${p}0.03)" stroke-width="0.5"/>`,
+    `<line x1="136" y1="136" x2="258" y2="378" stroke="${p}0.03)" stroke-width="0.5"/>`,
+    `<line x1="380" y1="140" x2="258" y2="378" stroke="${p}0.03)" stroke-width="0.5"/>`,
+
+    // === Extra large containment circle (encompasses all three) ===
+    `<circle cx="240" cy="240" r="220" stroke="${p}0.025)" stroke-width="0.5"/>`,
+    `<circle cx="240" cy="240" r="180" stroke="${p}0.02)" stroke-width="0.3"/>`,
+
+    '</svg>',
+  ].join('');
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
 // --- Somatic Breathing Transition ---
 function BreathingTransition({ label, onComplete, onSkip }: { label: string; onComplete: () => void; onSkip: () => void }) {
@@ -964,11 +1011,14 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
       headerSlot={headerSlot}
       leftFooterSlot={leftFooterSlot}
     >
-      <div className="relative min-h-full" style={{ backgroundColor: '#1a1626' }}>
-        <SacredGeometryBackground />
-        <div className="relative z-10">
-          {renderStep()}
-        </div>
+      <div
+        style={{
+          backgroundImage: SACRED_GEOMETRY_SVG,
+          backgroundRepeat: 'repeat',
+          backgroundSize: '480px 480px',
+        }}
+      >
+        {renderStep()}
       </div>
       <WizardLoadingOverlay
         isLoading={isLoading}
