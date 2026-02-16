@@ -3,6 +3,7 @@ import { BioenergeneticsPractice, BioenergeneticsSession, IntegratedInsight } fr
 import BioenergeneticsMenu from '../shared/BioenergeneticsMenu.tsx';
 import BioenergeneticsSubWizard from './BioenergeneticsSubWizard.tsx';
 import { saveBioenergeneticsSession } from '../../services/bioenergeneticsSessionService.ts';
+import { StorageManager } from '../../.claude/lib/storageManager.ts';
 
 interface BioenergeneticsWizardProps {
   onClose: () => void;
@@ -18,7 +19,7 @@ export default function BioenergeneticsWizard({ onClose, onSessionSave, insightC
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [userId] = useState(() => {
     try {
-      const id = localStorage.getItem('userId');
+      const id = StorageManager.getUntyped('userId') as string | null;
       return id || `user-${Math.random().toString(36).substr(2, 9)}`;
     } catch {
       return `user-${Math.random().toString(36).substr(2, 9)}`;

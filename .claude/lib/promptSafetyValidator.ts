@@ -5,6 +5,7 @@
  */
 
 import { detectGlitchTokens, DetectionResult, GLITCH_TOKEN_CATALOG } from './glitchTokenCatalog';
+import { StorageManager } from './storageManager';
 
 export interface PromptValidationResult {
   safe: boolean;
@@ -117,8 +118,8 @@ export function logGlitchEncounter(encounter: GlitchEncounter): void {
   try {
     // Get existing encounters
     const storageKey = 'aura-glitch-research-encounters';
-    const raw = localStorage.getItem(storageKey);
-    const encounters: GlitchEncounter[] = raw ? JSON.parse(raw) : [];
+    const raw = StorageManager.getUntyped(storageKey) as GlitchEncounter[] | null;
+    const encounters: GlitchEncounter[] = raw ? (Array.isArray(raw) ? raw : []) : [];
 
     // Add new encounter (keep last 100)
     encounters.push(encounter);
@@ -127,7 +128,7 @@ export function logGlitchEncounter(encounter: GlitchEncounter): void {
     }
 
     // Save back
-    localStorage.setItem(storageKey, JSON.stringify(encounters));
+    StorageManager.setUntyped(storageKey, encounters);
   } catch (e) {
     // Silently fail if localStorage unavailable
     console.warn('Could not log glitch encounter:', e);
@@ -140,8 +141,8 @@ export function logGlitchEncounter(encounter: GlitchEncounter): void {
 export function getGlitchEncounters(): GlitchEncounter[] {
   try {
     const storageKey = 'aura-glitch-research-encounters';
-    const raw = localStorage.getItem(storageKey);
-    return raw ? JSON.parse(raw) : [];
+    const raw = StorageManager.getUntyped(storageKey) as GlitchEncounter[] | null;
+    return raw ? (Array.isArray(raw) ? raw : []) : [];
   } catch (e) {
     console.warn('Could not retrieve glitch encounters:', e);
     return [];
@@ -187,7 +188,7 @@ export function getGlitchStatistics(): {
  */
 export function clearGlitchHistory(): void {
   try {
-    localStorage.removeItem('aura-glitch-research-encounters');
+    StorageManager.delete('aura-glitch-research-encounters');
   } catch (e) {
     console.warn('Could not clear glitch history:', e);
   }

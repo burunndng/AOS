@@ -6,6 +6,7 @@
 
 import type { IntegratedInsight } from '../types';
 import { generateEmbedding, generateEmbeddings, cosineSimilarity } from '../.claude/lib/embeddings';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 /**
  * Pattern Cluster - group of semantically similar insights
@@ -277,7 +278,7 @@ export function persistClusters(clusters: PatternCluster[]): void {
       clusters,
       savedAt: Date.now(),
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    StorageManager.setUntyped(STORAGE_KEY, data);
     console.log(`[PatternRecognition] Persisted ${clusters.length} clusters to localStorage`);
   } catch (error) {
     console.error('[PatternRecognition] Failed to persist clusters:', error);
@@ -291,13 +292,13 @@ export function persistClusters(clusters: PatternCluster[]): void {
  */
 export function retrievePersistedClusters(): PatternCluster[] {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = StorageManager.getUntyped(STORAGE_KEY);
     if (!stored) {
       console.log('[PatternRecognition] No persisted clusters found');
       return [];
     }
 
-    const data = JSON.parse(stored);
+    const data = stored as any;
     console.log(`[PatternRecognition] Retrieved ${data.clusters?.length || 0} clusters from localStorage`);
     return data.clusters || [];
   } catch (error) {
@@ -311,7 +312,7 @@ export function retrievePersistedClusters(): PatternCluster[] {
  */
 export function clearPersistedClusters(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    StorageManager.delete(STORAGE_KEY);
     console.log('[PatternRecognition] Cleared persisted clusters');
   } catch (error) {
     console.error('[PatternRecognition] Failed to clear persisted clusters:', error);

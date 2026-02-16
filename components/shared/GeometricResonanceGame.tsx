@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Volume2, VolumeX, RotateCw } from 'lucide-react';
 import * as THREE from 'three';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 // Bloom shader for post-processing
 const bloomVertexShader = `
@@ -223,7 +224,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
 
   // Load crystalline cavern unlock state
   useEffect(() => {
-    const unlocked = localStorage.getItem('geometricResonanceCavernUnlocked') === 'true';
+    const unlocked = StorageManager.getUntyped('geometricResonanceCavernUnlocked') === 'true';
     setHasCrystallineCavern(unlocked);
     if (unlocked) {
       cavernNotificationShownRef.current = true; // Already unlocked, don't show notification again
@@ -1248,7 +1249,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
         // Unlock crystalline cavern on first achievement
         if (!hasCrystallineCavern) {
           setHasCrystallineCavern(true);
-          localStorage.setItem('geometricResonanceCavernUnlocked', 'true');
+          StorageManager.setUntyped('geometricResonanceCavernUnlocked', 'true');
         }
 
         // Auto-hide feedback after 2.5 seconds

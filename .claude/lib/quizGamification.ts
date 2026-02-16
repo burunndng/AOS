@@ -1,5 +1,6 @@
 import { QuizResult, ILPGraphCategory, QuizQuestion, ConceptMastery, ConceptProgress } from '../../types';
 import { checkAchievements } from './achievements';
+import { StorageManager } from './storageManager';
 
 export interface UserGamificationState {
     totalXP: number;
@@ -105,7 +106,7 @@ export const formatConceptName = (conceptId: string): string => {
  * Get concept mastery progress
  */
 export const getConceptMastery = (): ConceptProgress => {
-    const stored = localStorage.getItem(CONCEPT_MASTERY_STORAGE_KEY);
+    const stored = StorageManager.getUntyped(CONCEPT_MASTERY_STORAGE_KEY) as ConceptProgress | null;
     if (!stored) {
         return {
             concepts: {},
@@ -113,7 +114,7 @@ export const getConceptMastery = (): ConceptProgress => {
             totalConceptsExposed: 0
         };
     }
-    return JSON.parse(stored);
+    return stored;
 };
 
 /**
@@ -182,7 +183,7 @@ export const updateConceptMastery = (result: QuizResult, questions: QuizQuestion
     progress.totalConceptsExposed = Object.keys(progress.concepts).length;
     progress.totalConceptsMastered = Object.values(progress.concepts).filter(c => c.isMastered).length;
 
-    localStorage.setItem(CONCEPT_MASTERY_STORAGE_KEY, JSON.stringify(progress));
+    StorageManager.setUntyped(CONCEPT_MASTERY_STORAGE_KEY, progress);
     return progress;
 };
 
@@ -190,13 +191,13 @@ export const updateConceptMastery = (result: QuizResult, questions: QuizQuestion
  * Get full gamification profile
  */
 export const getUserGamificationProfile = (): UserGamificationState => {
-    const xpString = localStorage.getItem(XP_STORAGE_KEY);
-    const resultsString = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
-    const achievementsString = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
+    const xpValue = StorageManager.getUntyped(XP_STORAGE_KEY);
+    const resultsValue = StorageManager.getUntyped(QUIZ_RESULTS_STORAGE_KEY) as QuizResult[] | null;
+    const achievementsValue = StorageManager.getUntyped(ACHIEVEMENTS_STORAGE_KEY) as Achievement[] | null;
 
-    const totalXP = xpString ? parseInt(xpString, 10) : 0;
-    const results: QuizResult[] = resultsString ? JSON.parse(resultsString) : [];
-    const achievements: Achievement[] = achievementsString ? JSON.parse(achievementsString) : [];
+    const totalXP = xpValue ? (typeof xpValue === 'string' ? parseInt(xpValue, 10) : Number(xpValue)) : 0;
+    const results: QuizResult[] = resultsValue && Array.isArray(resultsValue) ? resultsValue : [];
+    const achievements: Achievement[] = achievementsValue && Array.isArray(achievementsValue) ? achievementsValue : [];
 
     const levelInfo = calculateLevel(totalXP);
     const streakDays = calculateStreak(results);
@@ -218,9 +219,10 @@ export const getUserGamificationProfile = (): UserGamificationState => {
  * Award XP for a session
  */
 export const awardXP = (amount: number): UserGamificationState => {
-    const currentXP = parseInt(localStorage.getItem(XP_STORAGE_KEY) || '0', 10);
+    const xpValue = StorageManager.getUntyped(XP_STORAGE_KEY);
+    const currentXP = xpValue ? (typeof xpValue === 'string' ? parseInt(xpValue, 10) : Number(xpValue)) : 0;
     const newXP = currentXP + amount;
-    localStorage.setItem(XP_STORAGE_KEY, newXP.toString());
+    StorageManager.setUntyped(XP_STORAGE_KEY, newXP.toString());
 
     return getUserGamificationProfile();
 };
@@ -248,7 +250,7 @@ export const processSessionGamification = (
 
     if (newAchievements.length > 0) {
         const allAchievements = [...currentState.achievements, ...newAchievements];
-        localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(allAchievements));
+        StorageManager.setUntyped(ACHIEVEMENTS_STORAGE_KEY, allAchievements);
         currentState.achievements = allAchievements;
     }
 

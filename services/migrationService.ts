@@ -24,6 +24,7 @@
 
 import { supabase } from './supabaseClient';
 import type { MigrationSummary } from '../types';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 // ============================================================================
 // MIGRATION STATUS
@@ -88,10 +89,11 @@ export const markMigrationCompleted = async (authUserId: string): Promise<boolea
  */
 export const getOldUserId = (): string | null => {
   try {
-    const storedUserId = localStorage.getItem('userId');
+    const storedUserId = StorageManager.getUntyped('userId');
     if (storedUserId) {
       // Remove quotes if present
-      return storedUserId.replace(/^"|"$/g, '');
+      const userIdStr = String(storedUserId);
+      return userIdStr.replace(/^"|"$/g, '');
     }
     return null;
   } catch (err) {
@@ -113,12 +115,12 @@ const migrateInsights = async (
 ): Promise<number> => {
   try {
     // Get insights from localStorage
-    const storedInsights = localStorage.getItem('aura-insights');
+    const storedInsights = StorageManager.getUntyped('aura-insights');
     if (!storedInsights) {
       return 0;
     }
 
-    const insights = JSON.parse(storedInsights);
+    const insights = Array.isArray(storedInsights) ? storedInsights : [];
     if (!Array.isArray(insights) || insights.length === 0) {
       return 0;
     }
@@ -162,12 +164,12 @@ const migrateGuidance = async (
 ): Promise<number> => {
   try {
     // Get guidance cache from localStorage
-    const storedGuidance = localStorage.getItem('aura-guidance-cache');
+    const storedGuidance = StorageManager.getUntyped('aura-guidance-cache');
     if (!storedGuidance) {
       return 0;
     }
 
-    const guidanceCache = JSON.parse(storedGuidance);
+    const guidanceCache = Array.isArray(storedGuidance) ? storedGuidance : [];
     if (!Array.isArray(guidanceCache) || guidanceCache.length === 0) {
       return 0;
     }
@@ -208,11 +210,12 @@ const migrateGuidance = async (
 const migratePreferences = async (newAuthUserId: string): Promise<number> => {
   try {
     // Get practice stack from localStorage
-    const storedStack = localStorage.getItem('aura-stack');
-    const practiceStack = storedStack ? JSON.parse(storedStack) : [];
+    const storedStack = StorageManager.getUntyped('aura-stack');
+    const practiceStack = storedStack ? (storedStack as any[]) : [];
 
     // Get other preferences
-    const theme = localStorage.getItem('aura-theme') || 'auto';
+    const themeValue = StorageManager.getUntyped('aura-theme');
+    const theme = themeValue ? String(themeValue) : 'auto';
 
     // Update user_profiles with preferences
     const { error } = await (supabase as any)
