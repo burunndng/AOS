@@ -289,15 +289,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       predictiveAlerts,
     };
 
-    // Add confidence caveat if overconfidence detected
-    let cautions = [...(parsed.cautions || [])];
-    if (validationResult.mismatchType === 'overconfident' && validationResult.suggestion) {
-      cautions.push(validationResult.suggestion);
-    }
-
-    // Module 2: Enhance with practice sequencing (only if validation passed)
-    if (validationResult.isValid !== false) {
-      const sequenced = enhanceRecommendationsWithSequencing(
+    // Module 2: Enhance with practice sequencing
+    if (validatedRecommendations.isValid) {
+      recommendations = enhanceRecommendationsWithSequencing(
         { ...parsed, recommendations },
         context
       );
