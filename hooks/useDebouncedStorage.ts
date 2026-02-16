@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { StorageManager } from '../src/lib/storageManager';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 /**
  * Debounced localStorage hook
