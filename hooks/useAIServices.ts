@@ -133,6 +133,10 @@ export function useAIServices(
 
       );
 
+      // DEBUG: Log extracted sessions
+      console.log('[useAIServices] Wizard sessions extracted:', context.wizardSessions.length);
+      console.log('[useAIServices] Session types:', context.wizardSessions.map(s => s.type).join(', '));
+
       const guidance = await getIntelligentGuidance(userId, context, userProfile); // Pass userId
 
       setIntelligentGuidance(guidance);

@@ -154,9 +154,12 @@ export async function getIntelligentGuidance(
   // Check cache first
   const cached = await getCachedGuidance(userId, context);
   if (cached) {
-    console.log('[IntelligenceHub] Returning cached guidance');
+    console.log('[IntelligenceHub] Returning CACHED guidance');
+    console.log('[IntelligenceHub] Cache check - recommendations:', JSON.stringify(cached.recommendations).substring(0, 500));
+    console.log('[IntelligenceHub] Cache check - crossModalPatterns:', JSON.stringify(cached.crossModalPatterns).substring(0, 500));
     return cached;
   }
+  console.log('[IntelligenceHub] No cache found - generating fresh guidance');
 
   // Create new request promise
   const requestPromise = generateGuidanceInternal(userId, context, userProfile);
@@ -250,6 +253,12 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
   const systemPrompt = buildSystemPrompt(dataConfidence);
 
   const userPrompt = buildUserPrompt(context, userProfile, recurringThemes, crossPracticeConnections, contradictions, crossModalPatterns);
+
+  // DEBUG: Log what data is being sent to AI
+  console.log('[IntelligenceHub DEBUG] Wizard sessions count:', context.wizardSessions.length);
+  console.log('[IntelligenceHub DEBUG] Sessions:', JSON.stringify(context.wizardSessions.slice(0, 3), null, 2));
+  console.log('[IntelligenceHub DEBUG] User prompt preview:', userPrompt.substring(0, 1000));
+
   const predictiveAlertsPromise = generatePredictiveAlerts(context);
 
   try {
