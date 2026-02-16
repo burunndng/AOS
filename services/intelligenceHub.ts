@@ -19,7 +19,8 @@ import { summarizeWizardSessionsForAI } from '../utils/sessionSummarizer';
 import { hashContext, type UserProfile } from '../utils/contextAggregator';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
 import { buildToneInstructions } from './tonalShifter';
-import { calculateConfidenceFromDataVolume } from './confidenceValidator';
+import { calculateConfidenceFromDataVolume, validateConfidence } from './confidenceValidator';
+import { detectCrossModalPatterns } from './crossModalAnalyzer';
 import { StorageManager } from '../.claude/lib/storageManager';
 import {
   analyzeTrajectoriesForRisk,
@@ -222,9 +223,23 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     contradictions = [];
   }
 
+  // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
+  let crossModalPatterns: string[] = [];
+  try {
+    crossModalPatterns = detectCrossModalPatterns(context.wizardSessions || [])
+      .map(p => p.description)
+      .slice(0, 5); // Limit to top 5 for token efficiency
+    if (crossModalPatterns.length > 0) {
+      console.log('[IntelligenceHub] Cross-modal patterns detected:', crossModalPatterns.length);
+    }
+  } catch (error) {
+    console.warn('[IntelligenceHub] Cross-modal analysis failed:', error);
+    // Silent fail - continue without cross-modal insights
+  }
+
   const systemPrompt = buildSystemPrompt(dataConfidence);
 
-  const userPrompt = buildUserPrompt(context, userProfile, recurringThemes, crossPracticeConnections, contradictions);
+  const userPrompt = buildUserPrompt(context, userProfile, recurringThemes, crossPracticeConnections, contradictions, crossModalPatterns);
   const predictiveAlertsPromise = generatePredictiveAlerts(context);
 
   try {
@@ -251,12 +266,30 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     const parsed = parseGuidanceResponse(response.text);
     const predictiveAlerts = await predictiveAlertsPromise;
 
+    // Module 3: Validate confidence claims against data volume
+    const validatedRecommendations = validateConfidence(
+      JSON.stringify(parsed),
+      dataConfidence,
+      context.integratedInsights.length
+    );
+
+    // Build recommendations object
+    let recommendations = {
+      ...parsed.recommendations,
+      predictiveAlerts,
+    };
+
+    // Module 2: Enhance with practice sequencing
+    if (validatedRecommendations.isValid) {
+      recommendations = enhanceRecommendationsWithSequencing(
+        { ...parsed, recommendations },
+        context
+      ).recommendations;
+    }
+
     return {
       ...parsed,
-      recommendations: {
-        ...parsed.recommendations,
-        predictiveAlerts,
-      },
+      recommendations,
       generatedAt: new Date().toISOString(),
     };
   } catch (error) {
@@ -473,7 +506,8 @@ function buildUserPrompt(
   userProfile?: UserProfile,
   recurringThemes: string[] = [],
   crossPracticeConnections: string[] = [],
-  contradictions: string[] = []
+  contradictions: string[] = [],
+  crossModalPatterns: string[] = []
 ): string {
   const parts: string[] = [];
 
@@ -570,9 +604,19 @@ function buildUserPrompt(
     parts.push('');
   }
 
+  // Module 1: Add cross-modal patterns to prompt
+  if (crossModalPatterns && crossModalPatterns.length > 0) {
+    parts.push('### Cross-Modal Patterns (Shadow ↔ Body/Mind/Spirit):');
+    for (const pattern of crossModalPatterns) {
+      parts.push(`- ${pattern}`);
+    }
+    parts.push('');
+  }
+
   if ((!recurringThemes || recurringThemes.length === 0) &&
       (!crossPracticeConnections || crossPracticeConnections.length === 0) &&
-      (!contradictions || contradictions.length === 0)) {
+      (!contradictions || contradictions.length === 0) &&
+      (!crossModalPatterns || crossModalPatterns.length === 0)) {
     parts.push('Insufficient data for pattern analysis. Need 2+ insights from different wizard types.');
     parts.push('');
   }
