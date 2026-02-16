@@ -15,11 +15,11 @@ export const DBTPrivacy = {
       const raw = StorageManager.getUntyped(key);
       if (!raw) return null;
       const wrapped = raw as any;
-      if (wrapped.expiresAt && Date.now() > wrapped.expiresAt) {
+      if (wrapped && typeof wrapped === 'object' && 'expiresAt' in wrapped && Date.now() > wrapped.expiresAt) {
         StorageManager.delete(key);
         return null;
       }
-      return wrapped.data as T;
+      return wrapped?.data as T;
     } catch {
       return null;
     }

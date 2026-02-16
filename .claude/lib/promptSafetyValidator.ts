@@ -119,7 +119,7 @@ export function logGlitchEncounter(encounter: GlitchEncounter): void {
     // Get existing encounters
     const storageKey = 'aura-glitch-research-encounters';
     const raw = StorageManager.getUntyped(storageKey) as GlitchEncounter[] | null;
-    const encounters: GlitchEncounter[] = raw ? (Array.isArray(raw) ? raw : []) : [];
+    const encounters: GlitchEncounter[] = Array.isArray(raw) ? raw : [];
 
     // Add new encounter (keep last 100)
     encounters.push(encounter);
@@ -142,7 +142,7 @@ export function getGlitchEncounters(): GlitchEncounter[] {
   try {
     const storageKey = 'aura-glitch-research-encounters';
     const raw = StorageManager.getUntyped(storageKey) as GlitchEncounter[] | null;
-    return raw ? (Array.isArray(raw) ? raw : []) : [];
+    return Array.isArray(raw) ? raw : [];
   } catch (e) {
     console.warn('Could not retrieve glitch encounters:', e);
     return [];
