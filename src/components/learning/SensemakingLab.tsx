@@ -2,6 +2,7 @@ import React, { useState, Suspense, lazy } from 'react';
 import { BarChart3, Zap } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
+import AethonBloomIcon from '../../../components/visualizations/SacredGeometryIcons/AethonBloomIcon';
 
 // Lazy load heavy components
 const FrameworkEncyclopedia = lazy(() => import('./FrameworkEncyclopedia'));
@@ -112,8 +113,23 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
             borderRadius: 24,
             border: '1px solid rgba(64, 64, 64, 0.3)',
             boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
+          {/* AethonBloom - decorative background element */}
+          <div style={{
+            position: 'absolute',
+            right: '-60px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            opacity: 0.06,
+            pointerEvents: 'none',
+          }}>
+            <AethonBloomIcon size={280} color="#a855f7" />
+          </div>
+
+          <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.md }}>
             <div
               style={{
@@ -207,6 +223,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
               );
             })}
           </div>
+          </div>{/* End z-index wrapper */}
         </div>
 
         {/* Tab Content */}
