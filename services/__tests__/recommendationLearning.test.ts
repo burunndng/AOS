@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import {
   recordRecommendationFeedback,
   getAllFeedback,
@@ -19,7 +20,7 @@ import {
 describe('Recommendation Learning Service', () => {
   beforeEach(() => {
     clearAllFeedback();
-    localStorage.clear();
+    StorageManager.clearAll();
   });
 
   afterEach(() => {

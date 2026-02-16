@@ -4,6 +4,7 @@ import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbu
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 interface ImmunityToChangeWizardProps {
   onClose: () => void;

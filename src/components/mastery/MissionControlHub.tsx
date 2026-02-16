@@ -19,6 +19,7 @@ import {
 import { ILPGraphCategory, DifficultyLevel, QuizResult, QuizQuestion } from '../../../types';
 import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions, getWeakSpotQuestions } from '../../../data/ilpGraphQuizzes';
 import { getUserGamificationProfile, UserGamificationState } from '../../../.claude/lib/quizGamification';
+import { StorageManager } from '../../../.claude/lib/storageManager';
 import { DailyChallengeCard } from './DailyChallengeCard';
 import { getDailyChallenge } from '../../../.claude/lib/dailyChallenge';
 import { ConceptMasteryGrid } from './ConceptMasteryGrid';
@@ -204,9 +205,8 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   }, [selectedCategory, selectedDifficulty, numQuestions]);
 
   useEffect(() => {
-    const resultsJson = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY);
-    if (resultsJson) {
-      const results: QuizResult[] = JSON.parse(resultsJson);
+    const results = StorageManager.getUntyped(QUIZ_RESULTS_STORAGE_KEY) as QuizResult[] | null;
+    if (results && Array.isArray(results)) {
       setAllResults(results);
       const categories: ILPGraphCategory[] = [
         'core',

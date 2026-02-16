@@ -1,4 +1,5 @@
 import { BioenergeneticsSession } from '../types.ts';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 interface BioenergeneticsStats {
   totalSessions: number;
@@ -32,14 +33,14 @@ export async function saveBioenergeneticsSession(session: BioenergeneticsSession
 
   try {
     // Get existing sessions
-    const existing = localStorage.getItem('bioenergeneticsSessions');
-    const sessions: BioenergeneticsSession[] = existing ? JSON.parse(existing) : [];
+    const existing = StorageManager.getUntyped('bioenergeneticsSessions');
+    const sessions: BioenergeneticsSession[] = existing ? (existing as BioenergeneticsSession[]) : [];
 
     // Add new session
     sessions.push(session);
 
     // Save back to localStorage
-    localStorage.setItem('bioenergeneticsSessions', JSON.stringify(sessions));
+    StorageManager.setUntyped('bioenergeneticsSessions', sessions);
 
     console.log('Bioenergetics session saved:', session.id);
   } catch (error) {
@@ -57,10 +58,10 @@ export function getBioenergeneticsSessionsByUser(userId: string): Bioenergenetic
   }
 
   try {
-    const existing = localStorage.getItem('bioenergeneticsSessions');
+    const existing = StorageManager.getUntyped('bioenergeneticsSessions');
     if (!existing) return [];
 
-    const sessions: BioenergeneticsSession[] = JSON.parse(existing);
+    const sessions: BioenergeneticsSession[] = existing as BioenergeneticsSession[];
     return sessions.filter((s) => s.userId === userId);
   } catch (error) {
     console.error('Failed to get bioenergetics sessions:', error);
@@ -77,10 +78,10 @@ export function getAllBioenergeneticsSessions(): BioenergeneticsSession[] {
   }
 
   try {
-    const existing = localStorage.getItem('bioenergeneticsSessions');
+    const existing = StorageManager.getUntyped('bioenergeneticsSessions');
     if (!existing) return [];
 
-    return JSON.parse(existing);
+    return existing as BioenergeneticsSession[];
   } catch (error) {
     console.error('Failed to get bioenergetics sessions:', error);
     return [];
@@ -96,10 +97,10 @@ export function getBioenergeneticsSessionById(id: string): BioenergeneticsSessio
   }
 
   try {
-    const existing = localStorage.getItem('bioenergeneticsSessions');
+    const existing = StorageManager.getUntyped('bioenergeneticsSessions');
     if (!existing) return null;
 
-    const sessions: BioenergeneticsSession[] = JSON.parse(existing);
+    const sessions: BioenergeneticsSession[] = existing as BioenergeneticsSession[];
     return sessions.find((s) => s.id === id) || null;
   } catch (error) {
     console.error('Failed to get bioenergetics session:', error);
@@ -117,13 +118,13 @@ export function deleteBioenergeneticsSession(id: string): void {
   }
 
   try {
-    const existing = localStorage.getItem('bioenergeneticsSessions');
+    const existing = StorageManager.getUntyped('bioenergeneticsSessions');
     if (!existing) return;
 
-    const sessions: BioenergeneticsSession[] = JSON.parse(existing);
+    const sessions: BioenergeneticsSession[] = existing as BioenergeneticsSession[];
     const filtered = sessions.filter((s) => s.id !== id);
 
-    localStorage.setItem('bioenergeneticsSessions', JSON.stringify(filtered));
+    StorageManager.setUntyped('bioenergeneticsSessions', filtered);
     console.log('Bioenergetics session deleted:', id);
   } catch (error) {
     console.error('Failed to delete bioenergetics session:', error);

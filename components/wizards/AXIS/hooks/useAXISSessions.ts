@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { AXISSession, AXISActivityType } from '../../../../types';
+import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 
 const STORAGE_KEY = 'aura-AXIS-sessions';
 
@@ -20,10 +21,10 @@ export function useAXISSessions() {
 
   // Load from localStorage
   useEffect(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = StorageManager.getUntyped(STORAGE_KEY);
     if (raw) {
       try {
-        const data = JSON.parse(raw) as AXISSession[];
+        const data = raw as AXISSession[];
         setSessions(data);
       } catch (e) {
         console.error('[AXIS] Failed to parse sessions:', e);
@@ -35,7 +36,7 @@ export function useAXISSessions() {
   // Persist to localStorage
   const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSessions));
+      StorageManager.setUntyped(STORAGE_KEY, updatedSessions);
     } catch (e) {
       console.error('[AXIS] Failed to save sessions:', e);
     }
