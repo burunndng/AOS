@@ -17,12 +17,13 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
+import SafetyBanner from '../shared/SafetyBanner';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
-import type { IntegratedInsight } from '../../types';
+import type { IntegratedInsight, CrisisLevel } from '../../types';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -293,7 +294,7 @@ export default function MoralReasoningWizard({
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [savedInsight, setSavedInsight] = useState<IntegratedInsight | null>(null);
-  const [crisisWarning, setCrisisWarning] = useState<string | null>(null);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   const step = draft.step;
   const TOTAL_STEPS = 5;
@@ -349,12 +350,8 @@ export default function MoralReasoningWizard({
     setError(null);
 
     // Crisis check on user reasoning
-    const crisisLevel = detectCrisisLevel(draft.reasoning);
-    if (crisisLevel === 'high') {
-      setCrisisWarning(
-        'We noticed some distressing content in your response. If you are in crisis, please reach out to a mental health professional or a crisis line (e.g. 988 Suicide & Crisis Lifeline in the US).',
-      );
-    }
+    const detectedCrisisLevel = detectCrisisLevel(draft.reasoning);
+    setCrisisLevel(detectedCrisisLevel);
 
     setIsLoading(true);
     try {
@@ -599,10 +596,8 @@ export default function MoralReasoningWizard({
           hint="Write freely. Depth of reasoning matters more than length."
         />
 
-        {crisisWarning && (
-          <div className="bg-rose-950/40 border border-rose-700 rounded-lg p-3 text-xs text-rose-300">
-            {crisisWarning}
-          </div>
+        {crisisLevel !== 'none' && (
+          <SafetyBanner crisisLevel={crisisLevel} />
         )}
       </div>
     );
