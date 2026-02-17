@@ -203,7 +203,7 @@ export default function ImmunityToChangeWizard({
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
 
   // Draft save/resume
-  const [, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
+  const [draft, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
     'aura-immunity-draft',
     {}
   );
