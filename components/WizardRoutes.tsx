@@ -38,6 +38,8 @@ const TreeOfLifeWrapper = lazy(() => import('./wizards/TreeOfLifeWrapper.tsx'));
 const AdvaitaMasterCoach = lazy(() => import('./wizards/AdvaitaMasterCoach.tsx'));
 const DBTCoachWizard = lazy(() => import('./wizards/DBTCoachWizard.tsx'));
 const TherapyStyleWizard = lazy(() => import('./wizards/TherapyStyleWizard.tsx'));
+const MoralReasoningWizard = lazy(() => import('./wizards/MoralReasoningWizard.tsx'));
+const StatesTrainingWizard = lazy(() => import('./wizards/StatesTrainingWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -454,6 +456,25 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           case 'therapy-style':
             return (
               <TherapyStyleWizard onClose={() => navigateBack()} />
+            );
+          case 'moral-reasoning':
+            return (
+              <MoralReasoningWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+                insightContext={insightContext}
+                markInsightAsAddressed={markInsightAsAddressed}
+              />
+            );
+          case 'states-training':
+            return (
+              <StatesTrainingWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+                insightContext={insightContext}
+                markInsightAsAddressed={markInsightAsAddressed}
+                onSave={handlers.handleSaveStatesTrainingSession}
+              />
             );
           default:
             return null;
