@@ -28,7 +28,6 @@ import { StorageManager } from '../../.claude/lib/storageManager';
 import { ModuleBalance, PracticeDesign, WizardInsight } from '../../services/ai/wizardSchemas';
 import { moduleBalanceSchema, practiceDesignSchema, wizardInsightSchema } from '../../services/ai/wizardSchemas';
 import type { IntegratedInsight } from '../../types';
-import { PRACTICES_DATA, WIZARD_METADATA } from '../../constants';
 import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
 
 // ============================================================================
@@ -158,10 +157,17 @@ async function generatePracticeDesign(
   adherenceHistory?: AdherenceReview
 ): Promise<PracticeDesign> {
   // Build wizard list from constants
-  const wizardList = WIZARD_METADATA
-    .filter(w => !w.hidden)
-    .map(w => `${w.type} (${w.module})`)
-    .join(', ');
+  const wizardList = [
+    'subject-object (mind)', 'polarity-mapper (mind)', 'kegan-assessment (mind)',
+    'perspective-shifter (mind)', 'adaptive-cycle (mind)', 'bias-detective (mind)',
+    'decision (mind)', 'schema-detective (mind)', 'immunity-to-change (mind)',
+    'moral-reasoning (mind)', 'ifs (shadow)', 'big-mind (shadow)',
+    'shadow-journaling (shadow)', 'three-two-one (shadow)', 'memory-reconsolidation (shadow)',
+    'golden-shadow (shadow)', 'attachment-practice (shadow)', 'bioenergetics (body)',
+    'integral-body-architect (body)', 'dynamic-workout-architect (body)',
+    'somatic-generator (body)', 'meditation (body)', 'interoception (body)',
+    'role-alignment (spirit)', 'states-training (spirit)', 'contemplative-inquiry (spirit)',
+  ].join(', ');
 
   const prompt = `You are an integral practice designer. Create a 7-day practice plan that balances Body, Mind, Shadow, and Spirit.
 
