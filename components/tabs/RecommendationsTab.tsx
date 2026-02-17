@@ -10,7 +10,7 @@ import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplemen
 import TransparencyButton from '../shared/TransparencyButton.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
-import AethonGatewayIcon from '../visualizations/SacredGeometryIcons/AethonGatewayIcon';
+import PsychopompLanternIcon from '../visualizations/SacredGeometryIcons/PsychopompLanternIcon';
 import StyledIconBox from '../shared/StyledIconBox';
 
 interface RecommendationsTabProps {
@@ -109,7 +109,7 @@ export default function RecommendationsTab({
       {/* Intelligent Guidance Section - Primary Feature */}
       <section className="relative bg-gradient-to-br from-purple-900/30 to-blue-900/30 border border-purple-500/50 rounded-lg p-6 shadow-xl overflow-hidden">
         {/* Background icon - Aethon Gateway */}
-        <AethonGatewayIcon className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 text-purple-400/10 pointer-events-none" size={400} />
+        <PsychopompLanternIcon className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 text-purple-400/10 pointer-events-none" size={400} />
 
         <div className="relative z-10">
         <div className="flex items-center justify-between mb-4">
