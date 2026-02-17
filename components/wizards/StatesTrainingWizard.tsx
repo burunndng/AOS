@@ -779,10 +779,13 @@ export default function StatesTrainingWizard({
       isLoading={isLoading}
       showBackButton={step > 1}
       nextButtonText={hideNextOnStep3 ? '' : nextButtonLabels[step]}
-      onClose={onClose}
+      onClose={() => {
+        clearDraft();
+        onClose();
+      }}
       onBack={goBack}
       onNext={hideNextOnStep3 ? () => {} : goNext}
-      accentColor="cyan"
+      accentColor="teal"
       leftFooterSlot={
         step > 1 && step < 5 ? (
           <button
