@@ -29,6 +29,7 @@ import { ModuleBalance, PracticeDesign, WizardInsight } from '../../services/ai/
 import { moduleBalanceSchema, practiceDesignSchema, wizardInsightSchema } from '../../services/ai/wizardSchemas';
 import type { IntegratedInsight } from '../../types';
 import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
+import { practices } from '../../constants';
 
 // ============================================================================
 // localStorage keys
@@ -233,11 +234,12 @@ ${session.generatedPlan?.challengeToUser ? `- Challenge: ${session.generatedPlan
     sessionReport,
     sessionSummary,
     userId: userId,
-    availablePractices: PRACTICES_DATA.body
-      .concat(PRACTICES_DATA.mind)
-      .concat(PRACTICES_DATA.shadow)
-      .concat(PRACTICES_DATA.spirit)
-      .map(p => ({ id: p.id, name: p.name, category: p.category })),
+    availablePractices: [
+      ...(practices.body ?? []),
+      ...(practices.mind ?? []),
+      ...(practices.shadow ?? []),
+      ...(practices.spirit ?? []),
+    ].map(p => ({ id: p.id, name: p.name, category: (p as { category?: string }).category })),
   });
 }
 
