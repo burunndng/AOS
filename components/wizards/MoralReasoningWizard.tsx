@@ -24,6 +24,7 @@ import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import type { IntegratedInsight, CrisisLevel } from '../../types';
+import { AlgorithmIcon } from '../visualizations/SacredGeometryIcons';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -472,6 +473,9 @@ export default function MoralReasoningWizard({
   // ---------------------------------------------------------------------------
   const renderStep1 = () => (
     <div className="space-y-6">
+      <div className="flex justify-center mb-4">
+        <AlgorithmIcon className="w-16 h-16 text-amber-400" />
+      </div>
       <div className="space-y-1">
         <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
           Set Your Context

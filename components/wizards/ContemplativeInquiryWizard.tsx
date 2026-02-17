@@ -12,6 +12,7 @@ import PhenomenologicalReportInput, {
 import { callGrokThenAIJson } from '../../services/aiService';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IntegratedInsight } from '../../types';
+import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -626,6 +627,9 @@ function ContemplativeInquiryWizardInner({
   // -------------------------------------------------------------------------
   const renderStep0 = () => (
     <div className="space-y-4 sm:space-y-6">
+      <div className="flex justify-center mb-4">
+        <InquiryVortexIcon className="w-16 h-16 text-teal-400" />
+      </div>
       <div>
         <h2 className="text-base sm:text-xl font-serif font-bold text-teal-300 mb-1 sm:mb-2">
           Presenting Concern
