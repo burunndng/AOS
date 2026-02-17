@@ -12,6 +12,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { SenseMandalaIcon } from '../visualizations/SacredGeometryIcons';
 
 // ---------------------------------------------------------------------------
 // Zod schemas
@@ -781,6 +782,9 @@ const StepExerciseGeneration: React.FC<StepExerciseGenerationProps> = ({
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-center mb-4">
+        <SenseMandalaIcon className="w-16 h-16 text-emerald-400" />
+      </div>
       <div className="text-center">
         <h3 className="text-xl sm:text-2xl font-serif text-emerald-300 mb-1">
           Your Exercise Is Ready
