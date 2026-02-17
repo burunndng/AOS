@@ -1,8 +1,0 @@
-{
-  "active": true,
-  "started_at": "2026-02-17T14:04:30.523Z",
-  "original_prompt": "continue in ecomode /ecomode , avoid wasting tokens where possible",
-  "session_id": "d3b68436-2993-452b-8338-e3f3ea9bdd93",
-  "reinforcement_count": 50,
-  "last_checked_at": "2026-02-17T14:21:37.122Z"
-}
