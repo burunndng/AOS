@@ -779,17 +779,14 @@ export default function StatesTrainingWizard({
       isLoading={isLoading}
       showBackButton={step > 1}
       nextButtonText={hideNextOnStep3 ? '' : nextButtonLabels[step]}
-      onClose={() => {
-        clearDraft();
-        onClose();
-      }}
+      onClose={onClose}
       onBack={goBack}
       onNext={hideNextOnStep3 ? () => {} : goNext}
       accentColor="cyan"
       leftFooterSlot={
         step > 1 && step < 5 ? (
           <button
-            onClick={() => { clearDraft(); onClose(); }}
+            onClick={onClose}
             className="text-xs text-slate-500 hover:text-slate-300 transition-colors px-2 py-1"
           >
             Save Draft & Close

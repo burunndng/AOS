@@ -465,6 +465,36 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </section>
 
+        {/* Contemplative Practices */}
+        <SectionDivider />
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">Contemplative Practices</h2>
+            <p className="text-sm text-slate-300">Guided tools for states work, inquiry, and ultimate questions</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <SpiritToolCard
+              icon={React.createElement(getIconComponent('AscensionFlame') || getIconComponent('AetherBreath') || 'div', { size: 28, className: 'text-amber-400' })}
+              title="States Training"
+              description="Access and stabilize altered states of consciousness through structured practice sequences."
+              onStart={() => setActiveWizard('states-training')}
+            />
+            <SpiritToolCard
+              icon={React.createElement(getIconComponent('InquiryVortex') || getIconComponent('ApophaticFrame') || 'div', { size: 28, className: 'text-amber-400' })}
+              title="Contemplative Inquiry"
+              description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
+              onStart={() => setActiveWizard('contemplative-inquiry')}
+            />
+            <SpiritToolCard
+              icon={React.createElement(getIconComponent('AstralCompass') || getIconComponent('CelestialRose') || 'div', { size: 28, className: 'text-amber-400' })}
+              title="Ultimate Concern"
+              description="Clarify what you're ultimately committed to and willing to sacrifice for."
+              onStart={() => setActiveWizard('ultimate-concern')}
+            />
+          </div>
+        </section>
+
         {/* Coming Soon Section */}
         <SectionDivider />
 

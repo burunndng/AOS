@@ -1163,10 +1163,7 @@ export default function AttachmentPracticeWizard({
       leftFooterSlot={
         step > 1 && step < totalSteps ? (
           <button
-            onClick={() => {
-              localStorage.removeItem(DRAFT_KEY);
-              onClose();
-            }}
+            onClick={onClose}
             className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
           >
             Save Draft & Exit
