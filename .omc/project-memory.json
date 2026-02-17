@@ -399,20 +399,20 @@
   "hotPaths": [
     {
       "path": "types.ts",
-      "accessCount": 81,
-      "lastAccessed": 1771352929500,
+      "accessCount": 82,
+      "lastAccessed": 1771354042426,
       "type": "directory"
+    },
+    {
+      "path": "constants.ts",
+      "accessCount": 49,
+      "lastAccessed": 1771354033896,
+      "type": "file"
     },
     {
       "path": "components/wizards/ImmunityToChangeWizard.tsx",
       "accessCount": 34,
       "lastAccessed": 1771352072541,
-      "type": "file"
-    },
-    {
-      "path": "constants.ts",
-      "accessCount": 30,
-      "lastAccessed": 1771353022570,
       "type": "file"
     },
     {
@@ -422,16 +422,16 @@
       "type": "file"
     },
     {
+      "path": "",
+      "accessCount": 23,
+      "lastAccessed": 1771353832635,
+      "type": "directory"
+    },
+    {
       "path": "services/ai/aiCore.ts",
       "accessCount": 22,
       "lastAccessed": 1771352315067,
       "type": "file"
-    },
-    {
-      "path": "",
-      "accessCount": 22,
-      "lastAccessed": 1771352728439,
-      "type": "directory"
     },
     {
       "path": "contexts/InsightsContext.tsx",
@@ -441,8 +441,8 @@
     },
     {
       "path": "components/WizardRoutes.tsx",
-      "accessCount": 16,
-      "lastAccessed": 1771352735877,
+      "accessCount": 17,
+      "lastAccessed": 1771353809751,
       "type": "directory"
     },
     {
@@ -465,8 +465,8 @@
     },
     {
       "path": "services/aiService.ts",
-      "accessCount": 12,
-      "lastAccessed": 1771352736266,
+      "accessCount": 13,
+      "lastAccessed": 1771353810231,
       "type": "directory"
     },
     {
@@ -530,6 +530,12 @@
       "type": "file"
     },
     {
+      "path": "components/tabs/MindToolsTab.tsx",
+      "accessCount": 4,
+      "lastAccessed": 1771354047493,
+      "type": "file"
+    },
+    {
       "path": "services",
       "accessCount": 3,
       "lastAccessed": 1771335643446,
@@ -566,15 +572,21 @@
       "type": "directory"
     },
     {
-      "path": "CLAUDE.md",
-      "accessCount": 1,
-      "lastAccessed": 1771334454306,
+      "path": "components/tabs/ToolGuideTab.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771353858341,
       "type": "file"
     },
     {
-      "path": "components/tabs/ToolGuideTab.tsx",
+      "path": "data/toolsData.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771353875125,
+      "type": "directory"
+    },
+    {
+      "path": "CLAUDE.md",
       "accessCount": 1,
-      "lastAccessed": 1771334573688,
+      "lastAccessed": 1771334454306,
       "type": "file"
     },
     {
@@ -644,12 +656,6 @@
       "type": "file"
     },
     {
-      "path": "components/tabs/MindToolsTab.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1771335473193,
-      "type": "file"
-    },
-    {
       "path": "services/insightDatabaseService.ts",
       "accessCount": 1,
       "lastAccessed": 1771335639791,
@@ -666,12 +672,6 @@
       "accessCount": 1,
       "lastAccessed": 1771335652745,
       "type": "file"
-    },
-    {
-      "path": "data/toolsData.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771335656133,
-      "type": "directory"
     },
     {
       "path": "hooks/useStorage.ts",
