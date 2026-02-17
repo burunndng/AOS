@@ -241,231 +241,72 @@ export type ShadowExercisePhase = 'discovery' | 'excavation' | 'dialogue' | 'int
 
 export type ShadowExerciseFieldType = 'text' | 'textarea' | 'scale' | 'list';
 
-export interface ShadowExerciseField {
-  id: string;
-  label: string;
-  type: ShadowExerciseFieldType;
-  placeholder?: string;
-  required?: boolean;
-  description?: string;
-  maxLength?: number;
-  scaleMin?: number;
-  scaleMax?: number;
-  scaleLabels?: { min: string; max: string };
-}
-
-export type ShadowExerciseUiType = 'table' | 'qna' | 'letter' | 'formula';
-
-export interface ShadowExerciseTemplate {
+export interface ShadowExerciseDefinition {
   id: ShadowExerciseId;
-  name: string;
-  phase: ShadowExercisePhase;
-  shortDescription: string;
-  longInstructions: string;
-  uiType: ShadowExerciseUiType;
-  fields: ShadowExerciseField[];
-  estimatedTime: string;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-}
-
-export interface ShadowSessionResult {
-  id: string;
-  exerciseId: ShadowExerciseId;
-  exerciseName: string;
-  exercisePhase: ShadowExercisePhase;
-  createdAt: string;
-  userEntry: Record<string, string | number>;
-  normalizedEntry: string;
-  guideReflection: string;
-  crisisLevel: CrisisLevel;
-  wordToCarry?: string;
-  selfCompassionStatement?: string;
-  linkedInsightId?: string;
-}
-
-export interface ThreeTwoOneSession {
-  id: string;
-  date: string;
-  trigger: string;
-  triggerDescription: string; // Legacy: kept for backward compatibility
-  dialogue: string; // Legacy: kept for backward compatibility
-  embodiment: string; // Legacy: kept for backward compatibility
-  integration: string; // Legacy: kept for backward compatibility
-  aiSummary?: string;
-  linkedInsightId?: string;
-
-  // Structured fields
-  faceItAnalysis?: FaceItAnalysis;
-  dialogueTranscript?: DialogueEntry[];
-  embodimentAnalysis?: EmbodimentAnalysis;
-  integrationPlan?: IntegrationPlan;
-
-  // Elevation fields
-  triggerSituation?: string; // Expanded situation description
-  triggerReminder?: string; // "Who does this remind you of?"
-  shadowGift?: string; // AI-generated one-line crystallization
-  watchFor?: string; // AI-generated re-emergence warning
-  dialogueDepth?: number; // Number of exchanges completed
-  compactMode?: boolean; // Experienced user compact mode
-}
-
-export type WizardPhase = 'IDENTIFY' | 'EXPLORE' | 'DEEPEN' | 'UNBURDEN' | 'INTEGRATE' | 'CLOSING';
-
-export interface IFSDialogueEntry {
-  role: 'user' | 'bot';
-  text: string;
-  phase: WizardPhase;
-}
-
-export interface IFSPart {
-  id: string;
-  name: string;
-  role: string;
-  fears: string;
-  positiveIntent: string;
-  lastSessionDate: string;
-}
-
-export interface IFSSession {
-  id: string;
-  date: string;
-  partId: string;
-  partName: string;
-  transcript: IFSDialogueEntry[];
-  integrationNote: string;
-  currentPhase: WizardPhase;
-  partRole?: string;
-  partFears?: string;
-  partPositiveIntent?: string;
-  summary?: string;
-  aiIndications?: string[];
-  linkedInsightId?: string;
-  identifiedParts?: Array<{ name: string; role?: string }>;
-}
-
-export interface AqalReportData {
-  summary: string;
-  quadrantInsights: {
-    I: string;
-    It: string;
-    We: string;
-    Its: string;
-  };
-  quadrantScores?: {
-    I: number;
-    It: number;
-    We: number;
-    Its: number;
-  };
-  recommendations: string[];
-  generatedAt?: string;
-}
-
-export interface DiscoveryAnswers {
-  alternativesConsidered: string;
-  informationSources: string;
-  timePressure: string;
-  emotionalState: string;
-  influencers: string;
-}
-
-export interface IdentifiedBias {
-  name: string;
-  description?: string;
-  relevance?: string;
-}
-
-export interface BiasScenario {
-  biasName: string;
-  howItInfluenced: string;
-  scenario: string;
-  alternativeDecision: string;
-}
-
-export interface BiasDetectiveSession {
-  id: string;
-  date: string;
-  currentStep: string;
-  decisionText: string;
-  decision?: string; // Alias for sessionSummarizer compatibility
-  reasoning: string;
-  discoveryAnswers: DiscoveryAnswers;
-  identifiedBiases: IdentifiedBias[];
-  alternativeFramings: string[];
-  diagnosis?: string;
-  scenarios?: BiasScenario[];
-  oneThingToRemember: string;
-  nextTimeAction: string;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
-
-export type SubjectObjectStep = 'WELCOME' | 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
-
-export interface SubjectObjectSession {
-  id: string;
-  date: string;
-  currentStep: SubjectObjectStep;
-  pattern: string;
-  truthFeelings: string;
-  subjectToStatement: string;
-  evidenceChecks: { pro?: string; con?: string };
-  origin: string;
-  cost: string;
-  firstObservation: string;
-  dailyTracking: Record<string, string>;
-  reviewInsights: string;
-  integrationShift: string;
-  ongoingPracticePlan: string[];
-  smallExperimentChosen?: string;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
-
-export interface Perspective {
-  type: 'First Person (You)' | 'Second Person (Them)' | 'Third Person (Observer)' | 'Witness (Pure Awareness)';
+  title: string;
   description: string;
-  // FIX: Changed 'llmReflection' to 'reflection' for consistency with how the state is managed and passed to components.
-  reflection?: string;
+  phases: {
+    phase: ShadowExercisePhase;
+    title: string;
+    instruction: string;
+    fields: {
+      fieldId: string;
+      label: string;
+      type: ShadowExerciseFieldType;
+      placeholder?: string;
+      min?: number;
+      max?: number;
+      options?: string[];
+    }[];
+  }[];
 }
 
-export interface PerspectiveShifterSession {
-  id: string;
-  date: string;
-  currentStep: string;
-  stuckSituation: string;
-  perspectives: Perspective[];
-  synthesis: string;
-  realityCheckRefinement: string;
-  dailyTracking: Record<string, { rating: number; note: string }>;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
+export type CrisisDetectionInput = {
+  wizardType: string;
+  sessionData: Record<string, any>;
+  userContext?: {
+    emotionalState?: string;
+    recentTrauma?: boolean;
+    supportSystem?: string;
+  };
+};
 
-// ---------------------------------------------------------------------------
-// Note: Schema Detective / Schema Therapy types are defined later in the file (around line 2116+)
+export type CrisisDetectionResult = {
+  level: CrisisLevel;
+  indicators: string[];
+  recommendations: string[];
+  emergencyResources?: string[];
+};
 
-export type PolarityMapperStep = 'INTRODUCTION' | 'DEFINE_DILEMMA' | 'POLE_A_UPSIDE' | 'POLE_A_DOWNSIDE' | 'POLE_B_UPSIDE' | 'POLE_B_DOWNSIDE' | 'REVIEW' | 'SELF_ASSESSMENT' | 'SYNTHESIS' | 'ACTION_COMMITMENT' | 'COMPLETE';
+// ============================================================================
+// PolarityMap Types
+// ============================================================================
 
-export interface PolaritySynthesis {
-  keyTension: string;
-  oscillationStrategy: string;
-  warningSignsA: string[];
-  warningSignsB: string[];
-  actionSteps: string[];
+export type PolarityMapperStep =
+  | 'select-polarity'
+  | 'define-poles'
+  | 'assess-position'
+  | 'explore-tension'
+  | 'find-synthesis'
+  | 'integrate';
+
+export interface PolarityDefinition {
+  leftPole: string;
+  rightPole: string;
+  tension: string; // Description of the polarity
 }
 
 export interface PolarityMap {
   id: string;
-  date: string;
-  dilemma: string;
-  poleA_name: string;
-  poleA_upside: string;
-  poleA_downside: string;
-  poleB_name: string;
-  poleB_upside: string;
-  poleB_downside: string;
-  synthesis?: PolaritySynthesis;
-  currentPosition?: number;
-  positionDuration?: string;
-  committedActions?: string[];
+  userId: string;
+  polarity: string;
+  leftPole: string;
+  rightPole: string;
+  currentPosition: number; // 0-100 position on the axis
+  tension: string;
+  synthesis?: string; // Integrative insight
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
@@ -521,6 +362,14 @@ export interface IntegratedInsight {
   | 'treeOfLife-malkuth'
   | 'treeOfLife-daat'
   | 'DBT Coach'
+  | 'Golden Shadow'
+  | 'States Training'
+  | 'Attachment Practice'
+  | 'Contemplative Inquiry'
+  | 'Moral Reasoning'
+  | 'Interoception'
+  | 'Ultimate Concern'
+  | 'Practice Designer'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -574,107 +423,67 @@ export interface TreeOfLifeSession {
   id: string;
   sephiraId: string;
   sephiraName: string;
-  date: string;
-  conversationMessages: TreeOfLifeChatMessage[];
-  summarizedHistory?: TreeOfLifeChatMessage; // role: 'summary'
-  messageCount: number;
-  aiSummary?: string;
-  linkedInsightId?: string;
+  userId: string;
+  explorationNotes: string;
+  kabbalisticInsight?: string;
+  practicalApplication?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 /**
- * Individual chat message in Tree of Life coaching
+ * Developmental phase classification based on session history
  */
-export interface TreeOfLifeChatMessage {
-  id: string;
-  role: 'user' | 'assistant' | 'summary';
-  content: string;
-  timestamp: number;
+export type DevelopmentalPhase =
+  | 'early_stabilization' // Just starting, building basic practices
+  | 'integration_deepening' // Comfortable with basics, ready for complexity
+  | 'advanced_synthesis' // Integrating multiple frameworks, cross-modal work
+  | 'mastery_exploration'; // Exploring subtle patterns, advanced practices
+
+/**
+ * User development profile
+ */
+export interface DevelopmentProfile {
+  userId: string;
+  currentPhase: DevelopmentalPhase;
+  sessionsCompleted: number;
+  practicesEngaged: number;
+  readinessForAdvance: number; // 0-1 confidence in moving to next phase
+  areasOfStrength: string[];
+  areasForGrowth: string[];
+  recommendedNextFocus: string[];
+  lastAssessmentDate: Date;
 }
 
 /**
- * Summary of prior insights organized by modality
- * Used to provide AI context about cross-modal patterns
+ * Intelligence Hub cached analysis
  */
-export interface PriorInsightSummary {
-  body: string;      // Summary of body/somatic insights (max 250 chars)
-  mind: string;      // Summary of mind/cognitive insights (max 250 chars)
-  spirit: string;    // Summary of spirit/contemplative insights (max 250 chars)
-  shadow: string;    // Summary of shadow/emotional insights (max 250 chars)
-  crossModalPatterns: string; // AI-detected patterns across modalities (max 500 chars)
-}
-
-/**
- * Insight Tracking - User's personal tracking status for IntegratedInsights
- * Stored in insight_tracking table, allows users to mark insights as addressed/archived
- */
-export interface InsightTracking {
+export interface IntelligentGuidance {
   id: string;
   userId: string;
-  insightId: string;
-  status: 'pending' | 'addressed' | 'archived';
-  createdAt: string;
-  updatedAt: string;
+  analysisDate: Date;
+  expiresAt: Date;
+  overallPattern: string;
+  developmentalInsight: string;
+  nextStepsRecommended: string[];
+  practiceSequence: string[];
+  confidenceScore: number;
+  keyThemes: string[];
+  shadowOpportunities: string[];
+  spiritualContext?: string;
 }
 
-/**
- * Pattern Cluster - group of semantically similar IntegratedInsights
- */
-export interface PatternCluster {
-  id: string;
-  insights: IntegratedInsight[];
-  centroid: number[]; // Average embedding of the cluster
-  similarity_scores: Record<string, number>; // insight id -> similarity score
-  metadata: {
-    theme: string; // Identified theme across insights
-    strength: number; // 0-1, based on average similarity
-    representative_insight_id: string; // Most representative insight
-  };
-}
-
-/**
- * Pattern Family - related clusters grouped by theme
- */
-export interface PatternFamily {
-  id: string;
-  name: string;
-  clusters: PatternCluster[];
-  evolution_history: PatternEvolution[];
-  timestamp: string;
-  metadata: {
-    total_insights: number;
-    primary_theme: string;
-    related_themes: string[];
-    strength: number; // Overall family strength
-  };
-}
-
-/**
- * Pattern Evolution - tracks how patterns change over time
- */
-export interface PatternEvolution {
-  emerged_at: string; // ISO timestamp
-  evolved_at: string; // ISO timestamp
-  strength_trend: 'increasing' | 'stable' | 'decreasing';
-  related_patterns: string[]; // IDs of related pattern families
-  description: string; // How this pattern evolved
-}
-
-export interface SomaticScriptSegment {
-  instruction: string;
-  duration_seconds: number;
-}
-
-export type SomaticPacing = 'slow' | 'moderate' | 'dynamic' | 'fluid';
-export type SafetyLevel = 'strong' | 'moderate' | 'low'; // Added for somatic presets
+// ============================================================================
+// Somatic Practice Types
+// ============================================================================
 
 export type SomaticPracticeType =
-  | 'Breath-Centered'           // Primary: Respiratory techniques
-  | 'Progressive Relaxation'    // Systematic tension-release
-  | 'Gentle Movement'           // Slow somatic exploration
-  | 'Mindful Flow'              // Continuous meditative movement
-  | 'Grounding & Stability'     // Anchoring, proprioceptive
-  | 'Dynamic Activation';       // Energizing, circulation
+  | 'Breath-Centered'
+  | 'Progressive Relaxation'
+  | 'Gentle Movement'
+  | 'Mindful Flow'
+  | 'Grounding & Stability'
+  | 'Dynamic Activation';
 
 export interface PracticeTypeInfo {
   name: SomaticPracticeType;
@@ -682,1430 +491,354 @@ export interface PracticeTypeInfo {
   primaryMechanism: string;
   bestFor: string[];
   evidenceBase: string;
-  contraindications?: string[];
+  contraindications: string[];
   exampleTechniques: string[];
 }
 
-export interface SomaticPracticeSession {
-  id: string;
-  date: string;
-  title: string;
-  intention: string;
-  practiceType: SomaticPracticeType; // Changed from 'style'
-  duration: number; // in minutes
-  focusArea?: string; // e.g., "shoulders and neck", "lower back", "whole body"
-  pacing?: SomaticPacing; // e.g., "slow", "moderate", "dynamic", "fluid"
-  script: SomaticScriptSegment[];
-  safetyNotes?: string[]; // AI-generated safety considerations
-  validationWarnings?: ValidationWarning[]; // Store warnings from content validation
-  // NEW: Somatic findings from practice session
-  somaticFindings?: {
-    bodyLocations?: string[]; // Where sensations were felt (e.g., "chest", "shoulders", "stomach")
-    sensationQualities?: string[]; // Qualities of sensation (e.g., "tight", "heavy", "light", "warm", "cold", "numb")
-    emotionalTone?: string[]; // Associated emotions (e.g., "anxiety", "sadness", "joy")
-    blockTypes?: string[]; // Types of blocks detected (e.g., "tension", "numbness", "constriction", "holding")
-    discoveries?: string[]; // Key discoveries during practice
-  };
-}
-
-// For content validation
-export type WarningType = 'Misleading claim' | 'Overpromising effect' | 'Pseudoscientific language' | 'Medical claim' | 'Overgeneralization' | 'Unverified construct' | 'Safety oversight';
-
-export interface ValidationWarning {
-  type: WarningType;
-  issue: string; // The problematic phrase or concept
-  suggestion: string; // How to rephrase or what to consider
-}
-
-export interface ValidationResult {
-  isValid: boolean;
-  warnings: ValidationWarning[];
-}
+export type GroundingOption = 'feet' | 'hands' | 'full-body' | 'sensory-focus';
 
 export interface SomaticPreset {
   name: string;
   intention: string;
-  practiceType: SomaticPracticeType; // Changed from 'style'
-  duration: number;
-  focusArea?: string;
-  pacing?: SomaticPacing;
+  practiceType: SomaticPracticeType;
+  duration: number; // minutes
+  focusArea: string;
+  pacing: 'slow' | 'moderate' | 'dynamic';
   description: string;
-  evidenceLevel?: SafetyLevel;
-  contraindications?: string[];
-  safetyNotes?: string[];
+  evidenceLevel: 'strong' | 'moderate' | 'emerging';
+  contraindications: string[];
+  safetyNotes: string[];
   citations?: string[];
 }
 
-// Kegan Developmental Stage Assessment Types
-export type KeganStage = 'Socialized Mind' | 'Socialized/Self-Authoring Transition' | 'Self-Authoring Mind' | 'Self-Authoring/Self-Transforming Transition' | 'Self-Transforming Mind';
-
-export type KeganDomain = 'Relationships' | 'Work & Purpose' | 'Values & Beliefs' | 'Conflict & Feedback' | 'Identity & Self';
-
-export interface KeganPrompt {
-  id: string;
-  domain: KeganDomain;
-  prompt: string;
-  instruction: string;
-  stage3Indicator: string; // What Socialized Mind would say/do
-  stage4Indicator: string; // What Self-Authoring Mind would say/do
-  stage5Indicator: string; // What Self-Transforming Mind would say/do
-}
-
-export interface KeganResponse {
-  promptId: string;
-  domain: KeganDomain;
-  response: string;
-  aiAnalysis?: {
-    likelyStage: KeganStage;
-    reasoning: string;
-    subjectObjectStructure: string; // What is subject vs object for this person
-  };
-}
-
-export interface KeganAssessmentSession {
-  id: string;
-  date: string;
-  responses: KeganResponse[];
-  overallInterpretation?: {
-    centerOfGravity: KeganStage;
-    confidence: 'Low' | 'Medium' | 'High';
-    domainVariation: Record<KeganDomain, KeganStage>; // Different stages in different domains
-    developmentalEdge: string; // Where they're growing
-    recommendations: string[];
-    fullAnalysis: string;
-  };
-  selfReflection?: string; // After seeing results, what does the user think?
-  notes?: string;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
-
-export type KeganAssessmentStep =
-  | 'INTRODUCTION'
-  | 'RELATIONSHIPS'
-  | 'WORK_PURPOSE'
-  | 'VALUES_BELIEFS'
-  | 'CONFLICT_FEEDBACK'
-  | 'IDENTITY_SELF'
-  | 'ANALYSIS'
-  | 'RESULTS'
-  | 'REFLECTION'
-  | 'POST_DIALOGUE';
-
-// Kegan Post-Dialogue Probe Types
-export type KeganProbeType =
-  | 'CONTRADICTION'      // Probing for contradiction and nuance
-  | 'SUBJECT_OBJECT'     // Testing Subject by making it Object
-  | 'ASSUMPTIONS';       // Exploring boundaries of "Big Assumptions"
-
-export interface KeganProbeExchange {
-  id: string;
-  probeType: KeganProbeType;
-  question: string;
-  userResponse?: string;
-  aiAnalysis?: {
-    subjectObjectReveal: string;  // What became visible about subject-object structure
-    developmentalInsight: string; // What this reveals about current stage
-    nextProbe?: string;           // Follow-up question if needed
-  };
-}
-
-export interface KeganProbeSession {
-  id: string;
-  assessmentSessionId: string;   // Link back to original assessment
-  date: string;
-  exchanges: KeganProbeExchange[];
-  integratedInsights?: {
-    confirmedStage: KeganStage;
-    refinedAnalysis: string;      // Updated understanding after probes
-    edgeOfDevelopment: string;    // More precise developmental edge
-    bigAssumptions: string[];     // Identified limiting assumptions
-    subjectStructure: string[];   // What they're currently subject to
-    objectStructure: string[];    // What they can reflect on
-    recommendations: string[];    // Updated developmental recommendations
-  };
-}
-
-// Attachment Assessment Types
-export interface AttachmentAssessmentSession {
-  id: string;
-  date: string;
-  answers: Record<string, number>; // Question ID -> response (1-7)
-  scores: {
-    anxiety: number;
-    avoidance: number;
-  };
-  style: 'secure' | 'anxious' | 'avoidant' | 'fearful';
-  assessedStyle?: 'secure' | 'anxious' | 'avoidant' | 'fearful'; // For sessionSummarizer compatibility
-  description: string;
-  notes?: string;
-  linkedInsightId?: string; // Links to Intelligence Hub insight
-}
-
-// Relational Pattern Tracking Types
-export type RelationshipType = 'Romantic Partner' | 'Parent' | 'Child' | 'Sibling' | 'Friend' | 'Boss/Authority' | 'Colleague' | 'Direct Report' | 'Stranger/Public';
-
-export interface RelationalPatternMessage {
-  role: 'user' | 'bot';
-  text: string;
-  timestamp: string;
-}
-
-export interface RelationshipContext {
-  type: RelationshipType;
-  personDescription?: string; // "my mother", "my partner Sarah", etc.
-  triggerSituation?: string;
-  yourReaction?: string;
-  underlyingFear?: string;
-  pattern?: string;
-}
-
-export interface RelationalPatternSession {
-  id: string;
-  date: string;
-  conversation: RelationalPatternMessage[];
-  relationships: RelationshipContext[];
-  attachmentStyle?: 'secure' | 'anxious' | 'avoidant' | 'fearful' | null;
-  analysis?: {
-    corePatterns: string[]; // Recurring themes across relationships
-    reactiveSignatures: string[]; // How reactivity shows up (withdrawal, anger, people-pleasing, etc.)
-    relationshipSpecificPatterns: Record<RelationshipType, string>; // Different patterns in different contexts
-    developmentalHypothesis: string; // Where this might come from
-    shadowWork: string; // What needs integration
-    recommendations: string[];
-  };
-  notes?: string;
-  linkedInsightId?: string; // Links to Intelligence Hub insight
-}
-
-// Role Alignment Session
-export interface RoleAlignmentRole {
-  name: string;
-  why: string;
-  goal: string;
-  valueScore: number; // 1-10 alignment score
-  valueNote: string;
-  shadowNudge?: string;
-  action?: string;
-}
-
-export interface RoleAlignmentSession {
-  id: string;
-  date: string;
-  roles: RoleAlignmentRole[];
-  integralNote?: string;
-  aiIntegralReflection?: {
-    integralInsight: string;
-    quadrantConnections: string;
-    recommendations: string[];
-  };
-}
-
-// Jhana/Samadhi Tracking Types
-export type JhanaLevel = '1st Jhana' | '2nd Jhana' | '3rd Jhana' | '4th Jhana' | '5th Jhana' | '6th Jhana' | '7th Jhana' | '8th Jhana' | 'Access Concentration' | 'Momentary Concentration';
-
-export interface JhanaFactor {
-  name: string;
-  present: boolean;
-  intensity: number; // 1-10
-  notes?: string;
-}
-
-export type NimittaType = 'Visual Light' | 'Tactile Sensation' | 'Auditory' | 'Whole-Body' | 'Spatial' | 'None Yet' | 'Other';
-
-export interface JhanaSession {
-  id: string;
-  date: string;
-  practice: string; // What meditation practice
-  duration: number; // minutes
-  jhanaLevel: JhanaLevel;
-  timeInState: number; // minutes in jhana/absorption
-
-  // Five Jhana Factors (for 1st-4th)
-  factors: {
-    appliedAttention: JhanaFactor; // vitakka - directing attention
-    sustainedAttention: JhanaFactor; // vicara - sustaining attention
-    joy: JhanaFactor; // piti - energetic joy
-    happiness: JhanaFactor; // sukha - contentment
-    unification: JhanaFactor; // ekaggata - one-pointedness
-  };
-
-  // Nimitta/Sign
-  nimittaPresent: boolean;
-  nimittaType?: NimittaType;
-  nimittaDescription?: string;
-  nimittaStability?: number; // 1-10
-
-  // Phenomenology
-  bodyExperience: string; // How did body feel?
-  mindQuality: string; // Quality of mind (bright, stable, spacious, etc.)
-  hindrances?: string[]; // Any hindrances encountered
-
-  // Progress Notes
-  comparison?: string; // How does this compare to previous sits?
-  insights?: string;
-  difficulties?: string;
-  questions?: string;
-}
-
-// ILP Graph Quiz Types
-export type ILPGraphCategory = 'core' | 'body' | 'mind' | 'spirit' | 'shadow' | 'integral-theory';
-export type QuizQuestionType = 'multiple-choice' | 'true-false' | 'matching' | 'ranking' | 'scenario';
-export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced' | 'ultra';
-
-export interface ILPGraphNode {
-  id: string;
-  label: string;
-  category: ILPGraphCategory;
-  description: string;
-  importance: number; // 1-10
-}
-
-export interface QuizAnswer {
-  id: string;
-  text: string;
-  isCorrect: boolean;
-}
-
-export type ConceptualPath = 'foundation' | 'structural' | 'operational' | 'integration';
-
-export interface QuizQuestion {
-  id: string;
-  type: QuizQuestionType;
-  category: ILPGraphCategory;
-  difficulty: DifficultyLevel;
-  question: string;
-  description?: string;
-  answers: QuizAnswer[];
-  correctExplanation: string;
-  relatedNodes: string[]; // IDs of related graph nodes
-  points?: number;
-  tags?: string[];
-  conceptualPath?: ConceptualPath; // Learning progression layer
-  learningObjective?: string; // What concept this question illuminates
-  prerequisiteConcepts?: string[]; // Concepts to understand first
-  relatedConcepts?: string[]; // Related concepts for deeper exploration
-}
-
-export interface QuizResult {
-  id: string;
-  quizId: string;
-  date: string;
-  difficulty: DifficultyLevel;
-  category: ILPGraphCategory;
-  totalQuestions: number;
-  correctAnswers: number;
-  score: number; // percentage
-  timeSpent: number; // seconds
-  categoryBreakdown: Record<ILPGraphCategory, { correct: number; total: number }>;
-  answers: {
-    questionId: string;
-    selectedAnswerId: string;
-    isCorrect: boolean;
-  }[];
-  conceptsMastered?: string[]; // Concepts demonstrated understanding of
-  conceptsToDeepen?: string[]; // Concepts needing more exploration
-  reflectionPrompt?: string; // Generated prompt for post-session reflection
-}
-
-export interface ILPGraphQuizSession {
-  id: string;
-  date: string;
-  category: ILPGraphCategory;
-  difficulty: DifficultyLevel;
-  currentQuestionIndex: number;
-  answers: { questionId: string; selectedAnswerId: string }[];
-  startTime: number;
-  results?: QuizResult;
-}
-
-export interface ConceptMastery {
-  conceptId: string;
-  conceptName: string; // Human readable name derived from ID
-  exposures: number;        // How many times seen
-  correctCount: number;
-  totalCount: number;
-  lastReviewDate: string;
-  nextReviewDate: string;   // For spaced repetition (Phase 3)
-  masteryScore: number;     // 0-100
-  isMastered: boolean;      // true if masteryScore >= 80
-}
-
-export interface ConceptProgress {
-  concepts: Record<string, ConceptMastery>;
-  totalConceptsMastered: number;
-  totalConceptsExposed: number;
-}
-
-// Big Mind Process Types
-export type BigMindStage = 'VOICE_ID' | 'VOICE_DIALOGUE' | 'WITNESS' | 'INTEGRATION' | 'SUMMARY';
-
-export interface BigMindVoice {
-  id: string;
-  name: string;
-  isDefault: boolean;
-  description?: string;
-}
-
-export interface BigMindMessage {
-  id: string;
-  role: 'user' | 'witness';
-  text: string;
-  voiceName?: string; // Name of voice speaking (for user messages)
-  timestamp: string;
-  stage: BigMindStage;
-  isStreaming?: boolean;
-}
-
-export interface BigMindInsightSummary {
-  primaryVoices: string[]; // Voice names identified
-  witnessPerspective: string; // Key insight from witness
-  integrationCommitments: string[]; // What user commits to
-  recommendedPractices: {
-    practiceId: string;
-    practiceName: string;
-    rationale: string;
-    alreadyInStack: boolean;
-  }[];
-}
-
-export interface BigMindSession {
-  id: string;
-  date: string;
-  currentStage: BigMindStage;
-  voices: BigMindVoice[];
-  messages: BigMindMessage[];
-  summary?: BigMindInsightSummary;
-  linkedInsightId?: string;
-  completedAt?: string;
-}
-
-// Bias Finder Types
-export type BiasFinderPhase =
-  | 'ONBOARDING'      // Phase 0: Target acquisition
-  | 'PARAMETERS'      // Phase 1: Gather context
-  | 'HYPOTHESIS'      // Phase 2: Select bias to investigate
-  | 'INTERROGATION'   // Phase 3: Socratic questioning
-  | 'DIAGNOSTIC'      // Phase 4: Confirmation & loop decision
-  | 'REPORT';         // Phase 5: Final report generation
-
-export interface BiasFinderParameters {
-  stakes: 'Low' | 'Medium' | 'High';
-  timePressure: 'Ample' | 'Moderate' | 'Rushed';
-  emotionalState: string; // Free text: e.g., "Calm", "Anxious", "Excited"
-  decisionType?: 'hiring' | 'financial' | 'strategic' | 'interpersonal' | 'evaluation' | 'technical' | 'belief' | 'other'; // Type of decision for better bias detection
-  context?: string; // Additional contextual information (e.g., "group meeting", "investment decision", "performance review")
-}
-
-export interface BiasHypothesis {
-  biasId: string;
-  biasName: string;
-  confidence?: number; // 0-100, set after interrogation
-  evidence?: string[]; // Collected during interrogation
-  userConcurrence?: boolean; // Set in diagnostic phase
-}
-
-export interface BiasFinderMessage {
-  id: string;
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  phase: BiasFinderPhase;
-  timestamp: string;
-}
-
-export interface BiasFinderDiagnosticReport {
-  decisionAnalyzed: string;
-  parameters: BiasFinderParameters;
-  biasesInvestigated: {
-    biasId: string;
-    biasName: string;
-    confidence: number;
-    keyFindings: string[];
-    userConcurrence: boolean;
-  }[];
-  recommendations: string[];
-  nextTimeChecklist: string[];
-  generatedAt: string;
-}
-
-export interface BiasFinderSession {
-  id: string;
-  date: string;
-  currentPhase: BiasFinderPhase;
-  targetDecision: string; // The decision being analyzed
-  parameters?: BiasFinderParameters;
-  hypotheses: BiasHypothesis[]; // List of biases to investigate
-  currentHypothesisIndex: number; // Which bias is being investigated
-  messages: BiasFinderMessage[];
-  diagnosticReport?: BiasFinderDiagnosticReport;
-  completedAt?: string;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
-
-// Integral Body Architect Types
-export type IntegralBodyArchitectStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
-
-export type YinPracticeGoal = 'reduce-stress' | 'increase-focus' | 'wind-down' | 'increase-energy' | 'balance';
-
-export interface TimeWindow {
-  dayOfWeek: string;
-  startHour: number;
-  endHour: number;
-}
-
-export interface InjuryRestriction {
-  bodyPart: string;
-  severity: 'mild' | 'moderate' | 'severe';
-  restrictions: string[]; // e.g., "no overhead pressing", "avoid running"
-  affectedMovements?: string[]; // e.g., ['squatting', 'overhead pressing', 'running']
-  painLevel?: number; // 1-10 scale
-  medicalClearance?: boolean; // Has doctor cleared for exercise?
-  notes?: string;
-}
-
-export interface YangConstraints {
-  // Core Biometrics (PHASE 1 - Essential)
-  bodyweight?: number; // in kg
-  height?: number; // in cm
-  age?: number; // years
-  sex?: 'male' | 'female' | 'other';
-  activityLevel?: 'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete';
-
-  // Training Background (PHASE 1)
-  strengthTrainingExperience?: 'never' | 'beginner' | 'intermediate' | 'advanced';
-  primaryGoal?: 'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health';
-
-  // Session Constraints (PHASE 1)
-  maxWorkoutDuration?: number; // minutes per session
-  sleepHours?: number; // target hours per night
-  equipment: string[];
-  unavailableDays: string[];
-  preferredWorkoutTimes?: ('morning' | 'afternoon' | 'evening')[];
-
-  // Advanced Constraints (Existing)
-  availableTimeWindows?: TimeWindow[]; // Optional: specific availability windows
-  injuryRestrictions?: InjuryRestriction[]; // Optional: injury/pain restrictions
-  nutritionFocus?: string;
-  additionalConstraints?: string;
-
-  // Body Composition (Optional)
-  targetBodyComposition?: {
-    currentBodyFat?: number; // percentage
-    targetBodyFat?: number; // percentage
-    targetWeight?: number; // kg
-  };
-
-  // Enhanced Nutrition (PHASE 2)
-  nutritionDetails?: {
-    targetCalories?: number; // kcal/day (if known by user)
-    proteinGramsPerKg?: number; // e.g., 1.6-2.2 for muscle gain
-    dietaryRestrictions?: string[]; // ['gluten-free', 'dairy-free', 'vegetarian', 'vegan']
-    mealsPerDay?: number; // 2, 3, 4, 5+
-    cookingSkill?: 'minimal' | 'basic' | 'intermediate' | 'advanced';
-  };
-}
-
-export interface YinPreferences {
-  goal: YinPracticeGoal;
-  experienceLevel: 'Beginner' | 'Intermediate';
-  intentions?: string[];
-  additionalNotes?: string;
-}
-
-export interface WorkoutRoutine {
-  name: string;
-  exercises: {
-    name: string;
-    sets: number;
-    reps: string;
-    notes?: string;
-  }[];
-  duration: number; // minutes
-  notes?: string;
-}
-
-export interface MealPlan {
-  breakfast: { description: string; protein: number; };
-  lunch: { description: string; protein: number; };
-  dinner: { description: string; protein: number; };
-  snacks?: { description: string; protein: number; };
-  totalProtein: number;
-  totalCalories?: number;
-  notes?: string;
-}
-
-export interface SynergyNote {
-  type: 'pairing-benefit' | 'conflict-warning' | 'timing-optimization' | 'constraint-note';
-  message: string;
-  relatedItems?: string[]; // Names of practices or activities this relates to
-}
-
-export interface YinPracticeDetail {
-  name: string;
-  practiceType: string; // e.g., "Coherent Breathing", "Qigong"
-  duration: number; // minutes
-  timeOfDay: string; // e.g., "Morning", "30min before bedtime"
-  intention: string;
-  instructions: string[];
-  synergyNotes?: SynergyNote[]; // Why this practice works well in this plan
-  schedulingConfidence?: number; // 0-100: How confident LLM is about this placement
-}
-
-export interface DayPlan {
-  dayName: string; // e.g., "Monday"
-  summary: string; // e.g., "Workout A | Morning Qigong | Meal Plan"
-  workout?: WorkoutRoutine;
-  yinPractices: YinPracticeDetail[];
-  nutrition: MealPlan;
-  sleepHygiene: string[];
-  notes?: string;
-  synergyMetadata?: {
-    yangYinBalance: string; // e.g., "High intensity workout balanced with calming evening practice"
-    restSpacingNotes?: string; // Notes about rest/recovery spacing
-    constraintResolution?: string; // How conflicts were resolved
-  };
-}
-
-export interface HistoricalComplianceSummary {
-  totalPlansAnalyzed: number;
-  averageWorkoutCompliance: number;
-  averageYinCompliance: number;
-  commonBlockers: string[];
-  bestPerformingDayPatterns: string[];
-  recommendedAdjustments: string[];
-}
-
-export interface PlanSynthesisMetadata {
-  llmConfidenceScore: number; // 0-100: Overall confidence in the plan
-  constraintConflicts: {
-    type: string; // e.g., "injury-restriction", "unavailable-window", "rest-spacing"
-    description: string;
-    resolution: string; // How it was resolved
-  }[];
-  synergyScoring: {
-    yangYinPairingScore: number; // 0-100: How well Yang/Yin are balanced
-    restSpacingScore: number; // 0-100: How well rest is spaced
-    overallIntegrationScore: number; // 0-100: Overall integration quality
-  };
-  fallbackOptions?: string[]; // Alternative scheduling if conflicts arise
-}
-
-export interface IntegralBodyPlan {
-  id: string;
-  date: string;
-  weekStartDate: string; // ISO date string for the Monday of the plan
-  goalStatement: string;
-  yangConstraints: YangConstraints;
-  yinPreferences: YinPreferences;
-  weekSummary: string;
-  dailyTargets: {
-    proteinGrams: number;
-    sleepHours: number;
-    workoutDays: number;
-    yinPracticeMinutes: number;
-  };
-  days: DayPlan[];
-  shoppingList?: string[];
-  synthesisMetadata?: PlanSynthesisMetadata; // Metadata about plan generation and constraints
-  historicalContext?: HistoricalComplianceSummary; // Compliance history from previous plans
-}
-
-export interface IntegralBodyArchitectSession {
-  id: string;
-  date: string;
-  currentStep: IntegralBodyArchitectStep;
-  goalStatement?: string;
-  yangConstraints?: YangConstraints;
-  yinPreferences?: YinPreferences;
-  generatedPlan?: IntegralBodyPlan;
-}
-
-// Insight Practice Map (Progress of Insight / 16 Ñanas) Types
-export type InsightPhase = 'Pre-Vipassana' | 'Vipassana Begins' | 'Dark Night' | 'High Equanimity';
-
-export interface InsightStage {
-  stage: number;
-  name: string;
-  code: string;
-  phase: InsightPhase;
-  description: string;
-  keyMarkers: string[];
-  practiceTips: string[];
-  duration: string;
-  warnings?: string[];
-}
-
-export interface InsightStageLog {
-  stageNumber: number;
-  stageName: string;
-  dateNoted: string;
-  notes?: string;
-  cycleNumber?: number;
-}
-
-export interface InsightChatMessage {
-  id: string;
-  role: 'user' | 'grok';
-  text: string;
-  timestamp: string;
-}
-
-export interface InsightPracticeMapSession {
-  id: string;
-  date: string;
-  currentStage?: number; // Which stage the user thinks they're at
-  stageHistory: InsightStageLog[]; // Log of stages they've been through
-  cycleCount: number; // How many times through all 16 stages
-  chatHistory: InsightChatMessage[];
-  notes?: string;
-}
-
-// Plan History Types
-export interface PlanDayFeedback {
-  date: string; // ISO date string (YYYY-MM-DD)
-  dayName: string; // e.g., "Monday"
-  completedWorkout: boolean;
-  completedYinPractices: string[]; // Array of practice names completed
-  intensityFelt: number; // 1-10 scale
-  energyLevel: number; // 1-10 scale
-  blockers?: string; // Notes about what got in the way
-  notes?: string; // General reflections
-  timestamp: string; // ISO timestamp when feedback was logged
-}
-
-export interface PlanHistoryEntry {
-  planId: string;
-  planDate: string;
-  weekStartDate: string;
-  goalStatement: string;
-  startedAt: string; // ISO timestamp when plan was activated
-  dailyFeedback: PlanDayFeedback[]; // One entry per day
-  aggregateMetrics?: {
-    workoutComplianceRate: number; // % of planned workouts completed
-    yinComplianceRate: number; // % of planned yin practices completed
-    averageIntensity: number;
-    averageEnergy: number;
-    totalBlockerDays: number;
-  };
-  completedAt?: string; // ISO timestamp when plan was completed (end of week)
-  status: 'active' | 'completed' | 'abandoned';
-}
-
-export interface PlanProgressByDay {
-  [planId: string]: {
-    [dateKey: string]: PlanDayFeedback; // dateKey is ISO date string
-  };
-}
-
-// Personalization & Adaptive Tuning Types
-export interface AdjustmentDirective {
-  type: 'intensity-nudge' | 'yin-duration' | 'yang-spacing' | 'practice-swap' | 'time-shift' | 'recovery-boost' | 'load-reduction' | 'load-increase';
-  description: string;
-  rationale: string;
-  impact: 'high' | 'medium' | 'low';
-  confidence: number; // 0-100
-}
-
-export interface InferredPreference {
-  type: 'preferred-time' | 'high-compliance-modality' | 'low-compliance-modality' | 'energy-pattern' | 'blocker-pattern' | 'intensity-tolerance';
-  value: string;
-  frequency: number; // Times observed in history
-  compliance?: number; // Compliance rate for this preference
-  notes?: string;
-}
-
-export interface PersonalizationSummary {
-  planCount: number;
-  analysisPeriodDays: number;
-  timeWeightedAverage: {
-    workoutCompliance: number;
-    yinCompliance: number;
-    averageIntensity: number;
-    averageEnergy: number;
-  };
-  adjustmentDirectives: AdjustmentDirective[];
-  inferredPreferences: InferredPreference[];
-  commonBlockers: string[];
-  bestPerformingDayPatterns: string[];
-  recommendedIntensityLevel: 'low' | 'moderate' | 'high';
-  recommendedYinDuration: number; // minutes per day
-  recommendedRecoveryDays: number;
-  summary: string; // Human-readable summary of personalization insights
-}
-
-// Workout Architecture Types
-export interface WorkoutExercise {
-  name: string;
-  sets: number;
-  reps: string;
-  duration?: number;
-  tempo?: string;
-  restSeconds?: number;
-  notes?: string;
-  modifications?: string[];
-  formGuidance?: string[];
-}
-
-export interface GeneratedWorkout {
-  id: string;
-  name: string;
-  intensity: 'light' | 'moderate' | 'intense';
-  duration: number;
-  equipment: string[];
-  exercises: WorkoutExercise[];
-  warmup?: {
-    name: string;
-    duration: number;
-    description: string;
-  };
-  cooldown?: {
-    name: string;
-    duration: number;
-    description: string;
-  };
-  muscleGroupsFocused: string[];
-  caloriesBurned?: number;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-  notes?: string;
-  somaticGuidance?: string;
-}
-
-export interface WorkoutProgram {
-  id: string;
-  date: string;
-  title: string;
-  summary: string;
-  workouts: GeneratedWorkout[];
-  weekView?: Record<string, GeneratedWorkout>;
-  personalizationNotes?: string;
-  progressionRecommendations?: string[];
-}
-
-// Memory Reconsolidation Types
-export type MemoryReconsolidationStep = 'ONBOARDING' | 'BELIEF_IDENTIFICATION' | 'CONTRADICTION_MINING' | 'JUXTAPOSITION' | 'GROUNDING' | 'INTEGRATION' | 'COMPLETE';
-
-export type BeliefCategory = 'identity' | 'capability' | 'worthiness' | 'safety' | 'belonging' | 'possibility' | 'other';
-
-export type AffectTone = 'shame' | 'fear' | 'anger' | 'sadness' | 'grief' | 'confusion' | 'mixed' | 'neutral';
-
-export type NervousSystemCueType = 'breath' | 'body-sensation' | 'grounding' | 'resourcing' | 'movement' | 'sound';
-
-export type GroundingModality = 'breath' | 'somatic' | 'cognitive' | 'relational' | 'environmental' | 'sound';
-
-export type IntegrationChoiceType = 'embodied-action' | 'cognitive-reframe' | 'somatic-anchor' | 'relational-shift' | 'practice-stack';
-
-/** Represents an implicit belief surfaced during session. */
-export interface ImplicitBelief {
-  id: string;
-  belief: string; // The belief statement itself (e.g., "I'm not good enough")
-  emotionalCharge: number; // 1-10 intensity scale
-  category: BeliefCategory; // Categorization of belief type
-  affectTone: AffectTone; // Emotional signature
-  bodyLocation?: string; // Where held in body (e.g., "chest", "stomach")
-  originStory?: string; // When/how belief formed
-  limitingPatterns?: string[]; // Behaviors/thoughts this belief drives
-  depth: 'surface' | 'moderate' | 'deep'; // How entrenched the belief is
-}
-
-/** Baseline and post-shift intensity tracking. */
-export interface IntensityReading {
-  baselineIntensity: number; // 1-10 scale at session start
-  postIntensity?: number; // 1-10 scale after processing
-  shiftPercentage?: number; // % change: ((post - baseline) / baseline) * 100
-}
-
-/** Contradictory evidence and resources for working with a belief. */
-export interface ContradictionInsight {
-  beliefId: string; // References the ImplicitBelief being worked with
-  anchors: string[]; // Counter-evidence or lived examples contradicting the belief
-  newTruths: string[]; // Alternative, more empowering perspectives
-  regulationCues: string[]; // Somatic/cognitive resources (breath, grounding statements, sensations)
-  juxtapositionPrompts: string[]; // Guided prompts for holding both old belief and new truth
-  dateIdentified: string; // ISO timestamp when contradiction was mined
-}
-
-/** Metadata for a juxtaposition cycle step. */
-export interface JuxtapositionCycleStep {
-  stepNumber: number; // 1, 2, 3... for cycling through prompts
-  prompt: string; // The juxtaposition prompt given to user
-  userResponse?: string; // User's response to the prompt
-  timestamp?: string; // When step was completed
-  somaticNotations?: string; // Observations of body/nervous system state
-}
-
-/** A cycle of holding both belief and contradiction. */
-export interface JuxtapositionCycle {
-  id: string;
-  beliefId: string; // The belief being worked with
-  cycleNumber: number; // 1st, 2nd, 3rd cycle through prompts
-  steps: JuxtapositionCycleStep[];
-  intensity: IntensityReading; // Intensity before/after cycle
-  completedAt?: string;
-  notes?: string;
-}
-
-/** Grounding/regulation resource selected for nervous system support. */
-export interface GroundingOption {
-  id: string;
-  name: string; // e.g., "5-4-3-2-1 Grounding", "Vagus Tapping", "Safe Place Visualization"
-  description: string;
-  icon?: string; // Display icon for UI
-  modality?: GroundingModality;
-  duration?: number; // seconds or minutes
-  instructions?: string[];
-  cueType?: NervousSystemCueType;
-  supportedAffects?: AffectTone[];
-}
-
-/** Integration practice selection for post-reconsolidation anchoring. */
-export interface IntegrationSelection {
-  id: string;
-  practiceId: string; // References existing practice from constants
-  practiceName: string;
-  rationale: string; // Why this practice supports the new perspective
-  frequency?: 'daily' | 'weekly' | 'as-needed';
-  durationMinutes?: number;
-  notes?: string;
-}
-
-/** Summary of session outcomes. */
-export interface SessionCompletionSummary {
-  intensityShift: number; // Change from baseline intensity (e.g., -2, 0, +1)
-  integrationChoice: IntegrationChoiceType;
-  selectedPractices: IntegrationSelection[];
-  userInsights?: string; // User's own reflections on the shift
-  nextStepRecommendations?: string[];
-  notes?: string;
-  completedAt?: string;
-}
-
-/** Main Memory Reconsolidation session data. */
-export interface MemoryReconsolidationSession {
-  id: string;
-  date: string;
-  currentStep: MemoryReconsolidationStep;
-  implicitBeliefs: ImplicitBelief[];
-  contradictionInsights: ContradictionInsight[];
-  juxtapositionCycles: JuxtapositionCycle[];
-  groundingOptions: GroundingOption[];
-  selectedGrounding?: GroundingOption; // Currently active grounding resource
-  integrationSelections: IntegrationSelection[];
-  baselineIntensity: number; // Overall intensity at session start
-  completionSummary?: SessionCompletionSummary;
-  sessionNotes?: string;
-  completedAt?: string;
-  linkedInsightId?: string; // Link to IntegratedInsight for tracking patterns
-}
-
-/** Draft/in-progress Memory Reconsolidation session (extends Session with partial fields). */
-export interface MemoryReconsolidationDraft extends Partial<MemoryReconsolidationSession> {
-  currentStep: MemoryReconsolidationStep;
-  id: string;
-  date: string;
-}
-
-// 8 Zones of Knowing Types
-export type EightZonesStep = 'ONBOARDING' | 'TOPIC_DEFINITION' | 'ZONE_1' | 'ZONE_2' | 'ZONE_3' | 'ZONE_4' | 'ZONE_5' | 'ZONE_6' | 'ZONE_7' | 'ZONE_8' | 'SYNTHESIS' | 'COMPLETE';
-
 export interface ZoneDefinition {
-  zoneNumber: number;
-  quadrant: 'UL' | 'UR' | 'LL' | 'LR';
-  perspective: 'inside' | 'outside';
-  focus: string; // e.g., "Subjective Experience"
-  keyQuestion: string; // e.g., "What is the direct, first-person experience?"
-  methodologies: string[]; // e.g., ["Phenomenology", "Meditation", "Introspection"]
-  description: string; // Detailed explanation of the zone
-  examples: string[]; // Real-world examples
-}
-
-export interface ZoneAnalysis {
-  zoneNumber: number;
-  zoneFocus: string;
-  userInput: string; // User's reflection/analysis for this zone
-  aiEnhancement?: string; // AI-generated deeper insights
-  keyInsights?: string[]; // Extracted key points
-  generatedAt?: string;
-}
-
-export interface ZoneConnection {
-  fromZone: number;
-  toZone: number;
-  relationship: string; // Describes how these zones relate
-  bidirectional?: boolean;
-}
-
-export interface EightZonesSession {
-  id: string;
-  userId: string;
-  date: string;
-  focalQuestion: string; // The main topic/issue being analyzed
-  focalQuestionContext?: string; // Additional context about the topic
-  currentStep: EightZonesStep;
-  linkedInsightId?: string; // Intelligence Hub integration
-
-  // Analyses for each zone
-  zoneAnalyses: Record<number, ZoneAnalysis>; // Key: zone number 1-8, Value: analysis data
-
-  // AI-facilitated connection dialogues (new!)
-  connectionReflections?: {
-    zones: string; // e.g., "Zones 1-2"
-    dialogue: DialogueEntry[]; // Re-use the { role: 'user' | 'bot', text: string } type
-  }[];
-
-  // Connections discovered between zones
-  zoneConnections?: ZoneConnection[];
-
-  // Synthesis data
-  blindSpots?: string[]; // Missing perspectives revealed
-  novelInsights?: string[]; // New understandings discovered
-  recommendations?: string[]; // Actionable recommendations
-  synthesisReport?: string; // Full integrated analysis
-
-  // Session metadata
-  completedAt?: string;
-  draftSavedAt?: string;
-}
-
-export interface EightZonesDraft extends Partial<EightZonesSession> {
-  id?: string;
-  userId: string;
-  linkedInsightId?: string; // Intelligence Hub integration
-}
-
-// ============================================================================
-// Psychedelic Journey Session
-// ============================================================================
-
-export type PsychedelicJourneyStatus = 'preparing' | 'prepared' | 'integrating' | 'complete';
-
-export type PsychedelicJourneySubstance =
-  | 'psilocybin'
-  | 'lsd'
-  | 'mdma'
-  | 'ayahuasca'
-  | 'dmt'
-  | 'mescaline'
-  | 'ketamine'
-  | 'cannabis'
-  | 'breathwork'
-  | 'holotropic'
-  | 'other';
-
-export interface PsychedelicJourneySession {
-  id: string;
-  date: string;  // ISO string, creation date
-  status: PsychedelicJourneyStatus;
-  linkedInsightId?: string;
-
-  // ===== PRE-SESSION (Steps 1-4) =====
-
-  // Step 1: Substance & Context
-  substance: PsychedelicJourneySubstance;
-  substanceOther?: string;  // if substance === 'other'
-  dosageDescription?: string;
-  plannedDate?: string;  // ISO string
-  previousExperience?: 'none' | 'few' | 'moderate' | 'extensive';
-
-  // Step 2: Set (Inner Landscape)
-  currentEmotions: string[];  // multi-select
-  mindState: string;  // freeform
-  bodyState?: string;  // freeform
-  concerns: string;  // freeform
-  aiReflection?: string;  // AI-generated
-
-  // Step 3: Setting & Intentions
-  environment: string;  // freeform description
-  companions: 'alone' | 'sitter' | 'guide' | 'group' | 'therapist' | 'other';
-  companionDetails?: string;
-  safetyChecklist: Record<string, boolean>;
-  rawIntention: string;  // user's initial intention
-  refinedIntention?: string;  // AI-refined
-  useRefinedIntention?: boolean;  // did they accept AI refinement
-
-  // Step 4: Ready (Summary)
-  sessionGuideGenerated?: boolean;
-  prepCompletedAt?: string;  // ISO string
-
-  // ===== POST-SESSION (Steps 5-8) =====
-
-  // Step 5: Welcome Back
-  integrationStartedAt?: string;  // ISO string
-  daysSinceSession?: number;  // user-reported
-  currentPostEmotions?: string[];
-  overallTone?: 'grateful' | 'confused' | 'overwhelmed' | 'peaceful' | 'mixed' | 'difficult';
-
-  // Step 6: What Happened
-  narrative?: string;  // freeform account
-  keyMoments?: string[];  // up to 5 key moments
-  emotionsExperienced?: string[];
-  peakDescription?: string;
-  challengingMoments?: string;
-
-  // Step 7: Meaning & Insights
-  aiThemes?: string[];  // AI-detected themes
-  quadrantMapping?: {
-    body?: string;
-    mind?: string;
-    spirit?: string;
-    shadow?: string;
-  };
-  connectionToIntention?: string;  // AI analysis
-  userInsights?: string;  // user's own meaning-making
-
-  // Step 8: Integration & Actions
-  practices?: string[];  // suggested practices
-  concreteSteps?: string[];  // user-committed actions
-  aiSynthesis?: string;  // final AI synthesis
-  suggestedFollowUpWizards?: string[];  // wizard IDs
-  followUpDate?: string;  // ISO string
-  completedAt?: string;  // ISO string
-
-  // ===== CHAT CONVERSATION (Optional Final Step) =====
-  chatMessages?: PsychedelicChatMessage[];  // Conversation history
-  chatSkipped?: boolean;  // User chose to skip chat
-
-  // Safety tracking
-  crisisLevel?: CrisisLevel;
-}
-
-export interface PsychedelicChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;  // ISO string
-}
-
-// ============================================================================
-// Intelligence Hub Types - Unified AI Guidance System
-// ============================================================================
-
-export interface CompletionRecord {
-  practiceId: string;
-  date: string;
-  completed: boolean;
-}
-
-export interface WizardSessionSummary {
-  type: string;
-  date: string;
-  keyInsights: string[];
-  sessionData?: any;
-}
-
-export interface IntelligenceContext {
-  // Current state
-  currentPracticeStack: AllPractice[];
-  practiceNotes: Record<string, string>;
-  completionHistory: CompletionRecord[];
-
-  // Wizard sessions
-  wizardSessions: WizardSessionSummary[];
-
-  // Insights
-  integratedInsights: IntegratedInsight[];
-  pendingPatterns: string[];
-
-  // User profile
-  developmentalStage?: KeganStage;
-  attachmentStyle?: string;
-  primaryChallenges: string[];
-}
-
-export interface PracticeRecommendation {
-  practice: AllPractice;
-  reason: string;
-  priority: 'high' | 'medium' | 'low';
-  startTiming?: string; // e.g., "Week 2, after 1 Polarity session"
-  timeCommitment?: string; // e.g., "10 min/day for 7 days"
-  integration?: string; // How to integrate with existing practices
-  sequenceWeek?: number; // Which week to start this practice
-  sequenceGuidance?: string; // When to start (e.g., "Week 2, after 1 Polarity session")
-  expectedBenefits?: string; // Expected benefits from this practice
-  integrationTips?: string; // Tips for integrating with existing practices
-  microHabit?: string; // A <2 minute version of the practice for easy adoption
-}
-
-export interface PracticeAdjustment {
-  practiceId: string;
-  practiceName: string;
-  suggestion: string;
-}
-
-export interface StackBalance {
-  body: string;
-  mind: string;
-  spirit: string;
-  shadow: string;
-}
-
-export interface WizardRecommendation {
-  type: string;
-  name: string;
-  reason: string;
-  focus: string;
-  priority: 'high' | 'medium' | 'low';
-  confidence?: number; // 0-1 scale
-  evidence?: string[]; // [Session-ID], [Insight-ID]
-  timing?: string; // e.g., "this_week", "next_week"
-}
-
-export interface IntelligentGuidance {
-  synthesis: string; // Coherent narrative of where user is
-  primaryFocus: string; // What matters most right now
-
-  recommendations: {
-    nextWizard?: WizardRecommendation;
-
-    practiceChanges?: {
-      add?: PracticeRecommendation[];
-      remove?: string[];
-      modify?: PracticeAdjustment[];
-    };
-
-    insightWork?: {
-      pattern: string;
-      approachSuggestion: string;
-    };
-
-    stackBalance?: StackBalance;
-
-    predictiveAlerts?: PredictiveAlert[];
-  };
-
-  reasoning: {
-    whatINoticed: string[];
-    whyThisMatters: string[];
-    howItConnects: string[];
-  };
-
-  cautions: string[];
-  generatedAt: string;
-  rawMarkdown?: string; // Full markdown response for UI rendering
-}
-
-export interface CachedGuidance {
-  guidance: IntelligentGuidance;
-  cachedAt: number; // timestamp
-  contextHash: string; // hash of context to detect changes
-}
-
-// ============================================================================
-// Practice Sequencing Types
-// ============================================================================
-
-export interface PracticeSequencePhase {
   name: string;
   description: string;
-  practices: PracticeRecommendation[];
+  archetype?: string;
+  practices: string[];
+  relatedEmotions?: string[];
+  developmentalFocus?: string;
 }
 
-export interface PracticeSequencing {
-  phases: PracticeSequencePhase[];
-  totalWeeks: number;
-  guidance: string;
-}
-
-export interface IntelligentGuidanceWithSequencing extends IntelligentGuidance {
-  sequencing?: PracticeSequencing;
-  recommendations: IntelligentGuidance['recommendations'] & {
-    practiceChanges: (IntelligentGuidance['recommendations']['practiceChanges'] & {
-      sequenced?: PracticeRecommendation[];
-    });
-  };
+export interface EightZoneMap {
+  zones: Record<string, ZoneDefinition>;
+  integrationPath?: string;
 }
 
 // ============================================================================
-// Confidence Validation & Tonal Shifts
+// Practice Session & Completion Types
 // ============================================================================
 
-export interface ConfidenceValidationResult {
-  isValid: boolean;
-  claimedConfidence: 'high' | 'medium' | 'low' | 'unknown';
-  actualConfidence: 'high' | 'medium' | 'low';
-  mismatchFound: boolean;
-  mismatchType?: 'overconfident' | 'underconfident';
-  suggestion?: string;
-}
-
-export type ToneType = 'exploratory' | 'observational' | 'definitive';
-
-export interface TonalShiftResult {
-  originalText: string;
-  shiftedText: string;
-  toneUsed: ToneType;
-  changesApplied: string[];
-}
-
-// ============================================================================
-// Adaptive Cycle Wizard Types
-// ============================================================================
-
-// Optional user self-assessment (used as "hint" for AI, not a hard diagnosis)
-export interface AdaptiveCycleDiagnosticAnswers {
-  potential: number; // Score from 1-10 (Low to High)
-  connectedness: number; // Score from 1-10 (Low to High)
-  resilience: number; // Score from 1-10 (Low to High)
-}
-
-// Content for a single quadrant on the Adaptive Cycle map
-export interface AdaptiveCycleQuadrantAnalysis {
-  phase: 'r' | 'K' | 'Ω' | 'α';
-  title: string; // e.g., "Growth / Exploitation (r)"
-  points: string[]; // 3-5 specific bullet points for this quadrant
-}
-
-export interface AdaptiveCycleSession {
-  id: string;
-  date: string;
-  systemToAnalyze: string; // The user's context, e.g., "My Career"
-  // Optional self-assessment from the user (used as hint for AI)
-  userHint?: AdaptiveCycleDiagnosticAnswers;
-  // The main data: the full, four-quadrant map
-  cycleMap: {
-    r: AdaptiveCycleQuadrantAnalysis;
-    K: AdaptiveCycleQuadrantAnalysis;
-    Ω: AdaptiveCycleQuadrantAnalysis;
-    α: AdaptiveCycleQuadrantAnalysis;
-  };
-  // This will be used for the rich report in the insight journal
-  fullReport?: string;
-}
-
-// ===== BIOENERGETICS & BREATHING TYPES =====
-
-export interface BioenergeneticsStep {
-  order: number;
-  title: string;
-  instructions: string; // Clear, embodied cues
-  duration?: string; // "30-60 seconds" or "until you feel trembling"
-  cues: string[]; // Body sensation cues, breath coordination
-  safety?: string; // Safety note for this step
-  ifModified?: string; // Modification or what to do if something goes wrong
-}
-
-export interface BioenergeneticsPractice {
-  id: string;
-  name: string;
-  shortDescription: string; // 1-2 lines for menu
-  intention: string; // "Release chest armor," "Build grounding," etc.
-  duration: { min: number; max: number }; // in minutes
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
-  focusSegments: string[]; // Which segments it targets (ocular, oral, cervical, etc.)
-  safetyNotes: string[];
-  contraindications: string[];
-  evidenceLevel: 'Strong' | 'Moderate' | 'Emerging';
-  primaryMechanism: string; // What's happening physiologically
-
-  // Sub-wizard content
-  explanation: {
-    overview: string; // 2-3 paragraphs
-    mechanism: string; // What's happening physiologically
-    benefits: string[];
-    whenToUse: string;
-  };
-
-  steps: BioenergeneticsStep[];
-
-  // Chatbot knowledge base (curated Q&A, no LLM)
-  commonQuestions: {
-    question: string;
-    answer: string;
-  }[];
-
-  // Optional fields for advanced practices
-  requiresContraindicationScreen?: boolean; // For high-risk practices like Holotropic
-  musicPlaylists?: Array<{
-    title: string;
-    url: string;
-  }>;
-}
-
-export interface BioenergeneticsSession {
+export interface PracticeSession {
   id: string;
   userId: string;
-  date: string;
   practiceId: string;
   practiceName: string;
-
-  // Session data
-  completedAt?: string;
-  durationMinutes?: number;
-  currentStep?: number;
-
-  // Subjective experience
-  intentionSet?: string;
-  sensationsNoticed?: string[];
-  emotionsArose?: string[]; // "relief", "tears", "anger", etc.
-  vibrationObserved?: boolean;
-  vibrationLocation?: string;
-
-  // Safety data
-  sudsAtStart?: number; // 0-10 distress scale
-  sudsAtEnd?: number;
-  sudsMax?: number;
-  dissociationOccurred?: boolean;
-  overwhelmOccurred?: boolean;
-
-  // Notes & linking
-  userNotes?: string;
-  linkedInsightId?: string; // For Intelligence Hub synthesis
+  startedAt: Date;
+  completedAt?: Date;
+  duration: number; // minutes
+  notes?: string;
+  outcome?: 'completed' | 'incomplete' | 'skipped';
+  qualityRating?: 1 | 2 | 3 | 4 | 5;
 }
 
-export interface ChatbotMessage {
-  role: 'user' | 'bot';
-  text: string;
-  timestamp: number;
+export interface PracticeCompletion {
+  userId: string;
+  practiceId: string;
+  completionCount: number;
+  lastCompletedAt: Date;
+  streak: number;
+  totalTimeSpent: number; // minutes
+  averageQualityRating?: number;
+}
+
+export type StreakStatus = 'active' | 'broken' | 'paused';
+
+export interface PracticeStreak {
+  userId: string;
+  practiceId: string;
+  currentStreak: number;
+  longestStreak: number;
+  lastCompletedDate: Date;
+  status: StreakStatus;
 }
 
 // ============================================================================
-// Phase 4: Cross-Modal Detection & Predictive Guidance Types
+// Assessment & Quiz Types
 // ============================================================================
 
-/**
- * Union type for all session types across modalities
- * Used by cross-modal analyzer to detect patterns across Shadow/Body/Mind/Spirit
- */
-export type AllSessionTypes =
-  | ThreeTwoOneSession
-  | IFSSession
-  | BiasDetectiveSession
-  | SubjectObjectSession
-  | PerspectiveShifterSession
-  | PolarityMap
-  | KeganAssessmentSession
-  | AttachmentAssessmentSession
-  | RelationalPatternSession
-  | RoleAlignmentSession
-  | BigMindSession
-  | BiasFinderSession
-  | SomaticPracticeSession
-  | JhanaSession
-  | IntegralBodyArchitectSession
-  | MemoryReconsolidationSession
-  | EightZonesSession
-  | AdaptiveCycleSession
-  | ShadowSessionResult
-  | BioenergeneticsSession
-  | SchemaSession
-  | ImmunityToChangeSession;
+export interface AttachmentStyleResult {
+  userId: string;
+  primaryStyle: 'secure' | 'anxious' | 'avoidant' | 'fearful-avoidant';
+  scoreSecure: number;
+  scoreAnxious: number;
+  scoreAvoidant: number;
+  scoreFearful: number;
+  generatedAt: Date;
+  recommendations: {
+    practice: string;
+    rationale: string;
+    resources?: string[];
+  }[];
+}
 
-/**
- * Cross-modal pattern detected across multiple modalities
- * Shows how shadow themes manifest in body/mind/spirit sessions
- */
+export interface JhanaProgressionStep {
+  jhanaLevel: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  jhaneName: string;
+  characteristics: string[];
+  prerequisites: string[];
+  practiceGuidance: string;
+  commonChallenges: string[];
+  nextStep?: string;
+}
+
+// ============================================================================
+// Recommendation Types
+// ============================================================================
+
+export interface PersonalizedRecommendation {
+  id: string;
+  userId: string;
+  practiceId: string;
+  practiceName: string;
+  rationale: string;
+  sequenceWeek: number;
+  confidence: number;
+  generatedAt: Date;
+  status: 'pending' | 'started' | 'completed';
+}
+
+// ============================================================================
+// Misc Types
+// ============================================================================
+
+export interface SummaryStatistics {
+  totalSessions: number;
+  totalTimeSpent: number;
+  averageSessionDuration: number;
+  practicesEngaged: number;
+  currentStreak: number;
+  longestStreak: number;
+}
+
+export interface AuraAqalMap {
+  quadrants: {
+    'upper-left': string;
+    'upper-right': string;
+    'lower-left': string;
+    'lower-right': string;
+  };
+  levels: string[];
+  lines: string[];
+  states: string[];
+  typeIndex?: number;
+}
+
+export interface CustomPracticeRequest {
+  userId: string;
+  goal: string;
+  module: ModuleKey;
+  difficulty: string;
+  timeCommitment: number; // minutes per week
+  constraints?: string;
+}
+
+// ============================================================================
+// Forum Types
+// ============================================================================
+
+export interface ForumThread {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatarUrl?: string;
+  title: string;
+  description: string;
+  category: 'Mind' | 'Body' | 'Spirit' | 'Shadow' | 'Uncategorized';
+  createdAt: Date;
+  updatedAt: Date;
+  postCount: number;
+  lastPostedAt?: Date;
+  lastPostedBy?: string;
+}
+
+export interface ForumPost {
+  id: string;
+  threadId: string;
+  userId: string;
+  userName: string;
+  userAvatarUrl?: string;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+  likes?: number;
+  likedByCurrentUser?: boolean;
+}
+
+export interface UserProfile {
+  userId: string;
+  displayName?: string;
+  avatarUrl?: string;
+  bio?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// ============================================================================
+// Wizard Session Types
+// ============================================================================
+
+export interface BaseWizardSession {
+  id: string;
+  wizardType: string;
+  userId: string;
+  sessionData: Record<string, any>;
+  startedAt: Date;
+  completedAt?: Date;
+  status: 'in-progress' | 'completed' | 'abandoned';
+}
+
+export interface ThreeTwoOneSession extends BaseWizardSession {
+  wizardType: '3-2-1 Reflection';
+  trigger: string;
+  thirdPersonDescription: string;
+  secondPersonDialogue: string;
+  firstPersonStatement: string;
+  integrationInsight?: string;
+}
+
+export interface IFSSession extends BaseWizardSession {
+  wizardType: 'IFS Session';
+  parts: {
+    name: string;
+    role: string;
+    positiveIntent: string;
+    fearIfNoRole: string;
+    burdenBelief?: string;
+  }[];
+  systemDynamics?: string;
+  selfLeadershipInsight?: string;
+}
+
+export interface BiasDetectiveSession extends BaseWizardSession {
+  wizardType: 'Bias Detective';
+  situation: string;
+  identifiedBiases: string[];
+  impact: string;
+  alternativePerspectives: string[];
+}
+
+export interface KeganAssessmentSession extends BaseWizardSession {
+  wizardType: 'Kegan Assessment';
+  responses: Record<string, string>;
+  developmentalStage: string;
+  characteristics: string[];
+  nextDevelopmentalThreshold?: string;
+}
+
+export interface SchemaDetectiveSession extends BaseWizardSession {
+  wizardType: 'Schema Detective';
+  scenarios: string[];
+  discoveredSchemas: {
+    schemaName: string;
+    triggers: string[];
+    patterns: string[];
+  }[];
+  strategiesForEach?: Record<string, string>;
+}
+
+export interface BioenergeneticsSession extends BaseWizardSession {
+  wizardType: 'Bioenergetics';
+  bodyExpression: string;
+  charges: {
+    location: string;
+    sensation: string;
+    blocks: string[];
+  }[];
+  release?: string;
+  grounding?: string;
+}
+
+export interface ImmunityToChangeSession extends BaseWizardSession {
+  wizardType: 'Immunity to Change';
+  desiredChange: string;
+  currentBehavior: string;
+  hiddenCommitments: string[];
+  bigAssumptions?: string[];
+  testingIdeas?: string[];
+}
+
+export interface SchemaReflectionSession extends BaseWizardSession {
+  wizardType: 'Schema Reflection';
+  selectedSchemas: string[];
+  characteristics: Record<string, string[]>;
+  triggers: Record<string, string[]>;
+  practiceRecommendations?: Record<string, string>;
+}
+
+export interface ContextAIRootCauseSession extends BaseWizardSession {
+  wizardType: 'Context AI Root Cause';
+  problem: string;
+  layersExplored: {
+    layer: string;
+    cause: string;
+    context: string;
+  }[];
+  deepestCause?: string;
+}
+
+export interface DBTCoachSession extends BaseWizardSession {
+  wizardType: 'DBT Coach';
+  skillFocus: string;
+  scenario: string;
+  skillApplication?: string;
+  committedAction?: string;
+}
+
+// ============================================================================
+// Pattern Recognition & Intelligence Hub Types
+// ============================================================================
+
+export interface BehavioralPattern {
+  id: string;
+  name: string;
+  description: string;
+  frequency: number; // Times observed
+  severity: 'low' | 'medium' | 'high';
+  relatedSchemas?: string[];
+  relatedAttachmentStyle?: string;
+  suggestedInterventions: string[];
+}
+
+export interface PatternFamily {
+  id: string;
+  name: string;
+  basePattern: string;
+  variants: BehavioralPattern[];
+  underlyingNeed?: string;
+  shadowWork?: string;
+}
+
 export interface CrossModalPattern {
   id: string;
-  shadowTheme?: string; // e.g., "fear of rejection", "shame"
-  somaticPattern?: string; // e.g., "chronic shoulder tension", "shallow breathing"
-  mindPattern?: string; // e.g., "confirmation bias", "black-and-white thinking"
-  spiritPattern?: string; // e.g., "difficulty with lovingkindness", "disconnection"
-  strength: number; // 0-1, based on consistency across modalities
-  relatedInsights: string[]; // IntegratedInsight IDs
-  relatedSessions: Array<{
-    sessionId: string;
-    sessionType: string;
-    modality: 'shadow' | 'body' | 'mind' | 'spirit';
-    date: string;
-  }>;
+  patternName: string;
+  description: string;
+  shadowManifestations: {
+    location: string; // e.g., 'Inner Critic', 'Body Tension', 'Relationship Avoidance'
+    characteristic: string;
+  }[];
+  bodyManifestations: {
+    location: string; // Physical location or system
+    characteristic: string;
+  }[];
+  mindManifestations: {
+    cognition: string;
+    belief: string;
+  }[];
+  spiritManifestations: {
+    meaningFelt: string;
+    purpose: string;
+  }[];
   firstDetected: string; // ISO timestamp
   lastObserved: string; // ISO timestamp
 }
@@ -2120,1176 +853,3 @@ export interface CrossModalInsight extends IntegratedInsight {
   modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'>;
   synthesisNarrative: string; // How the pattern manifests across modalities
 }
-
-/**
- * Developmental phase classification based on session history
- */
-export type DevelopmentalPhase =
-  | 'early_stabilization' // Just starting, building basic practices
-  | 'pattern_recognition' // Identifying recurring patterns
-  | 'integration' // Actively integrating insights into life
-  | 'advanced_practice'; // Sophisticated multi-modal work
-
-/**
- * Predictive alert for upcoming challenges
- */
-export interface PredictiveAlert {
-  id: string;
-  type: 'risk' | 'opportunity' | 'transition';
-  severity: 'low' | 'medium' | 'high';
-  timeframe: string; // e.g., "next 2-3 weeks", "1-2 months"
-  title: string;
-  description: string;
-  triggerIndicators: string[]; // What signs led to this prediction
-  recommendation: GuidanceRecommendation;
-  confidence: number; // 0-1
-  generatedAt: string;
-  recommendedModality?: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
-  developmentalPhase?: DevelopmentalPhase;
-}
-
-/**
- * Forecast for next challenge based on pattern trends
- */
-export interface Forecast {
-  timeframe: string; // e.g., "14-21 days", "1-2 months"
-  likelyChallenge: string; // What challenge is predicted
-  confidence: number; // 0-1
-  triggerIndicators: string[]; // Signs that suggest this forecast
-  recommendedModality: 'shadow' | 'body' | 'mind' | 'spirit' | 'multi-modal';
-  preparatoryPractices: string[]; // Practice IDs to prepare
-  rationale: string; // Why this forecast was made
-}
-
-/**
- * Guidance recommendation from predictive engine
- */
-export interface GuidanceRecommendation {
-  action: string; // What to do
-  priority: 'critical' | 'high' | 'medium' | 'low';
-  practices: Array<{
-    practiceId: string;
-    practiceName: string;
-    rationale: string;
-    frequency: string;
-  }>;
-  wizards: Array<{
-    wizardType: string;
-    wizardName: string;
-    reason: string;
-    focus: string;
-  }>;
-  timing: string; // When to act
-}
-
-// ============================================================================
-// Schema Therapy Types (Schema Detective Wizard)
-// ============================================================================
-
-/**
- * Test IDs for Schema Detective assessments
- * Supports both legacy and new structured assessment types
- */
-export type SchemaTestId =
-  // New structured assessments
-  | 'ems'              // Early Maladaptive Schemas (structured Likert-scale questionnaire)
-  | 'schema-modes'     // Schema modes assessment (structured Likert-scale)
-  | 'coping-style'     // Coping style assessment (structured or conversational)
-  // Legacy conversational assessments (backward compatibility)
-  | 'core-schema'      // Legacy: Identify primary Early Maladaptive Schemas (EMS)
-  | 'mode-identification' // Legacy: Identify active schema modes
-  | 'trigger-pattern'; // Identify triggers and emotional responses
-
-/**
- * Schema domain classifications (based on Young's schema therapy)
- */
-export type SchemaDomain =
-  | 'disconnection-rejection'
-  | 'impaired-autonomy'
-  | 'impaired-limits'
-  | 'other-directedness'
-  | 'overvigilance-inhibition';
-
-/**
- * Early Maladaptive Schema (EMS) names
- */
-export type SchemaName =
-  // Disconnection & Rejection
-  | 'abandonment'
-  | 'mistrust-abuse'
-  | 'emotional-deprivation'
-  | 'defectiveness-shame'
-  | 'social-isolation'
-  // Impaired Autonomy & Performance
-  | 'dependence-incompetence'
-  | 'vulnerability'
-  | 'enmeshment'
-  | 'failure'
-  // Impaired Limits
-  | 'entitlement-grandiosity'
-  | 'insufficient-self-control'
-  // Other-Directedness
-  | 'subjugation'
-  | 'self-sacrifice'
-  | 'approval-seeking'
-  // Overvigilance & Inhibition
-  | 'negativity-pessimism'
-  | 'emotional-inhibition'
-  | 'unrelenting-standards'
-  | 'punitiveness';
-
-/**
- * Schema modes (functional states)
- */
-export type SchemaMode =
-  // Child Modes
-  | 'vulnerable-child'
-  | 'angry-child'
-  | 'impulsive-child'
-  | 'undisciplined-child'
-  | 'happy-child'
-  // Maladaptive Coping Modes
-  | 'compliant-surrender'
-  | 'detached-protector'
-  | 'detached-self-soother'
-  | 'self-aggrandizer'
-  | 'bully-attack'
-  // Maladaptive Parent Modes
-  | 'punitive-parent'
-  | 'demanding-parent'
-  // Healthy Modes
-  | 'healthy-adult';
-
-/**
- * Coping style classifications
- */
-export type CopingStyle =
-  | 'surrender'        // Give in to the schema
-  | 'avoidance'        // Avoid triggering the schema
-  | 'overcompensation'; // Fight against the schema
-
-// ============================================================================
-// New Structured Assessment Types
-// ============================================================================
-
-/**
- * Likert scale configuration for structured questionnaires
- */
-export interface LikertScaleConfig {
-  min: number;
-  max: number;
-  labels: {
-    min: string;  // e.g., "Completely disagree"
-    max: string;  // e.g., "Completely agree"
-    mid?: string; // Optional middle label
-  };
-  stepLabels?: Record<number, string>; // Optional labels for each step
-}
-
-/**
- * Severity level classification for schema scores
- */
-export type SchemaSeverity = 'Low' | 'Medium' | 'High' | 'Very High' | 'None';
-
-/**
- * Individual schema score from EMS assessment
- */
-export interface SchemaScore {
-  schemaName: SchemaName;
-  name: string; // Alias for schemaName for compatibility
-  domain: SchemaDomain;
-  rawScore: number;        // Sum of Likert responses for this schema
-  score: number;           // Alias for rawScore for compatibility
-  normalizedScore: number; // 0-1 normalized score
-  percentile?: number;     // Optional percentile ranking
-  severity: SchemaSeverity;
-  meetsThreshold: boolean; // Whether score >= 15 (typical threshold)
-  isActive: boolean;       // Alias for meetsThreshold
-  interpretation: string;  // Clinical interpretation string
-  questionIds: string[];   // Questions that measured this schema
-  responses: Array<{       // Individual responses for this schema
-    questionId: string;
-    questionText: string;
-    response: number;
-  }>;
-  averageScore: number;    // Average response value
-  description: string;     // Clinical description of this schema
-  triggers?: string[];     // Common triggers for this schema
-}
-
-/**
- * Domain-level analysis aggregating multiple schemas
- */
-export interface DomainAnalysis {
-  domain: SchemaDomain;
-  schemasInDomain: SchemaScore[];
-  activeSchemas: SchemaScore[]; // Schemas in this domain meeting threshold
-  aggregateScore: number;       // Combined score for all schemas in domain
-  normalizedDomainScore: number; // 0-1 normalized
-  dominantSchema: SchemaName;   // Highest-scoring schema in this domain
-  domainSeverity: SchemaSeverity;
-  insights: string[];           // Domain-level insights
-  coreThemes: string[];         // Themes derived from active schemas
-  prevalence: number;           // How many schemas in this domain are elevated (0-1)
-}
-
-/**
- * Individual mode score from schema modes assessment
- */
-export interface ModeScore {
-  mode: SchemaMode;          // Name of the mode
-  modeName: SchemaMode;      // Alias for compatibility
-  category: 'child' | 'coping' | 'parent' | 'healthy';
-  rawScore: number;          // Sum of Likert responses
-  normalizedScore: number;   // 0-1 normalized score
-  percentile: number;        // Optional percentile ranking
-  severity: SchemaSeverity;  // How strongly this mode is activated
-  activationLevel: 'Low' | 'Moderate' | 'High' | 'Dominant'; // Alias/Derived from severity
-  interpretation: string;    // Clinical description
-  questionIds: string[];     // Questions that measured this mode
-  responses: Array<{
-    questionId: string;
-    questionText: string;
-    response: number;
-  }>;
-  averageScore: number;      // Average response value
-  activationFrequency: 'rare' | 'occasional' | 'frequent' | 'constant';
-  description: string;       // Clinical description of this mode
-  typicalTriggers: string[]; // Common activation triggers
-  typicalBehaviors: string[]; // Behavioral manifestations
-}
-
-/**
- * Complete mode profile from schema modes assessment
- */
-export interface ModeProfile {
-  scores: ModeScore[];
-  modeScores: ModeScore[]; // Alias
-  dominantMode: SchemaMode | null;
-  dominantModes: Array<{     // Top 3-5 most activated modes
-    modeName: SchemaMode;
-    score: ModeScore;
-    relativeStrength: number; // Compared to other modes (0-1)
-  }>;
-  childModes: {
-    scores: ModeScore[];
-    dominantChild: SchemaMode | null;
-    interpretation: string;
-  };
-  copingModes: {
-    scores: ModeScore[];
-    dominantCoping: SchemaMode | null;
-    interpretation: string;
-  };
-  parentModes: {
-    scores: ModeScore[];
-    dominantParent: SchemaMode | null;
-    interpretation: string;
-  };
-  healthyAdult: {
-    score: ModeScore;
-    interpretation: string;
-    strengthLevel: 'Underdeveloped' | 'Emerging' | 'Moderate' | 'Strong' | 'Well-Developed';
-  };
-  overallBalance: string;
-  developmentalRecommendations: string[];
-
-  // Legacy/Alternate fields
-  categoryBreakdown: {       // Scores by mode category
-    child: number;
-    coping: number;
-    parent: number;
-    healthy: number;
-  };
-  overallAnalysis: string;   // Narrative synthesis
-}
-
-/**
- * Question types for schema tests (updated)
- */
-export interface SchemaTestQuestion {
-  id: string;
-  text: string;
-  category?: string; // Optional grouping (e.g., domain, mode type)
-  schemaTarget?: SchemaName; // For EMS questions: which schema this measures
-  modeTarget?: SchemaMode;   // For mode questions: which mode this measures
-  reverseCoded?: boolean;    // Whether response should be reverse-scored
-}
-
-/**
- * User's response to a schema test question
- */
-export interface SchemaTestResponse {
-  questionId: string;
-  response: string | number; // Could be Likert scale (1-5) or free text
-  timestamp: number;
-}
-
-/**
- * Identified schema with confidence and evidence
- */
-export interface IdentifiedSchema {
-  name: SchemaName;
-  domain: SchemaDomain;
-  confidence: number; // 0-1
-  description: string;
-  triggers: string[];
-  emotionalResponses: string[];
-  behavioralPatterns: string[];
-  evidenceFromAnswers: string[]; // Quotes/paraphrases from user responses
-}
-
-/**
- * Identified mode with activation context
- */
-export interface IdentifiedMode {
-  mode: SchemaMode;
-  category: 'child' | 'coping' | 'parent' | 'healthy';
-  confidence: number; // 0-1
-  description: string;
-  activationTriggers: string[];
-  typicalBehaviors: string[];
-  emotionalSignature: string;
-  evidenceFromAnswers: string[];
-}
-
-/**
- * Identified coping pattern
- */
-export interface IdentifiedCopingPattern {
-  copingStyle: CopingStyle;
-  confidence: number; // 0-1
-  description: string;
-  manifestations: string[]; // How it shows up in daily life
-  schemasAssociated: SchemaName[];
-  examples: string[];
-}
-
-/**
- * Trigger pattern analysis
- */
-export interface TriggerPattern {
-  trigger: string;
-  frequency: 'rare' | 'occasional' | 'frequent' | 'constant';
-  intensity: 'low' | 'medium' | 'high' | 'extreme';
-  typicalResponse: string;
-  associatedSchemas: SchemaName[];
-  associatedModes: SchemaMode[];
-  copingStrategiesUsed: string[];
-}
-
-/**
- * Severity level for schema scores (EMSA 90-item assessment)
- */
-export type SchemaSeverityLevel = SchemaSeverity;
-
-export type SchemaTestStatus = 'not-started' | 'in-progress' | 'completed' | 'abandoned';
-
-/**
- * Domain-level analysis (aggregated from schemas in domain)
- */
-export interface DomainAnalysis {
-  domain: SchemaDomain;
-  domainLabel: string; // Human-readable label
-  totalScore: number; // Sum of all schema scores in this domain
-  schemasInDomain: SchemaScore[]; // Reference to schemas in this domain
-  interpretation: string; // Domain-level interpretation
-  dominantSchemas: SchemaName[]; // Schemas that meet threshold (≥15)
-}
-
-/**
- * Result from analyzing a single schema test
- */
-export interface SchemaTestResult {
-  testId: SchemaTestId;
-  status: SchemaTestStatus;
-  startedAt?: string;      // ISO timestamp when test started
-  completedAt?: string;    // ISO timestamp when test completed
-  lastUpdatedAt?: string;  // ISO timestamp of last activity
-
-  // Stored answers (for all test types)
-  responses: SchemaTestResponse[]; // All user responses
-  responseCount: number;           // Total number of responses
-
-  // Results vary by test type
-  identifiedSchemas?: IdentifiedSchema[]; // For core-schema test (legacy, pre-EMSA)
-  schemaScores?: SchemaScore[]; // For EMSA 90-item core-schema test
-  domainAnalyses?: DomainAnalysis[]; // Domain aggregation for EMSA
-  identifiedModes?: IdentifiedMode[]; // For mode-identification test
-  copingPatterns?: IdentifiedCopingPattern[]; // For coping-style test
-  triggerPatterns?: TriggerPattern[];     // For trigger-pattern test
-
-  // Common fields
-  keyInsights: string[];
-  narrative: string; // LLM-generated summary of findings
-  confidence: number; // Overall confidence in the analysis (0-1)
-
-  // Recommendations
-  recommendedPractices: Array<{
-    practiceId: string;
-    practiceName: string;
-    rationale: string;
-  }>;
-  recommendedMindTools: Array<{
-    toolName: string;
-    focus: string;
-    reason: string;
-  }>;
-
-  // Metadata
-  userId?: string | null;
-  linkedInsightId?: string; // For Intelligence Hub integration
-  rawAnalysisData?: any;    // Optional: store raw LLM output for debugging
-}
-
-/**
- * Unified profile synthesized from multiple schema tests
- */
-export interface SchemaUnifiedProfile {
-  userId?: string | null;
-  generatedAt: string; // ISO timestamp
-
-  // Synthesis flags
-  insufficientTests?: boolean; // True if < 2 tests completed
-  testsIncluded: SchemaTestId[];
-
-  // Core findings (cross-test synthesis)
-  dominantSchemas: Array<{
-    schema: SchemaName;
-    domain: SchemaDomain;
-    strength: number; // 0-1, based on consistency across tests
-    description: string;
-    howItManifests: string[];
-  }>;
-
-  dominantModes: Array<{
-    mode: SchemaMode;
-    category: 'child' | 'coping' | 'parent' | 'healthy';
-    frequency: string; // How often this mode is active
-    description: string;
-  }>;
-
-  primaryCopingStyles: Array<{
-    style: CopingStyle;
-    prevalence: number; // 0-1
-    whenUsed: string;
-  }>;
-
-  // Pattern synthesis
-  recurringThemes: string[]; // Themes that appear across multiple tests
-  coreVulnerabilities: string[];
-  strengths: string[]; // Healthy patterns, resources
-
-  // Trigger map
-  topTriggers: Array<{
-    trigger: string;
-    impact: string;
-    linkedSchemas: SchemaName[];
-  }>;
-
-  // Recommendations
-  priorityInterventions: Array<{
-    type: 'practice' | 'wizard' | 'technique';
-    name: string;
-    rationale: string;
-    expectedImpact: string;
-  }>;
-
-  developmentalFocus: string; // Overall guidance on growth direction
-  synthesisNarrative: string; // LLM-generated narrative tying everything together
-
-  // Enriched synthesis data (only when all 4 tests complete)
-  integratedSentence?: string; // Dynamic sentence: "Your [top schema] schema manifests as [dominant mode]..."
-  somaticMap?: Array<{
-    bodyRegion: string; // e.g., "chest", "throat", "stomach", "shoulders"
-    sensation: string; // e.g., "tightness", "heaviness", "constriction"
-    linkedSchemas: SchemaName[];
-  }>;
-  historicalOrigins?: Array<{
-    schema: SchemaName;
-    likelyOrigin: string; // Childhood pattern or experience
-    evidence: string; // Evidence from user responses
-  }>;
-  copingFlexibilityScore?: number; // 0-100, measures ability to adapt coping strategies
-  copingFlexibilityRationale?: string; // Explanation of the score
-  schemaToModeTriggerFlows?: Array<{
-    schema: SchemaName;
-    triggeredModes: SchemaMode[];
-    commonTriggers: string[];
-    typicalOutcome: string;
-  }>;
-
-  // Metadata
-  confidence: number; // Overall confidence in synthesis (0-1)
-  linkedInsightId?: string; // For Intelligence Hub integration
-}
-
-/**
- * Progress tracking for individual test within a session
- */
-export interface SchemaTestProgress {
-  testId: SchemaTestId;
-  status: SchemaTestStatus;
-  currentQuestionIndex?: number;  // For structured tests
-  totalQuestions?: number;        // For structured tests
-  percentComplete: number;        // 0-100
-  startedAt?: string;
-  lastActivityAt?: string;
-}
-
-/**
- * Complete schema detective session data (updated)
- */
-export interface SchemaSession {
-  sessionId: string;
-  userId?: string | null;
-  createdAt: string;
-  lastUpdatedAt: string;
-
-  // Current test state
-  currentTestId?: SchemaTestId;   // Which test is currently active
-  testProgress: Record<SchemaTestId, SchemaTestProgress>; // Progress for each test
-
-  // Test completion tracking
-  completedTests: SchemaTestId[];
-  testResults: Record<SchemaTestId, SchemaTestResult>;
-
-  // Unified profile (only present if >= 2 tests completed)
-  unifiedProfile?: SchemaUnifiedProfile;
-
-  // Session metadata
-  userNotes?: string;
-  linkedInsightId?: string; // For Intelligence Hub integration
-  totalTimeSpent?: number;  // Total time spent in seconds (optional)
-}
-
-/**
- * Immunity to Change Session (Kegan & Lahey framework)
- * Maps the four-column structure revealing hidden competing commitments
- */
-export interface ImmunityToChangeSession {
-  id: string;
-  date: string;
-  improvementGoal: string;
-  goalCategory: string;
-  behaviors: string[];
-  behaviorFrequencies: Record<string, number>;
-  behaviorPatterns: string[];
-  hiddenCommitments: string[];
-  bigAssumptions: string[];
-  linkedInsightId?: string;
-}
-
-/**
- * Decision Wizard Session - structured reflection for complex life decisions
- */
-export interface DecisionAnalysis {
-  synthesis: string;
-  integralFraming: string;
-  contemplations: string[];
-  closing: string;
-}
-
-export interface DecisionSession {
-  id: string;
-  date: string;
-  linkedInsightId?: string;
-
-  // Phase 1: Input
-  topic: string;
-
-  // Phase 2: Generated options (from LLM)
-  motivationsOptions: string[];
-  challengesOptions: string[];
-  advantagesOptions: string[];
-
-  // Phase 3: User selections (includes custom entries)
-  selectedMotivations: string[];
-  selectedChallenges: string[];
-  selectedAdvantages: string[];
-
-  // Phase 4: Analysis
-  analysis?: DecisionAnalysis;
-
-  // State machine
-  status: 'input' | 'generating' | 'quiz' | 'analyzing' | 'complete' | 'error';
-  error?: string;
-}
-
-export interface ExaminingCoreBeliefSession {
-  id: string;
-  date: string;
-  linkedInsightId?: string;
-
-  // Step 1: Identify
-  triggerEmotion: string;
-  emotionIntensity: number;
-
-  // Step 2: Articulate Belief
-  beliefStatement: string;
-
-  // Step 3: Examine Evidence
-  evidenceFor: string[];
-  evidenceAgainst: string[];
-
-  // Step 4: Trace Origin
-  originStory: string;
-  isInheritedBelief: boolean;
-
-  // Step 5: Update Belief
-  newBelief: string;
-  newBeliefReasoning: string;
-
-  // Step 6: Test Plan
-  testPlan: string;
-  testDuration: string;
-
-  // Status
-  status: 'input' | 'examining' | 'analyzing' | 'complete' | 'error';
-  error?: string;
-}
-
-/**
- * Question bank structure for structured assessments
- */
-export interface SchemaQuestionBank {
-  questions: SchemaTestQuestion[];
-  totalQuestions: number;
-  questionsPerSchema?: number;    // For EMS: questions per schema
-  questionsPerMode?: number;      // For modes: questions per mode
-  randomizeOrder?: boolean;       // Whether to randomize question order
-  allowSkip?: boolean;            // Whether users can skip questions
-}
-
-/**
- * Scoring methodology configuration
- */
-export interface SchemaScoringConfig {
-  method: 'sum' | 'average' | 'weighted';
-  normalizationMethod: 'minmax' | 'zscore' | 'percentile';
-  severityThresholds: {
-    veryLow: number;
-    low: number;
-    medium: number;
-    high: number;
-    veryHigh: number;
-  };
-  minimumQuestionsForValidity?: number; // Minimum responses needed
-}
-
-/**
- * Static metadata for each schema test (updated)
- */
-export interface SchemaTestDefinition {
-  id: SchemaTestId;
-  label: string;
-  shortDescription: string;
-  longDescription: string;
-  testType: 'structured' | 'conversational' | 'hybrid'; // Assessment format
-
-  // Structured test configuration (for ems, schema-modes)
-  questionBank?: SchemaQuestionBank;
-  likertConfig?: LikertScaleConfig;
-  scoringConfig?: SchemaScoringConfig;
-
-  // Conversational test configuration (for legacy tests)
-  promptFocus?: string;           // What the LLM should focus on
-  exampleQuestions?: string[];    // Sample questions for this test
-  conversationMinTurns?: number;  // Minimum conversation exchanges
-
-  // Common metadata
-  recommendedOrder: number;       // Suggested sequence (1-6)
-  estimatedDuration: string;      // e.g., "10-15 minutes"
-  prerequisites?: SchemaTestId[]; // Tests that should ideally be done first
-
-  // Analysis metadata
-  outputTypes: Array<'schemas' | 'modes' | 'coping' | 'triggers'>; // What this test measures
-  requiresLLMAnalysis: boolean;   // Whether LLM analysis is needed
-  supportsRealTimeScoring: boolean; // Whether scoring can happen as user answers
-}
-
-// ============================================================================
-// Additional Helper Types for Wizard & Service Integration
-// ============================================================================
-
-/**
- * Coping style score for coping-style assessment
- */
-export interface CopingStyleScore {
-  copingStyle: CopingStyle;
-  rawScore: number;
-  normalizedScore: number; // 0-1
-  prevalence: number;      // 0-1 (how dominant this style is)
-  description: string;
-  manifestations: string[];
-  relatedSchemas: SchemaName[];
-  whenUsed: string;        // Situations where this style is typically employed
-}
-
-/**
- * Complete coping style profile
- */
-export interface CopingStyleProfile {
-  copingStyleScores: CopingStyleScore[];
-  dominantStyle: CopingStyle;
-  secondaryStyle?: CopingStyle;
-  flexibility: number;     // 0-1: how flexibly user switches between styles
-  overallAnalysis: string;
-  recommendations: string[];
-}
-
-/**
- * Answer validation result
- */
-export interface AnswerValidation {
-  isValid: boolean;
-  errors?: string[];
-  warnings?: string[];
-}
-
-/**
- * Real-time scoring update (for live feedback during structured tests)
- */
-export interface RealTimeScoreUpdate {
-  questionId: string;
-  currentProgress: number;  // 0-100
-  preliminaryInsights?: string[]; // Early insights based on responses so far
-  flaggedResponses?: Array<{
-    questionId: string;
-    flag: 'extreme' | 'inconsistent' | 'skip';
-    note: string;
-  }>;
-}
-
-/**
- * WizardStep Configuration - Standardized step management across all wizards
- * Replaces repetitive switch/case step navigation with declarative config
- * Generic type T ensures type-safe validation and routing logic
- */
-export interface WizardStepConfig<T = any> {
-  id: string;
-  label: string;
-  title: string;
-  description?: string;
-  order: number;
-  isOptional?: boolean;
-  canSkip?: boolean;
-  validation?: (data: T) => { isValid: boolean; errors?: string[] };
-  nextStep?: (data: T) => string | null; // Can conditionally route to different step
-  previousStep?: (data: T) => string | null;
-  disableNext?: (data: T) => boolean;
-}
-
-/**
- * Wizard Navigation State - Used by useWizardNavigation hook
- */
-export interface WizardNavigationState {
-  currentStepId: string;
-  previousSteps: string[];
-  completedSteps: string[];
-  isValid: boolean;
-  validationErrors: string[];
-}
-
-/**
- * Base type for all wizard sessions
- * All wizard-specific session types should extend this
- */
-export interface BaseWizardSession {
-  id: string;
-  wizardType: string;
-  date: string;
-  linkedInsightId?: string;
-  aiSummary?: string;
-  [key: string]: any; // Allow wizard-specific fields
-}
-
-/**
- * Library Video - Resource for the Library tab
- */
-export interface LibraryVideo {
-  id: string;
-  title: string;
-  description: string;
-  url: string;
-  category: 'theory' | 'mind' | 'emotions' | 'practice';
-  domain: 'Mind' | 'Body' | 'Shadow' | 'Spirit' | 'Theory';
-  duration?: string;
-  thumbnail?: string;
-  symbol: string;
-}
-
-// ============================================================================
-// AUTHENTICATION & USER MANAGEMENT
-// ============================================================================
-
-/**
- * User Profile from Supabase user_profiles table
- * Links to auth.users via id (UUID)
- */
-export interface UserProfile {
-  id: string; // UUID from auth.users
-  email: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  preferences: UserPreferences;
-  created_at: string;
-  updated_at: string;
-}
-
-/**
- * User Preferences stored in user_profiles.preferences JSONB column
- */
-export interface UserPreferences {
-  migration_completed?: boolean;
-  theme?: 'light' | 'dark' | 'auto';
-  practice_stack?: string[]; // Array of practice IDs
-  notification_settings?: {
-    practice_reminders?: boolean;
-    insight_notifications?: boolean;
-    weekly_summary?: boolean;
-  };
-  [key: string]: any; // Allow custom preferences
-}
-
-/**
- * Authentication State
- */
-export interface AuthUser {
-  id: string; // UUID from auth.users
-  email: string;
-  displayName: string | null;
-  avatarUrl: string | null;
-}
-
-/**
- * Auth Session from Supabase
- */
-export interface AuthSession {
-  access_token: string;
-  refresh_token: string;
-  expires_in: number;
-  expires_at?: number;
-  token_type: string;
-  user: AuthUser;
-}
-
-/**
- * Auth Context State
- */
-export interface AuthContextState {
-  user: AuthUser | null;
-  session: AuthSession | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  showAuthModal: boolean;
-}
-
-/**
- * Auth Context Actions
- */
-export interface AuthContextActions {
-  signUp: (email: string, password: string, displayName?: string) => Promise<AuthResult>;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<AuthResult>;
-  updatePassword: (newPassword: string) => Promise<AuthResult>;
-  updateProfile: (updates: Partial<UserProfile>) => Promise<AuthResult>;
-  setShowAuthModal: (show: boolean) => void;
-}
-
-/**
- * Combined Auth Context (State + Actions)
- */
-export interface AuthContextValue extends AuthContextState, AuthContextActions {}
-
-/**
- * Auth Operation Result
- */
-export interface AuthResult {
-  success: boolean;
-  error?: string;
-  user?: AuthUser;
-  session?: AuthSession;
-}
-
-/**
- * Auth Modal Mode
- */
-export type AuthModalMode = 'signin' | 'signup' | 'reset-password';
-
-/**
- * Migration Summary from migrationService
- */
-export interface MigrationSummary {
-  insights_migrated: number;
-  guidance_migrated: number;
-  preferences_migrated: number;
-  total_migrated: number;
-  old_user_id: string;
-  new_auth_user_id: string;
-  completed_at: string;
-}
-
-/**
- * Protected Route Props
- */
-export interface ProtectedRouteProps {
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-  redirectTo?: string;
-  requireAuth?: boolean; // If false, just show auth modal without blocking
-}
-
-// ============================================================================
-// Forum System Types
-// ============================================================================
-
-export type ForumCategory = 'practice-sharing' | 'insights' | 'questions' | 'community';
-
-/**
- * Author information for forum threads and posts
- * Single source of truth for author/user display data
- */
-export interface ForumAuthor {
-  id: string;
-  email?: string;
-  display_name?: string | null;
-  avatar_url?: string | null;
-  created_at?: string;
-}
-
-export interface ForumThread {
-  id: string;
-  user_id: string;
-  title: string;
-  description: string | null;
-  category: ForumCategory;
-  created_at: string;
-  updated_at: string;
-  view_count: number;
-  reply_count: number;
-  is_archived: boolean;
-  is_pinned: boolean;
-  author?: ForumAuthor;
-}
-
-export interface ForumPost {
-  id: string;
-  thread_id: string;
-  user_id: string;
-  content: string;
-  created_at: string;
-  updated_at: string;
-  is_edited: boolean;
-  likes_count: number;
-  is_deleted: boolean;
-  author?: ForumAuthor;
-}
-
-export interface ForumThreadWithPosts extends ForumThread {
-  posts?: ForumPost[];
-}
-
-export interface CreateThreadInput {
-  title: string;
-  description?: string;
-  category: ForumCategory;
-}
-
-export interface CreatePostInput {
-  thread_id: string;
-  content: string;
-}
-
-export interface UpdatePostInput {
-  id: string;
-  content: string;
-}
-
-export interface ForumPaginationParams {
-  limit?: number;
-  offset?: number;
-}
-
-// ============================================================================
-// Sexology Coach Types
-// ============================================================================
-
-export interface SexologyMessage {
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: number;
-}
-
-export interface SexologySession {
-  id: string;
-  messages: SexologyMessage[];
-  createdAt: number;
-  updatedAt: number;
-}
-
-// ============================================================================
-// DBT COACH TYPES
-// ============================================================================
-
-export type DBTModule =
-  | 'mindfulness'
-  | 'distress_tolerance'
-  | 'emotion_regulation'
-  | 'interpersonal_effectiveness';
-
-export type DBTSkill =
-  | 'wise_mind' | 'observe' | 'describe' | 'participate' | 'nonjudgmental' | 'one_mindfully' | 'effectiveness'
-  | 'tipp' | 'stop' | 'pros_cons' | 'radical_acceptance' | 'distract_accepts' | 'self_soothe' | 'improve_moment'
-  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead'
-  | 'dearman' | 'give' | 'fast' | 'dialectics';
-
-export type DBTRiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRISIS';
-
-export type DBTCoachMode = 'learn' | 'cope_now' | 'diary' | 'chain_analysis';
-
-export interface DBTUserProfile {
-  primaryConcerns: string[];
-  skillLevel: 'novice' | 'intermediate' | 'practiced';
-  completedSkills: DBTSkill[];
-  preferredPace: 'brief' | 'detailed';
-  lastSessionDate?: string;
-}
-
-export interface DBTMessage {
-  id: string;
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: string;
-  metadata?: {
-    skillTaught?: DBTSkill;
-    riskLevel?: DBTRiskLevel;
-    validationLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-  };
-}
-
-export interface DBTDiaryEntry {
-  id: string;
-  date: string;
-  emotions: Array<{ name: string; intensity: number; trigger?: string }>;
-  urges: Array<{ type: string; intensity: number; actedOn: boolean }>;
-  skillsUsed: Array<{ skill: DBTSkill; module: DBTModule; effectiveness: number }>;
-  notes?: string;
-}
-
-export interface DBTChainAnalysis {
-  id: string;
-  date: string;
-  targetBehavior: string;
-  vulnerability: string[];
-  promptingEvent: string;
-  links: Array<{ thought?: string; emotion?: string; sensation?: string; action?: string }>;
-  consequences: string[];
-  solutionAnalysis: Array<{ linkIndex: number; alternativeSkill: DBTSkill; howToApply: string }>;
-}
-
-export interface DBTSession {
-  id: string;
-  startTime: string;
-  endTime?: string;
-  mode: DBTCoachMode;
-  messages: DBTMessage[];
-  skillsIntroduced: DBTSkill[];
-  skillsPracticed: DBTSkill[];
-  riskEscalations: number;
-  userFeedback?: { helpfulness: 1 | 2 | 3 | 4 | 5; skillConfidence: 1 | 2 | 3 | 4 | 5; comments?: string };
-}
-
-export interface DBTCoachState {
-  hasConsented: boolean;
-  profile: DBTUserProfile;
-  currentMode: DBTCoachMode;
-  currentSession: DBTSession | null;
-  diaryEntries: DBTDiaryEntry[];
-  chainAnalyses: DBTChainAnalysis[];
-  sessionHistory: DBTSession[];
-}
-
-export interface DBTRiskAssessment {
-  level: DBTRiskLevel;
-  reasoning: string;
-  suggestedApproach: 'crisis_protocol' | 'distress_first' | 'normal_coaching';
-}
-
-export interface DBTCoachResponse {
-  message: string;
-  internalReasoning?: string;
-  skillTaught?: DBTSkill;
-  validationLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-  practicePrompt?: string;
-  checkInQuestion?: string;
-}
-
-// ============================================================
-// Psychotherapy Style Assessment Types
-// ============================================================
-
-export type TherapyModalityId =
-  | 'cbt' | 'dbt' | 'act' | 'psychodynamic' | 'emdr'
-  | 'ifs' | 'somatic' | 'narrative' | 'sfbt' | 'eft';
-
-export interface TherapyModalityInfo {
-  id: TherapyModalityId;
-  name: string;
-  tagline: string;
-  description: string;
-  bestFor: string[];
-  approach: string;
-  typicalDuration: string;
-  sessionFeel: string;
-  requiresReadiness: string[];
-  relatedModalities: TherapyModalityId[];
-  contraindicatedWhen: string[];
-}
-
-export interface TherapyAssessmentOption {
-  label: string;
-  value: string;
-  scores: Partial<Record<TherapyModalityId, number>>;
-}
-
-export interface TherapyAssessmentQuestion {
-  id: string;
-  stage: number;
-  construct: string;
-  text: string;
-  subtext?: string;
-  type: 'single' | 'multi';
-  maxSelections?: number;
-  options: TherapyAssessmentOption[];
-}
-
-export interface TherapyRecommendation {
-  modality: TherapyModalityId;
-  rawScore: number;
-  normalizedScore: number;
-  fitLabel: 'Excellent fit' | 'Strong fit' | 'Good fit' | 'Possible fit';
-  contributingFactors: string[];
-}
-
-export interface TherapyClinicalFlag {
-  type: 'crisis' | 'contraindication' | 'modifier';
-  message: string;
-  affectedModalities?: TherapyModalityId[];
-}
-
-export interface TherapyScoringResult {
-  rawScores: Record<TherapyModalityId, number>;
-  normalizedScores: Record<TherapyModalityId, number>;
-  topRecommendations: TherapyRecommendation[];
-  flags: TherapyClinicalFlag[];
-}
-
-export interface TherapyAssessmentResults {
-  narrative: string;
-  recommendations: TherapyRecommendation[];
-  flags: TherapyClinicalFlag[];
-  allScores: Record<TherapyModalityId, number>;
-}
-

@@ -205,6 +205,50 @@ export default function ShadowToolsTab({
             ariaLabel="Memory Reconsolidation tool"
           />
 
+          {/* Golden Shadow Reclamation */}
+          <div
+            onClick={() => setActiveWizard('golden-shadow')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
+            role="button"
+            aria-label="Open Golden Shadow Reclamation"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('golden-shadow'); } }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('NigredoIcon') || getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Golden Shadow Reclamation</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Reclaim your projected positive qualities from admired figures.</p>
+              <button className="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+                Start New
+              </button>
+            </div>
+          </div>
+
+          {/* Attachment Practice */}
+          <div
+            onClick={() => setActiveWizard('attachment-practice')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
+            role="button"
+            aria-label="Open Attachment Practice"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('attachment-practice'); } }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('DyadBridge') || getIconComponent('InfiniteBridge') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Attachment Practice</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Rewire relational patterns through targeted attachment style work.</p>
+              <button className="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+                Start New
+              </button>
+            </div>
+          </div>
+
           {/* DBT Skills Coach */}
           <div
             onClick={() => setActiveWizard('dbt-coach')}
