@@ -19,6 +19,7 @@ import { callGrokThenAIJson } from '../../services/aiService';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
 import type { IntegratedInsight, CrisisLevel } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -322,6 +323,9 @@ function StepIntroduction() {
   return (
     <div className="space-y-5">
       <div className="text-center space-y-2">
+        <div className="flex justify-center mb-3">
+          <DyadBridgeIcon size={56} color="currentColor" className="text-purple-400" />
+        </div>
         <h2 className="text-xl sm:text-2xl font-serif text-purple-300">
           Attachment Practice
         </h2>
