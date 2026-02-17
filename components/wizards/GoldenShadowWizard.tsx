@@ -12,6 +12,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import VoidEclipseIcon from '../visualizations/SacredGeometryIcons/VoidEclipseIcon';
 import {
   qualityExtractionSchema,
   goldenShadowAnalysisSchema,
@@ -1214,15 +1215,21 @@ Return JSON matching this schema:
         ) : undefined
       }
       headerSlot={
-        priorExperiment && step === 1 ? (
-          <FollowUpBanner
-            experiment={priorExperiment}
-            onRespond={(result) => {
-              updateDraft({ priorExperimentResult: result });
-              setPriorExperiment(null);
-            }}
-          />
-        ) : undefined
+        <>
+          <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-700">
+            <VoidEclipseIcon size={24} color="currentColor" className="text-purple-400" />
+            <p className="text-xs text-slate-400">Shadow Module</p>
+          </div>
+          {priorExperiment && step === 1 ? (
+            <FollowUpBanner
+              experiment={priorExperiment}
+              onRespond={(result) => {
+                updateDraft({ priorExperimentResult: result });
+                setPriorExperiment(null);
+              }}
+            />
+          ) : undefined}
+        </>
       }
     >
       {stepContent[step] ?? null}
