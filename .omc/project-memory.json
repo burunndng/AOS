@@ -399,9 +399,15 @@
   "hotPaths": [
     {
       "path": "types.ts",
-      "accessCount": 57,
-      "lastAccessed": 1771352265276,
+      "accessCount": 82,
+      "lastAccessed": 1771354042426,
       "type": "directory"
+    },
+    {
+      "path": "constants.ts",
+      "accessCount": 49,
+      "lastAccessed": 1771354033896,
+      "type": "file"
     },
     {
       "path": "components/wizards/ImmunityToChangeWizard.tsx",
@@ -416,57 +422,51 @@
       "type": "file"
     },
     {
+      "path": "",
+      "accessCount": 23,
+      "lastAccessed": 1771353832635,
+      "type": "directory"
+    },
+    {
       "path": "services/ai/aiCore.ts",
       "accessCount": 22,
       "lastAccessed": 1771352315067,
       "type": "file"
     },
     {
-      "path": "",
-      "accessCount": 21,
-      "lastAccessed": 1771352107276,
-      "type": "directory"
-    },
-    {
       "path": "contexts/InsightsContext.tsx",
-      "accessCount": 17,
-      "lastAccessed": 1771352307813,
+      "accessCount": 19,
+      "lastAccessed": 1771352745363,
       "type": "file"
     },
     {
       "path": "components/WizardRoutes.tsx",
-      "accessCount": 15,
-      "lastAccessed": 1771352415007,
+      "accessCount": 17,
+      "lastAccessed": 1771353809751,
       "type": "directory"
     },
     {
       "path": "hooks/useWizardDraft.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352301787,
-      "type": "file"
-    },
-    {
-      "path": "services/insightGenerator.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352325530,
-      "type": "file"
-    },
-    {
-      "path": "constants.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352422347,
+      "accessCount": 15,
+      "lastAccessed": 1771352744906,
       "type": "file"
     },
     {
       "path": "components/shared/WizardFrame.tsx",
-      "accessCount": 12,
-      "lastAccessed": 1771352296216,
+      "accessCount": 14,
+      "lastAccessed": 1771352755655,
+      "type": "file"
+    },
+    {
+      "path": "services/insightGenerator.ts",
+      "accessCount": 14,
+      "lastAccessed": 1771352759163,
       "type": "file"
     },
     {
       "path": "services/aiService.ts",
-      "accessCount": 9,
-      "lastAccessed": 1771352095916,
+      "accessCount": 13,
+      "lastAccessed": 1771353810231,
       "type": "directory"
     },
     {
@@ -500,6 +500,12 @@
       "type": "file"
     },
     {
+      "path": "services/ai/wizardSchemas.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771352750840,
+      "type": "file"
+    },
+    {
       "path": "components/shared",
       "accessCount": 5,
       "lastAccessed": 1771352264336,
@@ -507,9 +513,15 @@
     },
     {
       "path": "components/wizards",
-      "accessCount": 4,
-      "lastAccessed": 1771352053773,
+      "accessCount": 5,
+      "lastAccessed": 1771353417090,
       "type": "directory"
+    },
+    {
+      "path": "components/shared/SafetyBanner.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771353443668,
+      "type": "file"
     },
     {
       "path": "components/shared/PhenomenologicalReportInput.tsx",
@@ -518,9 +530,9 @@
       "type": "file"
     },
     {
-      "path": "components/shared/SafetyBanner.tsx",
+      "path": "components/tabs/MindToolsTab.tsx",
       "accessCount": 4,
-      "lastAccessed": 1771352274391,
+      "lastAccessed": 1771354047493,
       "type": "file"
     },
     {
@@ -534,12 +546,6 @@
       "accessCount": 3,
       "lastAccessed": 1771336788260,
       "type": "directory"
-    },
-    {
-      "path": "services/ai/wizardSchemas.ts",
-      "accessCount": 3,
-      "lastAccessed": 1771352049811,
-      "type": "file"
     },
     {
       "path": "components/tabs",
@@ -560,15 +566,27 @@
       "type": "directory"
     },
     {
-      "path": "CLAUDE.md",
-      "accessCount": 1,
-      "lastAccessed": 1771334454306,
-      "type": "file"
+      "path": "hooks",
+      "accessCount": 2,
+      "lastAccessed": 1771352739824,
+      "type": "directory"
     },
     {
       "path": "components/tabs/ToolGuideTab.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771353858341,
+      "type": "file"
+    },
+    {
+      "path": "data/toolsData.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771353875125,
+      "type": "directory"
+    },
+    {
+      "path": "CLAUDE.md",
       "accessCount": 1,
-      "lastAccessed": 1771334573688,
+      "lastAccessed": 1771334454306,
       "type": "file"
     },
     {
@@ -638,12 +656,6 @@
       "type": "file"
     },
     {
-      "path": "components/tabs/MindToolsTab.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1771335473193,
-      "type": "file"
-    },
-    {
       "path": "services/insightDatabaseService.ts",
       "accessCount": 1,
       "lastAccessed": 1771335639791,
@@ -662,22 +674,10 @@
       "type": "file"
     },
     {
-      "path": "data/toolsData.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771335656133,
-      "type": "directory"
-    },
-    {
       "path": "hooks/useStorage.ts",
       "accessCount": 1,
       "lastAccessed": 1771335661320,
       "type": "file"
-    },
-    {
-      "path": "hooks",
-      "accessCount": 1,
-      "lastAccessed": 1771335669059,
-      "type": "directory"
     },
     {
       "path": "utils/sessionSummarizer.ts",
