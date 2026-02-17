@@ -113,10 +113,15 @@ export default function RecommendationsTab({
         <div className="relative z-10">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-              {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400' })} AI Intelligence Hub
-            </h2>
-            <p className="text-slate-300 text-sm">Comprehensive guidance synthesizing all your developmental work</p>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-slate-800/80 rounded-lg border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+                {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400', size: 24 })}
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-100">
+                AI Intelligence Hub
+              </h2>
+            </div>
+            <p className="text-slate-300 text-sm ml-2">Comprehensive guidance synthesizing all your developmental work</p>
           </div>
           {intelligentGuidance && onClearGuidanceCache && (
             <button
