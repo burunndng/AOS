@@ -2085,7 +2085,8 @@ export type AllSessionTypes =
   | AdaptiveCycleSession
   | ShadowSessionResult
   | BioenergeneticsSession
-  | SchemaSession;
+  | SchemaSession
+  | ImmunityToChangeSession;
 
 /**
  * Cross-modal pattern detected across multiple modalities
@@ -2660,6 +2661,23 @@ export interface SchemaSession {
   userNotes?: string;
   linkedInsightId?: string; // For Intelligence Hub integration
   totalTimeSpent?: number;  // Total time spent in seconds (optional)
+}
+
+/**
+ * Immunity to Change Session (Kegan & Lahey framework)
+ * Maps the four-column structure revealing hidden competing commitments
+ */
+export interface ImmunityToChangeSession {
+  id: string;
+  date: string;
+  improvementGoal: string;
+  goalCategory: string;
+  behaviors: string[];
+  behaviorFrequencies: Record<string, number>;
+  behaviorPatterns: string[];
+  hiddenCommitments: string[];
+  bigAssumptions: string[];
+  linkedInsightId?: string;
 }
 
 /**
