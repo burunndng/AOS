@@ -2809,3 +2809,66 @@ Return JSON:
   }
 }
 
+// ============================================================================
+// Ultimate Concern Wizard AI Functions
+// ============================================================================
+
+import {
+  ultimateConcernProbeSchema,
+  ultimateConcernAnalysisSchema,
+  UltimateConcernProbe,
+  UltimateConcernAnalysis,
+} from './ai/wizardSchemas';
+import {
+  ULTIMATE_CONCERN_PROBE_PROMPT,
+  ULTIMATE_CONCERN_ANALYSIS_PROMPT,
+} from './ai/wizardPrompts';
+
+/**
+ * Classifies user's ultimate concern into a domain and generates probing questions.
+ */
+export async function probeUltimateConcern(concern: string): Promise<UltimateConcernProbe> {
+  const userMsg = `Ultimate concern: "${concern}"`;
+  try {
+    return await callGrokThenAIJson('UltimateConcern', userMsg, ULTIMATE_CONCERN_PROBE_PROMPT, ultimateConcernProbeSchema);
+  } catch (error) {
+    console.error('[UltimateConcern] probeUltimateConcern error:', error);
+    return {
+      domain: 'meaning',
+      probingQuestions: [
+        'How would your life change if this concern were suddenly resolved?',
+        'What would have to be true about the world for this concern to disappear?',
+      ],
+    };
+  }
+}
+
+/**
+ * Analyzes meaning-making structure of user's ultimate concern and probe answers.
+ */
+export async function analyzeUltimateConcern(
+  concern: string,
+  domain: string,
+  probeAnswers: string[],
+  previousConcern?: string
+): Promise<UltimateConcernAnalysis> {
+  const userMsg = `Ultimate concern: "${concern}"
+Domain: ${domain}
+${previousConcern ? `Previous concern (3 months ago): "${previousConcern}"` : ''}
+
+Probe answers:
+${probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
+
+  try {
+    return await callGrokThenAIJson('UltimateConcern', userMsg, ULTIMATE_CONCERN_ANALYSIS_PROMPT, ultimateConcernAnalysisSchema);
+  } catch (error) {
+    console.error('[UltimateConcern] analyzeUltimateConcern error:', error);
+    return {
+      holdingDescription: 'Your concern reveals a deeply held value about how life should be structured and what gives it meaning.',
+      meaningMakingStructure: 'You hold this concern with self-aware reflection, examining it critically while still feeling its weight.',
+      actionValueGap: 'There may be moments where daily choices don\'t fully reflect this stated ultimate concern.',
+      stretchExercise: 'Consider: what would it mean to hold this concern lightly — not abandoning it, but no longer needing it to be resolved for life to feel whole?',
+    };
+  }
+}
+
