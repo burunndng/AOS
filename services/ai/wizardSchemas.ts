@@ -1,0 +1,202 @@
+import { z } from 'zod';
+
+// ============================================================================
+// States Training Wizard Schemas
+// ============================================================================
+
+export const statePracticeSchema = z.object({
+  practiceInstructions: z.string().min(100).max(600),
+  durationMinutes: z.number().min(3).max(10),
+  stateLevel: z.enum(['gross', 'subtle', 'causal', 'nondual']),
+});
+
+export const stateAnalysisSchema = z.object({
+  assessedState: z.enum(['gross', 'subtle', 'causal', 'nondual']),
+  stabilityScore: z.number().min(0).max(1),
+  developmentalEdge: z.string().min(50).max(300),
+  nextPracticeSuggestion: z.string().min(50).max(200),
+  suggestedAdjustment: z.enum(['gross', 'subtle', 'causal', 'nondual']).optional(),
+  calibrationNote: z.string().optional(),
+});
+
+// ============================================================================
+// Contemplative Inquiry Wizard Schemas
+// ============================================================================
+
+export const inquiryReflectionSchema = z.object({
+  reflection: z.string().min(100).max(400),
+  nextPrompt: z.string().min(50).max(200),
+  layerType: z.enum(['defense', 'emotion', 'deeper-emotion', 'essential-quality']),
+  shouldDeepen: z.boolean(),
+  essentialQuality: z.string().optional(),
+});
+
+// ============================================================================
+// Golden Shadow Wizard Schemas
+// ============================================================================
+
+export const qualityExtractionSchema = z.object({
+  probingQuestions: z.array(z.string()).min(2).max(4),
+  suggestedQualities: z.array(z.string()).min(3).max(6),
+});
+
+export const goldenShadowAnalysisSchema = z.object({
+  defensePattern: z.string().min(100).max(400),
+  minimizationExamples: z.array(z.string()).min(1).max(3),
+  attributionPattern: z.string().min(50).max(200),
+});
+
+export const behavioralExperimentSchema = z.object({
+  situation: z.string().min(50).max(200),
+  proposedAction: z.string().min(100).max(300),
+  rationale: z.string().min(100).max(300),
+  successIndicators: z.array(z.string()).min(2).max(4),
+});
+
+// ============================================================================
+// Attachment Practice Wizard Schemas
+// ============================================================================
+
+export const attachmentPsychoeducationSchema = z.object({
+  styleSummary: z.string().min(200).max(500),
+  strengths: z.array(z.string()).min(2).max(4),
+  challenges: z.array(z.string()).min(2).max(4),
+  earnedSecurityPath: z.string().min(150).max(400),
+});
+
+export const relationalMomentSchema = z.object({
+  trigger: z.string().min(50).max(200),
+  internalModel: z.string().min(100).max(300),
+  automaticStrategy: z.string().min(100).max(300),
+  outcome: z.string().min(50).max(200),
+  underlyingNeed: z.string().min(50).max(200),
+});
+
+// ============================================================================
+// Moral Reasoning Wizard Schemas
+// ============================================================================
+
+export const moralDilemmaSchema = z.object({
+  scenario: z.string().min(100).max(600),
+  domain: z.enum(['justice', 'care', 'honesty', 'loyalty', 'sanctity', 'liberty']),
+  probeQuestions: z.array(z.string()).min(3).max(5),
+});
+
+export const moralAnalysisSchema = z.object({
+  dominantStage: z.string().min(50).max(200), // Descriptive string, NOT a stage number
+  structureDescription: z.string().min(200).max(500),
+  reasoningIndicators: z.array(z.string()).min(3).max(6),
+  justiceCarBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
+  blindSpots: z.array(z.string()).min(0).max(3),
+  stretchExercise: z.string().min(100).max(400),
+});
+
+// ============================================================================
+// Interoception Wizard Schemas
+// ============================================================================
+
+export const interoceptionExerciseSchema = z.object({
+  exerciseType: z.string().min(20).max(100),
+  instructions: z.string().min(100).max(400),
+  targetRegions: z.array(z.string()).min(1).max(4),
+  difficulty: z.number().min(1).max(10),
+});
+
+export const interoceptionFeedbackSchema = z.object({
+  granularityScore: z.number().min(0).max(1),
+  feedbackText: z.string().min(100).max(400),
+  crossModalInsight: z.string().optional(),
+  vocabularyStrengths: z.array(z.string()).min(0).max(3),
+  vocabularyGaps: z.array(z.string()).min(0).max(3),
+});
+
+// ============================================================================
+// Ultimate Concern Wizard Schemas
+// ============================================================================
+
+export const ultimateConcernProbeSchema = z.object({
+  domain: z.enum(['survival', 'belonging', 'meaning', 'legacy', 'truth', 'love', 'freedom']),
+  probingQuestions: z.array(z.string()).min(2).max(3),
+});
+
+export const ultimateConcernAnalysisSchema = z.object({
+  holdingDescription: z.string().min(200).max(500),
+  meaningMakingStructure: z.string().min(100).max(300),
+  actionValueGap: z.string().min(100).max(400),
+  stretchExercise: z.string().min(150).max(500),
+});
+
+// ============================================================================
+// Integral Practice Designer Wizard Schemas
+// ============================================================================
+
+export const moduleBalanceSchema = z.object({
+  bodyScore: z.number().min(0).max(1),
+  mindScore: z.number().min(0).max(1),
+  shadowScore: z.number().min(0).max(1),
+  spiritScore: z.number().min(0).max(1),
+  weakestModule: z.enum(['body', 'mind', 'shadow', 'spirit']),
+  strongestModule: z.enum(['body', 'mind', 'shadow', 'spirit']),
+  avoidancePattern: z.string().optional(),
+});
+
+export const dailyPracticeSchema = z.object({
+  wizardType: z.string(),
+  duration: z.number().min(5).max(120),
+  module: z.enum(['body', 'mind', 'shadow', 'spirit']),
+});
+
+export const practiceDesignSchema = z.object({
+  weeklyPlan: z.array(
+    z.object({
+      day: z.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
+      practices: z.array(dailyPracticeSchema),
+    })
+  ).length(7),
+  totalWeeklyMinutes: z.number(),
+  challengeToUser: z.string().optional(),
+  adherenceStrategy: z.string().min(100).max(300),
+});
+
+// ============================================================================
+// Wizard Insight Schema (shared across all wizards)
+// ============================================================================
+
+export const wizardInsightSchema = z.object({
+  detectedPattern: z.string().min(50).max(500),
+  suggestedShadowWork: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+      microHabit: z.string().optional(),
+    })
+  ).min(0).max(3),
+  suggestedNextSteps: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+      microHabit: z.string().optional(),
+    })
+  ).min(1).max(3),
+});
+
+// Type exports for TypeScript consumers
+export type StatePractice = z.infer<typeof statePracticeSchema>;
+export type StateAnalysis = z.infer<typeof stateAnalysisSchema>;
+export type InquiryReflection = z.infer<typeof inquiryReflectionSchema>;
+export type QualityExtraction = z.infer<typeof qualityExtractionSchema>;
+export type GoldenShadowAnalysis = z.infer<typeof goldenShadowAnalysisSchema>;
+export type BehavioralExperiment = z.infer<typeof behavioralExperimentSchema>;
+export type AttachmentPsychoeducation = z.infer<typeof attachmentPsychoeducationSchema>;
+export type RelationalMoment = z.infer<typeof relationalMomentSchema>;
+export type MoralDilemma = z.infer<typeof moralDilemmaSchema>;
+export type MoralAnalysis = z.infer<typeof moralAnalysisSchema>;
+export type InteroceptionExercise = z.infer<typeof interoceptionExerciseSchema>;
+export type InteroceptionFeedback = z.infer<typeof interoceptionFeedbackSchema>;
+export type UltimateConcernProbe = z.infer<typeof ultimateConcernProbeSchema>;
+export type UltimateConcernAnalysis = z.infer<typeof ultimateConcernAnalysisSchema>;
+export type ModuleBalance = z.infer<typeof moduleBalanceSchema>;
+export type PracticeDesign = z.infer<typeof practiceDesignSchema>;
+export type WizardInsight = z.infer<typeof wizardInsightSchema>;

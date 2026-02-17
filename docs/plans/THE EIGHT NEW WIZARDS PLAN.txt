@@ -1,0 +1,949 @@
+
+
+# THE EIGHT NEW WIZARDS PLAN
+
+No wizards address relational/intersubjective development (Lower-Left quadrant), moral reasoning, interoceptive training, or meta-level practice integration. The Intelligence Hub's cross-modal analysis gets richer with more diverse inputs — these 8 wizards fill structural gaps.
+
+All 8 produce standard IntegratedInsight objects (no Supabase schema changes), store working state in localStorage via useWizardDraft, and lazy-load through WizardRoutes.tsx.
+
+1. StatesTrainingWizard
+Module: Spirit · Steps: 5 · AI calls: 3 · Duration: 15-20 min
+
+Framework: Wilber's gross→subtle→causal→nondual state map; Daniel P. Brown's Pointing Out the Great Way; incorporates Douglas Harding's Headless Way experiments at the nondual tier.
+
+What it does: User self-selects a state-training track (gross/subtle/causal/nondual). AI generates a practice exercise calibrated to that track. User does the practice (timed, eyes-closed), then fills a structured PhenomenologicalReport (shared component: body sensation, location, emotion, imagery, thought). AI analyzes the report against state-level markers — crucially checking whether the user's actual phenomenological report matches their selected track. If they selected "causal" but report only gross-level content (mental chatter, physical restlessness), the AI flags this honestly and suggests recalibrating downward. Over sessions, the AI tracks progression and suggests when to advance.
+
+Why it's not BS: The AI doesn't assess states from vibes. It uses specific phenomenological markers: gross = physical/external focus; subtle = luminosity, internal imagery, energy sensations; causal = formless witnessing, spaciousness without content; nondual = collapse of observer/observed. The system prompt explicitly instructs the AI to deflate spiritual bypassing — "I felt connected to everything" with no specific sensory detail scores as gross, not nondual.
+
+Score: 23/25 — Backbone of the Spirit module. High repeatability (each session adapts), strong AI leverage (adaptive difficulty + honest calibration), excellent Hub feed (state progression data enriches cross-modal analysis with Shadow). Loses points on quadrant coverage (pure UL-individual).
+
+2. ContemplativeInquiryWizard
+Module: Spirit · Steps: 4-8 (dynamic) · AI calls: 4-7 · Duration: 20-30 min
+
+Framework: A.H. Almaas's Diamond Approach inquiry protocol — a structured phenomenological method with a specific layer model: defense → surface emotion → deeper emotion → essential quality.
+
+What it does: User names a current life situation. Then 3-6 rounds of inquiry: AI prompts, user reports via PhenomenologicalReportInput, AI reflects and guides deeper. The AI's concrete role is threefold: (1) discrimination coaching — separating sensation from emotion from thought when users conflate them ("I feel like I should leave" → "That's a thought. What's the sensation underneath it?"); (2) premature closure detection — catching when users intellectualize or wrap up with a tidy narrative before reaching depth; (3) layer tracking — maintaining awareness of which inquiry layer the user is at and guiding toward essential qualities (Strength, Compassion, Peace, Clarity, etc.).
+
+The structured input form is critical to making this work — it forces phenomenological mode at the UI level rather than relying solely on AI parsing. The AI returns shouldDeepen: boolean each round; when it detects an essential quality or hits 6 rounds, it moves to summary. User can also manually end.
+
+Multi-turn context: all prior rounds are sent with each AI call. Token budget at round 6: ~2,650 tokens — trivial against 131K context.
+
+Score: 22/25 — Different method than States Training (inquiry vs. meditation), infinitely repeatable with different life situations. Strong AI leverage in the discrimination coach role. Slight risk: AI's ability to distinguish genuine phenomenological reporting from intellectualization will have edge-case failures, but the structured input mitigates this significantly.
+
+3. GoldenShadowWizard
+Module: Shadow · Steps: 6 · AI calls: 4 · Duration: 15-20 min
+
+Framework: Robert Johnson's Owning Your Own Shadow; Wilber's ILP golden shadow adaptation. Distinct from 3-2-1 process (which works with negative projections via Face It → Talk to It → Be It). Golden shadow has a structurally different protocol: Admiration → Quality Extraction → Ownership Search → Resistance Challenge → Behavioral Experiment.
+
+What it does: User names someone they deeply admire. AI probes to extract specific qualities (not just "she's amazing" but "decisive under pressure, unapologetically visible, intellectually generous"). For each quality, user searches for evidence they've exhibited it themselves — even partially. Then the critical step: AI identifies the defense structure keeping the user from owning the quality ("You systematically attributed your leadership moments to circumstance rather than capacity — this is a minimization defense"). AI designs a concrete behavioral experiment: "This week, in [specific situation], act as if you fully owned [quality]. What would you do differently?"
+
+Returning users get a follow-up flow: "Did you do the experiment? What happened?" — this data feeds into the next session's insight.
+
+Score: 21/25 — Fills a genuine gap (all existing shadow work is deficit-focused). Behavioral experiments make it concrete rather than merely reflective. High repeatability (different admired figures each time). The resistance challenge step is where real developmental traction lives. Slightly lower score because the admiration → ownership flow is simpler than some other wizards' analytical depth.
+
+4. AttachmentPracticeWizard
+Module: Shadow · Steps: 6 · AI calls: 3-4 · Duration: 15-25 min
+
+Framework: Bowlby/Ainsworth attachment theory; Bartholomew & Horowitz two-dimensional model (anxiety × avoidance); Stan Tatkin's PACT approach for earned security practices. 60+ years of empirical validation.
+
+What it does: Two modes. First session: 10-item structured assessment (Likert, adapted from ECR-R) scored deterministically (no AI needed — arithmetic). Produces anxiety/avoidance scores mapped to four styles: secure, anxious-preoccupied, dismissive-avoidant, fearful-avoidant. AI then generates personalized psychoeducation — non-pathologizing, emphasizing that insecure patterns were adaptive in their original context. Subsequent sessions: User describes a relational moment from the past week. AI maps it to a response chain: trigger → internal working model → automatic strategy → outcome. Visualized as a horizontal flow diagram. Then somatic check (PhenomenologicalReportInput), then AI-designed earned-security behavioral experiment.
+
+Attachment profile persists permanently in localStorage (aura-attachmentProfile), separate from session history.
+
+Critical framing: System prompt enforces psychoeducation scope — "patterns to notice" not "problems to fix." Language: "you might notice..." never "you should..." Banner in UI explicitly states this isn't therapy.
+
+Score: 25/25 — Fills two gaps simultaneously: first wizard addressing the Lower-Left (relational/intersubjective) quadrant, and first wizard with a persistent developmental profile that evolves across sessions. Extremely high repeatability (every week brings new relational moments). The response chain visualization makes implicit patterns visible. Cross-module value is high: somatic check feeds interoception patterns, relational defenses surface shadow material.
+
+5. MoralReasoningWizard
+Module: Mind · Steps: 5 · AI calls: 3 · Duration: 10-15 min
+
+Framework: Kohlberg's stages of moral development (6 stages, 3 levels); Carol Gilligan's ethics of care (justice vs. care orientations); integral ethics (context-sensitive post-conventional reasoning).
+
+What it does: User provides life context (profession, situation). AI generates a tailored moral dilemma — realistic and specific to their context, not abstract trolley problems. Dilemma involves genuine tension between at least two moral values (justice vs. care, honesty vs. loyalty, etc.). User reasons through it: what would you do, and why? AI then performs structural analysis — identifying the developmental structure of the reasoning, not evaluating the moral conclusion.
+
+The critical design decision: The AI never tells users their "stage number." It describes the structure of their reasoning in plain language ("Your reasoning emphasizes maintaining social order and institutional rules") and offers a stretch exercise from one structural level up ("Now try arguing from the perspective that rules are valid only when they protect human dignity"). This prevents gaming — users who see "Stage 4" will try to sound like Stage 5 instead of reasoning authentically.
+
+Justice-vs-care balance scored on a -1 to +1 scale, displayed as a simple bar. Neither pole is presented as superior.
+
+Score: 22/25 — Covers a missing developmental line (moral reasoning) that's central to AQAL. Strong AI leverage in structural analysis — this is genuinely hard to do via static worksheet. The "no stage numbers" decision protects data quality. Repeatable with novel dilemmas tailored each session. Touch lower because it's adding to the already-saturated Mind module (12 existing wizards), though it covers a genuinely distinct developmental line.
+
+6. InteroceptionWizard
+Module: Body · Steps: 5 · AI calls: 3 · Duration: 10-15 min
+
+Framework: A.D. "Bud" Craig's interoception research; Wolf Mehling's MAIA (Multidimensional Assessment of Interoceptive Awareness); Damasio's somatic marker hypothesis; contemporary somatic psychology.
+
+What it does: Session count (tracked in localStorage) drives progressive difficulty (1-10). AI generates an exercise appropriate to current difficulty: Level 1 ("Notice any sensation in your chest"), Level 5 ("Compare the sensation in your left palm to your right palm"), Level 9 ("Sense the temperature difference between inhale and exhale at your nostrils"). User performs the exercise, then reports per target body region: what they noticed + self-rated specificity (vague/moderate/precise). AI assesses vocabulary granularity — specific sensory language (pulsing, constricting, warm, tingling) scores high; vague language (fine, something, weird) scores low. Granularity score tracked over sessions as a simple progress line.
+
+Why it's not "just meditation": Existing meditation wizards train attention and equanimity. This specifically trains accuracy of internal body sensing — a measurable skill with demonstrated correlation to emotional regulation quality, decision-making, and embodied cognition.
+
+Score: 22/25 — The silent cross-module connector. Interoceptive data enriches Shadow (somatic markers of repressed material the Hub can detect), Spirit (subtle state access requires refined body sensing), and Mind (somatic marker hypothesis). High repeatability with progressive difficulty. Slightly penalized because the most rigorous interoception measures (heartbeat detection) require biometric hardware; self-report-based granularity assessment is the next best thing.
+
+7. UltimateConcernWizard
+Module: Spirit · Steps: 5 · AI calls: 3 · Duration: 15-20 min
+
+Framework: Paul Tillich's "ultimate concern" concept; James Fowler's Stages of Faith (6 stages, 40+ years of research) used as structural lens, not diagnostic endpoint.
+
+What it does: User articulates what matters most to them right now — "the thing that, if threatened, would shake your world." AI classifies into domain (survival, belonging, meaning, legacy, truth, love, freedom) and generates probing questions that reveal how the concern is held, not just what it is. The structural analysis identifies the user's meaning-making structure using Fowler's framework: concrete-literal, socially validated, critically self-aware, conjunctive (holding contradictions), universalizing. AI offers a stretch exercise — a thought experiment from one structural level up.
+
+The repeatable practice dimension: Ultimate concerns shift over time. Returning users see: "Three months ago your concern was professional legacy. Now it's relational belonging. Here's what that shift might indicate about your development." This longitudinal tracking is the wizard's distinctive value — it becomes a meaning-making observatory.
+
+Score: 20/25 — The deepest Spirit wizard conceptually. Fowler's framework is empirically validated and rarely operationalized outside academic contexts. However, it demands significant self-reflective maturity from the user — someone in early development may find it abstract or produce shallow responses. Scoring reflects this narrower effective audience and the difficulty of AI reliably analyzing meaning-making structures (the most subtle of the analytical tasks across all 8 wizards).
+
+8. IntegralPracticeDesignerWizard
+Module: Meta · Steps: 4 · AI calls: 2-3 · Duration: 10-15 min
+
+Framework: Wilber/Patten/Leonard/Morelli's Integral Life Practice (Ch. 9-10: designing your ILP); the "weakest link" principle (your practice is only as integral as its most neglected module).
+
+What it does: The capstone. Three-tier engagement:
+
+Prescription (new users, <5 insights): Self-rate Body/Mind/Shadow/Spirit engagement (1-5 sliders), state available weekly time. AI prescribes a starter practice: one exercise from weakest module, one from strongest (momentum), total time = 70% of stated availability (under-commit for adherence).
+
+Collaborative (intermediate, 5+ insights): AI analyzes all IntegratedInsights from InsightsContext, generates module balance assessment (0-1 per module), identifies weakest link, proposes practice plan. User toggles practices on/off, adjusts.
+
+Self-directed (advanced): User designs their own practice. AI's role shifts to challenge: "You've designed a plan with no Shadow work for the third consecutive week. What are you avoiding?"
+
+Returning users get an adherence review prepended: checklist of last week's planned practices (✓/✗), adherence rate displayed, feeds into adjusted plan.
+
+Heavy data aggregation (50+ insights) routes through intelligenceHubWorkerClient.ts (existing web worker) to avoid main thread jank.
+
+Score: 25/25 — The wizard the whole platform needs. Without it, users cherry-pick comfortable practices and never practice integrally. The avoidance detection ("no Shadow work for 3 weeks") is the feature that transforms a practice platform into a developmental system. The three-tier model means it works for day-one users and year-two practitioners. Highest Hub feed value: the meta-insight ("Module imbalance: Mind 0.9, Spirit 0.1, Shadow avoidance pattern detected") is the most actionable insight type possible.
+
+Summary Ranking
+Rank	Wizard	Score	Build Wave	Key Justification
+=1	AttachmentPractice	25	Wave 1	First LL-quadrant wizard; persistent developmental profile; highest cross-module value
+=1	PracticeDesigner	25	Wave 3	The integrator — turns 35 disconnected wizards into a coherent practice system
+3	StatesTraining	23	Wave 1	Spirit module backbone; adaptive difficulty; honest state calibration
+=4	ContemplativeInquiry	22	Wave 2	Deep Spirit practice; dynamic rounds; discrimination coaching
+=4	MoralReasoning	22	Wave 2	Missing developmental line; structural (not content) analysis
+=4	Interoception	22	Wave 2	Cross-module connector; progressive difficulty; measurable skill
+7	GoldenShadow	21	Wave 1	Fills positive-shadow gap; behavioral experiments; fastest to build
+8	UltimateConcern	20	Wave 3	Deepest conceptually but narrower audience; hardest AI task
+Build order rationale: Wave 1 prioritizes the most critical gap (Spirit backbone), fastest ship (Golden Shadow), and highest-scored novel capability (Attachment). Wave 2 adds depth across three modules. Wave 3 places the two wizards that benefit most from existing data accumulation — UltimateConcern gets richer responses from mature users, PracticeDesigner needs diverse wizard data to analyze.
+
+
+# Technical Implementation Guide for DevLLM
+
+---
+
+## Global Patterns (apply to all 8 wizards)
+
+### What you know for certain (from CLAUDE.md):
+
+```
+- WizardFrame: shared component for header/footer/progress bar — use it
+- useWizardDraft: hook for localStorage draft persistence — use it
+- callGrokThenAIJson: AI function with Zod schema validation — use it
+- InsightsContext: React context for saving IntegratedInsight — use it
+- Lazy-load: register in WizardRoutes.tsx via React.lazy
+- Text inputs: isolate in sub-components (INP lag prevention)
+- Responsive: text-xs sm:text-sm, p-2 sm:p-3, min 44px touch targets, dvh not vh
+- localStorage keys: aura-* prefix
+- History cap: 75 sessions per wizard type (auto-trim oldest)
+- Types: add to types.ts (single source of truth)
+- AI schemas: new file services/ai/wizardSchemas.ts
+- AI prompts: new file services/ai/wizardPrompts.ts
+- AI functions: export from services/aiService.ts (add re-exports)
+- Module colors: amber=Mind, emerald=Body, purple=Shadow, teal=Spirit
+- Font: font-serif (Cormorant Garamond) for headings
+- Backgrounds: bg-stone-950, bg-slate-950 family
+```
+
+### What you must discover from the codebase:
+
+```
+- Exact WizardFrame props interface — inspect the component
+- Exact IntegratedInsight type shape — inspect types.ts
+- Exact useWizardDraft API (arguments, return shape) — inspect the hook
+- Exact callGrokThenAIJson signature — inspect services/ai/aiCore.ts
+- How existing wizards register in constants.ts practice arrays — inspect and follow pattern
+- How existing wizards handle completion (insight save flow) — inspect any wizard like ThreeTwoOneWizard
+- How session history is saved to localStorage — inspect an existing wizard's completion handler
+- Current mindToolType union values — inspect types.ts, extend with new values
+- WizardRoutes.tsx structure — inspect, add lazy imports following existing pattern
+```
+
+### Skeleton every wizard follows:
+
+```typescript
+// DevLLM: adapt this to match the ACTUAL patterns in the codebase.
+// This is structural intent, not copy-paste code.
+
+export default function [Name]Wizard() {
+  const TOTAL_STEPS = N;
+  const [step, setStep] = useState(0);
+  
+  // Draft persistence — check useWizardDraft's actual API
+  const [draft, setDraft, clearDraft] = useWizardDraft('[wizard-key]', initialDraft);
+  
+  // Insight context — check actual context API
+  const { addInsight } = useContext(InsightsContext); // or however it works
+  
+  const handleComplete = async () => {
+    // 1. Final AI call → wizardInsightSchema → IntegratedInsight
+    // 2. addInsight(insight)
+    // 3. Save session to localStorage history (aura-[type]History)
+    // 4. clearDraft()
+  };
+
+  return (
+    <WizardFrame 
+      // Pass whatever props WizardFrame expects — inspect it
+      // Ensure module accent color is passed/applied
+    >
+      {step === 0 && <StepZero ... />}
+      {step === 1 && <StepOne ... />}
+      {/* etc */}
+    </WizardFrame>
+  );
+}
+```
+
+### Shared component to build first:
+
+**`components/shared/PhenomenologicalReportInput.tsx`**
+
+Used by: StatesTraining (step 3), ContemplativeInquiry (every round), AttachmentPractice (somatic check step), Interoception (adapted version).
+
+```
+Props:
+  onSubmit: (report: PhenomenologicalReport) => void
+  compact?: boolean          — for inline use in inquiry rounds
+  bodyOnly?: boolean         — for interoception (skip emotion/imagery)
+  
+Fields:
+  - bodySensation: text input (isolated sub-component)
+  - bodyLocation: dropdown/select — options: chest, belly, throat, head, 
+    shoulders, back, hands, legs, whole body, other
+  - emotion: text input (isolated sub-component)
+  - imagery: text input (isolated sub-component)  
+  - thought: text input (isolated sub-component)
+  - hardToSense: checkbox — "I'm finding it hard to sense anything"
+
+Mobile: stack all fields vertically. Each text input full-width.
+Desktop: can two-column bodySensation+bodyLocation, rest full-width.
+
+DevLLM: check how other shared components in components/shared/ are 
+structured. Follow the same export pattern, styling conventions, and 
+responsive approach you find there.
+```
+
+---
+
+## 1. StatesTrainingWizard
+
+**File:** `components/wizards/StatesTrainingWizard.tsx`
+**Module color:** teal (Spirit)
+**localStorage draft key:** `aura-draft-states-training`
+**localStorage history key:** `aura-statesTrainingHistory`
+**mindToolType value:** `'states-training'`
+
+### Steps:
+
+**Step 1 — Track Selection**
+- Four cards: Gross, Subtle, Causal, Nondual
+- Each card: title + 2-line description of what this level involves
+- If returning user: check history for last session's `suggestedAdjustment` field, display as recommendation badge on the suggested card
+- No AI call
+- DevLLM: look at how other wizards present initial choice screens. Some may use radio-style cards, others buttons. Match the pattern.
+
+**Step 2 — Guided Practice**
+- AI call: `callGrokThenAIJson` with `statePracticeSchema`
+- System prompt instructs AI to generate a specific practice for the selected track (3-5 min exercise)
+- Display: instructions text + a simple countdown timer (check if the app has a timer component already; if not, build minimal one with `setInterval`)
+- User reads, does practice, taps "I've completed the practice"
+- DevLLM: the practice text can be long (up to 600 chars). Ensure it's readable — adequate line height, not crammed.
+
+**Step 3 — Phenomenological Report**
+- Render `PhenomenologicalReportInput` (shared component)
+- No AI call
+- Save report to draft
+
+**Step 4 — Analysis**
+- AI call: `callGrokThenAIJson` with `stateAnalysisSchema`
+- Send: selected track + report
+- Display results: assessed state (may differ from selected track), stability score (render as simple meter/bar), developmental edge description, next practice suggestion
+- If `suggestedAdjustment` present and differs from selected track: display calibration note — "Your report suggests [X]-level access. Consider selecting [X] track next session."
+- DevLLM: for the stability meter, check if the app has any existing score/meter visualization components. If not, a simple Tailwind progress bar (`bg-teal-500` fill within `bg-stone-800` container) is sufficient.
+
+**Step 5 — Integration & Save**
+- AI call: `callGrokThenAIJson` with `wizardInsightSchema` — compress full session into IntegratedInsight
+- Input to AI: JSON summary of track, report, analysis
+- Display: session summary card, insight preview
+- On "Save & Complete": save insight via context, save to history, clear draft
+
+### AI functions needed:
+```
+generateStatePractice(track) → statePracticeSchema
+analyzeStateReport(track, report) → stateAnalysisSchema  
+generateWizardInsight('states-training', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## 2. ContemplativeInquiryWizard
+
+**File:** `components/wizards/ContemplativeInquiryWizard.tsx`
+**Module color:** teal (Spirit)
+**Draft key:** `aura-draft-contemplative-inquiry`
+**History key:** `aura-contemplativeInquiryHistory`
+**mindToolType:** `'contemplative-inquiry'`
+
+### Architecture note — dynamic step count:
+
+This wizard has a variable number of steps (4-8). WizardFrame expects a step count for its progress bar. Two approaches — inspect WizardFrame to determine which is viable:
+
+1. If WizardFrame accepts dynamic `totalSteps`: update it as rounds are added
+2. If WizardFrame needs a fixed count: use a 3-phase model instead (Entry → Inquiry → Summary) and handle round progression internally within the Inquiry phase, showing a round counter instead of relying on WizardFrame's progress bar
+
+DevLLM: inspect WizardFrame. Choose the approach that requires less modification to shared infrastructure.
+
+### Steps:
+
+**Step 1 — Presenting Concern**
+- "What situation or question is alive for you right now?"
+- Single text input (isolated sub-component, can be textarea for longer input)
+- No AI call
+
+**Steps 2-N — Inquiry Rounds (repeat 3-6 times)**
+
+Each round is a cycle:
+1. AI generates reflection on previous round + next prompt
+2. User responds via PhenomenologicalReportInput (compact mode)
+3. Save round to `draft.rounds` array
+
+AI call per round: `callGrokThenAIJson` with `inquiryReflectionSchema`
+Input: `{ presentingConcern, previousRounds (all prior), currentReport }`
+System prompt: the Contemplative Inquiry prompt from `wizardPrompts.ts`
+
+The AI returns `shouldDeepen: boolean`. Loop control:
+- `shouldDeepen === false` → move to summary (essential quality reached or natural completion)
+- `rounds.length >= 6` → force move to summary
+- User can always tap "Complete inquiry" button to exit early
+
+**Layer map visualization** (displayed during rounds, grows as rounds are added):
+- Vertical list of completed rounds
+- Each round shows: round number, layerType, one-line AI reflection
+- Color-coded left border per layerType:
+  - defense → stone-400/neutral
+  - emotion → amber-400
+  - deeper-emotion → purple-400
+  - essential-quality → teal-400 with a subtle glow/accent
+- DevLLM: this is a simple `div` list with conditional `border-l` classes. No visualization library needed.
+
+**Final Step — Summary**
+- AI call: `wizardInsightSchema` — compress all rounds into insight
+- Display: full layer map, essential quality (if reached), session narrative
+- Save insight, save to history, clear draft
+
+### AI functions needed:
+```
+generateInquiryReflection(concern, previousRounds, currentReport) → inquiryReflectionSchema
+generateWizardInsight('contemplative-inquiry', sessionSummary) → wizardInsightSchema
+```
+
+### Implementation subtlety:
+
+The multi-round pattern means component state accumulates. Keep the rounds array in draft state so `useWizardDraft` persists it — if the user closes mid-inquiry and returns, they resume at the correct round with full context.
+
+---
+
+## 3. GoldenShadowWizard
+
+**File:** `components/wizards/GoldenShadowWizard.tsx`
+**Module color:** purple (Shadow)
+**Draft key:** `aura-draft-golden-shadow`
+**History key:** `aura-goldenShadowHistory`
+**mindToolType:** `'golden-shadow'`
+
+### Steps:
+
+**Step 1 — Admiration**
+- If previous session exists in history with an unresolved behavioral experiment: show mini follow-up first — "Before starting new: you planned to [experiment]. Did you do it? What happened?" Two text inputs, save to current draft as follow-up context.
+- Then: "Name someone you deeply admire" — text input
+- Optional: "What draws you to them?" — text input (gives AI more material)
+
+**Step 2 — Quality Extraction**
+- AI call: given admired figure + optional description, generate probing questions and extract quality list
+- Zod: `{ probingQuestions: string[], suggestedQualities: string[] }`
+- Display AI's probing questions → user answers (text inputs, one per question)
+- Then display suggested qualities as editable tag list — user can confirm, remove, add
+- DevLLM: check how other wizards display lists the user can edit. If no precedent, simple pill/tag UI with × to remove + text input to add.
+
+**Step 3 — Ownership Search**
+- For each confirmed quality: "Find ONE moment where YOU exhibited this, even partially"
+- Render one text input per quality (isolated sub-components)
+- No AI call — pure user reflection
+
+**Step 4 — Resistance Challenge**
+- AI call: `goldenShadowAnalysisSchema` — given qualities, ownership evidence, AI identifies resistance/defense structure
+- Display: AI's analysis of the defense pattern
+- Then: "What's the most compelling reason you're NOT like this person?" — text input
+- This step confronts the user directly. The AI response should feel incisive, not cozy.
+- DevLLM: style this step slightly differently — perhaps a bordered callout or different background shade to signal "this is the hard part." Follow whatever emphasis patterns the app uses elsewhere.
+
+**Step 5 — Experiment Design**
+- AI call: `behavioralExperimentSchema` — generates concrete experiment based on quality + resistance
+- Display: proposed experiment with situation, action, rationale
+- User can edit/adjust in text inputs
+- "I commit to trying this" confirmation
+
+**Step 6 — Completion**
+- AI call: `wizardInsightSchema`
+- Summary card + experiment reminder
+- Save insight, save to history (include experiment plan for follow-up detection next session), clear draft
+
+### AI functions needed:
+```
+extractGoldenQualities(figure, description) → qualityExtractionSchema
+analyzeGoldenResistance(qualities, evidence) → goldenShadowAnalysisSchema
+generateExperiment(quality, resistance) → behavioralExperimentSchema
+generateWizardInsight('golden-shadow', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## 4. AttachmentPracticeWizard
+
+**File:** `components/wizards/AttachmentPracticeWizard.tsx`
+**Module color:** purple (Shadow)
+**Draft key:** `aura-draft-attachment-practice`
+**History key:** `aura-attachmentPracticeHistory`
+**Profile key (permanent):** `aura-attachmentProfile`
+**mindToolType:** `'attachment-practice'`
+
+### Mode detection:
+
+On mount, check `localStorage.getItem('aura-attachmentProfile')`:
+- **Not found** → first session mode (assessment + practice)
+- **Found** → practice session mode (skip assessment)
+
+### First Session Flow:
+
+**Step 1 — Introduction**
+- Brief explanation of attachment theory (2-3 paragraphs, hardcoded text, no AI call)
+- Frame as psychoeducation. Persistent UI note: "This helps you notice relational patterns. It is not therapy."
+- DevLLM: check how other wizards handle introductory/explanatory steps. Match that pattern.
+
+**Step 2 — Assessment**
+- 10 Likert-scale questions (1-5). Questions hardcoded in the component or in a data file.
+- Questions 1-5: anxiety dimension. Questions 6-10: avoidance dimension.
+- Adapted from ECR-R (Experiences in Close Relationships - Revised) — public domain instrument.
+- DevLLM: render as a scrollable list of statements with 5-point radio selectors. Each statement full-width, radio buttons in a row beneath it. Mobile: ensure 44px touch targets on radio options.
+- No AI call — scoring is deterministic:
+  ```
+  anxietyScore = sum(Q1..Q5) / 25  // normalized 0-1
+  avoidanceScore = sum(Q6..Q10) / 25
+  primaryStyle = 
+    anxiety < 0.5 && avoidance < 0.5 → 'secure'
+    anxiety >= 0.5 && avoidance < 0.5 → 'anxious-preoccupied'
+    anxiety < 0.5 && avoidance >= 0.5 → 'dismissive-avoidant'
+    anxiety >= 0.5 && avoidance >= 0.5 → 'fearful-avoidant'
+  ```
+- Save profile to `aura-attachmentProfile` (persists permanently, not session history)
+
+**Step 3 — Psychoeducation**
+- AI call: `attachmentPsychoeducationSchema` — personalized explanation of their style
+- Input: attachment profile
+- Display: style summary, strengths (yes, every style has strengths), challenges, earned security path
+- Tone: normalizing, non-pathologizing
+
+**Steps 4-6 — Practice (same as practice session below)**
+
+### Practice Session Flow (returning users):
+
+**Step 1 — Relational Moment**
+- "Describe a relational moment from the past week that felt charged — triggered, uncomfortable, confusing, or significant"
+- Textarea (isolated sub-component)
+
+**Step 2 — Pattern Analysis**
+- AI call: `relationalMomentSchema` — analyzes the moment through attachment lens
+- Input: `{ attachmentProfile, relationalMoment }`
+- Display as response chain visualization:
+  ```
+  [Trigger] → [Internal Model] → [Auto Strategy] → [Outcome]
+  ```
+- DevLLM: four connected boxes. Desktop: horizontal flex with → arrows. Mobile: vertical stack with ↓ arrows. Use purple border/accent. Check if the app has any existing flow/chain visualizations to reference.
+
+**Step 3 — Somatic Check**
+- "Where did you feel this in your body during the moment?"
+- Render PhenomenologicalReportInput with `compact={true}` — only body sensation, location, and emotion fields
+- No AI call — raw input saved to draft, will feed into insight
+
+**Step 4 — Earned Security Experiment**
+- AI call: `behavioralExperimentSchema` (shared with Golden Shadow)
+- Input: attachment style, triggered pattern, underlying need
+- Display: proposed alternative response as experiment
+- User adjusts and commits
+
+**Step 5 — Completion**
+- AI call: `wizardInsightSchema`
+- Save insight, save to history, clear draft
+
+### AI functions needed:
+```
+generateAttachmentPsychoeducation(profile) → attachmentPsychoeducationSchema
+analyzeRelationalMoment(profile, moment) → relationalMomentSchema
+generateExperiment(context) → behavioralExperimentSchema
+generateWizardInsight('attachment-practice', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## 5. MoralReasoningWizard
+
+**File:** `components/wizards/MoralReasoningWizard.tsx`
+**Module color:** amber (Mind)
+**Draft key:** `aura-draft-moral-reasoning`
+**History key:** `aura-moralReasoningHistory`
+**mindToolType:** `'moral-reasoning'`
+
+### Steps:
+
+**Step 1 — Context**
+- "What's your work/life context? This helps us generate a relevant dilemma."
+- Dropdown: profession/domain (tech, healthcare, education, business, creative, public service, other)
+- Optional text input: specific situation/role
+- No AI call
+
+**Step 2 — Dilemma Presentation**
+- AI call: `moralDilemmaSchema` — generates tailored dilemma
+- Input: life context
+- Display: narrative scenario (100-600 chars, rendered as a styled prose block)
+- Domain tag shown (justice, care, honesty, loyalty, sanctity, liberty)
+- DevLLM: style the dilemma as a distinct visual block — perhaps bg-stone-900 with amber left border, or a card. It should feel like a "case study" presentation. Check how existing wizards present AI-generated content blocks.
+
+**Step 3 — User Reasoning**
+- "What would you do, and why?" — textarea (isolated)
+- Then: display AI's probe questions (from dilemma generation) one at a time
+- Each probe: text input (isolated sub-components)
+- No AI call — pure user reasoning
+
+**Step 4 — Structural Analysis**
+- AI call: `moralAnalysisSchema`
+- Input: dilemma + all user reasoning
+- Display:
+  - Structural description (NOT stage numbers — the prompt enforces this)
+  - Reasoning indicators (bullet list)
+  - Justice/Care balance bar (simple horizontal bar, -1 to +1, with "Care ←→ Justice" labels)
+  - Blind spots (if any)
+- DevLLM: the justice/care bar is a simple Tailwind element. A container div with a marker positioned via percentage. Check if any existing wizard has a similar bipolar scale; if not, build minimal.
+
+**Step 5 — Stretch & Completion**
+- Display AI's stretch exercise: "Now argue from this perspective: [description of one stage up]"
+- Textarea for user's stretch response (isolated)
+- AI call: `wizardInsightSchema` — compress everything
+- Save, clear
+
+### AI functions needed:
+```
+generateMoralDilemma(lifeContext) → moralDilemmaSchema
+analyzeMoralReasoning(dilemma, reasoning) → moralAnalysisSchema
+generateWizardInsight('moral-reasoning', sessionSummary) → wizardInsightSchema
+```
+
+### Important implementation note:
+
+The `moralAnalysisSchema` uses `dominantStage: z.string()` NOT an enum. This is deliberate — the AI returns a descriptive string like "conventional-systemic" not "Stage 4." The UI must never convert this to a numbered stage. If a future developer adds stage numbers to the display, it will corrupt the data quality.
+
+---
+
+## 6. InteroceptionWizard
+
+**File:** `components/wizards/InteroceptionWizard.tsx`
+**Module color:** emerald (Body)
+**Draft key:** `aura-draft-interoception`
+**History key:** `aura-interoceptionHistory`
+**mindToolType:** `'interoception'`
+
+### Session count tracking:
+
+On mount, read `aura-interoceptionHistory` from localStorage, count entries. This number drives difficulty level:
+```
+sessions 1-3   → difficulty 1-2
+sessions 4-7   → difficulty 3-4
+sessions 8-12  → difficulty 5-6
+sessions 13-20 → difficulty 7-8
+sessions 21+   → difficulty 9-10
+```
+
+### Steps:
+
+**Step 1 — Exercise Generation**
+- AI call: `interoceptionExerciseSchema`
+- Input: `{ sessionNumber, difficulty }` (derived from history count)
+- Returns: exercise type, instructions, target body regions (1-4 regions)
+- Display: exercise instructions prominently
+- DevLLM: the instructions should be large, clear, readable — this is what the user follows during the actual exercise. Consider larger text size for this step than typical wizard content.
+
+**Step 2 — Practice**
+- Display instructions (carried from step 1) + optional timer
+- "Done — ready to report" button
+- No AI call
+- DevLLM: check if there's an existing timer component. If the app has countdown timers in meditation wizards (MeditationWizard, JhanaTracker), reuse that component.
+
+**Step 3 — Region Reports**
+- For each target region from step 1:
+  - Region name as heading
+  - "What did you notice?" — text input (isolated sub-component, one per region)
+  - Specificity self-rating: three radio buttons (Vague / Moderate / Precise)
+- DevLLM: render as a card per region, stacked vertically. Each card contains the text input + radio group. Mobile: full-width cards. 44px radio button touch targets.
+
+**Step 4 — Feedback**
+- AI call: `interoceptionFeedbackSchema`
+- Input: region reports, difficulty level, session number
+- Display:
+  - Granularity score (0-1) as a simple filled meter (emerald color)
+  - Feedback text
+  - Cross-module insight if present (e.g., "You consistently report numbness in your chest — this region may be holding unexplored emotional material")
+  - If returning user (session 3+): show progress line — granularity scores from past sessions
+- DevLLM: for the progress line, check if the app has any existing trend/sparkline components. If not, a minimal SVG polyline or even a series of small bars (CSS grid) works. This doesn't need D3.
+
+**Step 5 — Completion**
+- AI call: `wizardInsightSchema`
+- Save insight (include granularity score in the sessionSummary sent to AI), save to history (include granularity score for future progress display), clear draft
+
+### AI functions needed:
+```
+generateInteroceptionExercise(sessionNumber, difficulty) → interoceptionExerciseSchema
+analyzeInteroceptionReport(regions, difficulty, sessionNumber) → interoceptionFeedbackSchema
+generateWizardInsight('interoception', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## 7. UltimateConcernWizard
+
+**File:** `components/wizards/UltimateConcernWizard.tsx`
+**Module color:** teal (Spirit)
+**Draft key:** `aura-draft-ultimate-concern`
+**History key:** `aura-ultimateConcernHistory`
+**mindToolType:** `'ultimate-concern'`
+
+### Steps:
+
+**Step 1 — Concern Articulation**
+- "What matters most to you right now — so much that if it were threatened, your world would shake?"
+- Textarea (isolated sub-component) — this deserves space, not a single-line input
+- If returning user (history exists): display last session's concern below the input as reference — "Last time, you said: '[previous concern]'"
+- DevLLM: the prompt text here matters. Style it with `font-serif`, larger size, give it breathing room. This should feel like a significant question, not a form field.
+
+**Step 2 — Domain Mapping & Probing**
+- AI call: `ultimateConcernProbeSchema`
+- Input: user's articulated concern
+- Returns: domain classification + 2-3 probing questions
+- Display: domain tag, then probing questions one at a time
+- User answers each probe (text inputs, isolated sub-components)
+- These probe answers reveal the *structure* of how they hold the concern
+
+**Step 3 — Structural Analysis**
+- AI call: `ultimateConcernAnalysisSchema`
+- Input: concern + domain + all probe answers
+- Display:
+  - Holding description — how they currently hold this concern (structural, not evaluative)
+  - Action/value alignment gap — where their daily behavior misaligns with their stated ultimate concern
+  - DevLLM: the alignment gap is potentially confronting. Style it distinctly but not harshly — perhaps a subtle callout or a different background shade.
+
+**Step 4 — Stretch Exercise**
+- Display AI's stretch exercise (thought experiment from one structural level up)
+- Textarea for user's response (isolated)
+- No additional AI call — stretch exercise was returned in step 3
+
+**Step 5 — Completion**
+- AI call: `wizardInsightSchema`
+- If returning user: include comparison context in sessionSummary — "Previous concern: [X], current: [Y]" — so the AI can note developmental shifts in the insight
+- Save insight, save to history (must include `currentConcern` and `concernDomain` for future comparison), clear draft
+
+### AI functions needed:
+```
+probeUltimateConcern(concern) → ultimateConcernProbeSchema
+analyzeUltimateConcern(concern, domain, probeAnswers) → ultimateConcernAnalysisSchema
+generateWizardInsight('ultimate-concern', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## 8. IntegralPracticeDesignerWizard
+
+**File:** `components/wizards/IntegralPracticeDesignerWizard.tsx`
+**Module color:** This is meta — not Body/Mind/Shadow/Spirit. DevLLM: check if the app has a color for meta/integration views. If not, use a neutral accent (stone-300 or slate-300) or a gradient that blends module colors.
+**Draft key:** `aura-draft-practice-designer`
+**History key:** `aura-practiceDesignerHistory`
+**Active plan key (separate, not capped):** `aura-currentPracticeDesign`
+**mindToolType:** `'practice-designer'`
+
+### Mode detection:
+
+```
+Check InsightsContext: how many IntegratedInsights exist?
+  < 5  → tier 'prescription' (cold start)
+  5-20 → tier 'collaborative'
+  > 20 → tier 'self-directed'
+
+Check localStorage 'aura-currentPracticeDesign':
+  Exists and < 7 days old → prepend adherence review step
+```
+
+### Adherence Review (prepended step, conditional):
+
+- Load `aura-currentPracticeDesign` from localStorage
+- Display last week's plan as checklist: each practice with ✓/✗ toggle
+- Calculate adherence rate (completed / planned)
+- Display rate
+- No AI call — deterministic
+- This data feeds into step 1 for adjusted planning
+
+### Steps:
+
+**Step 1 — Assessment**
+
+*Prescription tier (cold start):*
+- Four sliders (1-5): "Rate your current engagement with Body / Mind / Shadow / Spirit"
+- DevLLM: check if the app has slider components. If not, range inputs styled with Tailwind + module accent colors per slider (emerald for Body, amber for Mind, purple for Shadow, teal for Spirit).
+- "How much time per week can you dedicate to practice?" — select dropdown (15 / 30 / 60 / 120 / 180+ minutes)
+- No AI call
+
+*Collaborative/Self-directed tier (warm start):*
+- AI call: `moduleBalanceSchema`
+- Input: summarized IntegratedInsights from InsightsContext (aggregate by module, count per module, recent patterns)
+- DevLLM: the insight aggregation may involve reading a lot of data. Check if InsightsContext exposes the insights array directly. If there are 50+ insights, consider whether to send all of them or a summary to the AI. A reasonable approach: count per module + last 3 detectedPatterns per module. Keep token budget sane.
+- If >50 insights: use `intelligenceHubWorkerClient.ts` for aggregation if available, or summarize client-side before AI call.
+- Display: module balance visualization — four bars or a simple 2×2 grid with scores
+- DevLLM: for the balance visualization, consider a simple bar per module with module accent color, or check if the app has radar/spider chart components in `components/visualizations/`. A radar chart would be ideal here but don't build one from scratch — use bars if no chart component exists.
+- "How much time per week?" — same select dropdown
+- Display adherence data from prepended step if available
+
+**Step 2 — Plan Generation**
+- AI call: `practiceDesignSchema`
+- Input: balance assessment + weekly minutes + tier + adherence history (if any)
+- System prompt must include the list of ALL available wizard types in the app (all 35+ including the new 8) so the AI can reference specific practices
+- DevLLM: the available wizard list can be derived from `constants.ts` practice definitions. Import and serialize them into the prompt.
+- Display: weekly practice plan
+
+  Plan visualization — a week view:
+  ```
+  Mon    Tue    Wed    Thu    Fri    Sat    Sun
+  ┌──┐   ┌──┐   ┌──┐   ┌──┐   ┌──┐   ┌──┐   ┌──┐
+  │🟢│   │🟡│   │🟢│   │🟣│   │🔵│   │  │   │🔵│
+  │10m│   │15m│   │10m│   │20m│  │15m│   │  │   │10m│
+  └──┘   └──┘   └──┘   └──┘   └──┘   └──┘   └──┘
+  ```
+  Each day: colored dot (module color) + practice name + duration.
+  Desktop: horizontal 7-column grid. Mobile: vertical list (day per row).
+
+- If AI returns `challengeToUser`: display prominently — "You've designed plans without Shadow work for 3 consecutive weeks. What are you avoiding?"
+- DevLLM: the challenge should feel direct. Perhaps a distinct card with a slightly different treatment — a border, different background. Not aggressive, but not ignorable.
+
+**Step 3 — Commitment**
+- User reviews plan
+- Each practice: toggle on/off (checkbox)
+- Optional: "Anything you want to adjust?" — text input
+- If self-directed tier: user can add/remove/modify practices freely
+- "I commit to this practice for the next 7 days" — confirmation button
+
+**Step 4 — Completion**
+- AI call: `wizardInsightSchema`
+- Save insight to context
+- Save plan to `aura-currentPracticeDesign` (NOT the history array — this is the "active" plan, overwritten each session)
+- Also save session to history (`aura-practiceDesignerHistory`, capped at 75)
+- Clear draft
+
+### AI functions needed:
+```
+assessModuleBalance(insightsSummary) → moduleBalanceSchema
+generatePracticeDesign(balance, weeklyMinutes, tier, adherenceHistory?) → practiceDesignSchema
+generateWizardInsight('practice-designer', sessionSummary) → wizardInsightSchema
+```
+
+---
+
+## Registration Checklist
+
+After building each wizard, register it in these locations:
+
+```
+1. types.ts
+   - Add draft type
+   - Extend mindToolType union with new value
+
+2. constants.ts  
+   - Add practice entry to appropriate module array
+   - DevLLM: inspect existing entries to match the shape exactly
+
+3. WizardRoutes.tsx
+   - Add lazy import: React.lazy(() => import('./wizards/[Name]Wizard'))
+   - Add route entry
+
+4. services/ai/wizardSchemas.ts (new file)
+   - All Zod schemas
+
+5. services/ai/wizardPrompts.ts (new file)  
+   - All system prompts
+
+6. services/aiService.ts
+   - Re-export new AI functions (or add to existing export pattern)
+
+7. PhenomenologicalReportInput.tsx (new shared component)
+   - Build before any wizard that uses it
+```
+
+DevLLM: for items 2, 3, and 6 — you MUST inspect the existing file structure before modifying. Do not assume the shape of practice entries, route definitions, or AI function exports. Read the file, understand the pattern, extend it.
+
+
+---
+
+
+---
+
+# Supplementary Instructions for Claude Code
+
+## Build Order Is Load-Bearing
+
+```
+1. PhenomenologicalReportInput.tsx    ← shared dependency, build FIRST
+2. services/ai/wizardSchemas.ts       ← all Zod schemas in one file
+3. services/ai/wizardPrompts.ts       ← all system prompts in one file
+4. GoldenShadowWizard                 ← simplest wizard, use as TEMPLATE
+   - validate: WizardFrame integration, draft persistence, 
+     insight save flow, history save, lazy-load route
+   - once this works end-to-end, all other wizards follow the same skeleton
+5. StatesTrainingWizard
+6. AttachmentPracticeWizard
+7. Remaining wizards in any order
+```
+
+**Do NOT parallelise before GoldenShadow is validated.** It's the cheapest place to discover if your assumptions about WizardFrame, useWizardDraft, InsightsContext, or callGrokThenAIJson are wrong.
+
+## Things To Discover Before Writing Code
+
+Run these investigations first and record findings:
+
+```
+1. Open ThreeTwoOneWizard (or any Shadow wizard)
+   - How does it call WizardFrame? What props?
+   - How does it save IntegratedInsight on completion? Through InsightsContext directly or through a service function?
+   - How does it save session history to localStorage? Direct or via storageManager?
+   - What does the completion flow look like (the last 20 lines of the component)?
+
+2. Open types.ts
+   - Find the IntegratedInsight interface — what fields does it ACTUALLY have?
+   - Find the mindToolType — is it a union type, enum, or just a string?
+   - If it's a union, you need to extend it. If it's a string, you don't.
+
+3. Open services/ai/aiCore.ts
+   - What is the exact signature of callGrokThenAIJson?
+   - Does it accept { schema, system, user } or something different?
+   - How does it handle the fallback chain? What gets returned on total failure?
+
+4. Open useWizardDraft hook
+   - What's the API? [draft, setDraft, clear]? Or something else?
+   - Does it auto-save on change or require explicit save calls?
+   - What's the localStorage key format it uses?
+
+5. Open constants.ts
+   - Find where existing wizards are defined as practice entries
+   - Copy the exact shape of one entry — your new entries must match
+
+6. Open WizardRoutes.tsx
+   - How are routes structured? Path pattern? Lazy import pattern?
+```
+
+**Write these findings into a scratch note before writing any wizard code.** It will prevent 80% of rework.
+
+## System Prompt Principles
+
+The specs include 4 fully written prompts (States Training analysis, Contemplative Inquiry, Moral Structural Analysis, Attachment Assessment). The remaining wizards need prompts written. Follow these rules:
+
+```
+DO:
+- Be specific about what the AI should OUTPUT (matches the Zod schema)
+- Include anti-gaming instructions ("don't inflate," "analyze structure not content")
+- Include explicit "you are NOT" constraints (not a therapist, not a guru)
+- Keep prompts under 500 words — they're system prompts, not essays
+
+DON'T:
+- Include crisis/safety instructions in every prompt — the app already has crisisDetection utils, just wire them in the standard way existing wizards do
+- Tell the AI to be "warm and supportive" — the app's tonal register is direct and precise, not cozy
+- Use vague instructions like "be helpful" — say exactly what analysis to perform
+```
+
+## Gotchas
+
+```
+1. TEXT INPUT ISOLATION
+   Every text input must be in its own sub-component. This is a performance 
+   requirement (INP), not a preference. If you put a textarea directly in the 
+   wizard step component, keystroke lag will appear. Wrap it.
+
+2. THE CONTEMPLATIVE INQUIRY MULTI-ROUND PATTERN
+   This is the only wizard that sends accumulated conversation context to the AI.
+   Don't build a chat interface. It's still a wizard — each round is a step 
+   with structured input (PhenomenologicalReportInput), not a freeform message.
+   The conversation context is assembled programmatically from the rounds array 
+   and sent as a single user message per AI call.
+
+3. ATTACHMENT PROFILE vs HISTORY
+   aura-attachmentProfile is PERMANENT (not capped at 75, not trimmed).
+   aura-attachmentPracticeHistory IS capped at 75 like all other histories.
+   These are two separate localStorage keys with different lifecycles.
+
+4. MORAL REASONING — NO STAGE NUMBERS IN UI
+   The Zod schema uses dominantStage: z.string() deliberately. 
+   If the AI returns "Stage 4" in the string, that's fine for the insight, 
+   but the UI display should use the structureDescription field, not the 
+   stage label. Never render a number badge or "Stage X" heading.
+
+5. PRACTICE DESIGNER — AVAILABLE WIZARD LIST
+   The AI needs to know what wizards exist to recommend them. 
+   Import the practice definitions from constants.ts, serialize the names 
+   and descriptions, include in the system prompt. This list will be ~35 items.
+   Keep it concise: name + one-line description per wizard. Don't send full 
+   practice objects.
+
+6. FALLBACK BEHAVIOR
+   When callGrokThenAIJson fails entirely (all models down), existing wizards 
+   presumably have static fallback behavior. Check what one existing wizard does 
+   on total AI failure. Your wizards need the same pattern — the user should 
+   still be able to complete the wizard manually and save a self-written insight.
+```
+
+## Validation Per Wizard
+
+After building each wizard, verify:
+
+```
+□ npm run build passes (no type errors in new files)
+□ Wizard loads via its route (lazy-load works)
+□ Draft saves on each step transition (close browser, reopen, resume works)
+□ AI calls return valid data (check console for Zod validation errors)
+□ Insight saves on completion (check InsightsContext or Supabase)
+□ Session saves to localStorage history (check key, check it's an array, check cap)
+□ Mobile layout doesn't break (resize to 375px width)
+□ Text inputs don't cause keystroke lag (they're in isolated sub-components)
+□ "Back" navigation between steps preserves state
+□ Module accent color is correct (teal for Spirit, purple for Shadow, etc.)
+```
+
+## What Not To Build
+
+```
+- No new Supabase tables or columns
+- No new Context providers — use existing InsightsContext
+- No new service files per wizard — all AI functions go in aiService.ts re-exports
+- No D3/Three.js visualizations — everything in these wizards is achievable with Tailwind
+- No modifications to intelligenceHub.ts — new wizards just produce standard insights
+- No custom routing beyond adding entries to WizardRoutes.tsx
+```
+
+---
+
+## FINAL NOTE:
+
+
+We already have: (1) a simple 10-question MCQ attachment test (AI processed) that gives wizard/practice recommendations; (2) a dashboard “Generate Guided Practice” modal with module selector + presets + custom prompt + duration + history.
+Do not build parallel systems. Instead:
+
+Evolve the attachment tool into an ongoing AttachmentPractice: keep MCQ as first-time assessment, persist attachment profile in localStorage, then add repeatable “relational moment” sessions + earned-security experiments; output minimal IntegratedInsight.
+Evolve the practice generator into PracticeDesigner: keep it for single-session generation, add a “Plan” mode/tab for weekly ILP plan + adherence review; store active plan in localStorage; output minimal IntegratedInsight.
+Use existing patterns/components/services wherever possible.
+
+
