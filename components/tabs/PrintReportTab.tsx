@@ -3,7 +3,8 @@ import {
   Zap, Loader, Copy, Download,
   Sparkles, ArrowRight, Check, X, Shield, Cpu, Terminal
 } from 'lucide-react';
-import AethonGatewayIcon from '../visualizations/SacredGeometryIcons/AethonGatewayIcon';
+import ApophaticFrameIcon from '../visualizations/SacredGeometryIcons/ApophaticFrameIcon';
+import StyledIconBox from '../shared/StyledIconBox';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
@@ -181,9 +182,9 @@ export default function PrintReportTab() {
                 <div className="hidden lg:block lg:col-span-5 relative">
                   <div className="aspect-square rounded-full border border-white/10 flex items-center justify-center p-8 relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 animate-pulse" />
-                    <div className="p-3 bg-slate-800/80 rounded-lg border border-purple-500/30 shadow-[0_0_20px_rgba(168,85,247,0.3)] relative z-10">
-                      <AethonGatewayIcon className="text-slate-100" size={140} />
-                    </div>
+                    <StyledIconBox variant="large" className="p-3 relative z-10">
+                      <ApophaticFrameIcon className="text-slate-100" size={140} />
+                    </StyledIconBox>
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                       <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent animate-[scan_3s_ease-in-out_infinite]" />
                     </div>
