@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
-import { 
+import {
   Zap, Loader, Copy, Download,
-  Sparkles, Brain, ArrowRight, Check, X, Shield, Cpu, Terminal
+  Sparkles, ArrowRight, Check, X, Shield, Cpu, Terminal
 } from 'lucide-react';
+import AethonGatewayIcon from '../visualizations/SacredGeometryIcons/AethonGatewayIcon';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
@@ -180,7 +181,7 @@ export default function PrintReportTab() {
                 <div className="hidden lg:block lg:col-span-5 relative">
                   <div className="aspect-square rounded-full border border-white/10 flex items-center justify-center p-8 relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 animate-pulse" />
-                    <Brain className="w-32 h-32 text-slate-100 opacity-20" />
+                    <AethonGatewayIcon className="text-slate-100 opacity-20" size={200} />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent animate-[scan_3s_ease-in-out_infinite]" />
                     </div>
