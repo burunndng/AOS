@@ -30,6 +30,7 @@ import { moduleBalanceSchema, practiceDesignSchema, wizardInsightSchema } from '
 import type { IntegratedInsight } from '../../types';
 import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
 import { practices } from '../../constants';
+import { WorldEngineIcon } from '../visualizations/SacredGeometryIcons';
 
 // ============================================================================
 // localStorage keys
@@ -400,6 +401,9 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   // Render Step 1: Assessment
   const renderAssessment = () => (
     <div className="space-y-6">
+      <div className="flex justify-center mb-4">
+        <WorldEngineIcon className="w-16 h-16 text-indigo-400" />
+      </div>
       <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
         <h3 className="font-bold text-slate-200 mb-2">Design Mode: {draft.mode}</h3>
         <p className="text-sm text-slate-400">

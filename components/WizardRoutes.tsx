@@ -45,6 +45,7 @@ const AttachmentPracticeWizard = lazy(() => import('./wizards/AttachmentPractice
 const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInquiryWizard.tsx'));
 const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
+const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -500,6 +501,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               <ContemplativeInquiryWizard
                 onClose={() => navigateBack()}
                 userId={userId}
+              />
+            );
+          case 'ultimate-concern':
+            return (
+              <UltimateConcernWizard
+                onClose={() => navigateBack()}
               />
             );
           case 'interoception':
