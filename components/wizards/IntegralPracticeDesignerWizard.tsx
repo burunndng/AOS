@@ -157,17 +157,12 @@ async function generatePracticeDesign(
   insightsSummary?: string,
   adherenceHistory?: AdherenceReview
 ): Promise<PracticeDesign> {
-  // Build wizard list from constants
+  // Build wizard list from practices (single source of truth for module membership)
   const wizardList = [
-    'subject-object (mind)', 'polarity-mapper (mind)', 'kegan-assessment (mind)',
-    'perspective-shifter (mind)', 'adaptive-cycle (mind)', 'bias-detective (mind)',
-    'decision (mind)', 'schema-detective (mind)', 'immunity-to-change (mind)',
-    'moral-reasoning (mind)', 'ifs (shadow)', 'big-mind (shadow)',
-    'shadow-journaling (shadow)', 'three-two-one (shadow)', 'memory-reconsolidation (shadow)',
-    'golden-shadow (shadow)', 'attachment-practice (shadow)', 'bioenergetics (body)',
-    'integral-body-architect (body)', 'dynamic-workout-architect (body)',
-    'somatic-generator (body)', 'meditation (body)', 'interoception (body)',
-    'role-alignment (spirit)', 'states-training (spirit)', 'contemplative-inquiry (spirit)',
+    ...(practices.mind ?? []).map(p => `${p.id} (mind)`),
+    ...(practices.body ?? []).map(p => `${p.id} (body)`),
+    ...(practices.shadow ?? []).map(p => `${p.id} (shadow)`),
+    ...(practices.spirit ?? []).map(p => `${p.id} (spirit)`),
   ].join(', ');
 
   const prompt = `You are an integral practice designer. Create a 7-day practice plan that balances Body, Mind, Shadow, and Spirit.
@@ -235,11 +230,11 @@ ${session.generatedPlan?.challengeToUser ? `- Challenge: ${session.generatedPlan
     sessionSummary,
     userId: userId,
     availablePractices: [
-      ...(practices.body ?? []),
-      ...(practices.mind ?? []),
-      ...(practices.shadow ?? []),
-      ...(practices.spirit ?? []),
-    ].map(p => ({ id: p.id, name: p.name, category: (p as { category?: string }).category })),
+      ...(practices.body ?? []).map(p => ({ id: p.id, name: p.name, category: 'body' })),
+      ...(practices.mind ?? []).map(p => ({ id: p.id, name: p.name, category: 'mind' })),
+      ...(practices.shadow ?? []).map(p => ({ id: p.id, name: p.name, category: 'shadow' })),
+      ...(practices.spirit ?? []).map(p => ({ id: p.id, name: p.name, category: 'spirit' })),
+    ],
   });
 }
 
