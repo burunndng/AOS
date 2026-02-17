@@ -1,0 +1,7 @@
+{"t":0,"agent":"a0dd0c8","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a9d2004","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a9d2004","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":178372}
+{"t":0,"agent":"aab432f","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ae20646","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ae20646","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":114391}
+{"t":0,"agent":"aab432f","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":170294}
