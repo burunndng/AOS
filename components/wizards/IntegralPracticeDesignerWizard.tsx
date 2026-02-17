@@ -1,0 +1,600 @@
+/**
+ * IntegralPracticeDesignerWizard.tsx
+ *
+ * Capstone meta-wizard for designing personalized integral practice plans.
+ * Synthesizes insights from all other wizards to create a balanced 7-day plan.
+ *
+ * Mode Detection (based on InsightsContext count):
+ * - <5 insights → 'prescription' (cold start, sliders + time select)
+ * - 5-20 insights → 'collaborative' (AI analyzes insights, proposes + user toggles)
+ * - >20 insights → 'self-directed' (user designs, AI challenges)
+ *
+ * Module: Meta (neutral stone-300/slate-300 accent)
+ * mindToolType: 'Practice Designer'
+ * localStorage keys:
+ *   - Draft: 'aura-draft-practice-designer'
+ *   - History: 'aura-practiceDesignerHistory'
+ *   - Active plan: 'aura-currentPracticeDesign' (SEPARATE, not capped, overwrites each session)
+ */
+
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { z } from 'zod';
+import { WizardFrame } from '../shared/WizardFrame';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { callGrokThenAIJson } from '../../services/aiService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { StorageManager } from '../../.claude/lib/storageManager';
+import { ModuleBalance, PracticeDesign, WizardInsight } from '../../services/ai/wizardSchemas';
+import { moduleBalanceSchema, practiceDesignSchema, wizardInsightSchema } from '../../services/ai/wizardSchemas';
+import type { IntegratedInsight } from '../../types';
+import { PRACTICES_DATA, WIZARD_METADATA } from '../../constants';
+import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
+
+// ============================================================================
+// localStorage keys
+// ============================================================================
+const DRAFT_KEY = 'aura-draft-practice-designer';
+const HISTORY_KEY = 'aura-practiceDesignerHistory';
+const ACTIVE_PLAN_KEY = 'aura-currentPracticeDesign';
+const HISTORY_CAP = 75;
+
+// ============================================================================
+// Type definitions
+// ============================================================================
+export type DesignMode = 'prescription' | 'collaborative' | 'self-directed';
+export type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+export interface PracticeDesignerSession {
+  id: string;
+  date: string;
+
+  // Step 1: Assessment
+  mode: DesignMode;
+  bodyScore?: number; // 1-5 for prescription
+  mindScore?: number; // 1-5 for prescription
+  shadowScore?: number; // 1-5 for prescription
+  spiritScore?: number; // 1-5 for prescription
+  weeklyMinutes: number; // 15, 30, 60, 120, or 180+
+  moduleBalance?: ModuleBalance; // AI-computed for collaborative/self-directed
+
+  // Step 2: Plan Generation
+  generatedPlan?: PracticeDesign;
+  customizedPlan?: PracticeDesign; // User modified version
+
+  // Step 3: Commitment
+  commitmentNotes: string;
+  practicesToggled: Record<string, boolean>; // day-practice-index -> toggle state
+
+  // Step 4: Completion
+  insight?: IntegratedInsight;
+  linkedInsightId?: string;
+}
+
+// ============================================================================
+// Zod schemas
+// ============================================================================
+const dailyPracticeToggleSchema = z.record(z.boolean());
+
+interface AdherenceReview {
+  lastPlanDate?: string;
+  daysOld?: number;
+  adherenceRate: number;
+  checkedPractices: Record<string, boolean>;
+}
+
+// ============================================================================
+// Helper: Detect design mode based on insights
+// ============================================================================
+function detectDesignMode(insightCount: number): DesignMode {
+  if (insightCount < 5) return 'prescription';
+  if (insightCount <= 20) return 'collaborative';
+  return 'self-directed';
+}
+
+// ============================================================================
+// Helper: Load adherence review if plan <7 days old
+// ============================================================================
+function loadAdherenceReview(): AdherenceReview | null {
+  const activePlan = StorageManager.get<any>(ACTIVE_PLAN_KEY);
+  if (!activePlan || !activePlan.date) return null;
+
+  const planDate = new Date(activePlan.date).getTime();
+  const now = Date.now();
+  const daysOld = (now - planDate) / (1000 * 60 * 60 * 24);
+
+  if (daysOld > 7) return null; // Only show if <7 days old
+
+  // Placeholder: count checked practices (would track user adherence)
+  const adherenceRate = 0.5; // TODO: Calculate from user data
+
+  return {
+    lastPlanDate: activePlan.date,
+    daysOld,
+    adherenceRate,
+    checkedPractices: {},
+  };
+}
+
+// ============================================================================
+// AI Functions
+// ============================================================================
+
+async function assessModuleBalance(
+  insightsSummary: string,
+  userScore?: { body: number; mind: number; shadow: number; spirit: number }
+): Promise<ModuleBalance> {
+  const prompt = `You are an integral practice designer. Analyze the user's insight history and assess module balance.
+
+${insightsSummary || 'User has minimal insight history.'}
+
+${userScore ? `Initial self-assessment: Body=${userScore.body}/5, Mind=${userScore.mind}/5, Shadow=${userScore.shadow}/5, Spirit=${userScore.spirit}/5` : ''}
+
+Return JSON with normalized scores (0-1) for each module. Identify weakest and strongest, and any avoidance patterns.
+
+JSON schema:
+{
+  "bodyScore": 0.0-1.0,
+  "mindScore": 0.0-1.0,
+  "shadowScore": 0.0-1.0,
+  "spiritScore": 0.0-1.0,
+  "weakestModule": "body" | "mind" | "shadow" | "spirit",
+  "strongestModule": "body" | "mind" | "shadow" | "spirit",
+  "avoidancePattern": "optional string describing any avoidance of a module"
+}`;
+
+  return callGrokThenAIJson<ModuleBalance>(
+    'ModuleBalance',
+    prompt,
+    moduleBalanceSchema,
+  );
+}
+
+async function generatePracticeDesign(
+  balance: ModuleBalance,
+  weeklyMinutes: number,
+  mode: DesignMode,
+  insightsSummary?: string,
+  adherenceHistory?: AdherenceReview
+): Promise<PracticeDesign> {
+  // Build wizard list from constants
+  const wizardList = WIZARD_METADATA
+    .filter(w => !w.hidden)
+    .map(w => `${w.type} (${w.module})`)
+    .join(', ');
+
+  const prompt = `You are an integral practice designer. Create a 7-day practice plan that balances Body, Mind, Shadow, and Spirit.
+
+Module Balance:
+- Body: ${(balance.bodyScore * 100).toFixed(0)}%
+- Mind: ${(balance.mindScore * 100).toFixed(0)}%
+- Shadow: ${(balance.shadowScore * 100).toFixed(0)}%
+- Spirit: ${(balance.spiritScore * 100).toFixed(0)}%
+
+Weakest: ${balance.weakestModule}, Strongest: ${balance.strongestModule}
+${balance.avoidancePattern ? `Avoidance Pattern: ${balance.avoidancePattern}` : ''}
+
+Weekly Time Available: ${weeklyMinutes} minutes
+Design Mode: ${mode}
+${insightsSummary ? `Recent Insights Context: ${insightsSummary}` : ''}
+${adherenceHistory ? `Previous Plan Adherence: ${(adherenceHistory.adherenceRate * 100).toFixed(0)}%` : ''}
+
+Available Wizards (use exact names):
+${wizardList}
+
+Design a 7-day plan where each day has practices from different modules. Distribute ${weeklyMinutes} minutes across the week.
+
+For each practice, use exact wizard names from the list above.
+Include a challenge to the user if they seem to be avoiding shadow or difficult work.
+
+JSON schema (7 days with varying practices):
+{
+  "weeklyPlan": [
+    { "day": "monday", "practices": [{ "wizardType": "IFS Session", "duration": 30, "module": "shadow" }, ...] },
+    ...
+  ],
+  "totalWeeklyMinutes": number,
+  "challengeToUser": "optional string if avoiding difficult work",
+  "adherenceStrategy": "1-3 sentences on how to stay consistent with this plan"
+}`;
+
+  return callGrokThenAIJson<PracticeDesign>(
+    'PracticeDesign',
+    prompt,
+    practiceDesignSchema,
+  );
+}
+
+async function generateInsightFromDesign(
+  session: PracticeDesignerSession
+): Promise<IntegratedInsight> {
+  const sessionReport = `
+Practice Plan Generated:
+- Mode: ${session.mode}
+- Weekly Minutes: ${session.weeklyMinutes}
+- Module Balance: Body=${session.moduleBalance?.bodyScore || 'N/A'}, Mind=${session.moduleBalance?.mindScore || 'N/A'}, Shadow=${session.moduleBalance?.shadowScore || 'N/A'}, Spirit=${session.moduleBalance?.spiritScore || 'N/A'}
+- Plan Days: ${session.generatedPlan?.weeklyPlan.length || 0}
+- Total Weekly Minutes: ${session.generatedPlan?.totalWeeklyMinutes || 0}
+${session.generatedPlan?.challengeToUser ? `- Challenge: ${session.generatedPlan.challengeToUser}` : ''}
+`;
+
+  const sessionSummary = `User designed a ${session.mode} integral practice plan for ${session.weeklyMinutes} minutes per week, targeting module balance.`;
+
+  return generateInsightFromSession({
+    wizardType: 'Practice Designer',
+    sessionId: session.id,
+    sessionName: 'Integral Practice Design',
+    sessionReport,
+    sessionSummary,
+    userId: 'session-user', // Placeholder
+    availablePractices: PRACTICES_DATA.body
+      .concat(PRACTICES_DATA.mind)
+      .concat(PRACTICES_DATA.shadow)
+      .concat(PRACTICES_DATA.spirit)
+      .map(p => ({ id: p.id, name: p.name, category: p.category })),
+  });
+}
+
+// ============================================================================
+// Component
+// ============================================================================
+
+interface IntegralPracticeDesignerWizardProps {
+  isOpen: boolean;
+  onClose: () => void;
+  userId: string;
+}
+
+const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardProps> = ({
+  isOpen,
+  onClose,
+  userId,
+}) => {
+  if (!isOpen) return null;
+
+  const { integratedInsights, setIntegratedInsights } = useInsightsContext();
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<PracticeDesignerSession>(
+    DRAFT_KEY,
+    {
+      id: `practice-designer-${Date.now()}`,
+      date: new Date().toISOString(),
+      mode: detectDesignMode(integratedInsights.length),
+      weeklyMinutes: 60,
+      commitmentNotes: '',
+      practicesToggled: {},
+    }
+  );
+
+  const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [adherenceReview, setAdherenceReview] = useState<AdherenceReview | null>(null);
+
+  // Load adherence review on mount
+  useEffect(() => {
+    const review = loadAdherenceReview();
+    setAdherenceReview(review);
+  }, []);
+
+  // Build insights summary for AI
+  const insightsSummary = useMemo(() => {
+    if (integratedInsights.length === 0) return '';
+    return integratedInsights
+      .slice(0, 5)
+      .map(i => `${i.mindToolType}: ${i.detectedPattern}`)
+      .join('\n');
+  }, [integratedInsights]);
+
+  // Step 1: Assessment
+  const handleAssessment = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      if (draft.mode === 'prescription') {
+        // Prescription: use slider values directly
+        if (!draft.bodyScore || !draft.mindScore || !draft.shadowScore || !draft.spiritScore) {
+          setError('Please set all module scores');
+          setIsLoading(false);
+          return;
+        }
+        const balance: ModuleBalance = {
+          bodyScore: draft.bodyScore / 5,
+          mindScore: draft.mindScore / 5,
+          shadowScore: draft.shadowScore / 5,
+          spiritScore: draft.spiritScore / 5,
+          weakestModule: 'shadow', // Placeholder
+          strongestModule: 'body', // Placeholder
+        };
+        updateDraft({ moduleBalance: balance });
+      } else {
+        // Collaborative/Self-directed: AI analyzes insights
+        const balance = await assessModuleBalance(insightsSummary, draft.bodyScore ? {
+          body: draft.bodyScore,
+          mind: draft.mindScore || 3,
+          shadow: draft.shadowScore || 3,
+          spirit: draft.spiritScore || 3,
+        } : undefined);
+        updateDraft({ moduleBalance: balance });
+      }
+      setStep(2);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Assessment failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [draft, updateDraft, insightsSummary]);
+
+  // Step 2: Plan Generation
+  const handlePlanGeneration = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      if (!draft.moduleBalance) {
+        setError('Module balance not assessed');
+        setIsLoading(false);
+        return;
+      }
+      const plan = await generatePracticeDesign(
+        draft.moduleBalance,
+        draft.weeklyMinutes,
+        draft.mode,
+        insightsSummary,
+        adherenceReview
+      );
+      updateDraft({ generatedPlan: plan });
+      setStep(3);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Plan generation failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [draft, updateDraft, insightsSummary, adherenceReview]);
+
+  // Step 3: Commitment
+  const handleCommitment = useCallback(() => {
+    if (!draft.commitmentNotes.trim()) {
+      setError('Please write a commitment note');
+      return;
+    }
+    setStep(4);
+  }, [draft.commitmentNotes]);
+
+  // Step 4: Completion
+  const handleCompletion = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      // Generate insight
+      const insight = await generateInsightFromDesign(draft);
+      updateDraft({ insight, linkedInsightId: insight.id });
+
+      // Save to integrated insights
+      setIntegratedInsights(prev => [insight, ...prev]);
+
+      // Save active plan (separate, not capped)
+      const activePlan = {
+        ...draft.generatedPlan,
+        date: new Date().toISOString(),
+        id: draft.id,
+      };
+      StorageManager.set(ACTIVE_PLAN_KEY, activePlan);
+
+      // Save to history (capped)
+      const history = StorageManager.get<PracticeDesignerSession[]>(HISTORY_KEY) || [];
+      const updated = [draft, ...history].slice(0, HISTORY_CAP);
+      StorageManager.set(HISTORY_KEY, updated);
+
+      // Clear draft and close
+      clearDraft();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Completion failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [draft, updateDraft, setIntegratedInsights, clearDraft, onClose]);
+
+  // Render Step 1: Assessment
+  const renderAssessment = () => (
+    <div className="space-y-6">
+      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <h3 className="font-bold text-slate-200 mb-2">Design Mode: {draft.mode}</h3>
+        <p className="text-sm text-slate-400">
+          {draft.mode === 'prescription' && 'Cold start mode. Use sliders to set your focus areas.'}
+          {draft.mode === 'collaborative' && 'AI will analyze your insights to suggest balance.'}
+          {draft.mode === 'self-directed' && 'You have rich insight history. Design with AI as a challenger.'}
+        </p>
+      </div>
+
+      {draft.mode === 'prescription' && (
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm text-slate-300 mb-2">
+              Body Practice: {draft.bodyScore || 3}/5
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={draft.bodyScore || 3}
+              onChange={e => updateDraft({ bodyScore: parseInt(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-300 mb-2">
+              Mind Practice: {draft.mindScore || 3}/5
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={draft.mindScore || 3}
+              onChange={e => updateDraft({ mindScore: parseInt(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-300 mb-2">
+              Shadow Practice: {draft.shadowScore || 3}/5
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={draft.shadowScore || 3}
+              onChange={e => updateDraft({ shadowScore: parseInt(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-300 mb-2">
+              Spirit Practice: {draft.spiritScore || 3}/5
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={draft.spiritScore || 3}
+              onChange={e => updateDraft({ spiritScore: parseInt(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+        </div>
+      )}
+
+      <div>
+        <label className="block text-sm text-slate-300 mb-2">Weekly Time Commitment</label>
+        <select
+          value={draft.weeklyMinutes}
+          onChange={e => updateDraft({ weeklyMinutes: parseInt(e.target.value) })}
+          className="w-full px-3 py-2 bg-slate-700 text-slate-100 rounded-lg border border-slate-600"
+        >
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">60 minutes (1 hour)</option>
+          <option value="120">120 minutes (2 hours)</option>
+          <option value="180">180+ minutes (3+ hours)</option>
+        </select>
+      </div>
+    </div>
+  );
+
+  // Render Step 2: Plan Generation
+  const renderPlanGeneration = () => (
+    <div className="space-y-4">
+      {draft.generatedPlan ? (
+        <div className="space-y-4">
+          <h3 className="font-bold text-slate-200">Your 7-Day Plan</h3>
+          {draft.generatedPlan.weeklyPlan.map((day, idx) => (
+            <div key={idx} className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+              <h4 className="font-semibold text-slate-300 capitalize mb-2">{day.day}</h4>
+              <ul className="space-y-1 text-sm text-slate-400">
+                {day.practices.map((p, pidx) => (
+                  <li key={pidx}>
+                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold mr-2 ${
+                      p.module === 'body' ? 'bg-emerald-700 text-emerald-100' :
+                      p.module === 'mind' ? 'bg-amber-700 text-amber-100' :
+                      p.module === 'shadow' ? 'bg-purple-700 text-purple-100' :
+                      'bg-teal-700 text-teal-100'
+                    }`}>
+                      {p.module}
+                    </span>
+                    {p.wizardType} ({p.duration}min)
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {draft.generatedPlan.challengeToUser && (
+            <div className="bg-rose-900/30 border border-rose-700 rounded-lg p-3">
+              <p className="text-sm text-rose-200">
+                <strong>Challenge:</strong> {draft.generatedPlan.challengeToUser}
+              </p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="text-slate-400">Generating your plan...</p>
+      )}
+    </div>
+  );
+
+  // Render Step 3: Commitment
+  const renderCommitment = () => (
+    <div className="space-y-4">
+      {adherenceReview && (
+        <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-3">
+          <p className="text-sm text-blue-200 mb-2">
+            Your previous plan is {adherenceReview.daysOld?.toFixed(0)} days old with {(adherenceReview.adherenceRate * 100).toFixed(0)}% adherence.
+          </p>
+          <p className="text-xs text-blue-300">Consider what worked and what didn't in your commitment.</p>
+        </div>
+      )}
+      <div>
+        <label className="block text-sm text-slate-300 mb-2">Your Commitment</label>
+        <textarea
+          value={draft.commitmentNotes}
+          onChange={e => updateDraft({ commitmentNotes: e.target.value })}
+          placeholder="Why are you committing to this plan? What will make it work?"
+          className="w-full px-3 py-2 bg-slate-700 text-slate-100 rounded-lg border border-slate-600 text-sm"
+          rows={4}
+        />
+      </div>
+    </div>
+  );
+
+  // Render Step 4: Completion
+  const renderCompletion = () => (
+    <div className="space-y-4 text-center">
+      <CheckCircle className="w-16 h-16 mx-auto text-green-500" />
+      <h3 className="text-xl font-bold text-slate-200">Plan Created</h3>
+      <p className="text-slate-400">
+        Your {draft.weeklyMinutes}-minute weekly practice plan is ready.
+        {draft.generatedPlan?.totalWeeklyMinutes && ` Total: ${draft.generatedPlan.totalWeeklyMinutes} minutes.`}
+      </p>
+      <p className="text-sm text-slate-500">An insight has been generated and added to your Intelligence Hub.</p>
+    </div>
+  );
+
+  return (
+    <WizardFrame
+      title="Integral Practice Designer"
+      currentStep={step}
+      totalSteps={4}
+      isLoading={isLoading}
+      onClose={() => {
+        clearDraft();
+        onClose();
+      }}
+      onBack={() => setStep(Math.max(1, step - 1))}
+      onNext={() => {
+        if (step === 1) handleAssessment();
+        else if (step === 2) handlePlanGeneration();
+        else if (step === 3) handleCommitment();
+        else if (step === 4) handleCompletion();
+      }}
+      accentColor="amber"
+    >
+      {error && (
+        <div className="bg-rose-900/30 border border-rose-700 rounded-lg p-3 mb-4 flex gap-2">
+          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          <p className="text-sm text-rose-200">{error}</p>
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="flex items-center justify-center py-8">
+          <Loader className="w-8 h-8 animate-spin text-slate-400" />
+        </div>
+      )}
+
+      {!isLoading && step === 1 && renderAssessment()}
+      {!isLoading && step === 2 && renderPlanGeneration()}
+      {!isLoading && step === 3 && renderCommitment()}
+      {!isLoading && step === 4 && renderCompletion()}
+    </WizardFrame>
+  );
+};
+
+export default IntegralPracticeDesignerWizard;

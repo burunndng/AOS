@@ -399,14 +399,20 @@
   "hotPaths": [
     {
       "path": "types.ts",
-      "accessCount": 57,
-      "lastAccessed": 1771352265276,
+      "accessCount": 81,
+      "lastAccessed": 1771352929500,
       "type": "directory"
     },
     {
       "path": "components/wizards/ImmunityToChangeWizard.tsx",
       "accessCount": 34,
       "lastAccessed": 1771352072541,
+      "type": "file"
+    },
+    {
+      "path": "constants.ts",
+      "accessCount": 30,
+      "lastAccessed": 1771353022570,
       "type": "file"
     },
     {
@@ -423,50 +429,44 @@
     },
     {
       "path": "",
-      "accessCount": 21,
-      "lastAccessed": 1771352107276,
+      "accessCount": 22,
+      "lastAccessed": 1771352728439,
       "type": "directory"
     },
     {
       "path": "contexts/InsightsContext.tsx",
-      "accessCount": 17,
-      "lastAccessed": 1771352307813,
+      "accessCount": 19,
+      "lastAccessed": 1771352745363,
       "type": "file"
     },
     {
       "path": "components/WizardRoutes.tsx",
-      "accessCount": 15,
-      "lastAccessed": 1771352415007,
+      "accessCount": 16,
+      "lastAccessed": 1771352735877,
       "type": "directory"
     },
     {
       "path": "hooks/useWizardDraft.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352301787,
-      "type": "file"
-    },
-    {
-      "path": "services/insightGenerator.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352325530,
-      "type": "file"
-    },
-    {
-      "path": "constants.ts",
-      "accessCount": 13,
-      "lastAccessed": 1771352422347,
+      "accessCount": 15,
+      "lastAccessed": 1771352744906,
       "type": "file"
     },
     {
       "path": "components/shared/WizardFrame.tsx",
-      "accessCount": 12,
-      "lastAccessed": 1771352296216,
+      "accessCount": 14,
+      "lastAccessed": 1771352755655,
+      "type": "file"
+    },
+    {
+      "path": "services/insightGenerator.ts",
+      "accessCount": 14,
+      "lastAccessed": 1771352759163,
       "type": "file"
     },
     {
       "path": "services/aiService.ts",
-      "accessCount": 9,
-      "lastAccessed": 1771352095916,
+      "accessCount": 12,
+      "lastAccessed": 1771352736266,
       "type": "directory"
     },
     {
@@ -497,6 +497,12 @@
       "path": "components/wizards/ThreeTwoOneWizard.tsx",
       "accessCount": 6,
       "lastAccessed": 1771351667500,
+      "type": "file"
+    },
+    {
+      "path": "services/ai/wizardSchemas.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771352750840,
       "type": "file"
     },
     {
@@ -536,12 +542,6 @@
       "type": "directory"
     },
     {
-      "path": "services/ai/wizardSchemas.ts",
-      "accessCount": 3,
-      "lastAccessed": 1771352049811,
-      "type": "file"
-    },
-    {
       "path": "components/tabs",
       "accessCount": 2,
       "lastAccessed": 1771335465005,
@@ -557,6 +557,12 @@
       "path": "components/wizards/ShadowJournalingWizard.tsx",
       "accessCount": 2,
       "lastAccessed": 1771352072435,
+      "type": "directory"
+    },
+    {
+      "path": "hooks",
+      "accessCount": 2,
+      "lastAccessed": 1771352739824,
       "type": "directory"
     },
     {
@@ -672,12 +678,6 @@
       "accessCount": 1,
       "lastAccessed": 1771335661320,
       "type": "file"
-    },
-    {
-      "path": "hooks",
-      "accessCount": 1,
-      "lastAccessed": 1771335669059,
-      "type": "directory"
     },
     {
       "path": "utils/sessionSummarizer.ts",
