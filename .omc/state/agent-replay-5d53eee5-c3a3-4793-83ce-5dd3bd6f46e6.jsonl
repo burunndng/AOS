@@ -1,0 +1,14 @@
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:team"}
+{"t":0,"agent":"ae8cbb2","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"afd23f7","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a2f7741","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a564d86","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a7e30f0","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ab1104e","agent_type":"wizard-builder","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a2276fc","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a2f7741","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":272925}
+{"t":0,"agent":"afd23f7","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":392976}
+{"t":0,"agent":"a564d86","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":359868}
+{"t":0,"agent":"a7e30f0","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":388360}
+{"t":0,"agent":"ae8cbb2","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":442820}
+{"t":0,"agent":"ab1104e","agent_type":"wizard-builder","event":"agent_stop","success":true,"duration_ms":404010}

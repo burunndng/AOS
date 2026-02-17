@@ -48,7 +48,8 @@ interface InsightGenerationInput {
     | 'Bioenergetics'
     | 'Meditation Finder'
     | 'Decision Wizard'
-    | 'Psychedelic Journey';
+    | 'Psychedelic Journey'
+    | 'States Training';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
