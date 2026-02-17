@@ -16,6 +16,7 @@ import { useWizardDraft } from '../../hooks/useWizardDraft.ts';
 import { useInsightsContext } from '../../contexts/InsightsContext.tsx';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
+import AscensionFlameIcon from '../visualizations/SacredGeometryIcons/AscensionFlameIcon.tsx';
 
 // ============================================================================
 // Types
@@ -484,6 +485,9 @@ export default function StatesTrainingWizard({
 
   const renderStep1 = () => (
     <div className="space-y-5">
+      <div className="flex justify-center mb-4">
+        <AscensionFlameIcon className="w-16 h-16 text-teal-400" />
+      </div>
       <div>
         <h3 className="text-lg sm:text-xl font-serif text-slate-100 mb-1">
           Choose Your State Track
