@@ -574,7 +574,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
         else if (step === 3) handleCommitment();
         else if (step === 4) handleCompletion();
       }}
-      accentColor="amber"
+      accentColor="indigo"
     >
       {error && (
         <div className="bg-rose-900/30 border border-rose-700 rounded-lg p-3 mb-4 flex gap-2">
