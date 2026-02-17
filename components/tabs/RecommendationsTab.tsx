@@ -114,7 +114,7 @@ export default function RecommendationsTab({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-              {React.createElement(getIconComponent('NoosphereNode') || 'div', { className: 'text-purple-400' })} AI Intelligence Hub
+              {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400' })} AI Intelligence Hub
             </h2>
             <p className="text-slate-300 text-sm">Comprehensive guidance synthesizing all your developmental work</p>
           </div>
