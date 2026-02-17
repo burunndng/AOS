@@ -1617,9 +1617,38 @@ export const practices: PracticesData = {
           'Then extend to chosen relationships.'
         ]
       },
+    ],
+    meta: [
+      {
+        id: 'practice-designer',
+        name: 'Integral Practice Designer',
+        description: 'Custom-design your integrated practice stack based on your goals, context, and developmental stage.',
+        why: 'Off-the-shelf practices help, but personalized integration is transformative. This wizard generates your unique roadmap for Body, Mind, Spirit, and Shadow development.',
+        evidence: 'Integral psychology (Wilber AQAL), personalization research, self-determination theory.',
+        timePerWeek: 0,
+        roi: 'VERY HIGH',
+        difficulty: 'Low-Medium',
+        affectsSystem: ['meta', 'integration', 'personalization', 'direction'],
+        how: [
+          '═══ ASSESSMENT ═══',
+          'Clarify: What is your goal? What\'s your context?',
+          'Assess: Where are you in each module (Body, Mind, Spirit, Shadow)?',
+          'Prioritize: Which module needs most attention?',
+          '',
+          '═══ DESIGN ═══',
+          'Generates recommendations considering your current practices, history, available time, and developmental level.',
+          '',
+          '═══ SEQUENCE ═══',
+          'Creates a phased plan: Phase 1 (Weeks 1-4): Foundation building, Phase 2 (Weeks 5-12): Deepening and integration, Phase 3 (Weeks 13+): Stabilization and refinement',
+          '',
+          '═══ EXECUTE ═══',
+          'Track your progress and adjust as you go.',
+          'Return to the designer every 3 months to evolve your stack.'
+        ]
+      }
     ]
   };
-  
+
   export const starterStacks: StarterStacksData = {
     spark: {
       name: '✨ Spark Stack (Foundation)',
