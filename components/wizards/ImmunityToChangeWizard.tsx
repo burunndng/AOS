@@ -8,6 +8,8 @@ import { StorageManager } from '../../.claude/lib/storageManager';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 
 interface ImmunityToChangeWizardProps {
   onClose: () => void;
@@ -200,6 +202,15 @@ export default function ImmunityToChangeWizard({
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
 
+  // Draft save/resume
+  const [, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
+    'aura-immunity-draft',
+    {}
+  );
+
+  // Insights context
+  const { setIntegratedInsights } = useInsightsContext();
+
   // Memoized lookups for performance optimization
   const behaviorPatternsMap = useMemo(
     () => new Map(BEHAVIOR_PATTERNS.map(p => [p.id, p])),
@@ -347,6 +358,21 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       }
     }
 
+    // Generate and add insight async
+    generateInsightFromSession({
+      wizardType: 'Immunity to Change',
+      sessionId: session.id,
+      sessionName: `Immunity Map: ${session.improvementGoal.slice(0, 50)}`,
+      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}`,
+      sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
+      userId: userId || 'anonymous',
+      availablePractices: [],
+    }).then(insight => {
+      setIntegratedInsights(prev => [...prev, insight]);
+    }).catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
+
+    // Clear draft after saving
+    updateDraft({});
     return session;
   };
 
@@ -642,9 +668,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <input
                       type="text"
                       value={customGoal}
-                      onChange={(e) => setCustomGoal(e.target.value)}
+                      onChange={(e) => {
+                        setCustomGoal(e.target.value);
+                        setCrisisLevel(detectCrisisLevel(e.target.value));
+                      }}
                       placeholder="e.g., Increase epistemic humility in decision-making"
-                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={100}
                     />
                   </div>
@@ -658,9 +687,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <input
                       type="text"
                       value={goalClarification}
-                      onChange={(e) => setGoalClarification(e.target.value)}
+                      onChange={(e) => {
+                        setGoalClarification(e.target.value);
+                        setCrisisLevel(detectCrisisLevel(e.target.value));
+                      }}
                       placeholder="e.g., specifically within professional hierarchies"
-                      className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={80}
                     />
                   </div>
@@ -922,6 +954,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 </p>
               </div>
             </div>
+          )}
+
+          {/* Safety Banner */}
+          {crisisLevel !== 'none' && (
+            <SafetyBanner level={crisisLevel} />
           )}
 
           {/* Error Display */}

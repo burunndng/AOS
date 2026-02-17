@@ -32,6 +32,7 @@ import {
 } from '../../services/schemaTherapyService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 import {
   getSchemaTestItems,
   getTotalItemCount,
@@ -43,6 +44,7 @@ import {
   getTestStatus
 } from '../../services/schemaScoring';
 import { TestResultsChat } from '../shared/TestResultsChat';
+import SafetyBanner from '../shared/SafetyBanner';
 
 interface SchemaDetectiveWizardProps {
   onClose: () => void;
@@ -128,6 +130,7 @@ function SchemaDetectiveWizard({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
 
   // Refs for debouncing localStorage writes (fixes INP issue on button clicks)
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -465,6 +468,8 @@ function SchemaDetectiveWizard({
   // Wizard Completion
   // ============================================================================
 
+  const { setIntegratedInsights } = useInsightsContext();
+
   const handleComplete = async () => {
     const session = buildSession();
     onSave(session);
@@ -484,7 +489,7 @@ function SchemaDetectiveWizard({
         userId: userId || 'anonymous',
         availablePractices: [],
       });
-      // Note: would call addInsight if InsightsContext available
+      setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.warn('[SchemaDetectiveWizard] Insight generation failed:', err);
     }
@@ -891,9 +896,12 @@ function SchemaDetectiveWizard({
               </label>
               <textarea
                 value={userNarrative}
-                onChange={(e) => setUserNarrative(e.target.value)}
+                onChange={(e) => {
+                  setUserNarrative(e.target.value);
+                  setCrisisLevel(detectCrisisLevel(e.target.value));
+                }}
                 placeholder="Share any additional thoughts about your responses..."
-                className="w-full h-20 px-3 py-2 bg-neutral-900/50 border border-neutral-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                className="w-full h-20 px-3 py-2 bg-neutral-900/50 border border-neutral-600 rounded-lg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
               />
             </div>
           )}
@@ -914,6 +922,11 @@ function SchemaDetectiveWizard({
 
     return (
       <div className="space-y-6">
+        {/* Safety Banner */}
+        {crisisLevel !== 'none' && (
+          <SafetyBanner level={crisisLevel} />
+        )}
+
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
