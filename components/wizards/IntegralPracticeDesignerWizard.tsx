@@ -226,7 +226,7 @@ ${session.generatedPlan?.challengeToUser ? `- Challenge: ${session.generatedPlan
     sessionName: 'Integral Practice Design',
     sessionReport,
     sessionSummary,
-    userId: 'session-user', // Placeholder
+    userId: userId,
     availablePractices: PRACTICES_DATA.body
       .concat(PRACTICES_DATA.mind)
       .concat(PRACTICES_DATA.shadow)
