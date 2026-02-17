@@ -23,3 +23,6 @@
 {"t":0,"agent":"a02d22e","agent_type":"unknown","event":"agent_stop","success":true}
 {"t":0,"agent":"aa8014b","agent_type":"unknown","event":"agent_stop","success":true}
 {"t":0,"agent":"a570928","agent_type":"type-fixer","event":"agent_stop","success":true,"duration_ms":351622}
+{"t":0,"agent":"a3f2a18","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a8a5aa0","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a630fc3","agent_type":"unknown","event":"agent_stop","success":true}
