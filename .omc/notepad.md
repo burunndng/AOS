@@ -110,8 +110,7 @@ executor-low agent not available — use oh-my-claudecode:executor with model=ha
 
 ## MANUAL
 <!-- User content. Never auto-pruned. -->
-### 2026-02-17 13:26
-GitHub PAT: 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
-Repo: https://github.com/burunndng
+### 2026-02-17 18:35
+[SECURITY] GitHub PAT was accidentally committed in notepad.md. REVOKE IMMEDIATELY in GitHub settings: https://github.com/settings/tokens. This token is now PUBLIC and compromised.
 
 
