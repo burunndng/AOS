@@ -30,6 +30,8 @@ import {
   analyzeSchemaTestResponses,
   synthesizeSchemaProfile
 } from '../../services/schemaTherapyService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
 import {
   getSchemaTestItems,
   getTotalItemCount,
@@ -463,9 +465,29 @@ function SchemaDetectiveWizard({
   // Wizard Completion
   // ============================================================================
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     const session = buildSession();
     onSave(session);
+
+    // Generate insight async (non-blocking)
+    try {
+      const schemas = Object.values(testResults)
+        .flatMap(r => r.schemaScores?.map(s => s.name).join(', ') || [])
+        .join(', ');
+      const report = `Completed tests: ${completedTests.join(', ')}\nActivated schemas: ${schemas || 'none identified'}`;
+      const insight = await generateInsightFromSession({
+        wizardType: 'Schema Detective',
+        sessionId: session.sessionId,
+        sessionName: `Schema Assessment: ${new Date().toLocaleDateString()}`,
+        sessionReport: report,
+        sessionSummary: `Schema therapy assessment with ${completedTests.length} test(s) completed`,
+        userId: userId || 'anonymous',
+        availablePractices: [],
+      });
+      // Note: would call addInsight if InsightsContext available
+    } catch (err) {
+      console.warn('[SchemaDetectiveWizard] Insight generation failed:', err);
+    }
 
     // Mark insight as addressed if linked
     if (linkedInsightId && markInsightAsAddressed) {
@@ -515,7 +537,7 @@ function SchemaDetectiveWizard({
   const renderWelcome = () => (
     <div className="space-y-4 sm:space-y-6">
       <div className="text-center space-y-3 sm:space-y-4">
-        <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center">
+        <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl flex items-center justify-center">
           <Brain className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-slate-100">Schema Detective</h2>
@@ -553,9 +575,9 @@ function SchemaDetectiveWizard({
       {insightContext && (
         <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 mt-0.5 flex-shrink-0" />
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-xs sm:text-sm font-medium text-indigo-300">Linked from Intelligence Hub</p>
+              <p className="text-xs sm:text-sm font-medium text-amber-300">Linked from Intelligence Hub</p>
               <p className="text-xs sm:text-sm text-slate-400 mt-1">{insightContext.detectedPattern}</p>
             </div>
           </div>
@@ -673,7 +695,7 @@ function SchemaDetectiveWizard({
                       <div className="mt-2">
                         <div className="h-1 bg-neutral-700 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all"
+                            className="h-full bg-gradient-to-r from-amber-500 to-amber-500 transition-all"
                             style={{ width: `${progress.percentComplete}%` }}
                           />
                         </div>
@@ -699,7 +721,7 @@ function SchemaDetectiveWizard({
             </div>
             <button
               onClick={() => setPhase('synthesis')}
-              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white rounded-lg font-medium transition text-sm sm:text-base"
+              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-violet-600 to-amber-600 hover:from-violet-500 hover:to-amber-500 text-white rounded-lg font-medium transition text-sm sm:text-base"
             >
               View Synthesis
             </button>
@@ -794,7 +816,7 @@ function SchemaDetectiveWizard({
           {/* Progress bar */}
           <div className="h-1 bg-neutral-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-amber-500 to-amber-500 transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -812,7 +834,7 @@ function SchemaDetectiveWizard({
                   onClick={() => setCurrentAnswer(String(option.value))}
                   className={`w-full px-4 py-3 rounded-lg border-2 transition-all text-left flex items-center gap-3 ${
                     currentLikertValue === option.value
-                      ? 'border-indigo-500 bg-indigo-600/20 text-slate-100'
+                      ? 'border-amber-500 bg-amber-600/20 text-slate-100'
                       : 'border-neutral-600 bg-neutral-900/30 text-slate-300 hover:border-neutral-500'
                   }`}
                 >
@@ -927,7 +949,7 @@ function SchemaDetectiveWizard({
           </div>
           <div className="h-2 bg-neutral-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-amber-500 to-amber-500 transition-all duration-300"
               style={{ width: `${overallProgress}%` }}
             />
           </div>
@@ -961,7 +983,7 @@ function SchemaDetectiveWizard({
               <div
                 key={item.id}
                 className={`bg-neutral-800/50 border rounded-lg p-3 sm:p-4 transition-all ${
-                  isAnswered ? 'border-indigo-500/40' : 'border-neutral-700'
+                  isAnswered ? 'border-amber-500/40' : 'border-neutral-700'
                 }`}
               >
                 <div className="flex items-start gap-2 sm:gap-3 mb-3">
@@ -978,7 +1000,7 @@ function SchemaDetectiveWizard({
                       onClick={() => handleLikertResponse(item.id, opt.value)}
                       className={`p-1.5 sm:p-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                         currentValue === opt.value
-                          ? 'bg-indigo-600 text-white border-2 border-indigo-400'
+                          ? 'bg-amber-600 text-white border-2 border-indigo-400'
                           : 'bg-neutral-700/50 text-slate-300 border border-neutral-600 hover:bg-neutral-700 hover:border-neutral-500'
                       }`}
                     >
@@ -1078,7 +1100,7 @@ function SchemaDetectiveWizard({
           <ul className="space-y-2">
             {result.keyInsights.map((insight, i) => (
               <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
-                <Check className="w-4 h-4 text-indigo-400 mt-0.5 flex-shrink-0" />
+                <Check className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
                 <span>{insight}</span>
               </li>
             ))}
@@ -1108,13 +1130,13 @@ function SchemaDetectiveWizard({
                 };
 
                 return (
-                  <div key={i} className={`${severityBg[schema.severity]} rounded-lg p-3 border ${schema.meetsThreshold ? 'border-indigo-500/50' : 'border-neutral-700/50'}`}>
+                  <div key={i} className={`${severityBg[schema.severity]} rounded-lg p-3 border ${schema.meetsThreshold ? 'border-amber-500/50' : 'border-neutral-700/50'}`}>
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-slate-200 capitalize">{schema.name.replace(/-/g, ' ')}</span>
                           {schema.meetsThreshold && (
-                            <span className="px-2 py-0.5 bg-indigo-600/30 border border-indigo-500/50 rounded text-xs text-indigo-300">
+                            <span className="px-2 py-0.5 bg-amber-600/30 border border-amber-500/50 rounded text-xs text-amber-300">
                               ✓ Present
                             </span>
                           )}
@@ -1258,7 +1280,7 @@ function SchemaDetectiveWizard({
             </button>
             <button
               onClick={() => setShowChat(!showChat)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition text-sm sm:text-base"
+              className="px-4 py-2 bg-amber-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition text-sm sm:text-base"
             >
               <MessageCircle className="w-4 h-4" />
               {showChat ? 'Close Chat' : 'Discuss Results'}
@@ -1359,7 +1381,7 @@ function SchemaDetectiveWizard({
           <p className="text-slate-400">Complete all 4 tests to unlock the comprehensive synthesis.</p>
           <button
             onClick={() => setPhase('test-selection')}
-            className="mt-4 px-4 py-2 text-indigo-400 hover:text-indigo-300"
+            className="mt-4 px-4 py-2 text-amber-400 hover:text-amber-300"
           >
             Back to Tests
           </button>
@@ -1382,7 +1404,7 @@ function SchemaDetectiveWizard({
       <div className="space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 mx-auto bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+          <div className="w-12 h-12 mx-auto bg-gradient-to-br from-violet-500 to-amber-600 rounded-xl flex items-center justify-center">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-xl font-bold text-slate-100">Comprehensive Schema Synthesis</h2>
@@ -1393,11 +1415,11 @@ function SchemaDetectiveWizard({
 
         {/* Integrated Sentence */}
         {unifiedProfile.integratedSentence && (
-          <div className="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-2 border-indigo-500/40 rounded-lg p-6">
+          <div className="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-2 border-amber-500/40 rounded-lg p-6">
             <div className="flex items-start gap-3">
-              <Brain className="w-6 h-6 text-indigo-400 flex-shrink-0 mt-1" />
+              <Brain className="w-6 h-6 text-amber-400 flex-shrink-0 mt-1" />
               <div>
-                <h3 className="text-sm font-semibold text-indigo-300 mb-2">Core Pattern</h3>
+                <h3 className="text-sm font-semibold text-amber-300 mb-2">Core Pattern</h3>
                 <p className="text-slate-100 text-lg leading-relaxed">{unifiedProfile.integratedSentence}</p>
               </div>
             </div>
@@ -1552,7 +1574,7 @@ function SchemaDetectiveWizard({
 
         {/* Developmental Focus */}
         <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-4">
-          <h3 className="text-sm font-semibold text-indigo-300 mb-2">Growth Direction</h3>
+          <h3 className="text-sm font-semibold text-amber-300 mb-2">Growth Direction</h3>
           <p className="text-sm text-slate-300">{unifiedProfile.developmentalFocus}</p>
         </div>
 
