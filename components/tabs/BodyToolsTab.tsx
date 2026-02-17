@@ -137,6 +137,12 @@ export default function BodyToolsTab({
             description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
             onStart={() => setActiveWizard('sexology-coach')}
           />
+          <BodyToolCard
+            icon={React.createElement(getIconComponent('SomaticPillar') || getIconComponent('SenseMandala') || 'div', { size: 28, className: 'text-emerald-400' })}
+            title="Interoception Training"
+            description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
+            onStart={() => setActiveWizard('interoception')}
+          />
         </div>
 
         {/* Saved Reports Section */}

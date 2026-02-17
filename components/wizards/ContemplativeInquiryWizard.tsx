@@ -906,7 +906,7 @@ function ContemplativeInquiryWizardInner({
       currentStep={wizardFrameStep}
       totalSteps={totalSteps}
       isLoading={isLoading}
-      accentColor="teal"
+      accentColor="cyan"
       showBackButton={currentStep > 0 && !isSummaryStep}
       onClose={handleSaveDraftAndClose}
       onBack={handleBack}

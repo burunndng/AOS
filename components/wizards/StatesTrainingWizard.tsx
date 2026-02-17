@@ -782,7 +782,7 @@ export default function StatesTrainingWizard({
       onClose={onClose}
       onBack={goBack}
       onNext={hideNextOnStep3 ? () => {} : goNext}
-      accentColor="teal"
+      accentColor="cyan"
       leftFooterSlot={
         step > 1 && step < 5 ? (
           <button
