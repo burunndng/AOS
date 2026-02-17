@@ -40,6 +40,11 @@ const DBTCoachWizard = lazy(() => import('./wizards/DBTCoachWizard.tsx'));
 const TherapyStyleWizard = lazy(() => import('./wizards/TherapyStyleWizard.tsx'));
 const MoralReasoningWizard = lazy(() => import('./wizards/MoralReasoningWizard.tsx'));
 const StatesTrainingWizard = lazy(() => import('./wizards/StatesTrainingWizard.tsx'));
+const GoldenShadowWizard = lazy(() => import('./wizards/GoldenShadowWizard.tsx'));
+const AttachmentPracticeWizard = lazy(() => import('./wizards/AttachmentPracticeWizard.tsx'));
+const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInquiryWizard.tsx'));
+const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
+const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -474,6 +479,41 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 insightContext={insightContext}
                 markInsightAsAddressed={markInsightAsAddressed}
                 onSave={handlers.handleSaveStatesTrainingSession}
+              />
+            );
+          case 'golden-shadow':
+            return (
+              <GoldenShadowWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+              />
+            );
+          case 'attachment-practice':
+            return (
+              <AttachmentPracticeWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+              />
+            );
+          case 'contemplative-inquiry':
+            return (
+              <ContemplativeInquiryWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+              />
+            );
+          case 'interoception':
+            return (
+              <InteroceptionWizard
+                onClose={() => navigateBack()}
+                userId={userId}
+              />
+            );
+          case 'practice-designer':
+            return (
+              <IntegralPracticeDesignerWizard
+                onClose={() => navigateBack()}
+                userId={userId}
               />
             );
           default:
