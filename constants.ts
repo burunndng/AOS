@@ -230,6 +230,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'cold-exposure',
+        interactiveMode: 'countdown' as const,
+        interactiveConfig: { minDuration: 30, maxDuration: 300, defaultDuration: 60 },
         name: 'Cold Exposure',
         description: 'End your shower with 30-60 seconds of cold water.',
         why: 'Increases dopamine for hours (250%), improving mood and focus. Builds mental resilience by voluntarily exposing yourself to discomfort.',
@@ -263,6 +265,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'physiological-sigh',
+        interactiveMode: 'breath-pacer' as const,
+        interactiveConfig: { phases: [{ label: 'Inhale', duration: 4 }, { label: 'Short Inhale', duration: 1 }, { label: 'Exhale', duration: 8 }] },
         name: 'Physiological Sigh',
         description: 'The fastest known method to rapidly reduce stress and calm the nervous system in real-time.',
         why: "The double inhale re-expands collapsed air sacs (alveoli) in the lungs, increasing oxygen exchange efficiency. The extended exhale activates the parasympathetic (calming) branch of your nervous system, immediately lowering heart rate and promoting relaxation.",
@@ -308,6 +312,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'coherent-breathing',
+        interactiveMode: 'breath-pacer' as const,
+        interactiveConfig: { phases: [{ label: 'Inhale', duration: 5 }, { label: 'Exhale', duration: 5 }] },
         name: 'Coherent Breathing',
         description: 'A technique using a balanced 5.5-second inhale/exhale rhythm to synchronize heart, lungs, and brain, maximizing HRV and calming the nervous system.',
         why: "This specific rhythm (~5.5 breaths per minute) creates a state of 'coherence' in the body, where your heart rate, blood pressure, and brainwaves synchronize. This dramatically increases Heart Rate Variability (HRV), a key indicator of nervous system resilience, and efficiently shifts you into a calm, focused, and alert state.",
@@ -353,6 +359,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'microcosmic-orbit',
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: { steps: [{ text: 'Begin at the lower dantian (below navel). Breathe in, visualize energy gathering here.', duration: 30 }, { text: 'Move awareness to the sacrum. Feel warmth or tingling.', duration: 30 }, { text: 'Move to the Gate of Life (mingmen, opposite navel). Hold attention here.', duration: 30 }, { text: 'Rise to the middle dantian (heart center). Feel expansion.', duration: 30 }, { text: 'Reach the upper dantian (third eye). Rest awareness here.', duration: 30 }, { text: 'Crown of the head \u2014 feel connection upward.', duration: 30 }, { text: 'Descend through the front: third eye \u2192 throat \u2192 heart \u2192 solar plexus \u2192 lower dantian. Complete the circuit.', duration: 60 }] },
         name: 'Microcosmic Orbit',
         description: 'A Taoist breathing practice to circulate energy (Qi) through the body\'s primary channels, promoting vitality and balance.',
         why: 'This ancient practice cultivates and refines your internal energy (Qi), leading to improved vitality, emotional balance, and a profound sense of inner harmony. It is a foundational technique for advanced energy work and deepens mind-body connection.',
@@ -374,6 +382,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'somatic-awareness',
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: { steps: [{ text: 'Bring attention to your feet and lower legs. Notice any sensations \u2014 temperature, pressure, tension, tingling.', duration: 30 }, { text: 'Move awareness up to your thighs and hips. Observe without judgment.', duration: 30 }, { text: 'Shift to your abdomen and lower back. Notice the rise and fall of breath here.', duration: 30 }, { text: 'Explore your chest, upper back, and shoulders. Where do you hold tension?', duration: 30 }, { text: 'Move into your arms and hands. Feel aliveness or numbness.', duration: 30 }, { text: 'Finally, your neck, face, and skull. Soften your jaw. Relax your eyes.', duration: 30 }] },
         name: 'Somatic Awareness Practice',
         description: 'A guided body-scanning practice that develops interoception — the ability to read your body\'s internal signals.',
         why: 'The body stores emotions and tension patterns. Learning to read your body\'s signals improves emotional intelligence, stress management, and embodied presence.',
@@ -467,6 +477,35 @@ export const practices: PracticesData = {
           'Track patterns: Which situations activate which sensations?'
         ],
         customizationQuestion: 'Are there specific emotions or situations where you feel disconnected from your body?'
+      },
+      {
+        id: 'nsdr',
+        name: 'NSDR / Yoga Nidra',
+        description: 'Non-Sleep Deep Rest (NSDR) and Yoga Nidra are protocols for deliberate downregulation of the nervous system. 20\u201330 minutes equals 1\u20132 hours of sleep for recovery and neuroplasticity.',
+        why: 'Deliberately accessing the hypnagogic state between waking and sleeping allows the nervous system to deeply restore. This accelerates learning consolidation, reduces stress hormones, and improves sleep quality without requiring actual sleep.',
+        evidence: 'Huberman Lab on NSDR protocols, Kamakhya Kumar (2008) on Yoga Nidra and autonomic variables, Datta et al. (2004) on sleep-dependent memory consolidation.',
+        timePerWeek: 60,
+        roi: 'HIGH',
+        difficulty: 'Low',
+        affectsSystem: ['nervous-system', 'recovery', 'neuroplasticity'],
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: {
+          steps: [
+            { text: 'Lie down comfortably. Close your eyes. State your resolve (sankalpa): a short, positive intention for this session.', duration: 60 },
+            { text: 'Rotation of consciousness \u2014 right side: thumb, index finger, middle finger, ring finger, little finger, palm, back of hand, wrist, forearm, elbow, upper arm, shoulder, armpit, right side of chest, right side of abdomen, right hip, right thigh, kneecap, calf, ankle, heel, sole, right big toe... toes 2, 3, 4, 5.', duration: 90 },
+            { text: 'Left side: thumb, index finger, middle finger, ring finger, little finger, palm, back of hand, wrist, forearm, elbow, upper arm, shoulder, armpit, left side of chest, left side of abdomen, left hip, left thigh, kneecap, calf, ankle, heel, sole, left big toe... toes 2, 3, 4, 5.', duration: 90 },
+            { text: 'Back of body: right heel, left heel, right calf, left calf, right thigh, left thigh, right buttock, left buttock, lower back, middle back, upper back, right shoulder blade, left shoulder blade, back of right arm, back of left arm, back of neck, back of head.', duration: 60 },
+            { text: 'Front of body: top of head, forehead, right temple, left temple, right ear, left ear, right eye, left eye, right cheek, left cheek, nose, upper lip, lower lip, chin, throat, right chest, left chest, abdomen, navel.', duration: 60 },
+            { text: 'Rest in stillness. Let go of all effort. Simply be aware of being aware. Allow the body to integrate.', duration: 120 },
+          ]
+        },
+        how: [
+          'Lie down in a quiet space (Savasana position).',
+          'Set a timer for 20\u201330 minutes.',
+          'Follow a guided rotation of consciousness through each body part without moving.',
+          'Maintain the hypnagogic state \u2014 the boundary between waking and sleeping.',
+          'End by restating your sankalpa (intention).',
+        ],
       },
     ],
     mind: [
@@ -596,6 +635,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'bias-detective',
+        wizardKey: 'bias',
         name: 'Bias Detective',
         description: 'A guided practice to identify a recent decision and diagnose which cognitive biases shaped it.',
         why: 'To bring unconscious cognitive biases into conscious awareness, allowing for more rational and effective decision-making. Develops metacognition.',
@@ -613,6 +653,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'subject-object-explorer',
+        wizardKey: 'so',
         name: 'Subject-Object Explorer',
         description: 'Identify unconscious patterns you\'re "subject to" and make them "object" for conscious work.',
         why: 'What you\'re subject to runs you unconsciously. Making it object is the first step of vertical development and conscious growth.',
@@ -630,6 +671,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'perspective-shifter',
+        wizardKey: 'ps',
         name: 'Perspective-Shifter',
         description: 'View stuck situations from multiple perspectives (1st, 2nd, 3rd, Witness) to gain clarity and compassion.',
         why: 'Most conflict/confusion comes from being locked in one perspective. Shifting perspective dissolves stuck problems and develops cognitive flexibility.',
@@ -647,6 +689,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'polarity-mapper',
+        wizardKey: 'pm',
         name: 'Polarity Mapper',
         description: 'A guided wizard to reframe either/or dilemmas into manageable both/and polarities.',
         why: 'Many chronic problems are not solvable, but are polarities to be managed. This tool develops the capacity to hold two opposing truths, a key developmental milestone.',
@@ -804,6 +847,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'immunity-to-change',
+        wizardKey: 'immunity-to-change',
         name: 'Immunity to Change',
         description: 'A structured process to uncover the hidden competing commitments that unconsciously block the changes you want to make.',
         why: 'Reveals the hidden competing commitments that unconsciously prevent you from making changes you genuinely want to make. Explains why willpower alone fails.',
@@ -844,6 +888,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'moral-reasoning',
+        wizardKey: 'moral-reasoning',
         name: 'Moral Reasoning Workshop',
         description: 'Explore ethical frameworks and develop capacity for nuanced moral judgment in complex situations.',
         why: 'Moral development is a key indicator of psychological maturity. Moving beyond rigid rules to context-aware ethical reasoning enables wise action in ambiguous situations.',
@@ -878,6 +923,7 @@ export const practices: PracticesData = {
     spirit: [
       {
         id: 'meditation',
+        wizardKey: 'meditation',
         name: 'Daily Meditation',
         description: '5-15 min daily practice of focused attention to train the mind.',
         why: 'The core training for your mind. Builds capacity for attention, emotional regulation, and equanimity. Consistency matters more than duration.',
@@ -1081,6 +1127,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'big-mind-process',
+        wizardKey: 'big-mind',
         name: 'Big Mind Process™',
         description: 'A dialogue process to identify, understand, and integrate inner voices, leading to an experience of Big Mind, Big Heart, and the Integrated Self.',
         why: 'To allow dualistic voices to fulfill their function without suppression, leading to wisdom, compassion, and the ability to maintain these states in daily life.',
@@ -1176,6 +1223,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'states-training',
+        wizardKey: 'states-training',
         name: 'States Training',
         description: 'Learn to voluntarily access and stabilize different consciousness states (flow, witness, equanimity, clarity).',
         why: 'States are temporary. Traits are stable. State training builds the neural pathways that make desired states more accessible and durable.',
@@ -1210,6 +1258,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'contemplative-inquiry',
+        wizardKey: 'contemplative-inquiry',
         name: 'Contemplative Inquiry',
         description: 'Use open-ended, sustained questioning to explore big questions: Who am I? What matters? Why do I exist?',
         why: 'Contemplative inquiry develops your capacity to hold paradox and mystery without rushing to answers. It deepens wisdom, reduces reactivity, and aligns you with what actually matters.',
@@ -1241,6 +1290,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'ultimate-concern',
+        wizardKey: 'ultimate-concern',
         name: 'Ultimate Concern',
         description: 'Clarify your deepest values and what you\'re ultimately willing to sacrifice for—your existential commitments.',
         why: 'Most people drift through life without clarifying what they ultimately care about. Clarity about ultimate concern (Tillich) provides direction, reduces anxiety, and enables authentic choice.',
@@ -1409,6 +1459,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'parts-dialogue',
+        wizardKey: 'ifs',
         name: 'Parts Dialogue (IFS)',
         description: '20-30 min journaling to understand internal conflicts.',
         why: 'Resolves internal conflicts by understanding the positive intent behind different "parts" of you (e.g., the inner critic, the people-pleaser).',
@@ -1452,6 +1503,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'memory-reconsolidation',
+        wizardKey: 'memory-reconsolidation',
         name: 'Memory Reconsolidation',
         description: 'A guided process to safely access and update old emotional memories by creating a "mismatch experience" during the reconsolidation window.',
         why: 'Old emotional memories can be updated when recalled in a safe context. This is how therapy actually works at the neural level — not by suppressing memories, but by rewriting their emotional charge.',
@@ -1522,6 +1574,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'schema-reflection',
+        wizardKey: 'schema-reflection',
         name: 'Schema Reflection',
         description: 'Identify and examine the deep emotional blueprints (schemas) from childhood that silently shape how you interpret the world.',
         why: 'Schemas are emotional blueprints from childhood that silently shape how you interpret the world. Recognizing them is the first step to freedom from automatic reactions.',
@@ -1534,6 +1587,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'schema-detective',
+        wizardKey: 'schema-detective',
         name: 'Schema Detective',
         description: 'Uses scenario-based discovery to surface schemas you didn\'t know were running — unlike Schema Reflection where you pick, this one finds you.',
         why: 'Uses scenario-based discovery to surface schemas you didn\'t know were running. Unlike Schema Reflection (you pick), this one finds you through your reactions to situations.',
@@ -1546,6 +1600,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'golden-shadow',
+        wizardKey: 'golden-shadow',
         name: 'Golden Shadow Reclamation',
         description: 'Reclaim disowned positive qualities by recognizing them in others you admire.',
         why: 'What you admire intensely in others is often an underdeveloped part of yourself. Reclaiming these projected qualities dramatically expands your capacity and authenticity.',
@@ -1581,6 +1636,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'attachment-practice',
+        wizardKey: 'attachment-practice',
         name: 'Attachment Practice',
         description: 'Develop secure attachment patterns through focused relational practices tailored to your attachment style.',
         why: 'Attachment patterns formed in childhood run our relationships on autopilot. Consciously practicing new patterns rewires the neural circuits that underlie intimacy, trust, and interdependence.',

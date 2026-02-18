@@ -54,6 +54,7 @@ interface BrowseTabProps {
 
   attachmentAssessment?: AttachmentAssessmentSession;
 
+  onLaunchWizard?: (key: string) => void;
 
 }
 
@@ -61,7 +62,7 @@ interface BrowseTabProps {
 
 
 
-export default function BrowseTab({ practiceStack, addToStack, onExplainClick, onPersonalizeClick, highlightPracticeId, linkedInsightId, markInsightAsAddressedByPractice, attachmentAssessment }: BrowseTabProps) {
+export default function BrowseTab({ practiceStack, addToStack, onExplainClick, onPersonalizeClick, highlightPracticeId, linkedInsightId, markInsightAsAddressedByPractice, attachmentAssessment, onLaunchWizard }: BrowseTabProps) {
 
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -354,7 +355,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
 
 
         hasAttachmentAssessment={!!attachmentAssessment}
-
+        onLaunchWizard={onLaunchWizard}
 
       />
 
