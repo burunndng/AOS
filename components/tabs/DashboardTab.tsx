@@ -1,7 +1,8 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Sparkles, Search, Box, FileText } from 'lucide-react';
+import { Box, FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
+import { FlowerOfLifeIcon, CompassRoseIcon } from '../shared/SacredNavIcons';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
 
 // Lazy load heavy components
@@ -54,7 +55,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
       {/* Refined ambient glow - single, subtle layer */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-gradient-to-r from-purple-500/8 via-transparent to-cyan-500/8 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '8s' }}></div>
+        <div className="absolute top-1/4 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-gradient-to-r from-amber-500/8 via-emerald-500/8 to-purple-500/8 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '8s' }}></div>
       </div>
 
       {/* Content container */}
@@ -69,8 +70,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </div>
 
           {/* Main heading - refined, readable, elegant */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-mono text-slate-100 tracking-tight mb-4 leading-tight">
-            Welcome to <span className="bg-gradient-to-r from-purple-400 via-accent to-cyan-400 bg-clip-text text-transparent">Aura OS</span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-serif text-slate-100 tracking-wide mb-4 leading-tight">
+            The <span className="bg-gradient-to-r from-amber-400 via-accent to-emerald-400 bg-clip-text text-transparent">Aura Operating System</span>
           </h1>
 
           {/* Subtitle with better spacing and hierarchy */}
@@ -109,7 +110,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           >
             {/* Subtle shine effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-            <Sparkles size={18} />
+            <FlowerOfLifeIcon size={18} />
             <span>Generate Custom Practice</span>
           </button>
 
@@ -128,7 +129,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
               background: `radial-gradient(circle at 50% 50%, rgba(34, 197, 233, 0.08), transparent)`,
               filter: 'blur(15px)'
             }}></div>
-            <Search size={18} />
+            <CompassRoseIcon size={18} />
             <span>Browse All Practices</span>
           </button>
         </div>
@@ -143,7 +144,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         {/* AQAL Quadrants Visualization Section */}
         <div className="max-w-6xl mx-auto mt-16">
           <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-slate-100 mb-4">The AQAL Quadrants</h2>
+            <h2 className="text-4xl font-bold font-serif text-slate-100 mb-4 tracking-wide">The AQAL Quadrants</h2>
             <p className="text-lg text-slate-300 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
