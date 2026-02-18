@@ -233,7 +233,7 @@ Respond ONLY with valid JSON matching the schema. No commentary outside JSON.`;
     return await callGrokThenAIJson<InquiryReflection>(
       'ContemplativeInquiry',
       prompt,
-      undefined,
+      'qwen/qwen3-30b-a3b-instruct-2507',
       inquiryReflectionSchema,
     );
   } catch (err) {
