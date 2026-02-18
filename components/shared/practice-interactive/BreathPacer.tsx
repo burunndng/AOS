@@ -31,17 +31,20 @@ export default function BreathPacer({ phases, onStop }: BreathPacerProps) {
 
   const tick = useCallback(() => {
     setTimeLeft(prev => {
-      if (prev <= 1) {
-        setPhaseIndex(pi => {
-          const next = (pi + 1) % phases.length;
-          if (next === 0) setCycles(c => c + 1);
-          return next;
-        });
-        return phases[(phaseIndex + 1) % phases.length]?.duration ?? 4;
+      if (prev > 1) {
+        return prev - 1;
       }
-      return prev - 1;
+
+      setPhaseIndex(pi => {
+        const next = (pi + 1) % phases.length;
+        if (next === 0) setCycles(c => c + 1);
+        return next;
+      });
+
+      // Let the useEffect on phaseIndex handle resetting the timer duration.
+      return 0;
     });
-  }, [phaseIndex, phases]);
+  }, [phases]);
 
   useEffect(() => {
     if (running) {
