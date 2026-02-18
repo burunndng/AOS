@@ -483,12 +483,16 @@ function findRelatedPatterns(
   primaryTheme: string,
   patterns: Record<string, { count: number; sessions: AllSessionTypes[] }>,
 ): string[] {
-  // Return any patterns that have sessions (they're all related if they appear together)
+  const primaryKeywords = primaryTheme.toLowerCase().split(/\s+/).filter(w => w.length > 3);
   const related: string[] = [];
 
   for (const [theme, data] of Object.entries(patterns)) {
-    if (data.count > 0) {
-      related.push(theme);
+    if (data.count > 0 && theme !== primaryTheme) {
+      const themeKeywords = theme.toLowerCase().split(/\s+/);
+      const hasSharedKeyword = primaryKeywords.some(kw => themeKeywords.some(tw => tw.includes(kw) || kw.includes(tw)));
+      if (hasSharedKeyword) {
+        related.push(theme);
+      }
     }
   }
 
