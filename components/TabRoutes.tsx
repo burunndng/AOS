@@ -32,6 +32,7 @@ const JourneyTab = lazy(() => import('./tabs/JourneyTab.tsx'));
 const PrintReportTab = lazy(() => import('./tabs/PrintReportTab.tsx'));
 const MyInsightsTab = lazy(() => import('./tabs/MyInsightsTab.tsx'));
 const ForumTab = lazy(() => import('./tabs/ForumTab.tsx'));
+const ProfileTab = lazy(() => import('./tabs/ProfileTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
 interface TabRoutesProps {
@@ -275,6 +276,8 @@ export default function TabRoutes(props: TabRoutesProps) {
       return <JourneyTab journeyProgress={journeyProgress} updateJourneyProgress={updateJourneyProgress} />;
     case 'forum':
       return <ForumTab setActiveTab={setActiveTab} />;
+    case 'profile':
+      return <ProfileTab />;
     case 'print-report':
       return <PrintReportTab />;
     default:
