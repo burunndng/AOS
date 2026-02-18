@@ -8,6 +8,7 @@ import { StorageManager } from '../../.claude/lib/storageManager';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { practices as allPractices } from '../../constants';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 
@@ -366,7 +367,12 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}`,
       sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
       userId: userId || 'anonymous',
-      availablePractices: [],
+      availablePractices: [
+        ...(allPractices.mind ?? []).map(p => ({ id: p.id, name: p.name, category: 'mind' })),
+        ...(allPractices.shadow ?? []).map(p => ({ id: p.id, name: p.name, category: 'shadow' })),
+        ...(allPractices.body ?? []).map(p => ({ id: p.id, name: p.name, category: 'body' })),
+        ...(allPractices.spirit ?? []).map(p => ({ id: p.id, name: p.name, category: 'spirit' })),
+      ],
     }).then(insight => {
       setIntegratedInsights(prev => [...prev, insight]);
     }).catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));

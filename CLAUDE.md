@@ -45,8 +45,8 @@ State file: `.beads/export-state/` — checked into git for continuity.
 │         └──────────────────┴─────────────────────┘             │
 │                            ▼                                    │
 │  ┌──────────────────────────────────────────────────────────┐   │
-│  │              services/openRouterService.ts               │   │
-│  │      (all LLM calls — Grok 4.1 Fast → Qwen 3 30B)       │   │
+│  │         Service Layer (intelligenceHub.ts + others)       │   │
+│  │  (Orchestrates AI, DB, localStorage, Web Worker calls)   │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │                            │                                    │
 │          ┌─────────────────┼──────────────────┐                │
@@ -127,8 +127,7 @@ Only wizards that produce meaningful psychological/practice data generate insigh
 All IntegratedInsights
         │
         ▼
-Web Worker (intelligenceHubWorkerClient.ts)
-        │
+Main thread engines (called from intelligenceHub.ts):
         ├── patternRecognitionEngine.ts   → cluster insights, detect pattern families
         ├── crossModalAnalyzer.ts         → find connections across Body/Mind/Spirit/Shadow
         ├── predictiveGuidanceEngine.ts   → forecast challenges, recommend proactive actions
@@ -136,6 +135,13 @@ Web Worker (intelligenceHubWorkerClient.ts)
         ├── tonalShifter.ts               → adapt language to user's Kegan stage
         ├── practiceSequencer.ts          → order practices by phase/priority
         └── practiceSubstitutionEngine.ts → suggest alternatives for struggling practices
+        │
+        ▼
+Web Worker (src/workers/intelligenceHubWorker.ts via intelligenceHubWorkerClient.ts)
+        ├── analyzeRecurringThemes()           → find patterns appearing 2+ times
+        ├── analyzeCrossPracticeConnections()  → links between different wizard types
+        └── analyzeContradictions()            → opposing patterns held simultaneously
+        │   TODO: move O(n²) main-thread engines above into this worker
         │
         ▼
 Grok 4.1 Fast synthesis (3000 tokens)

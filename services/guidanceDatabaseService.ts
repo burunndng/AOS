@@ -63,9 +63,18 @@ export const guidanceDatabaseService = {
     // No row found (maybeSingle returns null, not error)
     if (!data) return null;
 
+    const raw = (data as any);
+    const guidance = raw.guidance as IntelligentGuidance;
+    // Coerce date strings to Date objects if needed
+    if (guidance && typeof guidance.analysisDate === 'string') {
+      (guidance as any).analysisDate = new Date(guidance.analysisDate);
+    }
+    if (guidance && typeof guidance.expiresAt === 'string') {
+      (guidance as any).expiresAt = new Date(guidance.expiresAt);
+    }
     return {
-      guidance: (data as any).guidance,
-      updatedAt: (data as any).updated_at
+      guidance,
+      updatedAt: raw.updated_at
     };
   },
 
