@@ -21,6 +21,15 @@ export interface Practice {
   hidden?: boolean;
   aiEnabled?: boolean;           // NEW: Enable AI voice guidance
   aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
+  wizardKey?: string;
+  interactiveMode?: 'breath-pacer' | 'countdown' | 'guided-steps';
+  interactiveConfig?: {
+    phases?: Array<{ label: string; duration: number }>;
+    steps?: Array<{ text: string; duration?: number }>;
+    minDuration?: number;
+    maxDuration?: number;
+    defaultDuration?: number;
+  };
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
