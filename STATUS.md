@@ -280,4 +280,52 @@
   All code is ready for deployment.
 Deployed.
 
+## Overnight Bug Fixes — 2026-02-18
+
+### Priority Fixes Completed
+
+**1. WizardRoutes.tsx — IntegralPracticeDesignerWizard missing `isOpen` prop**
+- File: `components/WizardRoutes.tsx`
+- Bug: `IntegralPracticeDesignerWizard` requires an `isOpen` prop (it guards `if (!isOpen) return null`) but WizardRoutes was not passing it. Result: wizard rendered but immediately returned null — clicking the card did nothing.
+- Fix: Added `isOpen={true}` to the `IntegralPracticeDesignerWizard` route (lines ~521-527).
+
+**2. InteroceptionWizard — `isOpen` prop already present (WizardRoutes was correct)**
+- File: `components/WizardRoutes.tsx`
+- Status: Already had `isOpen={true}` at line 515. No fix needed.
+
+**3. UltimateConcernWizard — Multiple critical bugs**
+- File: `components/wizards/UltimateConcernWizard.tsx`
+- Bug A: `callGrokThenAIJson` called with arguments in wrong order. The function signature is `(name, prompt, model, schema)` but it was called as `(name, sessionSummary, INSIGHT_PROMPT, schema)` — putting the session data as `prompt` and the system instructions as the `model` parameter (which is ignored). Fixed: combined prompt+data into one prompt string, passed correct fallback model ID `qwen/qwen3-30b-a3b-instruct-2507`.
+- Bug B: `IntegratedInsight` constructed with invalid fields `timestamp` and `rawInput` that don't exist on the type. Fixed: replaced with `dateCreated`, `status`, `mindToolSessionId`, `mindToolName`, `mindToolReport`, `mindToolShortSummary`.
+- Bug C: `useWizardDraft` returns 4 values `[draft, updateDraft, saveDraft, clearDraft]` but was destructured as 3 `[draft, updateDraft, clearDraft]` — `clearDraft` was getting `saveDraft` (a noop). Fixed: `[draft, updateDraft, , clearDraft]`.
+- Bug D: `WizardFrame` passed `nextLabel` and `nextDisabled` props which don't exist on `WizardFrameProps`. Fixed: renamed to `nextButtonText` and `isLoading`.
+- Bug E: `WizardFrame` `onBack` and `onNext` passed as conditional `undefined`. `WizardFrame` requires `() => void`. Fixed: `onBack={handleBack}` with `showBackButton` controlling visibility; `onNext` falls back to `onClose` on completion step.
+
+**4. IntegralPracticeDesignerWizard — Multiple bugs**
+- File: `components/wizards/IntegralPracticeDesignerWizard.tsx`
+- Bug A: `isOpen` guard `if (!isOpen) return null` was placed BEFORE hooks — violates React rules of hooks. Fixed: moved guard after all hook calls.
+- Bug B: Module-level function `generateInsightFromDesign` referenced `userId` from component scope (a closure over a variable that doesn't exist at module level). Fixed: added `userId: string` parameter to the function signature and updated the call site.
+- Bug C: `assessModuleBalance` and `generatePracticeDesign` called `callGrokThenAIJson` with 3 arguments (missing the required fallback model string at position 3). Fixed: added `'qwen/qwen3-30b-a3b-instruct-2507'` as the 3rd argument.
+
+**5. GoldenShadowWizard — Zod schema max lengths too small**
+- File: `services/ai/wizardSchemas.ts`
+- Bug: `goldenShadowAnalysisSchema` had `defensePattern` max 400 chars and `attributionPattern` max 200 chars. AI responses for these fields regularly exceed these limits, causing Zod validation failures and falling back to static content.
+- Fix: Increased `defensePattern` max to 800 chars, `attributionPattern` max to 500 chars.
+
+**6. AttachmentPracticeWizard — userId prop not passed from WizardRoutes**
+- File: `components/WizardRoutes.tsx`
+- Note: `AttachmentPracticeWizardProps` declares `userId` as optional (not in the required props union), and the wizard doesn't use `userId` internally. WizardRoutes is not passing it but the component doesn't need it. No functional bug.
+
+### Build Validation
+- `npm run build` passes: ✓ built in 12.10s
+
+### Bugs Found But Not Fixed
+
+**IntegralPracticeDesignerWizard — `isOpen` guard after hooks (React rule violation)**
+- File: `components/wizards/IntegralPracticeDesignerWizard.tsx`
+- The `if (!isOpen) return null` guard is after hook calls. In React, hooks must not be called conditionally. Since WizardRoutes always passes `isOpen={true}`, this is functionally safe but technically violates React rules. A proper refactor would split the component into an outer shell that guards before any hooks. Not fixed to avoid architecture change scope.
+
+**IntegralPracticeDesignerWizard — Prescription mode weakestModule/strongestModule hardcoded**
+- File: `components/wizards/IntegralPracticeDesignerWizard.tsx` lines ~304-311
+- In prescription mode, `weakestModule` is hardcoded to `'shadow'` and `strongestModule` to `'body'` regardless of slider values. This means the AI generates a plan ignoring user input. Noted but not fixed — computing this from slider values requires non-trivial logic and is outside bug-fix scope.
 

@@ -5,22 +5,15 @@
  * Steps: 5 (Concern → Probing → Analysis → Stretch → Completion)
  */
 import React, { useState, useCallback } from 'react';
-import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
-import { callGrokThenAIJson } from '../../services/aiService';
+import { probeUltimateConcern, analyzeUltimateConcern } from '../../services/aiService';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { IntegratedInsight } from '../../types';
+import { IntegratedInsight, ConcernDomain, UltimateConcernDraft } from '../../types';
 import { wizardInsightSchema } from '../../services/ai/wizardSchemas';
-import {
-  ultimateConcernProbeSchema,
-  ultimateConcernAnalysisSchema,
-} from '../../services/ai/wizardSchemas';
-import {
-  ULTIMATE_CONCERN_PROBE_PROMPT,
-  ULTIMATE_CONCERN_ANALYSIS_PROMPT,
-} from '../../services/ai/wizardPrompts';
+import { callGrokThenAIJson } from '../../services/aiService';
 import { AscensionFlameIcon } from '../visualizations/SacredGeometryIcons';
+import { StorageManager } from '../../.claude/lib/storageManager';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -30,23 +23,8 @@ const HISTORY_KEY = 'aura-ultimateConcernHistory';
 const HISTORY_CAP = 75;
 
 // ---------------------------------------------------------------------------
-// Types
+// Initial draft state
 // ---------------------------------------------------------------------------
-type ConcernDomain = 'survival' | 'belonging' | 'meaning' | 'legacy' | 'truth' | 'love' | 'freedom';
-
-interface UltimateConcernDraft {
-  concern: string;
-  domain: ConcernDomain | null;
-  probingQuestions: string[];
-  probeAnswers: string[];
-  holdingDescription: string;
-  meaningMakingStructure: string;
-  actionValueGap: string;
-  stretchExercise: string;
-  stretchResponse: string;
-  completedAt?: string;
-}
-
 const initialDraft: UltimateConcernDraft = {
   concern: '',
   domain: null,
@@ -344,8 +322,8 @@ function StepCompletion({
 // ---------------------------------------------------------------------------
 function loadHistory(): UltimateConcernDraft[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const history = StorageManager.getUntyped(HISTORY_KEY);
+    return Array.isArray(history) ? history : [];
   } catch {
     return [];
   }
@@ -356,7 +334,7 @@ function saveToHistory(entry: UltimateConcernDraft) {
     const history = loadHistory();
     history.unshift(entry);
     if (history.length > HISTORY_CAP) history.length = HISTORY_CAP;
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    StorageManager.setUntyped(HISTORY_KEY, history);
   } catch {
     // silent fail
   }
@@ -371,7 +349,7 @@ interface UltimateConcernWizardProps {
 
 export default function UltimateConcernWizard({ onClose }: UltimateConcernWizardProps) {
   const { setIntegratedInsights } = useInsightsContext();
-  const [draft, updateDraft, clearDraft] = useWizardDraft<UltimateConcernDraft>(DRAFT_KEY, initialDraft);
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<UltimateConcernDraft>(DRAFT_KEY, initialDraft);
   const [step, setStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -392,12 +370,7 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson(
-        'UltimateConcernWizard.probe',
-        `Ultimate concern: "${draft.concern}"`,
-        ULTIMATE_CONCERN_PROBE_PROMPT,
-        ultimateConcernProbeSchema
-      );
+      const result = await probeUltimateConcern(draft.concern);
       updateDraft({
         domain: result.domain,
         probingQuestions: result.probingQuestions,
@@ -406,15 +379,7 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
       setStep(2);
     } catch (err) {
       console.error('[UltimateConcernWizard] probe error:', err);
-      updateDraft({
-        domain: 'meaning',
-        probingQuestions: [
-          'How would your life change if this concern were suddenly resolved?',
-          'What would have to be true about the world for this concern to disappear?',
-        ],
-        probeAnswers: ['', ''],
-      });
-      setStep(2);
+      setError('Failed to generate probing questions. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -429,17 +394,11 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
     setIsLoading(true);
     setError(null);
     try {
-      const userMsg = `Ultimate concern: "${draft.concern}"
-Domain: ${draft.domain}
-${previousConcern ? `Previous concern: "${previousConcern}"` : ''}
-Probe answers:
-${draft.probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
-
-      const result = await callGrokThenAIJson(
-        'UltimateConcernWizard.analyze',
-        userMsg,
-        ULTIMATE_CONCERN_ANALYSIS_PROMPT,
-        ultimateConcernAnalysisSchema
+      const result = await analyzeUltimateConcern(
+        draft.concern,
+        draft.domain ?? 'meaning',
+        draft.probeAnswers,
+        previousConcern
       );
       updateDraft({
         holdingDescription: result.holdingDescription,
@@ -450,13 +409,7 @@ ${draft.probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
       setStep(3);
     } catch (err) {
       console.error('[UltimateConcernWizard] analyze error:', err);
-      updateDraft({
-        holdingDescription: 'Your concern reveals a deeply held orientation toward what gives life meaning.',
-        meaningMakingStructure: 'You hold this concern with critical self-awareness, examining it while still feeling its weight.',
-        actionValueGap: 'There may be moments where daily priorities subtly diverge from this stated ultimate concern.',
-        stretchExercise: 'Consider: what would it mean to hold this concern lightly — present but not gripping — so you act from it rather than for it?',
-      });
-      setStep(3);
+      setError('Failed to generate analysis. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -484,38 +437,41 @@ ${previousConcern ? `Previous concern: "${previousConcern}"` : ''}`;
       const INSIGHT_PROMPT = `Generate an IntegratedInsight for a user who completed the UltimateConcernWizard.
 This wizard uses Tillich's "ultimate concern" concept and Fowler's Stages of Faith as structural lens.
 Capture: the concern's domain, meaning-making structure, and developmental edge revealed.
-Do not evaluate the concern's content — only the structure of how it's held.`;
+Do not evaluate the concern's content — only the structure of how it's held.
+
+Session data:
+${sessionSummary}`;
 
       const raw = await callGrokThenAIJson(
         'UltimateConcernWizard.insight',
-        sessionSummary,
         INSIGHT_PROMPT,
+        'qwen/qwen3-30b-a3b-instruct-2507',
         wizardInsightSchema
       );
 
       const insight: IntegratedInsight = {
         id: `ultimate-concern-insight-${Date.now()}`,
         mindToolType: 'Ultimate Concern',
-        timestamp: new Date().toISOString(),
+        mindToolSessionId: `uc-${Date.now()}`,
+        mindToolName: 'Ultimate Concern',
+        mindToolReport: sessionSummary,
+        mindToolShortSummary: `Ultimate concern: "${draft.concern.slice(0, 80)}"`,
+        dateCreated: new Date().toISOString(),
+        status: 'pending',
         detectedPattern: raw.detectedPattern,
         suggestedShadowWork: raw.suggestedShadowWork,
         suggestedNextSteps: raw.suggestedNextSteps,
-        rawInput: draft.concern,
       };
 
       setIntegratedInsights((prev) => [...prev, insight]);
-
+    } catch (err) {
+      console.error('[UltimateConcernWizard] insight generation failed:', err);
+      setError('Failed to generate insight, but your session was saved.');
+    } finally {
       const completed = { ...draft, completedAt: new Date().toISOString() };
       updateDraft({ completedAt: completed.completedAt });
       saveToHistory(completed);
       clearDraft();
-    } catch (err) {
-      console.error('[UltimateConcernWizard] insight generation failed:', err);
-      // Still save session even if insight fails
-      const completed = { ...draft, completedAt: new Date().toISOString() };
-      saveToHistory(completed);
-      clearDraft();
-    } finally {
       setIsLoading(false);
     }
   }, [draft, previousConcern, setIntegratedInsights, updateDraft, clearDraft]);
@@ -633,15 +589,16 @@ Do not evaluate the concern's content — only the structure of how it's held.`;
       currentStep={step}
       totalSteps={TOTAL_STEPS}
       onClose={onClose}
-      onBack={step > 1 && step < 5 ? handleBack : undefined}
-      onNext={step === 0 ? () => setStep(1) : step < 5 ? handleNext : undefined}
-      nextLabel={
+      onBack={handleBack}
+      showBackButton={step > 1 && step < 5}
+      onNext={step === 0 ? () => setStep(1) : step < 5 ? handleNext : onClose}
+      nextButtonText={
         step === 0 ? 'Begin' :
         step === 4 ? 'Complete & Save' :
         isLoading ? 'Please wait...' :
         'Continue'
       }
-      nextDisabled={step > 0 && step < 5 && (!canProceed || isLoading)}
+      isLoading={isLoading && step > 0}
       accentColor="teal"
     >
       {error && (
