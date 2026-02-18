@@ -120,21 +120,6 @@ export interface Module {
 
 export const mindTools: Tool[] = [
   {
-    id: 'attachment-assessment',
-    name: 'Attachment Assessment',
-    description: 'Discover your relationship attachment style (secure, anxious, avoidant, or fearful-avoidant)',
-    whenToUse: [
-      'Want to understand your relationship patterns',
-      'Experiencing recurring conflicts in relationships',
-      'Seeking to improve intimate connections'
-    ],
-    timeEstimate: '10-15 mins',
-    depth: 'Assessment',
-    wizardId: 'attachment-assessment',
-    module: 'mind',
-    iconName: 'DyadBridge'
-  },
-  {
     id: 'kegan-stage',
     name: 'Kegan Stage Assessment',
     description: 'Determine your center of gravity across Kegan\'s stages of adult development (Socialized, Self-Authoring, Self-Transforming)',
@@ -208,21 +193,6 @@ export const mindTools: Tool[] = [
     wizardId: 'biasfinder',
     module: 'mind',
     iconName: 'CipherWeave'
-  },
-  {
-    id: 'cobis',
-    name: 'CoBi4s – Cognitive Biases Explorer',
-    description: 'Interactive guide to cognitive biases and logical fallacies with real-world scenarios',
-    whenToUse: [
-      'Want to train awareness of biases',
-      'Learning about decision-making errors',
-      'Exploring cognitive psychology interactively'
-    ],
-    timeEstimate: '20-30 mins',
-    depth: 'Practice',
-    wizardId: 'cobis',
-    module: 'mind',
-    iconName: 'NeuralConvergence'
   },
   {
     id: 'perspective-shifter',
@@ -313,6 +283,51 @@ export const mindTools: Tool[] = [
     wizardId: 'adaptive-cycle',
     module: 'mind',
     iconName: 'Chronolith'
+  },
+  {
+    id: 'decision-wizard',
+    name: 'Decision Wizard',
+    description: 'Navigate complex life decisions through structured reflection and values clarification',
+    whenToUse: [
+      'Facing a major life decision',
+      'Weighing competing options with no clear answer',
+      'Want structured framework for decision-making'
+    ],
+    timeEstimate: '15-20 mins',
+    depth: 'Practice',
+    wizardId: 'decision-wizard',
+    module: 'mind',
+    iconName: 'VectorGate'
+  },
+  {
+    id: 'moral-reasoning',
+    name: 'Moral Reasoning',
+    description: 'Explore ethical dilemmas through multiple moral frameworks to develop nuanced judgment',
+    whenToUse: [
+      'Facing an ethical dilemma',
+      'Want to develop moral reasoning capacity',
+      'Exploring competing values and obligations'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'moral-reasoning',
+    module: 'mind',
+    iconName: 'Crucible'
+  },
+  {
+    id: 'integral-practice-designer',
+    name: 'Integral Practice Designer',
+    description: 'Design a personalized integral practice stack across Body, Mind, Spirit, and Shadow domains',
+    whenToUse: [
+      'Want to build a structured ILP practice plan',
+      'Seeking balance across all four quadrants',
+      'Need help designing a sustainable practice stack'
+    ],
+    timeEstimate: '25-35 mins',
+    depth: 'Assessment',
+    wizardId: 'integral-practice-designer',
+    module: 'mind',
+    iconName: 'HyperTesseract'
   }
 ];
 
@@ -332,7 +347,7 @@ export const shadowTools: Tool[] = [
     ],
     timeEstimate: '20-30 mins',
     depth: 'Deep Work',
-    wizardId: '3-2-1',
+    wizardId: '321',
     module: 'shadow',
     iconName: 'UmbraFragment'
   },
@@ -362,7 +377,7 @@ export const shadowTools: Tool[] = [
     ],
     timeEstimate: '20-30 mins',
     depth: 'Deep Work',
-    wizardId: 'memory-recon',
+    wizardId: 'memory-reconsolidation',
     module: 'shadow',
     iconName: 'EchoSphere'
   },
@@ -397,34 +412,94 @@ export const shadowTools: Tool[] = [
     iconName: 'ParadoxGate'
   },
   {
-    id: 'psychedelic-prep',
-    name: 'Psychedelic Prep',
-    description: 'Prepare for a psychedelic experience with AI-guided intention-setting, safety planning, and mental/emotional readiness assessment',
+    id: 'psychedelic-hub',
+    name: 'Psychedelic Journeys',
+    description: 'Comprehensive support for psychedelic experiences: preparation with intention-setting and safety planning, plus integration with narrative processing and meaning-making',
     whenToUse: [
-      'Planning a psychedelic therapy or ceremonial experience',
+      'Planning or integrating a psychedelic experience',
       'Need preparation guidance and safety support',
-      'Want to clarify intention and set before the journey'
+      'Seeking meaning-making from a transformative experience'
     ],
     timeEstimate: '30-45 mins',
-    depth: 'Transformative Work',
-    wizardId: 'psychedelic-prep',
+    depth: 'Deep Work',
+    wizardId: 'psychedelic-hub',
     module: 'shadow',
-    iconName: 'VesicaSacra'
+    iconName: 'Merkaba'
   },
   {
-    id: 'psychedelic-integration',
-    name: 'Psychedelic Integration',
-    description: 'Process and integrate a psychedelic experience with narrative reflection, meaning-making, and concrete integration practices',
+    id: 'golden-shadow',
+    name: 'Golden Shadow Reclamation',
+    description: 'Reclaim your projected positive qualities from admired figures',
     whenToUse: [
-      'Integrating insights from a recent psychedelic journey',
-      'Seeking meaning-making from a transformative experience',
-      'Want structured follow-up after the experience'
+      'Admiring or idealizing someone',
+      'Want to own your own projected strengths',
+      'Exploring positive shadow material'
     ],
-    timeEstimate: '30-45 mins',
-    depth: 'Transformative Work',
-    wizardId: 'psychedelic-integration',
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'golden-shadow',
     module: 'shadow',
-    iconName: 'EnsoTriunity'
+    iconName: 'VoidEclipse'
+  },
+  {
+    id: 'attachment-practice',
+    name: 'Attachment Practice',
+    description: 'Rewire relational patterns through targeted attachment style work',
+    whenToUse: [
+      'Experiencing relational anxiety or avoidance',
+      'Want to heal attachment wounds',
+      'Seeking secure functioning in relationships'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'attachment-practice',
+    module: 'shadow',
+    iconName: 'DyadBridge'
+  },
+  {
+    id: 'dbt-coach',
+    name: 'DBT Skills Coach',
+    description: 'Learn and practice Dialectical Behavior Therapy skills for emotional regulation, distress tolerance, and interpersonal effectiveness',
+    whenToUse: [
+      'Struggling with emotional dysregulation',
+      'Want concrete skills for distress tolerance',
+      'Seeking to improve interpersonal effectiveness'
+    ],
+    timeEstimate: '20-40 mins',
+    depth: 'Practice',
+    wizardId: 'dbt-coach',
+    module: 'shadow',
+    iconName: 'PatternMandala'
+  },
+  {
+    id: 'therapy-style',
+    name: 'Therapy Style Assessment',
+    description: 'Discover which psychotherapy approaches align with your situation, goals, and preferences across 10 modalities',
+    whenToUse: [
+      'Exploring therapy options',
+      'Want personalized therapy style recommendations',
+      'Curious which modality fits your situation'
+    ],
+    timeEstimate: '10-15 mins',
+    depth: 'Assessment',
+    wizardId: 'therapy-style',
+    module: 'shadow',
+    iconName: 'AstralCompass'
+  },
+  {
+    id: 'relational',
+    name: 'Relational Pattern Tracker',
+    description: 'Explore how you show up in different relationships and uncover unconscious fears and needs driving automatic behaviors',
+    whenToUse: [
+      'Noticing recurring relational conflicts',
+      'Want to understand your patterns across contexts',
+      'Seeking insight into reactive relationship behaviors'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'relational',
+    module: 'shadow',
+    iconName: 'VectorGate'
   }
 ];
 
@@ -444,7 +519,7 @@ export const bodyTools: Tool[] = [
     ],
     timeEstimate: '20-30 mins',
     depth: 'Assessment',
-    wizardId: 'body-architect',
+    wizardId: 'integral-body-architect',
     module: 'body',
     iconName: 'VesselFrame'
   },
@@ -459,7 +534,7 @@ export const bodyTools: Tool[] = [
     ],
     timeEstimate: '15-20 mins',
     depth: 'Practice',
-    wizardId: 'dynamic-workout',
+    wizardId: 'dynamic-workout-architect',
     module: 'body',
     iconName: 'PulseMatrix'
   },
@@ -474,7 +549,7 @@ export const bodyTools: Tool[] = [
     ],
     timeEstimate: '15-25 mins',
     depth: 'Practice',
-    wizardId: 'somatic-practice',
+    wizardId: 'somatic',
     module: 'body',
     iconName: 'SomaticPillar'
   },
@@ -507,6 +582,21 @@ export const bodyTools: Tool[] = [
     wizardId: 'sexology-coach',
     module: 'body',
     iconName: 'RosaCrucis'
+  },
+  {
+    id: 'interoception',
+    name: 'Interoception Training',
+    description: 'Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices',
+    whenToUse: [
+      'Feeling disconnected from body signals',
+      'Want to deepen interoceptive awareness',
+      'Seeking to trust somatic wisdom'
+    ],
+    timeEstimate: '15-25 mins',
+    depth: 'Practice',
+    wizardId: 'interoception',
+    module: 'body',
+    iconName: 'SomaticPillar'
   }
 ];
 
@@ -526,7 +616,7 @@ export const spiritTools: Tool[] = [
     ],
     timeEstimate: '15-20 mins',
     depth: 'Assessment',
-    wizardId: 'meditation-finder',
+    wizardId: 'meditation',
     module: 'spirit',
     iconName: 'AstralCompass'
   },
@@ -556,7 +646,7 @@ export const spiritTools: Tool[] = [
     ],
     timeEstimate: '25-45 mins',
     depth: 'Deep Work',
-    wizardId: 'jhana-guide',
+    wizardId: 'jhana',
     module: 'spirit',
     iconName: 'SeedOfLife'
   },
@@ -586,7 +676,7 @@ export const spiritTools: Tool[] = [
     ],
     timeEstimate: '25-40 mins',
     depth: 'Deep Work',
-    wizardId: 'insight-map',
+    wizardId: 'insight-practice-map',
     module: 'spirit',
     iconName: 'OuroborosKey'
   },
@@ -619,6 +709,51 @@ export const spiritTools: Tool[] = [
     wizardId: 'advaita',
     module: 'spirit',
     iconName: 'Merkaba'
+  },
+  {
+    id: 'states-training',
+    name: 'States Training',
+    description: 'Access and stabilize altered states of consciousness through structured practice sequences',
+    whenToUse: [
+      'Want to reliably access elevated states',
+      'Seeking to stabilize meditative experiences',
+      'Exploring state-based spiritual practices'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Practice',
+    wizardId: 'states-training',
+    module: 'spirit',
+    iconName: 'AscensionFlame'
+  },
+  {
+    id: 'contemplative-inquiry',
+    name: 'Contemplative Inquiry',
+    description: 'Explore the deepest questions through sustained open inquiry and phenomenological reporting',
+    whenToUse: [
+      'Want to sit with big existential questions',
+      'Seeking phenomenological self-exploration',
+      'Interested in inquiry-based practice'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'contemplative-inquiry',
+    module: 'spirit',
+    iconName: 'InquiryVortex'
+  },
+  {
+    id: 'ultimate-concern',
+    name: 'Ultimate Concern',
+    description: 'Clarify what you\'re ultimately committed to and willing to sacrifice for — your deepest value and ground of being',
+    whenToUse: [
+      'Seeking clarity on your deepest values',
+      'Feeling disconnected from meaning and purpose',
+      'Want to identify your ultimate ground of commitment'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'ultimate-concern',
+    module: 'spirit',
+    iconName: 'AstralCompass'
   }
 ];
 

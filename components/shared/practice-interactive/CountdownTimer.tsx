@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 
+interface Cue {
+  pct: number;
+  text: string;
+}
+
 interface CountdownTimerProps {
   minDuration: number;
   maxDuration: number;
   defaultDuration: number;
   onStop: () => void;
+  cues?: Cue[];
 }
 
-const COLD_CUES = [
+const DEFAULT_CUES: Cue[] = [
   { pct: 0, text: 'Enter the water slowly and deliberately.' },
   { pct: 0.25, text: 'Focus on the sensation — observe it as data, not danger.' },
   { pct: 0.5, text: 'Breathe slowly. Control the breath, control the mind.' },
@@ -21,15 +27,16 @@ function formatTime(s: number) {
   return `${m}:${sec.toString().padStart(2, '0')}`;
 }
 
-export default function CountdownTimer({ minDuration, maxDuration, defaultDuration, onStop }: CountdownTimerProps) {
+export default function CountdownTimer({ minDuration, maxDuration, defaultDuration, onStop, cues }: CountdownTimerProps) {
   const [duration, setDuration] = useState(defaultDuration);
   const [timeLeft, setTimeLeft] = useState(defaultDuration);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const activeCues = cues ?? DEFAULT_CUES;
   const progress = duration > 0 ? 1 - timeLeft / duration : 1;
-  const currentCue = COLD_CUES.reduce((best, c) => (c.pct <= progress ? c : best), COLD_CUES[0]);
+  const currentCue = activeCues.reduce((best, c) => (c.pct <= progress ? c : best), activeCues[0]);
 
   useEffect(() => {
     if (running) {
