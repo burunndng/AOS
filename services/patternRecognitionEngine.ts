@@ -427,10 +427,11 @@ function performClustering(
     }
 
     let representative = cluster.insights[0].id;
-    let maxSimilarity = 0;
+    let maxSimilarity = -Infinity;
     for (const insight of cluster.insights) {
-      // This is simplified; in production, you'd compute actual similarity
-      const similarity = 1 / (1 + Math.random()); // Approximate
+      const embedding = insightEmbeddings.find(ie => ie.insight.id === insight.id)?.embedding;
+      if (!embedding) continue;
+      const similarity = cosineSimilarity(embedding, cluster.centroid);
       if (similarity > maxSimilarity) {
         maxSimilarity = similarity;
         representative = insight.id;

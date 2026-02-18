@@ -591,35 +591,44 @@ function CrossModalPatternsSection({
 }) {
   const [crossModalPattern, setCrossModalPattern] = useState<string>('');
   const [isLoadingPatterns, setIsLoadingPatterns] = useState(false);
+  // Cache key based on insight IDs + count — avoids re-calling AI when same insights render again
+  const insightCacheKey = useMemo(
+    () => integratedInsights.map(i => i.id).sort().join(','),
+    [integratedInsights]
+  );
+  const lastLoadedKey = React.useRef<string>('');
 
   useEffect(() => {
+    // Skip if insights haven't meaningfully changed
+    if (insightCacheKey === lastLoadedKey.current) return;
+
     async function loadPatterns() {
       setIsLoadingPatterns(true);
       try {
-        // Aggregate insights by modality
+        // Map wizard type to modality via keyword matching on known wizard names
+        const BODY_TYPES = ['Somatic', 'Bioenergetics', 'Integral Body', 'Workout', 'Meditation', 'Jhana'];
+        const MIND_TYPES = ['Subject-Object', 'Polarity', 'Kegan', 'Perspective', 'Adaptive Cycle', 'Bias', 'Decision', 'Schema', 'Immunity', 'Eight Zones', 'Examining'];
+        const SPIRIT_TYPES = ['Role Alignment', 'Context AI', 'States', 'Big Mind', 'Attachment'];
+        const SHADOW_TYPES = ['IFS', '3-2-1', 'Shadow Journal', 'Relational Pattern', 'Memory Recons'];
+
+        const matchesType = (type: string, keywords: string[]) =>
+          keywords.some(kw => type?.toLowerCase().includes(kw.toLowerCase()));
+
         const bodyInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Body'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, BODY_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const mindInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Mind'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, MIND_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const spiritInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Spirit'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, SPIRIT_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const shadowInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Shadow'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, SHADOW_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const priorContext = {
           body: bodyInsights || '(No body practices yet)',
@@ -629,6 +638,7 @@ function CrossModalPatternsSection({
         };
 
         const pattern = await detectCrossModalPatternsWithAI(priorContext);
+        lastLoadedKey.current = insightCacheKey;
         setCrossModalPattern(pattern);
       } catch (error) {
         console.error('[RecommendationsTab] AI pattern detection failed:', error);
@@ -642,8 +652,9 @@ function CrossModalPatternsSection({
       loadPatterns();
     } else {
       setCrossModalPattern('');
+      lastLoadedKey.current = insightCacheKey;
     }
-  }, [integratedInsights]);
+  }, [insightCacheKey]);
 
   if (isLoadingPatterns) {
     return (
