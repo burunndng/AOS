@@ -5,7 +5,7 @@
  * Posts every 3 minutes with philosophical insights about integral practice
  */
 
-import { callOpenRouterDeepSeek } from './aiService';
+import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from './ai/aiCore';
 import { createThread, createPost, getThreads } from './forumService';
 import { supabase } from './supabaseClient';
 import { ForumCategory } from '../types';
@@ -57,7 +57,12 @@ Format your response as JSON:
 }`;
 
   try {
-    const response = await callOpenRouterDeepSeek(prompt, 800);
+    let response: string | null = null;
+    try {
+      response = await callOpenRouterGrokPrimary(prompt, 800);
+    } catch {
+      response = await callOpenRouterQwenFallback(prompt, 800);
+    }
 
     if (!response || !response.trim()) {
       throw new Error('Empty response from AI');
