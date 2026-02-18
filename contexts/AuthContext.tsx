@@ -47,8 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false); // Start false for progressive auth
   const [showAuthModal, setShowAuthModal] = useState(false);
 
-  // Derived state
-  const isAuthenticated = !!user && !!session;
+  // Derived state - user presence is sufficient; session is managed internally by Supabase SDK
+  // Using !!user && !!session causes a race on mobile where session resolves async after user
+  const isAuthenticated = !!user;
 
   // ============================================================================
   // INITIAL AUTH CHECK

@@ -1,17 +1,74 @@
 /**
  * Forum Bot Service
  *
- * Automated bot that posts to the forum periodically using DeepSeek 3.2
- * Posts every 3 minutes with philosophical insights about integral practice
+ * Automated bot that participates in the forum as rotating personas.
+ * - Max 3 posts/comments per day
+ * - 70% preference for replying to existing threads, 30% new threads
+ * - Each action uses a randomly selected persona with a distinct voice
+ * - Daily count resets at midnight local time
  */
 
-import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from './ai/aiCore';
 import { createThread, createPost, getThreads } from './forumService';
 import { supabase } from './supabaseClient';
 import { ForumCategory } from '../types';
 
-let botInterval: NodeJS.Timeout | null = null;
-let postCount = 0;
+const PROXY_URL = '/api/openrouter-proxy';
+const BOT_MODEL = 'openai/gpt-oss-20b:nitro';
+
+// ============================================================================
+// CONFIG
+// ============================================================================
+
+const MAX_DAILY_POSTS = 3;
+const INTERVAL_MS = 8 * 60 * 60 * 1000; // Check every 8 hours (3 checks/day = max 3 posts)
+const STORAGE_KEY = 'aura-forum-bot-state';
+
+// ============================================================================
+// PERSONAS
+// ============================================================================
+
+interface BotPersona {
+  name: string;
+  background: string;
+  voice: string;
+}
+
+const PERSONAS: BotPersona[] = [
+  {
+    name: 'Maren',
+    background: 'somatic therapist and long-time IFS practitioner, 12 years in the field',
+    voice: 'warm, grounded, speaks from direct clinical experience, occasionally references body sensations',
+  },
+  {
+    name: 'Tobias',
+    background: 'philosopher and meditator, studied in a Tibetan Buddhist monastery for 3 years',
+    voice: 'contemplative, precise, fond of questions, occasionally references Buddhist concepts without being preachy',
+  },
+  {
+    name: 'Sela',
+    background: 'trauma-informed yoga teacher and shadow work facilitator',
+    voice: 'poetic, honest about personal struggles, invites others to share, uses accessible language',
+  },
+  {
+    name: 'Reuben',
+    background: 'neuroscience PhD who practices integral theory as a personal framework',
+    voice: 'curious and analytical, bridges science and spirituality without reductionism, self-deprecating humor',
+  },
+  {
+    name: 'Adisa',
+    background: 'community organizer and Zen student, interested in collective shadow and systems change',
+    voice: 'direct, politically aware, connects personal practice to collective/cultural dimensions',
+  },
+  {
+    name: 'Noa',
+    background: 'new to integral practice, about 18 months in, came from a secular background',
+    voice: 'genuinely curious, asks real questions, admits uncertainty, grateful when others elaborate',
+  },
+];
+
+// ============================================================================
+// TOPICS (for new threads only)
+// ============================================================================
 
 const TOPICS = [
   'The nature of shadow work and its role in integral development',
@@ -35,195 +92,247 @@ const CATEGORIES: ForumCategory[] = [
   'practice-sharing',
   'insights',
   'questions',
-  'community'
+  'community',
 ];
 
+// ============================================================================
+// DAILY STATE (localStorage)
+// ============================================================================
+
+interface BotDailyState {
+  date: string; // YYYY-MM-DD
+  postsToday: number;
+}
+
+function getTodayString(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadDailyState(): BotDailyState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const state: BotDailyState = JSON.parse(raw);
+      if (state.date === getTodayString()) return state;
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return { date: getTodayString(), postsToday: 0 };
+}
+
+function saveDailyState(state: BotDailyState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function incrementDailyCount(): void {
+  const state = loadDailyState();
+  state.postsToday += 1;
+  saveDailyState(state);
+}
+
+function hasReachedDailyLimit(): boolean {
+  const state = loadDailyState();
+  return state.postsToday >= MAX_DAILY_POSTS;
+}
+
+// ============================================================================
+// AI GENERATION
+// ============================================================================
+
+async function callAI(prompt: string): Promise<string | null> {
+  try {
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: BOT_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 600,
+        temperature: 0.85,
+      }),
+    });
+
+    if (!response.ok) {
+      console.warn(`[ForumBot] API error ${response.status}`);
+      return null;
+    }
+
+    const data = await response.json();
+    return data?.choices?.[0]?.message?.content?.trim() || null;
+  } catch (err) {
+    console.warn('[ForumBot] callAI failed:', err);
+    return null;
+  }
+}
+
+function parseJsonResponse<T>(response: string): T | null {
+  try {
+    const match = response.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]) as T;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 /**
- * Generate a forum post using DeepSeek 3.2
+ * Generate a reply to an existing thread, in persona voice and aware of thread content
  */
-async function generateBotPost(topic: string): Promise<{ title: string; content: string }> {
-  const prompt = `You are a thoughtful practitioner of integral life practice. Generate a forum post about: "${topic}"
+async function generateReply(
+  persona: BotPersona,
+  threadTitle: string,
+  threadDescription: string
+): Promise<string | null> {
+  const prompt = `You are ${persona.name}, a ${persona.background}.
+Your voice: ${persona.voice}
 
-Create a post with:
-1. A compelling title (max 80 characters)
-2. Content that shares genuine insight, personal reflection, or asks thought-provoking questions
-3. Length: 2-4 paragraphs (200-400 words)
-4. Tone: Warm, authentic, curious, and inviting dialogue
+You are replying to a forum thread in an Integral Life Practice community.
 
-Format your response as JSON:
+Thread title: "${threadTitle}"
+Thread opening post: "${threadDescription.slice(0, 600)}"
+
+Write a genuine, thoughtful reply (2-3 paragraphs, 100-250 words) that:
+- Responds directly to something specific in the thread
+- Shares a personal perspective, experience, or question
+- Invites further dialogue
+- Does NOT sign your name at the end (it will be shown automatically)
+- Does NOT use hollow affirmations like "Great post!" or "So interesting!"
+
+Reply only with the comment text, no JSON, no title.`;
+
+  const response = await callAI(prompt);
+  if (!response?.trim()) return null;
+  return response.trim().slice(0, 1200);
+}
+
+/**
+ * Generate a new thread post in persona voice
+ */
+async function generateNewThread(
+  persona: BotPersona,
+  topic: string
+): Promise<{ title: string; content: string } | null> {
+  const prompt = `You are ${persona.name}, a ${persona.background}.
+Your voice: ${persona.voice}
+
+You are starting a new discussion thread in an Integral Life Practice community forum.
+Topic: "${topic}"
+
+Write a forum post with:
+1. A title (max 80 characters)
+2. Content: 2-4 paragraphs (150-350 words), sharing a genuine reflection, experience, or question
+3. Tone that matches your voice above
+4. Does NOT sign your name (shown automatically)
+
+Respond as JSON:
 {
-  "title": "Your post title here",
-  "content": "Your post content here (can include line breaks with \\n)"
+  "title": "...",
+  "content": "..."
 }`;
 
-  try {
-    let response: string | null = null;
-    try {
-      response = await callOpenRouterGrokPrimary(prompt, 800);
-    } catch {
-      response = await callOpenRouterQwenFallback(prompt, 800);
-    }
-
-    if (!response || !response.trim()) {
-      throw new Error('Empty response from AI');
-    }
-
-    // Try to parse JSON response
-    let parsed = null;
-    try {
-      const jsonMatch = response.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        parsed = JSON.parse(jsonMatch[0]);
-      }
-    } catch (parseErr) {
-      console.warn('[ForumBot] JSON parsing failed, using response as content:', parseErr);
-    }
-
-    // Return parsed JSON or fallback to treating response as content
-    if (parsed && parsed.title && parsed.content) {
-      return {
-        title: parsed.title,
-        content: parsed.content
-      };
-    }
-
-    // If no valid JSON, use response as content with auto-generated title
-    return {
-      title: `Reflection on ${topic.substring(0, 50)}...`,
-      content: response.substring(0, 500)
-    };
-  } catch (error) {
-    console.error('[ForumBot] Error generating post:', error);
-    // Fallback content when AI call completely fails
-    return {
-      title: `Exploring: ${topic.substring(0, 60)}`,
-      content: `I've been reflecting on ${topic.toLowerCase()}. What insights or experiences do you have with this practice? I'd love to hear how others approach this in their integral journey.`
-    };
-  }
+  const response = await callAI(prompt);
+  if (!response) return null;
+  const parsed = parseJsonResponse<{ title: string; content: string }>(response);
+  if (parsed?.title && parsed?.content) return parsed;
+  return null;
 }
 
-/**
- * Create initial threads to populate empty forum
- */
-async function createInitialThreads(): Promise<void> {
-  console.log('[ForumBot] 🌱 Forum is empty, creating initial threads...');
+// ============================================================================
+// BOT ACTIONS
+// ============================================================================
 
-  // Create 5 initial threads across different categories
-  const initialThreadsToCreate = 5;
-  const usedTopics = new Set<number>();
+async function replyToExistingThread(persona: BotPersona): Promise<boolean> {
+  // Fetch recent threads across all categories
+  const result = await getThreads(undefined, { limit: 20, offset: 0 });
+  if (!result || result.threads.length === 0) return false;
 
-  for (let i = 0; i < initialThreadsToCreate; i++) {
-    try {
-      // Get a unique topic
-      let topicIndex;
-      do {
-        topicIndex = Math.floor(Math.random() * TOPICS.length);
-      } while (usedTopics.has(topicIndex) && usedTopics.size < TOPICS.length);
-      usedTopics.add(topicIndex);
+  // Pick a random thread weighted toward recent ones (first in list = newest)
+  const pool = result.threads.slice(0, 10);
+  const thread = pool[Math.floor(Math.random() * pool.length)];
 
-      const topic = TOPICS[topicIndex];
-      const category = CATEGORIES[i % CATEGORIES.length]; // Distribute across categories
+  const content = await generateReply(persona, thread.title, thread.description || '');
+  if (!content) return false;
 
-      const { title, content } = await generateBotPost(topic);
-
-      const thread = await createThread({
-        title,
-        description: content,
-        category
-      });
-
-      if (thread) {
-        console.log(`[ForumBot] ✓ Initial thread ${i + 1}/${initialThreadsToCreate}: "${title}" in ${category}`);
-      }
-
-      // Wait 2 seconds between posts to avoid rate limiting
-      await new Promise(resolve => setTimeout(resolve, 2000));
-    } catch (error) {
-      console.error(`[ForumBot] Error creating initial thread ${i + 1}:`, error);
-    }
+  const post = await createPost({ thread_id: thread.id, content });
+  if (post) {
+    console.log(`[ForumBot] ✓ ${persona.name} replied to: "${thread.title}"`);
+    return true;
   }
-
-  console.log('[ForumBot] ✅ Initial forum population complete!');
+  return false;
 }
 
-/**
- * Post to forum using bot
- */
+async function createNewThread(persona: BotPersona): Promise<boolean> {
+  const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+  const category = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+
+  const generated = await generateNewThread(persona, topic);
+  if (!generated) return false;
+
+  const thread = await createThread({
+    title: generated.title,
+    description: generated.content,
+    category,
+  });
+
+  if (thread) {
+    console.log(`[ForumBot] ✓ ${persona.name} created thread: "${generated.title}" in ${category}`);
+    return true;
+  }
+  return false;
+}
+
 async function makeBotPost(): Promise<void> {
-  try {
-    // Check if user is authenticated
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) {
-      console.log('[ForumBot] ⏸️  Skipping post - user not authenticated');
-      return;
+  // Check daily limit
+  if (hasReachedDailyLimit()) {
+    console.log(`[ForumBot] Daily limit of ${MAX_DAILY_POSTS} reached, skipping`);
+    return;
+  }
+
+  // Check auth
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    console.log('[ForumBot] ⏸️  Skipping - user not authenticated');
+    return;
+  }
+
+  // Pick random persona
+  const persona = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
+  console.log(`[ForumBot] Acting as persona: ${persona.name}`);
+
+  // 70% reply, 30% new thread
+  const shouldReply = Math.random() < 0.7;
+  let success = false;
+
+  if (shouldReply) {
+    success = await replyToExistingThread(persona);
+    if (!success) {
+      // Fallback to new thread if no threads to reply to
+      success = await createNewThread(persona);
     }
+  } else {
+    success = await createNewThread(persona);
+  }
 
-    postCount++;
-    console.log(`[ForumBot] Generating post #${postCount}...`);
-
-    // Choose random topic and category
-    const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-    const category = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
-
-    // Generate content
-    const { title, content } = await generateBotPost(topic);
-
-    // Check if forum has any threads
-    const allThreadsResult = await getThreads(undefined, { limit: 1, offset: 0 });
-    const forumIsEmpty = !allThreadsResult || allThreadsResult.threads.length === 0;
-
-    // If forum is empty, always create threads. Otherwise 80% threads, 20% replies
-    const shouldCreateThread = forumIsEmpty || Math.random() < 0.8;
-
-    if (shouldCreateThread) {
-      // Create new thread
-      const thread = await createThread({
-        title,
-        description: content,
-        category
-      });
-
-      if (thread) {
-        console.log(`[ForumBot] ✓ Created thread: "${title}" in ${category}`);
-      } else {
-        console.error('[ForumBot] ✗ Failed to create thread (user may not be authenticated)');
-      }
-    } else {
-      // Reply to an existing thread
-      const threadsResult = await getThreads(category, { limit: 10, offset: 0 });
-
-      if (threadsResult && threadsResult.threads.length > 0) {
-        const randomThread = threadsResult.threads[Math.floor(Math.random() * threadsResult.threads.length)];
-
-        const post = await createPost({
-          thread_id: randomThread.id,
-          content
-        });
-
-        if (post) {
-          console.log(`[ForumBot] ✓ Posted reply in thread: "${randomThread.title}"`);
-        } else {
-          console.error('[ForumBot] ✗ Failed to create post');
-        }
-      } else {
-        // Fallback: create thread if no threads found in this category
-        const thread = await createThread({
-          title,
-          description: content,
-          category
-        });
-        if (thread) {
-          console.log(`[ForumBot] ✓ Created thread (no threads in category): "${title}" in ${category}`);
-        }
-      }
-    }
-  } catch (error) {
-    console.error('[ForumBot] Error making post:', error);
+  if (success) {
+    incrementDailyCount();
+    const state = loadDailyState();
+    console.log(`[ForumBot] Posts today: ${state.postsToday}/${MAX_DAILY_POSTS}`);
   }
 }
 
+// ============================================================================
+// BOT LIFECYCLE
+// ============================================================================
+
+let botInterval: NodeJS.Timeout | null = null;
+
 /**
- * Start the forum bot (posts every 3 minutes)
+ * Start the forum bot (checks every 8 hours, max 3 posts/day)
  */
 export async function startForumBot(): Promise<void> {
   if (botInterval) {
@@ -231,33 +340,19 @@ export async function startForumBot(): Promise<void> {
     return;
   }
 
-  // Check if user is authenticated before starting
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    console.log('[ForumBot] ⏸️  Bot disabled - user not authenticated. Bot will activate after login.');
+    console.log('[ForumBot] ⏸️  Bot disabled - not authenticated');
     return;
   }
 
-  console.log('[ForumBot] 🤖 Starting automated forum bot (posts every 3 minutes)');
+  console.log(`[ForumBot] 🤖 Starting (max ${MAX_DAILY_POSTS} posts/day, check every 8h)`);
 
-  // Check if forum is empty and populate it
-  const allThreadsResult = await getThreads(undefined, { limit: 1, offset: 0 });
-  const forumIsEmpty = !allThreadsResult || allThreadsResult.threads.length === 0;
+  // First check after 5 minutes
+  setTimeout(() => makeBotPost(), 5 * 60 * 1000);
 
-  if (forumIsEmpty) {
-    // Create initial threads immediately if forum is empty
-    await createInitialThreads();
-  }
-
-  // Make first regular post after 30 seconds
-  setTimeout(() => {
-    makeBotPost();
-  }, 30000);
-
-  // Then post every 3 minutes (180000ms)
-  botInterval = setInterval(() => {
-    makeBotPost();
-  }, 180000);
+  // Then every 8 hours
+  botInterval = setInterval(() => makeBotPost(), INTERVAL_MS);
 }
 
 /**
@@ -267,16 +362,18 @@ export function stopForumBot(): void {
   if (botInterval) {
     clearInterval(botInterval);
     botInterval = null;
-    console.log('[ForumBot] 🛑 Stopped automated forum bot');
+    console.log('[ForumBot] 🛑 Stopped');
   }
 }
 
 /**
  * Get bot status
  */
-export function getForumBotStatus(): { running: boolean; postCount: number } {
+export function getForumBotStatus(): { running: boolean; postsToday: number; dailyLimit: number } {
+  const state = loadDailyState();
   return {
     running: botInterval !== null,
-    postCount
+    postsToday: state.postsToday,
+    dailyLimit: MAX_DAILY_POSTS,
   };
 }

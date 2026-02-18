@@ -1,3 +1,4 @@
+import type React from 'react';
 
 // ============================================================================
 // Database & Supabase Integration Types
@@ -693,6 +694,21 @@ export interface UserProfile {
   bio?: string;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ForumAuthor {
+  id: string;
+  email?: string;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  created_at?: string;
+}
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: React.FC<{ size?: number; className?: string }>;
+  group?: string;
 }
 
 // ============================================================================
