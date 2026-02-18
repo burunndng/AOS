@@ -840,7 +840,12 @@ export default function AttachmentPracticeWizard({
       // Step 7 -> 8: Generate experiment + insight, save
       if (step === 7) {
         if (!attachmentProfile || !momentAnalysis || !somaticReport) {
-          setError(`Missing data: ${!attachmentProfile ? 'profile ' : ''}${!momentAnalysis ? 'analysis ' : ''}${!somaticReport ? 'somatic report' : ''}`);
+          const missingItems = [
+            !attachmentProfile && 'profile',
+            !momentAnalysis && 'analysis',
+            !somaticReport && 'somatic report',
+          ].filter(Boolean);
+          setError(`Missing data: ${missingItems.join(', ')}`);
           return;
         }
         setIsLoading(true);
@@ -922,7 +927,12 @@ export default function AttachmentPracticeWizard({
     // Step 4 -> 5: Generate experiment + insight
     if (step === 4) {
       if (!attachmentProfile || !momentAnalysis || !somaticReport) {
-        setError(`Missing data: ${!attachmentProfile ? 'profile ' : ''}${!momentAnalysis ? 'analysis ' : ''}${!somaticReport ? 'somatic report' : ''}`);
+        const missingItems = [
+          !attachmentProfile && 'profile',
+          !momentAnalysis && 'analysis',
+          !somaticReport && 'somatic report',
+        ].filter(Boolean);
+        setError(`Missing data: ${missingItems.join(', ')}`);
         return;
       }
       setIsLoading(true);

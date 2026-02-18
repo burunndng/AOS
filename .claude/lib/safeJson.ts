@@ -16,6 +16,13 @@ export function safeJsonParse<T = any>(
       .replace(/```\n?/g, '')
       .trim();
 
+    // Remove markdown headers/other content before JSON
+    // Match pattern: remove lines that start with # or other markdown until we hit {
+    const jsonStartMatch = cleaned.match(/[{[]/);
+    if (jsonStartMatch && jsonStartMatch.index !== undefined && jsonStartMatch.index > 0) {
+      cleaned = cleaned.substring(jsonStartMatch.index);
+    }
+
     // Try to find JSON in the text if it's not pure JSON
     if (!cleaned.startsWith('{') && !cleaned.startsWith('[')) {
       const jsonMatch = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { z } from 'zod';
 import { IntegratedInsight } from '../../types.ts';
 import { callGrokThenAIJson } from '../../services/aiService.ts';
-import { statePracticeSchema, stateAnalysisSchema } from '../../services/ai/wizardSchemas.ts';
+import { statePracticeSchema, stateAnalysisSchema, statesTrainingDraftSchema } from '../../services/ai/wizardSchemas.ts';
 import {
   STATES_TRAINING_PRACTICE_PROMPT,
   STATES_TRAINING_ANALYSIS_PROMPT,
@@ -445,7 +445,7 @@ export default function StatesTrainingWizard({
       // Save to history
       const history: StatesTrainingDraft[] = StorageManager.get(HISTORY_KEY) || [];
       const updatedHistory = [...history, draft].slice(-MAX_HISTORY);
-      StorageManager.set(HISTORY_KEY, updatedHistory);
+      StorageManager.set(HISTORY_KEY, updatedHistory, statesTrainingDraftSchema);
 
       // External save callback
       if (onSave) onSave(draft);
