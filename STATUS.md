@@ -383,6 +383,29 @@ Deployed.
 
 ---
 
+## Alchemical Void Design Pass — 2026-02-18 (Latest Session)
+
+### DashboardTab.tsx
+- Heading: `font-mono` → `font-serif`, text: "Welcome to Aura OS" → "The Aura Operating System"
+- Heading gradient: `purple→cyan` → `amber→emerald` (represents all 4 ILP modules)
+- Ambient glow: `purple/cyan` → `amber/emerald/purple` (4-module integration signal)
+- Replaced `<Sparkles>` (Lucide) with `<FlowerOfLifeIcon>` (sacred geometry)
+- Replaced `<Search>` (Lucide) with `<CompassRoseIcon>` (sacred geometry)
+- AQAL Quadrants heading: added `font-serif tracking-wide`
+
+### NavSidebar.tsx
+- Added `moduleColorMap` + `getModuleColors(tabId)`: amber=Mind, emerald=Body, purple=Shadow, teal=Spirit
+- `NavButton` active state now module-aware (glows in correct accent color per section)
+- Added `getGroupSeparatorClass(groupName)`: section dividers color-coded by module group
+- "App Settings" → "Control Center" with grouped container background + border
+- Control Center hover colors: Export=amber, Import=emerald, Reset=rose
+- Shimmer effect opacity: 10→15
+
+### Build
+- ✅ `npm run build` passes: ✓ built in 14.78s
+
+---
+
 ## Code Review Fixes — 2026-02-18 (Current Session)
 
 ### Gemini Code Review — intelligenceHub.ts (PR #802)
@@ -418,4 +441,34 @@ Deployed.
 
 ### Build Validation
 - ✅ `npm run build` passes
+
+---
+
+## PR #809 Review Fixes + Auth/Profile Bugs — 2026-02-18
+
+### Gemini Code Review (PR #809)
+
+**forumBotService.ts** — Log Grok failure before Qwen fallback:
+- Added `console.warn('[ForumBot] Grok primary failed, falling back to Qwen:', grokError)` to the catch block
+
+**NavSidebar.tsx + types.ts** — Move inline NavButton item type to types.ts:
+- Added `NavItem` interface to `types.ts`
+- Updated `NavButton` prop type from inline object to `NavItem`
+- Added `NavItem` to NavSidebar import
+
+### Bug Fixes
+
+**Profile name not saving** (`services/authService.ts`):
+- Root cause: `updateProfile` checked `updates.display_name` (snake_case) but `UserProfile` interface uses `displayName` (camelCase) — so the condition was always falsy, nothing was written
+- Fix: Changed to read `updates.displayName` / `updates.avatarUrl` / `updates.bio` and map to snake_case DB columns
+
+**Mobile logout / "User" shown in forum** (`contexts/AuthContext.tsx`):
+- Root cause: `isAuthenticated = !!user && !!session` — on mobile, `onAuthStateChange` fires and sets `user` immediately, but `getSession()` is called async so `session` is briefly null → `isAuthenticated` false → components reset/re-render as signed-out
+- Fix: `isAuthenticated = !!user` — Supabase SDK manages session internally; user presence is the correct signal
+
+**types.ts** — Added missing `ForumAuthor` interface (was only in `types.ts.orig`, not imported correctly):
+- Added `ForumAuthor` with `id`, `email`, `display_name`, `avatar_url`, `created_at` fields
+
+### Build
+- ✅ `npm run build` passes: ✓ built in 13.97s
 
