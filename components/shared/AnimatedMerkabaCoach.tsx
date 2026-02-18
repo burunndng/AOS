@@ -745,34 +745,21 @@ export default function AnimatedMerkabaCoach({
             userProfile,
           };
 
-      let streamedText = '';
       const result = await generateCoachResponse(
         context,
         message,
         coachResponses.slice(-MAX_COACH_MESSAGES),
-        (chunk) => {
-          streamedText += chunk;
-          setCoachResponses(prev => {
-            if (prev.length === 0) return [{ role: 'coach', text: streamedText }];
-            const lastMessage = prev[prev.length - 1];
-            if (lastMessage?.role === 'coach') return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
-            else return [...prev, { role: 'coach', text: streamedText }];
-          });
-        },
+        undefined,
         useAlternatePrompt
       );
 
       if (!result.success) throw new Error(result.error || 'Failed');
 
       const actionParse = parseCoachActions(result.text);
-      setCoachResponses(prev => {
-        const withResponse = prev.map((msg, i) =>
-          (i === prev.length - 1 && msg.role === 'coach')
-            ? { ...msg, text: actionParse.cleanedResponse }
-            : msg
-        );
-        return withResponse.slice(-MAX_COACH_MESSAGES);
-      });
+      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 1)), {
+        role: 'coach',
+        text: actionParse.cleanedResponse
+      }]);
 
       if (actionParse.hasAction && actionParse.action) {
         await executeAction(actionParse.action);
