@@ -8,6 +8,7 @@ import {
     Trash2,
     Menu,
     X,
+    User,
 } from 'lucide-react';
 import UserProfileMenu from './UserProfileMenu';
 import {
@@ -103,6 +104,7 @@ const navItems = [
     // 7. Resources (System)
     { id: 'library', label: 'Library', icon: SeedOfLifeIcon, group: 'Resources' },
     { id: 'outro', label: 'Outro', icon: FlowerOfLifeIcon, group: 'Resources' },
+    { id: 'profile', label: 'My Profile', icon: User, group: 'Resources' },
 ];
 
 const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => (
