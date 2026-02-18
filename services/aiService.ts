@@ -74,5 +74,7 @@ export {
   validatePolarity,
   reflectAndRefineIntention,
   analyzeNarrative,
-  synthesizeIntegration
+  synthesizeIntegration,
+  probeUltimateConcern,
+  analyzeUltimateConcern
 } from './aiService.original';
