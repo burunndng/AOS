@@ -114,7 +114,8 @@ export type ActiveTab =
   | 'journey'
   | 'print-report'
   | 'sensemaking-lab'
-  | 'forum';
+  | 'forum'
+  | 'profile';
 
 // ============================================================================
 // AXIS Types
