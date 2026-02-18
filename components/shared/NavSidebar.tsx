@@ -162,7 +162,7 @@ const getGroupSeparatorClass = (groupName: string): string => {
     return 'bg-gradient-to-r from-purple-500/30 via-purple-400/20 to-transparent';
 };
 
-const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
+const NavButton = ({ item, isActive, onClick }: { item: { id: string; label: string; icon: React.FC<{ size?: number; className?: string }>; group?: string }, isActive: boolean, onClick: () => void }) => {
     const colors = getModuleColors(item.id);
     return (
     <button
