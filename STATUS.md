@@ -1,4 +1,20 @@
 
+## 2026-02-18 — Browse Practices: Dynamic Facilitation + New Practices
+
+### Added
+- `components/shared/practice-interactive/BreathPacer.tsx` — animated breath ring, phase countdown, cycles through phases
+- `components/shared/practice-interactive/CountdownTimer.tsx` — duration picker + countdown + stage cues
+- `components/shared/practice-interactive/GuidedSteps.tsx` — one-step-at-a-time with optional per-step timer
+- `components/shared/practice-interactive/PracticeSession.tsx` — wrapper that dispatches to the right component
+
+### Modified
+- `types.ts` — added `wizardKey`, `interactiveMode`, `interactiveConfig` to `Practice`
+- `constants.ts` — `wizardKey` on 18 practices; `interactiveMode/Config` on 5 body practices; 3 new practices (NSDR, Tonglen, Forgiveness/REACH)
+- `components/modals/PracticeInfoModal.tsx` — "Begin Practice" button (interactive mode), "Launch Wizard" button (wizardKey)
+- `components/tabs/BrowseTab.tsx` — added `onLaunchWizard` prop, passes to modal
+- `components/TabRoutes.tsx` — passes `setActiveWizardAndLink` as `onLaunchWizard` to BrowseTab
+
+---
 
 ● Compact summary
   ⎿  This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
