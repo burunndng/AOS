@@ -2828,9 +2828,9 @@ import {
  * Classifies user's ultimate concern into a domain and generates probing questions.
  */
 export async function probeUltimateConcern(concern: string): Promise<UltimateConcernProbe> {
-  const userMsg = `Ultimate concern: "${concern}"`;
+  const prompt = `${ULTIMATE_CONCERN_PROBE_PROMPT}\n\nUltimate concern: "${concern}"`;
   try {
-    return await callGrokThenAIJson('UltimateConcern', userMsg, ULTIMATE_CONCERN_PROBE_PROMPT, ultimateConcernProbeSchema);
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernProbeSchema);
   } catch (error) {
     console.error('[UltimateConcern] probeUltimateConcern error:', error);
     return {
@@ -2859,8 +2859,9 @@ ${previousConcern ? `Previous concern (3 months ago): "${previousConcern}"` : ''
 Probe answers:
 ${probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
 
+  const prompt = `${ULTIMATE_CONCERN_ANALYSIS_PROMPT}\n\n${userMsg}`;
   try {
-    return await callGrokThenAIJson('UltimateConcern', userMsg, ULTIMATE_CONCERN_ANALYSIS_PROMPT, ultimateConcernAnalysisSchema);
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernAnalysisSchema);
   } catch (error) {
     console.error('[UltimateConcern] analyzeUltimateConcern error:', error);
     return {
