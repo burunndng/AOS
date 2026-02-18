@@ -128,7 +128,7 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
   }
 
   // Extract the insight count from the cached guidance object (attached during generation)
-  const insightCountAtGeneration = (cached.guidance as any)._insightCountAtGeneration ?? 0;
+  const insightCountAtGeneration = (cached.guidance as { _insightCountAtGeneration?: number })._insightCountAtGeneration ?? 0;
 
   return {
     guidance: cached.guidance,
@@ -143,9 +143,9 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
 async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
   const contextHash = hashContext(context);
   try {
-    // Attach insight count for incremental update detection
-    (guidance as any)._insightCountAtGeneration = insightCount;
-    await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+    // Attach insight count for incremental update detection (avoid mutating original object)
+    const dataToCache = { ...guidance, _insightCountAtGeneration: insightCount };
+    await guidanceDatabaseService.saveGuidance(userId, contextHash, dataToCache as any);
   } catch (err) {
     // Cache write failure is non-critical - log but don't throw
     console.warn('[IntelligenceHub] Failed to cache guidance:', err);

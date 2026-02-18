@@ -20,6 +20,26 @@ export const stateAnalysisSchema = z.object({
 });
 
 // ============================================================================
+// States Training Draft Schema (for localStorage history)
+// ============================================================================
+
+export const statesTrainingDraftSchema = z.object({
+  selectedTrack: z.enum(['gross', 'subtle', 'causal', 'nondual']).nullable(),
+  practice: statePracticeSchema.nullable(),
+  phenomenologicalReport: z.object({
+    bodySensation: z.string(),
+    bodyLocation: z.string().optional(),
+    emotion: z.string(),
+    imagery: z.string(),
+    thought: z.string(),
+    hardToSense: z.boolean(),
+  }).nullable(),
+  analysis: stateAnalysisSchema.nullable(),
+  sessionId: z.string(),
+  linkedInsightId: z.string().optional(),
+});
+
+// ============================================================================
 // Contemplative Inquiry Wizard Schemas
 // ============================================================================
 
@@ -185,6 +205,7 @@ export const wizardInsightSchema = z.object({
 // Type exports for TypeScript consumers
 export type StatePractice = z.infer<typeof statePracticeSchema>;
 export type StateAnalysis = z.infer<typeof stateAnalysisSchema>;
+export type StatesTrainingDraft = z.infer<typeof statesTrainingDraftSchema>;
 export type InquiryReflection = z.infer<typeof inquiryReflectionSchema>;
 export type QualityExtraction = z.infer<typeof qualityExtractionSchema>;
 export type GoldenShadowAnalysis = z.infer<typeof goldenShadowAnalysisSchema>;
