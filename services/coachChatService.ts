@@ -15,7 +15,6 @@ import {
   logFallbackAttempt,
 } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
-import { ragVectorService } from './ragVectorService';
 import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface CoachMessage {
@@ -342,32 +341,8 @@ export async function generateCoachResponse(
       return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
     }
 
-    // Search AuraOS knowledge base for relevant context (only if not using alternate prompt)
-    let knowledgeBaseContext = '';
-    if (!useAlternatePrompt) {
-      console.log('[Coach] 📚 Attempting RAG knowledge base search...');
-      try {
-        const searchResults = await ragVectorService.searchSimilarChunks(
-          userMessage,
-          3, // Top 3 most relevant knowledge chunks
-          0.6 // Similarity threshold (60%)
-        );
-
-        if (searchResults && searchResults.length > 0) {
-          knowledgeBaseContext = ragVectorService.buildContextFromResults(searchResults);
-          console.log('[Coach] ✅ Found', searchResults.length, 'relevant knowledge chunks');
-          console.log('[Coach] 📄 Knowledge chunks:', searchResults.map((r, i) => `${i+1}. ${r.fileName} (${(r.similarity*100).toFixed(0)}%)`).join(', '));
-        } else {
-          console.log('[Coach] ℹ️ No knowledge base chunks found - responding without RAG context');
-        }
-      } catch (error) {
-        // Don't fail the entire response if RAG fails - just continue without knowledge context
-        console.error('[Coach] ❌ RAG search failed:', error instanceof Error ? error.message : String(error));
-        console.log('[Coach] Continuing without knowledge base context');
-      }
-    } else {
-      console.log('[Coach] 🎭 Using alternate prompt (skipping RAG)');
-    }
+    // RAG disabled — knowledge base search removed (Supabase RPC not configured)
+    const knowledgeBaseContext = '';
 
     // Build the prompt
     const systemPrompt = useAlternatePrompt
