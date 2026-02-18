@@ -25,6 +25,7 @@ export default function PracticeSession({ practice, onClose }: PracticeSessionPr
         maxDuration={interactiveConfig.maxDuration ?? 300}
         defaultDuration={interactiveConfig.defaultDuration ?? 60}
         onStop={onClose}
+        cues={interactiveConfig.cues}
       />
     );
   }
