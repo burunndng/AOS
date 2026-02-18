@@ -142,7 +142,7 @@ export const moduleBalanceSchema = z.object({
 
 export const dailyPracticeSchema = z.object({
   wizardType: z.string(),
-  duration: z.number().min(5).max(120),
+  duration: z.number().min(1).max(120),
   module: z.enum(['body', 'mind', 'shadow', 'spirit']),
 });
 

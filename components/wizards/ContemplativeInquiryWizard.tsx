@@ -438,7 +438,7 @@ function ContemplativeInquiryWizardInner({
   const totalSteps = Math.max(5, Math.min(8, 1 + rounds.length + 1));
   const wizardFrameStep = currentStep + 1;
 
-  const isSummaryStep = currentStep > 0 && currentStep > rounds.length;
+  const isSummaryStep = currentStep > 0 && currentStep > rounds.length && rounds.length >= MIN_ROUNDS;
 
   // -------------------------------------------------------------------------
   // Handlers
