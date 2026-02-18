@@ -839,7 +839,10 @@ export default function AttachmentPracticeWizard({
       // Step 6 (somatic) is handled by PhenomenologicalReportInput's own submit
       // Step 7 -> 8: Generate experiment + insight, save
       if (step === 7) {
-        if (!attachmentProfile || !momentAnalysis || !somaticReport) return;
+        if (!attachmentProfile || !momentAnalysis || !somaticReport) {
+          setError(`Missing data: ${!attachmentProfile ? 'profile ' : ''}${!momentAnalysis ? 'analysis ' : ''}${!somaticReport ? 'somatic report' : ''}`);
+          return;
+        }
         setIsLoading(true);
         try {
           const exp = await generateExperiment({
@@ -918,7 +921,10 @@ export default function AttachmentPracticeWizard({
     // Step 3 (somatic) handled by PhenomenologicalReportInput
     // Step 4 -> 5: Generate experiment + insight
     if (step === 4) {
-      if (!attachmentProfile || !momentAnalysis || !somaticReport) return;
+      if (!attachmentProfile || !momentAnalysis || !somaticReport) {
+        setError(`Missing data: ${!attachmentProfile ? 'profile ' : ''}${!momentAnalysis ? 'analysis ' : ''}${!somaticReport ? 'somatic report' : ''}`);
+        return;
+      }
       setIsLoading(true);
       try {
         const exp = await generateExperiment({

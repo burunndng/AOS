@@ -11,7 +11,14 @@ Generate a practice exercise calibrated to the requested state level:
 **Causal** — Formless witnessing: awareness of awareness, spaciousness, objectless meditation
 **Nondual** — Observer/observed collapse: Headless Way experiments, pure seeing, non-separation
 
-Keep instructions clear and specific (3-5 minutes). Do NOT inflate difficulty — match the track authentically.`;
+Keep instructions clear and specific (3-5 minutes). Do NOT inflate difficulty — match the track authentically.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "practiceInstructions": "Full step-by-step instructions (100-600 characters)",
+  "durationMinutes": 5,
+  "stateLevel": "gross"
+}`;
 
 export const STATES_TRAINING_ANALYSIS_PROMPT = `You are a contemplative guide analyzing phenomenological reports against state-stage markers.
 
