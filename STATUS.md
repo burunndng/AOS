@@ -360,6 +360,29 @@ Deployed.
 ### Build Validation
 - ✅ `npm run build` passes: 773.18 KB bundle (197.68 KB gzip)
 
+## Tool Guide + Practice Interactive Fixes — 2026-02-18 (Latest Session)
+
+### Code Review (Gemini) — BreathPacer & CountdownTimer
+- **BreathPacer.tsx:** Fixed stale closure bug in `tick()` — removed `phaseIndex` from deps, simplified to decrement-only; let existing `useEffect` be single source of truth for duration resets
+- **CountdownTimer.tsx:** Made `cues` an optional prop (with `DEFAULT_CUES` fallback); added `Cue` interface; connected through `PracticeSession.tsx`
+- **types.ts:** Added `cues?: Array<{ pct: number; text: string }>` to `interactiveConfig`
+
+### Tool Guide Tab — Synced with Actual Wizards
+- **data/toolsData.ts:** Full audit and correction of all four modules:
+  - Fixed wrong `wizardId` values: `body-architect`→`integral-body-architect`, `dynamic-workout`→`dynamic-workout-architect`, `somatic-practice`→`somatic`, `meditation-finder`→`meditation`, `jhana-guide`→`jhana`, `insight-map`→`insight-practice-map`, `3-2-1`→`321`, `memory-recon`→`memory-reconsolidation`
+  - Added missing **Mind** wizards: `decision-wizard`, `moral-reasoning`, `integral-practice-designer`
+  - Added missing **Body** wizard: `interoception`
+  - Added missing **Spirit** wizards: `states-training`, `contemplative-inquiry`, `ultimate-concern`
+  - Added missing **Shadow** wizards: `golden-shadow`, `attachment-practice`, `dbt-coach`, `therapy-style`, `relational`
+  - Replaced two separate `psychedelic-prep`/`psychedelic-integration` entries with single `psychedelic-hub`
+  - Removed `attachment-assessment` (inline in MindToolsTab, not launchable via `setActiveWizard`) and `cobis` (external URL)
+  - All 41 `wizardId` values now verified against `WizardRoutes.tsx`
+
+### Build Validation
+- ✅ `npm run build` passes: ✓ built in 14.70s
+
+---
+
 ## Code Review Fixes — 2026-02-18 (Current Session)
 
 ### Gemini Code Review — intelligenceHub.ts (PR #802)
