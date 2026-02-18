@@ -34,14 +34,38 @@ State file: `.beads/export-state/` — checked into git for continuity.
 **Pure frontend SPA** -- no backend server. Everything runs client-side.
 
 ```
-React 19 + TypeScript 5.8 + Vite 6 + Tailwind CSS 4
-  ├── Supabase PostgreSQL (primary persistence, auth, RLS)
-  ├── OpenRouter AI (Grok 4.1 Fast primary, Qwen 3 30B fallback)
-  ├── localStorage (offline fallback, AI Coach privacy, drafts)
-  └── Vercel (deployment) → https://auraos.space
+┌─────────────────────────────────────────────────────────────────┐
+│                        Browser (React SPA)                      │
+│                                                                 │
+│  ┌──────────────┐   ┌──────────────┐   ┌────────────────────┐  │
+│  │   Wizards    │   │  AI Coach    │   │  Intelligence Hub  │  │
+│  │  (27+ tools) │   │ (Construct)  │   │  (insights brain)  │  │
+│  └──────┬───────┘   └──────┬───────┘   └────────┬───────────┘  │
+│         │                  │                     │              │
+│         └──────────────────┴─────────────────────┘             │
+│                            ▼                                    │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │              services/openRouterService.ts               │   │
+│  │      (all LLM calls — Grok 4.1 Fast → Qwen 3 30B)       │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                            │                                    │
+│          ┌─────────────────┼──────────────────┐                │
+│          ▼                 ▼                  ▼                 │
+│  ┌─────────────┐  ┌────────────────┐  ┌──────────────────────┐  │
+│  │  Supabase   │  │  localStorage  │  │    Web Worker        │  │
+│  │ (insights,  │  │ (coach msgs,   │  │ (heavy hub analysis  │  │
+│  │  sessions,  │  │  drafts,       │  │  off main thread)    │  │
+│  │  guidance,  │  │  hub cache,    │  └──────────────────────┘  │
+│  │  forum)     │  │  insights)     │                            │
+│  └─────────────┘  └────────────────┘                           │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-All AI calls go through OpenRouter from the browser. No `/api` routes exist. Coach conversation data stays in localStorage only (privacy requirement).
+**Key constraints:**
+- No `/api` routes — all LLM and DB calls go directly from browser
+- AI Coach conversations stay in localStorage only (never Supabase — privacy requirement)
+- Heavy Intelligence Hub analysis runs in a Web Worker (falls back to sync on error)
+- Both authenticated and anonymous users supported (Supabase RLS + localStorage fallback)
 
 ## Environment Variables
 
@@ -81,29 +105,55 @@ All browser-exposed vars need `VITE_` prefix. Set in `.env` locally, Vercel dash
 
 ## Intelligence Hub & Insights
 
-The Intelligence Hub (`services/intelligenceHub.ts`) is the AI brain of AOS:
+### Insight Generation (per-wizard)
 
-1. **Data Aggregation**: Collects all wizard session data, practice history, and user context
-2. **AI Synthesis**: Sends aggregated context to Grok 4.1 Fast via OpenRouter for analysis
-3. **Pattern Detection**: Uses `patternRecognitionEngine.ts` to cluster insights and detect pattern families
-4. **Predictive Guidance**: `predictiveGuidanceEngine.ts` forecasts challenges and recommends proactive actions
-5. **Confidence Validation**: `confidenceValidator.ts` scores guidance based on data volume
-6. **Tonal Shifts**: `tonalShifter.ts` adapts language to user's developmental level
-7. **Caching**: 24-hour cache in `intelligent_guidance` Supabase table, with incremental updates
-8. **Web Worker**: Heavy analysis runs off main thread via `intelligenceHubWorkerClient.ts` (falls back to sync)
+Only wizards that produce meaningful psychological/practice data generate insights. Not all wizards do this — only those where pattern detection adds value (shadow work, mind tools, body assessments, etc.). Simple utility wizards (e.g. workout generator) do not generate insights.
 
-**IntegratedInsight** is the core data type -- every wizard produces insights that flow into the Hub:
-- `mindToolType`: Which wizard generated it
-- `detectedPattern`: AI-detected behavioral/psychological pattern
-- `suggestedShadowWork`: Recommended shadow practices
-- `suggestedNextSteps`: Follow-up actions
-- Stored in `integrated_insights` table (Supabase) + `aura-integratedInsights` (localStorage)
+**Flow:** Wizard completes → `insightGenerator.ts` → Grok 4.1 Fast (pattern detection) → `IntegratedInsight` saved to Supabase (`integrated_insights` table) + `aura-integratedInsights` (localStorage fallback)
 
-**Key services in the insight pipeline:**
-- `insightDatabaseService.ts` -- CRUD for insights in Supabase
-- `insightGenerator.ts` -- Generates insights from wizard sessions
-- `crossModalAnalyzer.ts` -- Finds connections across Body/Mind/Spirit/Shadow
-- `intelligenceCacheService.ts` -- Cache management
+**`IntegratedInsight` core fields:**
+- `mindToolType` — which wizard generated it
+- `detectedPattern` — AI-detected behavioral/psychological pattern
+- `suggestedShadowWork` — recommended shadow practices
+- `suggestedNextSteps` — follow-up actions
+- `confidenceScore` — data-volume-based reliability score
+- `lineage` — trace of which sessions contributed (via `synthesisLineageService.ts`)
+
+### Intelligence Hub (cross-wizard synthesis)
+
+`services/intelligenceHub.ts` aggregates all insights and produces holistic guidance. Pipeline:
+
+```
+All IntegratedInsights
+        │
+        ▼
+Web Worker (intelligenceHubWorkerClient.ts)
+        │
+        ├── patternRecognitionEngine.ts   → cluster insights, detect pattern families
+        ├── crossModalAnalyzer.ts         → find connections across Body/Mind/Spirit/Shadow
+        ├── predictiveGuidanceEngine.ts   → forecast challenges, recommend proactive actions
+        ├── confidenceValidator.ts        → score guidance reliability by data volume
+        ├── tonalShifter.ts               → adapt language to user's Kegan stage
+        ├── practiceSequencer.ts          → order practices by phase/priority
+        └── practiceSubstitutionEngine.ts → suggest alternatives for struggling practices
+        │
+        ▼
+Grok 4.1 Fast synthesis (3000 tokens)
+        │
+        ▼
+IntelligentGuidance cached 24h
+  ├── Supabase: intelligent_guidance table
+  └── localStorage: intelligentGuidanceCache key
+```
+
+**Incremental updates:** If < 3 new insights since last run, skip AI and update cache locally. After 5 incremental updates, force full reanalysis.
+
+**Key services:**
+- `insightDatabaseService.ts` — CRUD for insights in Supabase
+- `insightGenerator.ts` — per-wizard insight generation via Grok
+- `guidanceDatabaseService.ts` — CRUD for cached hub guidance
+- `intelligenceCacheService.ts` — cache read/write/invalidation logic
+- `intelligenceHubWorkerClient.ts` — dispatches analysis to Web Worker
 
 ## AI Service Layer
 
