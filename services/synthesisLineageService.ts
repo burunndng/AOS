@@ -14,6 +14,7 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import type { IntegratedInsight } from '../types.ts';
+import { StorageManager } from '../.claude/lib/storageManager';
 
 /**
  * Represents the lineage of a single recommendation
@@ -82,9 +83,32 @@ export interface SynthesisLineage {
   };
 }
 
+// Storage key prefix for lineage data (per-user)
+const LINEAGE_STORAGE_KEY = (userId: string) => `aura-lineage-${userId}`;
+
+interface PersistedLineage {
+  syntheses: Record<string, SynthesisLineage>;
+  recommendations: Record<string, RecommendationLineage>;
+}
+
+function loadLineage(userId: string): PersistedLineage {
+  const data = StorageManager.getUntyped(LINEAGE_STORAGE_KEY(userId));
+  if (data && typeof data === 'object') {
+    return data as PersistedLineage;
+  }
+  return { syntheses: {}, recommendations: {} };
+}
+
+function saveLineage(userId: string, data: PersistedLineage): void {
+  try {
+    StorageManager.setUntyped(LINEAGE_STORAGE_KEY(userId), data);
+  } catch (err) {
+    console.warn('[LineageService] Failed to persist lineage:', err);
+  }
+}
+
 /**
- * In-memory store for lineage data
- * In production, this would be persisted to database
+ * In-memory store for lineage data (session cache, backed by localStorage)
  */
 const lineageStore = new Map<string, SynthesisLineage>();
 const recommendationIndex = new Map<string, RecommendationLineage>();
@@ -180,6 +204,14 @@ export function recordSynthesisLineage(
     recommendationIndex.set(rec.recommendationId, rec);
   });
 
+  // Persist to localStorage
+  const persisted = loadLineage(userId);
+  persisted.syntheses[synthesisId] = lineage;
+  options.recommendations.forEach(rec => {
+    persisted.recommendations[rec.recommendationId] = rec;
+  });
+  saveLineage(userId, persisted);
+
   return lineage;
 }
 
@@ -189,7 +221,12 @@ export function recordSynthesisLineage(
 export function getRecommendationLineage(
   recommendationId: string
 ): RecommendationLineage | undefined {
-  return recommendationIndex.get(recommendationId);
+  // Check in-memory cache first
+  const cached = recommendationIndex.get(recommendationId);
+  if (cached) return cached;
+  // Fall back to localStorage (scan all users — recommendations don't have userId directly)
+  // We can't know the userId here, so return undefined if not in memory
+  return undefined;
 }
 
 /**
@@ -200,10 +237,18 @@ export function getSynthesisLineage(synthesisId: string): SynthesisLineage | und
 }
 
 /**
- * Retrieve all syntheses for a user
+ * Retrieve all syntheses for a user, loading from localStorage if needed
  */
 export function getUserSyntheses(userId: string): SynthesisLineage[] {
-  return Array.from(lineageStore.values()).filter(s => s.userId === userId);
+  const inMemory = Array.from(lineageStore.values()).filter(s => s.userId === userId);
+  if (inMemory.length > 0) return inMemory;
+
+  // Load from localStorage and hydrate in-memory caches
+  const persisted = loadLineage(userId);
+  const syntheses = Object.values(persisted.syntheses);
+  syntheses.forEach(s => lineageStore.set(s.synthesisId, s));
+  Object.values(persisted.recommendations).forEach(r => recommendationIndex.set(r.recommendationId, r));
+  return syntheses;
 }
 
 /**

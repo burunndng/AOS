@@ -187,9 +187,9 @@ export function suggestPracticeSubstitutions(
   // Build substitution objects
   for (const alt of suitableAlternatives) {
     const effectiveness =
-      criteria.completionRate < 0.2 ? 'equivalent' :
+      criteria.completionRate < 0.2 ? 'experimental' :
       criteria.completionRate < 0.4 ? 'partial' :
-      'experimental';
+      'equivalent';
 
     substitutions.push({
       originalPracticeId: originalPractice.id,

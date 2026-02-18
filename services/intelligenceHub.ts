@@ -154,12 +154,21 @@ export async function getIntelligentGuidance(
   // Check cache first
   const cached = await getCachedGuidance(userId, context);
   if (cached) {
-    if (import.meta.env.DEV) {
-      console.log('[IntelligenceHub] Returning CACHED guidance');
-      console.log('[IntelligenceHub] Cache check - recommendations:', JSON.stringify(cached.recommendations).substring(0, 500));
-      console.log('[IntelligenceHub] Cache check - crossModalPatterns:', JSON.stringify(cached.crossModalPatterns).substring(0, 500));
+    const currentInsightCount = (context.integratedInsights || []).length;
+    const cachedInsightCount = (cached as any)._insightCountAtGeneration ?? currentInsightCount;
+    const newInsightsSinceCache = currentInsightCount - cachedInsightCount;
+
+    if (newInsightsSinceCache < CONFIG.INCREMENTAL_UPDATE_THRESHOLD) {
+      // Fewer than 3 new insights — return cache without full AI regeneration
+      if (import.meta.env.DEV) {
+        console.log(`[IntelligenceHub] Returning CACHED guidance (${newInsightsSinceCache} new insights, below threshold of ${CONFIG.INCREMENTAL_UPDATE_THRESHOLD})`);
+      }
+      return cached;
     }
-    return cached;
+
+    if (import.meta.env.DEV) {
+      console.log(`[IntelligenceHub] ${newInsightsSinceCache} new insights since last cache — regenerating`);
+    }
   }
   if (import.meta.env.DEV) {
     console.log('[IntelligenceHub] No cache found - generating fresh guidance');
@@ -187,6 +196,9 @@ async function generateGuidanceInternal(
 ): Promise<IntelligentGuidance> {
   console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
+
+  // Attach insight count so incremental logic can detect new insights since last generation
+  (guidance as any)._insightCountAtGeneration = (context.integratedInsights || []).length;
 
   // Cache the result
   await cacheGuidance(userId, context, guidance);
@@ -961,7 +973,7 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
  * Clear cached guidance (useful when user wants fresh analysis)
  */
 export async function clearGuidanceCache(userId: string): Promise<void> {
-  StorageManager.delete(CONFIG.CACHE_KEY);
+  StorageManager.delete('intelligenceHubCache');
   try {
     await guidanceDatabaseService.deleteGuidance(userId);
   } catch (err) {
