@@ -512,13 +512,16 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           case 'interoception':
             return (
               <InteroceptionWizard
+                isOpen={true}
                 onClose={() => navigateBack()}
                 userId={userId}
               />
             );
+          case 'integral-practice-designer':
           case 'practice-designer':
             return (
               <IntegralPracticeDesignerWizard
+                isOpen={true}
                 onClose={() => navigateBack()}
                 userId={userId}
               />

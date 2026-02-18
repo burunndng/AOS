@@ -147,6 +147,7 @@ JSON schema:
   return callGrokThenAIJson<ModuleBalance>(
     'ModuleBalance',
     prompt,
+    'qwen/qwen3-30b-a3b-instruct-2507',
     moduleBalanceSchema,
   );
 }
@@ -204,12 +205,14 @@ JSON schema (7 days with varying practices):
   return callGrokThenAIJson<PracticeDesign>(
     'PracticeDesign',
     prompt,
+    'qwen/qwen3-30b-a3b-instruct-2507',
     practiceDesignSchema,
   );
 }
 
 async function generateInsightFromDesign(
-  session: PracticeDesignerSession
+  session: PracticeDesignerSession,
+  userId: string
 ): Promise<IntegratedInsight> {
   const sessionReport = `
 Practice Plan Generated:
@@ -254,8 +257,6 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   onClose,
   userId,
 }) => {
-  if (!isOpen) return null;
-
   const { integratedInsights, setIntegratedInsights } = useInsightsContext();
   const [draft, updateDraft, , clearDraft] = useWizardDraft<PracticeDesignerSession>(
     DRAFT_KEY,
@@ -369,7 +370,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
     setError(null);
     try {
       // Generate insight
-      const insight = await generateInsightFromDesign(draft);
+      const insight = await generateInsightFromDesign(draft, userId);
       updateDraft({ insight, linkedInsightId: insight.id });
 
       // Save to integrated insights
