@@ -60,7 +60,8 @@ Format your response as JSON:
     let response: string | null = null;
     try {
       response = await callOpenRouterGrokPrimary(prompt, 800);
-    } catch {
+    } catch (grokError) {
+      console.warn('[ForumBot] Grok primary failed, falling back to Qwen:', grokError);
       response = await callOpenRouterQwenFallback(prompt, 800);
     }
 
