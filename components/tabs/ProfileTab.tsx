@@ -55,12 +55,12 @@ export default function ProfileTab() {
   const loadProfileData = async () => {
     if (!user) return;
     try {
-      // Load from user_profiles for bio + created_at
+      // Load from user_profiles for bio + createdAt
       const profile = await authService.getUserProfile();
       if (profile) {
-        setBio((profile as any).bio || '');
-        if ((profile as any).created_at) {
-          const date = new Date((profile as any).created_at);
+        setBio(profile.bio || '');
+        if (profile.createdAt) {
+          const date = new Date(profile.createdAt);
           setMemberSince(date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
         }
       }
@@ -113,15 +113,13 @@ export default function ProfileTab() {
     setError(null);
     setIsLoading(true);
     try {
-      const { data: userData } = await (supabase as any).auth.getUser();
-      if (userData?.user) {
-        await (supabase as any)
-          .from('user_profiles')
-          .update({ bio })
-          .eq('id', userData.user.id);
+      const result = await authService.updateProfile({ bio } as any);
+      if (result.success) {
         setSuccess('Bio updated');
         setEditingBio(false);
         setTimeout(() => setSuccess(null), 3000);
+      } else {
+        setError(result.error || 'Failed to update bio');
       }
     } catch (err: any) {
       setError(err.message || 'Error');
