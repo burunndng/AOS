@@ -47,7 +47,7 @@ function analyzeRecurringThemes(insights: IntegratedInsight[]): string[] {
     if (group.length >= 2) {
       const wizardTypesSet = new Set(group.map(i => i.mindToolType));
       const wizardTypes = Array.from(wizardTypesSet);
-      const confidence = wizardTypes.length >= 3 ? 'High' : wizardTypes.length === 2 ? 'Moderate' : 'Moderate';
+      const confidence = wizardTypes.length >= 3 ? 'High' : wizardTypes.length >= 2 ? 'Moderate' : 'Low';
 
       const evidence = group.map(i => `${i.mindToolType} (${i.mindToolShortSummary})`).join('; ');
 
@@ -192,9 +192,11 @@ self.onmessage = (event: MessageEvent<WorkerMessage>) => {
 
   if (type === 'analyze') {
     try {
-      const recurringThemes = analyzeRecurringThemes(payload.integratedInsights);
-      const crossPracticeConnections = analyzeCrossPracticeConnections(payload.integratedInsights);
-      const contradictions = analyzeContradictions(payload.integratedInsights);
+      // Cap at 50 most recent insights to avoid O(n²) blowup in analyzeCrossPracticeConnections
+      const insights = payload.integratedInsights.slice(0, 50);
+      const recurringThemes = analyzeRecurringThemes(insights);
+      const crossPracticeConnections = analyzeCrossPracticeConnections(insights);
+      const contradictions = analyzeContradictions(insights);
 
       const result: AnalysisResult = {
         id,

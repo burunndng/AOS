@@ -133,7 +133,7 @@ export function invalidateSection(context: IntelligenceContext, section: CacheSe
     if (!data) return;
 
     const cacheData: CacheData = data as CacheData;
-    cacheData.metadata[section].cachedAt = Date.now();
+    cacheData.metadata[section].cachedAt = 0;
 
     StorageManager.setUntyped(CACHE_KEY, cacheData);
     console.log(`[CacheService] Invalidated section: ${section}`);
