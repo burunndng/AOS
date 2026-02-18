@@ -853,22 +853,3 @@ export interface CrossModalInsight extends IntegratedInsight {
   modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'>;
   synthesisNarrative: string; // How the pattern manifests across modalities
 }
-
-// ============================================================================
-// Ultimate Concern Wizard Types
-// ============================================================================
-
-export type ConcernDomain = 'survival' | 'belonging' | 'meaning' | 'legacy' | 'truth' | 'love' | 'freedom';
-
-export interface UltimateConcernDraft {
-  concern: string;
-  domain: ConcernDomain | null;
-  probingQuestions: string[];
-  probeAnswers: string[];
-  holdingDescription: string;
-  meaningMakingStructure: string;
-  actionValueGap: string;
-  stretchExercise: string;
-  stretchResponse: string;
-  completedAt?: string;
-}
