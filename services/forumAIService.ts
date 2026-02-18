@@ -34,7 +34,7 @@ const BOT_USER_ID = import.meta.env.VITE_BOT_USER_ID || 'ai-coach-placeholder-uu
 /**
  * Categories where AI should auto-respond
  */
-const AUTO_RESPOND_CATEGORIES = ['Questions', 'Insights'];
+const AUTO_RESPOND_CATEGORIES = ['questions', 'insights'];
 
 /**
  * Minimum word count in question to trigger AI response
@@ -208,11 +208,14 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
    */
   async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
     try {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = (userData.user?.id) || BOT_USER_ID;
+
       const { data: postData, error: postError } = await (supabase
         .from('forum_posts')
         .insert({
           thread_id: threadId,
-          user_id: BOT_USER_ID,
+          user_id: userId,
           content,
           is_edited: false,
           likes_count: 0,
