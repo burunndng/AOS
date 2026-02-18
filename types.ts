@@ -29,6 +29,7 @@ export interface Practice {
     minDuration?: number;
     maxDuration?: number;
     defaultDuration?: number;
+    cues?: Array<{ pct: number; text: string }>;
   };
 }
 
