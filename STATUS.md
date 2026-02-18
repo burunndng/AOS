@@ -329,3 +329,18 @@ Deployed.
 - File: `components/wizards/IntegralPracticeDesignerWizard.tsx` lines ~304-311
 - In prescription mode, `weakestModule` is hardcoded to `'shadow'` and `strongestModule` to `'body'` regardless of slider values. This means the AI generates a plan ignoring user input. Noted but not fixed — computing this from slider values requires non-trivial logic and is outside bug-fix scope.
 
+## Critical Bug Fixes — 2026-02-18 (Evening Session)
+
+### Bug 1: AI Coach Not Responding (Empty Stream)
+- **Root Cause:** Client requested streaming via `onStreamChunk` callback → `stream: true` in request body. Proxy (`api/openrouter-proxy.ts`) doesn't support streaming — it strips `stream` parameter and returns JSON. Client tried to parse JSON as SSE (Server-Sent Events) → got 0 chunks, empty response, "I'm having trouble connecting" message.
+- **Fix:** Removed streaming callback from `generateCoachResponse()` call in `AnimatedMerkabaCoach.tsx` (line 749-763). Coach now displays full response when received.
+- **File:** `components/shared/AnimatedMerkabaCoach.tsx` — removed `onStreamChunk` closure and simplified response handler
+
+### Bug 2: StatesTraining Zod Validation Failures
+- **Root Cause:** Prompt said "Respond with JSON matching the statePracticeSchema" but never showed field names. AI guessed wrong shapes (`instructions` vs `practiceInstructions`, `duration` as string, etc.). Both Grok and Qwen fell back to validation failure.
+- **Fix:** Added explicit JSON schema example to `STATES_TRAINING_PRACTICE_PROMPT` with exact field names, types, and ranges.
+- **File:** `services/ai/wizardPrompts.ts` — embedded JSON schema in prompt
+
+### Build Validation
+- ✅ `npm run build` passes: 773.18 KB bundle (197.68 KB gzip)
+
