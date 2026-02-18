@@ -347,7 +347,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     </div>
 
                     {/* Mobile Navigation Content */}
-                    <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-2 -mr-2">
+                    <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-2 -mr-2 pb-4">
                         {navItems.map(item => {
                             const isGroupStart = item.group && item.group !== lastGroup;
                             lastGroup = item.group;
@@ -371,8 +371,8 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         })}
                     </nav>
 
-                    {/* Mobile Control Center Section */}
-                    <div className="flex-shrink-0 pt-3 border-t border-purple-500/20">
+                    {/* Mobile Control Center Section — pb-20 clears the fixed bottom nav bar */}
+                    <div className="flex-shrink-0 pt-3 border-t border-purple-500/20 pb-20" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
                         <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
                             Control Center
                         </h2>
