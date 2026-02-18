@@ -91,11 +91,20 @@ interface WorkerAnalysisResult {
   contradictions: string[];
 }
 
+/**
+ * Wrapper for cached guidance data with caching metadata
+ * Separates domain object (IntelligentGuidance) from cache implementation details
+ */
+interface CachedGuidanceData {
+  guidance: IntelligentGuidance;
+  insightCountAtGeneration: number;
+}
+
 
 /**
- * Get cached guidance from Supabase
+ * Get cached guidance from Supabase with metadata
  */
-async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
+async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<CachedGuidanceData | null> {
   const contextHash = hashContext(context);
   let cached: { guidance: IntelligentGuidance; updatedAt: string } | null = null;
 
@@ -118,16 +127,24 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
     return null;
   }
 
-  return cached.guidance;
+  // Extract the insight count from the cached guidance object (attached during generation)
+  const insightCountAtGeneration = (cached.guidance as any)._insightCountAtGeneration ?? 0;
+
+  return {
+    guidance: cached.guidance,
+    insightCountAtGeneration,
+  };
 }
 
 /**
  * Cache guidance to Supabase
  * Silently fails on error (cache is nice-to-have, not critical for functionality)
  */
-async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
   const contextHash = hashContext(context);
   try {
+    // Attach insight count for incremental update detection
+    (guidance as any)._insightCountAtGeneration = insightCount;
     await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
   } catch (err) {
     // Cache write failure is non-critical - log but don't throw
@@ -152,18 +169,17 @@ export async function getIntelligentGuidance(
   }
 
   // Check cache first
-  const cached = await getCachedGuidance(userId, context);
-  if (cached) {
+  const cachedData = await getCachedGuidance(userId, context);
+  if (cachedData) {
     const currentInsightCount = (context.integratedInsights || []).length;
-    const cachedInsightCount = (cached as any)._insightCountAtGeneration ?? currentInsightCount;
-    const newInsightsSinceCache = currentInsightCount - cachedInsightCount;
+    const newInsightsSinceCache = currentInsightCount - cachedData.insightCountAtGeneration;
 
     if (newInsightsSinceCache < CONFIG.INCREMENTAL_UPDATE_THRESHOLD) {
       // Fewer than 3 new insights — return cache without full AI regeneration
       if (import.meta.env.DEV) {
         console.log(`[IntelligenceHub] Returning CACHED guidance (${newInsightsSinceCache} new insights, below threshold of ${CONFIG.INCREMENTAL_UPDATE_THRESHOLD})`);
       }
-      return cached;
+      return cachedData.guidance;
     }
 
     if (import.meta.env.DEV) {
@@ -197,11 +213,10 @@ async function generateGuidanceInternal(
   console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
 
-  // Attach insight count so incremental logic can detect new insights since last generation
-  (guidance as any)._insightCountAtGeneration = (context.integratedInsights || []).length;
+  const insightCount = (context.integratedInsights || []).length;
 
-  // Cache the result
-  await cacheGuidance(userId, context, guidance);
+  // Cache the result with metadata
+  await cacheGuidance(userId, context, guidance, insightCount);
 
   return guidance;
 }
