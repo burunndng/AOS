@@ -66,14 +66,14 @@ export default function ProfileTab() {
       }
 
       // Load wizard session count
-      const { count: sessions } = await (supabase as any)
+      const { count: sessions } = await supabase
         .from('wizard_sessions')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id);
       setSessionCount(sessions ?? 0);
 
       // Load insight count
-      const { count: insights } = await (supabase as any)
+      const { count: insights } = await supabase
         .from('integrated_insights')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id);
@@ -94,7 +94,7 @@ export default function ProfileTab() {
     setSuccess(null);
     setIsLoading(true);
     try {
-      const result = await authService.updateProfile({ display_name: displayName || null } as any);
+      const result = await authService.updateProfile({ displayName: displayName || null });
       if (result.success) {
         setSuccess('Name updated');
         setEditingName(false);
