@@ -41,9 +41,9 @@ export const qualityExtractionSchema = z.object({
 });
 
 export const goldenShadowAnalysisSchema = z.object({
-  defensePattern: z.string().min(100).max(400),
+  defensePattern: z.string().min(100).max(800),
   minimizationExamples: z.array(z.string()).min(1).max(3),
-  attributionPattern: z.string().min(50).max(200),
+  attributionPattern: z.string().min(50).max(500),
 });
 
 export const behavioralExperimentSchema = z.object({
