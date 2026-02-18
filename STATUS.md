@@ -344,3 +344,39 @@ Deployed.
 ### Build Validation
 - ✅ `npm run build` passes: 773.18 KB bundle (197.68 KB gzip)
 
+## Code Review Fixes — 2026-02-18 (Current Session)
+
+### Gemini Code Review — intelligenceHub.ts (PR #802)
+- **Issue 1:** `(cached.guidance as any)._insightCountAtGeneration` — used `as any` for metadata read
+  - **Fix:** Narrowed cast to `{ _insightCountAtGeneration?: number }` for type safety
+- **Issue 2:** `(guidance as any)._insightCountAtGeneration = insightCount` — object mutation before save
+  - **Fix:** Replaced mutation with immutable spread: `const dataToCache = { ...guidance, _insightCountAtGeneration: insightCount }`
+- **File:** `services/intelligenceHub.ts`
+
+### Gemini Code Review — AttachmentPracticeWizard.tsx (PR #802)
+- **Issue:** Duplicated error message construction using ternary chains (two identical blocks at lines 842 and 924)
+- **Fix:** Refactored both occurrences to array-filter pattern for clarity and DRY compliance:
+  ```ts
+  const missingItems = [
+    !attachmentProfile && 'profile',
+    !momentAnalysis && 'analysis',
+    !somaticReport && 'somatic report',
+  ].filter(Boolean);
+  setError(`Missing data: ${missingItems.join(', ')}`);
+  ```
+- **File:** `components/wizards/AttachmentPracticeWizard.tsx`
+
+### DBT Coach — Jailbreak Removal
+- Removed ROT13/base64-encoded prompt injection ("VEX MODE" / "EASTER EGG") from `BASE_SYSTEM_PROMPT` in `services/dbtService.ts`
+- File rewritten cleanly; all legitimate DBT coaching logic preserved
+
+### Runtime Error Fixes
+- **StatesTrainingWizard:** `StorageManager.set()` called without schema → `safeParse` crash
+  - Added `statesTrainingDraftSchema` to `services/ai/wizardSchemas.ts`
+  - Updated `StorageManager.set(HISTORY_KEY, updatedHistory, statesTrainingDraftSchema)` in wizard
+- **UltimateConcernWizard:** Grok returning `### Domain...` markdown before JSON → parse failure
+  - Fixed `safeJsonParse` in `.claude/lib/safeJson.ts` to strip all content before first `{` or `[`
+
+### Build Validation
+- ✅ `npm run build` passes
+
