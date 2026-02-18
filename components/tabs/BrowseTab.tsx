@@ -273,7 +273,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
             )}
           </div>
         )}
-        {(Object.entries(filteredPractices) as [ModuleKey, Practice[]][]).map(([moduleKey, modulePractices]) => (
+        {(Object.entries(filteredPractices) as [ModuleKey, Practice[]][]).filter(([moduleKey]) => modules[moduleKey]).map(([moduleKey, modulePractices]) => (
           <div key={moduleKey}>
             <h2 className={`text-xl sm:text-2xl font-bold tracking-tight mb-6 flex items-center gap-3 ${modules[moduleKey].textColor}`}>
               <div className={`w-1.5 h-6 rounded-full ${modules[moduleKey].textColor.replace('text-', 'bg-')}`}></div>
