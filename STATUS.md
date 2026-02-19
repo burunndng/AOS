@@ -1,4 +1,19 @@
 
+## 2026-02-19 — Tiers 2d/3b/6: Pattern Evolution, Forum Realtime, Cleanup
+
+### Modified
+- `services/intelligenceHub.ts` — implemented pattern evolution tracking: groups insights by `mindToolType` across 30-day boundary, returns patterns that recur with changed `detectedPattern` strings (was always `evolving: []`)
+- `components/forum/ThreadView.tsx` — added Supabase realtime channel subscription for live post updates (INSERT on `forum_posts` filtered by `thread_id`); deduplication guard; cleanup on unmount
+- `services/lmntService.ts` — added `@deprecated` JSDoc comment (still needed by IFSWizard TTS)
+- `view_count` in forum: already implemented in `forumService.getThread()` — no change needed
+
+### Result
+- Build passes ✓
+- Intelligence Hub "evolving patterns" feature now works
+- Forum threads update live when others post
+
+---
+
 ## 2026-02-19 — Tiers 5-6: ErrorBoundary, Dedup, Component Moves, .gitignore
 
 ### Modified
