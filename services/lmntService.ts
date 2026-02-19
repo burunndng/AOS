@@ -1,10 +1,11 @@
+/**
+ * @deprecated This service is deprecated. TTS functionality has been migrated to Gemini.
+ * This file remains because IFSWizard still uses LMNTSession and decodePCMAudio.
+ * Remove after IFSWizard TTS is migrated to Gemini.
+ */
 // services/lmntService.ts
-// DEPRECATED: Use geminiAudioService.ts instead
 // LMNT WebSocket service for text-to-speech synthesis
 // Uses LMNT's ultra-low latency speech session API
-//
-// This service is kept for backward compatibility but is no longer actively used.
-// Gemini 2.5 Flash Native Audio is now the primary voice provider.
 
 export interface LMNTConfig {
   apiKey: string;

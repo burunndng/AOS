@@ -106,8 +106,13 @@ function loadAdherenceReview(): AdherenceReview | null {
 
   if (daysOld > 7) return null; // Only show if <7 days old
 
-  // Placeholder: count checked practices (would track user adherence)
-  const adherenceRate = 0.5; // TODO: Calculate from user data
+  // Compute adherence from practicesToggled: ratio of completed (true) to total tracked practices
+  const toggled: Record<string, boolean> = activePlan.practicesToggled ?? {};
+  const toggledValues = Object.values(toggled);
+  const adherenceRate =
+    toggledValues.length > 0
+      ? toggledValues.filter(Boolean).length / toggledValues.length
+      : 0.5;
 
   return {
     lastPlanDate: activePlan.date,

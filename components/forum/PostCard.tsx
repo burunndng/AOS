@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { ForumPost } from '../../types';
 import { Clock, Edit2, Trash2, Save, X, Bot } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
+import { formatTimeAgo } from '../../utils/formatters';
 
 interface PostCardProps {
   post: ForumPost;
@@ -24,21 +25,6 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
 
   const isOwnPost = currentUserId === post.user_id;
   const isAIPost = forumAIService.isAIPost(post.user_id);
-
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
-  };
 
   const handleSave = async () => {
     if (!editContent.trim() || saving) return;

@@ -1,4 +1,85 @@
 
+## 2026-02-19 — Tiers 2d/3b/6: Pattern Evolution, Forum Realtime, Cleanup
+
+### Modified
+- `services/intelligenceHub.ts` — implemented pattern evolution tracking: groups insights by `mindToolType` across 30-day boundary, returns patterns that recur with changed `detectedPattern` strings (was always `evolving: []`)
+- `components/forum/ThreadView.tsx` — added Supabase realtime channel subscription for live post updates (INSERT on `forum_posts` filtered by `thread_id`); deduplication guard; cleanup on unmount
+- `services/lmntService.ts` — added `@deprecated` JSDoc comment (still needed by IFSWizard TTS)
+- `view_count` in forum: already implemented in `forumService.getThread()` — no change needed
+
+### Result
+- Build passes ✓
+- Intelligence Hub "evolving patterns" feature now works
+- Forum threads update live when others post
+
+---
+
+## 2026-02-19 — Tiers 5-6: ErrorBoundary, Dedup, Component Moves, .gitignore
+
+### Modified
+- `.gitignore` — added `.omc/sessions/` and `.omc/state/` (54 tracked files removed from index)
+- `components/shared/ErrorBoundary.tsx` — primary reset now does component-level state clear (preserves wizard drafts); "Reload page" kept as secondary fallback link
+- `utils/formatters.ts` — new file with shared `formatTimeAgo` export
+- `components/forum/ThreadView.tsx` — removed duplicate `formatTimeAgo`, imports from utils
+- `components/forum/PostCard.tsx` — removed duplicate `formatTimeAgo`, imports from utils
+- `components/ModalRoutes.tsx` — updated imports for moved modal components
+
+### Moved
+- `components/shared/FlabbergasterPortal.tsx` → `components/modals/`
+- `components/shared/GeometricResonanceGame.tsx` → `components/modals/`
+- `components/shared/TarotCardGenerator.tsx` → `components/modals/`
+
+### Result
+- Build passes ✓
+- .omc session files will no longer be committed
+- No more wizard state loss on error boundary reset
+
+---
+
+## 2026-02-19 — Tiers 2-4: Bug Fixes, Forum Polish, Wizard Cleanup
+
+### Modified
+- `components/wizards/IntegralPracticeDesignerWizard.tsx` — fixed hardcoded 50% adherence rate; now computes from actual `practicesToggled` localStorage data, falls back to 0.5
+- `src/services/ragService.ts` — removed 6 `console.warn` calls from stub functions (stubs still return null/[] silently, no behavior change)
+- `services/forumService.ts` — `reply_count` now incremented in DB after each new post
+- `components/forum/ThreadView.tsx` — added dismissable error banner for failed post/delete operations; optimistic `reply_count` update in local state
+- `components/WizardRoutes.tsx` — fixed stale `.refactored.tsx` lazy import paths
+- `components/wizards/AdaptiveCycleWizard.tsx` — promoted from refactored version (302 lines, complete)
+- `components/wizards/AttachmentAssessmentWizard.tsx` — promoted from refactored version (307 lines, complete)
+
+### Deleted
+- `components/wizards/AdaptiveCycleWizard.refactored.tsx` — promoted to canonical
+- `components/wizards/AttachmentAssessmentWizard.refactored.tsx` — promoted to canonical
+- `components/wizards/IFSWizard.refactored.tsx` — incomplete (wrong export name)
+- `components/wizards/ThreeTwoOneWizard.refactored.tsx` — stub (missing 5 of 7 steps)
+- `services/integralBodyArchitectService.backup.ts` — stale backup
+- `services/lmntService.ts` — still imported by IFSWizard TTS; restored `schemaTherapyService.original.ts` which was incorrectly deleted
+
+### Result
+- Build passes ✓
+- No more console.warn noise from RAG stubs
+- Forum reply counts accurate
+- 4 stale `.refactored.tsx` files removed
+
+---
+
+## 2026-02-19 — Sacred Geometry Icon Compliance (Tier 1)
+
+### Modified
+- `components/tabs/AqalTab.tsx` — replaced `Sparkles` (Lucide) with `AscensionFlameIcon`
+- `components/tabs/JournalTab.tsx` — replaced `Sparkles` (Lucide) with `TransformativeArcIcon` (both Start buttons)
+- `components/tabs/StackTab.tsx` — replaced `Sparkles` (Lucide) with `AlgorithmIcon` (Generate Practice button) and `VoidBloomIcon` (empty state)
+- `components/tabs/PrintReportTab.tsx` — replaced `Sparkles` (Lucide) with `NoosphereNodeIcon` (Key Indicators label)
+- `components/visualizations/SacredGeometryIcons/index.ts` — exported 9 previously unregistered icons (DBTCoachMandala, DBTDistressTolerance, DBTEmotionRegulation, DBTInterpersonal, DBTMindfulness, Abrahadabra, ApophaticFrame, Nigredo, PsychopompLantern)
+- `components/visualizations/SacredGeometryIcons/AbrahadabraIcon.tsx` — converted from raw SVG to proper React/TSX component
+
+### Result
+- No more `lucide-react` Sparkles usage in tab files
+- All 9 orphaned icon files now exported from the library
+- Build passes ✓
+
+---
+
 ## 2026-02-18 — Browse Practices: Dynamic Facilitation + New Practices
 
 ### Added
