@@ -22,7 +22,7 @@ import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGrokThenAIJson } from '../../services/aiService';
+import { callGPTOssNitroJson } from '../../services/aiService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { ModuleBalance, PracticeDesign, WizardInsight } from '../../services/ai/wizardSchemas';
@@ -149,10 +149,9 @@ JSON schema:
   "avoidancePattern": "optional string describing any avoidance of a module"
 }`;
 
-  return callGrokThenAIJson<ModuleBalance>(
+  return callGPTOssNitroJson<ModuleBalance>(
     'ModuleBalance',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
     moduleBalanceSchema,
   );
 }
@@ -207,10 +206,9 @@ JSON schema (7 days with varying practices):
   "adherenceStrategy": "1-3 sentences on how to stay consistent with this plan"
 }`;
 
-  return callGrokThenAIJson<PracticeDesign>(
+  return callGPTOssNitroJson<PracticeDesign>(
     'PracticeDesign',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
     practiceDesignSchema,
   );
 }
