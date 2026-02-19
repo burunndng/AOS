@@ -146,8 +146,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   "spiritScore": 0.55,
   "weakestModule": "shadow",
   "strongestModule": "mind",
-  "avoidancePattern": "optional — omit if no clear avoidance pattern"
-}`;
+  "avoidancePattern": "Shadow work avoided for 3 consecutive weeks"
+}
+Note: omit avoidancePattern if no clear pattern is present.`;
 
   return callGPTOssNitroJson<ModuleBalance>(
     'ModuleBalance',
@@ -187,29 +188,30 @@ Design Mode: ${mode}
 ${insightsSummary ? `Recent Insights Context: ${insightsSummary}` : ''}
 ${adherenceHistory ? `Previous Plan Adherence: ${(adherenceHistory.adherenceRate * 100).toFixed(0)}%` : ''}
 
-Available Wizards (use exact names):
+Available Wizard IDs (use exact IDs from this list for wizardType):
 ${wizardList}
 
 Design a 7-day plan where each day has practices from different modules. Distribute ${weeklyMinutes} minutes across the week.
 
-For each practice, use exact wizard names from the list above.
+For each practice, wizardType MUST be an exact ID from the list above (e.g. shadow-journaling, not "Shadow Journaling").
 Include a challenge to the user if they seem to be avoiding shadow or difficult work.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
   "weeklyPlan": [
-    { "day": "monday", "practices": [{ "wizardType": "IFS Session", "duration": 30, "module": "shadow" }] },
-    { "day": "tuesday", "practices": [{ "wizardType": "Body Scan", "duration": 20, "module": "body" }] },
+    { "day": "monday", "practices": [{ "wizardType": "shadow-journaling", "duration": 30, "module": "shadow" }] },
+    { "day": "tuesday", "practices": [{ "wizardType": "somatic-awareness", "duration": 20, "module": "body" }] },
     { "day": "wednesday", "practices": [] },
-    { "day": "thursday", "practices": [{ "wizardType": "Contemplative Inquiry", "duration": 25, "module": "spirit" }] },
-    { "day": "friday", "practices": [{ "wizardType": "Polarity Mapper", "duration": 20, "module": "mind" }] },
+    { "day": "thursday", "practices": [{ "wizardType": "meditation", "duration": 25, "module": "spirit" }] },
+    { "day": "friday", "practices": [{ "wizardType": "polarity-mapper", "duration": 20, "module": "mind" }] },
     { "day": "saturday", "practices": [] },
-    { "day": "sunday", "practices": [{ "wizardType": "Shadow Journaling", "duration": 20, "module": "shadow" }] }
+    { "day": "sunday", "practices": [{ "wizardType": "shadow-journaling", "duration": 20, "module": "shadow" }] }
   ],
   "totalWeeklyMinutes": 115,
-  "challengeToUser": "optional — include only if user is avoiding difficult work, otherwise omit",
+  "challengeToUser": "You have avoided shadow work for 3 weeks. What are you protecting yourself from seeing?",
   "adherenceStrategy": "1-3 sentences on how to stay consistent with this plan"
-}`;
+}
+Note: omit challengeToUser if the user is not avoiding difficult work.`;
 
   return callGPTOssNitroJson<PracticeDesign>(
     'PracticeDesign',
