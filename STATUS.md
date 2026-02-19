@@ -1,4 +1,26 @@
 
+## 2026-02-19 — Tiers 5-6: ErrorBoundary, Dedup, Component Moves, .gitignore
+
+### Modified
+- `.gitignore` — added `.omc/sessions/` and `.omc/state/` (54 tracked files removed from index)
+- `components/shared/ErrorBoundary.tsx` — primary reset now does component-level state clear (preserves wizard drafts); "Reload page" kept as secondary fallback link
+- `utils/formatters.ts` — new file with shared `formatTimeAgo` export
+- `components/forum/ThreadView.tsx` — removed duplicate `formatTimeAgo`, imports from utils
+- `components/forum/PostCard.tsx` — removed duplicate `formatTimeAgo`, imports from utils
+- `components/ModalRoutes.tsx` — updated imports for moved modal components
+
+### Moved
+- `components/shared/FlabbergasterPortal.tsx` → `components/modals/`
+- `components/shared/GeometricResonanceGame.tsx` → `components/modals/`
+- `components/shared/TarotCardGenerator.tsx` → `components/modals/`
+
+### Result
+- Build passes ✓
+- .omc session files will no longer be committed
+- No more wizard state loss on error boundary reset
+
+---
+
 ## 2026-02-19 — Tiers 2-4: Bug Fixes, Forum Polish, Wizard Cleanup
 
 ### Modified
