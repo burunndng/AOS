@@ -73,6 +73,10 @@ const inquiryReflectionSchema = z.object({
     .describe(
       'true = more inquiry would be fruitful; false = inquiry has reached essential ground or closure.',
     ),
+  essentialQuality: z
+    .string()
+    .optional()
+    .describe('The essential quality reached (love, peace, clarity, etc.) — only when layerType is essential-quality.'),
 });
 
 type InquiryReflection = z.infer<typeof inquiryReflectionSchema>;
@@ -224,7 +228,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   "nextPrompt": "A single open inquiry question to deepen contact. One sentence maximum.",
   "layerType": "defense",
   "layerSummary": "One-line summary of what was discovered this round (max 80 chars)",
-  "shouldDeepen": true
+  "shouldDeepen": true,
+  "essentialQuality": "optional — only include when layerType is essential-quality (e.g. love, peace, clarity)"
 }
 Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or closure is natural.`;
 
