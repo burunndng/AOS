@@ -252,9 +252,13 @@ Respond as ${persona.name}. Do NOT sign off with your name — it will be shown 
   async postAIResponse(threadId: string, content: string, personaName: string): Promise<ForumPost | null> {
     try {
       // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
+      const { data: { session } } = await supabase.auth.getSession();
       const response = await fetch('/api/forum-bot-post', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
         body: JSON.stringify({
           threadId,
           content: `**${personaName}:** ${content}`,
