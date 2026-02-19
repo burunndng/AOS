@@ -18,19 +18,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  // Basic auth: require shared secret so arbitrary callers can't post as the bot
-  const internalApiKey = process.env.INTERNAL_API_KEY;
-  if (internalApiKey && req.headers.authorization !== `Bearer ${internalApiKey}`) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const botUserId = process.env.VITE_BOT_USER_ID;
 
-  if (!supabaseUrl || !serviceKey || !botUserId) {
+  if (!supabaseUrl || !anonKey || !serviceKey || !botUserId) {
     console.error('[forum-bot-post] Missing environment variables');
     return res.status(500).json({ error: 'Server configuration error' });
+  }
+
+  // Verify caller is an authenticated Supabase user
+  const authHeader = req.headers.authorization;
+  const userToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!userToken) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  const anonClient = createClient(supabaseUrl, anonKey);
+  const { data: { user }, error: authError } = await anonClient.auth.getUser(userToken);
+  if (authError || !user) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const { threadId, content } = req.body;
