@@ -206,7 +206,9 @@ export const getCurrentUser = async (): Promise<AuthUser | null> => {
     const { data, error } = await supabase.auth.getUser();
 
     if (error) {
-      console.error('Get user error:', error);
+      if (error.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', error);
+      }
       return null;
     }
 
@@ -315,7 +317,17 @@ export const updateProfile = async (
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError) {
+      if (userError.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', userError);
+      }
+      return {
+        success: false,
+        error: 'Not authenticated',
+      };
+    }
+
+    if (!userData.user) {
       return {
         success: false,
         error: 'Not authenticated',
@@ -388,7 +400,14 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError) {
+      if (userError.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', userError);
+      }
+      return null;
+    }
+
+    if (!userData.user) {
       return null;
     }
 
