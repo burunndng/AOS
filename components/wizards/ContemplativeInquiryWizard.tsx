@@ -619,7 +619,8 @@ function ContemplativeInquiryWizardInner({
       if (!draft.summaryInsight) return 'Generate Summary';
       return 'Finish';
     }
-    return 'Continue';
+    // Round steps: PhenomenologicalReportInput has its own submit — hide WizardFrame button
+    return '';
   };
 
   // -------------------------------------------------------------------------
