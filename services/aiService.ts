@@ -13,6 +13,7 @@
 // Core LLM functions
 export {
   callGrokThenAIJson,
+  callGPTOssNitroJson,
   generateText,
   getOpenRouterClient,
   callOpenRouterFallback,
