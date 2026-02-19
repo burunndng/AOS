@@ -207,7 +207,10 @@ Generate 2-3 probing questions that reveal HOW they hold this concern, not just 
 - What would have to be true about the world for this concern to disappear?
 - When did this concern first become central for you?
 
-These questions reveal the MEANING-MAKING STRUCTURE — are they holding it concretely, mythically, rationally, dialectically?`;
+These questions reveal the MEANING-MAKING STRUCTURE — are they holding it concretely, mythically, rationally, dialectically?
+
+Respond ONLY with valid JSON matching this exact shape (no markdown, no commentary):
+{"domain":"meaning","probingQuestions":["question 1","question 2","question 3"]}`;
 
 export const ULTIMATE_CONCERN_ANALYSIS_PROMPT = `You are a developmental structuralist analyzing meaning-making (Fowler's stages adapted for ILP).
 
@@ -222,6 +225,9 @@ Identify:
 1. **Holding description** (200-500 chars) — HOW they currently hold this concern
 2. **Meaning-making structure** (100-300 chars) — structural level (descriptive, not numbered)
 3. **Action/value alignment gap** (100-400 chars) — where daily behavior contradicts stated concern
+
+Respond ONLY with valid JSON matching this exact shape (no markdown, no commentary):
+{"holdingDescription":"text","meaningMakingStructure":"text","actionValueAlignmentGap":"text"}
 
 Stretch exercise: a thought experiment from ONE structural level UP (do not name the level).
 
