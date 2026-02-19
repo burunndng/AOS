@@ -388,6 +388,20 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
       return null;
     }
 
+    // Increment reply_count on parent thread
+    const { data: threadRow } = await (supabase as any)
+      .from('forum_threads')
+      .select('reply_count')
+      .eq('id', input.thread_id)
+      .single();
+
+    if (threadRow) {
+      await (supabase as any)
+        .from('forum_threads')
+        .update({ reply_count: (threadRow.reply_count || 0) + 1 })
+        .eq('id', input.thread_id);
+    }
+
     return data as ForumPost;
   } catch (err) {
     console.error('Unexpected error creating post:', err);

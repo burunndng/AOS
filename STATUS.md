@@ -1,4 +1,31 @@
 
+## 2026-02-19 — Tiers 2-4: Bug Fixes, Forum Polish, Wizard Cleanup
+
+### Modified
+- `components/wizards/IntegralPracticeDesignerWizard.tsx` — fixed hardcoded 50% adherence rate; now computes from actual `practicesToggled` localStorage data, falls back to 0.5
+- `src/services/ragService.ts` — removed 6 `console.warn` calls from stub functions (stubs still return null/[] silently, no behavior change)
+- `services/forumService.ts` — `reply_count` now incremented in DB after each new post
+- `components/forum/ThreadView.tsx` — added dismissable error banner for failed post/delete operations; optimistic `reply_count` update in local state
+- `components/WizardRoutes.tsx` — fixed stale `.refactored.tsx` lazy import paths
+- `components/wizards/AdaptiveCycleWizard.tsx` — promoted from refactored version (302 lines, complete)
+- `components/wizards/AttachmentAssessmentWizard.tsx` — promoted from refactored version (307 lines, complete)
+
+### Deleted
+- `components/wizards/AdaptiveCycleWizard.refactored.tsx` — promoted to canonical
+- `components/wizards/AttachmentAssessmentWizard.refactored.tsx` — promoted to canonical
+- `components/wizards/IFSWizard.refactored.tsx` — incomplete (wrong export name)
+- `components/wizards/ThreeTwoOneWizard.refactored.tsx` — stub (missing 5 of 7 steps)
+- `services/integralBodyArchitectService.backup.ts` — stale backup
+- `services/lmntService.ts` — still imported by IFSWizard TTS; restored `schemaTherapyService.original.ts` which was incorrectly deleted
+
+### Result
+- Build passes ✓
+- No more console.warn noise from RAG stubs
+- Forum reply counts accurate
+- 4 stale `.refactored.tsx` files removed
+
+---
+
 ## 2026-02-19 — Sacred Geometry Icon Compliance (Tier 1)
 
 ### Modified
