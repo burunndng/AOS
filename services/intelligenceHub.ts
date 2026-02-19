@@ -1083,7 +1083,34 @@ function trackPatternEvolution(
   return {
     emerging: Array.from(currentPatterns).filter(p => !previousPatterns.has(p)),
     stable: Array.from(currentPatterns).filter(p => previousPatterns.has(p)),
-    evolving: [],  // TODO: implement evolution tracking (pattern refinement)
+    evolving: (() => {
+      // A pattern is evolving when the same mindToolType appears in both windows
+      // but with different detectedPattern text — the theme is recurring but shifting form
+      const evolvingPatterns: string[] = [];
+      const recentByTool = new Map<string, Set<string>>();
+      const previousByTool = new Map<string, Set<string>>();
+      for (const i of currentInsights) {
+        if (!recentByTool.has(i.mindToolType)) recentByTool.set(i.mindToolType, new Set());
+        recentByTool.get(i.mindToolType)!.add(i.detectedPattern);
+      }
+      for (const i of previousInsights) {
+        if (!previousByTool.has(i.mindToolType)) previousByTool.set(i.mindToolType, new Set());
+        previousByTool.get(i.mindToolType)!.add(i.detectedPattern);
+      }
+      for (const [tool, recentPatterns] of recentByTool) {
+        const prevPatterns = previousByTool.get(tool);
+        if (!prevPatterns) continue;
+        // Tool appears in both windows — check if any patterns differ (evolved)
+        const hasNewForm = Array.from(recentPatterns).some(p => !prevPatterns.has(p));
+        const hadPriorForm = Array.from(prevPatterns).some(p => !recentPatterns.has(p));
+        if (hasNewForm && hadPriorForm) {
+          // Pick the most recent pattern string as the representative
+          const representative = Array.from(recentPatterns)[0];
+          evolvingPatterns.push(representative);
+        }
+      }
+      return evolvingPatterns;
+    })(),
     dormant: Array.from(previousPatterns).filter(p => !currentPatterns.has(p))
   };
 }

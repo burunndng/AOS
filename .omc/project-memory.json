@@ -392,8 +392,14 @@
   "hotPaths": [
     {
       "path": "components/forum/ThreadView.tsx",
-      "accessCount": 10,
-      "lastAccessed": 1771459937671,
+      "accessCount": 14,
+      "lastAccessed": 1771460058029,
+      "type": "file"
+    },
+    {
+      "path": "services/intelligenceHub.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771460063760,
       "type": "file"
     },
     {
@@ -421,6 +427,12 @@
       "type": "file"
     },
     {
+      "path": "STATUS.md",
+      "accessCount": 5,
+      "lastAccessed": 1771460101861,
+      "type": "file"
+    },
+    {
       "path": "components/tabs/AqalTab.tsx",
       "accessCount": 4,
       "lastAccessed": 1771459162934,
@@ -445,12 +457,6 @@
       "type": "file"
     },
     {
-      "path": "STATUS.md",
-      "accessCount": 4,
-      "lastAccessed": 1771459988223,
-      "type": "file"
-    },
-    {
       "path": "components/shared/NavSidebar.tsx",
       "accessCount": 3,
       "lastAccessed": 1771458435137,
@@ -472,6 +478,18 @@
       "path": "components/shared/ErrorBoundary.tsx",
       "accessCount": 3,
       "lastAccessed": 1771459916003,
+      "type": "file"
+    },
+    {
+      "path": "types.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771460044994,
+      "type": "file"
+    },
+    {
+      "path": "services/lmntService.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771460067678,
       "type": "file"
     },
     {
@@ -517,21 +535,9 @@
       "type": "file"
     },
     {
-      "path": "types.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771458828103,
-      "type": "file"
-    },
-    {
       "path": "package.json",
       "accessCount": 1,
       "lastAccessed": 1771458828848,
-      "type": "file"
-    },
-    {
-      "path": "services/intelligenceHub.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771458855250,
       "type": "file"
     },
     {
@@ -604,6 +610,12 @@
       "path": "components/modals/FlabbergasterPortal.tsx",
       "accessCount": 1,
       "lastAccessed": 1771459944951,
+      "type": "file"
+    },
+    {
+      "path": "services/supabaseClient.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771460045789,
       "type": "file"
     }
   ],
