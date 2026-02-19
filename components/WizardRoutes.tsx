@@ -128,9 +128,11 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
           case 'ifs':
             return (
               <IFSWizard
+                isOpen={true}
                 onClose={() => navigateBack()}
-                onSave={handlers.handleSaveIFSSession}
-                session={drafts.draftIFS}
+                onSaveSession={handlers.handleSaveIFSSession}
+                draft={drafts.draftIFS}
+                partsLibrary={partsLibrary}
                 insightContext={insightContext}
                 markInsightAsAddressed={markInsightAsAddressed}
                 userId={userId}
@@ -486,14 +488,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             return (
               <GoldenShadowWizard
                 onClose={() => navigateBack()}
-                userId={userId}
               />
             );
           case 'attachment-practice':
             return (
               <AttachmentPracticeWizard
                 onClose={() => navigateBack()}
-                userId={userId}
               />
             );
           case 'contemplative-inquiry':
@@ -514,7 +514,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               <InteroceptionWizard
                 isOpen={true}
                 onClose={() => navigateBack()}
-                userId={userId}
               />
             );
           case 'integral-practice-designer':
