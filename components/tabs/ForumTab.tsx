@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActiveTab, ForumThread, ForumCategory } from '../../types';
 import { getThreads, getForumStats } from '../../services/forumService';
+import { forumAIService } from '../../services/forumAIService';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   NetworkNodesIcon,
@@ -106,6 +107,39 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       }
     };
     loadStats();
+  }, []);
+
+  // Bot proactive scan: on tab load, have the bot comment on up to 2 unresponded threads
+  useEffect(() => {
+    const runBotScan = async () => {
+      // Only scan occasionally (20% chance per load) to avoid over-posting
+      if (Math.random() > 0.2) return;
+
+      const limitReached = await forumAIService.isDailyLimitReached();
+      if (limitReached) return;
+
+      const result = await getThreads(undefined, { limit: 20, offset: 0 });
+      if (!result) return;
+
+      // Find threads in auto-respond categories with no bot reply yet
+      const candidates = result.threads.filter(
+        (t) =>
+          ['questions', 'insights'].includes(t.category) &&
+          t.reply_count < 5
+      );
+
+      // Shuffle and pick up to 2
+      const shuffled = candidates.sort(() => Math.random() - 0.5).slice(0, 2);
+      for (const thread of shuffled) {
+        const limitNow = await forumAIService.isDailyLimitReached();
+        if (limitNow) break;
+        await forumAIService.autoRespondToThread(thread.id);
+      }
+    };
+
+    // Run after a short delay so it doesn't block initial render
+    const timer = setTimeout(runBotScan, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   const formatTimeAgo = (dateString: string) => {

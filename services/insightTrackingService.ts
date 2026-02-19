@@ -13,6 +13,11 @@ export const insightTrackingService = {
   // Get tracking status for all user insights
   // Get tracking status for all user insights
   async getTracking(userId: string): Promise<Map<string, InsightTracking>> {
+    // Anonymous user IDs are not UUIDs — skip Supabase query
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(userId)) {
+      return new Map();
+    }
     try {
       const { data, error } = await (supabase as any)
         .from('insight_tracking')
@@ -45,6 +50,8 @@ export const insightTrackingService = {
 
   // Mark an insight as addressed
   async markAsAddressed(userId: string, insightId: string): Promise<boolean> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(userId)) return false;
     try {
       const { data: existing, error: selectError } = await (supabase as any)
         .from('insight_tracking')
@@ -94,6 +101,8 @@ export const insightTrackingService = {
 
   // Mark as archived (don't show again)
   async archiveInsight(userId: string, insightId: string): Promise<boolean> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(userId)) return false;
     try {
       const { error } = await (supabase as any)
         .from('insight_tracking')
