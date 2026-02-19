@@ -270,6 +270,11 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
       date: new Date().toISOString(),
       mode: detectDesignMode(integratedInsights.length),
       weeklyMinutes: 60,
+      // Default slider scores so prescription validation doesn't always fail
+      bodyScore: 3,
+      mindScore: 3,
+      shadowScore: 3,
+      spiritScore: 3,
       commitmentNotes: '',
       practicesToggled: {},
     }
@@ -278,6 +283,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isComplete, setIsComplete] = useState(false);
   const [adherenceReview, setAdherenceReview] = useState<AdherenceReview | null>(null);
 
   // Load adherence review on mount
@@ -394,9 +400,9 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
       const updated = [draft, ...history].slice(0, HISTORY_CAP);
       StorageManager.set(HISTORY_KEY, updated);
 
-      // Clear draft and close
+      // Clear draft and show success screen (don't close immediately)
       clearDraft();
-      onClose();
+      setIsComplete(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Completion failed');
     } finally {
@@ -557,18 +563,50 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
     </div>
   );
 
-  // Render Step 4: Completion
+  // Render Step 4: Activation (commitment review before generating insight)
   const renderCompletion = () => (
     <div className="space-y-4 text-center">
-      <CheckCircle className="w-16 h-16 mx-auto text-green-500" />
-      <h3 className="text-xl font-bold text-slate-200">Plan Created</h3>
+      <WorldEngineIcon className="w-16 h-16 mx-auto text-indigo-400" />
+      <h3 className="text-xl font-bold text-slate-200">Activate Your Plan</h3>
       <p className="text-slate-400">
         Your {draft.weeklyMinutes}-minute weekly practice plan is ready.
         {draft.generatedPlan?.totalWeeklyMinutes && ` Total: ${draft.generatedPlan.totalWeeklyMinutes} minutes.`}
       </p>
-      <p className="text-sm text-slate-500">An insight has been generated and added to your Intelligence Hub.</p>
+      <p className="text-sm text-slate-500">
+        Click <strong className="text-slate-300">Activate Plan</strong> to save this plan and generate an integrated insight for your Intelligence Hub.
+      </p>
     </div>
   );
+
+  // Completion success screen shown after insight generation
+  if (isComplete) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-8 flex flex-col items-center gap-6 text-center">
+          <CheckCircle className="w-16 h-16 text-emerald-500" />
+          <div>
+            <h3 className="text-xl font-bold text-slate-200 mb-2">Plan Activated</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Your {draft.weeklyMinutes}-minute weekly practice plan has been saved. An integrated insight has been added to your Intelligence Hub.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-colors min-h-[44px]"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const nextButtonLabels: Record<number, string> = {
+    1: 'Assess Balance',
+    2: 'Generate Plan',
+    3: 'Review Plan',
+    4: 'Activate Plan',
+  };
 
   return (
     <WizardFrame
@@ -576,6 +614,8 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
       currentStep={step}
       totalSteps={4}
       isLoading={isLoading}
+      showBackButton={step > 1}
+      nextButtonText={nextButtonLabels[step] ?? 'Next'}
       onClose={() => {
         clearDraft();
         onClose();
