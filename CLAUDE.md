@@ -256,6 +256,71 @@ All keys prefixed `aura-*`. Managed by `src/lib/storageManager.ts`.
 - `intelligentGuidanceCache` -- 24hr Intelligence Hub cache
 - `integratedInsights` -- offline insight fallback
 
+## Validation Protocols
+
+Run these checks whenever adding or modifying AI prompts, schemas, or wizard components.
+
+### AI Prompt Checklist
+
+Before committing any wizard AI function:
+
+1. **Prompt is not dead code** — grep the wizard file to confirm it imports and calls the prompt constant. `CONTEMPLATIVE_INQUIRY_PROMPT` was edited for 2 sessions before discovering the wizard builds its own inline prompt.
+
+2. **JSON template uses concrete example values, not type annotations**
+   - ❌ `"bodyScore": 0.0-1.0` — model returns the literal string `0.0-1.0`
+   - ❌ `"totalWeeklyMinutes": number` — model returns the literal word `number`
+   - ✅ `"bodyScore": 0.65` — model substitutes a real value
+   - ✅ `"totalWeeklyMinutes": 115`
+
+3. **Optional fields: real example + note outside the JSON block**
+   - ❌ `"avoidancePattern": "optional — omit if no clear pattern"` — model returns this literal string
+   - ✅ `"avoidancePattern": "Shadow work avoided for 3 consecutive weeks"` + `Note: omit avoidancePattern if no clear pattern.` after the closing `}`
+
+4. **Field names in the JSON template exactly match the Zod schema field names** — mismatch causes `ZodError: Invalid input` on every call
+
+5. **IDs not display names** — when wizardType references a practice, use `p.id` (e.g. `shadow-journaling`), not `p.name` (e.g. `"Shadow Journaling"`)
+
+6. **Include the CRITICAL instruction** — every AI prompt that expects JSON must end with: `CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`
+
+### Zod Schema Checklist
+
+1. **Single source of truth**: schemas live in `services/ai/wizardSchemas.ts`. Don't redefine locally in wizard files — import instead.
+
+2. **Adding a field?** Search for all places the schema is used: the wizard, the type export, any fallback objects. The fallback object in the wizard must include the new field.
+
+3. **Shared vs local mismatch**: if a wizard has a local schema duplicate, reconcile it before shipping. The shared schema wins.
+
+### React Hooks Checklist
+
+**Early returns MUST come after all hooks.** This crashes silently on toggle.
+
+```tsx
+// ❌ WRONG — crashes when isOpen toggles
+if (!isOpen) return null;
+const [step, setStep] = useState(0);
+
+// ✅ CORRECT
+const [step, setStep] = useState(0);
+const chatRef = useRef<HTMLDivElement>(null);
+if (!isOpen) return null;  // after ALL hooks
+```
+
+Affected wizards caught in audit: `InteroceptionWizard`, `IFSWizard`. Check any wizard that has `if (!isOpen) return null` or similar guards.
+
+### Pre-Commit Checklist
+
+```bash
+npm run build          # MUST pass — catches TS errors and bundle issues
+```
+
+- [ ] AI prompts have JSON templates with concrete values
+- [ ] JSON field names match the Zod schema
+- [ ] No early returns before hooks
+- [ ] Schemas imported from `wizardSchemas.ts`, not redefined locally
+- [ ] `npm run build` passes
+
+---
+
 ## Code Rules
 
 **Tools**: Use `Read`/`Write`/`Edit`/`Glob`/`Grep` -- never bash for file operations
