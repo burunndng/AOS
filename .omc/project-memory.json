@@ -392,8 +392,8 @@
   "hotPaths": [
     {
       "path": "components/forum/ThreadView.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1771459645760,
+      "accessCount": 10,
+      "lastAccessed": 1771459937671,
       "type": "file"
     },
     {
@@ -412,6 +412,12 @@
       "path": "services/forumService.ts",
       "accessCount": 5,
       "lastAccessed": 1771459645050,
+      "type": "file"
+    },
+    {
+      "path": "components/forum/PostCard.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771459940143,
       "type": "file"
     },
     {
@@ -439,6 +445,12 @@
       "type": "file"
     },
     {
+      "path": "STATUS.md",
+      "accessCount": 4,
+      "lastAccessed": 1771459988223,
+      "type": "file"
+    },
+    {
       "path": "components/shared/NavSidebar.tsx",
       "accessCount": 3,
       "lastAccessed": 1771458435137,
@@ -457,9 +469,9 @@
       "type": "file"
     },
     {
-      "path": "STATUS.md",
+      "path": "components/shared/ErrorBoundary.tsx",
       "accessCount": 3,
-      "lastAccessed": 1771459768135,
+      "lastAccessed": 1771459916003,
       "type": "file"
     },
     {
@@ -499,6 +511,12 @@
       "type": "file"
     },
     {
+      "path": "components/ModalRoutes.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771459941021,
+      "type": "file"
+    },
+    {
       "path": "types.ts",
       "accessCount": 1,
       "lastAccessed": 1771458828103,
@@ -514,18 +532,6 @@
       "path": "services/intelligenceHub.ts",
       "accessCount": 1,
       "lastAccessed": 1771458855250,
-      "type": "file"
-    },
-    {
-      "path": "components/forum/PostCard.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1771458856490,
-      "type": "file"
-    },
-    {
-      "path": "components/shared/ErrorBoundary.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1771458861166,
       "type": "file"
     },
     {
@@ -586,6 +592,18 @@
       "path": "services/schemaTherapyService.ts",
       "accessCount": 1,
       "lastAccessed": 1771459714534,
+      "type": "file"
+    },
+    {
+      "path": "utils/formatters.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771459923980,
+      "type": "file"
+    },
+    {
+      "path": "components/modals/FlabbergasterPortal.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771459944951,
       "type": "file"
     }
   ],

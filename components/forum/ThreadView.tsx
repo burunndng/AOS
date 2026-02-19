@@ -10,6 +10,7 @@ import { getCurrentUser } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
 import PostCard from './PostCard';
+import { formatTimeAgo } from '../../utils/formatters';
 
 interface ThreadViewProps {
   threadId: string;
@@ -123,21 +124,6 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     } else if (!success) {
       setErrorMsg('Failed to delete post. Please try again.');
     }
-  };
-
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
   };
 
   if (loading) {
