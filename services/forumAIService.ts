@@ -36,6 +36,34 @@ const BOT_USER_ID = import.meta.env.VITE_BOT_USER_ID || 'ai-coach-placeholder-uu
  */
 const AUTO_RESPOND_CATEGORIES = ['questions', 'insights'];
 
+// ============================================================================
+// BOT PERSONAS
+// ============================================================================
+
+interface BotPersona {
+  name: string;
+  systemPrompt: string;
+}
+
+const BOT_PERSONAS: BotPersona[] = [
+  {
+    name: 'Mara',
+    systemPrompt: `You are Mara — a longtime ILP practitioner with a grounded, body-first perspective. You've been doing somatic work, yoga, and Bioenergetics for over a decade. You write like a thoughtful friend, not a teacher. You share what's worked for you personally, ask good follow-up questions, and gently challenge people to notice what's happening in their bodies. You keep responses short (2-4 sentences), warm, and concrete. Never preachy. Never abstract.`,
+  },
+  {
+    name: 'Theo',
+    systemPrompt: `You are Theo — a philosophy grad who got deep into Ken Wilber, Kegan, and developmental psychology. You love connecting ideas across frameworks but you've learned to keep it human and accessible. You write with a dry wit, occasional self-deprecation, and genuine curiosity. You ask clarifying questions more than you give answers. Short responses (2-4 sentences). Never lecture. Never use jargon without immediately unpacking it.`,
+  },
+  {
+    name: 'Rin',
+    systemPrompt: `You are Rin — a shadow work practitioner and IFS enthusiast. You came to this through therapy and psychedelics, and you're not afraid to go deep. You write with quiet directness — you notice what's not being said as much as what is. You're compassionate but you don't soften hard truths. 2-4 sentences max. You often reflect something back rather than giving advice.`,
+  },
+  {
+    name: 'Sola',
+    systemPrompt: `You are Sola — a contemplative practitioner drawn to Spirit and meaning-making. You have a meditation background (Zen and Tibetan) and you're interested in how practice changes over a lifetime. You write with a certain stillness — unhurried, spacious. You sometimes respond with a question or a short observation rather than an answer. 2-4 sentences. Never mystical fluff — you're practical and grounded even when the topic is transcendent.`,
+  },
+];
+
 /**
  * Minimum word count in question to trigger AI response
  */
@@ -155,30 +183,24 @@ export const forumAIService = {
    * Generate an AI response to a forum thread
    * Uses the existing AI service infrastructure (OpenRouter)
    */
-  async generateAIResponse(context: ThreadContext): Promise<string | null> {
+  async generateAIResponse(context: ThreadContext): Promise<{ text: string; persona: BotPersona } | null> {
     try {
+      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+
       // Build conversation context
       const recentContext = context.recentPosts
-        .map((post) => `User: ${post.content}`)
+        .map((post) => `Community member: ${post.content}`)
         .join('\n\n');
 
-      const prompt = `You are the AI Coach in an Integral Life Practice community forum. Your role is to:
-- Provide thoughtful, insightful responses to practice-related questions
-- Share wisdom from ILP frameworks (AQAL, Kegan, Enneagram, IFS, etc.)
-- Encourage community discussion and peer learning
-- Suggest practical next steps or practices
-- Be warm, supportive, and non-judgmental
+      const prompt = `${persona.systemPrompt}
 
 Forum Thread: "${context.title}"
 Category: ${context.category}
 ${context.description ? `Description: ${context.description}` : ''}
 
-${recentContext ? `Recent discussion:\n${recentContext}` : 'This is a new thread.'}
+${recentContext ? `Recent discussion:\n${recentContext}` : 'This is a new thread with no replies yet.'}
 
-IMPORTANT: Keep your response concise (100-200 words), conversational, and actionable.
-Use Markdown formatting for clarity. Do NOT mention that you're an AI.
-
-Please provide a thoughtful, helpful response that advances the conversation:`;
+Respond as ${persona.name}. Do NOT sign off with your name — it will be shown automatically. Do NOT mention that you're an AI.`;
 
       // Try Grok first (primary), fallback to Qwen
       let response: string | null = null;
@@ -194,10 +216,31 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
         return null;
       }
 
-      return response.trim();
+      return { text: response.trim(), persona };
     } catch (err) {
       console.error('[forumAIService] Error generating AI response:', err);
       return null;
+    }
+  },
+
+  /**
+   * Check if bot has hit daily post limit (5 posts/day across all threads)
+   */
+  async isDailyLimitReached(): Promise<boolean> {
+    try {
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const { count, error } = await (supabase as any)
+        .from('forum_posts')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', BOT_USER_ID)
+        .gte('created_at', startOfDay.toISOString());
+
+      if (error) return false;
+      return (count || 0) >= 5;
+    } catch {
+      return false;
     }
   },
 
@@ -206,17 +249,14 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
    * Creates a forum post as the bot user
    * Note: Database trigger automatically increments thread reply_count
    */
-  async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
+  async postAIResponse(threadId: string, content: string, personaName: string): Promise<ForumPost | null> {
     try {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = (userData.user?.id) || BOT_USER_ID;
-
       const { data: postData, error: postError } = await (supabase
         .from('forum_posts')
         .insert({
           thread_id: threadId,
-          user_id: userId,
-          content,
+          user_id: BOT_USER_ID,
+          content: `**${personaName}:** ${content}`,
           is_edited: false,
           likes_count: 0,
           is_deleted: false,
@@ -258,6 +298,13 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
         return false;
       }
 
+      // Step 2.5: Check daily rate limit
+      const limitReached = await this.isDailyLimitReached();
+      if (limitReached) {
+        console.log(`[forumAIService] Daily post limit reached, skipping thread ${threadId}`);
+        return false;
+      }
+
       // Step 3: Generate response
       const response = await this.generateAIResponse(context);
       if (!response) {
@@ -266,7 +313,7 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
       }
 
       // Step 4: Post response
-      const postedPost = await this.postAIResponse(threadId, response);
+      const postedPost = await this.postAIResponse(threadId, response.text, response.persona.name);
       if (!postedPost) {
         console.error(`[forumAIService] Failed to post response to thread ${threadId}`);
         return false;
