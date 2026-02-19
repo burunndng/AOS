@@ -220,20 +220,31 @@ export const forumAIService = {
     try {
       const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
 
-      // Build conversation context
-      const recentContext = context.recentPosts
-        .map((post) => `Community member: ${post.content}`)
+      // Build conversation context — label posts so bot knows what to reply to
+      const recentPosts = context.recentPosts;
+      const recentContext = recentPosts
+        .map((post, i) =>
+          i === recentPosts.length - 1
+            ? `[Most recent post — reply to this]: ${post.content}`
+            : `[Earlier post]: ${post.content}`
+        )
         .join('\n\n');
+
+      const latestPost = recentPosts[recentPosts.length - 1];
+      const replyInstruction = latestPost
+        ? `Your reply MUST directly address the most recent post above. Quote or paraphrase a specific word or phrase from it to show you actually read it. Then add your perspective.`
+        : `Start the conversation — reference something specific from the thread description.`;
 
       const prompt = `${persona.systemPrompt}
 
 Forum Thread: "${context.title}"
 Category: ${context.category}
-${context.description ? `Description: ${context.description}` : ''}
+${context.description ? `Thread description: ${context.description}` : ''}
 
-${recentContext ? `Recent discussion:\n${recentContext}` : 'This is a new thread with no replies yet.'}
+${recentContext ? `Discussion so far:\n${recentContext}` : 'This is a new thread with no replies yet.'}
 
-Respond as ${persona.name}. Do NOT sign off with your name — it will be shown automatically. Do NOT mention that you're an AI.`;
+${replyInstruction}
+Do NOT sign off with your name — it will be shown automatically. Do NOT mention that you're an AI. Keep it 2-4 sentences.`;
 
       // Try Grok first (primary), fallback to Qwen
       let response: string | null = null;
