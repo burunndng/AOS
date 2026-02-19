@@ -19,12 +19,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const botUserId = process.env.VITE_BOT_USER_ID;
 
-  if (!supabaseUrl || !serviceKey || !botUserId) {
+  if (!supabaseUrl || !anonKey || !serviceKey || !botUserId) {
     console.error('[forum-bot-post] Missing environment variables');
     return res.status(500).json({ error: 'Server configuration error' });
+  }
+
+  // Verify caller is an authenticated Supabase user
+  const authHeader = req.headers.authorization;
+  const userToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!userToken) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  const anonClient = createClient(supabaseUrl, anonKey);
+  const { data: { user }, error: authError } = await anonClient.auth.getUser(userToken);
+  if (authError || !user) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const { threadId, content } = req.body;
@@ -60,6 +73,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ success: true, post: data });
   } catch (err) {
     console.error('[forum-bot-post] Unexpected error:', err);
-    return res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: 'An unexpected server error occurred' });
   }
 }
