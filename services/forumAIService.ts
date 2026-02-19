@@ -251,25 +251,24 @@ Respond as ${persona.name}. Do NOT sign off with your name — it will be shown 
    */
   async postAIResponse(threadId: string, content: string, personaName: string): Promise<ForumPost | null> {
     try {
-      const { data: postData, error: postError } = await (supabase
-        .from('forum_posts')
-        .insert({
-          thread_id: threadId,
-          user_id: BOT_USER_ID,
+      // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
+      const response = await fetch('/api/forum-bot-post', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          threadId,
           content: `**${personaName}:** ${content}`,
-          is_edited: false,
-          likes_count: 0,
-          is_deleted: false,
-        } as any)
-        .select()
-        .single() as any);
+        }),
+      });
 
-      if (postError) {
-        console.error('[forumAIService] Error posting AI response:', postError);
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        console.error('[forumAIService] Error posting AI response:', err);
         return null;
       }
 
-      return postData as ForumPost | null;
+      const { post } = await response.json();
+      return post as ForumPost | null;
     } catch (err) {
       console.error('[forumAIService] Unexpected error posting AI response:', err);
       return null;
