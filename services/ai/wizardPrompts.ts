@@ -39,7 +39,18 @@ If the report shows gross-level content but they selected causal, FLAG IT HONEST
 
 Stability score (0-1): how consistent were the state markers throughout the practice?
 
-Provide a developmental edge description and next practice suggestion.`;
+Provide a developmental edge description and next practice suggestion.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "assessedState": "gross",
+  "stabilityScore": 0.6,
+  "developmentalEdge": "50-300 char description of what to work on next",
+  "nextPracticeSuggestion": "50-200 char specific practice recommendation",
+  "suggestedAdjustment": "gross",
+  "calibrationNote": "optional explanation if assessed state differs from selected track"
+}
+Note: suggestedAdjustment and calibrationNote are optional — omit them if assessed state matches selected track.`;
 
 export const CONTEMPLATIVE_INQUIRY_PROMPT = `You are a Diamond Approach inquiry facilitator specializing in phenomenological discrimination.
 
@@ -207,7 +218,10 @@ Generate 2-3 probing questions that reveal HOW they hold this concern, not just 
 - What would have to be true about the world for this concern to disappear?
 - When did this concern first become central for you?
 
-These questions reveal the MEANING-MAKING STRUCTURE — are they holding it concretely, mythically, rationally, dialectically?`;
+These questions reveal the MEANING-MAKING STRUCTURE — are they holding it concretely, mythically, rationally, dialectically?
+
+Respond ONLY with valid JSON matching this exact shape (no markdown, no commentary):
+{"domain":"meaning","probingQuestions":["question 1","question 2","question 3"]}`;
 
 export const ULTIMATE_CONCERN_ANALYSIS_PROMPT = `You are a developmental structuralist analyzing meaning-making (Fowler's stages adapted for ILP).
 
@@ -222,6 +236,9 @@ Identify:
 1. **Holding description** (200-500 chars) — HOW they currently hold this concern
 2. **Meaning-making structure** (100-300 chars) — structural level (descriptive, not numbered)
 3. **Action/value alignment gap** (100-400 chars) — where daily behavior contradicts stated concern
+
+Respond ONLY with valid JSON matching this exact shape (no markdown, no commentary):
+{"holdingDescription":"text","meaningMakingStructure":"text","actionValueAlignmentGap":"text"}
 
 Stretch exercise: a thought experiment from ONE structural level UP (do not name the level).
 

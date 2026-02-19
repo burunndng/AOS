@@ -404,8 +404,6 @@ interface InteroceptionWizardProps {
 }
 
 const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   // Read history on mount
   const [sessionHistory, setSessionHistory] = useState<InteroceptionHistoryEntry[]>(readHistory);
 
@@ -611,6 +609,9 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       setIsLoading(false);
     }
   };
+
+  // Early return AFTER hooks (React Rules of Hooks compliance)
+  if (!isOpen) return null;
 
   // ---------------------------------------------------------------------------
   // Close / draft

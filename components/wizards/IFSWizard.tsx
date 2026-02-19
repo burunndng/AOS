@@ -1,68 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Mic, MicOff, Sparkles, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Sparkles, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
-import { LMNTSession, decodePCMAudio } from '../../services/lmntService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
-import type { PriorInsightSummary } from '../../types';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
-
-// --- Audio Helper Functions ---
-function encode(bytes: Uint8Array) {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
-}
-
-function decode(base64: string) {
-  const binaryString = atob(base64);
-  const len = binaryString.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}
-
-async function decodeAudioData(
-  data: Uint8Array,
-  ctx: AudioContext,
-  sampleRate: number,
-  numChannels: number,
-): Promise<AudioBuffer> {
-  const dataInt16 = new Int16Array(data.buffer);
-  const frameCount = dataInt16.length / numChannels;
-  const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
-
-  for (let channel = 0; channel < numChannels; channel++) {
-    const channelData = buffer.getChannelData(channel);
-    for (let i = 0; i < frameCount; i++) {
-      channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
-    }
-  }
-  return buffer;
-}
 
 // Content type for Gemini system instruction
 interface Content {
   parts: Array<{ text: string }>;
-}
-
-function createBlob(data: Float32Array): { data: string; mimeType: string } {
-  const l = data.length;
-  const int16 = new Int16Array(l);
-  for (let i = 0; i < l; i++) {
-    int16[i] = data[i] * 32768;
-  }
-  return {
-    data: encode(new Uint8Array(int16.buffer)),
-    mimeType: 'audio/pcm;rate=16000',
-  };
 }
 
 const getDynamicSystemInstruction = (context: IntegratedInsight | null): Content => {
@@ -154,9 +101,6 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; co
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
-  // Early return BEFORE hooks to satisfy Rules of Hooks
-  if (!isOpen) return null;
-
   // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
@@ -166,8 +110,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [userInput, setUserInput] = useState(''); // Text input for messages
   const [isSending, setIsSending] = useState(false); // Sending message state
-  const [ttsEnabled, setTtsEnabled] = useState(false); // TTS toggle
-  // FIX: Added useState for error state
   const [error, setError] = useState<string | null>(null);
   const [ragSyncing, setRagSyncing] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
@@ -178,11 +120,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // LMNT TTS refs
-  const lmntSessionRef = useRef<LMNTSession | null>(null);
-  const outputAudioContextRef = useRef<AudioContext | null>(null);
-  const audioSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
-  const nextStartTimeRef = useRef(0);
+  // Early return AFTER all hooks (React Rules of Hooks compliance)
+  if (!isOpen) return null;
 
   const handleSaveAndClose = async (finalSession: IFSSession) => {
     setIsSaving(true);
@@ -311,18 +250,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   }, [session?.transcript]);
 
-  // Handle audio cleanup on unmount or wizard close
-  useEffect(() => {
-    return () => {
-      if (outputAudioContextRef.current) {
-        outputAudioContextRef.current.close();
-      }
-      audioSourcesRef.current.forEach(source => source.stop());
-      audioSourcesRef.current.clear();
-      nextStartTimeRef.current = 0;
-    };
-  }, []);
-
   const detectAndProgressPhase = (botText: string, currentPhase: WizardPhase): WizardPhase => {
     const lowerText = botText.toLowerCase();
 
@@ -403,91 +330,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     });
   };
 
-  // Initialize LMNT TTS (called when TTS is enabled)
-  const initializeTTS = async () => {
-    if (lmntSessionRef.current?.isConnected()) return;
-
-    try {
-      // Initialize audio context for playback
-      if (!outputAudioContextRef.current) {
-        outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
-      }
-
-      // Initialize LMNT WebSocket for TTS
-      const lmntApiKey = import.meta.env.VITE_LMNT_API_KEY;
-      if (!lmntApiKey) {
-        throw new Error('VITE_LMNT_API_KEY not set. Add it to your Vercel environment variables.');
-      }
-
-      lmntSessionRef.current = new LMNTSession(
-        {
-          apiKey: lmntApiKey,
-          voice: 'lily', // Calm, therapeutic voice
-          format: 'pcm_s16le',
-          sampleRate: 24000,
-          returnExtras: false,
-        },
-        {
-          onAudio: async (audioData) => {
-            if (outputAudioContextRef.current) {
-              const audioCtx = outputAudioContextRef.current;
-              nextStartTimeRef.current = Math.max(nextStartTimeRef.current, audioCtx.currentTime);
-
-              try {
-                const audioBuffer = await decodePCMAudio(audioData, audioCtx, 24000, 'pcm_s16le');
-                const source = audioCtx.createBufferSource();
-                source.buffer = audioBuffer;
-                source.connect(audioCtx.destination);
-                source.addEventListener('ended', () => {
-                  audioSourcesRef.current.delete(source);
-                });
-                source.start(nextStartTimeRef.current);
-                nextStartTimeRef.current = nextStartTimeRef.current + audioBuffer.duration;
-                audioSourcesRef.current.add(source);
-              } catch (audioErr) {
-                console.error('[IFS] Error decoding/playing audio:', audioErr);
-              }
-            }
-          },
-          onError: (error) => {
-            console.error('[IFS] LMNT error:', error);
-            setError('TTS connection error');
-          },
-        }
-      );
-
-      await lmntSessionRef.current.connect();
-      console.log('[IFS] TTS initialized');
-    } catch (e) {
-      console.error('[IFS] Failed to initialize TTS:', e);
-      setError(`TTS initialization failed: ${e instanceof Error ? e.message : 'unknown error'}`);
-      setTtsEnabled(false);
-    }
-  };
-
-  // Cleanup TTS
-  const cleanupTTS = () => {
-    if (lmntSessionRef.current) {
-      try {
-        lmntSessionRef.current.close();
-      } catch (e) {
-        console.error('[IFS] Error closing LMNT session:', e);
-      }
-      lmntSessionRef.current = null;
-    }
-
-    // Stop all playing audio
-    audioSourcesRef.current.forEach(source => {
-      try {
-        source.stop();
-      } catch (e) {
-        // Ignore errors from already stopped sources
-      }
-    });
-    audioSourcesRef.current.clear();
-    nextStartTimeRef.current = 0;
-  };
-
   // Send text message and get AI response
   const sendMessage = async () => {
     const trimmedInput = userInput.trim();
@@ -558,11 +400,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         return { ...prev, transcript: newTranscript, currentPhase: newPhase };
       });
 
-      // Send to LMNT for TTS if enabled
-      if (ttsEnabled && lmntSessionRef.current?.isConnected()) {
-        lmntSessionRef.current.sendText(cleanBotText);
-        lmntSessionRef.current.flush();
-      }
     } catch (err) {
       console.error('[IFS] Error sending message:', err);
       setError('Failed to get AI response');
@@ -571,28 +408,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
-  // Handle TTS toggle
-  const toggleTTS = async () => {
-    if (!ttsEnabled) {
-      // Enabling TTS
-      setTtsEnabled(true);
-      await initializeTTS();
-    } else {
-      // Disabling TTS
-      setTtsEnabled(false);
-      cleanupTTS();
-    }
-  };
-
   const handleClose = (draftSession: IFSSession | null) => {
-    // Cleanup TTS before closing
-    cleanupTTS();
     onClose(draftSession);
   };
 
   const handleCloseAndSave = async (finalSession: IFSSession) => {
-    // Cleanup TTS before saving and closing
-    cleanupTTS();
     await handleSaveAndClose(finalSession);
   };
 
@@ -933,22 +753,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 {error}
               </div>
             )}
-
-            <div className="space-y-2">
-              <label className="flex items-center justify-between text-sm text-slate-300">
-                <span>AI Voice (TTS)</span>
-                <button
-                  onClick={toggleTTS}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${ttsEnabled ? 'bg-cyan-600' : 'bg-neutral-600'}`}
-                  disabled={isSending}
-                >
-                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${ttsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
-                </button>
-              </label>
-              {ttsEnabled && (
-                <p className="text-xs text-slate-400 italic">AI responses will be read aloud</p>
-              )}
-            </div>
 
             {session && currentPhase !== 'CLOSING' && (
               <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
