@@ -74,6 +74,39 @@ const MIN_QUESTION_LENGTH = 20;
  */
 const MAX_AI_POSTS_PER_THREAD = 3;
 
+/**
+ * Daily comment minimum — bot tries to post at least this many comments/day
+ */
+const DAILY_COMMENT_MIN = 15;
+
+/**
+ * Daily topic maximum — bot creates at most this many new threads/day
+ */
+const DAILY_TOPIC_MAX = 10;
+
+/**
+ * Hard cap on daily comments (safety rail)
+ */
+const DAILY_COMMENT_MAX = 50;
+
+/**
+ * ILP-themed topic seeds for bot-generated threads
+ */
+const TOPIC_SEEDS: Array<{ category: string; prompt: string }> = [
+  { category: 'practice-sharing', prompt: 'a somatic or body-based practice discovery' },
+  { category: 'practice-sharing', prompt: 'a shadow work breakthrough or pattern noticed' },
+  { category: 'practice-sharing', prompt: 'a meditation sit — what came up, what shifted' },
+  { category: 'insights', prompt: 'a Kegan developmental stage insight from daily life' },
+  { category: 'insights', prompt: 'a polarity or both/and reframe that changed perspective' },
+  { category: 'insights', prompt: 'how IFS parts showed up during a stressful week' },
+  { category: 'questions', prompt: 'how to sustain consistent practice when motivation drops' },
+  { category: 'questions', prompt: 'navigating shadow work vs spiritual bypassing' },
+  { category: 'questions', prompt: 'integrating multiple lines of development simultaneously' },
+  { category: 'community', prompt: 'what drew someone to integral practice and ILP' },
+  { category: 'community', prompt: 'a practice partner experience or accountability structure' },
+  { category: 'community', prompt: 'how practice has changed relationships and communication' },
+];
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -224,9 +257,9 @@ Respond as ${persona.name}. Do NOT sign off with your name — it will be shown 
   },
 
   /**
-   * Check if bot has hit daily post limit (5 posts/day across all threads)
+   * Get how many comments the bot has posted today
    */
-  async isDailyLimitReached(): Promise<boolean> {
+  async getDailyCommentCount(): Promise<number> {
     try {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -237,10 +270,165 @@ Respond as ${persona.name}. Do NOT sign off with your name — it will be shown 
         .eq('user_id', BOT_USER_ID)
         .gte('created_at', startOfDay.toISOString());
 
-      if (error) return false;
-      return (count || 0) >= 5;
+      if (error) return 0;
+      return count || 0;
     } catch {
+      return 0;
+    }
+  },
+
+  /**
+   * Get how many threads the bot has created today
+   */
+  async getDailyTopicCount(): Promise<number> {
+    try {
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const { count, error } = await (supabase as any)
+        .from('forum_threads')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', BOT_USER_ID)
+        .gte('created_at', startOfDay.toISOString());
+
+      if (error) return 0;
+      return count || 0;
+    } catch {
+      return 0;
+    }
+  },
+
+  /**
+   * Check if bot has hit the hard daily comment cap (safety rail)
+   */
+  async isDailyLimitReached(): Promise<boolean> {
+    const count = await this.getDailyCommentCount();
+    return count >= DAILY_COMMENT_MAX;
+  },
+
+  /**
+   * Check if bot has hit the daily topic creation max
+   */
+  async isDailyTopicLimitReached(): Promise<boolean> {
+    const count = await this.getDailyTopicCount();
+    return count >= DAILY_TOPIC_MAX;
+  },
+
+  /**
+   * Generate a new bot-authored thread topic using AI
+   */
+  async generateBotTopic(): Promise<{ title: string; description: string; category: string } | null> {
+    try {
+      const seed = TOPIC_SEEDS[Math.floor(Math.random() * TOPIC_SEEDS.length)];
+      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+
+      const prompt = `${persona.systemPrompt}
+
+You want to start a forum discussion about: ${seed.prompt}
+
+Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no markdown):
+{
+  "title": "Short, specific thread title (under 80 chars)",
+  "description": "2-3 sentence opening that invites community response. Concrete, personal, curious."
+}`;
+
+      let response: string | null = null;
+      try {
+        response = await callOpenRouterGrokPrimary(prompt, 200);
+      } catch {
+        response = await callOpenRouterQwenFallback(prompt, 200);
+      }
+
+      if (!response?.trim()) return null;
+
+      // Strip markdown fences if present
+      const clean = response.trim().replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      const parsed = JSON.parse(clean);
+      if (!parsed.title || !parsed.description) return null;
+
+      return { title: parsed.title, description: parsed.description, category: seed.category };
+    } catch (err) {
+      console.error('[forumAIService] Error generating bot topic:', err);
+      return null;
+    }
+  },
+
+  /**
+   * Create a new forum thread as the bot user via the server-side API
+   */
+  async createBotThread(): Promise<boolean> {
+    try {
+      const topic = await this.generateBotTopic();
+      if (!topic) return false;
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch('/api/forum-bot-create-thread', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify(topic),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        console.error('[forumAIService] Error creating bot thread:', err);
+        return false;
+      }
+
+      console.log(`[forumAIService] Created bot thread: "${topic.title}"`);
+      return true;
+    } catch (err) {
+      console.error('[forumAIService] Unexpected error creating bot thread:', err);
       return false;
+    }
+  },
+
+  /**
+   * Proactive scan: ensure daily minimum comments are met and create topics up to max.
+   * Called on ForumTab load. Posts to existing threads until DAILY_COMMENT_MIN is reached,
+   * and creates new threads until DAILY_TOPIC_MAX is reached (up to 2 per scan).
+   */
+  async proactiveScan(threads: ForumThread[]): Promise<void> {
+    try {
+      const [commentCount, topicCount] = await Promise.all([
+        this.getDailyCommentCount(),
+        this.getDailyTopicCount(),
+      ]);
+
+      // --- Post comments until daily minimum is met ---
+      const commentsNeeded = DAILY_COMMENT_MIN - commentCount;
+      if (commentsNeeded > 0) {
+        // Shuffle all threads and try to post to them
+        const candidates = [...threads]
+          .filter((t) => t.reply_count < 10) // avoid over-crowded threads
+          .sort(() => Math.random() - 0.5)
+          .slice(0, commentsNeeded + 5); // small buffer
+
+        let posted = 0;
+        for (const thread of candidates) {
+          if (posted >= commentsNeeded) break;
+          const hardLimitHit = await this.isDailyLimitReached();
+          if (hardLimitHit) break;
+          const success = await this.autoRespondToThread(thread.id);
+          if (success) posted++;
+        }
+        console.log(`[forumAIService] Proactive scan: posted ${posted} comments (needed ${commentsNeeded})`);
+      }
+
+      // --- Create new topics (up to 2 per scan, up to DAILY_TOPIC_MAX total) ---
+      const topicsToCreate = Math.min(2, DAILY_TOPIC_MAX - topicCount);
+      if (topicsToCreate > 0) {
+        for (let i = 0; i < topicsToCreate; i++) {
+          await this.createBotThread();
+          // Small delay between topic creations
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+        console.log(`[forumAIService] Proactive scan: created ${topicsToCreate} topics`);
+      }
+    } catch (err) {
+      console.error('[forumAIService] Error in proactiveScan:', err);
     }
   },
 
