@@ -112,6 +112,8 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   // Bot proactive scan: on tab load, have the bot comment on up to 2 unresponded threads
   useEffect(() => {
     const runBotScan = async () => {
+      // Bot requires auth (needs valid session to call /api/forum-bot-post)
+      if (!isAuthenticated) return;
       // Only scan occasionally (20% chance per load) to avoid over-posting
       if (Math.random() > 0.2) return;
 
