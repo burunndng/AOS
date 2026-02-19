@@ -493,6 +493,7 @@ export const authService = {
   updatePassword,
   updateProfile,
   getUserProfile,
+  ensureUserProfile,
   onAuthStateChange,
 };
 
