@@ -42,13 +42,19 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, email, display_name, avatar_url, created_at')
+      .select('id, preferences, created_at')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
-      (profilesData as ForumAuthor[]).forEach((profile) => {
-        if (profile.id) {
-          profilesMap.set(profile.id, profile);
+      (profilesData as any[]).forEach((row) => {
+        if (row.id) {
+          const prefs = row.preferences || {};
+          profilesMap.set(row.id, {
+            id: row.id,
+            display_name: prefs.display_name || null,
+            avatar_url: prefs.avatar_url || null,
+            created_at: row.created_at,
+          });
         }
       });
     } else {
