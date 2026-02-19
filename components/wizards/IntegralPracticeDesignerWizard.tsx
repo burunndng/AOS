@@ -136,17 +136,17 @@ ${insightsSummary || 'User has minimal insight history.'}
 
 ${userScore ? `Initial self-assessment: Body=${userScore.body}/5, Mind=${userScore.mind}/5, Shadow=${userScore.shadow}/5, Spirit=${userScore.spirit}/5` : ''}
 
-Return JSON with normalized scores (0-1) for each module. Identify weakest and strongest, and any avoidance patterns.
+Return normalized scores (0.0–1.0) for each module. Identify weakest and strongest, and any avoidance patterns.
 
-JSON schema:
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
-  "bodyScore": 0.0-1.0,
-  "mindScore": 0.0-1.0,
-  "shadowScore": 0.0-1.0,
-  "spiritScore": 0.0-1.0,
-  "weakestModule": "body" | "mind" | "shadow" | "spirit",
-  "strongestModule": "body" | "mind" | "shadow" | "spirit",
-  "avoidancePattern": "optional string describing any avoidance of a module"
+  "bodyScore": 0.65,
+  "mindScore": 0.80,
+  "shadowScore": 0.30,
+  "spiritScore": 0.55,
+  "weakestModule": "shadow",
+  "strongestModule": "mind",
+  "avoidancePattern": "optional — omit if no clear avoidance pattern"
 }`;
 
   return callGPTOssNitroJson<ModuleBalance>(
@@ -195,14 +195,19 @@ Design a 7-day plan where each day has practices from different modules. Distrib
 For each practice, use exact wizard names from the list above.
 Include a challenge to the user if they seem to be avoiding shadow or difficult work.
 
-JSON schema (7 days with varying practices):
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
   "weeklyPlan": [
-    { "day": "monday", "practices": [{ "wizardType": "IFS Session", "duration": 30, "module": "shadow" }, ...] },
-    ...
+    { "day": "monday", "practices": [{ "wizardType": "IFS Session", "duration": 30, "module": "shadow" }] },
+    { "day": "tuesday", "practices": [{ "wizardType": "Body Scan", "duration": 20, "module": "body" }] },
+    { "day": "wednesday", "practices": [] },
+    { "day": "thursday", "practices": [{ "wizardType": "Contemplative Inquiry", "duration": 25, "module": "spirit" }] },
+    { "day": "friday", "practices": [{ "wizardType": "Polarity Mapper", "duration": 20, "module": "mind" }] },
+    { "day": "saturday", "practices": [] },
+    { "day": "sunday", "practices": [{ "wizardType": "Shadow Journaling", "duration": 20, "module": "shadow" }] }
   ],
-  "totalWeeklyMinutes": number,
-  "challengeToUser": "optional string if avoiding difficult work",
+  "totalWeeklyMinutes": 115,
+  "challengeToUser": "optional — include only if user is avoiding difficult work, otherwise omit",
   "adherenceStrategy": "1-3 sentences on how to stay consistent with this plan"
 }`;
 
