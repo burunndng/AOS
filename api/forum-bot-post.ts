@@ -24,19 +24,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const botUserId = process.env.VITE_BOT_USER_ID;
 
   if (!supabaseUrl || !anonKey || !serviceKey || !botUserId) {
-    console.error('[forum-bot-post] Missing environment variables');
+    const missing = [
+      !supabaseUrl && 'VITE_SUPABASE_URL',
+      !anonKey && 'VITE_SUPABASE_ANON_KEY',
+      !serviceKey && 'SUPABASE_SERVICE_KEY',
+      !botUserId && 'VITE_BOT_USER_ID',
+    ].filter(Boolean);
+    console.error(`[forum-bot-post] Missing environment variables: ${missing.join(', ')}`);
     return res.status(500).json({ error: 'Server configuration error' });
   }
 
-  // Verify caller is an authenticated Supabase user
+  // Verify caller is an authenticated Supabase user.
+  // auth.getUser() makes a server-side request to Supabase Auth, validating
+  // the token's signature, expiration, and revocation status.
   const authHeader = req.headers.authorization;
   const userToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!userToken) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  const anonClient = createClient(supabaseUrl, anonKey);
-  const { data: { user }, error: authError } = await anonClient.auth.getUser(userToken);
-  if (authError || !user) {
+  try {
+    const anonClient = createClient(supabaseUrl, anonKey);
+    const { data: { user }, error: authError } = await anonClient.auth.getUser(userToken);
+    if (authError || !user) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  } catch (authErr) {
+    console.error('[forum-bot-post] Auth verification error:', authErr);
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
