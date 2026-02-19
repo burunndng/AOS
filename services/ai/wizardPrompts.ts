@@ -72,17 +72,7 @@ Each round, return:
 - Layer type (defense, emotion, deeper-emotion, essential-quality)
 - shouldDeepen (false when essential quality reached or 6 rounds hit)
 
-Essential qualities are direct experiential states, NOT concepts or stories about them.
-
-CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
-{
-  "reflection": "100-400 char reflection on what the user reported in their previous round",
-  "nextPrompt": "50-200 char question that probes deeper into their direct experience",
-  "layerType": "defense",
-  "shouldDeepen": true,
-  "essentialQuality": "optional — only include if an essential quality has been reached"
-}
-Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or 6 rounds have passed.`;
+Essential qualities are direct experiential states, NOT concepts or stories about them.`;
 
 export const GOLDEN_SHADOW_EXTRACTION_PROMPT = `You are a Jungian guide specializing in golden shadow work (positive projection reclamation).
 
