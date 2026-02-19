@@ -140,7 +140,8 @@ export const getThreads = async (
  */
 export const getThread = async (
   threadId: string,
-  postsLimit: number = 10
+  postsLimit: number = 10,
+  skipViewCount: boolean = false
 ): Promise<ForumThreadWithPosts | null> => {
   try {
     // Fetch thread
@@ -155,11 +156,13 @@ export const getThread = async (
       return null;
     }
 
-    // Increment view count
-    await (supabase as any)
-      .from('forum_threads')
-      .update({ view_count: ((threadData as any).view_count || 0) + 1 })
-      .eq('id', threadId);
+    // Increment view count (skip for internal refetches to avoid inflation)
+    if (!skipViewCount) {
+      await (supabase as any)
+        .from('forum_threads')
+        .update({ view_count: ((threadData as any).view_count || 0) + 1 })
+        .eq('id', threadId);
+    }
 
     // Fetch posts
     const { data: postsData, error: postsError } = await supabase
