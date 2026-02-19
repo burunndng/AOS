@@ -391,15 +391,57 @@
   },
   "hotPaths": [
     {
+      "path": "services/intelligenceHub.ts",
+      "accessCount": 17,
+      "lastAccessed": 1771460894496,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 17,
+      "lastAccessed": 1771493445351,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/IFSWizard.tsx",
+      "accessCount": 15,
+      "lastAccessed": 1771460863543,
+      "type": "directory"
+    },
+    {
       "path": "components/forum/ThreadView.tsx",
       "accessCount": 14,
       "lastAccessed": 1771460058029,
       "type": "file"
     },
     {
-      "path": "services/intelligenceHub.ts",
+      "path": "src/workers/intelligenceHubWorker.ts",
+      "accessCount": 7,
+      "lastAccessed": 1771460779458,
+      "type": "file"
+    },
+    {
+      "path": "services/intelligenceHubWorkerClient.ts",
+      "accessCount": 7,
+      "lastAccessed": 1771460848108,
+      "type": "file"
+    },
+    {
+      "path": "services",
+      "accessCount": 7,
+      "lastAccessed": 1771493383108,
+      "type": "directory"
+    },
+    {
+      "path": "STATUS.md",
       "accessCount": 6,
-      "lastAccessed": 1771460063760,
+      "lastAccessed": 1771460242754,
+      "type": "file"
+    },
+    {
+      "path": "services/lmntService.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771460580894,
       "type": "file"
     },
     {
@@ -427,12 +469,6 @@
       "type": "file"
     },
     {
-      "path": "STATUS.md",
-      "accessCount": 5,
-      "lastAccessed": 1771460101861,
-      "type": "file"
-    },
-    {
       "path": "components/tabs/AqalTab.tsx",
       "accessCount": 4,
       "lastAccessed": 1771459162934,
@@ -454,6 +490,18 @@
       "path": "src/services/ragService.ts",
       "accessCount": 4,
       "lastAccessed": 1771459567316,
+      "type": "file"
+    },
+    {
+      "path": "services/crossModalAnalyzer.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771460876018,
+      "type": "file"
+    },
+    {
+      "path": "services/predictiveGuidanceEngine.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771460893630,
       "type": "file"
     },
     {
@@ -487,10 +535,22 @@
       "type": "file"
     },
     {
-      "path": "services/lmntService.ts",
+      "path": ".claude/lib/storageManager.ts",
       "accessCount": 3,
-      "lastAccessed": 1771460067678,
+      "lastAccessed": 1771460904280,
       "type": "file"
+    },
+    {
+      "path": "services/supabaseClient.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771493413331,
+      "type": "file"
+    },
+    {
+      "path": "services/openRouterService.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771493432584,
+      "type": "directory"
     },
     {
       "path": "components/visualizations/SacredGeometryIcons/AbrahadabraIcon.tsx",
@@ -535,15 +595,33 @@
       "type": "file"
     },
     {
-      "path": "package.json",
-      "accessCount": 1,
-      "lastAccessed": 1771458828848,
+      "path": "services/geminiAudioService.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771460309907,
       "type": "file"
     },
     {
-      "path": "src/workers/intelligenceHubWorker.ts",
+      "path": "services/guidanceDatabaseService.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771460578226,
+      "type": "file"
+    },
+    {
+      "path": "services/patternRecognitionEngine.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771460594673,
+      "type": "file"
+    },
+    {
+      "path": ".claude/lib/embeddings.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771460604170,
+      "type": "directory"
+    },
+    {
+      "path": "package.json",
       "accessCount": 1,
-      "lastAccessed": 1771458861864,
+      "lastAccessed": 1771458828848,
       "type": "file"
     },
     {
@@ -589,12 +667,6 @@
       "type": "file"
     },
     {
-      "path": ".claude/lib/storageManager.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771459539952,
-      "type": "file"
-    },
-    {
       "path": "services/schemaTherapyService.ts",
       "accessCount": 1,
       "lastAccessed": 1771459714534,
@@ -613,9 +685,9 @@
       "type": "file"
     },
     {
-      "path": "services/supabaseClient.ts",
+      "path": ".env",
       "accessCount": 1,
-      "lastAccessed": 1771460045789,
+      "lastAccessed": 1771460243370,
       "type": "file"
     }
   ],
