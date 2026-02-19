@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
-import { getCurrentUser } from '../../services/supabaseClient';
+import { getCurrentUser, supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
 import PostCard from './PostCard';
@@ -61,6 +61,40 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setLoading(false);
     };
     loadThread();
+  }, [threadId]);
+
+  // Realtime subscription — append new posts from other users/bots as they arrive
+  useEffect(() => {
+    const channel = supabase
+      .channel(`thread-${threadId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'forum_posts',
+          filter: `thread_id=eq.${threadId}`,
+        },
+        (payload) => {
+          if (!isMounted.current) return;
+          const newPost = payload.new as ForumPost;
+          setThread((prev) => {
+            if (!prev) return prev;
+            const alreadyPresent = prev.posts?.some((p) => p.id === newPost.id);
+            if (alreadyPresent) return prev;
+            return {
+              ...prev,
+              posts: [...(prev.posts || []), newPost],
+              reply_count: prev.reply_count + 1,
+            };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [threadId]);
 
   const handleSubmitReply = async (e: React.FormEvent) => {
