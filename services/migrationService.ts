@@ -39,7 +39,7 @@ export const isMigrationCompleted = async (authUserId: string): Promise<boolean>
       .from('user_profiles')
       .select('preferences')
       .eq('id', authUserId)
-      .single();
+      .maybeSingle();
 
     if (error || !data) {
       return false;
