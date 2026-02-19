@@ -18,6 +18,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  // Basic auth: require shared secret so arbitrary callers can't post as the bot
+  const internalApiKey = process.env.INTERNAL_API_KEY;
+  if (internalApiKey && req.headers.authorization !== `Bearer ${internalApiKey}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const botUserId = process.env.VITE_BOT_USER_ID;
@@ -60,6 +66,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ success: true, post: data });
   } catch (err) {
     console.error('[forum-bot-post] Unexpected error:', err);
-    return res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: 'An unexpected server error occurred' });
   }
 }
