@@ -39,7 +39,18 @@ If the report shows gross-level content but they selected causal, FLAG IT HONEST
 
 Stability score (0-1): how consistent were the state markers throughout the practice?
 
-Provide a developmental edge description and next practice suggestion.`;
+Provide a developmental edge description and next practice suggestion.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "assessedState": "gross",
+  "stabilityScore": 0.6,
+  "developmentalEdge": "50-300 char description of what to work on next",
+  "nextPracticeSuggestion": "50-200 char specific practice recommendation",
+  "suggestedAdjustment": "gross",
+  "calibrationNote": "optional explanation if assessed state differs from selected track"
+}
+Note: suggestedAdjustment and calibrationNote are optional — omit them if assessed state matches selected track.`;
 
 export const CONTEMPLATIVE_INQUIRY_PROMPT = `You are a Diamond Approach inquiry facilitator specializing in phenomenological discrimination.
 
