@@ -47,6 +47,7 @@ export const inquiryReflectionSchema = z.object({
   reflection: z.string().min(100).max(400),
   nextPrompt: z.string().min(50).max(200),
   layerType: z.enum(['defense', 'emotion', 'deeper-emotion', 'essential-quality']),
+  layerSummary: z.string().max(80),
   shouldDeepen: z.boolean(),
   essentialQuality: z.string().optional(),
 });
