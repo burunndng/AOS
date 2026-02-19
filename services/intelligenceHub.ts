@@ -29,7 +29,14 @@ import {
   predictDevelopmentalStage,
 } from './predictiveGuidanceEngine';
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
-import { analyzeInsights } from './intelligenceHubWorkerClient';
+import {
+  analyzeInsights,
+  analyzeTrajectoriesInWorker,
+  predictDevelopmentalStageInWorker,
+  forecastNextChallengeInWorker,
+  recommendProactiveActionInWorker,
+  detectCrossModalPatternsInWorker,
+} from './intelligenceHubWorkerClient';
 import { guidanceDatabaseService } from './guidanceDatabaseService';
 import {
   generatePracticeSequence,
@@ -236,34 +243,42 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     context.integratedInsights.length
   );
 
-  // Run reflective analysis functions in Web Worker (off main thread)
+  // Run reflective analysis functions in Web Worker (off main thread), in parallel
   let recurringThemes: string[] = [];
   let crossPracticeConnections: string[] = [];
   let contradictions: string[] = [];
+  let crossModalPatterns: string[] = [];
 
-  try {
-    console.log('[IntelligenceHub] Attempting worker analysis for', context.integratedInsights.length, 'insights');
-    const workerAnalysis = await analyzeInsights(context.integratedInsights);
+  console.log('[IntelligenceHub] Attempting parallel worker analysis for', context.integratedInsights.length, 'insights');
+  const [workerAnalysisResult, crossModalRaw] = await Promise.allSettled([
+    analyzeInsights(context.integratedInsights),
+    detectCrossModalPatternsInWorker(context.wizardSessions || []),
+  ]);
 
-    recurringThemes = workerAnalysis.recurringThemes;
-    crossPracticeConnections = workerAnalysis.crossPracticeConnections;
-    contradictions = workerAnalysis.contradictions;
+  if (workerAnalysisResult.status === 'fulfilled') {
+    recurringThemes = workerAnalysisResult.value.recurringThemes;
+    crossPracticeConnections = workerAnalysisResult.value.crossPracticeConnections;
+    contradictions = workerAnalysisResult.value.contradictions;
     console.log('[IntelligenceHub] Worker analysis complete');
-  } catch (error) {
-    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', error);
-    // Silent fail - better to have no patterns than a frozen UI
-    recurringThemes = [];
-    crossPracticeConnections = [];
-    contradictions = [];
+  } else {
+    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', workerAnalysisResult.reason);
   }
 
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
-  let crossModalPatterns: string[] = [];
   try {
-    const patterns = detectCrossModalPatterns(context.wizardSessions || []);
+    let rawPatterns: any[] | null = null;
+    if (crossModalRaw.status === 'fulfilled' && crossModalRaw.value !== null) {
+      rawPatterns = crossModalRaw.value;
+    } else {
+      // Sync fallback if worker unavailable
+      if (crossModalRaw.status === 'rejected') {
+        console.warn('[IntelligenceHub] Worker cross-modal dispatch failed, using sync fallback:', crossModalRaw.reason);
+      }
+      rawPatterns = detectCrossModalPatterns(context.wizardSessions || []);
+    }
     // Map CrossModalPattern to readable strings (no description field exists)
-    crossModalPatterns = patterns
-      .map(p => {
+    crossModalPatterns = (rawPatterns || [])
+      .map((p: any) => {
         const parts: string[] = [];
         if (p.shadowTheme) parts.push(`Shadow: ${p.shadowTheme}`);
         if (p.somaticPattern) parts.push(`Body: ${p.somaticPattern}`);
@@ -271,7 +286,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
         if (p.spiritPattern) parts.push(`Spirit: ${p.spiritPattern}`);
         return parts.length > 0 ? parts.join(' | ') : null;
       })
-      .filter((s): s is string => s !== null)
+      .filter((s: string | null): s is string => s !== null)
       .slice(0, 5); // Limit to top 5 for token efficiency
     if (crossModalPatterns.length > 0) {
       console.log('[IntelligenceHub] Cross-modal patterns detected:', crossModalPatterns.length);
@@ -1007,16 +1022,25 @@ async function generatePredictiveAlerts(context: IntelligenceContext): Promise<P
       return [];
     }
 
-    const alerts = analyzeTrajectoriesForRisk(insights, sessions);
-    const developmentalPhase = predictDevelopmentalStage(sessions, insights);
+    const [alertsResult, developmentalPhaseResult] = await Promise.allSettled([
+      analyzeTrajectoriesInWorker(insights, sessions).then(r => r ?? analyzeTrajectoriesForRisk(insights, sessions)),
+      predictDevelopmentalStageInWorker(sessions, insights).then(r => r ?? predictDevelopmentalStage(sessions, insights)),
+    ]);
+    const alerts = alertsResult.status === 'fulfilled' ? alertsResult.value : analyzeTrajectoriesForRisk(insights, sessions);
+    const developmentalPhase = developmentalPhaseResult.status === 'fulfilled' ? developmentalPhaseResult.value : predictDevelopmentalStage(sessions, insights);
 
     const patternFamilies = await buildPatternFamiliesFromInsights(insights);
     let forecastAlert: PredictiveAlert | null = null;
 
     if (patternFamilies.length > 0) {
-      const forecast = forecastNextChallenge(patternFamilies, insights.slice(0, 15));
+      const forecastRaw = await forecastNextChallengeInWorker(patternFamilies, insights.slice(0, 15))
+        .then(r => r ?? forecastNextChallenge(patternFamilies, insights.slice(0, 15)))
+        .catch(() => forecastNextChallenge(patternFamilies, insights.slice(0, 15)));
+      const forecast = forecastRaw;
       if (forecast) {
-        const proactiveRecommendation = recommendProactiveAction(forecast);
+        const proactiveRecommendation = await recommendProactiveActionInWorker(forecast)
+          .then(r => r ?? recommendProactiveAction(forecast))
+          .catch(() => recommendProactiveAction(forecast));
         forecastAlert = {
           id: `forecast-${Date.now()}`,
           type: 'transition',
