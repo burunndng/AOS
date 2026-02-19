@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AqalReportData } from '../../types.ts';
-import { Target, Sparkles, CheckCircle, Zap, Box } from 'lucide-react';
+import { Target, CheckCircle, Zap, Box } from 'lucide-react';
+import { AscensionFlameIcon } from '../visualizations/SacredGeometryIcons';
 import { SpiralDynamicsVisualization } from '../visualizations/SpiralDynamicsVisualization';
 import AQALQuadrantsVisualization from '../visualizations/AQALQuadrantsVisualization';
 
@@ -77,7 +78,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
             </>
           ) : (
             <>
-              <Sparkles size={16} /> Generate Report
+              <AscensionFlameIcon size={16} /> Generate Report
             </>
           )}
         </button>

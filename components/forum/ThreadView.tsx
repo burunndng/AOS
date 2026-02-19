@@ -6,10 +6,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
-import { getCurrentUser } from '../../services/supabaseClient';
+import { getCurrentUser, supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
 import PostCard from './PostCard';
+import { formatTimeAgo } from '../../utils/formatters';
 
 interface ThreadViewProps {
   threadId: string;
@@ -21,6 +22,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const [loading, setLoading] = useState(true);
   const [replyContent, setReplyContent] = useState('');
   const [posting, setPosting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const isMounted = useRef(true);
 
@@ -61,11 +63,46 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     loadThread();
   }, [threadId]);
 
+  // Realtime subscription — append new posts from other users/bots as they arrive
+  useEffect(() => {
+    const channel = supabase
+      .channel(`thread-${threadId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'forum_posts',
+          filter: `thread_id=eq.${threadId}`,
+        },
+        (payload) => {
+          if (!isMounted.current) return;
+          const newPost = payload.new as ForumPost;
+          setThread((prev) => {
+            if (!prev) return prev;
+            const alreadyPresent = prev.posts?.some((p) => p.id === newPost.id);
+            if (alreadyPresent) return prev;
+            return {
+              ...prev,
+              posts: [...(prev.posts || []), newPost],
+              reply_count: prev.reply_count + 1,
+            };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [threadId]);
+
   const handleSubmitReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyContent.trim() || posting) return;
 
     setPosting(true);
+    setErrorMsg(null);
     const newPost = await createPost({
       thread_id: threadId,
       content: replyContent.trim(),
@@ -75,6 +112,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setThread({
         ...thread,
         posts: [...(thread.posts || []), newPost],
+        reply_count: thread.reply_count + 1,
       });
       setReplyContent('');
 
@@ -89,21 +127,27 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           }
         }
       }, 1000); // Wait 1s before AI responds
+    } else if (!newPost) {
+      setErrorMsg('Failed to post reply. Please try again.');
     }
     setPosting(false);
   };
 
   const handleEditPost = async (postId: string, newContent: string) => {
+    setErrorMsg(null);
     const updated = await updatePost(postId, newContent);
     if (updated && thread) {
       setThread({
         ...thread,
         posts: thread.posts?.map((p) => (p.id === postId ? updated : p)),
       });
+    } else if (!updated) {
+      setErrorMsg('Failed to edit post. Please try again.');
     }
   };
 
   const handleDeletePost = async (postId: string) => {
+    setErrorMsg(null);
     const success = await deletePost(postId);
     if (success && thread) {
       setThread({
@@ -111,22 +155,9 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         posts: thread.posts?.filter((p) => p.id !== postId),
         reply_count: Math.max(0, thread.reply_count - 1),
       });
+    } else if (!success) {
+      setErrorMsg('Failed to delete post. Please try again.');
     }
-  };
-
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
   };
 
   if (loading) {
@@ -238,6 +269,14 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
             </div>
           )}
         </div>
+
+        {/* Error Toast */}
+        {errorMsg && (
+          <div className="mb-4 px-4 py-3 rounded-lg bg-rose-900/40 border border-rose-500/40 text-rose-300 text-sm flex items-center justify-between">
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg(null)} className="ml-4 text-rose-400 hover:text-rose-200">✕</button>
+          </div>
+        )}
 
         {/* Reply Form */}
         {currentUserId ? (

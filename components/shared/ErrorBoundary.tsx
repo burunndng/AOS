@@ -26,7 +26,6 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   private handleReset = () => {
     this.setState({ hasError: false, error: null });
-    window.location.reload();
   };
 
   public render() {
@@ -39,7 +38,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             </div>
             <h1 className="text-2xl font-bold mb-4 text-red-400">Something went wrong</h1>
             <p className="text-slate-300 mb-2 text-sm">
-              We encountered an unexpected error. Please try refreshing the page.
+              We encountered an unexpected error. Please try again.
             </p>
             {this.state.error && (
               <details className="mt-4 text-left text-xs text-slate-400 mb-4">
@@ -53,8 +52,16 @@ export default class ErrorBoundary extends React.Component<Props, State> {
               onClick={this.handleReset}
               className="px-4 py-2 bg-accent hover:bg-accent-hover text-black font-semibold rounded transition-colors"
             >
-              Reload Page
+              Try Again
             </button>
+            <div className="mt-3">
+              <button
+                onClick={() => window.location.reload()}
+                className="text-xs text-slate-500 hover:text-slate-400 underline transition-colors"
+              >
+                Reload page
+              </button>
+            </div>
           </div>
         </div>
       );
