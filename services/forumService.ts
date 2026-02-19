@@ -42,7 +42,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, email, display_name, avatar_url, created_at')
+      .select('id, display_name, avatar_url, created_at')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
