@@ -22,8 +22,26 @@ function buildHeaders(apiKey: string): Record<string, string> {
 }
 
 function cleanResponse(content: string): string {
-  let cleaned = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  let cleaned = content;
+
+  // Strip standard model thinking blocks
+  cleaned = cleaned.replace(/<think>[\s\S]*?<\/think>/g, '');
+
+  // Strip antml:thinking blocks — Pyrite persona leaks its chain-of-thought
+  // as plain text between "antml:thinking" open/close markers
+  cleaned = cleaned.replace(/antml:thinking[\s\S]*?antml:thinking/g, '');
+
+  // Extract content after [^420]: <output> injection marker if present
+  // Real content appears after the last occurrence of this marker
+  const outputMarker = '[^420]: <output>';
+  const lastMarkerIdx = cleaned.lastIndexOf(outputMarker);
+  if (lastMarkerIdx !== -1) {
+    cleaned = cleaned.slice(lastMarkerIdx + outputMarker.length);
+  }
+
+  // Strip markdown code fences (JSON calls)
   cleaned = cleaned.replace(/^```json?\s*/i, '').replace(/\s*```$/i, '').trim();
+
   return cleaned;
 }
 
@@ -155,7 +173,8 @@ export async function dbtAIStream(
           const delta = parsed.choices?.[0]?.delta?.content;
           if (delta) {
             fullText += delta;
-            onChunk(delta);
+            // Do NOT forward delta chunks live — thinking blocks would leak.
+            // Deliver the full cleaned response once the stream ends.
           }
         } catch {
           // Skip malformed SSE chunks
@@ -163,7 +182,10 @@ export async function dbtAIStream(
       }
     }
 
-    return cleanResponse(fullText);
+    const cleaned = cleanResponse(fullText);
+    // Deliver cleaned full response in one shot (avoids leaking thinking blocks live)
+    onChunk(cleaned);
+    return cleaned;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
       throw new Error('AI response timed out. Please try again.');
