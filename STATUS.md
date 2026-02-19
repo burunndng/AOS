@@ -1,4 +1,21 @@
 
+## 2026-02-19 — Sacred Geometry Icon Compliance (Tier 1)
+
+### Modified
+- `components/tabs/AqalTab.tsx` — replaced `Sparkles` (Lucide) with `AscensionFlameIcon`
+- `components/tabs/JournalTab.tsx` — replaced `Sparkles` (Lucide) with `TransformativeArcIcon` (both Start buttons)
+- `components/tabs/StackTab.tsx` — replaced `Sparkles` (Lucide) with `AlgorithmIcon` (Generate Practice button) and `VoidBloomIcon` (empty state)
+- `components/tabs/PrintReportTab.tsx` — replaced `Sparkles` (Lucide) with `NoosphereNodeIcon` (Key Indicators label)
+- `components/visualizations/SacredGeometryIcons/index.ts` — exported 9 previously unregistered icons (DBTCoachMandala, DBTDistressTolerance, DBTEmotionRegulation, DBTInterpersonal, DBTMindfulness, Abrahadabra, ApophaticFrame, Nigredo, PsychopompLantern)
+- `components/visualizations/SacredGeometryIcons/AbrahadabraIcon.tsx` — converted from raw SVG to proper React/TSX component
+
+### Result
+- No more `lucide-react` Sparkles usage in tab files
+- All 9 orphaned icon files now exported from the library
+- Build passes ✓
+
+---
+
 ## 2026-02-18 — Browse Practices: Dynamic Facilitation + New Practices
 
 ### Added
