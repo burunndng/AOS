@@ -1,0 +1,5 @@
+{"t":0,"agent":"ac4cea4","agent_type":"deep-executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ac4cea4","agent_type":"deep-executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ac4cea4","agent_type":"deep-executor","event":"agent_stop","success":true,"duration_ms":42929}
+{"t":0,"agent":"a2bbcb3","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a2f6822","agent_type":"unknown","event":"agent_stop","success":true}
