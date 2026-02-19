@@ -3,8 +3,8 @@ import { X } from 'lucide-react';
 import { Practice, CustomPractice, ModuleKey } from '../types.ts';
 import ModalLoadingFallback from './shared/LoadingFallback.tsx';
 import TabLoadingFallback from './shared/LoadingFallback.tsx';
-import FlabbergasterPortal from './shared/FlabbergasterPortal.tsx';
-import GeometricResonanceGame from './shared/GeometricResonanceGame.tsx';
+import FlabbergasterPortal from './modals/FlabbergasterPortal.tsx';
+import GeometricResonanceGame from './modals/GeometricResonanceGame.tsx';
 import VideoMinigame from './shared/VideoMinigame.tsx';
 import ShadowSessionViewer from './shared/ShadowSessionViewer.tsx';
 

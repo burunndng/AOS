@@ -9,9 +9,9 @@ import {
   BrainCircuit,
   Lightbulb,
   CheckCircle,
-  Clock,
-  Sparkles
+  Clock
 } from 'lucide-react';
+import { TransformativeArcIcon } from '../visualizations/SacredGeometryIcons';
 import { IntegratedInsight, ActiveTab } from '../../types.ts';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
 
@@ -410,7 +410,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                                 className="ml-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
                                 style={{ boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)' }}
                               >
-                                <Sparkles size={14} /> Start
+                                <TransformativeArcIcon size={14} /> Start
                               </button>
                             </div>
                           ))}
@@ -439,7 +439,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                                 className="ml-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
                                 style={{ boxShadow: '0 4px 12px rgba(34, 197, 94, 0.3)' }}
                               >
-                                <Sparkles size={14} /> Start
+                                <TransformativeArcIcon size={14} /> Start
                               </button>
                             </div>
                           ))}
