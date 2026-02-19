@@ -80,8 +80,8 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         async (payload) => {
           if (!isMounted.current) return;
           const newPost = payload.new as ForumPost;
-          // Refetch thread to get post with author info attached
-          const updated = await getThread(threadId, 100);
+          // Refetch thread to get post with author info attached (skip view count — internal refetch)
+          const updated = await getThread(threadId, 100, true);
           if (updated && isMounted.current) {
             setThread(updated);
           } else {
@@ -123,7 +123,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         author: {
           id: user?.id || currentUserId || '',
           display_name: user?.displayName || null,
-          avatar_url: null,
+          avatar_url: user?.avatarUrl || null,
         },
       };
       setThread({
@@ -137,8 +137,8 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setTimeout(async () => {
         const responded = await forumAIService.autoRespondToThread(threadId);
         if (responded && isMounted.current) {
-          // Refresh thread to show AI response
-          const updated = await getThread(threadId, 100);
+          // Refresh thread to show AI response (skip view count — internal refetch)
+          const updated = await getThread(threadId, 100, true);
           if (updated) {
             setThread(updated);
           }
