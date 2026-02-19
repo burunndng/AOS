@@ -218,7 +218,15 @@ Your task:
 4. Decide shouldDeepen: true if there is more to explore; false if essential quality has been reached or closure is natural.
 5. Write a one-line layerSummary (max 80 chars) capturing this round's discovery.
 
-Respond ONLY with valid JSON matching the schema. No commentary outside JSON.`;
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "reflection": "2-4 sentence contemplative reflection mirroring the essence of what is present",
+  "nextPrompt": "A single open inquiry question to deepen contact. One sentence maximum.",
+  "layerType": "defense",
+  "layerSummary": "One-line summary of what was discovered this round (max 80 chars)",
+  "shouldDeepen": true
+}
+Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or closure is natural.`;
 
   const fallback: InquiryReflection = {
     reflection:
