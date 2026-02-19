@@ -661,30 +661,31 @@ export interface CustomPracticeRequest {
 
 export interface ForumThread {
   id: string;
-  userId: string;
-  userName: string;
-  userAvatarUrl?: string;
+  user_id: string;
   title: string;
-  description: string;
-  category: 'Mind' | 'Body' | 'Spirit' | 'Shadow' | 'Uncategorized';
-  createdAt: Date;
-  updatedAt: Date;
-  postCount: number;
-  lastPostedAt?: Date;
-  lastPostedBy?: string;
+  description?: string;
+  category: string;
+  created_at: string;
+  updated_at?: string;
+  reply_count: number;
+  view_count: number;
+  is_pinned?: boolean;
+  author?: ForumAuthor;
 }
 
 export interface ForumPost {
   id: string;
-  threadId: string;
-  userId: string;
-  userName: string;
-  userAvatarUrl?: string;
+  thread_id: string;
+  user_id: string;
   content: string;
-  createdAt: Date;
-  updatedAt: Date;
-  likes?: number;
-  likedByCurrentUser?: boolean;
+  created_at: string;
+  updated_at?: string;
+  is_edited?: boolean;
+  author?: ForumAuthor;
+}
+
+export interface ForumThreadWithPosts extends ForumThread {
+  posts?: ForumPost[];
 }
 
 export interface UserProfile {
@@ -704,6 +705,8 @@ export interface ForumAuthor {
   created_at?: string;
 }
 
+export type AuthModalMode = 'signin' | 'signup' | 'reset-password';
+
 export interface NavItem {
   id: string;
   label: string;
@@ -714,6 +717,82 @@ export interface NavItem {
 // ============================================================================
 // Wizard Session Types
 // ============================================================================
+
+export interface AttachmentAssessmentSession {
+  id: string;
+  date: string;
+  answers: Record<string, number>;
+  scores: {
+    anxiety: number;
+    avoidance: number;
+  };
+  style: 'secure' | 'anxious' | 'avoidant' | 'fearful';
+  assessedStyle?: 'secure' | 'anxious' | 'avoidant' | 'fearful';
+  description: string;
+  notes?: string;
+  linkedInsightId?: string;
+}
+
+export interface BiasFinderParameters {
+  stakes: 'Low' | 'Medium' | 'High';
+  timePressure: 'Ample' | 'Moderate' | 'Rushed';
+  emotionalState: string;
+  decisionType?: 'hiring' | 'financial' | 'strategic' | 'interpersonal' | 'evaluation' | 'technical' | 'belief' | 'other';
+  context?: string;
+}
+
+export interface BiasHypothesis {
+  biasId: string;
+  biasName: string;
+  confidence?: number;
+  evidence?: string[];
+  userConcurrence?: boolean;
+}
+
+export type BiasFinderPhase =
+  | 'ONBOARDING'
+  | 'PARAMETERS'
+  | 'HYPOTHESIS'
+  | 'INTERROGATION'
+  | 'DIAGNOSTIC'
+  | 'REPORT';
+
+export interface BiasFinderMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  phase: BiasFinderPhase;
+  timestamp: string;
+}
+
+export interface BiasFinderDiagnosticReport {
+  decisionAnalyzed: string;
+  parameters: BiasFinderParameters;
+  biasesInvestigated: {
+    biasId: string;
+    biasName: string;
+    confidence: number;
+    keyFindings: string[];
+    userConcurrence: boolean;
+  }[];
+  recommendations: string[];
+  nextTimeChecklist: string[];
+  generatedAt: string;
+}
+
+export interface BiasFinderSession {
+  id: string;
+  date: string;
+  currentPhase: BiasFinderPhase;
+  targetDecision: string;
+  parameters?: BiasFinderParameters;
+  hypotheses: BiasHypothesis[];
+  currentHypothesisIndex: number;
+  messages: BiasFinderMessage[];
+  diagnosticReport?: BiasFinderDiagnosticReport;
+  completedAt?: string;
+  linkedInsightId?: string;
+}
 
 export interface BaseWizardSession {
   id: string;
