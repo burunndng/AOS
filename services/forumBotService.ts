@@ -115,8 +115,8 @@ function loadDailyState(): BotDailyState {
       const state: BotDailyState = JSON.parse(raw);
       if (state.date === getTodayString()) return state;
     }
-  } catch {
-    // ignore parse errors
+  } catch (err) {
+    console.warn('[ForumBot] Failed to parse daily state from localStorage:', err);
   }
   return { date: getTodayString(), postsToday: 0 };
 }
@@ -124,8 +124,8 @@ function loadDailyState(): BotDailyState {
 function saveDailyState(state: BotDailyState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore storage errors
+  } catch (err) {
+    console.warn('[ForumBot] Failed to save daily state to localStorage:', err);
   }
 }
 
@@ -174,8 +174,8 @@ function parseJsonResponse<T>(response: string): T | null {
   try {
     const match = response.match(/\{[\s\S]*\}/);
     if (match) return JSON.parse(match[0]) as T;
-  } catch {
-    // ignore
+  } catch (err) {
+    console.warn('[ForumBot] Failed to parse JSON from AI response:', err);
   }
   return null;
 }

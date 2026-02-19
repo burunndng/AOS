@@ -3,7 +3,7 @@ import React, { lazy, Suspense } from 'react';
 // Wizard components
 const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Moved to lazy load
 const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
-const IFSWizard = lazy(() => import('./wizards/IFSWizard.refactored.tsx'));
+const IFSWizard = lazy(() => import('./wizards/IFSWizard'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
 const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
 const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx'));
@@ -19,7 +19,7 @@ const ConsciousnessGraph = lazy(() => import('./visualizations/ConsciousnessGrap
 const SOTADashboard = lazy(() => import('./shared/SOTADashboard.tsx'));
 const RoleAlignmentWizard = lazy(() => import('./wizards/RoleAlignmentWizard.tsx'));
 const EightZonesWizard = lazy(() => import('./wizards/EightZonesWizard.tsx'));
-const AdaptiveCycleWizard = lazy(() => import('./wizards/AdaptiveCycleWizard.refactored.tsx'));
+const AdaptiveCycleWizard = lazy(() => import('./wizards/AdaptiveCycleWizard'));
 const BigMindProcessWizard = lazy(() => import('./wizards/BigMindProcessWizard.tsx'));
 const MemoryReconsolidationWizard = lazy(() => import('./wizards/MemoryReconsolidationWizard.tsx'));
 const ShadowJournalingWizard = lazy(() => import('./wizards/ShadowJournalingWizard.tsx'));
