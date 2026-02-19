@@ -10,6 +10,7 @@ import PhenomenologicalReportInput, {
   PhenomenologicalReport,
 } from '../shared/PhenomenologicalReportInput';
 import { callGrokThenAIJson } from '../../services/aiService';
+import { inquiryReflectionSchema, InquiryReflection } from '../../services/ai/wizardSchemas';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IntegratedInsight } from '../../types';
 import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
@@ -55,31 +56,6 @@ const LAYER_META: Record<
 // ---------------------------------------------------------------------------
 // Zod schemas
 // ---------------------------------------------------------------------------
-const inquiryReflectionSchema = z.object({
-  reflection: z
-    .string()
-    .describe('A 2-4 sentence contemplative reflection on the user response, mirroring essence back.'),
-  nextPrompt: z
-    .string()
-    .describe('A single open, non-leading question to deepen inquiry. One sentence maximum.'),
-  layerType: z
-    .enum(['defense', 'emotion', 'deeper-emotion', 'essential-quality'])
-    .describe('Which phenomenological layer this round surfaced.'),
-  layerSummary: z
-    .string()
-    .describe('One-line summary of what was discovered in this round (max 80 chars).'),
-  shouldDeepen: z
-    .boolean()
-    .describe(
-      'true = more inquiry would be fruitful; false = inquiry has reached essential ground or closure.',
-    ),
-  essentialQuality: z
-    .string()
-    .optional()
-    .describe('The essential quality reached (love, peace, clarity, etc.) — only when layerType is essential-quality.'),
-});
-
-type InquiryReflection = z.infer<typeof inquiryReflectionSchema>;
 
 const insightSchema = z.object({
   mindToolReport: z
