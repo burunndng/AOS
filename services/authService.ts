@@ -392,24 +392,6 @@ export const updateProfile = async (
 };
 
 /**
- * Ensure user_profiles row exists with display_name seeded from auth user_metadata.
- * Fire-and-forget on login so forum author names always resolve.
- */
-export const ensureUserProfile = async (userId: string, userMetadata: Record<string, any>, email?: string): Promise<void> => {
-  try {
-    const displayName = userMetadata?.display_name || email?.split('@')[0] || 'User';
-    await (supabase as any)
-      .from('user_profiles')
-      .upsert(
-        { id: userId, preferences: { display_name: displayName } },
-        { onConflict: 'id', ignoreDuplicates: false }
-      );
-  } catch {
-    // Non-critical — silently ignore
-  }
-};
-
-/**
  * Get the current user's profile from user_profiles table
  *
  * @returns UserProfile or null if not found

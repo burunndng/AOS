@@ -104,15 +104,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(authUser);
 
-      // Seed user_profiles.preferences.display_name so forum author names resolve
-      if (authUser) {
-        authService.ensureUserProfile(
-          authUser.id,
-          { display_name: authUser.displayName },
-          authUser.email
-        );
-      }
-
       // Fetch fresh session when user changes
       if (authUser) {
         authService.getSession().then((freshSession) => {
