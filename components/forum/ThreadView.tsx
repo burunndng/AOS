@@ -8,6 +8,7 @@ import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
 import { getCurrentUser, supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
+import { useAuth } from '../../contexts/AuthContext';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
 import PostCard from './PostCard';
 import { formatTimeAgo } from '../../utils/formatters';
@@ -18,6 +19,7 @@ interface ThreadViewProps {
 }
 
 export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
+  const { user } = useAuth();
   const [thread, setThread] = useState<ForumThreadWithPosts | null>(null);
   const [loading, setLoading] = useState(true);
   const [replyContent, setReplyContent] = useState('');
@@ -75,19 +77,26 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           table: 'forum_posts',
           filter: `thread_id=eq.${threadId}`,
         },
-        (payload) => {
+        async (payload) => {
           if (!isMounted.current) return;
           const newPost = payload.new as ForumPost;
-          setThread((prev) => {
-            if (!prev) return prev;
-            const alreadyPresent = prev.posts?.some((p) => p.id === newPost.id);
-            if (alreadyPresent) return prev;
-            return {
-              ...prev,
-              posts: [...(prev.posts || []), newPost],
-              reply_count: prev.reply_count + 1,
-            };
-          });
+          // Refetch thread to get post with author info attached
+          const updated = await getThread(threadId, 100);
+          if (updated && isMounted.current) {
+            setThread(updated);
+          } else {
+            // Fallback: append without author (shows as "User" until next load)
+            setThread((prev) => {
+              if (!prev) return prev;
+              const alreadyPresent = prev.posts?.some((p) => p.id === newPost.id);
+              if (alreadyPresent) return prev;
+              return {
+                ...prev,
+                posts: [...(prev.posts || []), newPost],
+                reply_count: prev.reply_count + 1,
+              };
+            });
+          }
         }
       )
       .subscribe();
@@ -109,9 +118,17 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     });
 
     if (newPost && thread) {
+      const postWithAuthor: ForumPost = {
+        ...newPost,
+        author: {
+          id: user?.id || currentUserId || '',
+          display_name: user?.displayName || null,
+          avatar_url: null,
+        },
+      };
       setThread({
         ...thread,
-        posts: [...(thread.posts || []), newPost],
+        posts: [...(thread.posts || []), postWithAuthor],
         reply_count: thread.reply_count + 1,
       });
       setReplyContent('');
