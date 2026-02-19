@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
 import {
   Zap, Loader, Copy, Download,
-  Sparkles, ArrowRight, Check, X, Shield, Cpu, Terminal
+  ArrowRight, Check, X, Shield, Cpu, Terminal
 } from 'lucide-react';
 import ApophaticFrameIcon from '../visualizations/SacredGeometryIcons/ApophaticFrameIcon';
+import { NoosphereNodeIcon } from '../visualizations/SacredGeometryIcons';
 import StyledIconBox from '../shared/StyledIconBox';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
@@ -262,7 +263,7 @@ export default function PrintReportTab() {
                   <div className="lg:col-span-1 space-y-6">
                     <div className="p-4 rounded-xl border border-white/5 bg-white/[0.02] space-y-4">
                       <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                        <Sparkles className="w-3 h-3" /> Key Indicators
+                        <NoosphereNodeIcon className="w-3 h-3" /> Key Indicators
                       </h4>
                       <div className="space-y-3">
                         <div className="space-y-1">
