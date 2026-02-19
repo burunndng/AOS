@@ -19,6 +19,9 @@ export const PRIMARY_MODELS = {
   /** GPT OSS 120B Exacto - Used in bias detection */
   GPT_OSS_120B_EXACTO: 'openai/gpt-oss-120b:exacto',
 
+  /** GPT OSS 120B Nitro - Used in Integral Practice Designer (fast) */
+  GPT_OSS_120B_NITRO: 'openai/gpt-oss-120b:nitro',
+
   /** DeepSeek V3.2 - Used in DBT Coach */
   DEEPSEEK_V3_2: 'deepseek-v3.2@preset/32exp',
 } as const;
