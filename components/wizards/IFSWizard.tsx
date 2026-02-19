@@ -101,9 +101,6 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; co
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
-  // Early return BEFORE hooks to satisfy Rules of Hooks
-  if (!isOpen) return null;
-
   // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
@@ -113,7 +110,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [userInput, setUserInput] = useState(''); // Text input for messages
   const [isSending, setIsSending] = useState(false); // Sending message state
-  // FIX: Added useState for error state
   const [error, setError] = useState<string | null>(null);
   const [ragSyncing, setRagSyncing] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
@@ -123,6 +119,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  // Early return AFTER all hooks (React Rules of Hooks compliance)
+  if (!isOpen) return null;
 
   const handleSaveAndClose = async (finalSession: IFSSession) => {
     setIsSaving(true);
