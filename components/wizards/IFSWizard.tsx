@@ -117,6 +117,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
   const [hasStartedSession, setHasStartedSession] = useState(!!draft); // Show intro unless loading draft
   const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
+  const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -249,6 +250,23 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   }, [session?.transcript]);
+
+  // Auto-close wizard after RAG sync completes
+  useEffect(() => {
+    if (isClosing && !ragSyncing) {
+      // RAG sync finished, schedule auto-close with brief delay for notification
+      const timer = setTimeout(() => onClose(null), 1500);
+      return () => clearTimeout(timer);
+    }
+
+    // Timeout after 10s if RAG takes too long
+    if (isClosing && ragSyncing) {
+      const timeoutTimer = setTimeout(() => {
+        onClose(null);
+      }, 10000);
+      return () => clearTimeout(timeoutTimer);
+    }
+  }, [isClosing, ragSyncing, onClose]);
 
   const detectAndProgressPhase = (botText: string, currentPhase: WizardPhase): WizardPhase => {
     const lowerText = botText.toLowerCase();
@@ -414,6 +432,12 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   const handleCloseAndSave = async (finalSession: IFSSession) => {
     await handleSaveAndClose(finalSession);
+  };
+
+  const handleFinish = async () => {
+    if (!session) return;
+    setIsClosing(true);
+    await handleSaveAndClose(session);
   };
 
   const getPartInfo = async () => {
@@ -621,7 +645,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             placeholder="Type..."
             className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-base resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
             rows={2}
-            disabled={isSending || isSaving}
+            disabled={isSending || isSaving || isClosing}
           />
           <button
             onClick={sendMessage}
@@ -721,8 +745,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
           <button
             onClick={() => handleClose(session)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Close"
+            disabled={isClosing}
           >
             <X size={24} />
           </button>
@@ -803,6 +828,15 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         </main>
 
         <footer className="relative p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0">
+          {isClosing && (
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
+              <div className="bg-green-800 border border-green-600 rounded-lg shadow-lg p-3 text-center">
+                <p className="text-sm text-green-100">
+                  {ragSyncing ? 'Session saved! Storing insights...' : 'Session saved and synced ✓'}
+                </p>
+              </div>
+            </div>
+          )}
           {phaseSuggestion && (
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
               <div className="bg-purple-800 border border-purple-600 rounded-lg shadow-lg p-3 text-center">
@@ -838,18 +872,18 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               </div>
             </div>
           )}
-          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving}>
+          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving || isClosing}>
             Save Draft & Exit
           </button>
           <div className="flex gap-3">
             {currentPhase === 'CLOSING' && !summaryData && (
-              <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving}>
+              <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || isClosing}>
                 <Sparkles size={16} /> Generate Summary
               </button>
             )}
             {currentPhase === 'CLOSING' && (
-              <button onClick={() => session && handleCloseAndSave(session)} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData)}>
-                <Save size={16} /> {isSaving ? 'Generating Insights...' : 'FINISH'}
+              <button onClick={() => session && handleFinish()} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData) || isClosing}>
+                <Save size={16} /> {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'FINISH'}
               </button>
             )}
           </div>
