@@ -77,5 +77,7 @@ export {
   analyzeNarrative,
   synthesizeIntegration,
   probeUltimateConcern,
-  analyzeUltimateConcern
+  analyzeUltimateConcern,
+  getCoherenceAuditResponse,
+  analyzeCoherenceAudit
 } from './aiService.original';

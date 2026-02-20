@@ -46,6 +46,7 @@ const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInq
 const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
+const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -523,6 +524,18 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 isOpen={true}
                 onClose={() => navigateBack()}
                 userId={userId}
+              />
+            );
+          case 'coherence-audit':
+            return (
+              <CoherenceAuditWizard
+                onClose={() => navigateBack()}
+                onSave={handlers.handleSaveCoherenceAuditSession}
+                draft={drafts.draftCoherenceAudit}
+                setDraft={drafts.setDraftCoherenceAudit}
+                userId={userId}
+                insightContext={insightContext}
+                markInsightAsAddressed={markInsightAsAddressed}
               />
             );
           default:
