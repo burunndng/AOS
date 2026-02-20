@@ -47,6 +47,7 @@ export function useWizardSessions(
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
   const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
   const [draftPsychedelicJourney, setDraftPsychedelicJourney] = useLocalStorage<Partial<coreTypes.PsychedelicJourneySession> | null>('draftPsychedelicJourney', null);
+  const [draftCoherenceAudit, setDraftCoherenceAudit] = useLocalStorage<coreTypes.CoherenceAuditSession | null>('draftCoherenceAudit', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -1207,6 +1208,40 @@ ${session.analysis.closing}
     integratedInsights
   ]);
 
+  const handleSaveCoherenceAuditSession = useCallback(async (session: coreTypes.CoherenceAuditSession) => {
+    setDraftCoherenceAudit(null);
+    navigateBack();
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'Coherence Audit',
+        content: session,
+        created_at: session.date
+      });
+    }
+
+    const report = `# Coherence Audit\n## Espoused Values\n${session.espousedValues.map(v => `- ${v}`).join('\n')}\n## Operative Values\n${session.behavioralFindings.map(f => `- ${f}`).join('\n')}${session.coherenceAnalysis ? `\n## Analysis\n${session.coherenceAnalysis.loyaltyReframe}` : ''}`;
+    const summary = `Values coherence audit: ${session.espousedValues.length} values explored`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Coherence Audit',
+        sessionId: session.id,
+        sessionName: 'Coherence Audit Session',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Coherence Audit] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDraftCoherenceAudit, setIntegratedInsights]);
+
   // Helper function to build markdown report
   function buildPsychedelicJourneyReport(session: coreTypes.PsychedelicJourneySession): string {
     return `
@@ -1278,7 +1313,7 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
       setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
       draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief,
-      draftPsychedelicJourney, setDraftPsychedelicJourney
+      draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -1325,7 +1360,8 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
       handleSaveContextAIRootCause,
       handleSaveDecisionSession,
       handleSaveExaminingCoreBelief,
-      handleSavePsychedelicJourneySession
+      handleSavePsychedelicJourneySession,
+      handleSaveCoherenceAuditSession
     }
   };
 }
