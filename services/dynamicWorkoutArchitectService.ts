@@ -314,7 +314,11 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
         );
 
         const response = await Promise.race([apiPromise, timeoutPromise]);
-        return response.choices[0]?.message?.content || '';
+        // response is the data object from the proxy, not raw response
+        if (typeof response === 'string') {
+          return response;
+        }
+        return response?.choices?.[0]?.message?.content || response?.content || '';
       } catch (error) {
         if (error instanceof Error && error.message.includes('timed out')) {
           throw error;
