@@ -49,7 +49,8 @@ interface InsightGenerationInput {
     | 'Meditation Finder'
     | 'Decision Wizard'
     | 'Psychedelic Journey'
-    | 'States Training';
+    | 'States Training'
+    | 'Coherence Audit';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
