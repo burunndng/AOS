@@ -1,0 +1,148 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = `
+<div
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-2 sm:p-4 animate-fade-in"
+>
+  <div
+    class="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[95vh] sm:max-h-[90vh]"
+  >
+    <header
+      class="p-3 sm:p-4 border-b border-neutral-700 flex-shrink-0"
+    >
+      <div
+        class="flex justify-between items-center mb-2 sm:mb-3"
+      >
+        <h2
+          class="text-base sm:text-2xl font-bold font-mono tracking-tight text-neutral-300"
+        >
+          Subject-Object Explorer
+        </h2>
+        <span
+          class="text-xs sm:text-sm text-slate-400 font-mono"
+        >
+          Step 
+          1
+           of 
+          10
+        </span>
+      </div>
+      <div
+        class="w-full bg-neutral-700 h-0.5 sm:h-1 rounded-full overflow-hidden"
+      >
+        <div
+          class="bg-neutral-500 h-full transition-all duration-300"
+          style="width: 10%;"
+        />
+      </div>
+    </header>
+    <main
+      class="p-3 sm:p-6 flex-grow overflow-y-auto"
+    >
+      <div
+        class="flex flex-col md:flex-row gap-4 sm:gap-6"
+      >
+        <div
+          class="flex-1 space-y-3 sm:space-y-4"
+        >
+          <h3
+            class="text-base sm:text-lg font-semibold font-mono text-slate-100"
+          >
+            Welcome to Subject-Object Explorer
+          </h3>
+          <p
+            class="text-xs sm:text-sm text-slate-400 mt-3"
+          >
+            In Kegan's developmental framework, being "subject to" something means you're so embedded in it that you can't see it — it's the water you swim in. Making something "object" means you can step back and observe it.
+          </p>
+          <div
+            class="mt-4 p-3 sm:p-4 bg-neutral-900/60 border border-neutral-700 rounded-md space-y-3"
+          >
+            <div
+              class="text-xs sm:text-sm"
+            >
+              <p
+                class="text-red-300 font-semibold mb-1"
+              >
+                Subject to: "I AM my need for approval"
+              </p>
+              <p
+                class="text-slate-400 text-xs"
+              >
+                → You can't see it, it runs you
+              </p>
+            </div>
+            <div
+              class="text-xs sm:text-sm"
+            >
+              <p
+                class="text-green-300 font-semibold mb-1"
+              >
+                Object: "I HAVE a pattern of seeking approval"
+              </p>
+              <p
+                class="text-slate-400 text-xs"
+              >
+                → You can observe it and choose differently
+              </p>
+            </div>
+          </div>
+          <button
+            class="mt-4 text-xs sm:text-sm text-amber-400 hover:text-amber-300 underline"
+          >
+            Skip intro
+          </button>
+        </div>
+        <aside
+          class="w-full md:w-56 bg-neutral-900/50 p-3 sm:p-4 rounded-lg border border-neutral-700 max-h-48 md:max-h-[60vh] overflow-y-auto"
+        >
+          <h4
+            class="font-mono text-slate-400 mb-2 sm:mb-3 text-xs sm:text-sm"
+          >
+            Session Context
+          </h4>
+        </aside>
+      </div>
+    </main>
+    <footer
+      class="p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0"
+    >
+      <button
+        class="text-sm text-slate-400 hover:text-white transition"
+      >
+        Save Draft & Close
+      </button>
+      <div
+        class="flex gap-4"
+      >
+        <button
+          class="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target"
+        >
+          Next
+           
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-arrow-right"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 12h14"
+            />
+            <path
+              d="m12 5 7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+`;
