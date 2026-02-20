@@ -352,6 +352,21 @@ export default function MindToolsTab({
         />
       </section>
 
+      {/* Values & Authenticity */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+          <div className="text-amber-400">{React.createElement(getIconComponent('AlignedLotus') || 'div', { size: 20 })}</div>
+          <h2>Values & Authenticity</h2>
+        </div>
+        <ToolCard
+          icon={React.createElement(getIconComponent('MirrorReflection') || 'div', { size: 20 })}
+          title="Coherence Audit"
+          description="Stress-test espoused vs operative values using your behavioral history. Reframe gaps as misaligned loyalty."
+          color="blue"
+          onStart={() => setActiveWizard('coherence-audit')}
+        />
+      </section>
+
       {/* Modals */}
       {showAttachmentWizard && (
         <AttachmentAssessmentWizard
