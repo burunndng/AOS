@@ -2873,3 +2873,133 @@ ${probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
   }
 }
 
+// ============================================================================
+// Coherence Audit Wizard AI Functions
+// ============================================================================
+
+export async function getCoherenceAuditResponse(
+  conversationContext: string,
+  userMessage: string,
+  espousedValues: string[],
+  behavioralFindings: string[]
+): Promise<{ message: string; extractedValue?: string; shouldOfferAnalysis: boolean }> {
+  const schema = z.object({
+    message: z.string(),
+    extractedValue: z.string().optional(),
+    shouldOfferAnalysis: z.boolean(),
+  });
+
+  const prompt = `You are a compassionate, non-judgmental mirror for values coherence work. Your role is NOT to shame the user, but to help them see the gap between espoused values and operative values through curious reflection.
+
+KEY FRAMING: "You are not hypocritical. You are loyal. The question is whether what you're loyal to still deserves it."
+
+User's stated values so far:
+${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
+
+Behavioral evidence from their session history:
+${behavioralFindings.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+Conversation so far:
+${conversationContext}
+
+User's latest message: "${userMessage}"
+
+Respond with curiosity and ILP second-tier reframing. If you notice a gap between stated values and behavioral evidence, gently invite exploration without accusation. Extract any new value the user mentions.
+
+After 5+ turns of conversation, set shouldOfferAnalysis to true to invite the analysis phase.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{ "message": "Your response here", "extractedValue": "if found, or omit", "shouldOfferAnalysis": false }`;
+
+  try {
+    return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+  } catch (error) {
+    console.error('[CoherenceAudit] getCoherenceAuditResponse error:', error);
+    return {
+      message: 'Tell me more about that value.',
+      shouldOfferAnalysis: false,
+    };
+  }
+}
+
+export async function analyzeCoherenceAudit(
+  espousedValues: string[],
+  behavioralFindings: string[],
+  conversation: { role: string; text: string }[]
+): Promise<{
+  espousedVsOperativeGaps: { value: string; evidence: string; gap: string }[];
+  loyaltyReframe: string;
+  shadowWork: string;
+  recommendations: string[];
+}> {
+  const schema = z.object({
+    espousedVsOperativeGaps: z.array(
+      z.object({
+        value: z.string(),
+        evidence: z.string(),
+        gap: z.string(),
+      })
+    ),
+    loyaltyReframe: z.string(),
+    shadowWork: z.string(),
+    recommendations: z.array(z.string()),
+  });
+
+  const conversationSummary = conversation
+    .slice(-10)
+    .map((m) => `${m.role === 'user' ? 'User' : 'Bot'}: ${m.text}`)
+    .join('\n\n');
+
+  const prompt = `You are an integral life practice guide analyzing the gap between espoused values and operative values.
+
+User's stated values:
+${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
+
+Evidence of operative values (from their actual session history):
+${behavioralFindings.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+Conversation excerpt:
+${conversationSummary}
+
+Analyze the coherence audit through an ILP lens:
+
+1. **Espoused vs Operative Gaps**: For each stated value, identify if there's a gap between what they say and what they do. What are they actually loyal to?
+
+2. **Loyalty Reframe**: Frame the gap not as hypocrisy but as misaligned loyalty. What values are they actually living that might compete with their espoused values? This is shadow work.
+
+3. **Shadow Work**: What disowned parts of themselves does the gap reveal? What needs are being met by the operative values?
+
+4. **Recommendations**: Suggest 2-3 practices or inquiry questions for resolving the coherence gap.
+
+Use second-tier integral language. Be compassionate but honest.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "espousedVsOperativeGaps": [
+    { "value": "espoused value", "evidence": "behavioral evidence showing operative value", "gap": "description of gap" }
+  ],
+  "loyaltyReframe": "Reframe of what they're loyal to",
+  "shadowWork": "What shadow work this reveals",
+  "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
+}`;
+
+  try {
+    return await callGrokThenAIJson('AnalyzeCoherenceAudit', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+  } catch (error) {
+    console.error('[CoherenceAudit] analyzeCoherenceAudit error:', error);
+    return {
+      espousedVsOperativeGaps: [
+        {
+          value: 'integration',
+          evidence: 'Session history shows varied practice engagement',
+          gap: 'There may be a gap between wanting integrated development and selective focus',
+        },
+      ],
+      loyaltyReframe:
+        'You are loyal to growth on your own terms, which is a valid value — the question is whether this aligns with your espoused commitment to integral practice.',
+      shadowWork: 'What part of yourself resists full commitment? What fear or need does partial engagement protect?',
+      recommendations: ['Shadow journaling on resistance patterns', 'IFS dialogue with the part that sabotages commitment', 'Polarity mapping: freedom vs structure'],
+    };
+  }
+}
+

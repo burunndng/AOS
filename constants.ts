@@ -49,6 +49,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Interoception',
     'Ultimate Concern',
     'Practice Designer',
+    'Coherence Audit',
   ] as const,
 
   /**
@@ -1318,6 +1319,36 @@ export const practices: PracticesData = {
           '═══ INTEGRATE ═══',
           'Build your life around this concern.',
           'Let it inform your practices, relationships, work, and ethics.'
+        ]
+      },
+      {
+        id: 'coherence-audit',
+        wizardKey: 'coherence-audit',
+        name: 'Coherence Audit',
+        description: 'Stress-test espoused vs operative values using your own behavioral history.',
+        why: 'Gap between stated and enacted values is a primary source of psychological suffering and developmental stagnation. Most people are not hypocritical—they\'re loyal to things they didn\'t consciously choose.',
+        evidence: 'Argyris & Schön (1974) theory-in-use vs espoused theory. Integral Stage Theory — 2nd tier values integration.',
+        timePerWeek: 0.5,
+        roi: 'VERY HIGH',
+        difficulty: 'High',
+        affectsSystem: ['values-integration', 'self-awareness', 'shadow', 'authenticity'],
+        how: [
+          '═══ ARTICULATE ═══',
+          'Name your most important values.',
+          'What matters most to you?',
+          '',
+          '═══ MIRROR ═══',
+          'Review what your actual session history shows.',
+          'Where do you invest time? What wizards/practices do you actually do?',
+          '',
+          '═══ EXPLORE ═══',
+          'Identify gaps between espoused and operative values.',
+          'Are you loyal to something you didn\'t consciously choose?',
+          '',
+          '═══ REFRAME ═══',
+          'This is not hypocrisy—it\'s misaligned loyalty.',
+          'Shadow work: what needs are being met by operative values?',
+          'What would it mean to realign?'
         ]
       },
     ],

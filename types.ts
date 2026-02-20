@@ -382,6 +382,7 @@ export interface IntegratedInsight {
   | 'Interoception'
   | 'Ultimate Concern'
   | 'Practice Designer'
+  | 'Coherence Audit'
   | string; // Added string for flexibility
   mindToolSessionId: string;
   mindToolName: string;
@@ -899,6 +900,29 @@ export interface DBTCoachSession extends BaseWizardSession {
   scenario: string;
   skillApplication?: string;
   committedAction?: string;
+}
+
+export interface CoherenceAuditMessage {
+  role: 'user' | 'bot';
+  text: string;
+  timestamp: string;
+}
+
+export interface CoherenceAuditSession extends BaseWizardSession {
+  wizardType: 'Coherence Audit';
+  id: string;
+  date: string;
+  conversation: CoherenceAuditMessage[];
+  espousedValues: string[];
+  behavioralFindings: string[];
+  loyaltyObjects: string[];
+  coherenceAnalysis?: {
+    espousedVsOperativeGaps: { value: string; evidence: string; gap: string }[];
+    loyaltyReframe: string;
+    shadowWork: string;
+    recommendations: string[];
+  };
+  linkedInsightId?: string;
 }
 
 // ============================================================================
