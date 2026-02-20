@@ -1,3 +1,28 @@
+## 2026-02-20 — PracticeChatbot: AI Text Chatbot Implementation
+
+### Modified
+- `components/shared/PracticeChatbot.tsx` — **Complete rewrite**: replaced "Voice Session Unavailable" stub with fully functional AI text chatbot using Grok 4.1 Fast. Features:
+  - Dynamic system prompt from `practice.aiPrompt` or constructed from practice fields (`name`, `why`, `how`)
+  - Personalization block appending attachment style + anxiety/avoidance scores to system prompt
+  - Full chat interface: user/assistant message bubbles, auto-scroll, loading spinner, error handling
+  - Session tracking: "End Session" button collects transcript and calls `onComplete(sessionNotes)`
+  - `/api/openrouter-proxy` integration with temperature 0.7 for warm conversational guidance
+  - Responsive modal layout with green active indicator
+
+### Pattern Alignment
+- Follows `TestResultsChat.tsx` exactly for API calls and state management
+- React hook ordering: all `useState`/`useRef`/`useEffect` before early returns ✓
+- Props unchanged: BrowseTab.tsx caller (lines 366-402) needs NO modifications
+- Practices with `aiPrompt` (Physiological Sigh, Coherent Breathing, Somatic Awareness, etc.) get custom guidance
+- Practices without `aiPrompt` fall back to generic prompt built from practice fundamentals
+
+### Result
+- Build passes ✓
+- No TypeScript errors ✓
+- Component bundle: 10.99 kB (minified), 2.83 kB (gzip)
+- Ready for production testing
+
+---
 
 ## 2026-02-19 — Tiers 2d/3b/6: Pattern Evolution, Forum Realtime, Cleanup
 
