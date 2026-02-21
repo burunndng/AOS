@@ -175,10 +175,28 @@ export interface AXISConversationMessage {
 }
 
 export interface AXISSynthesisBrief {
-  mainInsight: string;
-  unresolvedThreads: string[];
-  followUpQuestions: string[];
-  growthEdge: string;
+  userPatterns: {
+    coreDynamic: string;
+    typicalDefenses: string;
+    blindSpots: string;
+    triggers: string;
+  };
+  sessionFindings: {
+    presentingToRoot: string;
+    keyInsight: string;
+    shift: string;
+    successCriteriaMet: string;
+  };
+  analystNotes: {
+    effective: string;
+    avoid: string;
+  };
+  openThreads: string[];
+  nextSession: {
+    entryPoint: string;
+    hypothesisToTest: string;
+  };
+  cumulativeContext: string;
   generatedAt: string;
 }
 
