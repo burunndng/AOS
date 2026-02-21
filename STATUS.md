@@ -1,3 +1,38 @@
+## 2026-02-21 — CoherenceAuditWizard Fixes + Body Wizards Restored + Values Icons
+
+### Fixed
+- `components/wizards/CoherenceAuditWizard.tsx` — Fixed 4 PR #829 review issues:
+  - State staleness in `handleSend`: Removed manual draft reconstruction, added useEffect auto-save
+  - Removed redundant `localStorage.removeItem()` call (parent handles cleanup)
+  - Header background: `bg-neutral-800/50` → `bg-stone-950/50` (Alchemical Void theme)
+  - Prompt JSON template: Concrete example `"Integrity"` instead of placeholder `"if found, or omit"`
+- `services/aiService.original.ts` — Updated JSON example in COHERENCE_AUDIT_PROMPT
+
+### Restored
+- `types.ts` — Added 14 missing body wizard type definitions (were in types.ts.orig but not exported):
+  - YinPracticeGoal, TimeWindow, InjuryRestriction, YangConstraints
+  - YinPreferences, WorkoutRoutine, MealPlan, SynergyNote
+  - YinPracticeDetail, DayPlan, HistoricalComplianceSummary, PlanSynthesisMetadata
+  - IntegralBodyPlan, PersonalizationSummary, IntegralBodyArchitectSession
+  - **Result:** IntegralBodyArchitectWizard ✓ and DynamicWorkoutArchitectWizard ✓ now compile
+
+### Added
+- `components/visualizations/SacredGeometryIcons/CelticContinuumIcon.tsx` — Trinity Continuum icon
+  - Symbolism: Mind/Body/Spirit triadic union, eternal intertwining, cosmic continuum
+  - Geometry: Three intersecting circles (radius 4), bounding ring (radius 8), hidden triangle
+  - Use case: Values & Authenticity section (Mind Tools), Coherence Audit Wizard header
+- `components/visualizations/SacredGeometryIcons/DharmaLotusIcon.tsx` — Dharma Lotus icon
+  - Symbolism: Blossoming consciousness through righteous action, Noble Eightfold Path
+  - Geometry: 8-fold octagonal symmetry, Dharmachakra with lotus petals, Bindu center
+  - Use case: Coherence Audit Wizard analysis phase, values integration UI
+- Exported both icons from `components/visualizations/SacredGeometryIcons/index.ts`
+
+### Build
+- ✓ TypeScript: All types resolved, wizards compile
+- ✓ Build: 826.12 KB main bundle (214.04 KB gzip) in 13.98s
+
+---
+
 ## 2026-02-20 — PracticeChatbot: AI Text Chatbot Implementation
 
 ### Modified

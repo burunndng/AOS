@@ -110,3 +110,7 @@ export { default as AbrahadabraIcon } from './AbrahadabraIcon';
 export { default as ApophaticFrameIcon } from './ApophaticFrameIcon';
 export { default as NigredoIcon } from './NigredoIcon';
 export { default as PsychopompLanternIcon } from './PsychopompLanternIcon';
+
+// SET 17: Values & Coherence Icons (Integrity, Authenticity, Dharma)
+export { default as CelticContinuumIcon } from './CelticContinuumIcon';
+export { default as DharmaLotusIcon } from './DharmaLotusIcon';

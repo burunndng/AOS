@@ -606,6 +606,193 @@ export interface JhanaProgressionStep {
 }
 
 // ============================================================================
+// Body Architect & Workout Types
+// ============================================================================
+
+export type YinPracticeGoal = 'reduce-stress' | 'increase-focus' | 'wind-down' | 'increase-energy' | 'balance';
+
+export interface TimeWindow {
+  dayOfWeek: string;
+  startHour: number;
+  endHour: number;
+}
+
+export interface InjuryRestriction {
+  bodyPart: string;
+  severity: 'mild' | 'moderate' | 'severe';
+  restrictions: string[]; // e.g., "no overhead pressing", "avoid running"
+  affectedMovements?: string[]; // e.g., ['squatting', 'overhead pressing', 'running']
+  painLevel?: number; // 1-10 scale
+  medicalClearance?: boolean; // Has doctor cleared for exercise?
+  notes?: string;
+}
+
+export interface YangConstraints {
+  // Core Biometrics (PHASE 1 - Essential)
+  bodyweight?: number; // in kg
+  height?: number; // in cm
+  age?: number; // years
+  sex?: 'male' | 'female' | 'other';
+  activityLevel?: 'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete';
+
+  // Training Background (PHASE 1)
+  strengthTrainingExperience?: 'never' | 'beginner' | 'intermediate' | 'advanced';
+  primaryGoal?: 'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health';
+
+  // Session Constraints (PHASE 1)
+  maxWorkoutDuration?: number; // minutes per session
+  sleepHours?: number; // target hours per night
+  equipment: string[];
+  unavailableDays: string[];
+  preferredWorkoutTimes?: ('morning' | 'afternoon' | 'evening')[];
+
+  // Advanced Constraints (Existing)
+  availableTimeWindows?: TimeWindow[]; // Optional: specific availability windows
+  injuryRestrictions?: InjuryRestriction[]; // Optional: injury/pain restrictions
+  nutritionFocus?: string;
+  additionalConstraints?: string;
+
+  // Body Composition (Optional)
+  targetBodyComposition?: {
+    currentBodyFat?: number; // percentage
+    targetBodyFat?: number; // percentage
+    targetWeight?: number; // kg
+  };
+
+  // Enhanced Nutrition (PHASE 2)
+  nutritionDetails?: {
+    targetCalories?: number; // kcal/day (if known by user)
+    proteinGramsPerKg?: number; // e.g., 1.6-2.2 for muscle gain
+    dietaryRestrictions?: string[]; // ['gluten-free', 'dairy-free', 'vegetarian', 'vegan']
+    mealsPerDay?: number; // 2, 3, 4, 5+
+    cookingSkill?: 'minimal' | 'basic' | 'intermediate' | 'advanced';
+  };
+}
+
+export interface YinPreferences {
+  goal: YinPracticeGoal;
+  experienceLevel: 'Beginner' | 'Intermediate';
+  intentions?: string[];
+  additionalNotes?: string;
+}
+
+export interface WorkoutRoutine {
+  name: string;
+  exercises: {
+    name: string;
+    sets: number;
+    reps: string;
+    notes?: string;
+  }[];
+  duration: number; // minutes
+  notes?: string;
+}
+
+export interface MealPlan {
+  breakfast: { description: string; protein: number; };
+  lunch: { description: string; protein: number; };
+  dinner: { description: string; protein: number; };
+  snacks?: { description: string; protein: number; };
+  totalProtein: number;
+  totalCalories?: number;
+  notes?: string;
+}
+
+export interface SynergyNote {
+  type: 'pairing-benefit' | 'conflict-warning' | 'timing-optimization' | 'constraint-note';
+  message: string;
+  relatedItems?: string[]; // Names of practices or activities this relates to
+}
+
+export interface YinPracticeDetail {
+  name: string;
+  practiceType: string; // e.g., "Coherent Breathing", "Qigong"
+  duration: number; // minutes
+  timeOfDay: string; // e.g., "Morning", "30min before bedtime"
+  intention: string;
+  instructions: string[];
+  synergyNotes?: SynergyNote[]; // Why this practice works well in this plan
+  schedulingConfidence?: number; // 0-100: How confident LLM is about this placement
+}
+
+export interface DayPlan {
+  dayName: string; // e.g., "Monday"
+  summary: string; // e.g., "Workout A | Morning Qigong | Meal Plan"
+  workout?: WorkoutRoutine;
+  yinPractices: YinPracticeDetail[];
+  nutrition: MealPlan;
+  sleepHygiene: string[];
+  notes?: string;
+  synergyMetadata?: {
+    yangYinBalance: string; // e.g., "High intensity workout balanced with calming evening practice"
+    restSpacingNotes?: string; // Notes about rest/recovery spacing
+    constraintResolution?: string; // How conflicts were resolved
+  };
+}
+
+export interface HistoricalComplianceSummary {
+  totalPlansAnalyzed: number;
+  averageWorkoutCompliance: number;
+  averageYinCompliance: number;
+  commonBlockers: string[];
+  bestPerformingDayPatterns: string[];
+  recommendedAdjustments: string[];
+}
+
+export interface PlanSynthesisMetadata {
+  llmConfidenceScore: number; // 0-100: Overall confidence in the plan
+  constraintConflicts: {
+    type: string; // e.g., "injury-restriction", "unavailable-window", "rest-spacing"
+    description: string;
+    resolution: string; // How it was resolved
+  }[];
+  synergyScoring: {
+    yangYinPairingScore: number; // 0-100: How well Yang/Yin are balanced
+    restSpacingScore: number; // 0-100: How well rest is spaced
+    overallIntegrationScore: number; // 0-100: Overall integration quality
+  };
+  fallbackOptions?: string[]; // Alternative scheduling if conflicts arise
+}
+
+export interface IntegralBodyPlan {
+  id: string;
+  date: string;
+  weekStartDate: string; // ISO date string for the Monday of the plan
+  goalStatement: string;
+  yangConstraints: YangConstraints;
+  yinPreferences: YinPreferences;
+  weekSummary: string;
+  dailyTargets: {
+    proteinGrams: number;
+    sleepHours: number;
+    workoutDays: number;
+    yinPracticeMinutes: number;
+  };
+  days: DayPlan[];
+  shoppingList?: string[];
+  synthesisMetadata?: PlanSynthesisMetadata;
+  historicalContext?: HistoricalComplianceSummary;
+}
+
+export interface PersonalizationSummary {
+  userId: string;
+  bodyweight?: number;
+  goals?: string[];
+  equipment?: string[];
+  availableDays?: string[];
+  injuryRestrictions?: InjuryRestriction[];
+}
+
+export interface IntegralBodyArchitectSession {
+  id: string;
+  date: string;
+  goalStatement?: string;
+  yangConstraints?: YangConstraints;
+  yinPreferences?: YinPreferences;
+  generatedPlan?: IntegralBodyPlan;
+}
+
+// ============================================================================
 // Recommendation Types
 // ============================================================================
 
