@@ -71,7 +71,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setContextData(contextInfo);
 
     if (activityType === 'ai-conversation') {
-      setCurrentStep('bridge');
+      setCurrentStep('mode-picker');
     } else {
       setCurrentStep('waiting');
     }
