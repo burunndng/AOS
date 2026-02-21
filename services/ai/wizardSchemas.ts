@@ -209,7 +209,7 @@ export const wizardInsightSchema = z.object({
 
 export const axisSynthesisSchema = z.object({
   mainInsight: z.string().max(600),
-  unresolvedThreads: z.array(z.string()).max(5),
+  unresolvedThreads: z.array(z.string()).max(4),
   followUpQuestions: z.array(z.string()).max(3),
   growthEdge: z.string().max(400),
 });
