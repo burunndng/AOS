@@ -136,7 +136,7 @@ export default function AXISPreparation({
 
       setMessages([...updatedMessages, assistantMessage]);
     } catch (err) {
-      console.error('[AXISPreparation] Error:', err);
+      console.error('[AXISPreparation] Error sending message:', err);
       const fallback: AXISConversationMessage = {
         role: 'assistant',
         content: 'What feels most important to you right now as you enter this session?',
