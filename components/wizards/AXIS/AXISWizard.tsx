@@ -3,13 +3,13 @@
  * State machine managing the full session lifecycle
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData } from '../../../types';
+import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
-import { createAXISInsight } from '../../../services/AXISService';
+import { createAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
 import AXISBridge from './views/AXISBridge';
@@ -18,9 +18,12 @@ import AXISReflectionView from './views/AXISReflection';
 import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
+import AXISPreparation from './views/AXISPreparation';
+import AXISLiveSession from './views/AXISLiveSession';
+import AXISSynthesis from './views/AXISSynthesis';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'waiting' | 'reflection' | 'closure' | 'history';
+type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
   userId: string;
@@ -33,6 +36,10 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
   const [dismissedRPL, setDismissedRPL] = useState<any>(null);
   const [contextData, setContextData] = useState<any>(null);
+  const [refinedIntention, setRefinedIntention] = useState('');
+  const [preparationHistory, setPreparationHistory] = useState<AXISConversationMessage[]>([]);
+  const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
+  const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
@@ -44,6 +51,13 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   } = useAXISSessions();
 
   const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
+
+  // Load previous synthesis on mount
+  useEffect(() => {
+    if (authUserId) {
+      loadPreviousSynthesis(authUserId).then(setPreviousSynthesis).catch(console.error);
+    }
+  }, [authUserId]);
 
   // Transition Handlers
   const handleStartFraming = () => {
@@ -95,6 +109,32 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentSession(null);
   };
 
+  const handleStartNative = () => {
+    setCurrentStep('preparation');
+  };
+
+  const handlePreparationComplete = (intention: string, history: AXISConversationMessage[]) => {
+    setRefinedIntention(intention);
+    setPreparationHistory(history);
+    setCurrentStep('live-session');
+  };
+
+  const handleSessionEnd = (history: AXISConversationMessage[]) => {
+    setConversationHistory(history);
+    setCurrentStep('synthesis');
+  };
+
+  const handleSynthesisComplete = (brief: AXISSynthesisBrief) => {
+    if (currentSession) {
+      updateSessionStatus(currentSession.id, 'closed');
+    }
+    setCurrentStep('dashboard');
+    setCurrentSession(null);
+    setRefinedIntention('');
+    setPreparationHistory([]);
+    setConversationHistory([]);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4 md:p-6" style={{ height: '100dvh' }}>
       <div className="bg-slate-900 border-x border-slate-800 sm:border w-full max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
@@ -137,7 +177,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               hasAnchor={hasAnchor}
               sessionCount={sessions?.length || 0}
               openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
+              previousSynthesis={previousSynthesis}
               onStartFraming={handleStartFraming}
+              onStartNative={handleStartNative}
               onViewHistory={() => setCurrentStep('history')}
               onCreateAnchor={createAnchor}
               onEditAnchor={saveAnchor}
@@ -157,6 +199,36 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               onComplete={handleBridgeComplete}
               onBack={() => setCurrentStep('framing')}
               contextData={contextData}
+            />
+          )}
+
+          {currentStep === 'preparation' && currentSession && anchor && (
+            <AXISPreparation
+              anchor={anchor}
+              activityType={currentSession.activityType}
+              previousSynthesis={previousSynthesis}
+              onComplete={handlePreparationComplete}
+              onBack={() => setCurrentStep('dashboard')}
+            />
+          )}
+
+          {currentStep === 'live-session' && currentSession && anchor && (
+            <AXISLiveSession
+              anchor={anchor}
+              intention={refinedIntention}
+              previousSynthesis={previousSynthesis}
+              onSessionEnd={handleSessionEnd}
+              onBack={() => setCurrentStep('preparation')}
+            />
+          )}
+
+          {currentStep === 'synthesis' && currentSession && anchor && (
+            <AXISSynthesis
+              session={{ ...currentSession, preparationHistory, mode: 'native' }}
+              anchor={anchor}
+              conversationHistory={conversationHistory}
+              userId={authUserId || userId}
+              onComplete={handleSynthesisComplete}
             />
           )}
 

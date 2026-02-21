@@ -1,0 +1,240 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Send, Loader, ArrowLeft } from 'lucide-react';
+import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types.ts';
+
+interface AXISPreparationProps {
+  anchor: AXISAnchor;
+  activityType: string;
+  previousSynthesis: AXISSynthesisBrief | null;
+  onComplete: (intention: string, preparationHistory: AXISConversationMessage[]) => void;
+  onBack: () => void;
+}
+
+const buildSystemPrompt = (
+  anchor: AXISAnchor,
+  activityType: string,
+  previousSynthesis: AXISSynthesisBrief | null
+): string => {
+  let prompt = `You are AXIS — a Socratic preparation guide helping users clarify their intention before a ${activityType} session. Keep responses under 80 words. Ask ONE precise question at a time. Do not lecture or give advice — only ask questions that help the user discover their own clarity.
+
+ANCHOR (user's core values and commitments):
+${anchor.content}`;
+
+  if (previousSynthesis) {
+    prompt += `
+
+PREVIOUS SESSION CONTEXT:
+- Growth edge from last session: ${previousSynthesis.growthEdge}
+- Open threads: ${previousSynthesis.unresolvedThreads.join('; ')}
+
+Consider whether these threads are relevant to what the user brings today.`;
+  }
+
+  prompt += `
+
+Guide the user toward a clear, specific intention for this session. Once they have articulated it, acknowledge it briefly and ask if they feel ready.`;
+
+  return prompt;
+};
+
+const getInitialMessage = (
+  activityType: string,
+  previousSynthesis: AXISSynthesisBrief | null
+): string => {
+  if (previousSynthesis) {
+    return `Welcome back. Last time we touched on: "${previousSynthesis.growthEdge}". Is that thread still alive for you today, or is something else calling for attention before your ${activityType}?`;
+  }
+  return `Before we begin your ${activityType}, let's take a moment to get clear. What's on your mind as you approach this?`;
+};
+
+export default function AXISPreparation({
+  anchor,
+  activityType,
+  previousSynthesis,
+  onComplete,
+  onBack,
+}: AXISPreparationProps) {
+  const [messages, setMessages] = useState<AXISConversationMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [intention, setIntention] = useState('');
+  const [userResponseCount, setUserResponseCount] = useState(0);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Initialize with AI greeting
+  useEffect(() => {
+    const initial: AXISConversationMessage = {
+      role: 'assistant',
+      content: getInitialMessage(activityType, previousSynthesis),
+      timestamp: new Date().toISOString(),
+    };
+    setMessages([initial]);
+  }, []);
+
+  // Auto-scroll to bottom on new messages
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading]);
+
+  const sendMessage = async (userMessage: string) => {
+    if (!userMessage.trim() || isLoading) return;
+
+    const newUserMessage: AXISConversationMessage = {
+      role: 'user',
+      content: userMessage,
+      timestamp: new Date().toISOString(),
+    };
+    const updatedMessages = [...messages, newUserMessage];
+    setMessages(updatedMessages);
+    setInput('');
+    setIsLoading(true);
+
+    // Capture intention from first user response
+    if (userResponseCount === 0) {
+      setIntention(userMessage);
+    }
+    setUserResponseCount(prev => prev + 1);
+
+    try {
+      const response = await fetch('/api/openrouter-proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'x-ai/grok-4.1-fast',
+          messages: [
+            {
+              role: 'system',
+              content: buildSystemPrompt(anchor, activityType, previousSynthesis),
+            },
+            ...updatedMessages.map(msg => ({
+              role: msg.role,
+              content: msg.content,
+            })),
+          ],
+          temperature: 0.7,
+          max_tokens: 300,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData?.error?.message || `API error: ${response.status} ${response.statusText}`
+        );
+      }
+
+      const data = await response.json();
+      const assistantContent = data.choices?.[0]?.message?.content;
+
+      if (!assistantContent) throw new Error('Empty response from API');
+
+      const assistantMessage: AXISConversationMessage = {
+        role: 'assistant',
+        content: assistantContent,
+        timestamp: new Date().toISOString(),
+      };
+
+      setMessages([...updatedMessages, assistantMessage]);
+    } catch (err) {
+      console.error('[AXISPreparation] Error:', err);
+      const fallback: AXISConversationMessage = {
+        role: 'assistant',
+        content: 'What feels most important to you right now as you enter this session?',
+        timestamp: new Date().toISOString(),
+      };
+      setMessages([...updatedMessages, fallback]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
+
+  const handleReady = () => {
+    onComplete(intention || input || 'Present and open', messages);
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-slate-950 text-slate-100">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-800">
+        <button
+          onClick={onBack}
+          className="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition"
+          aria-label="Go back"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <div>
+          <h2 className="text-sm font-semibold text-slate-100">Preparation</h2>
+          <p className="text-xs text-slate-400 capitalize">{activityType}</p>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+        {messages.map((msg, idx) => (
+          <div
+            key={idx}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div
+              className={`max-w-xs sm:max-w-md px-4 py-2 rounded-lg text-sm leading-relaxed ${
+                msg.role === 'user'
+                  ? 'bg-teal-700/40 text-slate-100 border border-teal-600/30'
+                  : 'bg-slate-800/60 text-slate-200 border border-slate-700/40'
+              }`}
+            >
+              {msg.content}
+            </div>
+          </div>
+        ))}
+
+        {isLoading && (
+          <div className="flex justify-start">
+            <div className="bg-slate-800/60 border border-slate-700/40 rounded-lg px-4 py-2 flex items-center gap-2">
+              <Loader className="w-3 h-3 animate-spin text-slate-400" />
+              <span className="text-xs text-slate-400">…</span>
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input & Actions */}
+      <div className="border-t border-slate-800 bg-slate-950 px-4 py-3 space-y-2">
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <input
+            type="text"
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Type your response…"
+            disabled={isLoading}
+            className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={isLoading || !input.trim()}
+            className="px-3 py-2 bg-teal-700 hover:bg-teal-600 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label="Send message"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+
+        {userResponseCount >= 2 && (
+          <button
+            onClick={handleReady}
+            className="w-full px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg transition text-sm font-medium"
+          >
+            I'm Ready →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
