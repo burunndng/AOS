@@ -18,12 +18,13 @@ import AXISReflectionView from './views/AXISReflection';
 import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
+import AXISModePicker from './views/AXISModePicker';
 import AXISPreparation from './views/AXISPreparation';
 import AXISLiveSession from './views/AXISLiveSession';
 import AXISSynthesis from './views/AXISSynthesis';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
+type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
   userId: string;
@@ -205,6 +206,19 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               onComplete={handleBridgeComplete}
               onBack={() => setCurrentStep('framing')}
               contextData={contextData}
+            />
+          )}
+
+          {currentStep === 'mode-picker' && anchor && (
+            <AXISModePicker
+              previousSynthesis={previousSynthesis}
+              onStartNative={handleStartNative}
+              onStartBridge={() => {
+                const session = createSession('ai-conversation', 'AXIS Bridge', '', 'ai-conversation');
+                setCurrentSession(session);
+                setCurrentStep('framing');
+              }}
+              onBack={() => setCurrentStep('dashboard')}
             />
           )}
 
