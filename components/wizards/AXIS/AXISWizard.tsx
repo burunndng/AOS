@@ -18,12 +18,13 @@ import AXISReflectionView from './views/AXISReflection';
 import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
+import AXISModePicker from './views/AXISModePicker';
 import AXISPreparation from './views/AXISPreparation';
 import AXISLiveSession from './views/AXISLiveSession';
 import AXISSynthesis from './views/AXISSynthesis';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
+type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
 
 interface AXISWizardProps {
   userId: string;
@@ -37,6 +38,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [dismissedRPL, setDismissedRPL] = useState<any>(null);
   const [contextData, setContextData] = useState<any>(null);
   const [refinedIntention, setRefinedIntention] = useState('');
+  const [selectedModel, setSelectedModel] = useState('x-ai/grok-4.1-fast');
   const [preparationHistory, setPreparationHistory] = useState<AXISConversationMessage[]>([]);
   const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
@@ -47,6 +49,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     sessions = [],
     createSession,
     updateSessionStatus,
+    updateRefinedIntention,
     linkInsight
   } = useAXISSessions();
 
@@ -70,7 +73,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setContextData(contextInfo);
 
     if (activityType === 'ai-conversation') {
-      setCurrentStep('bridge');
+      setCurrentStep('mode-picker');
     } else {
       setCurrentStep('waiting');
     }
@@ -110,12 +113,18 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleStartNative = () => {
+    // Session already created during Framing — just transition
     setCurrentStep('preparation');
   };
 
-  const handlePreparationComplete = (intention: string, history: AXISConversationMessage[]) => {
+  const handlePreparationComplete = (intention: string, history: AXISConversationMessage[], model: string) => {
     setRefinedIntention(intention);
+    setSelectedModel(model);
     setPreparationHistory(history);
+    if (currentSession) {
+      updateRefinedIntention(currentSession.id, intention);
+      setCurrentSession({ ...currentSession, refinedIntention: intention });
+    }
     setCurrentStep('live-session');
   };
 
@@ -131,6 +140,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('dashboard');
     setCurrentSession(null);
     setRefinedIntention('');
+    setSelectedModel('x-ai/grok-4.1-fast');
     setPreparationHistory([]);
     setConversationHistory([]);
   };
@@ -202,13 +212,23 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             />
           )}
 
+          {currentStep === 'mode-picker' && anchor && (
+            <AXISModePicker
+              previousSynthesis={previousSynthesis}
+              onStartNative={handleStartNative}
+              onStartBridge={() => setCurrentStep('bridge')}
+              onBack={() => setCurrentStep('dashboard')}
+            />
+          )}
+
           {currentStep === 'preparation' && currentSession && anchor && (
             <AXISPreparation
               anchor={anchor}
               activityType={currentSession.activityType}
+              framingIntention={currentSession.intention}
               previousSynthesis={previousSynthesis}
               onComplete={handlePreparationComplete}
-              onBack={() => setCurrentStep('dashboard')}
+              onBack={() => setCurrentStep('mode-picker')}
             />
           )}
 
@@ -216,6 +236,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISLiveSession
               anchor={anchor}
               intention={refinedIntention}
+              model={selectedModel}
               previousSynthesis={previousSynthesis}
               onSessionEnd={handleSessionEnd}
               onBack={() => setCurrentStep('preparation')}
