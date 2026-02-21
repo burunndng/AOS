@@ -355,7 +355,7 @@ export default function MindToolsTab({
       {/* Values & Authenticity */}
       <section className="space-y-6">
         <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
-          <div className="text-amber-400">{React.createElement(getIconComponent('AlignedLotus') || 'div', { size: 20 })}</div>
+          <div className="text-amber-400">{React.createElement(getIconComponent('CelticContinuum') || 'div', { size: 20 })}</div>
           <h2>Values & Authenticity</h2>
         </div>
         <ToolCard

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CoherenceAuditSession, CoherenceAuditMessage, IntegratedInsight } from '../../types.ts';
 import { X, Send, ChevronDown, ChevronUp } from 'lucide-react';
-import VesicaSacraIcon from '../../components/visualizations/SacredGeometryIcons/VesicaSacraIcon';
+import { CelticContinuumIcon, DharmaLotusIcon } from '../../components/visualizations/SacredGeometryIcons';
 import * as aiService from '../../services/aiService.ts';
 import { supabase } from '../../services/supabaseClient.ts';
 
@@ -60,6 +60,13 @@ export default function CoherenceAuditWizard({
   useEffect(() => {
     if (draft) setSession(draft);
   }, [draft]);
+
+  // Auto-save draft whenever session changes
+  useEffect(() => {
+    if (setDraft) {
+      setDraft(session);
+    }
+  }, [session, setDraft]);
 
   useEffect(() => {
     if (session.espousedValues.length >= 2 && !session.behavioralFindings.length && userId) {
@@ -165,22 +172,6 @@ export default function CoherenceAuditWizard({
           espousedValues: [...prev.espousedValues, response.extractedValue!],
         }));
       }
-
-      // Auto-save draft
-      if (setDraft) {
-        const updatedSession = {
-          ...session,
-          conversation: [
-            ...session.conversation,
-            { role: 'user', text: userMessage, timestamp: new Date().toISOString() },
-            { role: 'bot', text: response.message, timestamp: new Date().toISOString() },
-          ],
-          espousedValues: response.extractedValue
-            ? [...session.espousedValues, response.extractedValue]
-            : session.espousedValues,
-        };
-        setDraft(updatedSession);
-      }
     } catch (error) {
       console.error('[CoherenceAudit] handleSend error:', error);
       addMessage('bot', 'I encountered an error. Please try again.');
@@ -226,9 +217,6 @@ export default function CoherenceAuditWizard({
   };
 
   const handleFinish = () => {
-    if (userId) {
-      localStorage.removeItem(`aura-coherence-audit-draft-${userId}`);
-    }
     if (session.linkedInsightId && markInsightAsAddressed) {
       markInsightAsAddressed(session.linkedInsightId, 'Coherence Audit', session.id);
     }
@@ -242,10 +230,10 @@ export default function CoherenceAuditWizard({
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
       <div className="bg-stone-950 rounded-xl border border-amber-500/30 w-full max-w-2xl h-[80vh] flex flex-col shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-amber-500/30 bg-neutral-800/50">
+        <div className="flex items-center justify-between p-4 border-b border-amber-500/30 bg-stone-950/50">
           <div>
             <h1 className="text-lg font-semibold font-serif text-slate-100 flex items-center gap-2">
-              <VesicaSacraIcon size={20} color="rgb(217, 119, 6)" />
+              <CelticContinuumIcon size={20} color="rgb(217, 119, 6)" />
               Coherence Audit
             </h1>
             <p className="text-xs text-slate-400 mt-1">
@@ -327,7 +315,10 @@ export default function CoherenceAuditWizard({
         {/* Analysis Results */}
         {isComplete && session.coherenceAnalysis && (
           <div className="px-4 py-3 border-t border-neutral-700 bg-neutral-800/50 space-y-2 max-h-40 overflow-y-auto text-xs text-slate-300">
-            <p className="font-semibold text-slate-200">Coherence Analysis:</p>
+            <div className="flex items-center gap-2 mb-2">
+              <DharmaLotusIcon size={16} color="rgb(217, 119, 6)" />
+              <p className="font-semibold text-slate-200">Coherence Analysis:</p>
+            </div>
             {session.coherenceAnalysis.espousedVsOperativeGaps.map((gap, idx) => (
               <p key={idx}>
                 <span className="text-amber-400">"{gap.value}"</span> ← Evidence: {gap.evidence}
