@@ -405,8 +405,14 @@
   "hotPaths": [
     {
       "path": "types.ts",
+      "accessCount": 16,
+      "lastAccessed": 1771668416365,
+      "type": "directory"
+    },
+    {
+      "path": "services/aiService.original.ts",
       "accessCount": 13,
-      "lastAccessed": 1771626847428,
+      "lastAccessed": 1771668280941,
       "type": "directory"
     },
     {
@@ -416,16 +422,16 @@
       "type": "file"
     },
     {
+      "path": "components/wizards/CoherenceAuditWizard.tsx",
+      "accessCount": 11,
+      "lastAccessed": 1771668286362,
+      "type": "file"
+    },
+    {
       "path": "hooks/useWizardSessions.ts",
       "accessCount": 10,
       "lastAccessed": 1771626785316,
       "type": "file"
-    },
-    {
-      "path": "services/aiService.original.ts",
-      "accessCount": 8,
-      "lastAccessed": 1771626497250,
-      "type": "directory"
     },
     {
       "path": "components/wizards/MeditationWizard.tsx",
@@ -434,9 +440,15 @@
       "type": "file"
     },
     {
-      "path": "components/wizards/CoherenceAuditWizard.tsx",
+      "path": "components/WizardRoutes.tsx",
       "accessCount": 6,
-      "lastAccessed": 1771628527321,
+      "lastAccessed": 1771629943221,
+      "type": "file"
+    },
+    {
+      "path": "services/dynamicWorkoutArchitectService.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771668353358,
       "type": "file"
     },
     {
@@ -452,22 +464,28 @@
       "type": "file"
     },
     {
-      "path": "services/dynamicWorkoutArchitectService.ts",
-      "accessCount": 5,
-      "lastAccessed": 1771626443976,
-      "type": "file"
-    },
-    {
-      "path": "components/WizardRoutes.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1771626565082,
-      "type": "file"
-    },
-    {
       "path": "components/tabs/MindToolsTab.tsx",
       "accessCount": 5,
       "lastAccessed": 1771626662196,
       "type": "file"
+    },
+    {
+      "path": "components/wizards/IntegralBodyArchitectWizard.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771668313487,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/DynamicWorkoutArchitectWizard.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771668313915,
+      "type": "file"
+    },
+    {
+      "path": "services",
+      "accessCount": 5,
+      "lastAccessed": 1771668349483,
+      "type": "directory"
     },
     {
       "path": "",
@@ -479,18 +497,6 @@
       "path": "tests/components/MeditationWizard.smoke.test.tsx",
       "accessCount": 4,
       "lastAccessed": 1771626385492,
-      "type": "file"
-    },
-    {
-      "path": "components/wizards/DynamicWorkoutArchitectWizard.tsx",
-      "accessCount": 4,
-      "lastAccessed": 1771626403275,
-      "type": "file"
-    },
-    {
-      "path": "components/wizards/IntegralBodyArchitectWizard.tsx",
-      "accessCount": 4,
-      "lastAccessed": 1771626403597,
       "type": "file"
     },
     {
@@ -530,15 +536,15 @@
       "type": "file"
     },
     {
+      "path": "services/integralBodyArchitectService.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771668352936,
+      "type": "file"
+    },
+    {
       "path": "components/shared/BioenergeneticsMenu.tsx",
       "accessCount": 2,
       "lastAccessed": 1771626214152,
-      "type": "directory"
-    },
-    {
-      "path": "services",
-      "accessCount": 2,
-      "lastAccessed": 1771626227643,
       "type": "directory"
     },
     {
@@ -554,12 +560,6 @@
       "type": "file"
     },
     {
-      "path": "services/integralBodyArchitectService.ts",
-      "accessCount": 2,
-      "lastAccessed": 1771626434019,
-      "type": "file"
-    },
-    {
       "path": "services/aiService.ts",
       "accessCount": 2,
       "lastAccessed": 1771626513005,
@@ -572,15 +572,27 @@
       "type": "file"
     },
     {
-      "path": "COHERENCE_AUDIT_PLAN.md",
-      "accessCount": 1,
-      "lastAccessed": 1771626147004,
+      "path": "services/ai/wizardSchemas.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771629945528,
       "type": "file"
     },
     {
       "path": "LEARNINGS.md",
+      "accessCount": 2,
+      "lastAccessed": 1771668072127,
+      "type": "file"
+    },
+    {
+      "path": "types.ts.orig",
+      "accessCount": 2,
+      "lastAccessed": 1771668380190,
+      "type": "file"
+    },
+    {
+      "path": "COHERENCE_AUDIT_PLAN.md",
       "accessCount": 1,
-      "lastAccessed": 1771626148272,
+      "lastAccessed": 1771626147004,
       "type": "file"
     },
     {
@@ -605,12 +617,6 @@
       "path": "services/supabaseClient.ts",
       "accessCount": 1,
       "lastAccessed": 1771626211926,
-      "type": "file"
-    },
-    {
-      "path": "services/ai/wizardSchemas.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771626220658,
       "type": "file"
     },
     {
@@ -641,12 +647,6 @@
       "path": "tests/components/DynamicWorkoutArchitectWizard.smoke.test.tsx",
       "accessCount": 1,
       "lastAccessed": 1771626241455,
-      "type": "file"
-    },
-    {
-      "path": "types.ts.orig",
-      "accessCount": 1,
-      "lastAccessed": 1771626253801,
       "type": "file"
     },
     {
