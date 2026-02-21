@@ -2,11 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { AXISSession, AXISAnchor, AXISConversationMessage, AXISSynthesisBrief } from '../../../../types';
 import { generateSynthesisBrief, saveSessionToSupabase } from '../../../../services/AXISService';
 
+const EMPTY_BRIEF: AXISSynthesisBrief = {
+  userPatterns: { coreDynamic: '', typicalDefenses: '', blindSpots: '', triggers: '' },
+  sessionFindings: { presentingToRoot: '', keyInsight: '', shift: 'No', successCriteriaMet: 'Unmet' },
+  analystNotes: { effective: '', avoid: '' },
+  openThreads: [],
+  nextSession: { entryPoint: '', hypothesisToTest: '' },
+  cumulativeContext: '',
+  generatedAt: new Date().toISOString(),
+};
+
 interface AXISSynthesisProps {
   session: AXISSession;
   anchor: AXISAnchor;
   conversationHistory: AXISConversationMessage[];
   userId: string;
+  previousSynthesis?: AXISSynthesisBrief | null;
   onComplete: (brief: AXISSynthesisBrief) => void;
 }
 
@@ -15,6 +26,7 @@ export default function AXISSynthesis({
   anchor,
   conversationHistory,
   userId,
+  previousSynthesis,
   onComplete,
 }: AXISSynthesisProps) {
   const [brief, setBrief] = useState<AXISSynthesisBrief | null>(null);
@@ -35,9 +47,11 @@ export default function AXISSynthesis({
       try {
         const generated = await generateSynthesisBrief(
           conversationHistory,
-          session.intention,
+          session.refinedIntention || session.intention,
           anchor,
-          session.successCriteria
+          session.successCriteria,
+          session.activityType,
+          previousSynthesis,
         );
         if (cancelled) return;
 
@@ -62,7 +76,6 @@ export default function AXISSynthesis({
 
     run();
     return () => { cancelled = true; };
-    // Use stable primitive deps — session/anchor are objects that get recreated each render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.id, anchor.content, conversationHistory, userId, retryCount]);
 
@@ -70,7 +83,7 @@ export default function AXISSynthesis({
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-4">
         <div className="w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-slate-400 text-sm">Generating session synthesis…</p>
+        <p className="text-slate-400 text-sm">Generating session brief…</p>
       </div>
     );
   }
@@ -79,23 +92,17 @@ export default function AXISSynthesis({
     return (
       <div className="flex flex-col items-center gap-6 py-12 px-4">
         <p className="text-slate-300 text-center text-sm">
-          Synthesis generation failed. Your session data is preserved.
+          Brief generation failed. Your session data is preserved.
         </p>
         <div className="flex gap-3">
           <button
             onClick={handleRetry}
             className="px-6 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm transition-colors"
           >
-            Retry Synthesis
+            Retry
           </button>
           <button
-            onClick={() => onComplete({
-              mainInsight: '',
-              unresolvedThreads: [],
-              followUpQuestions: [],
-              growthEdge: '',
-              generatedAt: new Date().toISOString(),
-            })}
+            onClick={() => onComplete({ ...EMPTY_BRIEF, generatedAt: new Date().toISOString() })}
             className="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm transition-colors"
           >
             Skip
@@ -105,55 +112,98 @@ export default function AXISSynthesis({
     );
   }
 
-  return (
-    <div className="flex flex-col gap-6 px-4 py-6 max-w-2xl mx-auto">
-      <h2 className="text-lg font-serif text-purple-300 text-center">Session Synthesis</h2>
+  const sf = brief.sessionFindings;
+  const up = brief.userPatterns;
+  const ns = brief.nextSession;
+  const an = brief.analystNotes;
 
-      {/* Main Insight */}
-      <div className="flex flex-col gap-2">
-        <h3 className="text-xs uppercase tracking-widest text-slate-500">Main Insight</h3>
-        <p className="text-slate-100 text-base sm:text-lg font-semibold leading-snug">
-          {brief.mainInsight}
-        </p>
+  return (
+    <div className="flex flex-col gap-5 px-4 py-6 max-w-2xl mx-auto">
+      <h2 className="text-lg font-serif text-purple-300 text-center">Session Brief</h2>
+
+      {/* Key Insight */}
+      {sf?.keyInsight && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Key Insight</h3>
+          <p className="text-slate-100 text-base font-semibold leading-snug">{sf.keyInsight}</p>
+        </div>
+      )}
+
+      {/* Presenting → Root */}
+      {sf?.presentingToRoot && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Presenting → Root</h3>
+          <p className="text-slate-300 text-sm leading-relaxed">{sf.presentingToRoot}</p>
+        </div>
+      )}
+
+      {/* Shift + Success */}
+      <div className="grid grid-cols-2 gap-3">
+        {sf?.shift && (
+          <div className="bg-slate-800/40 border border-slate-700/40 rounded-lg p-3">
+            <h3 className="text-xs uppercase tracking-widest text-slate-500 mb-1">Shift</h3>
+            <p className="text-slate-300 text-sm">{sf.shift}</p>
+          </div>
+        )}
+        {sf?.successCriteriaMet && (
+          <div className="bg-slate-800/40 border border-slate-700/40 rounded-lg p-3">
+            <h3 className="text-xs uppercase tracking-widest text-slate-500 mb-1">Criteria</h3>
+            <p className="text-slate-300 text-sm">{sf.successCriteriaMet}</p>
+          </div>
+        )}
       </div>
 
       {/* Open Threads */}
-      {brief.unresolvedThreads.length > 0 && (
-        <div className="flex flex-col gap-2">
+      {brief.openThreads?.length > 0 && (
+        <div className="flex flex-col gap-1.5">
           <h3 className="text-xs uppercase tracking-widest text-slate-500">Open Threads</h3>
-          <ul className="flex flex-col gap-1.5 list-disc list-inside">
-            {brief.unresolvedThreads.map((thread, i) => (
-              <li key={i} className="text-slate-300 text-sm">
-                {thread}
-              </li>
+          <ul className="flex flex-col gap-1 list-disc list-inside">
+            {brief.openThreads.map((t, i) => (
+              <li key={i} className="text-slate-300 text-sm">{t}</li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Next Time */}
-      {brief.followUpQuestions.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-xs uppercase tracking-widest text-slate-500">Next Time</h3>
-          <ul className="flex flex-col gap-1.5">
-            {brief.followUpQuestions.map((q, i) => (
-              <li key={i} className="text-slate-400 text-sm italic">
-                {q}
-              </li>
-            ))}
-          </ul>
+      {/* Next Session */}
+      {(ns?.entryPoint || ns?.hypothesisToTest) && (
+        <div className="rounded-lg border border-purple-700/50 bg-purple-950/40 px-4 py-3 flex flex-col gap-2">
+          <h3 className="text-xs uppercase tracking-widest text-purple-400">Next Session</h3>
+          {ns.entryPoint && (
+            <p className="text-purple-200 text-sm italic">"{ns.entryPoint}"</p>
+          )}
+          {ns.hypothesisToTest && (
+            <p className="text-purple-300/70 text-xs">Hypothesis: {ns.hypothesisToTest}</p>
+          )}
         </div>
       )}
 
-      {/* Growth Edge */}
-      {brief.growthEdge && (
-        <div className="rounded-lg border border-purple-700/50 bg-purple-950/40 px-4 py-3">
-          <h3 className="text-xs uppercase tracking-widest text-purple-400 mb-1.5">Growth Edge</h3>
-          <p className="text-purple-200 text-sm">{brief.growthEdge}</p>
+      {/* User Patterns (collapsed summary) */}
+      {up?.coreDynamic && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Core Dynamic</h3>
+          <p className="text-slate-400 text-sm">{up.coreDynamic}</p>
         </div>
       )}
 
-      {/* Complete button */}
+      {/* Analyst Notes */}
+      {(an?.effective || an?.avoid) && (
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          {an.effective && (
+            <div className="bg-emerald-950/30 border border-emerald-800/30 rounded-lg p-2.5">
+              <p className="text-emerald-400 uppercase tracking-wider mb-1">Worked</p>
+              <p className="text-slate-300">{an.effective}</p>
+            </div>
+          )}
+          {an.avoid && (
+            <div className="bg-red-950/30 border border-red-800/30 rounded-lg p-2.5">
+              <p className="text-red-400 uppercase tracking-wider mb-1">Avoid</p>
+              <p className="text-slate-300">{an.avoid}</p>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="pt-2 flex justify-center">
         <button
           onClick={() => onComplete(brief)}

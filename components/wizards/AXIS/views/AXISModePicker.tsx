@@ -47,9 +47,9 @@ export default function AXISModePicker({
         {previousSynthesis && (
           <div className="bg-purple-900/20 border border-purple-800/30 rounded-lg p-3 mt-4">
             <p className="text-xs text-purple-400 uppercase tracking-wider mb-1">Last Session</p>
-            <p className="text-sm text-slate-300 leading-relaxed">{previousSynthesis.mainInsight}</p>
-            {previousSynthesis.unresolvedThreads[0] && (
-              <p className="text-xs text-slate-500 mt-1">Still open: {previousSynthesis.unresolvedThreads[0]}</p>
+            <p className="text-sm text-slate-300 leading-relaxed">{previousSynthesis.sessionFindings?.keyInsight}</p>
+            {previousSynthesis.openThreads?.[0] && (
+              <p className="text-xs text-slate-500 mt-1">Still open: {previousSynthesis.openThreads[0]}</p>
             )}
           </div>
         )}
@@ -61,7 +61,7 @@ export default function AXISModePicker({
           onClick={onBack}
           className="text-xs text-slate-500 hover:text-slate-300"
         >
-          ← Back to activity selection
+          ← Back to framing
         </button>
       </div>
     </div>

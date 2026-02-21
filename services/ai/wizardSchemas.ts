@@ -208,10 +208,28 @@ export const wizardInsightSchema = z.object({
 // ============================================================================
 
 export const axisSynthesisSchema = z.object({
-  mainInsight: z.string().max(600),
-  unresolvedThreads: z.array(z.string()).max(4),
-  followUpQuestions: z.array(z.string()).max(3),
-  growthEdge: z.string().max(400),
+  userPatterns: z.object({
+    coreDynamic: z.string().max(300),
+    typicalDefenses: z.string().max(300),
+    blindSpots: z.string().max(300),
+    triggers: z.string().max(300),
+  }),
+  sessionFindings: z.object({
+    presentingToRoot: z.string().max(400),
+    keyInsight: z.string().max(400),
+    shift: z.string().max(300),
+    successCriteriaMet: z.string().max(200),
+  }),
+  analystNotes: z.object({
+    effective: z.string().max(300),
+    avoid: z.string().max(300),
+  }),
+  openThreads: z.array(z.string()).max(4),
+  nextSession: z.object({
+    entryPoint: z.string().max(300),
+    hypothesisToTest: z.string().max(300),
+  }),
+  cumulativeContext: z.string().max(400),
 });
 export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
 
