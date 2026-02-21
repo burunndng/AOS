@@ -37,7 +37,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
 
     const response = await generateOpenRouterResponse(messages, undefined, {
       model: PRIMARY_MODEL,
-      maxTokens: 3000,
+      maxTokens: 3900,
       temperature: 0.7
     });
 
@@ -62,7 +62,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
 
       const response = await generateOpenRouterResponse(messages, undefined, {
         model: QWEN_FAST_MODEL,
-        maxTokens: 3000,
+        maxTokens: 3900,
         temperature: 0.7
       });
 
@@ -442,6 +442,7 @@ CRITICAL REQUIREMENTS:
 - Respect max workout duration (${yangConstraints.maxWorkoutDuration || 60} minutes)
 - Account for ${yangConstraints.strengthTrainingExperience || 'beginner'} experience level in exercise selection and volume
 - Work around injuries: ${yangConstraints.injuryRestrictions?.map(i => i.bodyPart).join(', ') || 'none'}
+- KEEP RESPONSE CONCISE: Limit your total response to 3800 tokens. Prioritize core content: exercise details, nutrition macros, and sleep hygiene. Use brief, direct language.
 - Return ONLY valid JSON, no markdown or explanations`;
 }
 
