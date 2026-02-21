@@ -2,74 +2,59 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader, ArrowLeft } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types.ts';
 
-const MODELS = [
-  { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
-  { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
-  { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
-] as const;
-
-type ModelId = typeof MODELS[number]['id'];
+const MAX_USER_RESPONSES = 4;
+const PROXY_URL = '/api/openrouter-proxy';
+const DEFAULT_MODEL = 'x-ai/grok-4.1-fast';
 
 interface AXISPreparationProps {
   anchor: AXISAnchor;
   activityType: string;
   framingIntention: string;
   previousSynthesis: AXISSynthesisBrief | null;
-  onComplete: (intention: string, preparationHistory: AXISConversationMessage[], model: string) => void;
+  contextData?: any;
+  onComplete: (intention: string, preparationHistory: AXISConversationMessage[]) => void;
   onBack: () => void;
 }
-
-const ACTIVITY_CONTEXT: Record<string, string> = {
-  'therapy': 'The user is about to enter a therapy or coaching session. Help them identify what they most need to bring to it and what they hope will shift.',
-  'meditation': 'The user is about to meditate. Help them clarify what quality of attention or inquiry they want to bring — not a goal, but an orientation.',
-  'difficult-conversation': 'The user is preparing for a difficult conversation. Help them clarify their deepest intention — beyond just "getting through it" — and what they need to stay grounded.',
-  'journal': 'The user is about to journal. Help them identify what wants to be explored — the question or feeling underneath the surface topic.',
-  'ai-conversation': 'The user is about to have an AI-guided inquiry session. Help them sharpen the specific thread they want to follow.',
-};
 
 const buildSystemPrompt = (
   anchor: AXISAnchor,
   activityType: string,
   framingIntention: string,
+  contextData: any,
   previousSynthesis: AXISSynthesisBrief | null
 ): string => {
-  let prompt = `You are AXIS — a Socratic preparation guide helping users clarify and deepen their intention before a ${activityType} session. Keep responses under 80 words. Ask ONE precise question at a time. Do not lecture or give advice — only ask questions that help the user discover their own clarity.
+  const parts: string[] = [];
 
-User's stated intention: "${framingIntention}"
+  parts.push(
+    `You are the AXIS preparation guide. You already have the user's full intake context below — do NOT re-ask what is already captured. Your job: ask 2–3 targeted, precise questions to surface what the form could not — the emotional texture, the specific fear, the real stakes, or the hidden layer beneath the stated topic. Ask ONE question at a time. Keep each response under 60 words. After ${MAX_USER_RESPONSES} user responses you will hand off to the AXIS session guide, so prioritize ruthlessly.`
+  );
 
-ANCHOR (user's core values and commitments):
-${anchor.content}`;
+  parts.push(`\n--- INTAKE CONTEXT ---`);
+  parts.push(`Topic: ${contextData?.topic || framingIntention}`);
+  if (contextData?.prompt && contextData.prompt !== framingIntention) {
+    parts.push(`User wrote: "${contextData.prompt}"`);
+  }
+  if (contextData?.context) parts.push(`Additional context: ${contextData.context}`);
+  if (contextData?.helpType) parts.push(`What they need: ${contextData.helpType}`);
+  if (contextData?.challengeLevel) parts.push(`Challenge level: ${contextData.challengeLevel}`);
+  if (contextData?.urgency) parts.push(`Urgency: ${contextData.urgency}`);
+  if (contextData?.broaderContext) parts.push(`Broader context: ${contextData.broaderContext}`);
+  if (contextData?.broaderDetails) parts.push(`Details: ${contextData.broaderDetails}`);
 
-  const activityContext = ACTIVITY_CONTEXT[activityType];
-  if (activityContext) {
-    prompt += `\n\n${activityContext}`;
+  parts.push(`\n--- IDENTITY ANCHOR ---\n${anchor.content}`);
+
+  if (contextData?.priorBrief?.trim()) {
+    parts.push(`\n--- PRIOR CONTINUITY BRIEF ---\n${contextData.priorBrief.trim()}`);
+  } else if (previousSynthesis) {
+    const ns = previousSynthesis.nextSession;
+    if (ns?.entryPoint) parts.push(`\n--- PRIOR SESSION ---\nEntry point: ${ns.entryPoint}`);
+    if (ns?.hypothesisToTest) parts.push(`Hypothesis: ${ns.hypothesisToTest}`);
   }
 
-  if (previousSynthesis) {
-    prompt += `
+  parts.push(`\nActivity type: ${activityType}`);
+  parts.push(`\nAsk your first question now — the one thing most likely to sharpen what the session guide needs. Do not explain yourself. Just ask.`);
 
-PREVIOUS SESSION CONTEXT:
-- Growth edge from last session: ${previousSynthesis.growthEdge}
-- Open threads: ${previousSynthesis.unresolvedThreads.join('; ')}
-
-Consider whether these threads are relevant to what the user brings today.`;
-  }
-
-  prompt += `
-
-Guide the user toward a clear, specific intention for this session. Once they have articulated it, acknowledge it briefly and ask if they feel ready.`;
-
-  return prompt;
-};
-
-const getInitialMessage = (
-  activityType: string,
-  previousSynthesis: AXISSynthesisBrief | null
-): string => {
-  if (previousSynthesis) {
-    return `Welcome back. Last time we touched on: "${previousSynthesis.growthEdge}". Is that thread still alive for you today, or is something else calling for attention before your ${activityType}?`;
-  }
-  return `Before we begin your ${activityType}, let's take a moment to get clear. What's on your mind as you approach this?`;
+  return parts.join('\n');
 };
 
 export default function AXISPreparation({
@@ -77,100 +62,149 @@ export default function AXISPreparation({
   activityType,
   framingIntention,
   previousSynthesis,
+  contextData,
   onComplete,
   onBack,
 }: AXISPreparationProps) {
   const [messages, setMessages] = useState<AXISConversationMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [intention, setIntention] = useState('');
   const [userResponseCount, setUserResponseCount] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
+  const [autoTriggered, setAutoTriggered] = useState(false);
+  const [intention, setIntention] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const systemPrompt = buildSystemPrompt(anchor, activityType, framingIntention, contextData, previousSynthesis);
 
-  // Initialize with AI greeting
+  // Fetch opening question from AI on mount
   useEffect(() => {
-    const initial: AXISConversationMessage = {
-      role: 'assistant',
-      content: getInitialMessage(activityType, previousSynthesis),
-      timestamp: new Date().toISOString(),
-    };
-    setMessages([initial]);
+    let cancelled = false;
+    setIsLoading(true);
+    fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: DEFAULT_MODEL,
+        messages: [{ role: 'system', content: systemPrompt }],
+        temperature: 0.6,
+        max_tokens: 120,
+      }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled) return;
+        const content = data.choices?.[0]?.message?.content?.trim() ||
+          `I have your context. Before we begin — what feels most unresolved about "${framingIntention}"?`;
+        setMessages([{ role: 'assistant', content, timestamp: new Date().toISOString() }]);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setMessages([{
+          role: 'assistant',
+          content: `I have your context on "${framingIntention}". Before we begin — what feels most unresolved or unsaid about this?`,
+          timestamp: new Date().toISOString(),
+        }]);
+      })
+      .finally(() => { if (!cancelled) setIsLoading(false); });
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
+  const triggerHandoff = async (currentMessages: AXISConversationMessage[], capturedIntention: string) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: DEFAULT_MODEL,
+          messages: [
+            {
+              role: 'system',
+              content: 'Summarize this preparation conversation into a single clear intention statement (1-2 sentences). Return only the intention statement, no preamble.',
+            },
+            ...currentMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
+          ],
+          temperature: 0.3,
+          max_tokens: 120,
+        }),
+      });
+      const data = await response.json();
+      const summary = data.choices?.[0]?.message?.content?.trim() || capturedIntention || framingIntention;
+      onComplete(summary, currentMessages);
+    } catch {
+      onComplete(capturedIntention || framingIntention, currentMessages);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const sendMessage = async (userMessage: string) => {
     if (!userMessage.trim() || isLoading) return;
 
-    const newUserMessage: AXISConversationMessage = {
+    const newMsg: AXISConversationMessage = {
       role: 'user',
       content: userMessage,
       timestamp: new Date().toISOString(),
     };
-    const updatedMessages = [...messages, newUserMessage];
+    const updatedMessages = [...messages, newMsg];
     setMessages(updatedMessages);
     setInput('');
+    const newCount = userResponseCount + 1;
+    setUserResponseCount(newCount);
+
+    if (newCount === 1) setIntention(userMessage);
+
     setIsLoading(true);
-
-    // Capture intention from first user response
-    if (userResponseCount === 0) {
-      setIntention(userMessage);
-    }
-    setUserResponseCount(prev => prev + 1);
-
     try {
-      const response = await fetch('/api/openrouter-proxy', {
+      const response = await fetch(PROXY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: selectedModel,
+          model: DEFAULT_MODEL,
           messages: [
-            {
-              role: 'system',
-              content: buildSystemPrompt(anchor, activityType, framingIntention, previousSynthesis),
-            },
-            // Sliding window: keep last 10 turns to stay within 4000-token proxy limit
-            ...updatedMessages.slice(-10).map(msg => ({
-              role: msg.role,
-              content: msg.content,
-            })),
+            { role: 'system', content: systemPrompt },
+            ...updatedMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
           ],
-          temperature: 0.7,
-          max_tokens: 300,
+          temperature: 0.6,
+          max_tokens: 150,
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData?.error?.message || `API error: ${response.status} ${response.statusText}`
-        );
-      }
-
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
       const data = await response.json();
-      const assistantContent = data.choices?.[0]?.message?.content;
+      const assistantContent = data.choices?.[0]?.message?.content?.trim();
+      if (!assistantContent) throw new Error('Empty response');
 
-      if (!assistantContent) throw new Error('Empty response from API');
-
-      const assistantMessage: AXISConversationMessage = {
+      const aiMsg: AXISConversationMessage = {
         role: 'assistant',
         content: assistantContent,
         timestamp: new Date().toISOString(),
       };
+      const finalMessages = [...updatedMessages, aiMsg];
+      setMessages(finalMessages);
 
-      setMessages([...updatedMessages, assistantMessage]);
-    } catch (err) {
-      console.error('[AXISPreparation] Error sending message:', err);
+      // Auto-trigger handoff after MAX_USER_RESPONSES
+      if (newCount >= MAX_USER_RESPONSES && !autoTriggered) {
+        setAutoTriggered(true);
+        setTimeout(() => triggerHandoff(finalMessages, userMessage), 1200);
+      }
+    } catch {
       const fallback: AXISConversationMessage = {
         role: 'assistant',
-        content: 'What feels most important to you right now as you enter this session?',
+        content: 'What feels most important to clarify before we begin?',
         timestamp: new Date().toISOString(),
       };
-      setMessages([...updatedMessages, fallback]);
+      const finalMessages = [...updatedMessages, fallback];
+      setMessages(finalMessages);
+
+      if (newCount >= MAX_USER_RESPONSES && !autoTriggered) {
+        setAutoTriggered(true);
+        setTimeout(() => triggerHandoff(finalMessages, userMessage), 1200);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -181,35 +215,12 @@ export default function AXISPreparation({
     sendMessage(input);
   };
 
-  const handleReady = async () => {
-    setIsLoading(true);
-    try {
-      // Summarize the full preparation conversation into a refined intention statement
-      const response = await fetch('/api/openrouter-proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: selectedModel,
-          messages: [
-            {
-              role: 'system',
-              content: 'Summarize this preparation conversation into a single clear intention statement (1-2 sentences). Return only the intention statement, no explanation or preamble.',
-            },
-            ...messages.slice(-10).map(m => ({ role: m.role, content: m.content })),
-          ],
-          temperature: 0.3,
-          max_tokens: 150,
-        }),
-      });
-      const data = await response.json();
-      const summary = data.choices?.[0]?.message?.content?.trim() || intention || framingIntention || 'Present and open';
-      onComplete(summary, messages, selectedModel);
-    } catch {
-      onComplete(intention || framingIntention || 'Present and open', messages, selectedModel);
-    } finally {
-      setIsLoading(false);
-    }
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') sendMessage(input);
   };
+
+  const responsesLeft = MAX_USER_RESPONSES - userResponseCount;
+  const canHandoff = userResponseCount >= 2 && !autoTriggered;
 
   return (
     <div className="flex flex-col h-full bg-slate-950 text-slate-100">
@@ -224,12 +235,11 @@ export default function AXISPreparation({
         </button>
         <div className="flex-1 min-w-0">
           <h2 className="text-sm font-semibold text-slate-100">Preparation</h2>
-          <p className="text-xs text-slate-400 capitalize">{activityType}</p>
+          <p className="text-xs text-slate-400 capitalize">{activityType.replace(/-/g, ' ')}</p>
         </div>
-        {/* Locked model badge — shown after first message */}
         {userResponseCount > 0 && (
           <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5 shrink-0">
-            {MODELS.find(m => m.id === selectedModel)?.label}
+            {responsesLeft > 0 ? `${responsesLeft} left` : 'Transitioning…'}
           </span>
         )}
       </div>
@@ -257,7 +267,9 @@ export default function AXISPreparation({
           <div className="flex justify-start">
             <div className="bg-slate-800/60 border border-slate-700/40 rounded-lg px-4 py-2 flex items-center gap-2">
               <Loader className="w-3 h-3 animate-spin text-slate-400" />
-              <span className="text-xs text-slate-400">…</span>
+              <span className="text-xs text-slate-400">
+                {autoTriggered ? 'Starting session…' : '…'}
+              </span>
             </div>
           </div>
         )}
@@ -265,40 +277,21 @@ export default function AXISPreparation({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input & Actions */}
+      {/* Input */}
       <div className="border-t border-slate-800 bg-slate-950 px-4 py-3 space-y-2">
-        {/* Model selector — visible and changeable before first message only */}
-        {userResponseCount === 0 && (
-          <div className="flex items-center gap-1.5 flex-wrap pb-1">
-            <span className="text-xs text-slate-500 mr-0.5">Model:</span>
-            {MODELS.map(m => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setSelectedModel(m.id)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
-                  selectedModel === m.id
-                    ? 'bg-teal-800/80 border-teal-600/70 text-teal-200'
-                    : 'bg-slate-800/40 border-slate-700 text-slate-500 hover:text-slate-300 hover:border-slate-500'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        )}
         <form onSubmit={handleSubmit} className="flex gap-2">
           <input
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder="Type your response…"
-            disabled={isLoading}
+            disabled={isLoading || autoTriggered}
             className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:opacity-50"
           />
           <button
             type="submit"
-            disabled={isLoading || !input.trim()}
+            disabled={isLoading || !input.trim() || autoTriggered}
             className="px-3 py-2 bg-teal-700 hover:bg-teal-600 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Send message"
           >
@@ -306,9 +299,12 @@ export default function AXISPreparation({
           </button>
         </form>
 
-        {userResponseCount >= 2 && (
+        {canHandoff && (
           <button
-            onClick={handleReady}
+            onClick={() => {
+              setAutoTriggered(true);
+              triggerHandoff(messages, intention);
+            }}
             className="w-full px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg transition text-sm font-medium"
           >
             I'm Ready →
