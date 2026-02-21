@@ -404,21 +404,21 @@
   },
   "hotPaths": [
     {
+      "path": "types.ts",
+      "accessCount": 25,
+      "lastAccessed": 1771672418134,
+      "type": "directory"
+    },
+    {
       "path": "services/integralBodyArchitectService.ts",
       "accessCount": 17,
       "lastAccessed": 1771670813360,
       "type": "file"
     },
     {
-      "path": "types.ts",
-      "accessCount": 16,
-      "lastAccessed": 1771668416365,
-      "type": "directory"
-    },
-    {
       "path": "components/wizards/CoherenceAuditWizard.tsx",
-      "accessCount": 14,
-      "lastAccessed": 1771668709020,
+      "accessCount": 16,
+      "lastAccessed": 1771671833732,
       "type": "file"
     },
     {
@@ -441,8 +441,8 @@
     },
     {
       "path": "hooks/useWizardSessions.ts",
-      "accessCount": 10,
-      "lastAccessed": 1771626785316,
+      "accessCount": 11,
+      "lastAccessed": 1771671868029,
       "type": "file"
     },
     {
@@ -452,15 +452,21 @@
       "type": "file"
     },
     {
+      "path": "components/WizardRoutes.tsx",
+      "accessCount": 8,
+      "lastAccessed": 1771671850611,
+      "type": "file"
+    },
+    {
       "path": "components/wizards/MeditationWizard.tsx",
       "accessCount": 7,
       "lastAccessed": 1771626327652,
       "type": "file"
     },
     {
-      "path": "components/WizardRoutes.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1771629943221,
+      "path": "components/shared/PracticeChatbot.tsx",
+      "accessCount": 7,
+      "lastAccessed": 1771672408579,
       "type": "file"
     },
     {
@@ -468,6 +474,12 @@
       "accessCount": 6,
       "lastAccessed": 1771670477642,
       "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 6,
+      "lastAccessed": 1771672405442,
+      "type": "directory"
     },
     {
       "path": "components/wizards/JhanaTracker.tsx",
@@ -500,10 +512,10 @@
       "type": "directory"
     },
     {
-      "path": "",
-      "accessCount": 4,
-      "lastAccessed": 1771626246308,
-      "type": "directory"
+      "path": "contexts/WizardContext.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771671863979,
+      "type": "file"
     },
     {
       "path": "tests/components/MeditationWizard.smoke.test.tsx",
@@ -518,27 +530,21 @@
       "type": "file"
     },
     {
-      "path": "contexts/WizardContext.tsx",
+      "path": "components/wizards/RelationalPatternChatbot.tsx",
       "accessCount": 4,
-      "lastAccessed": 1771626801950,
+      "lastAccessed": 1771671796101,
       "type": "file"
     },
     {
-      "path": "components/shared/PracticeChatbot.tsx",
+      "path": "services/ai/wizardSchemas.ts",
       "accessCount": 4,
-      "lastAccessed": 1771626884522,
+      "lastAccessed": 1771672280434,
       "type": "file"
     },
     {
       "path": "tests/components/SomaticGeneratorWizard.smoke.test.tsx",
       "accessCount": 3,
       "lastAccessed": 1771626372491,
-      "type": "file"
-    },
-    {
-      "path": "components/wizards/RelationalPatternChatbot.tsx",
-      "accessCount": 3,
-      "lastAccessed": 1771626423558,
       "type": "file"
     },
     {
@@ -584,12 +590,6 @@
       "type": "file"
     },
     {
-      "path": "services/ai/wizardSchemas.ts",
-      "accessCount": 2,
-      "lastAccessed": 1771629945528,
-      "type": "file"
-    },
-    {
       "path": "types.ts.orig",
       "accessCount": 2,
       "lastAccessed": 1771668380190,
@@ -599,6 +599,12 @@
       "path": "services/openRouterService.ts",
       "accessCount": 2,
       "lastAccessed": 1771669699760,
+      "type": "file"
+    },
+    {
+      "path": "App.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771671856042,
       "type": "file"
     },
     {
@@ -665,12 +671,6 @@
       "path": "utils/modelFallback.ts",
       "accessCount": 1,
       "lastAccessed": 1771626418320,
-      "type": "file"
-    },
-    {
-      "path": "App.tsx",
-      "accessCount": 1,
-      "lastAccessed": 1771626626231,
       "type": "file"
     },
     {
