@@ -155,12 +155,30 @@ export interface AXISSession {
   createdAt: string;
   closedAt?: string;
   insightId?: string;  // Links to IntegratedInsight after reflection saved
+  mode?: 'native' | 'bridge';
+  preparationHistory?: AXISConversationMessage[];
+  conversationHistory?: AXISConversationMessage[];
+  synthesisBrief?: AXISSynthesisBrief;
 }
 
 export interface AXISReflection {
   salience: string;      // What stood out
   delta?: string;         // What changed
   residue?: string;       // What remains open
+}
+
+export interface AXISConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+}
+
+export interface AXISSynthesisBrief {
+  mainInsight: string;
+  unresolvedThreads: string[];
+  followUpQuestions: string[];
+  growthEdge: string;
+  generatedAt: string;
 }
 
 /**
