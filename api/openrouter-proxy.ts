@@ -32,6 +32,10 @@ const OpenRouterRequestSchema = z.object({
   temperature: z.number().optional(),
   max_tokens: z.number().optional(),
   response_format: z.object({ type: z.string() }).optional(),
+  provider: z.object({
+    quantizations: z.array(z.string()).optional(),
+    sort: z.string().optional(),
+  }).optional(),
 });
 
 type OpenRouterRequest = z.infer<typeof OpenRouterRequestSchema>;
@@ -96,6 +100,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
       ...(parsed.max_tokens && { max_tokens: parsed.max_tokens }),
       ...(parsed.response_format && { response_format: parsed.response_format }),
+      ...(parsed.provider && { provider: parsed.provider }),
     };
 
     // Call OpenRouter API
