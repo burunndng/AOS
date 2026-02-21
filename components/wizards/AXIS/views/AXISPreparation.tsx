@@ -2,12 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader, ArrowLeft } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types.ts';
 
+const MODELS = [
+  { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
+  { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
+  { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
+] as const;
+
+type ModelId = typeof MODELS[number]['id'];
+
 interface AXISPreparationProps {
   anchor: AXISAnchor;
   activityType: string;
   framingIntention: string;
   previousSynthesis: AXISSynthesisBrief | null;
-  onComplete: (intention: string, preparationHistory: AXISConversationMessage[]) => void;
+  onComplete: (intention: string, preparationHistory: AXISConversationMessage[], model: string) => void;
   onBack: () => void;
 }
 
@@ -64,6 +72,7 @@ export default function AXISPreparation({
   const [isLoading, setIsLoading] = useState(false);
   const [intention, setIntention] = useState('');
   const [userResponseCount, setUserResponseCount] = useState(0);
+  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Initialize with AI greeting
@@ -105,7 +114,7 @@ export default function AXISPreparation({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'x-ai/grok-4.1-fast',
+          model: selectedModel,
           messages: [
             {
               role: 'system',
@@ -167,7 +176,7 @@ export default function AXISPreparation({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'x-ai/grok-4.1-fast',
+          model: selectedModel,
           messages: [
             {
               role: 'system',
@@ -181,9 +190,9 @@ export default function AXISPreparation({
       });
       const data = await response.json();
       const summary = data.choices?.[0]?.message?.content?.trim() || intention || framingIntention || 'Present and open';
-      onComplete(summary, messages);
+      onComplete(summary, messages, selectedModel);
     } catch {
-      onComplete(intention || framingIntention || 'Present and open', messages);
+      onComplete(intention || framingIntention || 'Present and open', messages, selectedModel);
     } finally {
       setIsLoading(false);
     }
@@ -200,10 +209,16 @@ export default function AXISPreparation({
         >
           <ArrowLeft size={18} />
         </button>
-        <div>
+        <div className="flex-1 min-w-0">
           <h2 className="text-sm font-semibold text-slate-100">Preparation</h2>
           <p className="text-xs text-slate-400 capitalize">{activityType}</p>
         </div>
+        {/* Locked model badge — shown after first message */}
+        {userResponseCount > 0 && (
+          <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5 shrink-0">
+            {MODELS.find(m => m.id === selectedModel)?.label}
+          </span>
+        )}
       </div>
 
       {/* Messages */}
@@ -239,6 +254,26 @@ export default function AXISPreparation({
 
       {/* Input & Actions */}
       <div className="border-t border-slate-800 bg-slate-950 px-4 py-3 space-y-2">
+        {/* Model selector — visible and changeable before first message only */}
+        {userResponseCount === 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap pb-1">
+            <span className="text-xs text-slate-500 mr-0.5">Model:</span>
+            {MODELS.map(m => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setSelectedModel(m.id)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                  selectedModel === m.id
+                    ? 'bg-teal-800/80 border-teal-600/70 text-teal-200'
+                    : 'bg-slate-800/40 border-slate-700 text-slate-500 hover:text-slate-300 hover:border-slate-500'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="flex gap-2">
           <input
             type="text"
