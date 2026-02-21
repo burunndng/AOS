@@ -110,6 +110,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleStartNative = () => {
+    if (!anchor) {
+      console.warn('[AXIS] No anchor set for native mode');
+      return;
+    }
+    const session = createSession('ai-conversation', 'AXIS Chat', '', 'ai-conversation');
+    setCurrentSession(session);
     setCurrentStep('preparation');
   };
 
