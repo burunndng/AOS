@@ -207,7 +207,7 @@ async function callQwenFallback(prompt: string): Promise<string> {
           }
         ],
         temperature: 0.7,
-        max_tokens: 8000,
+        max_tokens: 3900,
       })
     });
 
@@ -278,7 +278,9 @@ ${input.isWeeklyProgram ? `6. WEEKLY PROGRAMMING:
 Return a detailed${input.isWeeklyProgram ? ', structured 7-day workout program' : ' workout session'} with comprehensive exercise descriptions and personalization notes.
 Be specific, actionable, and emphasize the mind-body connection throughout.
 
-IMPORTANT: Return your response as valid JSON only, with no additional text or markdown formatting. Use this schema:
+IMPORTANT: Return your response as valid JSON only, with no additional text or markdown formatting.
+CONCISE RESPONSE: Limit your response to 3800 tokens. Prioritize workout structure, exercise details, and somatic cues. Use direct language.
+Use this schema:
 ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
 
   // Use executeWithFallback for automatic fallback handling
@@ -301,7 +303,7 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
               }
             ],
             temperature: 0.7,
-            max_tokens: 8000
+            max_tokens: 3500
           })
         }).then(async (response) => {
           if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
