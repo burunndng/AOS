@@ -63,11 +63,21 @@ function buildSystemPrompt(
   let cleanIntention = intention;
   let prepBriefData = { keyContext: '', constraints: '', tone: '' };
   const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
-  if (briefMatch) {
+  if (briefMatch?.length > 1) {
     try {
-      prepBriefData = JSON.parse(briefMatch[1]);
-      cleanIntention = intention.substring(0, intention.indexOf('\n\n__PREP_BRIEF__'));
-    } catch {}
+      const parsed = JSON.parse(briefMatch[1]);
+      prepBriefData = {
+        keyContext: parsed?.keyContext?.substring(0, 300) || '',
+        constraints: parsed?.constraints?.substring(0, 300) || '',
+        tone: parsed?.tone?.substring(0, 200) || ''
+      };
+      const briefIdx = intention.indexOf('\n\n__PREP_BRIEF__');
+      if (briefIdx > 0) {
+        cleanIntention = intention.substring(0, briefIdx).trim() || intention;
+      }
+    } catch {
+      // Silent fallback — use intention as-is
+    }
   }
 
   // Preparation summary (rich context + brief context exchange)
@@ -179,10 +189,15 @@ export default function AXISLiveSession({
   // Extract clean intention from encoded prep brief
   let cleanIntention = intention;
   const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
-  if (briefMatch) {
+  if (briefMatch?.length > 1) {
     try {
-      cleanIntention = intention.substring(0, intention.indexOf('\n\n__PREP_BRIEF__'));
-    } catch {}
+      const briefIdx = intention.indexOf('\n\n__PREP_BRIEF__');
+      if (briefIdx > 0) {
+        cleanIntention = intention.substring(0, briefIdx).trim() || intention;
+      }
+    } catch {
+      // Silent fallback to full intention if extraction fails
+    }
   }
 
   // Initial AI message on mount
