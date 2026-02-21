@@ -33,10 +33,19 @@ export function useAXISSessions() {
     setLoading(false);
   }, []);
 
-  // Persist to localStorage
+  // Persist to localStorage with quota protection:
+  // Strip conversation history from sessions older than the 5 most recent to avoid 5MB quota
   const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
+    const MAX_FULL_SESSIONS = 5;
+    const toSave = updatedSessions.map((session, idx) => {
+      const isRecent = idx >= updatedSessions.length - MAX_FULL_SESSIONS;
+      if (isRecent) return session;
+      // Strip heavy arrays for older sessions, keep metadata + synthesis brief
+      const { conversationHistory: _c, preparationHistory: _p, ...rest } = session;
+      return rest;
+    });
     try {
-      StorageManager.setUntyped(STORAGE_KEY, updatedSessions);
+      StorageManager.setUntyped(STORAGE_KEY, toSave);
     } catch (e) {
       console.error('[AXIS] Failed to save sessions:', e);
     }
@@ -76,6 +85,18 @@ export function useAXISSessions() {
     [sessions, persistSessions]
   );
 
+  // Update refined intention on session
+  const updateRefinedIntention = useCallback(
+    (sessionId: string, refinedIntention: string) => {
+      const updated = sessions.map(s =>
+        s.id === sessionId ? { ...s, refinedIntention } : s
+      );
+      setSessions(updated);
+      persistSessions(updated);
+    },
+    [sessions, persistSessions]
+  );
+
   // Link insight to session
   const linkInsight = useCallback(
     (sessionId: string, insightId: string) => {
@@ -94,6 +115,7 @@ export function useAXISSessions() {
     openSessions: (sessions || []).filter(s => s.status !== 'closed'),
     createSession,
     updateSessionStatus,
+    updateRefinedIntention,
     linkInsight,
   };
 }
