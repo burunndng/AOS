@@ -410,6 +410,12 @@
       "type": "directory"
     },
     {
+      "path": "components/wizards/CoherenceAuditWizard.tsx",
+      "accessCount": 14,
+      "lastAccessed": 1771668709020,
+      "type": "file"
+    },
+    {
       "path": "services/aiService.original.ts",
       "accessCount": 13,
       "lastAccessed": 1771668280941,
@@ -422,12 +428,6 @@
       "type": "file"
     },
     {
-      "path": "components/wizards/CoherenceAuditWizard.tsx",
-      "accessCount": 11,
-      "lastAccessed": 1771668286362,
-      "type": "file"
-    },
-    {
       "path": "hooks/useWizardSessions.ts",
       "accessCount": 10,
       "lastAccessed": 1771626785316,
@@ -437,6 +437,12 @@
       "path": "components/wizards/MeditationWizard.tsx",
       "accessCount": 7,
       "lastAccessed": 1771626327652,
+      "type": "file"
+    },
+    {
+      "path": "components/tabs/MindToolsTab.tsx",
+      "accessCount": 7,
+      "lastAccessed": 1771668863122,
       "type": "file"
     },
     {
@@ -461,12 +467,6 @@
       "path": "components/wizards/SomaticGeneratorWizard.tsx",
       "accessCount": 5,
       "lastAccessed": 1771626294238,
-      "type": "file"
-    },
-    {
-      "path": "components/tabs/MindToolsTab.tsx",
-      "accessCount": 5,
-      "lastAccessed": 1771626662196,
       "type": "file"
     },
     {
