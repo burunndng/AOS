@@ -2909,7 +2909,7 @@ Respond with curiosity and ILP second-tier reframing. If you notice a gap betwee
 After 5+ turns of conversation, set shouldOfferAnalysis to true to invite the analysis phase.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
-{ "message": "Your response here", "extractedValue": "if found, or omit", "shouldOfferAnalysis": false }`;
+{ "message": "Your response here", "extractedValue": "Integrity", "shouldOfferAnalysis": false }`;
 
   try {
     return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
