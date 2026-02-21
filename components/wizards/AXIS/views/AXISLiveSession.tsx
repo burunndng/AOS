@@ -10,9 +10,16 @@ import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../.
 const MIN_EXCHANGES_TO_END = 3;
 const PROXY_URL = '/api/openrouter-proxy';
 
+const MODEL_LABELS: Record<string, string> = {
+  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',
+  'qwen/qwen3-30b-a3b-instruct-2507': 'Qwen 3 30B',
+  'minimax/minimax-m2-her': 'MiniMax M2',
+};
+
 interface AXISLiveSessionProps {
   anchor: AXISAnchor;
   intention: string;
+  model: string;
   previousSynthesis: AXISSynthesisBrief | null;
   onSessionEnd: (conversationHistory: AXISConversationMessage[]) => void;
   onBack: () => void;
@@ -62,6 +69,7 @@ FACILITATION PRINCIPLES:
 export default function AXISLiveSession({
   anchor,
   intention,
+  model,
   previousSynthesis,
   onSessionEnd,
   onBack,
@@ -109,7 +117,7 @@ export default function AXISLiveSession({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'x-ai/grok-4.1-fast',
+          model,
           messages: [
             {
               role: 'system',
@@ -184,6 +192,9 @@ export default function AXISLiveSession({
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-xs text-slate-400 uppercase tracking-wider font-medium">
             Live Session
+          </span>
+          <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5">
+            {MODEL_LABELS[model] ?? model.split('/').pop()?.replace(/-/g, ' ')}
           </span>
         </div>
 
