@@ -124,17 +124,31 @@ export default function AXISPreparation({
           messages: [
             {
               role: 'system',
-              content: 'Summarize this preparation conversation into a single clear intention statement (1-2 sentences). Return only the intention statement, no preamble.',
+              content: `From this preparation conversation, extract:
+1. Refined intention (1-2 sentences)
+2. Key context discovered (what matters most about this topic)
+3. Constraints or limitations (what blocks them)
+4. Tone/style preference (how they want to be guided)
+
+Format as JSON: { "intention": "...", "keyContext": "...", "constraints": "...", "tone": "..." }`,
             },
             ...currentMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
           ],
           temperature: 0.3,
-          max_tokens: 120,
+          max_tokens: 200,
         }),
       });
       const data = await response.json();
-      const summary = data.choices?.[0]?.message?.content?.trim() || capturedIntention || framingIntention;
-      onComplete(summary, currentMessages);
+      const responseText = data.choices?.[0]?.message?.content?.trim();
+      let prepBrief = { intention: capturedIntention || framingIntention, keyContext: '', constraints: '', tone: '' };
+      try {
+        const parsed = JSON.parse(responseText);
+        prepBrief = { intention: parsed.intention || capturedIntention || framingIntention, keyContext: parsed.keyContext || '', constraints: parsed.constraints || '', tone: parsed.tone || '' };
+      } catch {
+        prepBrief.intention = responseText || capturedIntention || framingIntention;
+      }
+      const encodedIntention = `${prepBrief.intention}\n\n__PREP_BRIEF__${JSON.stringify({ keyContext: prepBrief.keyContext, constraints: prepBrief.constraints, tone: prepBrief.tone })}`;
+      onComplete(encodedIntention, currentMessages);
     } catch {
       onComplete(capturedIntention || framingIntention, currentMessages);
     } finally {
