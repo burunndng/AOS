@@ -62,7 +62,9 @@ export default function AXISSynthesis({
 
     run();
     return () => { cancelled = true; };
-  }, [session, anchor, conversationHistory, userId, retryCount]);
+    // Use stable primitive deps — session/anchor are objects that get recreated each render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.id, anchor.content, conversationHistory, userId, retryCount]);
 
   if (loading) {
     return (
