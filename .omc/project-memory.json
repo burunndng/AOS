@@ -404,6 +404,12 @@
   },
   "hotPaths": [
     {
+      "path": "services/integralBodyArchitectService.ts",
+      "accessCount": 17,
+      "lastAccessed": 1771670813360,
+      "type": "file"
+    },
+    {
       "path": "types.ts",
       "accessCount": 16,
       "lastAccessed": 1771668416365,
@@ -413,6 +419,12 @@
       "path": "components/wizards/CoherenceAuditWizard.tsx",
       "accessCount": 14,
       "lastAccessed": 1771668709020,
+      "type": "file"
+    },
+    {
+      "path": "services/dynamicWorkoutArchitectService.ts",
+      "accessCount": 14,
+      "lastAccessed": 1771670827664,
       "type": "file"
     },
     {
@@ -434,21 +446,15 @@
       "type": "file"
     },
     {
+      "path": "components/tabs/MindToolsTab.tsx",
+      "accessCount": 9,
+      "lastAccessed": 1771670794415,
+      "type": "file"
+    },
+    {
       "path": "components/wizards/MeditationWizard.tsx",
       "accessCount": 7,
       "lastAccessed": 1771626327652,
-      "type": "file"
-    },
-    {
-      "path": "components/tabs/MindToolsTab.tsx",
-      "accessCount": 7,
-      "lastAccessed": 1771668863122,
-      "type": "file"
-    },
-    {
-      "path": "services/integralBodyArchitectService.ts",
-      "accessCount": 7,
-      "lastAccessed": 1771669741198,
       "type": "file"
     },
     {
@@ -458,9 +464,9 @@
       "type": "file"
     },
     {
-      "path": "services/dynamicWorkoutArchitectService.ts",
+      "path": "api/openrouter-proxy.ts",
       "accessCount": 6,
-      "lastAccessed": 1771668353358,
+      "lastAccessed": 1771670477642,
       "type": "file"
     },
     {
@@ -492,12 +498,6 @@
       "accessCount": 5,
       "lastAccessed": 1771668349483,
       "type": "directory"
-    },
-    {
-      "path": "api/openrouter-proxy.ts",
-      "accessCount": 5,
-      "lastAccessed": 1771669879694,
-      "type": "file"
     },
     {
       "path": "",
@@ -548,6 +548,12 @@
       "type": "file"
     },
     {
+      "path": "LEARNINGS.md",
+      "accessCount": 3,
+      "lastAccessed": 1771670613384,
+      "type": "file"
+    },
+    {
       "path": "components/shared/BioenergeneticsMenu.tsx",
       "accessCount": 2,
       "lastAccessed": 1771626214152,
@@ -581,12 +587,6 @@
       "path": "services/ai/wizardSchemas.ts",
       "accessCount": 2,
       "lastAccessed": 1771629945528,
-      "type": "file"
-    },
-    {
-      "path": "LEARNINGS.md",
-      "accessCount": 2,
-      "lastAccessed": 1771668072127,
       "type": "file"
     },
     {
