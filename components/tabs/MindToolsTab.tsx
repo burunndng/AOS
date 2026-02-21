@@ -359,7 +359,7 @@ export default function MindToolsTab({
           <h2>Values & Authenticity</h2>
         </div>
         <ToolCard
-          icon={React.createElement(getIconComponent('MirrorReflection') || 'div', { size: 20 })}
+          icon={React.createElement(getIconComponent('DharmaLotus') || 'div', { size: 20 })}
           title="Coherence Audit"
           description="Stress-test espoused vs operative values using your behavioral history. Reframe gaps as misaligned loyalty."
           color="blue"
