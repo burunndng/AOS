@@ -38,6 +38,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [dismissedRPL, setDismissedRPL] = useState<any>(null);
   const [contextData, setContextData] = useState<any>(null);
   const [refinedIntention, setRefinedIntention] = useState('');
+  const [selectedModel, setSelectedModel] = useState('x-ai/grok-4.1-fast');
   const [preparationHistory, setPreparationHistory] = useState<AXISConversationMessage[]>([]);
   const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
@@ -116,8 +117,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('preparation');
   };
 
-  const handlePreparationComplete = (intention: string, history: AXISConversationMessage[]) => {
+  const handlePreparationComplete = (intention: string, history: AXISConversationMessage[], model: string) => {
     setRefinedIntention(intention);
+    setSelectedModel(model);
     setPreparationHistory(history);
     if (currentSession) {
       updateRefinedIntention(currentSession.id, intention);
@@ -138,6 +140,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('dashboard');
     setCurrentSession(null);
     setRefinedIntention('');
+    setSelectedModel('x-ai/grok-4.1-fast');
     setPreparationHistory([]);
     setConversationHistory([]);
   };
@@ -233,6 +236,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISLiveSession
               anchor={anchor}
               intention={refinedIntention}
+              model={selectedModel}
               previousSynthesis={previousSynthesis}
               onSessionEnd={handleSessionEnd}
               onBack={() => setCurrentStep('preparation')}
