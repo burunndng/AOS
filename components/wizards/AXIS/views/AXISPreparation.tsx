@@ -5,6 +5,7 @@ import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../.
 interface AXISPreparationProps {
   anchor: AXISAnchor;
   activityType: string;
+  framingIntention: string;
   previousSynthesis: AXISSynthesisBrief | null;
   onComplete: (intention: string, preparationHistory: AXISConversationMessage[]) => void;
   onBack: () => void;
@@ -13,9 +14,12 @@ interface AXISPreparationProps {
 const buildSystemPrompt = (
   anchor: AXISAnchor,
   activityType: string,
+  framingIntention: string,
   previousSynthesis: AXISSynthesisBrief | null
 ): string => {
-  let prompt = `You are AXIS — a Socratic preparation guide helping users clarify their intention before a ${activityType} session. Keep responses under 80 words. Ask ONE precise question at a time. Do not lecture or give advice — only ask questions that help the user discover their own clarity.
+  let prompt = `You are AXIS — a Socratic preparation guide helping users clarify and deepen their intention before a ${activityType} session. Keep responses under 80 words. Ask ONE precise question at a time. Do not lecture or give advice — only ask questions that help the user discover their own clarity.
+
+User's stated intention: "${framingIntention}"
 
 ANCHOR (user's core values and commitments):
 ${anchor.content}`;
@@ -50,6 +54,7 @@ const getInitialMessage = (
 export default function AXISPreparation({
   anchor,
   activityType,
+  framingIntention,
   previousSynthesis,
   onComplete,
   onBack,
@@ -104,7 +109,7 @@ export default function AXISPreparation({
           messages: [
             {
               role: 'system',
-              content: buildSystemPrompt(anchor, activityType, previousSynthesis),
+              content: buildSystemPrompt(anchor, activityType, framingIntention, previousSynthesis),
             },
             ...updatedMessages.map(msg => ({
               role: msg.role,

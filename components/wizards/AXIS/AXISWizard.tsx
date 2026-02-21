@@ -217,9 +217,10 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISPreparation
               anchor={anchor}
               activityType={currentSession.activityType}
+              framingIntention={currentSession.intention}
               previousSynthesis={previousSynthesis}
               onComplete={handlePreparationComplete}
-              onBack={() => setCurrentStep('dashboard')}
+              onBack={() => setCurrentStep('mode-picker')}
             />
           )}
 
