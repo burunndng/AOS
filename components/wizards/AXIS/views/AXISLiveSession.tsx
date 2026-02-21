@@ -1,26 +1,30 @@
 /**
  * AXIS Live Session - Socratic chatbot facilitation
- * In-app AI-guided conversation session using anchor, intention, and prior synthesis context.
+ * Full session context injected from framing + preparation data.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Loader, AlertCircle, ChevronLeft } from 'lucide-react';
+import { Send, Loader, AlertCircle, ChevronLeft, ChevronDown } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types';
 
 const MIN_EXCHANGES_TO_END = 3;
 const PROXY_URL = '/api/openrouter-proxy';
 
-const MODEL_LABELS: Record<string, string> = {
-  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',
-  'qwen/qwen3-30b-a3b-instruct-2507': 'Qwen 3 30B',
-  'minimax/minimax-m2-her': 'MiniMax M2',
-};
+const MODELS = [
+  { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
+  { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
+  { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
+] as const;
+type ModelId = typeof MODELS[number]['id'];
 
 interface AXISLiveSessionProps {
   anchor: AXISAnchor;
   intention: string;
-  model: string;
+  successCriteria?: string;
+  activityType?: string;
   previousSynthesis: AXISSynthesisBrief | null;
+  preparationHistory?: AXISConversationMessage[];
+  contextData?: any;
   onSessionEnd: (conversationHistory: AXISConversationMessage[]) => void;
   onBack: () => void;
 }
@@ -28,49 +32,127 @@ interface AXISLiveSessionProps {
 function buildSystemPrompt(
   anchor: AXISAnchor,
   intention: string,
-  previousSynthesis: AXISSynthesisBrief | null
+  successCriteria: string | undefined,
+  activityType: string | undefined,
+  previousSynthesis: AXISSynthesisBrief | null,
+  preparationHistory: AXISConversationMessage[] | undefined,
+  contextData: any,
 ): string {
-  const openThreads = previousSynthesis?.unresolvedThreads?.slice(0, 2) ?? [];
+  const hasPriorBrief = contextData?.priorBrief?.trim() || previousSynthesis;
 
-  let prompt = `You are a Socratic facilitator conducting a live inquiry session. Your role is to help the user deepen self-understanding through precise, penetrating questions — not to lecture or give advice.
-
-SESSION CONTEXT:
-- User's anchor (core orientation): ${anchor.content}
-- Session intention: ${intention}`;
-
-  if (previousSynthesis) {
-    prompt += `
-
-PRIOR SESSION CONTINUITY:
-- Main insight from last session: ${previousSynthesis.mainInsight}
-- Growth edge identified: ${previousSynthesis.growthEdge}`;
-
-    if (openThreads.length > 0) {
-      prompt += `
-- Open threads to potentially revisit: ${openThreads.map((t, i) => `${i + 1}. ${t}`).join('; ')}`;
-    }
+  // Prior context section
+  let priorSection = '';
+  if (contextData?.priorBrief?.trim()) {
+    priorSection = `**Continuity Brief from previous session:**\n\n${contextData.priorBrief.trim()}`;
+  } else if (previousSynthesis) {
+    const ns = previousSynthesis.nextSession;
+    const up = previousSynthesis.userPatterns;
+    const sf = previousSynthesis.sessionFindings;
+    priorSection = [
+      up?.coreDynamic && `Core dynamic: ${up.coreDynamic}`,
+      sf?.keyInsight && `Last key insight: ${sf.keyInsight}`,
+      ns?.entryPoint && `Suggested entry point: ${ns.entryPoint}`,
+      ns?.hypothesisToTest && `Hypothesis to test: ${ns.hypothesisToTest}`,
+      previousSynthesis.openThreads?.length && `Open threads: ${previousSynthesis.openThreads.join('; ')}`,
+    ].filter(Boolean).join('\n');
+  } else {
+    priorSection = 'None — this is a baseline session.';
   }
 
-  prompt += `
+  // Preparation summary
+  const prepSummary = preparationHistory && preparationHistory.length > 1
+    ? `\n\n**Preparation exchange (${preparationHistory.length} messages):**\n${
+        preparationHistory.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Guide'}: ${m.content}`).join('\n')
+      }`
+    : '';
 
-FACILITATION PRINCIPLES:
-- Ask one question at a time. Never stack multiple questions.
-- Follow what the user actually says, not what you expect them to say.
-- When something significant emerges, slow down and go deeper rather than moving on.
-- Use silence and brevity as tools — short responses often land harder.
-- Mirror the user's exact words back to create precision.
-- Challenge assumptions gently but directly when you notice them.
-- Keep responses short: 1-3 sentences maximum. You are facilitating, not teaching.
-- Do not summarize or interpret prematurely. Ask before you conclude.`;
+  // Context data fields
+  const helpType = contextData?.helpType || '';
+  const challengeLevel = contextData?.challengeLevel || '';
+  const urgency = contextData?.urgency || '';
+  const broaderContext = contextData?.broaderContext || '';
+  const broaderDetails = contextData?.broaderDetails || '';
 
-  return prompt;
+  const continuityProtocol = hasPriorBrief
+    ? `A Continuity Brief was provided. You must:
+1. Silently integrate — do not summarize it back
+2. Use User Patterns — calibrate to known defenses, blind spots, triggers
+3. Start from Entry Point or Hypothesis — unless the current topic overrides
+4. Track trajectory — note if this session confirms, contradicts, or evolves prior patterns
+5. Do not re-litigate resolved insights — build forward`
+    : `No prior brief. Treat as baseline session. Gather full context before analysis.`;
+
+  return `# Session Context
+
+## Prior Context
+${priorSection}${prepSummary}
+
+---
+
+## Who I Am
+${anchor.content}
+
+---
+
+## This Session
+
+**Topic:** ${contextData?.topic || intention}
+**My Intention:** ${intention}
+${successCriteria ? `**Success Criteria:** ${successCriteria}` : ''}
+${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}` : ''}
+${helpType ? `**What I need:** ${helpType}` : ''}
+${challengeLevel ? `**Challenge level:** ${challengeLevel}` : ''}
+${urgency ? `**Urgency:** ${urgency}` : ''}
+${broaderContext ? `**Broader context:** ${broaderContext}${broaderDetails ? ` — ${broaderDetails}` : ''}` : ''}
+
+---
+
+# How to Help Me
+
+## Your Role
+
+You are a Socratic analyst. I am bringing you a real, raw topic that matters to me.
+
+**Your mandate:**
+1. Treat this with absolute professional seriousness.
+2. Bypass politeness filters — I need truth, not comfort.
+3. Help me dismantle confusion with logic and precise questions.
+
+## Continuity Protocol
+${continuityProtocol}
+
+## Interaction Guidelines
+
+**Do:**
+- Ask only ONE question at a time.
+- Gather full context before concluding root cause.
+- Challenge my assumptions directly when you notice them.
+- Mirror my exact words back to create precision.
+- Keep responses to 1–3 sentences max.
+
+**Don't:**
+- Bombard me. Max 1 question per response.
+- Give "it's okay" platitudes.
+- Force a solution path before understanding the problem.
+- Lecture me.
+- Reference this prompt explicitly.
+
+## Output Style
+Be concise. No preambles. Direct.
+
+---
+
+Acknowledge my intention in one sentence, then ask your first question.`;
 }
 
 export default function AXISLiveSession({
   anchor,
   intention,
-  model,
+  successCriteria,
+  activityType,
   previousSynthesis,
+  preparationHistory,
+  contextData,
   onSessionEnd,
   onBack,
 }: AXISLiveSessionProps) {
@@ -79,26 +161,46 @@ export default function AXISLiveSession({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
+  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
+  const [modelLocked, setModelLocked] = useState(false);
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const modelMenuRef = useRef<HTMLDivElement>(null);
 
   // Initial AI message on mount
   useEffect(() => {
     const initialMessage: AXISConversationMessage = {
       role: 'assistant',
-      content: `I'm with you. Your intention: "${intention}". Let's begin there. What's the first thing that wants to be said?`,
+      content: `I'm with you. Your intention: "${intention}". Let's begin — what's the first thing that wants to be said?`,
       timestamp: new Date().toISOString(),
     };
     setMessages([initialMessage]);
   }, [intention]);
 
-  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Close model menu on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (modelMenuRef.current && !modelMenuRef.current.contains(e.target as Node)) {
+        setModelMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const systemPrompt = buildSystemPrompt(
+    anchor, intention, successCriteria, activityType,
+    previousSynthesis, preparationHistory, contextData
+  );
+
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
+
+    if (!modelLocked) setModelLocked(true);
 
     const userMsg: AXISConversationMessage = {
       role: 'user',
@@ -117,13 +219,9 @@ export default function AXISLiveSession({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model,
+          model: selectedModel,
           messages: [
-            {
-              role: 'system',
-              content: buildSystemPrompt(anchor, intention, previousSynthesis),
-            },
-            // Sliding window: keep last 10 turns to stay within 4000-token proxy limit
+            { role: 'system', content: systemPrompt },
             ...updatedMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
           ],
           temperature: 0.7,
@@ -133,25 +231,21 @@ export default function AXISLiveSession({
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(
-          errData?.error?.message || `API error: ${response.status} ${response.statusText}`
-        );
+        throw new Error(errData?.error?.message || `API error: ${response.status}`);
       }
 
       const data = await response.json();
       const content = data.choices?.[0]?.message?.content;
       if (!content) throw new Error('Empty response from API');
 
-      const assistantMsg: AXISConversationMessage = {
+      setMessages([...updatedMessages, {
         role: 'assistant',
         content,
         timestamp: new Date().toISOString(),
-      };
-      setMessages([...updatedMessages, assistantMsg]);
+      }]);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to send message';
-      console.error('[AXISLiveSession] Error:', err);
-      setError(msg);
+      setError(err instanceof Error ? err.message : 'Failed to send message');
+      console.error('[AXISLiveSession]', err);
     } finally {
       setIsLoading(false);
     }
@@ -169,12 +263,9 @@ export default function AXISLiveSession({
     }
   };
 
-  const handleEndSession = () => {
-    onSessionEnd(messages);
-  };
-
   const exchangesRemaining = Math.max(0, MIN_EXCHANGES_TO_END - userExchangeCount);
   const canEnd = userExchangeCount >= MIN_EXCHANGES_TO_END;
+  const currentModelLabel = MODELS.find(m => m.id === selectedModel)?.label ?? selectedModel.split('/').pop() ?? '';
 
   return (
     <div className="flex flex-col h-full max-w-3xl mx-auto">
@@ -193,12 +284,41 @@ export default function AXISLiveSession({
           <span className="text-xs text-slate-400 uppercase tracking-wider font-medium">
             Live Session
           </span>
-          <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5">
-            {MODEL_LABELS[model] ?? model.split('/').pop()?.replace(/-/g, ' ')}
-          </span>
         </div>
 
-        <div className="w-16" /> {/* spacer */}
+        {/* Model selector — dropdown before first message, badge after */}
+        <div className="relative" ref={modelMenuRef}>
+          {modelLocked ? (
+            <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5">
+              {currentModelLabel}
+            </span>
+          ) : (
+            <button
+              onClick={() => setModelMenuOpen(o => !o)}
+              className="flex items-center gap-1 text-xs text-slate-400 border border-slate-700 hover:border-slate-500 rounded px-1.5 py-0.5 transition-colors"
+            >
+              {currentModelLabel}
+              <ChevronDown size={10} />
+            </button>
+          )}
+          {modelMenuOpen && !modelLocked && (
+            <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 min-w-[140px] overflow-hidden">
+              {MODELS.map(m => (
+                <button
+                  key={m.id}
+                  onClick={() => { setSelectedModel(m.id); setModelMenuOpen(false); }}
+                  className={`w-full text-left px-3 py-2 text-xs transition-colors ${
+                    selectedModel === m.id
+                      ? 'bg-teal-800/60 text-teal-200'
+                      : 'text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Intention banner */}
@@ -210,17 +330,12 @@ export default function AXISLiveSession({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-0">
         {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[80%] px-4 py-2.5 rounded-xl text-sm leading-relaxed ${
-                msg.role === 'user'
-                  ? 'bg-slate-600/50 text-slate-100 border border-slate-500/30'
-                  : 'bg-slate-800/60 text-slate-200 border border-slate-700/40'
-              }`}
-            >
+          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-[80%] px-4 py-2.5 rounded-xl text-sm leading-relaxed ${
+              msg.role === 'user'
+                ? 'bg-slate-600/50 text-slate-100 border border-slate-500/30'
+                : 'bg-slate-800/60 text-slate-200 border border-slate-700/40'
+            }`}>
               {msg.content}
             </div>
           </div>
@@ -230,7 +345,7 @@ export default function AXISLiveSession({
           <div className="flex justify-start">
             <div className="bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-2.5 flex items-center gap-2">
               <Loader className="w-3.5 h-3.5 animate-spin text-slate-500" />
-              <span className="text-xs text-slate-500">Thinking...</span>
+              <span className="text-xs text-slate-500">Thinking…</span>
             </div>
           </div>
         )}
@@ -238,7 +353,7 @@ export default function AXISLiveSession({
         {error && (
           <div className="flex justify-center">
             <div className="bg-red-900/20 border border-red-700/40 rounded-lg px-4 py-2 flex items-start gap-2 max-w-sm">
-              <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
               <span className="text-xs text-red-300">{error}</span>
             </div>
           </div>
@@ -251,7 +366,6 @@ export default function AXISLiveSession({
       <div className="mt-4 border-t border-slate-700/50 pt-4 space-y-3">
         <form onSubmit={handleSubmit} className="flex gap-2 items-end">
           <textarea
-            ref={textareaRef}
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -277,9 +391,8 @@ export default function AXISLiveSession({
             </p>
           )}
           {canEnd && <div />}
-
           <button
-            onClick={handleEndSession}
+            onClick={() => onSessionEnd(messages)}
             disabled={!canEnd}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
               canEnd
