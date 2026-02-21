@@ -66,9 +66,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function generateSynthesisBrief(
   conversationHistory: AXISConversationMessage[],
   intention: string,
-  anchor: AXISAnchor
+  anchor: AXISAnchor,
+  successCriteria?: string
 ): Promise<AXISSynthesisBrief> {
-  const transcript = conversationHistory
+  // Truncate to last 20 messages to stay within 4000-token proxy limit
+  const cappedHistory = conversationHistory.slice(-20);
+  const transcript = cappedHistory
     .map(m => `${m.role === 'user' ? 'User' : 'AXIS'}: ${m.content}`)
     .join('\n\n');
 
@@ -76,6 +79,7 @@ export async function generateSynthesisBrief(
 
 Identity Anchor: ${anchor.content}
 Intention: ${intention}
+Success Criteria: ${successCriteria || 'None specified'}
 
 Conversation:
 ${transcript}

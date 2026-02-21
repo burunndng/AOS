@@ -1,3 +1,26 @@
+## 2026-02-21 — AXIS Production Hardening
+
+### Fixed (crash-level bugs)
+- **Context window overflow**: Sliding window `slice(-10)` on messages sent to proxy in `AXISLiveSession` and `AXISPreparation` — prevents 4000-token proxy limit crashes in long sessions
+- **Synthesis transcript overflow**: `generateSynthesisBrief()` now caps history to last 20 messages before building transcript
+- Input/send button already had `disabled={isLoading}` — confirmed in place (no race conditions)
+
+### Improved (data model)
+- `types.ts` — Added `refinedIntention?: string` to `AXISSession`
+- `AXISPreparation` — "I'm Ready" now makes a lightweight LLM call (max_tokens: 150) summarizing the prep conversation into a refined intention; first user message no longer used as proxy
+- `useAXISSessions` — Added `updateRefinedIntention()`, persists to localStorage immediately
+- `AXISWizard` — Saves `refinedIntention` to session state + localStorage on prep complete
+- `AXISSynthesis` — Error state now shows **Retry Synthesis** + **Skip** buttons; no more silent static fallback; retry re-triggers the effect via `retryCount`
+- `AXISService.generateSynthesisBrief()` — Added `successCriteria` param, included in synthesis prompt
+
+### Quality
+- `useAXISSessions.persistSessions()` — Strips `conversationHistory`/`preparationHistory` from sessions older than 5 most recent to prevent localStorage quota overflow for heavy users
+
+### Build
+- ✓ `npm run build` — 132 entries, no errors
+
+---
+
 ## 2026-02-21 — AXIS Native AI Conversation Implementation
 
 ### Added
