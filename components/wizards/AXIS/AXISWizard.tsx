@@ -50,6 +50,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     createSession,
     updateSessionStatus,
     updateRefinedIntention,
+    updateSessionData,
     linkInsight
   } = useAXISSessions();
 
@@ -123,6 +124,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setPreparationHistory(history);
     if (currentSession) {
       updateRefinedIntention(currentSession.id, intention);
+      updateSessionData(currentSession.id, { preparationHistory: history, refinedIntention: intention });
       setCurrentSession({ ...currentSession, refinedIntention: intention });
     }
     setCurrentStep('live-session');
@@ -130,6 +132,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
   const handleSessionEnd = (history: AXISConversationMessage[]) => {
     setConversationHistory(history);
+    if (currentSession) {
+      updateSessionData(currentSession.id, { conversationHistory: history });
+    }
     setCurrentStep('synthesis');
   };
 
