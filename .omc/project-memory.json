@@ -446,6 +446,12 @@
       "type": "file"
     },
     {
+      "path": "services/integralBodyArchitectService.ts",
+      "accessCount": 7,
+      "lastAccessed": 1771669741198,
+      "type": "file"
+    },
+    {
       "path": "components/WizardRoutes.tsx",
       "accessCount": 6,
       "lastAccessed": 1771629943221,
@@ -536,9 +542,9 @@
       "type": "file"
     },
     {
-      "path": "services/integralBodyArchitectService.ts",
+      "path": "api/openrouter-proxy.ts",
       "accessCount": 3,
-      "lastAccessed": 1771668352936,
+      "lastAccessed": 1771669729822,
       "type": "file"
     },
     {
@@ -587,6 +593,12 @@
       "path": "types.ts.orig",
       "accessCount": 2,
       "lastAccessed": 1771668380190,
+      "type": "file"
+    },
+    {
+      "path": "services/openRouterService.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771669699760,
       "type": "file"
     },
     {
@@ -650,21 +662,9 @@
       "type": "file"
     },
     {
-      "path": "services/openRouterService.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771626413411,
-      "type": "file"
-    },
-    {
       "path": "utils/modelFallback.ts",
       "accessCount": 1,
       "lastAccessed": 1771626418320,
-      "type": "file"
-    },
-    {
-      "path": "api/openrouter-proxy.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771626424993,
       "type": "file"
     },
     {
