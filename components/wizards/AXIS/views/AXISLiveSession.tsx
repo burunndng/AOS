@@ -115,7 +115,8 @@ export default function AXISLiveSession({
               role: 'system',
               content: buildSystemPrompt(anchor, intention, previousSynthesis),
             },
-            ...updatedMessages.map(m => ({ role: m.role, content: m.content })),
+            // Sliding window: keep last 10 turns to stay within 4000-token proxy limit
+            ...updatedMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
           ],
           temperature: 0.7,
           max_tokens: 350,
