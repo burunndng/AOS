@@ -414,20 +414,20 @@
   "hotPaths": [
     {
       "path": "components/wizards/AXIS/views/AXISLiveSession.tsx",
-      "accessCount": 14,
-      "lastAccessed": 1771717320905,
+      "accessCount": 18,
+      "lastAccessed": 1771717588688,
       "type": "file"
     },
     {
       "path": "components/wizards/AXIS/views/AXISPreparation.tsx",
-      "accessCount": 8,
-      "lastAccessed": 1771717257966,
+      "accessCount": 10,
+      "lastAccessed": 1771717604861,
       "type": "file"
     },
     {
       "path": "components/wizards/AXIS/views",
-      "accessCount": 3,
-      "lastAccessed": 1771717179173,
+      "accessCount": 4,
+      "lastAccessed": 1771717542404,
       "type": "directory"
     },
     {

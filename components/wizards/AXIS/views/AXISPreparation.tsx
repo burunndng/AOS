@@ -141,11 +141,19 @@ Format as JSON: { "intention": "...", "keyContext": "...", "constraints": "...",
       const data = await response.json();
       const responseText = data.choices?.[0]?.message?.content?.trim();
       let prepBrief = { intention: capturedIntention || framingIntention, keyContext: '', constraints: '', tone: '' };
-      try {
-        const parsed = JSON.parse(responseText);
-        prepBrief = { intention: parsed.intention || capturedIntention || framingIntention, keyContext: parsed.keyContext || '', constraints: parsed.constraints || '', tone: parsed.tone || '' };
-      } catch {
-        prepBrief.intention = responseText || capturedIntention || framingIntention;
+      if (responseText) {
+        try {
+          const parsed = JSON.parse(responseText);
+          prepBrief = {
+            intention: (parsed.intention?.substring(0, 150) || capturedIntention || framingIntention).trim(),
+            keyContext: (parsed.keyContext?.substring(0, 300) || '').trim(),
+            constraints: (parsed.constraints?.substring(0, 300) || '').trim(),
+            tone: (parsed.tone?.substring(0, 200) || '').trim()
+          };
+        } catch {
+          // JSON parse failed — use responseText as intention
+          prepBrief.intention = responseText.substring(0, 150).trim() || capturedIntention || framingIntention;
+        }
       }
       const encodedIntention = `${prepBrief.intention}\n\n__PREP_BRIEF__${JSON.stringify({ keyContext: prepBrief.keyContext, constraints: prepBrief.constraints, tone: prepBrief.tone })}`;
       onComplete(encodedIntention, currentMessages);
