@@ -19,6 +19,14 @@ interface AXISPreparationProps {
   onBack: () => void;
 }
 
+const ACTIVITY_CONTEXT: Record<string, string> = {
+  'therapy': 'The user is about to enter a therapy or coaching session. Help them identify what they most need to bring to it and what they hope will shift.',
+  'meditation': 'The user is about to meditate. Help them clarify what quality of attention or inquiry they want to bring — not a goal, but an orientation.',
+  'difficult-conversation': 'The user is preparing for a difficult conversation. Help them clarify their deepest intention — beyond just "getting through it" — and what they need to stay grounded.',
+  'journal': 'The user is about to journal. Help them identify what wants to be explored — the question or feeling underneath the surface topic.',
+  'ai-conversation': 'The user is about to have an AI-guided inquiry session. Help them sharpen the specific thread they want to follow.',
+};
+
 const buildSystemPrompt = (
   anchor: AXISAnchor,
   activityType: string,
@@ -31,6 +39,11 @@ User's stated intention: "${framingIntention}"
 
 ANCHOR (user's core values and commitments):
 ${anchor.content}`;
+
+  const activityContext = ACTIVITY_CONTEXT[activityType];
+  if (activityContext) {
+    prompt += `\n\n${activityContext}`;
+  }
 
   if (previousSynthesis) {
     prompt += `
@@ -182,7 +195,7 @@ export default function AXISPreparation({
               role: 'system',
               content: 'Summarize this preparation conversation into a single clear intention statement (1-2 sentences). Return only the intention statement, no explanation or preamble.',
             },
-            ...messages.map(m => ({ role: m.role, content: m.content })),
+            ...messages.slice(-10).map(m => ({ role: m.role, content: m.content })),
           ],
           temperature: 0.3,
           max_tokens: 150,
