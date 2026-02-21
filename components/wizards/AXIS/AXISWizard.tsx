@@ -111,12 +111,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleStartNative = () => {
-    if (!anchor) {
-      console.warn('[AXIS] No anchor set for native mode');
-      return;
-    }
-    const session = createSession('ai-conversation', 'AXIS Chat', '', 'ai-conversation');
-    setCurrentSession(session);
+    // Session already created during Framing — just transition
     setCurrentStep('preparation');
   };
 
@@ -213,11 +208,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISModePicker
               previousSynthesis={previousSynthesis}
               onStartNative={handleStartNative}
-              onStartBridge={() => {
-                const session = createSession('ai-conversation', 'AXIS Bridge', '', 'ai-conversation');
-                setCurrentSession(session);
-                setCurrentStep('framing');
-              }}
+              onStartBridge={() => setCurrentStep('bridge')}
               onBack={() => setCurrentStep('dashboard')}
             />
           )}
