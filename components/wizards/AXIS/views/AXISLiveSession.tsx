@@ -59,11 +59,20 @@ function buildSystemPrompt(
     priorSection = 'None — this is a baseline session.';
   }
 
-  // Preparation summary
-  const prepSummary = preparationHistory && preparationHistory.length > 1
-    ? `\n\n**Preparation exchange (${preparationHistory.length} messages):**\n${
-        preparationHistory.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Guide'}: ${m.content}`).join('\n')
-      }`
+  // Extract prep brief from intention if encoded
+  let cleanIntention = intention;
+  let prepBriefData = { keyContext: '', constraints: '', tone: '' };
+  const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
+  if (briefMatch) {
+    try {
+      prepBriefData = JSON.parse(briefMatch[1]);
+      cleanIntention = intention.substring(0, intention.indexOf('\n\n__PREP_BRIEF__'));
+    } catch {}
+  }
+
+  // Preparation summary (rich context + brief context exchange)
+  const prepSummary = prepBriefData.keyContext || (preparationHistory && preparationHistory.length > 1)
+    ? `\n\n**Preparation Context:**${prepBriefData.keyContext ? `\nKey Context: ${prepBriefData.keyContext}` : ''}${prepBriefData.constraints ? `\nConstraints: ${prepBriefData.constraints}` : ''}${prepBriefData.tone ? `\nTone Preference: ${prepBriefData.tone}` : ''}`
     : '';
 
   // Context data fields
@@ -96,8 +105,8 @@ ${anchor.content}
 
 ## This Session
 
-**Topic:** ${contextData?.topic || intention}
-**My Intention:** ${intention}
+**Topic:** ${contextData?.topic || cleanIntention}
+**My Intention:** ${cleanIntention}
 ${successCriteria ? `**Success Criteria:** ${successCriteria}` : ''}
 ${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}` : ''}
 ${helpType ? `**What I need:** ${helpType}` : ''}
@@ -167,15 +176,24 @@ export default function AXISLiveSession({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const modelMenuRef = useRef<HTMLDivElement>(null);
 
+  // Extract clean intention from encoded prep brief
+  let cleanIntention = intention;
+  const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
+  if (briefMatch) {
+    try {
+      cleanIntention = intention.substring(0, intention.indexOf('\n\n__PREP_BRIEF__'));
+    } catch {}
+  }
+
   // Initial AI message on mount
   useEffect(() => {
     const initialMessage: AXISConversationMessage = {
       role: 'assistant',
-      content: `I'm with you. Your intention: "${intention}". Let's begin — what's the first thing that wants to be said?`,
+      content: `I'm with you. Your intention: "${cleanIntention}". Let's begin — what's the first thing that wants to be said?`,
       timestamp: new Date().toISOString(),
     };
     setMessages([initialMessage]);
-  }, [intention]);
+  }, [cleanIntention]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -193,7 +211,7 @@ export default function AXISLiveSession({
   }, []);
 
   const systemPrompt = buildSystemPrompt(
-    anchor, intention, successCriteria, activityType,
+    anchor, cleanIntention, successCriteria, activityType,
     previousSynthesis, preparationHistory, contextData
   );
 
