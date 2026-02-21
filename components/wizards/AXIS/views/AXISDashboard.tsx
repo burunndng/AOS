@@ -39,12 +39,7 @@ export default function AXISDashboard({
 
   const handleActivitySelect = (activity: AXISActivityType) => {
     setSelectedActivity(activity);
-    if (activity === 'ai-conversation') {
-      // Show mode picker for AI conversation
-      // (Mode picker UI will be rendered below)
-    } else {
-      onStartFraming(activity);
-    }
+    onStartFraming(activity);
   };
 
   if (isEditingAnchor && !hasAnchor) {
@@ -105,39 +100,6 @@ export default function AXISDashboard({
           What Are You About to Do?
         </h3>
         <AXISActivityPicker onSelect={handleActivitySelect} />
-
-        {/* AI Conversation Mode Picker */}
-        {selectedActivity === 'ai-conversation' && (
-          <div className="space-y-2 mt-3">
-            {onStartNative && (
-              <button
-                onClick={onStartNative}
-                className="w-full px-4 py-3 bg-purple-900/40 border border-purple-700/60 hover:border-purple-500 rounded-lg text-left transition-colors"
-              >
-                <p className="text-sm font-medium text-purple-200">Chat in AXIS</p>
-                <p className="text-xs text-slate-400 mt-0.5">AI-guided session inside the app</p>
-              </button>
-            )}
-            <button
-              onClick={() => onStartFraming('ai-conversation')}
-              className="w-full px-4 py-3 bg-slate-800/60 border border-slate-700 hover:border-slate-500 rounded-lg text-left transition-colors"
-            >
-              <p className="text-sm font-medium text-slate-200">Bridge to External AI</p>
-              <p className="text-xs text-slate-400 mt-0.5">Copy prompts to Claude, ChatGPT, etc.</p>
-            </button>
-          </div>
-        )}
-
-        {/* Previous Synthesis Card */}
-        {selectedActivity === 'ai-conversation' && previousSynthesis && (
-          <div className="bg-purple-900/20 border border-purple-800/30 rounded-lg p-3 mt-4">
-            <p className="text-xs text-purple-400 uppercase tracking-wider mb-1">Last Session</p>
-            <p className="text-sm text-slate-300 leading-relaxed">{previousSynthesis.mainInsight}</p>
-            {previousSynthesis.unresolvedThreads[0] && (
-              <p className="text-xs text-slate-500 mt-1">Still open: {previousSynthesis.unresolvedThreads[0]}</p>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Help Text */}

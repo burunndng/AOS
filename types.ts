@@ -151,6 +151,7 @@ export interface AXISSession {
   title: string;
   intention: string;
   successCriteria?: string;
+  refinedIntention?: string;
   status: 'active' | 'reflecting' | 'closed';
   createdAt: string;
   closedAt?: string;
