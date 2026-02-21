@@ -40,7 +40,8 @@ export default function AXISSynthesis({
         if (cancelled) return;
 
         setBrief(generated);
-      } catch {
+      } catch (err) {
+        console.error('[AXISSynthesis] Error generating synthesis:', err);
         if (!cancelled) setError(true);
       } finally {
         if (!cancelled) setLoading(false);
@@ -49,7 +50,7 @@ export default function AXISSynthesis({
 
     run();
     return () => { cancelled = true; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session, anchor, conversationHistory, userId]);
 
   if (loading) {
     return (
