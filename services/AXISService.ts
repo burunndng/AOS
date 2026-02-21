@@ -67,7 +67,9 @@ export async function generateSynthesisBrief(
   conversationHistory: AXISConversationMessage[],
   intention: string,
   anchor: AXISAnchor,
-  successCriteria?: string
+  successCriteria?: string,
+  activityType?: string,
+  previousBrief?: AXISSynthesisBrief | null
 ): Promise<AXISSynthesisBrief> {
   // Truncate to last 20 messages to stay within 4000-token proxy limit
   const cappedHistory = conversationHistory.slice(-20);
@@ -75,27 +77,45 @@ export async function generateSynthesisBrief(
     .map(m => `${m.role === 'user' ? 'User' : 'AXIS'}: ${m.content}`)
     .join('\n\n');
 
-  const prompt = `Analyze this AXIS session and generate a synthesis brief.
+  const cumulativePrior = previousBrief
+    ? `Prior brief exists. Trajectory note: ${previousBrief.cumulativeContext || 'No prior cumulative context.'}`
+    : 'First session — no prior context.';
+
+  const prompt = `You are generating a Continuity Brief for an AI-guided session. This will be stored and fed as context to a future session. Optimize for: density (token-efficient, no filler), parseability (structured data), actionable intelligence (what the next session needs to continue effectively).
 
 Identity Anchor: ${anchor.content}
-Intention: ${intention}
+Session Intention: ${intention}
 Success Criteria: ${successCriteria || 'None specified'}
+Activity Type: ${activityType || 'reflection'}
+Prior Context: ${cumulativePrior}
 
-Conversation:
+Session Transcript:
 ${transcript}
 
-Generate:
-- mainInsight: the core realization or shift from this session
-- unresolvedThreads: up to 4 threads or tensions left open
-- followUpQuestions: up to 3 questions worth exploring next time
-- growthEdge: the developmental edge being worked
-
-Example:
+Generate the following JSON (max 300 words total, surgical and LLM-parseable):
 {
-  "mainInsight": "The avoidance of conflict stems from early experiences of unpredictable anger, not from a lack of courage.",
-  "unresolvedThreads": ["How to set limits with the colleague", "The role of body sensations in shutdown"],
-  "followUpQuestions": ["What would it look like to stay present when tension rises?", "What does the part that shuts down need?"],
-  "growthEdge": "Moving from conflict-avoidance to grounded engagement"
+  "userPatterns": {
+    "coreDynamic": "Primary psychological/behavioral pattern driving this topic",
+    "typicalDefenses": "How user avoids, deflects, or rationalizes",
+    "blindSpots": "What user consistently fails to see",
+    "triggers": "Topics or framings that provoke resistance"
+  },
+  "sessionFindings": {
+    "presentingToRoot": "What they said → what it actually was (one line)",
+    "keyInsight": "Single most important realization this session",
+    "shift": "Yes: what changed — OR — No",
+    "successCriteriaMet": "Met / Partial / Unmet — one line why"
+  },
+  "analystNotes": {
+    "effective": "Approaches or framings that landed well",
+    "avoid": "What didn't work or triggered shutdown"
+  },
+  "openThreads": ["Unresolved tension or question 1", "Unresolved tension 2 if applicable"],
+  "nextSession": {
+    "entryPoint": "Specific question or angle to open with next time",
+    "hypothesisToTest": "Pattern or assumption worth probing further"
+  },
+  "cumulativeContext": "If prior briefs exist: note trajectory, escalating/resolving patterns. If first session: 'Baseline session — no prior context.'"
 }
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
@@ -108,10 +128,12 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   );
 
   return {
-    mainInsight: result.mainInsight,
-    unresolvedThreads: result.unresolvedThreads,
-    followUpQuestions: result.followUpQuestions,
-    growthEdge: result.growthEdge,
+    userPatterns: result.userPatterns,
+    sessionFindings: result.sessionFindings,
+    analystNotes: result.analystNotes,
+    openThreads: result.openThreads,
+    nextSession: result.nextSession,
+    cumulativeContext: result.cumulativeContext,
     generatedAt: new Date().toISOString(),
   };
 }
