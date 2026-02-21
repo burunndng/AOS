@@ -1,10 +1,5 @@
 import React from 'react';
-
-interface DharmaLotusProps {
-  size?: number;
-  color?: string;
-  className?: string;
-}
+import { IconProps } from './types';
 
 /**
  * DharmaLotus
@@ -19,7 +14,7 @@ export default function DharmaLotus({
   size = 64,
   color = 'currentColor',
   className = ''
-}: DharmaLotusProps) {
+}: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
