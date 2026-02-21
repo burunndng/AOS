@@ -203,6 +203,18 @@ export const wizardInsightSchema = z.object({
   ).min(1).max(3),
 });
 
+// ============================================================================
+// AXIS Synthesis Schema
+// ============================================================================
+
+export const axisSynthesisSchema = z.object({
+  mainInsight: z.string().max(600),
+  unresolvedThreads: z.array(z.string()).max(5),
+  followUpQuestions: z.array(z.string()).max(3),
+  growthEdge: z.string().max(400),
+});
+export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
+
 // Type exports for TypeScript consumers
 export type StatePractice = z.infer<typeof statePracticeSchema>;
 export type StateAnalysis = z.infer<typeof stateAnalysisSchema>;
