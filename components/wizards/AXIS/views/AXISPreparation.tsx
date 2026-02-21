@@ -111,7 +111,8 @@ export default function AXISPreparation({
               role: 'system',
               content: buildSystemPrompt(anchor, activityType, framingIntention, previousSynthesis),
             },
-            ...updatedMessages.map(msg => ({
+            // Sliding window: keep last 10 turns to stay within 4000-token proxy limit
+            ...updatedMessages.slice(-10).map(msg => ({
               role: msg.role,
               content: msg.content,
             })),
@@ -158,8 +159,34 @@ export default function AXISPreparation({
     sendMessage(input);
   };
 
-  const handleReady = () => {
-    onComplete(intention || input || 'Present and open', messages);
+  const handleReady = async () => {
+    setIsLoading(true);
+    try {
+      // Summarize the full preparation conversation into a refined intention statement
+      const response = await fetch('/api/openrouter-proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'x-ai/grok-4.1-fast',
+          messages: [
+            {
+              role: 'system',
+              content: 'Summarize this preparation conversation into a single clear intention statement (1-2 sentences). Return only the intention statement, no explanation or preamble.',
+            },
+            ...messages.map(m => ({ role: m.role, content: m.content })),
+          ],
+          temperature: 0.3,
+          max_tokens: 150,
+        }),
+      });
+      const data = await response.json();
+      const summary = data.choices?.[0]?.message?.content?.trim() || intention || framingIntention || 'Present and open';
+      onComplete(summary, messages);
+    } catch {
+      onComplete(intention || framingIntention || 'Present and open', messages);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

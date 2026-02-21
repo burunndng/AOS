@@ -20,13 +20,25 @@ export default function AXISSynthesis({
   const [brief, setBrief] = useState<AXISSynthesisBrief | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const handleRetry = () => {
+    setError(false);
+    setLoading(true);
+    setRetryCount(c => c + 1);
+  };
 
   useEffect(() => {
     let cancelled = false;
 
     async function run() {
       try {
-        const generated = await generateSynthesisBrief(conversationHistory, session.intention, anchor);
+        const generated = await generateSynthesisBrief(
+          conversationHistory,
+          session.intention,
+          anchor,
+          session.successCriteria
+        );
         if (cancelled) return;
 
         const updatedSession: AXISSession = {
@@ -50,7 +62,7 @@ export default function AXISSynthesis({
 
     run();
     return () => { cancelled = true; };
-  }, [session, anchor, conversationHistory, userId]);
+  }, [session, anchor, conversationHistory, userId, retryCount]);
 
   if (loading) {
     return (
@@ -67,18 +79,26 @@ export default function AXISSynthesis({
         <p className="text-slate-300 text-center text-sm">
           Synthesis generation failed. Your session data is preserved.
         </p>
-        <button
-          onClick={() => onComplete({
-            mainInsight: '',
-            unresolvedThreads: [],
-            followUpQuestions: [],
-            growthEdge: '',
-            generatedAt: new Date().toISOString(),
-          })}
-          className="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm transition-colors"
-        >
-          Continue
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={handleRetry}
+            className="px-6 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm transition-colors"
+          >
+            Retry Synthesis
+          </button>
+          <button
+            onClick={() => onComplete({
+              mainInsight: '',
+              unresolvedThreads: [],
+              followUpQuestions: [],
+              growthEdge: '',
+              generatedAt: new Date().toISOString(),
+            })}
+            className="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm transition-colors"
+          >
+            Skip
+          </button>
+        </div>
       </div>
     );
   }
