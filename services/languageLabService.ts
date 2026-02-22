@@ -1,73 +1,140 @@
 import { LanguageKey, LanguageLabResult } from '../types.ts';
 import { neoLatinData, quenyaData, esperantoData, sanskritData } from './languageLabData.ts';
+import { neoLatinLexicon, sanskritLexicon, quenyaLexicon, esperantoLexicon } from './languageLabLexicons';
+import {
+  analyzePhraseNeoLatin,
+  analyzePhraseSanskrit,
+  analyzePhraseQuenya,
+  analyzePhraseEsperanto,
+  MorphologyResult
+} from './languageLabMorphology';
+import { callGrokThenAIJson } from './ai/aiCore';
+import { z } from 'zod';
 
 const HISTORY_KEY = 'aura-language-lab-history';
 const MAX_HISTORY = 20;
 
-type LanguageDataset = typeof neoLatinData | typeof quenyaData | typeof esperantoData | typeof sanskritData;
+const LEXICONS = {
+  'neo-latin': neoLatinLexicon,
+  'living-sanskrit': sanskritLexicon,
+  'quenya': quenyaLexicon,
+  'evolved-esperanto': esperantoLexicon,
+};
 
-const DATASETS: Record<LanguageKey, LanguageDataset> = {
+const ENGINES = {
+  'neo-latin': analyzePhraseNeoLatin,
+  'living-sanskrit': analyzePhraseSanskrit,
+  'quenya': analyzePhraseQuenya,
+  'evolved-esperanto': analyzePhraseEsperanto,
+};
+
+const DATASETS: Record<LanguageKey, any> = {
   'neo-latin': neoLatinData,
   'quenya': quenyaData,
   'evolved-esperanto': esperantoData,
   'living-sanskrit': sanskritData,
 };
 
-/**
- * Generate a language composition from curated lexicon.
- * Input phrase is decomposed into conceptual chunks,
- * mapped to curated vocabulary, and assembled with morphology rules.
- */
+const CompositionSchema = z.object({
+  composition: z.string().describe('The composed phrase in the target language'),
+  grammaticalNotes: z.string().describe('Notes on grammar, agreement, and morphological rules applied'),
+  wordForms: z.array(z.object({
+    word: z.string(),
+    role: z.string(),
+    gloss: z.string()
+  })).describe('Breakdown of each word in the composition'),
+  nativeScript: z.string().optional().describe('Native script rendering (Devanagari for Sanskrit, Tengwar for Quenya)')
+});
+
+async function composeWithAI(
+  inputPhrase: string,
+  languageKey: LanguageKey,
+  lexicon: any[]
+): Promise<MorphologyResult | null> {
+  try {
+    const lexiconSummary = lexicon.slice(0, 50).map(e => `${e.w} (${e.g}): ${e.e}`).join('\n');
+    const languageDescriptions: Record<LanguageKey, string> = {
+      'neo-latin': 'Neo-Latin with 5-declension noun paradigms (nominative, genitive, dative, accusative, ablative, vocative × singular/plural), 4 verb conjugations, adjective agreement by case/gender/number',
+      'living-sanskrit': 'Living Sanskrit with Devanagari script, external sandhi rules at word boundaries, a/ā/i-stem noun declension with 8 cases, verb conjugation, and traditional phonological rules',
+      'quenya': 'Quenya (attested corpus only from Tolkien\'s works) with case endings from PE17 and LotR appendices. CRITICAL: Only use roots that are explicitly in the lexicon — do not invent unattested words. If no attested root exists, respond with bracketed error message',
+      'evolved-esperanto': 'Evolved Esperanto with productive agglutination: noun root → -o (noun), -a (adjective), -i (verb infinitive); accusative -n propagates to adjectives; plural -j propagates'
+    };
+
+    const prompt = `You are a linguistic composition engine for ${languageKey.replace('-', ' ')}.
+
+${languageDescriptions[languageKey]}
+
+Available lexicon (sample of ${lexicon.length} entries):
+${lexiconSummary}
+
+Compose a natural phrase for this English input: "${inputPhrase}"
+
+Rules:
+1. Use ONLY words from the provided lexicon
+2. Apply all morphological rules: case agreement, gender agreement, number agreement, conjugation, sandhi, attestation
+3. For Quenya: If a concept has no attested root, respond with "[No attested root for '${inputPhrase}']"
+4. Respond with valid JSON matching this structure (no markdown, no explanation):
+{
+  "composition": "the composed phrase with all morphological rules applied",
+  "grammaticalNotes": "detailed explanation of grammar rules applied (case, number, gender, conjugation, sandhi, etc.)",
+  "wordForms": [
+    { "word": "form1", "role": "pos.case.number.gender", "gloss": "meaning" },
+    { "word": "form2", "role": "pos.case.number", "gloss": "meaning" }
+  ],
+  "nativeScript": "native script version if applicable (Devanagari for Sanskrit, Tengwar CSUR for Quenya)"
+}`;
+
+    const response = await callGrokThenAIJson(
+      'language-composition',
+      prompt,
+      'grok-4.1-fast',
+      CompositionSchema,
+      { temperature: 0.4, reasoning: false }
+    );
+
+    return {
+      romanization: response.composition,
+      nativeScript: response.nativeScript,
+      grammaticalNotes: response.grammaticalNotes,
+      forms: response.wordForms
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
 export async function generateLanguage(
   languageKey: LanguageKey,
   inputPhrase: string
 ): Promise<LanguageLabResult> {
   const dataset = DATASETS[languageKey];
-  if (!dataset) {
+  const engine = ENGINES[languageKey];
+  const lexicon = LEXICONS[languageKey];
+
+  if (!engine || !lexicon) {
     return fallbackResult(languageKey, inputPhrase);
   }
 
-  // Simple lexicon-based composition:
-  // 1. Break input phrase into words
-  // 2. Find semantic matches in wordBank
-  // 3. Construct output with morphology rules
-  // 4. Return with linguistic metadata
-
-  const words = inputPhrase.toLowerCase().split(/\s+/);
-  const translatedWords: string[] = [];
-
-  for (const word of words) {
-    // Find best match in wordBank
-    const match = dataset.wordBank.find(
-      w => w.english.toLowerCase().includes(word.toLowerCase()) ||
-           w.english.toLowerCase() === word.toLowerCase()
-    );
-    if (match) {
-      translatedWords.push(match.word);
-    } else {
-      // No match: keep English word marked
-      translatedWords.push(`[${word}]`);
-    }
-  }
-
-  const romanization = translatedWords.join(' ');
-
-  // Pick first example sentence as template
-  const exampleTemplate = dataset.exampleSentences[0];
-  const nativeScript = (dataset as any).exampleSentences[0].devanagari || undefined;
+  // Try AI composition first (Grok 4.1 Fast with morphological rules)
+  const aiComposition = await composeWithAI(inputPhrase, languageKey, lexicon);
+  const morph = aiComposition || (() => {
+    // Fallback to rule-based morphology if AI fails
+    const tokens = inputPhrase.toLowerCase().split(/\s+/).filter(Boolean);
+    return engine(tokens, lexicon);
+  })();
 
   const result: LanguageLabResult = {
     languageKey,
     inputPhrase,
-    romanization,
-    nativeScript,
-    grammaticalNotes: dataset.morphology.nounClasses || dataset.morphology.caseSystem,
-    exampleSentences: dataset.exampleSentences.slice(0, 3).map(s => ({
+    romanization: morph.romanization,
+    nativeScript: morph.nativeScript,
+    grammaticalNotes: morph.grammaticalNotes,
+    exampleSentences: dataset?.exampleSentences?.slice(0, 3).map((s: any) => ({
       original: s.sanskrit || s.quenya || s.esperanto || s.latin,
       gloss: s.gloss,
       translation: s.english
-    })),
-    revivalPhilosophy: dataset.revivalPhilosophy,
+    })) || [],
+    revivalPhilosophy: dataset?.revivalPhilosophy || 'Revival focused on AI-guided morphological composition.',
     generatedAt: new Date().toISOString()
   };
 
@@ -80,7 +147,7 @@ function fallbackResult(languageKey: LanguageKey, inputPhrase: string): Language
     languageKey,
     inputPhrase,
     romanization: inputPhrase,
-    grammaticalNotes: 'Language dataset unavailable.',
+    grammaticalNotes: 'Language dataset or engine unavailable.',
     exampleSentences: [
       { original: inputPhrase, gloss: '—', translation: inputPhrase }
     ],
