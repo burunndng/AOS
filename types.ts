@@ -1213,8 +1213,8 @@ export interface CrossModalInsight extends IntegratedInsight {
 // Language Lab Types
 // ============================================================================
 
-export type LanguageKey = 'neo-latin' | 'speculative-greek' | 'living-sanskrit' |
-                          'speculative-norse' | 'quenya' | 'evolved-esperanto';
+export type LanguageKey = 'neo-latin' | 'living-sanskrit' |
+                          'quenya' | 'evolved-esperanto';
 
 export interface LanguageLabResult {
   languageKey: LanguageKey;
