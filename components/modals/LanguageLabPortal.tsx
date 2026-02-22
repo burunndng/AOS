@@ -61,7 +61,7 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
 
   if (!isOpen) return null;
 
-  const langMeta = LANGUAGES.find(l => l.key === selectedLang)!;
+  const langMeta = LANGUAGES.find(l => l.key === selectedLang) || LANGUAGES[0]; // Fallback to the first language
 
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[60] p-4" onClick={onClose}>
