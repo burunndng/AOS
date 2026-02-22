@@ -61,7 +61,7 @@ export async function generateLanguage(
     inputPhrase,
     romanization,
     nativeScript,
-    grammaticalNotes: dataset.morphology.nounCases || dataset.morphology.caseSystem,
+    grammaticalNotes: dataset.morphology.nounClasses || dataset.morphology.caseSystem,
     exampleSentences: dataset.exampleSentences.slice(0, 3).map(s => ({
       original: s.sanskrit || s.quenya || s.esperanto || s.latin,
       gloss: s.gloss,
