@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AXISSession, AXISAnchor, AXISConversationMessage, AXISSynthesisBrief } from '../../../../types';
-import { generateSynthesisBrief, saveSessionToSupabase } from '../../../../services/AXISService';
+import { generateSynthesisBrief, saveSessionToSupabase, UUID_RE, AXIS_LATEST_SYNTHESIS_KEY } from '../../../../services/AXISService';
 
 const EMPTY_BRIEF: AXISSynthesisBrief = {
   userPatterns: { coreDynamic: '', typicalDefenses: '', blindSpots: '', triggers: '' },
@@ -35,8 +35,6 @@ export default function AXISSynthesis({
   const [retryCount, setRetryCount] = useState(0);
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | null>(null);
 
-  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
   const handleRetry = () => {
     setError(false);
     setLoading(true);
@@ -65,18 +63,17 @@ export default function AXISSynthesis({
           closedAt: new Date().toISOString(),
         };
 
-        setSaveStatus('saving');
-        const saved = await saveSessionToSupabase(updatedSession, userId);
-        if (cancelled) return;
-
-        if (!UUID_RE.test(userId)) {
+        if (UUID_RE.test(userId)) {
+          setSaveStatus('saving');
+          const saved = await saveSessionToSupabase(updatedSession, userId);
+          if (cancelled) return;
+          setSaveStatus(saved ? 'saved' : 'failed');
+        } else {
           // Anon user — persist to localStorage so loadPreviousSynthesis can find it
           try {
-            localStorage.setItem(`aura-axis-synthesis-latest`, JSON.stringify(generated));
+            localStorage.setItem(AXIS_LATEST_SYNTHESIS_KEY, JSON.stringify(generated));
+            setSaveStatus('saved');
           } catch { /* storage quota — silently skip */ }
-          setSaveStatus(null);
-        } else {
-          setSaveStatus(saved ? 'saved' : 'failed');
         }
 
         setBrief(generated);
