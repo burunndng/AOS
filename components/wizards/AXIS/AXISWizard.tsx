@@ -68,6 +68,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextInfo?: any) => {
+    // Reuse existing session if framing was re-submitted (e.g. back from mode-picker)
+    // to avoid orphaned active sessions in localStorage
+    if (currentSession) {
+      updateSessionStatus(currentSession.id, 'closed');
+    }
     const session = createSession(activityType || 'other', title, intention, successCriteria);
     setCurrentSession(session);
     setContextData(contextInfo);
@@ -113,6 +118,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleStartNative = () => {
+    // Guard: anchor must exist before entering native flow
+    if (!hasAnchor) {
+      setCurrentStep('anchor-create');
+      return;
+    }
     // Session already created during Framing — just transition
     setCurrentStep('preparation');
   };
