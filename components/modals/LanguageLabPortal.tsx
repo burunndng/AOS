@@ -209,7 +209,7 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
                     onClick={() => handleLoadFromHistory(item)}
                     className="w-full text-left bg-indigo-950/30 border border-indigo-500/15 rounded-lg px-3 py-2 hover:border-indigo-500/40 transition-all"
                   >
-                    <span className="text-indigo-400/70 text-xs">{LANGUAGES.find(l => l.key === item.languageKey)?.label}</span>
+                    <span className="text-indigo-400/70 text-xs">{(LANGUAGES.find(l => l.key === item.languageKey)?.label || 'Unknown Language')}</span>
                     <span className="text-indigo-300/60 text-xs mx-1.5">·</span>
                     <span className="text-indigo-200/70 text-xs">{item.inputPhrase}</span>
                   </button>
