@@ -8,6 +8,9 @@ import { callGrokThenAIJson } from './ai/aiCore';
 import { axisSynthesisSchema } from './ai/wizardSchemas';
 import { wizardSessionService } from './wizardSessionService';
 
+export const AXIS_LATEST_SYNTHESIS_KEY = 'aura-axis-synthesis-latest';
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const ACTIVITY_LABELS: Record<AXISActivityType, string> = {
   'ai-conversation': 'AI Conversation',
   'journal': 'Journal',
@@ -60,8 +63,6 @@ export function createAXISInsight(
     confidenceScore: 1.0,
   };
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateSynthesisBrief(
   conversationHistory: AXISConversationMessage[],
@@ -158,7 +159,7 @@ export async function loadPreviousSynthesis(
 ): Promise<AXISSynthesisBrief | null> {
   if (!UUID_RE.test(userId)) {
     try {
-      const raw = localStorage.getItem('aura-axis-synthesis-latest');
+      const raw = localStorage.getItem(AXIS_LATEST_SYNTHESIS_KEY);
       if (raw) return JSON.parse(raw) as AXISSynthesisBrief;
     } catch { /* parse error — ignore */ }
     return null;
