@@ -425,6 +425,12 @@
       "type": "file"
     },
     {
+      "path": "services/languageLabService.ts",
+      "accessCount": 17,
+      "lastAccessed": 1771799279716,
+      "type": "file"
+    },
+    {
       "path": "types.ts",
       "accessCount": 16,
       "lastAccessed": 1771784226166,
@@ -452,12 +458,6 @@
       "path": "services/ai/wizardSchemas.ts",
       "accessCount": 10,
       "lastAccessed": 1771783226514,
-      "type": "file"
-    },
-    {
-      "path": "services/languageLabService.ts",
-      "accessCount": 10,
-      "lastAccessed": 1771798849820,
       "type": "file"
     },
     {
@@ -704,6 +704,12 @@
       "path": "scripts/languageLab/generateCompleteLexicon.ts",
       "accessCount": 1,
       "lastAccessed": 1771798480632,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 1,
+      "lastAccessed": 1771798913591,
       "type": "file"
     }
   ],
