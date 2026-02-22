@@ -156,7 +156,13 @@ export async function saveSessionToSupabase(
 export async function loadPreviousSynthesis(
   userId: string
 ): Promise<AXISSynthesisBrief | null> {
-  if (!UUID_RE.test(userId)) return null;
+  if (!UUID_RE.test(userId)) {
+    try {
+      const raw = localStorage.getItem('aura-axis-synthesis-latest');
+      if (raw) return JSON.parse(raw) as AXISSynthesisBrief;
+    } catch { /* parse error — ignore */ }
+    return null;
+  }
   const sessions = await wizardSessionService.getSessionsByType(userId, 'axis');
   const last = [...sessions]
     .sort((a: AXISSession, b: AXISSession) =>
