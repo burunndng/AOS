@@ -15,7 +15,7 @@ interface AXISDashboardProps {
   sessionCount: number;
   openSessionCount: number;
   previousSynthesis?: AXISSynthesisBrief | null;
-  onStartFraming: (activityType: AXISActivityType) => void;
+  onStartFraming: () => void;
   onStartNative?: () => void;
   onViewHistory: () => void;
   onCreateAnchor: (content: string) => void;
@@ -39,7 +39,7 @@ export default function AXISDashboard({
 
   const handleActivitySelect = (activity: AXISActivityType) => {
     setSelectedActivity(activity);
-    onStartFraming(activity);
+    onStartFraming();
   };
 
   if (isEditingAnchor && !hasAnchor) {
