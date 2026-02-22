@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Trash2, Zap as ZapIcon } from 'lucide-react';
 import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage, OracleMode } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
+import LanguageLabPortal from './LanguageLabPortal.tsx';
 
 const MAX_ORACLE_MESSAGES = 10;
 
@@ -22,6 +23,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
   const [error, setError] = useState<string | null>(null);
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const [isTarotGeneratorOpen, setIsTarotGeneratorOpen] = useState(false);
+  const [isLanguageLabOpen, setIsLanguageLabOpen] = useState(false);
   const [oracleMode, setOracleMode] = useState<OracleMode>('flabbergaster');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -556,6 +558,16 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               </button>
             )}
 
+            {/* Language Lab */}
+            <button
+              onClick={() => setIsLanguageLabOpen(true)}
+              className="w-full bg-gradient-to-r from-indigo-600/40 to-violet-600/40 hover:from-indigo-600/60 hover:to-violet-600/60 border border-indigo-500/30 rounded-lg px-4 py-2 text-indigo-200 text-sm font-medium transition-all flex items-center justify-center gap-2"
+              style={{ boxShadow: '0 4px 15px rgba(99, 102, 241, 0.2)' }}
+            >
+              <span className="text-lg">🔤</span>
+              Language Lab
+            </button>
+
             {/* Tarot Card Generator */}
             <button
               onClick={() => setIsTarotGeneratorOpen(true)}
@@ -575,6 +587,12 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
           </p>
         </div>
       </div>
+
+      {/* Language Lab Modal */}
+      <LanguageLabPortal
+        isOpen={isLanguageLabOpen}
+        onClose={() => setIsLanguageLabOpen(false)}
+      />
 
       {/* Tarot Card Generator Modal */}
       <TarotCardGenerator
