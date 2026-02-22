@@ -158,6 +158,10 @@ export async function loadPreviousSynthesis(
 ): Promise<AXISSynthesisBrief | null> {
   if (!UUID_RE.test(userId)) return null;
   const sessions = await wizardSessionService.getSessionsByType(userId, 'axis');
-  const last = sessions.find((s: AXISSession) => s.synthesisBrief);
+  const last = [...sessions]
+    .sort((a: AXISSession, b: AXISSession) =>
+      new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()
+    )
+    .find((s: AXISSession) => s.synthesisBrief);
   return last?.synthesisBrief ?? null;
 }
