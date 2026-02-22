@@ -1,73 +1,64 @@
 import { LanguageKey, LanguageLabResult } from '../types.ts';
 import { neoLatinData, quenyaData, esperantoData, sanskritData } from './languageLabData.ts';
+import { neoLatinLexicon, sanskritLexicon, quenyaLexicon, esperantoLexicon } from './languageLabLexicons';
+import { 
+  analyzePhraseNeoLatin, 
+  analyzePhraseSanskrit, 
+  analyzePhraseQuenya, 
+  analyzePhraseEsperanto 
+} from './languageLabMorphology';
 
 const HISTORY_KEY = 'aura-language-lab-history';
 const MAX_HISTORY = 20;
 
-type LanguageDataset = typeof neoLatinData | typeof quenyaData | typeof esperantoData | typeof sanskritData;
+const LEXICONS = {
+  'neo-latin': neoLatinLexicon,
+  'living-sanskrit': sanskritLexicon,
+  'quenya': quenyaLexicon,
+  'evolved-esperanto': esperantoLexicon,
+};
 
-const DATASETS: Record<LanguageKey, LanguageDataset> = {
+const ENGINES = {
+  'neo-latin': analyzePhraseNeoLatin,
+  'living-sanskrit': analyzePhraseSanskrit,
+  'quenya': analyzePhraseQuenya,
+  'evolved-esperanto': analyzePhraseEsperanto,
+};
+
+const DATASETS: Record<LanguageKey, any> = {
   'neo-latin': neoLatinData,
   'quenya': quenyaData,
   'evolved-esperanto': esperantoData,
   'living-sanskrit': sanskritData,
 };
 
-/**
- * Generate a language composition from curated lexicon.
- * Input phrase is decomposed into conceptual chunks,
- * mapped to curated vocabulary, and assembled with morphology rules.
- */
 export async function generateLanguage(
   languageKey: LanguageKey,
   inputPhrase: string
 ): Promise<LanguageLabResult> {
   const dataset = DATASETS[languageKey];
-  if (!dataset) {
+  const engine = ENGINES[languageKey];
+  const lexicon = LEXICONS[languageKey];
+
+  if (!engine || !lexicon) {
     return fallbackResult(languageKey, inputPhrase);
   }
 
-  // Simple lexicon-based composition:
-  // 1. Break input phrase into words
-  // 2. Find semantic matches in wordBank
-  // 3. Construct output with morphology rules
-  // 4. Return with linguistic metadata
-
-  const words = inputPhrase.toLowerCase().split(/\s+/);
-  const translatedWords: string[] = [];
-
-  for (const word of words) {
-    // Find best match in wordBank
-    const match = dataset.wordBank.find(
-      w => w.english.toLowerCase().includes(word.toLowerCase()) ||
-           w.english.toLowerCase() === word.toLowerCase()
-    );
-    if (match) {
-      translatedWords.push(match.word);
-    } else {
-      // No match: keep English word marked
-      translatedWords.push(`[${word}]`);
-    }
-  }
-
-  const romanization = translatedWords.join(' ');
-
-  // Pick first example sentence as template
-  const exampleTemplate = dataset.exampleSentences[0];
-  const nativeScript = (dataset as any).exampleSentences[0].devanagari || undefined;
+  const tokens = inputPhrase.toLowerCase().split(/\s+/).filter(Boolean);
+  const morph = engine(tokens, lexicon);
 
   const result: LanguageLabResult = {
     languageKey,
     inputPhrase,
-    romanization,
-    nativeScript,
-    grammaticalNotes: dataset.morphology.nounClasses || dataset.morphology.caseSystem,
-    exampleSentences: dataset.exampleSentences.slice(0, 3).map(s => ({
+    romanization: morph.romanization,
+    nativeScript: morph.nativeScript,
+    grammaticalNotes: morph.grammaticalNotes,
+    exampleSentences: dataset?.exampleSentences?.slice(0, 3).map((s: any) => ({
       original: s.sanskrit || s.quenya || s.esperanto || s.latin,
       gloss: s.gloss,
       translation: s.english
-    })),
-    revivalPhilosophy: dataset.revivalPhilosophy,
+    })) || [],
+    revivalPhilosophy: dataset?.revivalPhilosophy || 'Revival focused on rule-based morphological composition.',
     generatedAt: new Date().toISOString()
   };
 
@@ -80,7 +71,7 @@ function fallbackResult(languageKey: LanguageKey, inputPhrase: string): Language
     languageKey,
     inputPhrase,
     romanization: inputPhrase,
-    grammaticalNotes: 'Language dataset unavailable.',
+    grammaticalNotes: 'Language dataset or engine unavailable.',
     exampleSentences: [
       { original: inputPhrase, gloss: '—', translation: inputPhrase }
     ],
