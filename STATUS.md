@@ -1,3 +1,8 @@
+## 2026-02-22 — Build Warning Fixes
+- `BioenergeneticsWizard` — converted dynamic import to static (Vite chunk warning resolved)
+
+---
+
 ## 2026-02-22 — AXIS Data Flow Audit & Fixes
 
 ### Fixed (bugs)
