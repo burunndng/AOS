@@ -1,3 +1,21 @@
+## 2026-02-22 — AXIS Data Flow Audit & Fixes
+
+### Fixed (bugs)
+- **Bug 1** `AXISWizard.handleSynthesisComplete` — Added `setPreviousSynthesis(brief)` so same-session continuity works without wizard close/reopen
+- **Bug 2** `types.ts` / `AXISWizard` — Added `contextData?: Record<string, unknown>` to `AXISSession`; framing context now persists through Supabase save
+- **Bug 3** `AXISSynthesis` / `AXISService` — Anon users now get localStorage save of synthesis brief + load on wizard mount; previously brief was generated, displayed, then lost
+- **Anon load path** `AXISWizard` — Mount effect now calls `loadPreviousSynthesis(authUserId || userId)` for all users (previously anon users never loaded their saved brief)
+
+### Improved (code quality, from Gemini review)
+- `AXISService.ts` — Exported `UUID_RE` and `AXIS_LATEST_SYNTHESIS_KEY` as shared constants; removed duplication
+- `AXISSynthesis.tsx` — Removed local `UUID_RE` regex, imports from service; anon branch no longer calls `saveSessionToSupabase` unnecessarily; localStorage save now shows ✓ status
+- `AXISSynthesis.tsx` — Save status indicator: ✓ "Session saved to your history" / ⚠ "Couldn't save" for auth users; ✓ for successful localStorage write for anon users
+
+### Build
+- ✓ `npm run build` — 132 entries, no errors
+
+---
+
 ## 2026-02-21 — AXIS Production Hardening
 
 ### Fixed (crash-level bugs)

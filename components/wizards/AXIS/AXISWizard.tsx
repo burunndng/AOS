@@ -55,12 +55,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
   const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
 
-  // Load previous synthesis on mount
+  // Load previous synthesis on mount — auth users from Supabase, anon from localStorage
   useEffect(() => {
-    if (authUserId) {
-      loadPreviousSynthesis(authUserId).then(setPreviousSynthesis).catch(console.error);
-    }
-  }, [authUserId]);
+    const idToLoad = authUserId || userId;
+    loadPreviousSynthesis(idToLoad).then(setPreviousSynthesis).catch(console.error);
+  }, [authUserId, userId]);
 
   // Transition Handlers
   const handleStartFraming = () => {
@@ -74,7 +73,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       updateSessionStatus(currentSession.id, 'closed');
     }
     const session = createSession(activityType || 'other', title, intention, successCriteria);
-    setCurrentSession(session);
+    const sessionWithContext = contextInfo ? { ...session, contextData: contextInfo } : session;
+    setCurrentSession(sessionWithContext);
     setContextData(contextInfo);
 
     if (activityType === 'ai-conversation') {
@@ -150,6 +150,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     if (currentSession) {
       updateSessionStatus(currentSession.id, 'closed');
     }
+    setPreviousSynthesis(brief); // Bug 1 fix: update in-memory brief for same-session continuity
     setCurrentStep('dashboard');
     setCurrentSession(null);
     setRefinedIntention('');
