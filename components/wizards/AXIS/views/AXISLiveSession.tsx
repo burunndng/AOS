@@ -10,6 +10,41 @@ import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../.
 const MIN_EXCHANGES_TO_END = 3;
 const PROXY_URL = '/api/openrouter-proxy';
 
+interface ParsedIntention {
+  cleanIntention: string;
+  prepBriefData: { keyContext: string; constraints: string; tone: string };
+}
+
+/**
+ * Parse intention string once to extract clean intention and prep brief data.
+ * Eliminates duplication and ensures buildSystemPrompt receives the full encoded string.
+ */
+function parseIntentionWithBrief(intention: string): ParsedIntention {
+  let cleanIntention = intention;
+  let prepBriefData = { keyContext: '', constraints: '', tone: '' };
+  const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
+
+  if (briefMatch?.length > 1) {
+    try {
+      const parsed = JSON.parse(briefMatch[1]);
+      prepBriefData = {
+        keyContext: parsed?.keyContext?.substring(0, 300) || '',
+        constraints: parsed?.constraints?.substring(0, 300) || '',
+        tone: parsed?.tone?.substring(0, 200) || ''
+      };
+      const briefIdx = intention.indexOf('\n\n__PREP_BRIEF__');
+      if (briefIdx > 0) {
+        cleanIntention = intention.substring(0, briefIdx).trim() || intention;
+      }
+    } catch (e) {
+      console.error('[AXISLiveSession] Failed to parse prep brief:', e);
+      // Fallback to full intention if parsing fails
+    }
+  }
+
+  return { cleanIntention, prepBriefData };
+}
+
 const MODELS = [
   { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
   { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
@@ -59,26 +94,8 @@ function buildSystemPrompt(
     priorSection = 'None — this is a baseline session.';
   }
 
-  // Extract prep brief from intention if encoded
-  let cleanIntention = intention;
-  let prepBriefData = { keyContext: '', constraints: '', tone: '' };
-  const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
-  if (briefMatch?.length > 1) {
-    try {
-      const parsed = JSON.parse(briefMatch[1]);
-      prepBriefData = {
-        keyContext: parsed?.keyContext?.substring(0, 300) || '',
-        constraints: parsed?.constraints?.substring(0, 300) || '',
-        tone: parsed?.tone?.substring(0, 200) || ''
-      };
-      const briefIdx = intention.indexOf('\n\n__PREP_BRIEF__');
-      if (briefIdx > 0) {
-        cleanIntention = intention.substring(0, briefIdx).trim() || intention;
-      }
-    } catch {
-      // Silent fallback — use intention as-is
-    }
-  }
+  // Parse intention once to extract clean intention and prep brief data
+  const { cleanIntention, prepBriefData } = parseIntentionWithBrief(intention);
 
   // Preparation summary (rich context + brief context exchange)
   const prepSummary = prepBriefData.keyContext || (preparationHistory && preparationHistory.length > 1)
@@ -186,19 +203,8 @@ export default function AXISLiveSession({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const modelMenuRef = useRef<HTMLDivElement>(null);
 
-  // Extract clean intention from encoded prep brief
-  let cleanIntention = intention;
-  const briefMatch = intention.match(/\n\n__PREP_BRIEF__(.+)$/);
-  if (briefMatch?.length > 1) {
-    try {
-      const briefIdx = intention.indexOf('\n\n__PREP_BRIEF__');
-      if (briefIdx > 0) {
-        cleanIntention = intention.substring(0, briefIdx).trim() || intention;
-      }
-    } catch {
-      // Silent fallback to full intention if extraction fails
-    }
-  }
+  // Parse intention once to extract clean version
+  const { cleanIntention } = parseIntentionWithBrief(intention);
 
   // Initial AI message on mount
   useEffect(() => {
@@ -226,7 +232,7 @@ export default function AXISLiveSession({
   }, []);
 
   const systemPrompt = buildSystemPrompt(
-    anchor, cleanIntention, successCriteria, activityType,
+    anchor, intention, successCriteria, activityType,
     previousSynthesis, preparationHistory, contextData
   );
 
@@ -357,7 +363,7 @@ export default function AXISLiveSession({
       {/* Intention banner */}
       <div className="mb-4 px-4 py-2.5 bg-slate-800/40 border border-slate-700/40 rounded-lg">
         <p className="text-xs text-slate-500 uppercase tracking-wider mb-0.5">Intention</p>
-        <p className="text-sm text-slate-300 leading-snug">{intention}</p>
+        <p className="text-sm text-slate-300 leading-snug">{cleanIntention}</p>
       </div>
 
       {/* Messages */}
