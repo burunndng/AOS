@@ -33,6 +33,9 @@ export default function AXISSynthesis({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | null>(null);
+
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const handleRetry = () => {
     setError(false);
@@ -62,8 +65,19 @@ export default function AXISSynthesis({
           closedAt: new Date().toISOString(),
         };
 
-        await saveSessionToSupabase(updatedSession, userId);
+        setSaveStatus('saving');
+        const saved = await saveSessionToSupabase(updatedSession, userId);
         if (cancelled) return;
+
+        if (!UUID_RE.test(userId)) {
+          // Anon user — persist to localStorage so loadPreviousSynthesis can find it
+          try {
+            localStorage.setItem(`aura-axis-synthesis-latest`, JSON.stringify(generated));
+          } catch { /* storage quota — silently skip */ }
+          setSaveStatus(null);
+        } else {
+          setSaveStatus(saved ? 'saved' : 'failed');
+        }
 
         setBrief(generated);
       } catch (err) {
@@ -204,7 +218,13 @@ export default function AXISSynthesis({
         </div>
       )}
 
-      <div className="pt-2 flex justify-center">
+      <div className="pt-2 flex flex-col items-center gap-2">
+        {saveStatus === 'saved' && (
+          <p className="text-xs text-emerald-400">✓ Session saved to your history</p>
+        )}
+        {saveStatus === 'failed' && (
+          <p className="text-xs text-amber-400">⚠ Couldn't save — copy your brief before closing</p>
+        )}
         <button
           onClick={() => onComplete(brief)}
           className="px-8 py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors"
