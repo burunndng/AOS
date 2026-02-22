@@ -137,7 +137,9 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
             <div className="bg-indigo-950/40 border border-indigo-500/20 rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-indigo-400/60 text-xs uppercase tracking-wider">
-                  {LANGUAGES.find(l => l.key === result.languageKey)?.label} — "{result.inputPhrase}"
+                <span className="text-indigo-400/60 text-xs uppercase tracking-wider">
+                  {(LANGUAGES.find(l => l.key === result.languageKey)?.label || 'Unknown Language')} — "{result.inputPhrase}"
+                </span>
                 </span>
                 <button
                   onClick={() => { setResult(null); handleGenerate(); }}
