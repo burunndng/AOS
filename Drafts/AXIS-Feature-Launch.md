@@ -29,7 +29,7 @@ The brief persists. Your insights build. AXIS remembers where you left off.
 - **In-app Socratic AI** using Grok 4.1 Fast with Qwen fallback
 - **Supabase-persisted sessions** so your synthesis briefs survive across months
 - **Continuity briefing** — Previous session context injected into next prep interview
-- **Works offline** — Chat locally with AI coach, sync when ready
+- **Real-time synthesis** — AI generates insights immediately after each session
 - **Anonymous-safe** — No data leaks for logged-out users
 
 ---
