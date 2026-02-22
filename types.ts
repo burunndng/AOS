@@ -1208,3 +1208,21 @@ export interface CrossModalInsight extends IntegratedInsight {
   modalitiesInvolved: Array<'shadow' | 'body' | 'mind' | 'spirit'>;
   synthesisNarrative: string; // How the pattern manifests across modalities
 }
+
+// ============================================================================
+// Language Lab Types
+// ============================================================================
+
+export type LanguageKey = 'neo-latin' | 'living-sanskrit' |
+                          'quenya' | 'evolved-esperanto';
+
+export interface LanguageLabResult {
+  languageKey: LanguageKey;
+  inputPhrase: string;
+  romanization: string;
+  nativeScript?: string;
+  grammaticalNotes: string;
+  exampleSentences: Array<{ original: string; gloss: string; translation: string }>;
+  revivalPhilosophy: string;
+  generatedAt: string;
+}

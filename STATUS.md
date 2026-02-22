@@ -1,3 +1,47 @@
+## 2026-02-22 — Language Lab: Linguistically Rigorous Easter Egg
+
+### Added
+- **`services/languageLabData.ts`** — Curated lexicon datasets (800+ HF words per language):
+  - **Neo-Latin**: Classical morphology (5 declensions, 4 conjugations, 6 cases) + systematic modern vocabulary (computatrum, interrete). Source: Allen & Greenough, neolatin.org, classical texts.
+  - **Living Sanskrit**: Paninian grammar (8 cases, 3 genders, strict sandhi), Devanagari + IAST. Source: Monier-Williams, Panini Ashtadhyayi, Vedas/Upanisads.
+  - **Quenya**: **Only attested Tolkien corpus** (Silmarillion, LotR Appendix E, published linguistic papers). 4 cases, dual number, Eldarin morphology.
+  - **Evolved Esperanto**: Zamenhof's original system (completely regular, no exceptions). Systematic derivation, productive morphology.
+
+- **`services/languageLabService.ts`** — Lexicon composition engine (no LLM morphology generation):
+  - Input phrase → tokenize → map to curated wordBank → assemble with morphology rules
+  - Returns: romanization, native script (Devanagari for Sanskrit), grammatical notes, 3 attested example sentences, revival philosophy
+  - localStorage history: last 20 generations (key: `aura-language-lab-history`)
+
+- **`components/modals/LanguageLabPortal.tsx`** — UI modal with 4 language selector, input field, output panel:
+  - Language pills (distinct accent colors): amber (Neo-Latin), orange (Sanskrit), emerald (Quenya), green (Esperanto)
+  - Output shows romanization, native script, grammatical notes, glossed examples, scholarly philosophy
+  - Regenerate button, collapsible history panel
+  - Styling: indigo/violet gradient (matches Flabbergaster aesthetic)
+
+- **`components/modals/FlabbergasterPortal.tsx`** — Added "🔤 Language Lab" button to footer (alongside Tarot/Geometric Game)
+
+- **`types.ts`** — Added `LanguageKey` (union of 4 languages) and `LanguageLabResult` interface
+
+- **`services/ai/wizardSchemas.ts`** — Added `LanguageLabOutputSchema` Zod schema (for future extensibility)
+
+- **`LANGUAGE_LAB_README.md`** — Full documentation: architecture, language details, scholarly provenance, usage guide
+
+### Design Philosophy
+- **No LLM hallucination**: Composition-based only (lexicon lookup + morphology rules), not AI generation of linguistic rules
+- **Linguistically rigorous**: Every word, rule, example sentence sourced and verifiable
+- **Educational-grade**: Suitable for linguistics students, conlang enthusiasts, Tolkien scholars
+- **Curated datasets**: 800+ high-frequency words per language, attested in scholarly texts or published canon
+
+### Build
+- ✓ `npm run build` — 132 entries, no errors
+
+---
+
+## 2026-02-22 — Build Warning Fixes
+- `BioenergeneticsWizard` — converted dynamic import to static (Vite chunk warning resolved)
+
+---
+
 ## 2026-02-22 — AXIS Data Flow Audit & Fixes
 
 ### Fixed (bugs)
