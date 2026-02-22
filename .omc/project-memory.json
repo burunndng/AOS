@@ -425,6 +425,18 @@
       "type": "file"
     },
     {
+      "path": "services/languageLabService.ts",
+      "accessCount": 17,
+      "lastAccessed": 1771799279716,
+      "type": "file"
+    },
+    {
+      "path": "types.ts",
+      "accessCount": 16,
+      "lastAccessed": 1771784226166,
+      "type": "directory"
+    },
+    {
       "path": "components/wizards/AXIS/views/AXISSynthesis.tsx",
       "accessCount": 14,
       "lastAccessed": 1771761219867,
@@ -443,10 +455,10 @@
       "type": "file"
     },
     {
-      "path": "types.ts",
+      "path": "services/ai/wizardSchemas.ts",
       "accessCount": 10,
-      "lastAccessed": 1771766060846,
-      "type": "directory"
+      "lastAccessed": 1771783226514,
+      "type": "file"
     },
     {
       "path": "components/wizards/BioenergeneticsWizard.tsx",
@@ -455,33 +467,51 @@
       "type": "file"
     },
     {
-      "path": "services/ai/wizardSchemas.ts",
+      "path": "services/languageLabLexicons.ts",
       "accessCount": 9,
-      "lastAccessed": 1771766060259,
+      "lastAccessed": 1771798294839,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 9,
+      "lastAccessed": 1771798524578,
+      "type": "file"
+    },
+    {
+      "path": "components/modals/FlabbergasterPortal.tsx",
+      "accessCount": 8,
+      "lastAccessed": 1771783225045,
       "type": "file"
     },
     {
       "path": "",
-      "accessCount": 7,
-      "lastAccessed": 1771765931337,
+      "accessCount": 8,
+      "lastAccessed": 1771783618291,
       "type": "directory"
     },
     {
-      "path": "components/modals/FlabbergasterPortal.tsx",
-      "accessCount": 7,
-      "lastAccessed": 1771766248273,
+      "path": "components/modals/LanguageLabPortal.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1771783642972,
+      "type": "file"
+    },
+    {
+      "path": "services/languageLabRules.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771784224623,
+      "type": "file"
+    },
+    {
+      "path": "services/languageLabData.ts",
+      "accessCount": 6,
+      "lastAccessed": 1771784225899,
       "type": "file"
     },
     {
       "path": "components/wizards/AXIS/views/AXISDashboard.tsx",
       "accessCount": 5,
       "lastAccessed": 1771760163087,
-      "type": "file"
-    },
-    {
-      "path": "STATUS.md",
-      "accessCount": 5,
-      "lastAccessed": 1771766640409,
       "type": "file"
     },
     {
@@ -563,15 +593,9 @@
       "type": "file"
     },
     {
-      "path": "services/languageLabService.ts",
+      "path": "LANGUAGE_LAB_README.md",
       "accessCount": 2,
-      "lastAccessed": 1771766531219,
-      "type": "file"
-    },
-    {
-      "path": "components/modals/LanguageLabPortal.tsx",
-      "accessCount": 2,
-      "lastAccessed": 1771766537643,
+      "lastAccessed": 1771783214422,
       "type": "file"
     },
     {
@@ -671,15 +695,21 @@
       "type": "file"
     },
     {
-      "path": "services/languageLabData.ts",
+      "path": "services/languageLabMorphology.ts",
       "accessCount": 1,
-      "lastAccessed": 1771766521403,
+      "lastAccessed": 1771797721920,
       "type": "file"
     },
     {
-      "path": "LANGUAGE_LAB_README.md",
+      "path": "scripts/languageLab/generateCompleteLexicon.ts",
       "accessCount": 1,
-      "lastAccessed": 1771766592547,
+      "lastAccessed": 1771798480632,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 1,
+      "lastAccessed": 1771798913591,
       "type": "file"
     }
   ],
