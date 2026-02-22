@@ -157,6 +157,7 @@ export interface AXISSession {
   closedAt?: string;
   insightId?: string;  // Links to IntegratedInsight after reflection saved
   mode?: 'native' | 'bridge';
+  contextData?: Record<string, unknown>;
   preparationHistory?: AXISConversationMessage[];
   conversationHistory?: AXISConversationMessage[];
   synthesisBrief?: AXISSynthesisBrief;
