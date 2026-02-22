@@ -414,14 +414,74 @@
   "hotPaths": [
     {
       "path": "components/wizards/AXIS/views/AXISLiveSession.tsx",
-      "accessCount": 18,
-      "lastAccessed": 1771717588688,
+      "accessCount": 33,
+      "lastAccessed": 1771760161081,
       "type": "file"
     },
     {
+      "path": "services/AXISService.ts",
+      "accessCount": 18,
+      "lastAccessed": 1771761190710,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISSynthesis.tsx",
+      "accessCount": 14,
+      "lastAccessed": 1771761219867,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/AXISWizard.tsx",
+      "accessCount": 13,
+      "lastAccessed": 1771760676032,
+      "type": "directory"
+    },
+    {
       "path": "components/wizards/AXIS/views/AXISPreparation.tsx",
+      "accessCount": 12,
+      "lastAccessed": 1771760160265,
+      "type": "file"
+    },
+    {
+      "path": "types.ts",
       "accessCount": 10,
-      "lastAccessed": 1771717604861,
+      "lastAccessed": 1771766060846,
+      "type": "directory"
+    },
+    {
+      "path": "components/wizards/BioenergeneticsWizard.tsx",
+      "accessCount": 9,
+      "lastAccessed": 1771761937049,
+      "type": "file"
+    },
+    {
+      "path": "services/ai/wizardSchemas.ts",
+      "accessCount": 9,
+      "lastAccessed": 1771766060259,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 7,
+      "lastAccessed": 1771765931337,
+      "type": "directory"
+    },
+    {
+      "path": "components/modals/FlabbergasterPortal.tsx",
+      "accessCount": 7,
+      "lastAccessed": 1771766248273,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISDashboard.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1771760163087,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 5,
+      "lastAccessed": 1771766640409,
       "type": "file"
     },
     {
@@ -431,22 +491,196 @@
       "type": "directory"
     },
     {
-      "path": "services/ai/wizardSchemas.ts",
+      "path": "services/wizardSessionService.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771760165549,
+      "type": "file"
+    },
+    {
+      "path": "components/TabRoutes.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1771765930512,
+      "type": "file"
+    },
+    {
+      "path": "services/ai/aiCore.ts",
+      "accessCount": 3,
+      "lastAccessed": 1771766053815,
+      "type": "file"
+    },
+    {
+      "path": "Drafts/AXIS-Feature-Launch.md",
       "accessCount": 2,
-      "lastAccessed": 1771716504120,
+      "lastAccessed": 1771731673916,
       "type": "file"
     },
     {
-      "path": "services/AXISService.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771716498219,
+      "path": "components/wizards/AXIS/views/AXISBridge.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771731885757,
       "type": "file"
     },
     {
-      "path": "components/wizards/AXIS/AXISWizard.tsx",
+      "path": "components/wizards/AXIS/views/AXISClosure.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771731887170,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISFraming.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771760159585,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/hooks/useAXISSessions.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771760608817,
+      "type": "file"
+    },
+    {
+      "path": "components/shared/WizardFrame.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771765825448,
+      "type": "file"
+    },
+    {
+      "path": "constants.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771765926736,
+      "type": "file"
+    },
+    {
+      "path": "App.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771765927313,
+      "type": "file"
+    },
+    {
+      "path": "components/shared/NavSidebar.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771765941714,
+      "type": "file"
+    },
+    {
+      "path": "services/languageLabService.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771766531219,
+      "type": "file"
+    },
+    {
+      "path": "components/modals/LanguageLabPortal.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771766537643,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/index.tsx",
       "accessCount": 1,
-      "lastAccessed": 1771717197977,
+      "lastAccessed": 1771731869765,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISModePicker.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771731884940,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISHistory.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771731887402,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISReflection.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771731887971,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/views/AXISWaiting.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771731888579,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/AXIS/hooks/useAXISAnchor.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771731889879,
+      "type": "file"
+    },
+    {
+      "path": "services",
+      "accessCount": 1,
+      "lastAccessed": 1771760160520,
       "type": "directory"
+    },
+    {
+      "path": "components",
+      "accessCount": 1,
+      "lastAccessed": 1771760174363,
+      "type": "directory"
+    },
+    {
+      "path": "components/WizardRoutes.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771765807212,
+      "type": "file"
+    },
+    {
+      "path": "services/aiService.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771765808106,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/DecisionWizard.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771765813016,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/MeditationWizard.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771765819239,
+      "type": "file"
+    },
+    {
+      "path": "services/insightGenerator.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771765820950,
+      "type": "file"
+    },
+    {
+      "path": "docs/FLABBERGASTER_SECRET_CHATBOT.md",
+      "accessCount": 1,
+      "lastAccessed": 1771765935537,
+      "type": "file"
+    },
+    {
+      "path": "docs/PRISMATIC_FLUX_HIDDEN_MODE.md",
+      "accessCount": 1,
+      "lastAccessed": 1771765936053,
+      "type": "file"
+    },
+    {
+      "path": "components/wizards/PsychedelicJourneyWizard.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771765940452,
+      "type": "file"
+    },
+    {
+      "path": "services/languageLabData.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771766521403,
+      "type": "file"
+    },
+    {
+      "path": "LANGUAGE_LAB_README.md",
+      "accessCount": 1,
+      "lastAccessed": 1771766592547,
+      "type": "file"
     }
   ],
   "userDirectives": []
