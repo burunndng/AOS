@@ -252,3 +252,21 @@ export type UltimateConcernAnalysis = z.infer<typeof ultimateConcernAnalysisSche
 export type ModuleBalance = z.infer<typeof moduleBalanceSchema>;
 export type PracticeDesign = z.infer<typeof practiceDesignSchema>;
 export type WizardInsight = z.infer<typeof wizardInsightSchema>;
+
+// ============================================================================
+// Language Lab Schema
+// ============================================================================
+
+export const LanguageLabOutputSchema = z.object({
+  romanization: z.string(),
+  nativeScript: z.string().optional(),
+  grammaticalNotes: z.string(),
+  exampleSentences: z.array(z.object({
+    original: z.string(),
+    gloss: z.string(),
+    translation: z.string()
+  })).min(2).max(4),
+  revivalPhilosophy: z.string()
+});
+
+export type LanguageLabOutput = z.infer<typeof LanguageLabOutputSchema>;
