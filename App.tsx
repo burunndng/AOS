@@ -1,11 +1,11 @@
-import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useCallback, useEffect, lazy, Suspense } from 'react';
+
 
 // Core Components (always loaded)
 import NavSidebar from './components/shared/NavSidebar.tsx';
 import BottomNavBar from './components/shared/BottomNavBar.tsx';
 import SettingsFloatingButton from './components/shared/SettingsFloatingButton.tsx';
-import LoadingFallback, { TabLoadingFallback, WizardLoadingFallback } from './components/shared/LoadingFallback.tsx';
+import { TabLoadingFallback, WizardLoadingFallback } from './components/shared/LoadingFallback.tsx';
 import { OfflineIndicator } from './components/shared/OfflineIndicator';
 import { useVirtualKeyboard } from './hooks/useVirtualKeyboard';
 import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
@@ -14,6 +14,7 @@ import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx
 import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
+import { useToast } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -24,8 +25,8 @@ import WizardRoutes from './components/WizardRoutes.tsx';
 import ModalRoutes from './components/ModalRoutes.tsx';
 
 // Types & Constants
-import { practices as corePractices, starterStacks, modules } from './constants.ts';
-import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
+import { practices as corePractices, modules } from './constants.ts';
+import { CustomPractice, ModuleKey } from './types.ts';
 
 // Services
 import * as aiService from './services/aiService.ts';
@@ -63,25 +64,23 @@ function AuraApp() {
 
   useVirtualKeyboard();
 
-  // 1. Practice Management
+  // 1. Practice Management (only what App-level JSX needs directly)
   const practiceStore = usePracticeContext();
   const {
     practiceStack, practiceNotes, dailyNotes, completionHistory,
-    completedToday, addToStack, removeFromStack, togglePracticeCompletion,
-    updatePracticeNote, updateDailyNote, findModuleKey, getStreak,
-    handleSaveCustomPractice
+    completedToday, addToStack, getStreak,
   } = practiceStore;
 
   // 2. Navigation & UI
   const nav = useNavigationContext();
   const {
-    activeTab, setActiveTab, activeWizard, setActiveWizard,
-    navigationStack, linkedInsightId, sidebarOpen, setSidebarOpen,
-    navigateBack, setActiveWizardAndLink, handleTabChange
+    activeTab, activeWizard, setActiveWizard,
+    navigationStack, linkedInsightId,
+    navigateBack, handleTabChange
   } = nav;
 
   // 3. Insights (now from context)
-  const { integratedInsights } = useInsightsContext();
+  const { integratedInsights, markInsightAsAddressed } = useInsightsContext();
 
   // 4. AI & User Session
   const user = useUserContext();
@@ -93,16 +92,10 @@ function AuraApp() {
   // 6. Modals
   const modals = useModalContext();
 
-  // ... (keep helper functions like applyStarterStack, handleExplainPractice, etc.)
-  // Note: These helpers might need to be moved or updated if they rely on local state that is now in context.
-  // But since we destructured everything, they should largely work if variable names match.
+  // 7. Toast
+  const { addToast } = useToast();
 
-  const applyStarterStack = (practiceIds: string[]) => {
-    const practicesToAdd = Object.values(corePractices).flat().filter(p => practiceIds.includes(p.id));
-    practiceStore.setPracticeStack(practicesToAdd);
-    setActiveTab('stack');
-  };
-
+  // Handlers for ModalRoutes (explain/personalize/save custom practice)
   const handleExplainPractice = async (practice: any) => {
     modals.setExplanationModal({ isOpen: true, title: practice.name, explanation: "Aura is thinking..." });
     try {
@@ -169,52 +162,9 @@ function AuraApp() {
     input.click();
   }, []);
 
-  // Shadow Tool Handlers
-  const onStart321 = useCallback(() => {
-    wizards.drafts.setDraft321(null);
-    setActiveWizardAndLink('321');
-  }, [wizards.drafts.setDraft321, setActiveWizardAndLink]);
+  // Note: Shadow tool handlers and allPractices are now handled inside TabRoutes via context.
 
-  const onResume321 = useCallback((id: string) => {
-    setActiveWizardAndLink('321', id);
-  }, [setActiveWizardAndLink]);
-
-  const onStartIFS = useCallback(() => {
-    wizards.drafts.setDraftIFS(null);
-    setActiveWizardAndLink('ifs');
-  }, [wizards.drafts.setDraftIFS, setActiveWizardAndLink]);
-
-  const onResumeIFS = useCallback((id: string) => {
-    setActiveWizardAndLink('ifs', id);
-  }, [setActiveWizardAndLink]);
-
-  const onStartMemoryRecon = useCallback(() => {
-    wizards.drafts.setDraftMemoryRecon(null);
-    setActiveWizardAndLink('memory-reconsolidation');
-  }, [wizards.drafts.setDraftMemoryRecon, setActiveWizardAndLink]);
-
-  const onResumeMemoryRecon = useCallback((id: string) => {
-    setActiveWizardAndLink('memory-reconsolidation', id);
-  }, [setActiveWizardAndLink]);
-
-  const onStartShadowJournal = useCallback(() => {
-    setActiveWizardAndLink('shadow-journaling');
-  }, [setActiveWizardAndLink]);
-
-  const onOpenPsychedelicHub = useCallback(() => {
-    setActiveWizardAndLink('psychedelic-hub');
-  }, [setActiveWizardAndLink]);
-
-  const onViewShadowSession = useCallback((session: any) => {
-    modals.setViewingShadowSession(session);
-  }, [modals.setViewingShadowSession]);
-
-  const allPractices = Object.values(corePractices).flat();
-
-  const handleMobileTabChange = useCallback((tab: ActiveTab) => {
-    handleTabChange(tab);
-    setSidebarOpen(false);
-  }, [handleTabChange, setSidebarOpen]);
+  // Note: handleMobileTabChange removed — BottomNavBar uses handleTabChange from context directly.
 
   // Start automated forum bot when user is authenticated
   // Feature flag: VITE_ENABLE_FORUM_BOT (defaults to false)
@@ -246,7 +196,7 @@ function AuraApp() {
     };
   }, [forumBotEnabled]);
 
-  // ... (Rest of JSX is mostly same, just ensuring variables are available)
+
   return (
     <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
       <AppOnboarding />
@@ -281,77 +231,8 @@ function AuraApp() {
 
         <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 pb-28 lg:pb-8 relative z-10" style={{ background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)', WebkitOverflowScrolling: 'touch' }}>
           <Suspense fallback={<TabLoadingFallback />}>
-            <TabRoutes
-              activeTab={activeTab}
-              openGuidedPracticeGenerator={() => modals.setIsGuidedPracticeGeneratorOpen(true)}
-              setActiveTab={setActiveTab}
-              practiceStack={practiceStack}
-              removeFromStack={removeFromStack}
-              practiceNotes={practiceNotes}
-              updatePracticeNote={updatePracticeNote}
-              openCustomPracticeModal={() => modals.setIsCustomPracticeModalOpen(true)}
-              addToStack={addToStack}
-              handleExplainPractice={handleExplainPractice}
-              setCustomizationModalPractice={modals.setCustomizationModalPractice}
-              highlightPracticeId={undefined}
-              linkedInsightIdForBrowse={undefined}
-              markInsightAsAddressedByPractice={() => { }}
-              attachmentAssessmentHistory={wizards.history.historyAttachment}
-              completedToday={completedToday}
-              togglePracticeCompletion={togglePracticeCompletion}
-              dailyNotes={dailyNotes}
-              updateDailyNote={updateDailyNote}
-              findModuleKey={findModuleKey}
-              completionHistory={completionHistory}
-              starterStacks={starterStacks}
-              applyStarterStack={applyStarterStack}
-              aiLoading={ai.aiLoading}
-              aiError={null}
-              intelligentGuidance={ai.intelligentGuidance}
-              isGuidanceLoading={ai.isGuidanceLoading}
-              guidanceError={null}
-              handleGenerateIntelligentGuidance={ai.handleGenerateIntelligentGuidance}
-              handleClearGuidanceCache={() => { }}
-              integratedInsights={integratedInsights}
-              allPractices={allPractices}
-              personalizationSummary={null}
-              aqalReport={ai.aqalReport}
-              generateAqalReport={ai.generateAqalReport}
-              setActiveWizardAndLink={setActiveWizardAndLink}
-              userId={user.userId}
-              historyAttachment={wizards.history.historyAttachment}
-              handleSaveAttachmentAssessment={(session: any) => { }}
-              history321={wizards.history.history321}
-              historyIFS={wizards.history.historyIFS}
-              memoryReconHistory={wizards.history.memoryReconHistory}
-              shadowSessionHistory={wizards.history.shadowSessionHistory}
-              draft321={wizards.drafts.draft321}
-              draftIFS={wizards.drafts.draftIFS}
-              draftMemoryRecon={wizards.drafts.draftMemoryRecon}
-              draftPsychedelicJourney={wizards.drafts.draftPsychedelicJourney}
-              setDraft321={wizards.drafts.setDraft321}
-              setDraftIFS={wizards.drafts.setDraftIFS}
-              partsLibrary={wizards.history.partsLibrary}
-              markInsightAsAddressed={() => { }}
-              openEnergyWorkGuide={() => modals.setIsEnergyWorkGuideOpen(true)}
-              integralBodyPlans={wizards.history.integralBodyPlans}
-              workoutPrograms={wizards.history.workoutPrograms}
-              planHistory={wizards.history.integralBodyPlanHistory}
-              logPlanFeedback={() => { }}
-              getPlanProgress={() => null}
-              updatePlanStatus={() => { }}
-              journeyProgress={{ visitedRegions: [], completedCards: [], earnedBadges: [] }}
-              updateJourneyProgress={() => { }}
-              onStart321={onStart321}
-              onResume321={onResume321}
-              onStartIFS={onStartIFS}
-              onResumeIFS={onResumeIFS}
-              onStartMemoryRecon={onStartMemoryRecon}
-              onResumeMemoryRecon={onResumeMemoryRecon}
-              onStartShadowJournal={onStartShadowJournal}
-              onOpenPsychedelicHub={onOpenPsychedelicHub}
-              onViewShadowSession={onViewShadowSession}
-            />
+            {/* TabRoutes reads all state from context directly - no props needed */}
+            <TabRoutes />
           </Suspense>
         </div>
       </main>
@@ -380,7 +261,7 @@ function AuraApp() {
               onNavigateToTab={handleTabChange}
               onAddPractice={addToStack}
               onOpenWizard={(id) => setActiveWizard(id as any)}
-              onShowCelebration={() => { }}
+              onShowCelebration={() => addToast('🎉 Practice complete! Keep going!', 'success')}
             />
           </Suspense>
         </div>
@@ -404,7 +285,7 @@ function AuraApp() {
 
           // Additional Context
           partsLibrary={wizards.history.partsLibrary}
-          markInsightAsAddressed={() => { }}
+          markInsightAsAddressed={markInsightAsAddressed}
           userId={user.userId}
           practiceStack={practiceStack}
           completionHistory={completionHistory}

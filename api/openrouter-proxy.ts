@@ -18,6 +18,28 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 
+// Simple in-memory rate limiter (scoped to this specific serverless instance)
+// Resets on cold start, but effectively prevents burst abuse
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const MAX_REQUESTS_PER_MINUTE = 30;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+
+  if (!record || now > record.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+
+  if (record.count >= MAX_REQUESTS_PER_MINUTE) {
+    return false;
+  }
+
+  record.count += 1;
+  return true;
+}
+
 // Request validation schema
 const OpenRouterRequestSchema = z.object({
   model: z.string().min(1, 'Model is required'),
@@ -62,6 +84,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  // Rate Limiting
+  const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    console.warn(`[openrouter-proxy] Rate limit exceeded for IP: ${ip}`);
+    return res.status(429).json({ error: 'Too Many Requests', details: 'Rate limit exceeded. Try again later.' });
   }
 
   try {
