@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActiveTab, ForumThread, ForumCategory } from '../../types';
 import { getThreads, getForumStats } from '../../services/forumService';
+import { forumAIService } from '../../services/forumAIService';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   NetworkNodesIcon,
@@ -106,6 +107,23 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       }
     };
     loadStats();
+  }, []);
+
+  // Bot proactive scan: ensure daily minimum comments and create topics up to daily max
+  useEffect(() => {
+    const runBotScan = async () => {
+      // Bot requires auth (needs valid session to call /api/forum-bot-post)
+      if (!isAuthenticated) return;
+
+      const result = await getThreads(undefined, { limit: 50, offset: 0 });
+      if (!result) return;
+
+      await forumAIService.proactiveScan(result.threads);
+    };
+
+    // Run after a short delay so it doesn't block initial render
+    const timer = setTimeout(runBotScan, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   const formatTimeAgo = (dateString: string) => {

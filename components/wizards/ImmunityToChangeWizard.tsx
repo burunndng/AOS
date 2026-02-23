@@ -1,10 +1,16 @@
 import React, { useState, useMemo } from 'react';
+import { z } from 'zod';
 import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check, AlertCircle } from 'lucide-react';
-// Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
-import { IntegratedInsight } from '../../types.ts';
+import { IntegratedInsight, ImmunityToChangeSession } from '../../types.ts';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { practices as allPractices } from '../../constants';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 
 interface ImmunityToChangeWizardProps {
   onClose: () => void;
@@ -16,23 +22,12 @@ interface ImmunityToChangeWizardProps {
 
 type WizardStep = 'INTRODUCTION' | 'GOAL_CATEGORY' | 'GOAL_DETAILS' | 'BEHAVIOR_FREQUENCY' | 'BEHAVIOR_PATTERNS' | 'REVELATION' | 'COMPLETE';
 
-interface ImmunityToChangeSession {
-  id: string;
-  date: string;
-  improvementGoal: string;
-  goalCategory: string;
-  behaviors: string[];
-  behaviorFrequencies: Record<string, number>;
-  behaviorPatterns: string[];
-  hiddenCommitments: string[];
-  bigAssumptions: string[];
-  linkedInsightId?: string;
-}
-
-interface AIRevealedData {
-  hiddenCommitments: string[];
-  bigAssumptions: string[];
-}
+// Zod schema for AI response validation
+const AIRevealedDataSchema = z.object({
+  hiddenCommitments: z.array(z.string()).min(1),
+  bigAssumptions: z.array(z.string()).min(1),
+});
+type AIRevealedData = z.infer<typeof AIRevealedDataSchema>;
 
 const STORAGE_KEY = 'aura-immunity-to-change-sessions';
 
@@ -205,7 +200,17 @@ export default function ImmunityToChangeWizard({
   const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
+
+  // Draft save/resume
+  const [draft, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
+    'aura-immunity-draft',
+    {}
+  );
+
+  // Insights context
+  const { setIntegratedInsights } = useInsightsContext();
 
   // Memoized lookups for performance optimization
   const behaviorPatternsMap = useMemo(
@@ -312,12 +317,12 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
         prompt
       );
 
-      if (result && result.hiddenCommitments && result.bigAssumptions) {
-        setHiddenCommitments(result.hiddenCommitments);
-        setBigAssumptions(result.bigAssumptions);
-      } else {
-        throw new Error('Invalid response format from AI');
+      const validated = AIRevealedDataSchema.safeParse(result);
+      if (!validated.success) {
+        throw new Error('Invalid AI response format: ' + validated.error.message);
       }
+      setHiddenCommitments(validated.data.hiddenCommitments);
+      setBigAssumptions(validated.data.bigAssumptions);
     } catch (err) {
       console.error('Error revealing immunity:', err);
       setError('Failed to reveal hidden commitments and assumptions. Please try again or adjust your inputs.');
@@ -354,6 +359,26 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       }
     }
 
+    // Generate and add insight async
+    generateInsightFromSession({
+      wizardType: 'Immunity to Change',
+      sessionId: session.id,
+      sessionName: `Immunity Map: ${session.improvementGoal.slice(0, 50)}`,
+      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}`,
+      sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
+      userId: userId || 'anonymous',
+      availablePractices: [
+        ...(allPractices.mind ?? []).map(p => ({ id: p.id, name: p.name, category: 'mind' })),
+        ...(allPractices.shadow ?? []).map(p => ({ id: p.id, name: p.name, category: 'shadow' })),
+        ...(allPractices.body ?? []).map(p => ({ id: p.id, name: p.name, category: 'body' })),
+        ...(allPractices.spirit ?? []).map(p => ({ id: p.id, name: p.name, category: 'spirit' })),
+      ],
+    }).then(insight => {
+      setIntegratedInsights(prev => [...prev, insight]);
+    }).catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
+
+    // Clear draft after saving
+    updateDraft({});
     return session;
   };
 
@@ -472,9 +497,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-neutral-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-cyan-500/20">
+      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-neutral-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-amber-500/20">
         {/* Header with Cyan Gradient */}
-        <div className="relative bg-gradient-to-r from-cyan-900/40 to-cyan-800/40 text-white p-3 sm:p-6 border-b border-cyan-500/30">
+        <div className="relative bg-gradient-to-r from-amber-900/40 to-amber-800/40 text-white p-3 sm:p-6 border-b border-amber-500/30">
           <button
             onClick={onClose}
             className="absolute top-2 sm:top-4 right-2 sm:right-4 p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0"
@@ -500,7 +525,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {/* Introduction */}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
-              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border border-cyan-500/30 rounded-xl p-6 sm:p-8">
+              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-xl p-6 sm:p-8">
                 <h2 className="text-xl sm:text-2xl font-bold text-cyan-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                   The Architecture of Immunity to Change
                 </h2>
@@ -512,8 +537,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                  <div className="bg-neutral-900/60 border border-cyan-500/20 rounded-lg p-3 sm:p-4 text-center">
-                    <div className="text-cyan-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">I. Goal</div>
+                  <div className="bg-neutral-900/60 border border-amber-500/20 rounded-lg p-3 sm:p-4 text-center">
+                    <div className="text-amber-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">I. Goal</div>
                     <div className="text-slate-300 text-xs">Stated improvement</div>
                     <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you aspire to</div>
                   </div>
@@ -536,9 +561,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   </div>
                 </div>
 
-                <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+                <div className="bg-cyan-500/10 border border-amber-500/30 rounded-lg p-4">
                   <div className="flex items-start gap-3">
-                    <Lightbulb size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
+                    <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
                     <div className="text-xs sm:text-sm text-slate-300">
                       <strong className="text-cyan-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
                     </div>
@@ -551,9 +576,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {/* Step 1: Goal Category Selection */}
           {currentStep === 'GOAL_CATEGORY' && (
             <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border-2 border-cyan-500/40 rounded-xl p-4 sm:p-8">
+              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="text-cyan-300 font-bold text-sm">1</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
@@ -574,12 +599,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }}
                       className={`text-left p-4 sm:p-6 rounded-xl border-2 transition-all ${
                         selectedCategory === category.id
-                          ? 'bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/20'
-                          : 'bg-neutral-900/40 border-slate-700 hover:border-cyan-500/50'
+                          ? 'bg-amber-500/20 border-cyan-400 shadow-lg shadow-cyan-500/20'
+                          : 'bg-neutral-900/40 border-slate-700 hover:border-amber-500/50'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 text-cyan-400/70">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 text-amber-400/70">
                           {React.createElement(getIconComponent(category.iconName) || 'div', { size: 32 })}
                         </div>
                         <h3 className="font-bold text-slate-100 text-sm sm:text-base">{category.label}</h3>
@@ -597,9 +622,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {/* Step 2: Specific Goal Selection */}
           {currentStep === 'GOAL_DETAILS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-cyan-900/20 to-cyan-800/10 border-2 border-cyan-500/40 rounded-xl p-4 sm:p-8">
+              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="text-cyan-300 font-bold text-sm">1</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
@@ -621,8 +646,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }}
                       className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                         selectedGoal === goal
-                          ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100 font-medium'
-                          : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-cyan-500/50'
+                          ? 'bg-amber-500/20 border-cyan-400 text-cyan-100 font-medium'
+                          : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
                       }`}
                     >
                       {goal}
@@ -633,8 +658,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     onClick={() => setSelectedGoal('custom')}
                     className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                       selectedGoal === 'custom'
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100 font-medium'
-                        : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-cyan-500/50'
+                        ? 'bg-amber-500/20 border-cyan-400 text-cyan-100 font-medium'
+                        : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
                     }`}
                   >
                     ✎ Articulate a custom goal...
@@ -649,9 +674,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <input
                       type="text"
                       value={customGoal}
-                      onChange={(e) => setCustomGoal(e.target.value)}
+                      onChange={(e) => {
+                        setCustomGoal(e.target.value);
+                        setCrisisLevel(detectCrisisLevel(e.target.value));
+                      }}
                       placeholder="e.g., Increase epistemic humility in decision-making"
-                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={100}
                     />
                   </div>
@@ -665,9 +693,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <input
                       type="text"
                       value={goalClarification}
-                      onChange={(e) => setGoalClarification(e.target.value)}
+                      onChange={(e) => {
+                        setGoalClarification(e.target.value);
+                        setCrisisLevel(detectCrisisLevel(e.target.value));
+                      }}
                       placeholder="e.g., specifically within professional hierarchies"
-                      className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-cyan-500/30 rounded-lg focus:outline-none focus:border-cyan-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                       maxLength={80}
                     />
                   </div>
@@ -804,7 +835,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             <div className="space-y-4 sm:space-y-6 max-w-5xl mx-auto">
               {isGenerating ? (
                 <div className="text-center py-12 sm:py-16">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-4 border-cyan-500 border-t-transparent mb-4"></div>
+                  <div className="inline-block animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-4 border-amber-500 border-t-transparent mb-4"></div>
                   <p className="text-slate-300 text-base sm:text-lg">Analyzing psychological homeostasis patterns...</p>
                   <p className="text-slate-500 text-xs sm:text-sm mt-2">Revealing hidden competing commitments</p>
                 </div>
@@ -812,9 +843,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <>
                   {/* Review Columns 1 & 2 */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 sm:p-6">
+                    <div className="bg-cyan-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-cyan-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-cyan-300 font-bold text-xs sm:text-sm">I</span>
                         </div>
                         <h3 className="text-sm sm:text-lg font-bold text-cyan-100">Improvement Goal</h3>
@@ -883,9 +914,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     </div>
                   </div>
 
-                  <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 sm:p-6 mt-4 sm:mt-6">
+                  <div className="bg-cyan-500/10 border border-amber-500/30 rounded-lg p-4 sm:p-6 mt-4 sm:mt-6">
                     <div className="flex items-start gap-2 sm:gap-3">
-                      <Lightbulb size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
+                      <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
                       <div className="text-xs sm:text-sm text-slate-300 space-y-2">
                         <p>
                           <strong className="text-cyan-300">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
@@ -914,8 +945,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {/* Complete */}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-cyan-400">
-                <Check size={32} className="text-cyan-400 sm:w-10 sm:h-10" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-cyan-400">
+                <Check size={32} className="text-amber-400 sm:w-10 sm:h-10" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                 System Revealed
@@ -923,12 +954,17 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                 Your Immunity to Change analysis has been saved. You now possess explicit visibility into the psychological homeostasis that maintains your current equilibrium—the foundation for genuine developmental transformation.
               </p>
-              <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 sm:p-6">
+              <div className="bg-cyan-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
                 <p className="text-slate-300 text-xs sm:text-sm">
                   <strong className="text-cyan-300">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
                 </p>
               </div>
             </div>
+          )}
+
+          {/* Safety Banner */}
+          {crisisLevel !== 'none' && (
+            <SafetyBanner level={crisisLevel} />
           )}
 
           {/* Error Display */}
@@ -940,11 +976,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         </div>
 
         {/* Footer Navigation */}
-        <div className="bg-neutral-900 border-t border-cyan-500/20 p-3 sm:p-6 flex items-center justify-between gap-2">
+        <div className="bg-neutral-900 border-t border-amber-500/20 p-3 sm:p-6 flex items-center justify-between gap-2">
           <button
             onClick={handleBack}
             disabled={currentStep === 'INTRODUCTION' || isGenerating}
-            className="px-3 sm:px-6 py-2 border-2 border-cyan-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
+            className="px-3 sm:px-6 py-2 border-2 border-amber-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             <ArrowLeft size={16} />
             <span className="hidden sm:inline">Back</span>

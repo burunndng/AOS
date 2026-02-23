@@ -4,7 +4,6 @@
  * Supabase integration is disabled as per user request to keep AI Coach data local.
  */
 
-import { supabase } from './supabaseClient'; // Kept for types if needed, but not used for queries
 import { StorageManager } from '../.claude/lib/storageManager';
 
 export interface CoachConversation {

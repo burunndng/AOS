@@ -10,9 +10,9 @@ import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 const STORAGE_KEY = 'aura-AXIS-sessions';
 
 // Helper for generating IDs without external dependencies
-const generateId = () => 
-  typeof crypto !== 'undefined' && crypto.randomUUID 
-    ? crypto.randomUUID() 
+const generateId = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
     : Math.random().toString(36).substring(2, 11);
 
 export function useAXISSessions() {
@@ -33,10 +33,19 @@ export function useAXISSessions() {
     setLoading(false);
   }, []);
 
-  // Persist to localStorage
+  // Persist to localStorage with quota protection:
+  // Strip conversation history from sessions older than the 5 most recent to avoid 5MB quota
   const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
+    const MAX_FULL_SESSIONS = 5;
+    const toSave = updatedSessions.map((session, idx) => {
+      const isRecent = idx >= updatedSessions.length - MAX_FULL_SESSIONS;
+      if (isRecent) return session;
+      // Strip heavy arrays for older sessions, keep metadata + synthesis brief
+      const { conversationHistory: _c, preparationHistory: _p, ...rest } = session;
+      return rest;
+    });
     try {
-      StorageManager.setUntyped(STORAGE_KEY, updatedSessions);
+      StorageManager.setUntyped(STORAGE_KEY, toSave);
     } catch (e) {
       console.error('[AXIS] Failed to save sessions:', e);
     }
@@ -54,38 +63,70 @@ export function useAXISSessions() {
         status: 'active',
         createdAt: new Date().toISOString(),
       };
-      const updated = [...sessions, newSession];
-      setSessions(updated);
-      persistSessions(updated);
+      setSessions(prev => {
+        const updated = [...prev, newSession];
+        persistSessions(updated);
+        return updated;
+      });
       return newSession;
     },
-    [sessions, persistSessions]
+    [persistSessions]
   );
 
   // Update session status
   const updateSessionStatus = useCallback(
     (sessionId: string, status: AXISSession['status']) => {
-      const updated = sessions.map(s =>
-        s.id === sessionId
-          ? { ...s, status, closedAt: status === 'closed' ? new Date().toISOString() : s.closedAt }
-          : s
-      );
-      setSessions(updated);
-      persistSessions(updated);
+      setSessions(prev => {
+        const updated = prev.map(s =>
+          s.id === sessionId
+            ? { ...s, status, closedAt: status === 'closed' ? new Date().toISOString() : s.closedAt }
+            : s
+        );
+        persistSessions(updated);
+        return updated;
+      });
     },
-    [sessions, persistSessions]
+    [persistSessions]
+  );
+
+  // Update refined intention on session
+  const updateRefinedIntention = useCallback(
+    (sessionId: string, refinedIntention: string) => {
+      setSessions(prev => {
+        const updated = prev.map(s =>
+          s.id === sessionId ? { ...s, refinedIntention } : s
+        );
+        persistSessions(updated);
+        return updated;
+      });
+    },
+    [persistSessions]
   );
 
   // Link insight to session
   const linkInsight = useCallback(
     (sessionId: string, insightId: string) => {
-      const updated = sessions.map(s =>
-        s.id === sessionId ? { ...s, insightId } : s
-      );
-      setSessions(updated);
-      persistSessions(updated);
+      setSessions(prev => {
+        const updated = prev.map(s =>
+          s.id === sessionId ? { ...s, insightId } : s
+        );
+        persistSessions(updated);
+        return updated;
+      });
     },
-    [sessions, persistSessions]
+    [persistSessions]
+  );
+
+  // Update session data (conversationHistory, preparationHistory, synthesisBrief)
+  const updateSessionData = useCallback(
+    (sessionId: string, data: Partial<Pick<AXISSession, 'conversationHistory' | 'preparationHistory' | 'synthesisBrief'>>) => {
+      setSessions(prev => {
+        const updated = prev.map(s => s.id === sessionId ? { ...s, ...data } : s);
+        persistSessions(updated);
+        return updated;
+      });
+    },
+    [persistSessions]
   );
 
   return {
@@ -94,6 +135,8 @@ export function useAXISSessions() {
     openSessions: (sessions || []).filter(s => s.status !== 'closed'),
     createSession,
     updateSessionStatus,
+    updateRefinedIntention,
     linkInsight,
+    updateSessionData,
   };
 }

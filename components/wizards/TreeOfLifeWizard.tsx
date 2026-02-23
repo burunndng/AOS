@@ -239,7 +239,7 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
 
   return (
     <div className="fixed inset-0 bg-neutral-900/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-neutral-900 border border-neutral-700 rounded-lg w-full max-w-2xl h-[90vh] flex flex-col">
+      <div className="bg-neutral-900 border border-neutral-700 rounded-lg w-full max-w-2xl h-[75vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-neutral-700">
           <div className="flex items-center gap-3">
@@ -271,16 +271,14 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
               {session.conversationMessages.map(msg => (
                 <div
                   key={msg.id}
-                  className={`flex ${
-                    msg.role === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'
+                    }`}
                 >
                   <div
-                    className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${
-                      msg.role === 'user'
+                    className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${msg.role === 'user'
                         ? 'bg-amber-600/30 text-slate-200'
                         : 'bg-neutral-800 text-slate-300'
-                    }`}
+                      }`}
                   >
                     <p className="text-xs md:text-sm whitespace-pre-wrap">
                       {msg.content}
@@ -312,16 +310,14 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
               {session.conversationMessages.map(msg => (
                 <div
                   key={msg.id}
-                  className={`flex ${
-                    msg.role === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'
+                    }`}
                 >
                   <div
-                    className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${
-                      msg.role === 'user'
+                    className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${msg.role === 'user'
                         ? 'bg-amber-600/30 text-slate-200'
                         : 'bg-neutral-800 text-slate-300'
-                    }`}
+                      }`}
                   >
                     <p className="text-xs md:text-sm whitespace-pre-wrap">
                       {msg.content}
