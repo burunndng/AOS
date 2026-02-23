@@ -1,3 +1,28 @@
+## 2026-02-23 — Phase 1: Noop Handler Wiring + App.tsx Cleanup
+
+### Fixed (Critical — Wiring)
+- **`App.tsx`** — `markInsightAsAddressed` passed to `WizardRoutes` was `() => { }` (noop). All 20+ wizards (`ThreeTwoOneWizard`, `IFSWizard`, `BiasDetectiveWizard`, `MemoryReconsolidationWizard`, etc.) call this on session completion to link insights to the triggering wizard session. Now wired to the real `InsightsContext.markInsightAsAddressed` which persists to both `localStorage` and Supabase.
+- **`components/TabRoutes.tsx`** — Wired all 4 remaining noops:
+  - `journeyProgress` / `updateJourneyProgress` — now a real `useState` loaded from and persisted to `aura-journey-progress` localStorage. `JourneyTab` autosaves region/card position and badge progress correctly.
+  - `logPlanFeedback` — persists feedback entries to `aura-plan-feedback` localStorage (capped at 100 entries).
+  - `updatePlanStatus` — updates the matching plan's `status` field via `history.setIntegralBodyPlans` in WizardContext.
+  - `onShowCelebration` — fires a `useToast` success notification.
+- **`App.tsx`** — `onShowCelebration` on `AnimatedMerkabaCoach` wired to `useToast` success toast.
+
+### Refactored (Dead Code Removal)
+- **`App.tsx`** — Removed 70+ lines of prop-drilling to `<TabRoutes />`. `TabRoutes` was refactored in a prior session to use context directly (no props interface). All props were silently ignored, creating a confusing maintenance burden. `<TabRoutes />` now renders with zero props (context-driven).
+- **`App.tsx`** — Removed unused local functions: `applyStarterStack`, `handleMobileTabChange`, `onStart321`, `onResume321`, `onStartIFS`, `onResumeIFS`, `onStartMemoryRecon`, `onResumeMemoryRecon`, `onStartShadowJournal`, `onOpenPsychedelicHub`, `onViewShadowSession`. All now live in `TabRoutes` directly.
+- **`App.tsx`** — Cleaned destructuring: removed 8 unused vars from `usePracticeContext()` and `useNavigationContext()`. Removed unused imports: `useState`, `Menu`, `X` (lucide), `ActiveTab`, `starterStacks`, `LoadingFallback`.
+
+### Architecture Note
+- `TabRoutes` → context-driven (zero props, self-contained)
+- `WizardRoutes` → prop-driven (receives `markInsightAsAddressed`, `handlers`, `drafts`, `history`, etc. from `App.tsx`)
+- `ModalRoutes` → prop-driven (receives modal state + interaction handlers from `App.tsx`)
+
+---
+
+## 2026-02-23 — Audit Completion: Items #6 & #9
+
 ## 2026-02-23 — Phase 4 (partial): Freemium Infrastructure Scaffolding
 
 ### Added
