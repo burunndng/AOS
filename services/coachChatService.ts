@@ -109,11 +109,11 @@ function getRecentInsights(): any[] {
     const insights = stored as any[];
     return Array.isArray(insights)
       ? insights
-          .sort(
-            (a: any, b: any) =>
-              new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()
-          )
-          .slice(0, 3)
+        .sort(
+          (a: any, b: any) =>
+            new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()
+        )
+        .slice(0, 3)
       : [];
   } catch {
     return [];
@@ -150,7 +150,7 @@ function calculateStackBalance(
   const total = counts.body + counts.mind + counts.spirit + counts.shadow;
   if (total === 0) return 'Stack balance: No practices selected yet.';
 
-  return `Stack balance: Body ${((counts.body / total) * 100).toFixed(0)}% | Mind ${( (counts.mind / total) * 100 ).toFixed(0)}% | Spirit ${((counts.spirit / total) * 100).toFixed(0)}% | Shadow ${( (counts.shadow / total) * 100 ).toFixed(0)}%.`;
+  return `Stack balance: Body ${((counts.body / total) * 100).toFixed(0)}% | Mind ${((counts.mind / total) * 100).toFixed(0)}% | Spirit ${((counts.spirit / total) * 100).toFixed(0)}% | Shadow ${((counts.shadow / total) * 100).toFixed(0)}%.`;
 }
 
 function buildInsightsContext(insights: any[]): string {
@@ -337,10 +337,6 @@ export async function generateCoachResponse(
   useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
-    if (!import.meta.env.VITE_OPENROUTER_API_KEY) {
-      return { success: false, text: '', error: 'OpenRouter API key is not configured.' };
-    }
-
     // RAG disabled — knowledge base search removed (Supabase RPC not configured)
     const knowledgeBaseContext = '';
 
