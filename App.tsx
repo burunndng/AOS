@@ -13,6 +13,7 @@ import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
+import AppOnboarding from './components/shared/AppOnboarding.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -53,7 +54,7 @@ import { AuthProvider } from './contexts/AuthContext';
 function AuraApp() {
   // Check if we're handling an auth callback
   const isAuthCallback = window.location.hash.includes('access_token') ||
-                         window.location.hash.includes('error=');
+    window.location.hash.includes('error=');
 
   // If handling auth callback, show callback component
   if (isAuthCallback) {
@@ -248,6 +249,7 @@ function AuraApp() {
   // ... (Rest of JSX is mostly same, just ensuring variables are available)
   return (
     <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
+      <AppOnboarding />
       <OfflineIndicator />
       <div className="absolute inset-0 bg-black" />
       <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 opacity-60" />
@@ -378,7 +380,7 @@ function AuraApp() {
               onNavigateToTab={handleTabChange}
               onAddPractice={addToStack}
               onOpenWizard={(id) => setActiveWizard(id as any)}
-              onShowCelebration={() => {}}
+              onShowCelebration={() => { }}
             />
           </Suspense>
         </div>

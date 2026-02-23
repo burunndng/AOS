@@ -1,4 +1,31 @@
+## 2026-02-23 — Audit Implementation: Items #1, #2, #3, #4, #5
+
+### Refactored (Architecture)
+- **`hooks/useWizardSessions.ts`** — Split the monolithic 1400-line hook into three manageable, domain-specific hooks (Audit Item #2):
+  - `wizards/useWizardState.ts`: Handles all `localStorage` state definitions for drafts and history.
+  - `wizards/useWizardSync.ts`: Manages the initial Supabase sync and migrations.
+  - `wizards/useWizardHandlers.ts`: Contains all 27 separate session save handlers and report generation logic.
+  - `useWizardSessions.ts` now acts purely as an orchestrator tying these three together, reducing cognitive load significantly.
+
+### Added
+- **`components/shared/AppOnboarding.tsx`** — Created a beautiful Framer Motion-powered onboarding flow for first-time users (Audit Item #1). Introduces the core concepts of AOS (Body/Mind/Spirit/Shadow) and the Intelligence Hub. Automatically displayed on first load using the `aura-has-onboarded` `localStorage` key. Connected via `App.tsx`.
+- **`components/shared/WizardErrorBoundary.tsx`** — New class-component error boundary specifically for wizard modals. Catches unhandled errors, shows a non-crashing recovery UI ("Try Again" / "Close"), and logs to console with component stack. Previously only one global ErrorBoundary existed; crashes in any wizard crashed the whole app.
+- **`components/WizardRoutes.tsx`** — Wrapped entire switch/case with `<WizardErrorBoundary>`. All 46+ wizard routes are now protected at the route level.
+
+### Improved (Performance)
+- **`vite.config.ts`** — Removed `three` from the `manualChunks` forced pre-chunk. Three.js (~142KB gzip) was loading on every initial page visit even for users who never open the Consciousness Graph. It now lazy-chunks naturally with the ConsciousnessGraph component.
+
+### Improved (Safety / Clinical)
+- **`components/wizards/IFSWizard.tsx`** — Wired `detectCrisisLevel()` on every message send. HIGH crisis: AI response suppressed, SafetyBanner renders above chat input. CONCERN level: SafetyBanner shows but session continues. Added `crisisLevel` state.
+- **`components/wizards/MemoryReconsolidationWizard.tsx`** — Wired `detectCrisisLevel()` on `situationDescription` textarea onChange (fires when text > 30 chars) and on `beliefStatement` at the BELIEF_ARTICULATION → CONTRADICTION_DISCOVERY step advance. HIGH crisis blocks advancement and displays error message. SafetyBanner renders in both steps.
+
+### Notes
+- `IFSWizard.tsx` and `MemoryReconsolidationWizard.tsx` have pre-existing TypeScript errors (types imported from `types.ts` that have since drifted to `types.ts.orig`). These errors are **not caused by these changes** and are tracked as Audit Item #9 (Types.ts Consolidation).
+
+---
+
 ## 2026-02-22 — Spirit Tools Audit: Groups 1 & 2 Refinements
+
 
 ### Improved (UI & UX)
 - **`TreeOfLifeWizard.tsx`** — Reduced chat modal max height to `h-[75vh]` for better backdrop visibility

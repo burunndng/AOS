@@ -11,6 +11,8 @@ import {
   generatePhasedSocraticProbe,
 } from '../../services/aiService.ts';
 import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { WizardFrame } from '../shared/WizardFrame';
 import { WizardLoadingOverlay } from '../shared/WizardLoadingOverlay';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
@@ -47,74 +49,74 @@ const SACRED_GEOMETRY_SVG = (() => {
 
     // === SEED OF LIFE — center-left (scaled 8x from 24→192, translated to 40,40) ===
     '<g transform="translate(40,40) scale(8)" opacity="0.9">',
-      // Outer containment
-      `<circle cx="12" cy="12" r="10.5" stroke="${p}0.06)" stroke-width="0.4"/>`,
-      // Six petal circles
-      `<circle cx="12" cy="7.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      `<circle cx="15.9" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      `<circle cx="15.9" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      `<circle cx="12" cy="16.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      `<circle cx="8.1" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      `<circle cx="8.1" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
-      // Central circle
-      `<circle cx="12" cy="12" r="4.5" stroke="${p}0.14)" stroke-width="0.7"/>`,
-      // Inner hexagon
-      `<polygon points="12,7.5 15.9,9.75 15.9,14.25 12,16.5 8.1,14.25 8.1,9.75" stroke="${p}0.08)" stroke-width="0.4"/>`,
-      // Center spokes
-      `<line x1="12" y1="12" x2="12" y2="7.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<line x1="12" y1="12" x2="15.9" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<line x1="12" y1="12" x2="15.9" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<line x1="12" y1="12" x2="12" y2="16.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<line x1="12" y1="12" x2="8.1" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<line x1="12" y1="12" x2="8.1" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      // Seed dot
-      `<circle cx="12" cy="12" r="0.8" fill="${p}0.12)" stroke="none"/>`,
+    // Outer containment
+    `<circle cx="12" cy="12" r="10.5" stroke="${p}0.06)" stroke-width="0.4"/>`,
+    // Six petal circles
+    `<circle cx="12" cy="7.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    `<circle cx="15.9" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    `<circle cx="15.9" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    `<circle cx="12" cy="16.5" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    `<circle cx="8.1" cy="14.25" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    `<circle cx="8.1" cy="9.75" r="4.5" stroke="${p}0.10)" stroke-width="0.5"/>`,
+    // Central circle
+    `<circle cx="12" cy="12" r="4.5" stroke="${p}0.14)" stroke-width="0.7"/>`,
+    // Inner hexagon
+    `<polygon points="12,7.5 15.9,9.75 15.9,14.25 12,16.5 8.1,14.25 8.1,9.75" stroke="${p}0.08)" stroke-width="0.4"/>`,
+    // Center spokes
+    `<line x1="12" y1="12" x2="12" y2="7.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<line x1="12" y1="12" x2="15.9" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<line x1="12" y1="12" x2="15.9" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<line x1="12" y1="12" x2="12" y2="16.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<line x1="12" y1="12" x2="8.1" y2="14.25" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<line x1="12" y1="12" x2="8.1" y2="9.75" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    // Seed dot
+    `<circle cx="12" cy="12" r="0.8" fill="${p}0.12)" stroke="none"/>`,
     '</g>',
 
     // === VOID BLOOM — upper-right (scaled 10x, translated to 260,20) ===
     '<g transform="translate(260,20) scale(10)" opacity="0.85">',
-      // Void boundary (dashed)
-      `<circle cx="12" cy="12" r="2.5" stroke="${p}0.09)" stroke-width="0.4" stroke-dasharray="1.5 1"/>`,
-      // Emergence rays
-      `<g stroke="${p}0.07)" stroke-width="0.4">`,
-        '<path d="M14.5 12 L19 12"/><path d="M13.25 10.5 L16 5"/><path d="M10.75 10.5 L8 5"/>',
-        '<path d="M9.5 12 L5 12"/><path d="M10.75 13.5 L8 19"/><path d="M13.25 13.5 L16 19"/>',
-      '</g>',
-      // Inner hexagonal threshold
-      `<path d="M17 12 L14.5 7.5 L9.5 7.5 L7 12 L9.5 16.5 L14.5 16.5 Z" stroke="${p}0.08)" stroke-width="0.4"/>`,
-      // Six petals
-      `<g stroke="${p}0.11)" stroke-width="0.6">`,
-        '<path d="M14.5 12 Q17 10 20 12 Q17 14 14.5 12"/>',
-        '<path d="M13.25 10 Q16 7 16 4 Q13 7 13.25 10"/>',
-        '<path d="M10.75 10 Q8 7 8 4 Q11 7 10.75 10"/>',
-        '<path d="M9.5 12 Q7 10 4 12 Q7 14 9.5 12"/>',
-        '<path d="M10.75 14 Q8 17 8 20 Q11 17 10.75 14"/>',
-        '<path d="M13.25 14 Q16 17 16 20 Q13 17 13.25 14"/>',
-      '</g>',
-      // Containment circle
-      `<circle cx="12" cy="12" r="10" stroke="${p}0.04)" stroke-width="0.3"/>`,
+    // Void boundary (dashed)
+    `<circle cx="12" cy="12" r="2.5" stroke="${p}0.09)" stroke-width="0.4" stroke-dasharray="1.5 1"/>`,
+    // Emergence rays
+    `<g stroke="${p}0.07)" stroke-width="0.4">`,
+    '<path d="M14.5 12 L19 12"/><path d="M13.25 10.5 L16 5"/><path d="M10.75 10.5 L8 5"/>',
+    '<path d="M9.5 12 L5 12"/><path d="M10.75 13.5 L8 19"/><path d="M13.25 13.5 L16 19"/>',
+    '</g>',
+    // Inner hexagonal threshold
+    `<path d="M17 12 L14.5 7.5 L9.5 7.5 L7 12 L9.5 16.5 L14.5 16.5 Z" stroke="${p}0.08)" stroke-width="0.4"/>`,
+    // Six petals
+    `<g stroke="${p}0.11)" stroke-width="0.6">`,
+    '<path d="M14.5 12 Q17 10 20 12 Q17 14 14.5 12"/>',
+    '<path d="M13.25 10 Q16 7 16 4 Q13 7 13.25 10"/>',
+    '<path d="M10.75 10 Q8 7 8 4 Q11 7 10.75 10"/>',
+    '<path d="M9.5 12 Q7 10 4 12 Q7 14 9.5 12"/>',
+    '<path d="M10.75 14 Q8 17 8 20 Q11 17 10.75 14"/>',
+    '<path d="M13.25 14 Q16 17 16 20 Q13 17 13.25 14"/>',
+    '</g>',
+    // Containment circle
+    `<circle cx="12" cy="12" r="10" stroke="${p}0.04)" stroke-width="0.3"/>`,
     '</g>',
 
     // === ENSO TRIUNITY — bottom-center (scaled 9x, translated to 150,270) ===
     '<g transform="translate(150,270) scale(9)" opacity="0.85">',
-      // The Enso brushstroke
-      `<path d="M20 8C21 10.5 21 14 19.5 17C17 21 12 22 7.5 20C3 17.5 2 12 4 7.5C6 3.5 11 2 15.5 3.5" stroke="${p}0.12)" stroke-width="0.8"/>`,
-      // Inner triunity arcs
-      `<path d="M12 6C14.5 6 16.5 8 16.5 10.5C16.5 11.5 16 12.5 15 13" stroke="${p}0.09)" stroke-width="0.5"/>`,
-      `<path d="M9 13C7.5 12 7 10 8 8C8.5 7 9.5 6.5 10.5 6.5" stroke="${p}0.09)" stroke-width="0.5"/>`,
-      `<path d="M15 14.5C15.5 16 14.5 18 12 18.5C10.5 18.5 9 17.5 8.5 16" stroke="${p}0.09)" stroke-width="0.5"/>`,
-      // Inner triangle
-      `<path d="M12 6L8.5 16L15.5 13.5Z" stroke="${p}0.06)" stroke-width="0.4"/>`,
-      // Breath lines from gap
-      `<path d="M18 5L20 3" stroke="${p}0.07)" stroke-width="0.4"/>`,
-      `<path d="M19.5 6.5L21.5 5.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
-      `<path d="M16.5 4L17.5 2" stroke="${p}0.06)" stroke-width="0.3"/>`,
-      // Inner circulation
-      `<circle cx="12" cy="12" r="3" stroke="${p}0.06)" stroke-width="0.3"/>`,
-      // Center spiral
-      `<path d="M12 10.5C13 10.5 13.5 11 13.5 12C13.5 13 12.5 13.5 11.5 13C10.5 12.5 10.5 11.5 11 11" stroke="${p}0.07)" stroke-width="0.3"/>`,
-      // Unity point
-      `<circle cx="12" cy="12" r="0.6" fill="${p}0.10)" stroke="none"/>`,
+    // The Enso brushstroke
+    `<path d="M20 8C21 10.5 21 14 19.5 17C17 21 12 22 7.5 20C3 17.5 2 12 4 7.5C6 3.5 11 2 15.5 3.5" stroke="${p}0.12)" stroke-width="0.8"/>`,
+    // Inner triunity arcs
+    `<path d="M12 6C14.5 6 16.5 8 16.5 10.5C16.5 11.5 16 12.5 15 13" stroke="${p}0.09)" stroke-width="0.5"/>`,
+    `<path d="M9 13C7.5 12 7 10 8 8C8.5 7 9.5 6.5 10.5 6.5" stroke="${p}0.09)" stroke-width="0.5"/>`,
+    `<path d="M15 14.5C15.5 16 14.5 18 12 18.5C10.5 18.5 9 17.5 8.5 16" stroke="${p}0.09)" stroke-width="0.5"/>`,
+    // Inner triangle
+    `<path d="M12 6L8.5 16L15.5 13.5Z" stroke="${p}0.06)" stroke-width="0.4"/>`,
+    // Breath lines from gap
+    `<path d="M18 5L20 3" stroke="${p}0.07)" stroke-width="0.4"/>`,
+    `<path d="M19.5 6.5L21.5 5.5" stroke="${p}0.05)" stroke-width="0.3"/>`,
+    `<path d="M16.5 4L17.5 2" stroke="${p}0.06)" stroke-width="0.3"/>`,
+    // Inner circulation
+    `<circle cx="12" cy="12" r="3" stroke="${p}0.06)" stroke-width="0.3"/>`,
+    // Center spiral
+    `<path d="M12 10.5C13 10.5 13.5 11 13.5 12C13.5 13 12.5 13.5 11.5 13C10.5 12.5 10.5 11.5 11 11" stroke="${p}0.07)" stroke-width="0.3"/>`,
+    // Unity point
+    `<circle cx="12" cy="12" r="0.6" fill="${p}0.10)" stroke="none"/>`,
     '</g>',
 
     // === Connecting geometry — faint lines linking the three motifs ===
@@ -258,6 +260,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
   const [faceItProbe, setFaceItProbe] = useState('');
   const [beItSomaticPrompt, setBeItSomaticPrompt] = useState('');
   const [dialogueInput, setDialogueInput] = useState('');
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const exchangeCount = Math.floor(dialogueTranscript.filter(e => e.role === 'user').length);
@@ -281,6 +284,19 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
 
   const handleDialogueSubmit = async (userMessage: string) => {
     if (!userMessage.trim()) return;
+
+    // Crisis detection — check before sending to AI
+    const detected = detectCrisisLevel(userMessage);
+    setCrisisLevel(detected);
+
+    if (detected === 'high') {
+      // Suppress AI response for high-crisis content
+      const updatedTranscript = [...dialogueTranscript, { role: 'user' as const, text: userMessage }];
+      setDialogueTranscript(updatedTranscript);
+      setDialogueInput('');
+      return;
+    }
+
     const updatedTranscript = [...dialogueTranscript, { role: 'user' as const, text: userMessage }];
     setDialogueTranscript(updatedTranscript);
     setDialogueInput('');
@@ -736,7 +752,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                   <div className={`max-w-[80%] sm:max-w-[70%] rounded-xl p-3 sm:p-4 ${entry.role === 'user'
                     ? 'bg-blue-900/40 border border-blue-700/50 text-blue-100'
                     : 'bg-purple-900/40 border border-purple-700/50 text-purple-100'
-                  }`}>
+                    }`}>
                     <p className="text-[10px] font-semibold mb-1 uppercase tracking-wider opacity-60">
                       {entry.role === 'user' ? 'You' : `"${session?.trigger}"`}
                     </p>
@@ -769,6 +785,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                   ))}
                 </div>
               </div>
+            )}
+            {crisisLevel !== 'none' && (
+              <SafetyBanner crisisLevel={crisisLevel} className="mb-2" />
             )}
             <div className="flex gap-2">
               <input
