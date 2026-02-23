@@ -391,6 +391,76 @@ Return ONLY the somatic guidance prompt as a string, ready to be spoken aloud.`;
   return '';
 }
 
+/**
+ * Generate a one-line crystallization of the shadow's gift
+ */
+export async function generateShadowGift(session: ThreeTwoOneSession): Promise<string> {
+  const prompt = `From this 3-2-1 shadow work session, distill the ONE core gift that was discovered in the shadow.
+
+Trigger: "${session.trigger}"
+Embodiment: "${session.embodimentAnalysis?.embodimentStatement || session.embodiment}"
+Core message: "${session.embodimentAnalysis?.coreMessage || ''}"
+Re-owning: "${session.integrationPlan?.reowningStatement || session.integration}"
+
+Return EXACTLY ONE sentence (max 15 words) that names the gift. Format: "The gift of [quality]: [what it offers]"
+Example: "The gift of anger: fierce clarity about what matters most."
+Return ONLY the sentence.`;
+
+  return await generateText(prompt);
+}
+
+/**
+ * Generate a "watch for" warning about when this shadow might re-emerge
+ */
+export async function generateWatchFor(session: ThreeTwoOneSession): Promise<string> {
+  const prompt = `Based on this 3-2-1 shadow work session, predict when this shadow pattern might re-emerge.
+
+Trigger: "${session.trigger}"
+Situation: "${session.triggerSituation || session.triggerDescription || ''}"
+Emotions triggered: ${session.faceItAnalysis?.triggeredEmotions?.join(', ') || 'N/A'}
+Pattern recurrence: "${session.faceItAnalysis?.patternRecurrence || ''}"
+
+Write 1-2 sentences warning the person about specific situations where this shadow projection might return. Be concrete and practical, not abstract.
+Example: "Watch for this pattern when someone at work takes credit for your ideas — the old projection of 'arrogance' may flare before you recognize it as your own unowned ambition."
+Return ONLY the warning.`;
+
+  return await generateText(prompt);
+}
+
+/**
+ * Enhanced Socratic probe with dialogue phase awareness
+ * Phases: opening (explore), exploring (probe intention), approaching (name gift), gift (confirm integration)
+ */
+export async function generatePhasedSocraticProbe(
+  dialogueHistory: Array<{ role: string; text: string }>,
+  trigger: string,
+  phase: 'opening' | 'exploring' | 'approaching' | 'gift'
+): Promise<string> {
+  const conversationContext = dialogueHistory
+    .map(entry => `${entry.role === 'user' ? 'User' : 'Quality'}: ${entry.text}`)
+    .join('\n');
+
+  const phaseInstructions: Record<string, string> = {
+    opening: `You are in the OPENING phase. Ask an open, welcoming question that invites the quality to speak about itself. Be curious, not probing. Example: "Tell me about yourself. What do you do? What's your role?"`,
+    exploring: `You are in the EXPLORING phase. The quality has started talking. Now probe deeper toward its MOTIVATION and INTENTION. What is it trying to protect or achieve? Example: "What would happen if you weren't here? What are you guarding?"`,
+    approaching: `You are in the APPROACHING phase. The positive intention is becoming visible. Help name the GIFT explicitly. What strength, wisdom, or protection does this quality offer? Example: "So what you're really offering is... Would you say your gift is [X]?"`,
+    gift: `You are in the GIFT phase. The gift has been named or is close. Now help the quality express what it needs to feel valued and integrated rather than rejected. Example: "If they accepted you, how would you show up differently? What would integration look like?"`,
+  };
+
+  const prompt = `You are facilitating a 3-2-1 shadow dialogue. The person is talking TO the projected quality "${trigger}" in 2nd person.
+
+${phaseInstructions[phase]}
+
+Conversation so far:
+${conversationContext}
+
+Respond AS THE QUALITY (in first person from the quality's perspective). Be authentic, not saccharine. Shadow parts can be fierce, protective, or tender — honor whatever energy is present.
+
+Return ONLY the quality's response (1-3 sentences). No meta-commentary.`;
+
+  return await generateText(prompt);
+}
+
 // PRIMARY: Grok 4.1 via OpenRouter
 // FALLBACK: Gemini 2.5-flash via Google API
 // Generates an AQAL (All Quadrants All Levels) report based on user's practice data
@@ -2735,6 +2805,200 @@ Return JSON:
       synthesis: 'Your journey revealed meaningful patterns worth continued exploration. The integration work you do now will help these insights take root.',
       practices: ['Journaling', 'Meditation', 'Body awareness'],
       suggestedWizards: ['shadow-journaling', 'ifs'],
+    };
+  }
+}
+
+// ============================================================================
+// Ultimate Concern Wizard AI Functions
+// ============================================================================
+
+import {
+  ultimateConcernProbeSchema,
+  ultimateConcernAnalysisSchema,
+  UltimateConcernProbe,
+  UltimateConcernAnalysis,
+} from './ai/wizardSchemas';
+import {
+  ULTIMATE_CONCERN_PROBE_PROMPT,
+  ULTIMATE_CONCERN_ANALYSIS_PROMPT,
+} from './ai/wizardPrompts';
+
+/**
+ * Classifies user's ultimate concern into a domain and generates probing questions.
+ */
+export async function probeUltimateConcern(concern: string): Promise<UltimateConcernProbe> {
+  const prompt = `${ULTIMATE_CONCERN_PROBE_PROMPT}\n\nUltimate concern: "${concern}"`;
+  try {
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernProbeSchema);
+  } catch (error) {
+    console.error('[UltimateConcern] probeUltimateConcern error:', error);
+    return {
+      domain: 'meaning',
+      probingQuestions: [
+        'How would your life change if this concern were suddenly resolved?',
+        'What would have to be true about the world for this concern to disappear?',
+      ],
+    };
+  }
+}
+
+/**
+ * Analyzes meaning-making structure of user's ultimate concern and probe answers.
+ */
+export async function analyzeUltimateConcern(
+  concern: string,
+  domain: string,
+  probeAnswers: string[],
+  previousConcern?: string
+): Promise<UltimateConcernAnalysis> {
+  const userMsg = `Ultimate concern: "${concern}"
+Domain: ${domain}
+${previousConcern ? `Previous concern (3 months ago): "${previousConcern}"` : ''}
+
+Probe answers:
+${probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
+
+  const prompt = `${ULTIMATE_CONCERN_ANALYSIS_PROMPT}\n\n${userMsg}`;
+  try {
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernAnalysisSchema);
+  } catch (error) {
+    console.error('[UltimateConcern] analyzeUltimateConcern error:', error);
+    return {
+      holdingDescription: 'Your concern reveals a deeply held value about how life should be structured and what gives it meaning.',
+      meaningMakingStructure: 'You hold this concern with self-aware reflection, examining it critically while still feeling its weight.',
+      actionValueGap: 'There may be moments where daily choices don\'t fully reflect this stated ultimate concern.',
+      stretchExercise: 'Consider: what would it mean to hold this concern lightly — not abandoning it, but no longer needing it to be resolved for life to feel whole?',
+    };
+  }
+}
+
+// ============================================================================
+// Coherence Audit Wizard AI Functions
+// ============================================================================
+
+export async function getCoherenceAuditResponse(
+  conversationContext: string,
+  userMessage: string,
+  espousedValues: string[],
+  behavioralFindings: string[]
+): Promise<{ message: string; extractedValue?: string; shouldOfferAnalysis: boolean }> {
+  const schema = z.object({
+    message: z.string(),
+    extractedValue: z.string().optional(),
+    shouldOfferAnalysis: z.boolean(),
+  });
+
+  const prompt = `You are a compassionate, non-judgmental mirror for values coherence work. Your role is NOT to shame the user, but to help them see the gap between espoused values and operative values through curious reflection.
+
+KEY FRAMING: "You are not hypocritical. You are loyal. The question is whether what you're loyal to still deserves it."
+
+User's stated values so far:
+${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
+
+Behavioral evidence from their session history:
+${behavioralFindings.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+Conversation so far:
+${conversationContext}
+
+User's latest message: "${userMessage}"
+
+Respond with curiosity and ILP second-tier reframing. If you notice a gap between stated values and behavioral evidence, gently invite exploration without accusation. Extract any new value the user mentions.
+
+After 5+ turns of conversation, set shouldOfferAnalysis to true to invite the analysis phase.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{ "message": "Your response here", "extractedValue": "Integrity", "shouldOfferAnalysis": false }`;
+
+  try {
+    return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+  } catch (error) {
+    console.error('[CoherenceAudit] getCoherenceAuditResponse error:', error);
+    return {
+      message: 'Tell me more about that value.',
+      shouldOfferAnalysis: false,
+    };
+  }
+}
+
+export async function analyzeCoherenceAudit(
+  espousedValues: string[],
+  behavioralFindings: string[],
+  conversation: { role: string; text: string }[]
+): Promise<{
+  espousedVsOperativeGaps: { value: string; evidence: string; gap: string }[];
+  loyaltyReframe: string;
+  shadowWork: string;
+  recommendations: string[];
+}> {
+  const schema = z.object({
+    espousedVsOperativeGaps: z.array(
+      z.object({
+        value: z.string(),
+        evidence: z.string(),
+        gap: z.string(),
+      })
+    ),
+    loyaltyReframe: z.string(),
+    shadowWork: z.string(),
+    recommendations: z.array(z.string()),
+  });
+
+  const conversationSummary = conversation
+    .slice(-10)
+    .map((m) => `${m.role === 'user' ? 'User' : 'Bot'}: ${m.text}`)
+    .join('\n\n');
+
+  const prompt = `You are an integral life practice guide analyzing the gap between espoused values and operative values.
+
+User's stated values:
+${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
+
+Evidence of operative values (from their actual session history):
+${behavioralFindings.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+Conversation excerpt:
+${conversationSummary}
+
+Analyze the coherence audit through an ILP lens:
+
+1. **Espoused vs Operative Gaps**: For each stated value, identify if there's a gap between what they say and what they do. What are they actually loyal to?
+
+2. **Loyalty Reframe**: Frame the gap not as hypocrisy but as misaligned loyalty. What values are they actually living that might compete with their espoused values? This is shadow work.
+
+3. **Shadow Work**: What disowned parts of themselves does the gap reveal? What needs are being met by the operative values?
+
+4. **Recommendations**: Suggest 2-3 practices or inquiry questions for resolving the coherence gap.
+
+Use second-tier integral language. Be compassionate but honest.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "espousedVsOperativeGaps": [
+    { "value": "espoused value", "evidence": "behavioral evidence showing operative value", "gap": "description of gap" }
+  ],
+  "loyaltyReframe": "Reframe of what they're loyal to",
+  "shadowWork": "What shadow work this reveals",
+  "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
+}`;
+
+  try {
+    return await callGrokThenAIJson('AnalyzeCoherenceAudit', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+  } catch (error) {
+    console.error('[CoherenceAudit] analyzeCoherenceAudit error:', error);
+    return {
+      espousedVsOperativeGaps: [
+        {
+          value: 'integration',
+          evidence: 'Session history shows varied practice engagement',
+          gap: 'There may be a gap between wanting integrated development and selective focus',
+        },
+      ],
+      loyaltyReframe:
+        'You are loyal to growth on your own terms, which is a valid value — the question is whether this aligns with your espoused commitment to integral practice.',
+      shadowWork: 'What part of yourself resists full commitment? What fear or need does partial engagement protect?',
+      recommendations: ['Shadow journaling on resistance patterns', 'IFS dialogue with the part that sabotages commitment', 'Polarity mapping: freedom vs structure'],
     };
   }
 }

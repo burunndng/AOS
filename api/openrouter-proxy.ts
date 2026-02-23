@@ -18,6 +18,32 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 
+// Simple in-memory rate limiter (scoped to this specific serverless instance)
+// Resets on cold start, but effectively prevents burst abuse from a single attacker
+// on the same edge node.
+// Note: As pointed out in PR review, this is stateless per-invocation. 
+// A robust production solution requires a distributed cache (like Vercel KV, Upstash, or Redis)
+// to maintain a centralized rate limit counter across all function instances.
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const MAX_REQUESTS_PER_MINUTE = 30;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+
+  if (!record || now > record.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+
+  if (record.count >= MAX_REQUESTS_PER_MINUTE) {
+    return false;
+  }
+
+  record.count += 1;
+  return true;
+}
+
 // Request validation schema
 const OpenRouterRequestSchema = z.object({
   model: z.string().min(1, 'Model is required'),
@@ -32,6 +58,10 @@ const OpenRouterRequestSchema = z.object({
   temperature: z.number().optional(),
   max_tokens: z.number().optional(),
   response_format: z.object({ type: z.string() }).optional(),
+  provider: z.object({
+    quantizations: z.array(z.string()).optional(),
+    sort: z.string().optional(),
+  }).optional(),
 });
 
 type OpenRouterRequest = z.infer<typeof OpenRouterRequestSchema>;
@@ -58,6 +88,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  // Rate Limiting
+  const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    console.warn(`[openrouter-proxy] Rate limit exceeded for IP: ${ip}`);
+    return res.status(429).json({ error: 'Too Many Requests', details: 'Rate limit exceeded. Try again later.' });
   }
 
   try {
@@ -96,6 +133,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
       ...(parsed.max_tokens && { max_tokens: parsed.max_tokens }),
       ...(parsed.response_format && { response_format: parsed.response_format }),
+      ...(parsed.provider && { provider: parsed.provider }),
     };
 
     // Call OpenRouter API

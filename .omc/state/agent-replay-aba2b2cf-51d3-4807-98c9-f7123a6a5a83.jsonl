@@ -1,4 +1,0 @@
-{"t":0,"agent":"a5ee311","agent_type":"executor","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"a5ee311","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":137149}
-{"t":0,"agent":"a442cba","agent_type":"claude-code-guide","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"a442cba","agent_type":"claude-code-guide","event":"agent_stop","success":true,"duration_ms":22186}

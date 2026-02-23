@@ -156,18 +156,18 @@ export default function BigMindProcessWizard({
           }
 
           if (lastMessage?.role !== 'witness' || !lastMessage?.isStreaming) {
-             const newWitnessMsg: BigMindMessage = {
-                id: `msg-stream-${Date.now()}`,
-                role: 'witness',
-                text: chunk,
-                timestamp: new Date().toISOString(),
-                stage: currentStage,
-                isStreaming: true
-             };
-             return {
-                ...prev,
-                messages: [...messages, newWitnessMsg]
-             };
+            const newWitnessMsg: BigMindMessage = {
+              id: `msg-stream-${Date.now()}`,
+              role: 'witness',
+              text: chunk,
+              timestamp: new Date().toISOString(),
+              stage: currentStage,
+              isStreaming: true
+            };
+            return {
+              ...prev,
+              messages: [...messages, newWitnessMsg]
+            };
           }
 
           return prev;
@@ -181,7 +181,7 @@ export default function BigMindProcessWizard({
       setSession(prev => {
         const messages = prev.messages || [];
         const lastMessage = messages[messages.length - 1];
-        
+
         // Convert streaming message to final or add new one
         if (lastMessage?.role === 'witness' && lastMessage?.isStreaming) {
           return {
@@ -336,7 +336,7 @@ export default function BigMindProcessWizard({
                 <Brain size={20} className="text-amber-500" />
                 <h3 className={`${typography.h4} text-stone-100 font-serif italic`}>Identified Voices</h3>
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                 {(session.voices || []).map(voice => (
                   <motion.div
@@ -347,8 +347,8 @@ export default function BigMindProcessWizard({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className={`p-4 rounded-xl border cursor-pointer transition-all duration-300 ${selectedVoice === voice.name
-                        ? 'border-amber-500/50 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
-                        : 'border-stone-800 bg-stone-900/40 hover:border-stone-700'
+                      ? 'border-amber-500/50 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
+                      : 'border-stone-800 bg-stone-900/40 hover:border-stone-700'
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -380,6 +380,30 @@ export default function BigMindProcessWizard({
                   <Plus size={18} /> <span className="hidden sm:inline">Add Voice</span>
                 </button>
               </div>
+
+              <div className="flex flex-wrap gap-2 mt-4">
+                <span className="text-[9px] uppercase tracking-widest text-stone-600 font-bold self-center mr-1">Archetypes:</span>
+                {['The Protector', 'The Inner Critic', 'The Vulnerable Child', 'The Controller', 'The Victim'].map(archetype => (
+                  <button
+                    key={archetype}
+                    onClick={() => {
+                      const newVoice: BigMindVoice = {
+                        id: `voice-${Date.now()}-${Math.random()}`,
+                        name: archetype,
+                        isDefault: false
+                      };
+                      setSession(prev => ({
+                        ...prev,
+                        voices: [...(prev.voices || []), newVoice]
+                      }));
+                      setSelectedVoice(archetype);
+                    }}
+                    className="text-[10px] uppercase tracking-wider font-bold text-amber-500/60 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full transition-colors"
+                  >
+                    + {archetype}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className={`${effects.glassDark} border border-amber-900/20 rounded-xl p-5 animate-fade-in`}>
@@ -399,7 +423,10 @@ export default function BigMindProcessWizard({
         return (
           <div className="flex flex-col h-full space-y-4 animate-fade-in">
             {/* Conversation pane */}
-            <div className="flex-1 overflow-y-auto space-y-6 bg-stone-950/30 rounded-2xl p-4 sm:p-6 border border-stone-800/40">
+            <div className={`flex-1 overflow-y-auto space-y-6 rounded-2xl p-4 sm:p-6 border transition-all duration-1000 ${currentStage === 'WITNESS' || currentStage === 'INTEGRATION'
+                ? 'bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-stone-900/40 via-transparent to-transparent border-emerald-900/30 shadow-[inset_0_0_50px_rgba(16,185,129,0.03)]'
+                : 'bg-stone-950/30 border-stone-800/40'
+              }`}>
               {/* Provider indicator */}
               <div className="flex justify-center mb-4">
                 <div className="bg-stone-900/80 backdrop-blur-sm border border-stone-800 rounded-full px-4 py-1 text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold flex items-center gap-2">
@@ -438,16 +465,16 @@ export default function BigMindProcessWizard({
                           <span className="text-[10px] uppercase tracking-widest text-emerald-500/70 font-bold">Witness</span>
                         </div>
                       )}
-                      
+
                       <div
                         className={`px-5 py-3.5 rounded-2xl shadow-sm leading-relaxed text-sm ${msg.role === 'user'
-                            ? 'bg-stone-800 text-stone-100 border border-stone-700/50 rounded-tr-none'
-                            : 'bg-transparent text-stone-300 border-l-2 border-emerald-500/40 pl-5'
+                          ? 'bg-stone-800 text-stone-100 border border-stone-700/50 rounded-tr-none'
+                          : 'bg-transparent text-stone-300 border-l-2 border-emerald-500/40 pl-5'
                           }`}
                       >
                         <p className="whitespace-pre-wrap">{msg.text}</p>
                       </div>
-                      
+
                       <div className="text-[9px] text-stone-600 mt-1.5 font-mono px-1">
                         {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
@@ -478,19 +505,31 @@ export default function BigMindProcessWizard({
             {/* Input area */}
             {!isStreaming && (
               <div className="space-y-3 pt-2">
-                <div className="flex gap-2">
-                  <select
-                    value={selectedVoice || ''}
-                    onChange={(e) => setSelectedVoice(e.target.value)}
-                    className="bg-stone-900/80 border border-stone-800 rounded-xl px-4 py-2 text-xs font-bold text-amber-500/80 uppercase tracking-widest focus:outline-none focus:border-amber-500/30 transition-all cursor-pointer"
-                  >
+                {currentStage === 'INTEGRATION' ? (
+                  <div className="flex flex-col sm:flex-row gap-3 mb-2 animate-fade-in">
+                    <div className="flex-1 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-3 text-emerald-300 text-xs italic font-serif">
+                      "What does the Witness notice about the tension between these parts?"
+                    </div>
+                    <div className="flex-1 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-3 text-emerald-300 text-xs italic font-serif">
+                      "What does this internal system actually need to find balance?"
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
                     {(session.voices || []).map(voice => (
-                      <option key={voice.id} value={voice.name}>
+                      <button
+                        key={voice.id}
+                        onClick={() => setSelectedVoice(voice.name)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border ${selectedVoice === voice.name
+                            ? 'bg-amber-500/20 border-amber-500/50 text-amber-400'
+                            : 'bg-stone-900/60 border-stone-800 text-stone-500 hover:border-stone-700'
+                          }`}
+                      >
                         AS: {voice.name}
-                      </option>
+                      </button>
                     ))}
-                  </select>
-                </div>
+                  </div>
+                )}
 
                 <div className="flex gap-2 group">
                   <textarea
@@ -618,7 +657,7 @@ export default function BigMindProcessWizard({
               </div>
             </div>
           </div>
-          
+
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowProviderSettings(!showProviderSettings)}
@@ -627,8 +666,8 @@ export default function BigMindProcessWizard({
             >
               <Settings size={20} />
             </button>
-            <button 
-              onClick={() => onClose(session)} 
+            <button
+              onClick={() => onClose(session)}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors rounded-full hover:bg-stone-900"
               aria-label="Exit"
             >
@@ -640,7 +679,7 @@ export default function BigMindProcessWizard({
         {/* Provider Settings */}
         <AnimatePresence>
           {showProviderSettings && (
-            <motion.div 
+            <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -655,10 +694,10 @@ export default function BigMindProcessWizard({
                       onClick={() => available && setSelectedProvider(provider)}
                       disabled={!available}
                       className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${selectedProvider === provider
-                          ? 'bg-amber-500 border-amber-400 text-stone-950'
-                          : available
-                            ? 'bg-stone-800 border-stone-700 text-stone-400 hover:border-stone-500'
-                            : 'bg-stone-900 border-stone-800 text-stone-700 cursor-not-allowed'
+                        ? 'bg-amber-500 border-amber-400 text-stone-950'
+                        : available
+                          ? 'bg-stone-800 border-stone-700 text-stone-400 hover:border-stone-500'
+                          : 'bg-stone-900 border-stone-800 text-stone-700 cursor-not-allowed'
                         }`}
                     >
                       <span className="flex items-center gap-2">
@@ -682,10 +721,10 @@ export default function BigMindProcessWizard({
                 onClick={() => handleNavigateToStage(idx)}
                 disabled={idx > currentStageIndex && idx !== currentStageIndex + 1}
                 className={`px-4 py-2 rounded-full text-[10px] uppercase tracking-widest font-bold whitespace-nowrap transition-all border ${idx === currentStageIndex
-                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400'
-                    : idx < currentStageIndex
-                      ? 'bg-stone-900/60 border-stone-800 text-stone-500 hover:border-stone-600'
-                      : 'bg-stone-950 border-transparent text-stone-700 cursor-not-allowed'
+                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400'
+                  : idx < currentStageIndex
+                    ? 'bg-stone-900/60 border-stone-800 text-stone-500 hover:border-stone-600'
+                    : 'bg-stone-950 border-transparent text-stone-700 cursor-not-allowed'
                   }`}
               >
                 {STAGE_LABELS[stage]}
@@ -712,7 +751,7 @@ export default function BigMindProcessWizard({
               {error}
             </div>
           )}
-          
+
           {insightContext && (
             <div className="bg-amber-900/10 border border-amber-500/20 rounded-2xl p-5 mb-4 animate-fade-in group hover:bg-amber-900/20 transition-all duration-500">
               <div className="flex items-start gap-4">
@@ -726,14 +765,14 @@ export default function BigMindProcessWizard({
               </div>
             </div>
           )}
-          
+
           {renderStageContent()}
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-12 gap-4 text-stone-500 animate-fade-in">
               <div className="relative w-12 h-12">
                 <motion.div className="absolute inset-0 border-2 border-stone-800 rounded-full" />
-                <motion.div 
-                  className="absolute inset-0 border-2 border-amber-500/40 rounded-full border-t-transparent" 
+                <motion.div
+                  className="absolute inset-0 border-2 border-amber-500/40 rounded-full border-t-transparent"
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                 />
@@ -745,14 +784,14 @@ export default function BigMindProcessWizard({
 
         {/* Footer */}
         <footer className="p-5 border-t border-stone-800/60 flex justify-between items-center bg-stone-950/90 backdrop-blur-md">
-          <button 
-            onClick={() => onClose(session)} 
+          <button
+            onClick={() => onClose(session)}
             className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 hover:text-stone-200 transition-colors flex items-center gap-2"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-stone-700" />
             Save Draft
           </button>
-          
+
           <div className="flex gap-3">
             {currentStageIndex > 0 && (
               <button
@@ -763,7 +802,7 @@ export default function BigMindProcessWizard({
                 <ArrowLeft size={14} /> Back
               </button>
             )}
-            
+
             {currentStageIndex < STAGE_ORDER.length - 1 && (
               <button
                 onClick={() => handleStageTransition('next')}
@@ -773,7 +812,7 @@ export default function BigMindProcessWizard({
                 Continue <ArrowRight size={14} />
               </button>
             )}
-            
+
             {currentStageIndex === STAGE_ORDER.length - 1 && (
               <button
                 onClick={handleFinish}

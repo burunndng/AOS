@@ -216,11 +216,10 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             <button
               key={option.value}
               onClick={() => handleAnswer(question.id, option.value)}
-              className={`w-full text-left p-4 rounded-lg border-2 transition ${
-                answer === option.value
+              className={`w-full text-left p-4 rounded-lg border-2 transition ${answer === option.value
                   ? 'border-accent bg-accent/10 font-semibold'
                   : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between">
                 <span>{option.text}</span>
@@ -252,13 +251,12 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                   handleAnswer(question.id, newValues);
                 }}
                 disabled={!canSelect && !isSelected}
-                className={`w-full text-left p-4 rounded-lg border-2 transition ${
-                  isSelected
+                className={`w-full text-left p-4 rounded-lg border-2 transition ${isSelected
                     ? 'border-accent bg-accent/10 font-semibold'
                     : canSelect
-                    ? 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-                    : 'border-neutral-700 bg-neutral-800/30 opacity-50 cursor-not-allowed'
-                }`}
+                      ? 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
+                      : 'border-neutral-700 bg-neutral-800/30 opacity-50 cursor-not-allowed'
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <span>{option.text}</span>
@@ -301,21 +299,19 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <div className="flex gap-4">
           <button
             onClick={() => handleAnswer(question.id, 'yes')}
-            className={`flex-1 p-4 rounded-lg border-2 transition ${
-              answer === 'yes'
+            className={`flex-1 p-4 rounded-lg border-2 transition ${answer === 'yes'
                 ? 'border-accent bg-accent/10 font-semibold'
                 : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-            }`}
+              }`}
           >
             Yes
           </button>
           <button
             onClick={() => handleAnswer(question.id, 'no')}
-            className={`flex-1 p-4 rounded-lg border-2 transition ${
-              answer === 'no'
+            className={`flex-1 p-4 rounded-lg border-2 transition ${answer === 'no'
                 ? 'border-accent bg-accent/10 font-semibold'
                 : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-            }`}
+              }`}
           >
             No
           </button>
@@ -365,11 +361,10 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <button
           onClick={handleBack}
           disabled={currentSectionIndex === 0}
-          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
-            currentSectionIndex === 0
+          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${currentSectionIndex === 0
               ? 'bg-neutral-800 text-slate-500 cursor-not-allowed'
               : 'bg-neutral-700 text-slate-100 hover:bg-neutral-600'
-          }`}
+            }`}
         >
           <ArrowLeft size={20} />
           Back
@@ -378,11 +373,10 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <button
           onClick={handleNext}
           disabled={!isSectionComplete() || isDataLoading}
-          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${
-            isSectionComplete() && !isDataLoading
+          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${isSectionComplete() && !isDataLoading
               ? 'btn-luminous'
               : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
-          }`}
+            }`}
         >
           {currentSectionIndex === sectionOrder.length - 1 ? 'Get Recommendations' : 'Next'}
           <ArrowRight size={20} />
@@ -404,6 +398,93 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           </div>
           <h2 className="text-2xl font-bold text-slate-100">Your Personalized Recommendations</h2>
           <p className="text-slate-400">Based on your assessment responses</p>
+        </div>
+
+        {/* Radar Chart — Match Profile */}
+        <div className="bg-neutral-900/50 border border-neutral-700 rounded-xl p-4 flex flex-col items-center">
+          <h4 className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">Match Profile</h4>
+          <svg viewBox="0 0 200 200" className="w-48 h-48 sm:w-56 sm:h-56">
+            {/* Background grid rings */}
+            {[0.25, 0.5, 0.75, 1].map((r) => (
+              <polygon
+                key={r}
+                points={[0, 1, 2, 3].map((i) => {
+                  const angle = (Math.PI / 2) * i - Math.PI / 2;
+                  return `${100 + Math.cos(angle) * 80 * r},${100 + Math.sin(angle) * 80 * r}`;
+                }).join(' ')}
+                fill="none"
+                stroke="#334155"
+                strokeWidth="0.5"
+              />
+            ))}
+            {/* Axis lines */}
+            {[0, 1, 2, 3].map((i) => {
+              const angle = (Math.PI / 2) * i - Math.PI / 2;
+              return (
+                <line
+                  key={i}
+                  x1="100" y1="100"
+                  x2={100 + Math.cos(angle) * 80}
+                  y2={100 + Math.sin(angle) * 80}
+                  stroke="#334155"
+                  strokeWidth="0.5"
+                />
+              );
+            })}
+            {/* Data polygon */}
+            <polygon
+              points={(() => {
+                const values = [
+                  topRecommendation.score.breakdown.goalAlignment,
+                  topRecommendation.score.breakdown.personalityFit,
+                  topRecommendation.score.breakdown.practicalFit,
+                  topRecommendation.score.breakdown.culturalAlignment,
+                ];
+                return values.map((v, i) => {
+                  const angle = (Math.PI / 2) * i - Math.PI / 2;
+                  return `${100 + Math.cos(angle) * 80 * v},${100 + Math.sin(angle) * 80 * v}`;
+                }).join(' ');
+              })()}
+              fill="rgba(20, 184, 166, 0.15)"
+              stroke="#14b8a6"
+              strokeWidth="2"
+            />
+            {/* Data points */}
+            {[
+              topRecommendation.score.breakdown.goalAlignment,
+              topRecommendation.score.breakdown.personalityFit,
+              topRecommendation.score.breakdown.practicalFit,
+              topRecommendation.score.breakdown.culturalAlignment,
+            ].map((v, i) => {
+              const angle = (Math.PI / 2) * i - Math.PI / 2;
+              return (
+                <circle
+                  key={i}
+                  cx={100 + Math.cos(angle) * 80 * v}
+                  cy={100 + Math.sin(angle) * 80 * v}
+                  r="3"
+                  fill="#14b8a6"
+                />
+              );
+            })}
+            {/* Labels */}
+            {['Goal', 'Personality', 'Practical', 'Cultural'].map((label, i) => {
+              const angle = (Math.PI / 2) * i - Math.PI / 2;
+              const lx = 100 + Math.cos(angle) * 95;
+              const ly = 100 + Math.sin(angle) * 95;
+              return (
+                <text
+                  key={label}
+                  x={lx} y={ly}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="text-[9px] fill-slate-400 font-medium"
+                >
+                  {label}
+                </text>
+              );
+            })}
+          </svg>
         </div>
 
         {/* Top Recommendation */}

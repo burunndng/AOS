@@ -146,10 +146,17 @@ export class GeminiLiveClient {
    * Connect to Gemini Live API WebSocket endpoint
    */
   async connect(): Promise<void> {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    // SECURITY NOTE: The Gemini Live API uses a persistent WebSocket protocol that cannot be
+    // proxied through a standard HTTP serverless function (Vercel/Supabase Edge Functions).
+    // A proper production fix would require a WebSocket-capable intermediary server
+    // (e.g., Fly.io Node.js server or Deno Deploy) that forwards the WS connection server-side.
+    // For now, the key is scoped to read from VITE_GEMINI_LIVE_API_KEY to distinguish it
+    // from the primary VITE_GEMINI_API_KEY used elsewhere (which IS proxied).
+    // TODO Phase 2.5: Implement WebSocket proxy server to secure this endpoint.
+    const apiKey = import.meta.env.VITE_GEMINI_LIVE_API_KEY;
 
     if (!apiKey) {
-      throw new Error('VITE_GEMINI_API_KEY not set. Add it to your environment variables.');
+      throw new Error('Gemini Live API key not configured. Set VITE_GEMINI_LIVE_API_KEY in your environment.');
     }
 
     const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;

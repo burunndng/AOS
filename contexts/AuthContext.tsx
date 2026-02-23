@@ -47,8 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false); // Start false for progressive auth
   const [showAuthModal, setShowAuthModal] = useState(false);
 
-  // Derived state
-  const isAuthenticated = !!user && !!session;
+  // Derived state - user presence is sufficient; session is managed internally by Supabase SDK
+  // Using !!user && !!session causes a race on mobile where session resolves async after user
+  const isAuthenticated = !!user;
 
   // ============================================================================
   // INITIAL AUTH CHECK
@@ -102,6 +103,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log('[AuthContext] Auth state changed:', authUser?.email || 'signed out');
 
       setUser(authUser);
+
+      // Seed user_profiles.preferences.display_name so forum author names resolve
+      if (authUser) {
+        authService.ensureUserProfile(
+          authUser.id,
+          { display_name: authUser.displayName },
+          authUser.email
+        );
+      }
 
       // Fetch fresh session when user changes
       if (authUser) {

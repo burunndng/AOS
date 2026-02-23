@@ -206,7 +206,9 @@ export const getCurrentUser = async (): Promise<AuthUser | null> => {
     const { data, error } = await supabase.auth.getUser();
 
     if (error) {
-      console.error('Get user error:', error);
+      if (error.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', error);
+      }
       return null;
     }
 
@@ -315,7 +317,17 @@ export const updateProfile = async (
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError) {
+      if (userError.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', userError);
+      }
+      return {
+        success: false,
+        error: 'Not authenticated',
+      };
+    }
+
+    if (!userData.user) {
       return {
         success: false,
         error: 'Not authenticated',
@@ -325,11 +337,11 @@ export const updateProfile = async (
     const userId = userData.user.id;
 
     // Update auth.users metadata (for display_name, avatar_url)
-    if (updates.display_name || updates.avatar_url) {
+    if (updates.displayName || updates.avatarUrl) {
       const { error: metadataError } = await supabase.auth.updateUser({
         data: {
-          display_name: updates.display_name,
-          avatar_url: updates.avatar_url,
+          display_name: updates.displayName,
+          avatar_url: updates.avatarUrl,
         },
       });
 
@@ -344,9 +356,9 @@ export const updateProfile = async (
 
     // Update user_profiles table
     const profileUpdates: any = {};
-    if (updates.display_name !== undefined) profileUpdates.display_name = updates.display_name;
-    if (updates.avatar_url !== undefined) profileUpdates.avatar_url = updates.avatar_url;
-    if (updates.preferences !== undefined) profileUpdates.preferences = updates.preferences;
+    if (updates.displayName !== undefined) profileUpdates.display_name = updates.displayName;
+    if (updates.avatarUrl !== undefined) profileUpdates.avatar_url = updates.avatarUrl;
+    if (updates.bio !== undefined) profileUpdates.bio = updates.bio;
 
     if (Object.keys(profileUpdates).length > 0) {
       const { error: profileError } = await (supabase as any)
@@ -380,6 +392,24 @@ export const updateProfile = async (
 };
 
 /**
+ * Ensure user_profiles row exists with display_name seeded from auth user_metadata.
+ * Fire-and-forget on login so forum author names always resolve.
+ */
+export const ensureUserProfile = async (userId: string, userMetadata: Record<string, any>, email?: string): Promise<void> => {
+  try {
+    const displayName = userMetadata?.display_name || email?.split('@')[0] || 'User';
+    await (supabase as any)
+      .from('user_profiles')
+      .upsert(
+        { id: userId, preferences: { display_name: displayName } },
+        { onConflict: 'id', ignoreDuplicates: false }
+      );
+  } catch {
+    // Non-critical — silently ignore
+  }
+};
+
+/**
  * Get the current user's profile from user_profiles table
  *
  * @returns UserProfile or null if not found
@@ -388,7 +418,14 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError) {
+      if (userError.name !== 'AuthSessionMissingError') {
+        console.error('Get user error:', userError);
+      }
+      return null;
+    }
+
+    if (!userData.user) {
       return null;
     }
 
@@ -456,6 +493,7 @@ export const authService = {
   updatePassword,
   updateProfile,
   getUserProfile,
+  ensureUserProfile,
   onAuthStateChange,
 };
 

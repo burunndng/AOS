@@ -47,6 +47,10 @@ export const iconComponentMap: Record<IconName, any> = {
   // === INTELLIGENCE & WISDOM ICONS (SET 6) ===
   NoosphereNode: SacredIcons.NoosphereNodeIcon,
 
+  // === AETHON ICONS (SET 14) ===
+  AethonGateway: SacredIcons.AethonGatewayIcon,
+  AethonBloom: SacredIcons.AethonBloomIcon,
+
   // === ORIGINAL TRANSCENDENT ICONS (SET 7) ===
   VoidBloom: SacredIcons.VoidBloomIcon,
   EchoSphere: SacredIcons.EchoSphereIcon,
@@ -78,6 +82,10 @@ export const iconComponentMap: Record<IconName, any> = {
   ResonanceField: SacredIcons.ResonanceFieldIcon,
   DyadBridge: SacredIcons.DyadBridgeIcon,
   SomaticPillar: SacredIcons.SomaticPillarIcon,
+
+  // === VALUES & COHERENCE ICONS (SET 17) ===
+  CelticContinuum: SacredIcons.CelticContinuumIcon,
+  DharmaLotus: SacredIcons.DharmaLotusIcon,
 
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 

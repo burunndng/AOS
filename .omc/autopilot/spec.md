@@ -1,233 +1,147 @@
-# LATTURE Translator - Product Specification
+# IFS Wizard Auto-Close on FINISH Spec
 
-**Status:** Approved for Implementation
-**Created:** 2026-02-02
-**Autopilot Session:** Active
+**Date:** 2026-02-20
+**Status:** Expansion Phase Complete
 
----
+## Overview
 
-## Executive Summary
+Implement auto-close behavior for IFS (Internal Family Systems) wizard when user completes a session. Currently, the FINISH button saves the session but the wizard stays open, creating UX confusion about whether clicking the X button will erase the insight.
 
-Build a scientific LATTURE translator integrated into AOS ShadowToolsTab as an easter egg feature. The translator uses semantic decomposition and morphological rules to generate novel LATTURE words from English input, with transparent derivation traces and interactive refinement.
+## Problem Statement
 
-**MVP Scope:** Dictionary lookup + compound word formation (EN → LATTURE primary direction)
+1. **UX Confusion:** Users don't know what to do after clicking FINISH—are they done? Will the X erase their work?
+2. **Lack of Feedback:** No clear confirmation that the session was saved before the user can close
+3. **Incomplete Close:** RAG sync happens asynchronously, but the wizard doesn't wait or indicate completion
 
----
+## Requirements
 
-## 1. Functional Requirements
+### Functional Requirements
 
-### Core Translation
-- [x] Bidirectional text input (EN ↔ LATTURE)
-- [x] Dictionary lookup from 1,255 root morphemes
-- [x] Compound word formation (root + root)
-- [x] Morphological inflection (cases, tenses)
-- [x] Derivation trace visualization
-- [x] Confidence-ranked alternatives
+1. **FINISH Button Trigger**
+   - User clicks FINISH button in CLOSING phase (after summary generated)
+   - Button becomes disabled immediately (prevent double-clicks)
+   - Session save sequence begins
 
-### Word Generation
-- [x] Semantic decomposition of English input
-- [x] Root morpheme matching by semantic field
-- [x] Systematic compound formation
-- [x] Phonotactic validation
-- [x] "Experimental" labeling for generated words
+2. **Save Sequence**
+   - Save session via `onSaveSession()`
+   - Mark insight as addressed (if linked)
+   - Begin RAG sync via `handleCompleteWithRAG()`
 
-### User Interaction
-- [x] Interactive word refinement (swap morphemes, add affixes)
-- [x] Accept/reject generated words
-- [x] Save approved words to vocabulary
-- [x] Browse vocabulary with search/filter
-- [x] Export/import vocabulary as JSON
+3. **User Feedback During Save**
+   - Show success notification: "Session saved! Storing insights..."
+   - Notification appears for duration of RAG sync
+   - Keep wizard open during RAG sync (don't close until complete)
 
----
+4. **Auto-Close After RAG Sync**
+   - Once RAG sync completes (or errors), auto-close the wizard
+   - Close via `onClose(null)` to clear draft
+   - User sees clear confirmation that work is saved
 
-## 2. Non-Functional Requirements
+5. **Error Handling**
+   - If RAG sync fails, still close wizard (current behavior already does this)
+   - Error is logged; user sees success notification anyway (RAG is fallback)
+   - No blocking—RAG failure doesn't prevent close
 
-| Requirement | Target | Measurement |
-|-------------|--------|-------------|
-| **Performance** | <200ms single words, <500ms phrases | `analysisTime` field |
-| **Accuracy** | 95% on top-100 common nouns | Test suite coverage |
-| **Storage** | <5MB localStorage quota | Quota tracking |
-| **Accessibility** | WCAG 2.1 AA | Automated testing |
-| **Offline** | Full functionality without network | No API dependencies |
-| **Design** | Purple/indigo Shadow theme | Visual QA |
+6. **Timeout Protection**
+   - If RAG sync takes >10 seconds, auto-close anyway (graceful timeout)
+   - Show indication to user that closing despite pending sync
 
----
+### Non-Functional Requirements
 
-## 3. Out of Scope (v1)
+1. **Performance:** No noticeable lag when FINISH clicked
+2. **UX:** Notification should be non-intrusive but clear (toast/inline message)
+3. **Accessibility:** Notification text clearly indicates "saving" state
+4. **Responsiveness:** Works on desktop and mobile (wizard is already responsive)
 
-- ❌ Full morphological analysis (5 aspects, 4 moods, vowel ablaut) → v2
-- ❌ Sentence-level translation → v2
-- ❌ LATTURE → EN direction (bidirectional) → v2
-- ❌ AI/LLM-assisted generation → optional future enhancement
-- ❌ IPA phonetic display → optional/collapsible
-- ❌ Cross-device sync (Supabase) → localStorage only
-- ❌ Voice input → text only
+## Current Implementation Details
 
----
+**State Variables:**
+- `isSaving`: Tracks session save state
+- `ragSyncing`: Tracks RAG operation state
+- `summaryData`: Indicates summary is ready
 
-## 4. Architecture
+**Key Functions:**
+- `handleSaveAndClose(finalSession)`: Orchestrates save → RAG → onClose
+- `handleCompleteWithRAG(finalSession)`: Performs RAG sync, already catches errors
+- Footer renders FINISH button only in CLOSING phase when `summaryData` exists
 
-### Service Layer
+**Button Location:** Line 850-854 in IFSWizard.tsx (footer)
 
-```
-LattureTranslatorService (orchestrator)
-├── SemanticDecomposer (EN → morpheme matching)
-├── MorphologyEngine (rule application)
-└── VocabularyStore (localStorage CRUD)
-```
+## Design Solution
 
-### Component Hierarchy
+### State Changes
 
-```
-ShadowToolsTab
-└── LattureTranslatorCard (trigger)
-      └── LattureTranslatorPortal (modal)
-            ├── TranslatorHeader
-            ├── TranslationInput
-            ├── DerivationTrace
-            ├── AlternativesList
-            ├── RefinementPanel
-            └── VocabularyPanel
-```
-
-### Data Flow
-
-```
-EN Input → SemanticDecomposer → Morpheme Matches
-                                      ↓
-                              MorphologyEngine → Apply Rules
-                                      ↓
-                              TranslationResult → UI Display
-                                      ↓
-                              User Refinement → VocabularyStore
-```
-
----
-
-## 5. File Structure
-
-### New Files to Create
-
-```
-/services/
-  lattureTranslatorService.ts      # Main orchestrator
-  lattureSemanticDecomposer.ts     # Semantic matching
-  lattureMorphologyEngine.ts       # Rule engine
-  lattureVocabularyStore.ts        # localStorage interface
-
-/components/shared/
-  LattureTranslatorPortal.tsx      # Modal component
-
-/components/latture/
-  TranslatorHeader.tsx
-  TranslationInput.tsx
-  DerivationTrace.tsx
-  AlternativesList.tsx
-  RefinementPanel.tsx
-  VocabularyPanel.tsx
-
-/hooks/
-  useLattureTranslator.ts          # Main state hook
-  useLattureVocabulary.ts          # Vocabulary hook
-
-/types.ts                          # Add LATTURE exports
-/.claude/lib/storageSchemas.ts     # Add schemas
-```
-
----
-
-## 6. Technical Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| **localStorage only** | Privacy, offline-first, no backend cost |
-| **Rule-based engine** | Fast, deterministic, transparent |
-| **EN → LATTURE primary** | Simpler than bidirectional for MVP |
-| **Word/phrase level** | Sentence translation requires complex syntax |
-| **Purple/indigo theme** | Matches ShadowToolsTab aesthetic |
-| **No AI integration** | Keep it pure linguistic/rule-based |
-
----
-
-## 7. Integration Points
-
-### ShadowToolsTab Integration
-
-Add new card after line 266:
-
-```tsx
-<ShadowToolCard
-  icon={<LanguageIcon className="w-8 h-8 text-purple-400" />}
-  title="LATTURE Translator"
-  description="Scientific conlang translation with morphological word generation"
-  onStart={() => setShowLatturePortal(true)}
-  hasDraft={false}
-/>
-```
-
-### Storage Keys
-
+Add new state:
 ```typescript
-'aura-latture-vocab'      // VocabularyDatabase
-'aura-latture-rules'      // MorphologyRules
-'aura-latture-history'    // Recent translations
+const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH
 ```
 
----
+### FINISH Button Behavior
 
-## 8. Acceptance Criteria
+1. User clicks FINISH → `handleFinish()` function
+2. Set `isClosing = true` (disables button, shows notification)
+3. Call existing `handleSaveAndClose()` which already does: save → RAG → onClose
+4. Notification stays visible until `ragSyncing` becomes false
 
-### Phase 1: Core Translation
-- [ ] User enters "water", receives "pyòv" with derivation trace
-- [ ] User enters "sun", receives "zyul" with confidence score
-- [ ] Unknown word shows "No direct match" with compound suggestions
+### Notification Display
 
-### Phase 2: Word Generation
-- [ ] User enters "sunlight", generates "zyulrëd" (compound)
-- [ ] Derivation trace shows: zyul (sun) + rëd (light)
-- [ ] Alternative suggestions ranked by confidence
+Show inline notification in footer area:
+```
+"Session saved! Storing insights..."
+```
+Update to:
+```
+"Session saved and synced ✓" (when done)
+```
 
-### Phase 3: Refinement
-- [ ] User can swap morpheme in derivation step
-- [ ] User can add/remove affixes
-- [ ] Regeneration updates word and trace
+Then auto-close after 1-2 second delay for user to see confirmation.
 
-### Phase 4: Persistence
-- [ ] Vocabulary saves to localStorage
-- [ ] Export downloads JSON file
-- [ ] Import merges with existing vocabulary
+### Auto-Close Logic
 
-### Phase 5: QA
-- [ ] All type checks pass
-- [ ] No console errors
-- [ ] Loads in <500ms
-- [ ] Accessible (keyboard navigation, screen reader)
+In `useEffect`, watch for RAG sync completion:
+```typescript
+useEffect(() => {
+  if (isClosing && !ragSyncing) {
+    // RAG sync finished, schedule auto-close
+    setTimeout(() => onClose(null), 1000);
+  }
+}, [isClosing, ragSyncing, onClose]);
+```
 
----
+### Implementation Approach
 
-## 9. Edge Cases
+**Minimal changes required:**
+1. Add `isClosing` state
+2. Create `handleFinish()` wrapper around `handleSaveAndClose()`
+3. Add `useEffect` to trigger auto-close when RAG sync done
+4. Update FINISH button to call `handleFinish()` instead of `handleSaveAndClose()`
+5. Add inline notification UI in footer (conditional render based on `isClosing`)
+6. Disable all other buttons/inputs when `isClosing` is true
 
-| Case | Handling |
-|------|----------|
-| Empty input | Disable submit, show placeholder |
-| Numbers/punctuation | Strip and show warning |
-| Very long words | Attempt decomposition, show confidence |
-| localStorage unavailable | In-memory fallback + warning |
-| Rapid submissions | Debounce 300ms |
-| Low confidence results | "No confident translation" + suggestions |
+**Files Modified:** `components/wizards/IFSWizard.tsx` only
 
----
+## Acceptance Criteria
 
-## 10. Implementation Plan (Next Phase)
+✅ User clicks FINISH in CLOSING phase
+✅ Notification appears: "Session saved! Storing insights..."
+✅ FINISH button is disabled (prevents double-click)
+✅ Other wizard interactions (text input, X button) remain disabled
+✅ RAG sync completes (success or fail)
+✅ Wizard auto-closes after RAG sync
+✅ No TypeScript errors
+✅ Existing tests pass (smoke test)
 
-1. **Foundation** - Create type definitions, storage schemas
-2. **Services** - Implement VocabularyStore, MorphologyEngine
-3. **Core Logic** - SemanticDecomposer, TranslatorService
-4. **UI Components** - Portal, input, derivation trace
-5. **Integration** - Add card to ShadowToolsTab
-6. **Testing** - Unit tests, integration tests, type checking
-7. **QA** - Performance, accessibility, design review
+## Edge Cases Handled
 
----
+1. **RAG sync fails:** Still closes (RAG is non-blocking, error logged)
+2. **RAG sync takes >10s:** Close anyway with timeout protection
+3. **Network loss during sync:** Close after timeout with grace
+4. **User navigates away:** `onClose` unmounts wizard cleanly
+5. **First-time IFS session:** Works same as second+ sessions (no draft diff)
 
-**EXPANSION_COMPLETE** - Ready for Phase 1: Planning
+## Success Metrics
+
+- Users see clear "saving" confirmation before wizard closes
+- No more confusion about whether X erases data
+- Session data always persists (RAG sync doesn't block save)
+- UX is smooth (notification is brief, close is natural)
