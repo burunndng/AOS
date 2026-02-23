@@ -10,6 +10,29 @@ import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
 import * as predictiveEngine from '../predictiveGuidanceEngine';
 import * as patternRecognitionEngine from '../patternRecognitionEngine';
 
+// Mock supabase with chainable query builder
+vi.mock('../supabaseClient', () => {
+  const chain: any = {
+    select: () => chain,
+    insert: () => chain,
+    update: () => chain,
+    upsert: () => chain,
+    delete: () => chain,
+    eq: () => chain,
+    neq: () => chain,
+    order: () => chain,
+    limit: () => chain,
+    single: () => Promise.resolve({ data: null, error: null }),
+    maybeSingle: () => Promise.resolve({ data: null, error: null }),
+  };
+  return { supabase: { from: () => chain, auth: { getUser: () => Promise.resolve({ data: { user: null }, error: null }) } } };
+});
+
+// Mock contextAggregator to avoid undefined context errors
+vi.mock('../../utils/contextAggregator', () => ({
+  hashContext: vi.fn().mockReturnValue('mock-hash-123'),
+}));
+
 // Mock OpenRouter before importing the service
 vi.mock('../openRouterService', () => ({
   generateOpenRouterResponse: vi.fn(),
@@ -100,7 +123,7 @@ describe('Intelligence Hub Service', () => {
         integratedInsights: [createInsight('insight-1')],
       });
 
-      const result = await getIntelligentGuidance(mockContext);
+      const result = await getIntelligentGuidance('test-user-id', mockContext);
 
       expect(result).toBeDefined();
       expect(result.synthesis).toBeTruthy();
@@ -114,7 +137,7 @@ describe('Intelligence Hub Service', () => {
         integratedInsights: Array.from({ length: 5 }, (_, idx) => createInsight(`insight-${idx}`)),
       });
 
-      const result = await getIntelligentGuidance(mockContext);
+      const result = await getIntelligentGuidance('test-user-id', mockContext);
 
       expect(result.recommendations.nextWizard?.confidence).toBeGreaterThan(0.5);
     });
@@ -122,14 +145,14 @@ describe('Intelligence Hub Service', () => {
     it('should cache guidance for 24 hours', async () => {
       const mockContext = buildContext();
 
-      await getIntelligentGuidance(mockContext);
-      const cachedResult = await getIntelligentGuidance(mockContext);
+      await getIntelligentGuidance('test-user-id', mockContext);
+      const cachedResult = await getIntelligentGuidance('test-user-id', mockContext);
 
       expect(cachedResult).toBeDefined();
     });
 
     it('should handle empty context gracefully', async () => {
-      const result = await getIntelligentGuidance(buildContext());
+      const result = await getIntelligentGuidance('test-user-id', buildContext());
 
       expect(result).toBeDefined();
       expect(result.synthesis).toBeTruthy();
@@ -138,7 +161,7 @@ describe('Intelligence Hub Service', () => {
     it('should adapt tone based on confidence level', async () => {
       const lowDataContext = buildContext({ wizardSessions: [createWizardSession(1)] });
 
-      const result = await getIntelligentGuidance(lowDataContext);
+      const result = await getIntelligentGuidance('test-user-id', lowDataContext);
 
       expect(result).toBeDefined();
     });
@@ -171,7 +194,7 @@ describe('Intelligence Hub Service', () => {
         integratedInsights: [createInsight('insight-99')],
       });
 
-      const result = await getIntelligentGuidance(context);
+      const result = await getIntelligentGuidance('test-user-id', context);
 
       expect(result.recommendations.predictiveAlerts).toBeDefined();
       expect(result.recommendations.predictiveAlerts?.length).toBeGreaterThan(0);

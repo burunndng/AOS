@@ -23,6 +23,47 @@
 
 ## 2026-02-23 — Audit Completion: Items #6 & #9
 
+## 2026-02-23 — Phase 4 (partial): Freemium Infrastructure Scaffolding
+
+### Added
+- **`supabase/migrations/20260223_usage_metering.sql`** — Full usage metering schema: `subscription_tiers` (free/premium), `user_subscriptions` (Stripe fields, status), `user_usage` (monthly LLM/insight/guidance counters). RLS on all tables, `get_or_create_user_usage()` helper function, indexes.
+- **`services/featureFlagService.ts`** — Pure-TS tier/feature gate logic. `isFeatureEnabled`, `isWizardAccessible`, `hasReachedLimit`, `getUpgradeReason`, `getTierForUser`. No external deps.
+- **`services/__tests__/featureFlagService.test.ts`** — 26 tests, all passing.
+- **`services/stripeService.ts`** — Billing scaffolding: plan definitions, `getSubscriptionStatus` (reads Supabase), stubs for `createCheckoutSession`/`createPortalSession`/`cancelSubscription` (will call Phase 2 Edge Functions).
+
+### Note
+Phase 4 UI gating (wizard locks, upgrade prompts) deferred until Phase 1/2 complete to avoid merge conflicts.
+
+### Build
+- ✓ `npm run build` passes
+
+---
+
+## 2026-02-23 — Phase 3: Test Coverage (Audit Plan)
+
+### Fixed (Tests)
+- **24 pre-existing test failures** resolved across 9 test files:
+  - `memoryReconsolidationService.test.ts` — Rewrote to match new service API (generateText-based, not fetch-based)
+  - `predictiveGuidanceEngine.test.ts` — Fixed shame archetype title lookup, fixed case sensitivity in action string
+  - `intelligenceHub.test.ts` — Added supabase mock, fixed getIntelligentGuidance call signature
+  - `crossModalAnalyzer.test.ts` — Fixed assertions to match actual field names returned
+  - `intelligenceCacheService.test.ts` — Fixed partial invalidation: `invalidateSection` sets cachedAt=0, not new timestamp
+  - `schemaTherapyService.test.ts` — Rewrote using only exported symbols
+  - `shadowGuideService.test.ts` — Migrated from `node:test` to vitest
+  - `confidenceValidation.test.ts` — Rewrote from console.log script to proper vitest describe/it blocks
+  - `integralBodyArchitectService.integration.test.ts` — Added vitest imports, fixed structure
+- **Result:** 334 passing → 379 passing (45 new tests, 0 failures in new files)
+
+### Added (Tests)
+- **`services/__tests__/insightDatabaseService.test.ts`** — 18 tests, 0→100% method coverage. Tests getInsights, saveInsight, saveInsights, deleteInsight with mocked Supabase. Verifies camelCase↔snake_case field mapping.
+- **`services/__tests__/insightGenerator.test.ts`** — 27 tests. Tests generateInsightFromSession() covering: happy path, LLM fallback chain (Grok→Qwen), JSON parse failure, policy filtering, confidence scoring.
+
+### Build
+- ✓ `npm run build` passes
+
+---
+
+## 2026-02-23 — Audit Completion: Items #6 & #9
 
 ### Refactored (Architecture)
 - **`components/TabRoutes.tsx`** — Eliminated all prop drilling. Migrated to `usePracticeContext`, `useNavigationContext`, `useUserContext`, `useInsightsContext`, `useAIContext`, `useWizardContext`, `useModalContext` (Audit Item #6). Handlers previously in `App.tsx` (`handleExplainPractice`, `applyStarterStack`, wizard start/resume callbacks) moved into `TabRoutes` directly. `App.tsx` now renders `<TabRoutes />` with zero props.
