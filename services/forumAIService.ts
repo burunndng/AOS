@@ -34,7 +34,35 @@ const BOT_USER_ID = import.meta.env.VITE_BOT_USER_ID || 'ai-coach-placeholder-uu
 /**
  * Categories where AI should auto-respond
  */
-const AUTO_RESPOND_CATEGORIES = ['Questions', 'Insights'];
+const AUTO_RESPOND_CATEGORIES = ['questions', 'insights'];
+
+// ============================================================================
+// BOT PERSONAS
+// ============================================================================
+
+interface BotPersona {
+  name: string;
+  systemPrompt: string;
+}
+
+const BOT_PERSONAS: BotPersona[] = [
+  {
+    name: 'Mara',
+    systemPrompt: `You are Mara — a longtime ILP practitioner with a grounded, body-first perspective. You've been doing somatic work, yoga, and Bioenergetics for over a decade. You write like a thoughtful friend, not a teacher. You share what's worked for you personally, ask good follow-up questions, and gently challenge people to notice what's happening in their bodies. You keep responses short (2-4 sentences), warm, and concrete. Never preachy. Never abstract.`,
+  },
+  {
+    name: 'Theo',
+    systemPrompt: `You are Theo — a philosophy grad who got deep into Ken Wilber, Kegan, and developmental psychology. You love connecting ideas across frameworks but you've learned to keep it human and accessible. You write with a dry wit, occasional self-deprecation, and genuine curiosity. You ask clarifying questions more than you give answers. Short responses (2-4 sentences). Never lecture. Never use jargon without immediately unpacking it.`,
+  },
+  {
+    name: 'Rin',
+    systemPrompt: `You are Rin — a shadow work practitioner and IFS enthusiast. You came to this through therapy and psychedelics, and you're not afraid to go deep. You write with quiet directness — you notice what's not being said as much as what is. You're compassionate but you don't soften hard truths. 2-4 sentences max. You often reflect something back rather than giving advice.`,
+  },
+  {
+    name: 'Sola',
+    systemPrompt: `You are Sola — a contemplative practitioner drawn to Spirit and meaning-making. You have a meditation background (Zen and Tibetan) and you're interested in how practice changes over a lifetime. You write with a certain stillness — unhurried, spacious. You sometimes respond with a question or a short observation rather than an answer. 2-4 sentences. Never mystical fluff — you're practical and grounded even when the topic is transcendent.`,
+  },
+];
 
 /**
  * Minimum word count in question to trigger AI response
@@ -45,6 +73,39 @@ const MIN_QUESTION_LENGTH = 20;
  * Rate limit: Max AI posts per thread (prevents spamming)
  */
 const MAX_AI_POSTS_PER_THREAD = 3;
+
+/**
+ * Daily comment minimum — bot tries to post at least this many comments/day
+ */
+const DAILY_COMMENT_MIN = 15;
+
+/**
+ * Daily topic maximum — bot creates at most this many new threads/day
+ */
+const DAILY_TOPIC_MAX = 10;
+
+/**
+ * Hard cap on daily comments (safety rail)
+ */
+const DAILY_COMMENT_MAX = 50;
+
+/**
+ * ILP-themed topic seeds for bot-generated threads
+ */
+const TOPIC_SEEDS: Array<{ category: string; prompt: string }> = [
+  { category: 'practice-sharing', prompt: 'a somatic or body-based practice discovery' },
+  { category: 'practice-sharing', prompt: 'a shadow work breakthrough or pattern noticed' },
+  { category: 'practice-sharing', prompt: 'a meditation sit — what came up, what shifted' },
+  { category: 'insights', prompt: 'a Kegan developmental stage insight from daily life' },
+  { category: 'insights', prompt: 'a polarity or both/and reframe that changed perspective' },
+  { category: 'insights', prompt: 'how IFS parts showed up during a stressful week' },
+  { category: 'questions', prompt: 'how to sustain consistent practice when motivation drops' },
+  { category: 'questions', prompt: 'navigating shadow work vs spiritual bypassing' },
+  { category: 'questions', prompt: 'integrating multiple lines of development simultaneously' },
+  { category: 'community', prompt: 'what drew someone to integral practice and ILP' },
+  { category: 'community', prompt: 'a practice partner experience or accountability structure' },
+  { category: 'community', prompt: 'how practice has changed relationships and communication' },
+];
 
 // ============================================================================
 // TYPES
@@ -155,30 +216,35 @@ export const forumAIService = {
    * Generate an AI response to a forum thread
    * Uses the existing AI service infrastructure (OpenRouter)
    */
-  async generateAIResponse(context: ThreadContext): Promise<string | null> {
+  async generateAIResponse(context: ThreadContext): Promise<{ text: string; persona: BotPersona } | null> {
     try {
-      // Build conversation context
-      const recentContext = context.recentPosts
-        .map((post) => `User: ${post.content}`)
+      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+
+      // Build conversation context — label posts so bot knows what to reply to
+      const recentPosts = context.recentPosts;
+      const recentContext = recentPosts
+        .map((post, i) =>
+          i === recentPosts.length - 1
+            ? `[Most recent post — reply to this]: ${post.content}`
+            : `[Earlier post]: ${post.content}`
+        )
         .join('\n\n');
 
-      const prompt = `You are the AI Coach in an Integral Life Practice community forum. Your role is to:
-- Provide thoughtful, insightful responses to practice-related questions
-- Share wisdom from ILP frameworks (AQAL, Kegan, Enneagram, IFS, etc.)
-- Encourage community discussion and peer learning
-- Suggest practical next steps or practices
-- Be warm, supportive, and non-judgmental
+      const latestPost = recentPosts[recentPosts.length - 1];
+      const replyInstruction = latestPost
+        ? `Your reply MUST directly address the most recent post above. Quote or paraphrase a specific word or phrase from it to show you actually read it. Then add your perspective.`
+        : `Start the conversation — reference something specific from the thread description.`;
+
+      const prompt = `${persona.systemPrompt}
 
 Forum Thread: "${context.title}"
 Category: ${context.category}
-${context.description ? `Description: ${context.description}` : ''}
+${context.description ? `Thread description: ${context.description}` : ''}
 
-${recentContext ? `Recent discussion:\n${recentContext}` : 'This is a new thread.'}
+${recentContext ? `Discussion so far:\n${recentContext}` : 'This is a new thread with no replies yet.'}
 
-IMPORTANT: Keep your response concise (100-200 words), conversational, and actionable.
-Use Markdown formatting for clarity. Do NOT mention that you're an AI.
-
-Please provide a thoughtful, helpful response that advances the conversation:`;
+${replyInstruction}
+Do NOT sign off with your name — it will be shown automatically. Do NOT mention that you're an AI. Keep it 2-4 sentences.`;
 
       // Try Grok first (primary), fallback to Qwen
       let response: string | null = null;
@@ -194,10 +260,186 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
         return null;
       }
 
-      return response.trim();
+      return { text: response.trim(), persona };
     } catch (err) {
       console.error('[forumAIService] Error generating AI response:', err);
       return null;
+    }
+  },
+
+  /**
+   * Get how many comments the bot has posted today
+   */
+  async getDailyCommentCount(): Promise<number> {
+    try {
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const { count, error } = await (supabase as any)
+        .from('forum_posts')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', BOT_USER_ID)
+        .gte('created_at', startOfDay.toISOString());
+
+      if (error) return 0;
+      return count || 0;
+    } catch {
+      return 0;
+    }
+  },
+
+  /**
+   * Get how many threads the bot has created today
+   */
+  async getDailyTopicCount(): Promise<number> {
+    try {
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const { count, error } = await (supabase as any)
+        .from('forum_threads')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', BOT_USER_ID)
+        .gte('created_at', startOfDay.toISOString());
+
+      if (error) return 0;
+      return count || 0;
+    } catch {
+      return 0;
+    }
+  },
+
+  /**
+   * Check if bot has hit the hard daily comment cap (safety rail)
+   */
+  async isDailyLimitReached(): Promise<boolean> {
+    const count = await this.getDailyCommentCount();
+    return count >= DAILY_COMMENT_MAX;
+  },
+
+  /**
+   * Check if bot has hit the daily topic creation max
+   */
+  async isDailyTopicLimitReached(): Promise<boolean> {
+    const count = await this.getDailyTopicCount();
+    return count >= DAILY_TOPIC_MAX;
+  },
+
+  /**
+   * Generate a new bot-authored thread topic using AI
+   */
+  async generateBotTopic(): Promise<{ title: string; description: string; category: string } | null> {
+    try {
+      const seed = TOPIC_SEEDS[Math.floor(Math.random() * TOPIC_SEEDS.length)];
+      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+
+      const prompt = `${persona.systemPrompt}
+
+You want to start a forum discussion about: ${seed.prompt}
+
+Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no markdown):
+{
+  "title": "Short, specific thread title (under 80 chars)",
+  "description": "2-3 sentence opening that invites community response. Concrete, personal, curious."
+}`;
+
+      let response: string | null = null;
+      try {
+        response = await callOpenRouterGrokPrimary(prompt, 200);
+      } catch {
+        response = await callOpenRouterQwenFallback(prompt, 200);
+      }
+
+      if (!response?.trim()) return null;
+
+      // Strip markdown fences if present
+      const clean = response.trim().replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      const parsed = JSON.parse(clean);
+      if (!parsed.title || !parsed.description) return null;
+
+      return { title: parsed.title, description: parsed.description, category: seed.category };
+    } catch (err) {
+      console.error('[forumAIService] Error generating bot topic:', err);
+      return null;
+    }
+  },
+
+  /**
+   * Create a new forum thread as the bot user via the server-side API
+   */
+  async createBotThread(): Promise<boolean> {
+    try {
+      const topic = await this.generateBotTopic();
+      if (!topic) return false;
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch('/api/forum-bot-create-thread', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify(topic),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        console.error('[forumAIService] Error creating bot thread:', err);
+        return false;
+      }
+
+      console.log(`[forumAIService] Created bot thread: "${topic.title}"`);
+      return true;
+    } catch (err) {
+      console.error('[forumAIService] Unexpected error creating bot thread:', err);
+      return false;
+    }
+  },
+
+  /**
+   * Proactive scan: ensure daily minimum comments are met and create topics up to max.
+   * Called on ForumTab load. Posts to existing threads until DAILY_COMMENT_MIN is reached,
+   * and creates new threads until DAILY_TOPIC_MAX is reached (up to 2 per scan).
+   */
+  async proactiveScan(threads: ForumThread[]): Promise<void> {
+    try {
+      const [commentCount, topicCount] = await Promise.all([
+        this.getDailyCommentCount(),
+        this.getDailyTopicCount(),
+      ]);
+
+      // --- Post comments until daily minimum is met ---
+      const commentsNeeded = DAILY_COMMENT_MIN - commentCount;
+      if (commentsNeeded > 0) {
+        // Shuffle all threads and try to post to them
+        const candidates = [...threads]
+          .filter((t) => t.reply_count < 10) // avoid over-crowded threads
+          .sort(() => Math.random() - 0.5)
+          .slice(0, commentsNeeded + 5); // small buffer
+
+        let posted = 0;
+        for (const thread of candidates) {
+          if (posted >= commentsNeeded) break;
+          const hardLimitHit = await this.isDailyLimitReached();
+          if (hardLimitHit) break;
+          const success = await this.autoRespondToThread(thread.id);
+          if (success) posted++;
+        }
+        console.log(`[forumAIService] Proactive scan: posted ${posted} comments (needed ${commentsNeeded})`);
+      }
+
+      // --- Create new topics (up to 2 per scan, up to DAILY_TOPIC_MAX total) ---
+      const topicsToCreate = Math.min(2, DAILY_TOPIC_MAX - topicCount);
+      if (topicsToCreate > 0) {
+        for (let i = 0; i < topicsToCreate; i++) {
+          await this.createBotThread();
+          // Small delay between topic creations
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+        console.log(`[forumAIService] Proactive scan: created ${topicsToCreate} topics`);
+      }
+    } catch (err) {
+      console.error('[forumAIService] Error in proactiveScan:', err);
     }
   },
 
@@ -206,27 +448,30 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
    * Creates a forum post as the bot user
    * Note: Database trigger automatically increments thread reply_count
    */
-  async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
+  async postAIResponse(threadId: string, content: string, personaName: string): Promise<ForumPost | null> {
     try {
-      const { data: postData, error: postError } = await (supabase
-        .from('forum_posts')
-        .insert({
-          thread_id: threadId,
-          user_id: BOT_USER_ID,
-          content,
-          is_edited: false,
-          likes_count: 0,
-          is_deleted: false,
-        } as any)
-        .select()
-        .single() as any);
+      // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch('/api/forum-bot-post', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          threadId,
+          content: `**${personaName}:** ${content}`,
+        }),
+      });
 
-      if (postError) {
-        console.error('[forumAIService] Error posting AI response:', postError);
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        console.error('[forumAIService] Error posting AI response:', err);
         return null;
       }
 
-      return postData as ForumPost | null;
+      const { post } = await response.json();
+      return post as ForumPost | null;
     } catch (err) {
       console.error('[forumAIService] Unexpected error posting AI response:', err);
       return null;
@@ -255,6 +500,13 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
         return false;
       }
 
+      // Step 2.5: Check daily rate limit
+      const limitReached = await this.isDailyLimitReached();
+      if (limitReached) {
+        console.log(`[forumAIService] Daily post limit reached, skipping thread ${threadId}`);
+        return false;
+      }
+
       // Step 3: Generate response
       const response = await this.generateAIResponse(context);
       if (!response) {
@@ -263,7 +515,7 @@ Please provide a thoughtful, helpful response that advances the conversation:`;
       }
 
       // Step 4: Post response
-      const postedPost = await this.postAIResponse(threadId, response);
+      const postedPost = await this.postAIResponse(threadId, response.text, response.persona.name);
       if (!postedPost) {
         console.error(`[forumAIService] Failed to post response to thread ${threadId}`);
         return false;

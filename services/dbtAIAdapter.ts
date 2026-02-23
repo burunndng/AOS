@@ -1,34 +1,36 @@
 import type { z } from 'zod';
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+/**
+ * Proxy endpoint for all LLM calls — keeps API key server-side.
+ * Maps to /api/openrouter-proxy (Vercel serverless function).
+ */
+const PROXY_URL = '/api/openrouter-proxy';
 const DEFAULT_MODEL = 'deepseek/deepseek-v3.2@preset/32exp';
 const FALLBACK_MODEL = 'deepseek/deepseek-v3.2';
 const DEFAULT_TEMP = 0.3;
 const CALL_TIMEOUT = 60_000;
 
-function getApiKey(): string {
-  const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
-  if (!apiKey) throw new Error('No OpenRouter API key configured');
-  return apiKey;
-}
-
-function buildHeaders(apiKey: string): Record<string, string> {
-  return {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${apiKey}`,
-    'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://auraos.space',
-    'X-Title': 'AuraOS DBT Coach',
-  };
-}
-
 function cleanResponse(content: string): string {
-  let cleaned = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-  cleaned = cleaned.replace(/^```json?\s*/i, '').replace(/\s*```$/i, '').trim();
-  return cleaned;
+  // Extract content after [^420]: <output> injection marker first — avoids
+  // stripping a marker that appears inside a thinking block
+  const outputMarker = '[^420]: <output>';
+  const lastMarkerIdx = content.lastIndexOf(outputMarker);
+  const extracted = lastMarkerIdx !== -1
+    ? content.slice(lastMarkerIdx + outputMarker.length)
+    : content;
+
+  // Strip thinking blocks and markdown code fences
+  return extracted
+    .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .replace(/antml:thinking[\s\S]*?antml:thinking/g, '')
+    .replace(/^```json?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
 }
 
 /**
  * Structured JSON call for DBT Coach
+ * Routes through /api/openrouter-proxy to keep API key server-side.
  */
 export async function dbtAICall<T>(
   systemPrompt: string,
@@ -36,14 +38,13 @@ export async function dbtAICall<T>(
   schema: z.ZodSchema<T>,
   options?: { model?: string; temperature?: number }
 ): Promise<T> {
-  const apiKey = getApiKey();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CALL_TIMEOUT);
 
   const tryModel = async (model: string): Promise<T> => {
-    const response = await fetch(OPENROUTER_URL, {
+    const response = await fetch(PROXY_URL, {
       method: 'POST',
-      headers: buildHeaders(apiKey),
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
         messages: [
@@ -58,8 +59,8 @@ export async function dbtAICall<T>(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenRouter error:', errorText);
-      throw new Error(`OpenRouter API error: ${response.status}`);
+      console.error('[dbtAIAdapter] Proxy error:', errorText);
+      throw new Error(`OpenRouter proxy error: ${response.status}`);
     }
 
     const data = await response.json();
@@ -75,7 +76,7 @@ export async function dbtAICall<T>(
     try {
       return await tryModel(options?.model || DEFAULT_MODEL);
     } catch (primaryError) {
-      console.warn('Primary model failed, trying fallback:', primaryError);
+      console.warn('[dbtAIAdapter] Primary model failed, trying fallback:', primaryError);
       return await tryModel(FALLBACK_MODEL);
     }
   } catch (e) {
@@ -89,7 +90,11 @@ export async function dbtAICall<T>(
 }
 
 /**
- * Streaming text call for DBT Coach chat
+ * Streaming text call for DBT Coach chat.
+ * Routes through /api/openrouter-proxy (non-streaming) — delivers full response as one chunk.
+ * Note: True SSE streaming requires a streaming-capable proxy endpoint. For now, this
+ * delivers the cleaned response in one shot after the proxy returns, which is correct
+ * behavior since thinking blocks must be stripped before delivery anyway.
  */
 export async function dbtAIStream(
   systemPrompt: string,
@@ -97,73 +102,37 @@ export async function dbtAIStream(
   onChunk: (text: string) => void,
   options?: { model?: string; temperature?: number; reasoning?: boolean }
 ): Promise<string> {
-  const apiKey = getApiKey();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CALL_TIMEOUT);
   const model = options?.model || DEFAULT_MODEL;
 
-  const body: Record<string, unknown> = {
-    model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userMessage },
-    ],
-    temperature: options?.temperature ?? DEFAULT_TEMP,
-    stream: true,
-  };
-
-  if (options?.reasoning && model.includes('grok')) {
-    body.reasoning = { effort: 'low' };
-  }
-
   try {
-    const response = await fetch(OPENROUTER_URL, {
+    const response = await fetch(PROXY_URL, {
       method: 'POST',
-      headers: buildHeaders(apiKey),
-      body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userMessage },
+        ],
+        temperature: options?.temperature ?? DEFAULT_TEMP,
+        // Note: streaming not supported through proxy — full response returned
+      }),
       signal: controller.signal,
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenRouter stream error:', errorText);
-      throw new Error(`OpenRouter API error: ${response.status}`);
+      console.error('[dbtAIAdapter] Stream proxy error:', errorText);
+      throw new Error(`OpenRouter proxy error: ${response.status}`);
     }
 
-    const reader = response.body?.getReader();
-    if (!reader) throw new Error('No response stream available');
-
-    const decoder = new TextDecoder();
-    let fullText = '';
-    let buffer = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') break;
-
-        try {
-          const parsed = JSON.parse(data);
-          const delta = parsed.choices?.[0]?.delta?.content;
-          if (delta) {
-            fullText += delta;
-            onChunk(delta);
-          }
-        } catch {
-          // Skip malformed SSE chunks
-        }
-      }
-    }
-
-    return cleanResponse(fullText);
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || '';
+    const cleaned = cleanResponse(content);
+    onChunk(cleaned);
+    return cleaned;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
       throw new Error('AI response timed out. Please try again.');

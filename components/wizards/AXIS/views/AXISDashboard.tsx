@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { ChevronRight, Edit2 } from 'lucide-react';
-import type { AXISAnchor, AXISActivityType } from '../../../../types';
+import type { AXISAnchor, AXISActivityType, AXISSynthesisBrief } from '../../../../types';
 import AXISAnchorEditor from '../components/AXISAnchorEditor';
 import AXISActivityPicker from '../components/AXISActivityPicker';
 
@@ -14,7 +14,9 @@ interface AXISDashboardProps {
   hasAnchor: boolean;
   sessionCount: number;
   openSessionCount: number;
-  onStartFraming: (activityType: AXISActivityType) => void;
+  previousSynthesis?: AXISSynthesisBrief | null;
+  onStartFraming: () => void;
+  onStartNative?: () => void;
   onViewHistory: () => void;
   onCreateAnchor: (content: string) => void;
   onEditAnchor: (content: string) => void;
@@ -25,7 +27,9 @@ export default function AXISDashboard({
   hasAnchor,
   sessionCount,
   openSessionCount,
+  previousSynthesis,
   onStartFraming,
+  onStartNative,
   onViewHistory,
   onCreateAnchor,
   onEditAnchor,
@@ -35,7 +39,7 @@ export default function AXISDashboard({
 
   const handleActivitySelect = (activity: AXISActivityType) => {
     setSelectedActivity(activity);
-    onStartFraming(activity);
+    onStartFraming();
   };
 
   if (isEditingAnchor && !hasAnchor) {

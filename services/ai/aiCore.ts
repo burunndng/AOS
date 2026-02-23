@@ -45,6 +45,82 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
 }
 
 /**
+ * Helper function to call GPT OSS 120B Nitro as PRIMARY model
+ * Used for Integral Practice Designer (fast structured output)
+ */
+export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: PRIMARY_MODELS.GPT_OSS_120B_NITRO,
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`GPT OSS Nitro failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * JSON schema call using GPT OSS 120B Nitro as primary, Qwen as fallback
+ * Used for Integral Practice Designer to reduce latency
+ */
+export async function callGPTOssNitroJson<T>(
+  wizardName: string,
+  prompt: string,
+  responseSchema?: z.ZodSchema<T>
+): Promise<T> {
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
+    return parsed as T;
+  };
+
+  try {
+    const nitroResponse = await callOpenRouterGPTOssNitro(prompt);
+    return parseAndValidate(nitroResponse, 'GPTOssNitro');
+  } catch (nitroError) {
+    console.warn(`[AI] GPT OSS Nitro failed for ${wizardName}, falling back to Qwen:`, nitroError);
+    try {
+      const qwenResponse = await callOpenRouterQwenFallback(prompt);
+      return parseAndValidate(qwenResponse, 'Qwen');
+    } catch (qwenError) {
+      throw new Error(
+        `Both GPT OSS Nitro and Qwen failed for ${wizardName}. ` +
+        `Final error: ${String(qwenError).substring(0, 100)}`
+      );
+    }
+  }
+}
+
+/**
  * Helper function to call proxy for Grok 4.1 as PRIMARY model
  * Used for most text generation tasks where Grok is preferred
  */

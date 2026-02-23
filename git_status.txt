@@ -1,0 +1,323 @@
+On branch main
+Your branch is up to date with 'origin/main'.
+
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Changes to be committed:
+	deleted:    .agent/rules/dam.md
+	modified:   .beads/issues.jsonl
+	modified:   .claude/agents/auraos-design-specialist.md
+	deleted:    .claude/lib/__tests__/upstash-vector.test.ts
+	modified:   .claude/lib/iconMap.ts
+	modified:   .claude/lib/safeJson.ts
+	modified:   .claude/settings.json
+	new file:   .git_status.txt
+	modified:   .gitignore
+	modified:   .omc/autopilot/spec.md
+	deleted:    .omc/continuation-count.json
+	modified:   .omc/notepad.md
+	new file:   .omc/plans/autopilot-impl.md
+	deleted:    .omc/plans/latture-translator.md
+	deleted:    .omc/reviews/aos-comprehensive-review-2026-02-15.md
+	deleted:    .omc/sessions/08fd2d65-a3ab-474e-aeca-5c6a403cc1fb.json
+	deleted:    .omc/sessions/14ec4740-ebf0-4017-b8f3-b67a6e554846.json
+	deleted:    .omc/sessions/1a495be0-15b6-4237-8655-6b1721eda7ba.json
+	deleted:    .omc/sessions/1b1f105c-0756-499d-85ff-54e282be52d6.json
+	deleted:    .omc/sessions/2bfce509-be0e-4c33-a3bc-aa34f46f5cfc.json
+	deleted:    .omc/sessions/3b25ecbb-2a8d-4343-875d-811b2a2cced0.json
+	deleted:    .omc/sessions/4679857f-c493-4550-99d8-7da4b1cc33f2.json
+	deleted:    .omc/sessions/4f1c7c11-325f-4da5-a0bb-c9239fada935.json
+	deleted:    .omc/sessions/5434f209-a091-4ba3-a86e-6f34a8c96e78.json
+	deleted:    .omc/sessions/559efcda-8fe0-44c5-9afd-f29555703aad.json
+	deleted:    .omc/sessions/595d8eee-c576-45c4-97ff-4727880538fb.json
+	deleted:    .omc/sessions/5a90ce2d-3750-43cf-b824-8b0a5bdf3e41.json
+	deleted:    .omc/sessions/5abd5799-c4bd-4db3-8d24-130a0a987abf.json
+	deleted:    .omc/sessions/5c6cc008-95af-44b1-aa17-3d1829430d37.json
+	deleted:    .omc/sessions/6129fcaf-2572-4176-8255-0a3294fa592e.json
+	deleted:    .omc/sessions/916bab55-da38-49de-af7b-d757cbbfe8c7.json
+	deleted:    .omc/sessions/91939d59-a1c8-4018-a8a2-59128c758f20.json
+	deleted:    .omc/sessions/945d840a-de42-483c-805a-d6be9be38151.json
+	deleted:    .omc/sessions/985325aa-f22b-47b4-9d51-133b940ac8bb.json
+	deleted:    .omc/sessions/9aedc110-7da2-4552-b1a3-94a51995f123.json
+	deleted:    .omc/sessions/9e798042-56c0-4606-8aff-79b6d7e40e74.json
+	deleted:    .omc/sessions/a5bdf0db-071e-427e-a3fb-556dbf0dfcca.json
+	deleted:    .omc/sessions/ab0da030-c5cf-4f2b-9a65-076bb0ecfac3.json
+	deleted:    .omc/sessions/aba2b2cf-51d3-4807-98c9-f7123a6a5a83.json
+	deleted:    .omc/sessions/aedd8ce2-f87c-4e0f-87a1-7e7900895329.json
+	deleted:    .omc/sessions/b1dd0795-8591-4b76-b96d-6a0a43f41172.json
+	deleted:    .omc/sessions/c3d79738-bd0d-4828-aaf2-11c87c29f558.json
+	deleted:    .omc/sessions/c53fca58-da5b-4b7e-afc9-edf27ec4cb69.json
+	deleted:    .omc/sessions/d7758c12-7581-46a2-865c-72322dad1426.json
+	deleted:    .omc/sessions/d7822e4e-119e-44da-997e-10e63331fdfd.json
+	deleted:    .omc/sessions/dde8c840-63e0-4f20-bfd7-2e7ea6b69736.json
+	deleted:    .omc/sessions/ea5ac972-ca27-434f-a060-9895f55316ad.json
+	deleted:    .omc/sessions/ebed0cae-ad90-4544-8358-7f0f9f454703.json
+	deleted:    .omc/sessions/edb540b9-3a43-462c-ab4c-4bb214ee0757.json
+	deleted:    .omc/sessions/f15ce03b-3a73-40f4-aad8-5dc006bb57b3.json
+	deleted:    .omc/sessions/ff603df8-e3c3-4c6d-a698-a393b335e337.json
+	deleted:    .omc/state/agent-replay-08fd2d65-a3ab-474e-aeca-5c6a403cc1fb.jsonl
+	deleted:    .omc/state/agent-replay-0a827a7d-a76a-40eb-9bf5-938d1d078555.jsonl
+	deleted:    .omc/state/agent-replay-14ec4740-ebf0-4017-b8f3-b67a6e554846.jsonl
+	deleted:    .omc/state/agent-replay-1a495be0-15b6-4237-8655-6b1721eda7ba.jsonl
+	deleted:    .omc/state/agent-replay-2bfce509-be0e-4c33-a3bc-aa34f46f5cfc.jsonl
+	deleted:    .omc/state/agent-replay-371e59c0-1cf1-4479-b87d-ee3def155dc3.jsonl
+	deleted:    .omc/state/agent-replay-4679857f-c493-4550-99d8-7da4b1cc33f2.jsonl
+	deleted:    .omc/state/agent-replay-559efcda-8fe0-44c5-9afd-f29555703aad.jsonl
+	deleted:    .omc/state/agent-replay-595d8eee-c576-45c4-97ff-4727880538fb.jsonl
+	deleted:    .omc/state/agent-replay-5a90ce2d-3750-43cf-b824-8b0a5bdf3e41.jsonl
+	deleted:    .omc/state/agent-replay-6129fcaf-2572-4176-8255-0a3294fa592e.jsonl
+	deleted:    .omc/state/agent-replay-91939d59-a1c8-4018-a8a2-59128c758f20.jsonl
+	deleted:    .omc/state/agent-replay-945d840a-de42-483c-805a-d6be9be38151.jsonl
+	deleted:    .omc/state/agent-replay-985325aa-f22b-47b4-9d51-133b940ac8bb.jsonl
+	deleted:    .omc/state/agent-replay-9e798042-56c0-4606-8aff-79b6d7e40e74.jsonl
+	deleted:    .omc/state/agent-replay-aba2b2cf-51d3-4807-98c9-f7123a6a5a83.jsonl
+	deleted:    .omc/state/agent-replay-b1dd0795-8591-4b76-b96d-6a0a43f41172.jsonl
+	deleted:    .omc/state/agent-replay-b32bd45b-3364-4e10-890f-2829075dfd8c.jsonl
+	deleted:    .omc/state/agent-replay-b4e54a80-4489-4abd-8667-ea0782e87395.jsonl
+	deleted:    .omc/state/agent-replay-dde8c840-63e0-4f20-bfd7-2e7ea6b69736.jsonl
+	deleted:    .omc/state/agent-replay-ebed0cae-ad90-4544-8358-7f0f9f454703.jsonl
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-30T22-53-40-602Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T01-18-50-155Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T01-47-19-924Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T02-28-50-359Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T02-33-17-986Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T03-55-24-201Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-01-31T04-19-33-290Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-06T19-22-21-632Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-06T22-51-47-810Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-07T01-05-56-442Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-07T09-58-05-022Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-07T10-17-06-853Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-07T17-45-56-357Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-07T17-46-44-576Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-09T19-01-47-256Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-09T23-00-32-513Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-09T23-06-38-116Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-10T11-35-08-689Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-10T11-35-25-414Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T09-29-40-718Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T09-30-10-356Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T09-30-20-083Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T09-38-34-365Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T09-46-29-121Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-14T10-07-02-202Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-15T11-23-33-825Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-15T23-00-38-625Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-15T23-03-52-001Z.json
+	deleted:    .omc/state/checkpoints/checkpoint-2026-02-15T23-11-10-496Z.json
+	deleted:    .omc/state/sessions/371e59c0-1cf1-4479-b87d-ee3def155dc3/ecomode-state.json
+	deleted:    .omc/state/sessions/5a90ce2d-3750-43cf-b824-8b0a5bdf3e41/ecomode-state.json
+	deleted:    .omc/state/setup-state.json
+	new file:   .worktrees/task/model/.omc/sessions/418217a5-46a3-4e07-9771-67345124e31a.json
+	new file:   2026-02-18-001648-EIGHT-WIZARDS-FIXES--claude-audit-prisma-with-il.txt
+	modified:   App.tsx
+	modified:   CLAUDE.md
+	new file:   COHERENCE_AUDIT_PLAN.md
+	new file:   Drafts/AXIS-Feature-Launch.md
+	new file:   EOOO PLAN INTEREANTE 20FEB.txt
+	deleted:    Frame
+	deleted:    GEMINI.md
+	deleted:    GEMINI_LIVE_IMPLEMENTATION.md
+	new file:   LANGUAGE_LAB_README.md
+	new file:   LEARNINGS md
+	new file:   LEARNINGS.md
+	modified:   STATUS.md
+	new file:   WIZARD_REGISTRATION_PLAN.md
+	new file:   api/forum-bot-create-thread.ts
+	new file:   api/forum-bot-post.ts
+	new file:   api/gemini-audio-proxy.ts
+	modified:   api/openrouter-proxy.ts
+	new file:   api/stripe-webhook.ts
+	deleted:    aura-export-2026-01-07 (1).json
+	new file:   commit_files.txt
+	modified:   components/ModalRoutes.tsx
+	modified:   components/TabRoutes.tsx
+	modified:   components/WizardRoutes.tsx
+	modified:   components/forum/PostCard.tsx
+	modified:   components/forum/ThreadView.tsx
+	new file:   components/legal/PrivacyPolicyModal.tsx
+	new file:   components/legal/TermsOfServiceModal.tsx
+	renamed:    components/shared/FlabbergasterPortal.tsx -> components/modals/FlabbergasterPortal.tsx
+	renamed:    components/shared/GeometricResonanceGame.tsx -> components/modals/GeometricResonanceGame.tsx
+	new file:   components/modals/LanguageLabPortal.tsx
+	modified:   components/modals/PracticeInfoModal.tsx
+	renamed:    components/shared/TarotCardGenerator.tsx -> components/modals/TarotCardGenerator.tsx
+	modified:   components/shared/AnimatedMerkabaCoach.tsx
+	new file:   components/shared/AppOnboarding.tsx
+	modified:   components/shared/ErrorBoundary.tsx
+	modified:   components/shared/NavSidebar.tsx
+	new file:   components/shared/PhenomenologicalReportInput.tsx
+	modified:   components/shared/PracticeChatbot.tsx
+	new file:   components/shared/PremiumFeatureGate.tsx
+	new file:   components/shared/PremiumPaywallModal.tsx
+	modified:   components/shared/SettingsFloatingButton.tsx
+	new file:   components/shared/StyledIconBox.tsx
+	new file:   components/shared/WizardErrorBoundary.tsx
+	modified:   components/shared/WizardFrame.tsx
+	new file:   components/shared/practice-interactive/BreathPacer.tsx
+	new file:   components/shared/practice-interactive/CountdownTimer.tsx
+	new file:   components/shared/practice-interactive/GuidedSteps.tsx
+	new file:   components/shared/practice-interactive/PracticeSession.tsx
+	modified:   components/tabs/AqalTab.tsx
+	modified:   components/tabs/BodyToolsTab.tsx
+	modified:   components/tabs/BrowseTab.tsx
+	modified:   components/tabs/DashboardTab.tsx
+	modified:   components/tabs/ForumTab.tsx
+	modified:   components/tabs/InsightsHubTab.tsx
+	modified:   components/tabs/JournalTab.tsx
+	modified:   components/tabs/MindToolsTab.tsx
+	modified:   components/tabs/PrintReportTab.tsx
+	new file:   components/tabs/ProfileTab.tsx
+	modified:   components/tabs/RecommendationsTab.tsx
+	modified:   components/tabs/ShadowToolsTab.tsx
+	modified:   components/tabs/SpiritToolsTab.tsx
+	modified:   components/tabs/StackTab.tsx
+	modified:   components/visualizations/ConsciousnessGraph.tsx
+	new file:   components/visualizations/SacredGeometryIcons/AbrahadabraIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/AethonBloomIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/AethonGatewayIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/AnastomosisIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/ApophaticFrameIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/CelticContinuumIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/DharmaLotusIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/NigredoIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/PsychopompLanternIcon.tsx
+	new file:   components/visualizations/SacredGeometryIcons/Thelemic93FlamingHelixProps.tsx
+	modified:   components/visualizations/SacredGeometryIcons/index.ts
+	new file:   components/visualizations/SacredGeometryIcons/types.ts
+	modified:   components/wizards/AXIS/AXISWizard.tsx
+	modified:   components/wizards/AXIS/hooks/useAXISSessions.ts
+	modified:   components/wizards/AXIS/views/AXISDashboard.tsx
+	new file:   components/wizards/AXIS/views/AXISLiveSession.tsx
+	new file:   components/wizards/AXIS/views/AXISModePicker.tsx
+	new file:   components/wizards/AXIS/views/AXISPreparation.tsx
+	new file:   components/wizards/AXIS/views/AXISSynthesis.tsx
+	deleted:    components/wizards/AdaptiveCycleWizard.refactored.tsx
+	modified:   components/wizards/AdaptiveCycleWizard.tsx
+	modified:   components/wizards/AdvaitaMasterCoach.tsx
+	deleted:    components/wizards/AttachmentAssessmentWizard.refactored.tsx
+	modified:   components/wizards/AttachmentAssessmentWizard.tsx
+	new file:   components/wizards/AttachmentPracticeWizard.tsx
+	modified:   components/wizards/BigMindProcessWizard.tsx
+	modified:   components/wizards/BioenergeneticsWizard.tsx
+	new file:   components/wizards/CoherenceAuditWizard.tsx
+	new file:   components/wizards/ContemplativeInquiryWizard.tsx
+	new file:   components/wizards/GoldenShadowWizard.tsx
+	deleted:    components/wizards/IFSWizard.refactored.tsx
+	modified:   components/wizards/IFSWizard.tsx
+	modified:   components/wizards/ImmunityToChangeWizard.tsx
+	new file:   components/wizards/IntegralPracticeDesignerWizard.tsx
+	new file:   components/wizards/InteroceptionWizard.tsx
+	modified:   components/wizards/MeditationWizard.tsx
+	modified:   components/wizards/MemoryReconsolidationWizard.tsx
+	new file:   components/wizards/MoralReasoningWizard.tsx
+	modified:   components/wizards/SchemaDetectiveWizard.tsx
+	new file:   components/wizards/StatesTrainingWizard.tsx
+	deleted:    components/wizards/ThreeTwoOneWizard.refactored.tsx
+	modified:   components/wizards/ThreeTwoOneWizard.tsx
+	modified:   components/wizards/TreeOfLifeWizard.tsx
+	new file:   components/wizards/UltimateConcernWizard.tsx
+	modified:   config/modelConfig.ts
+	modified:   constants.ts
+	modified:   contexts/AuthContext.tsx
+	modified:   contexts/InsightsContext.tsx
+	modified:   contexts/WizardContext.tsx
+	modified:   data/toolsData.ts
+	new file:   docs/plans/2026-02-16-three-two-one-elevation-design.md
+	new file:   docs/plans/23Feb-implementation_plan.md
+	new file:   docs/plans/THE EIGHT NEW WIZARDS PLAN.txt
+	new file:   git_debug.txt
+	new file:   git_docs_push.txt
+	new file:   git_final_push.txt
+	new file:   git_fix_push.txt
+	new file:   git_found_file.txt
+	new file:   git_push_check.txt
+	new file:   git_remote.txt
+	new file:   hooks/useSubscription.ts
+	modified:   hooks/useWizardSessions.ts
+	new file:   hooks/wizards/useWizardHandlers.ts
+	new file:   hooks/wizards/useWizardState.ts
+	new file:   hooks/wizards/useWizardSync.ts
+	modified:   index.css
+	new file:   ls_debug.txt
+	new file:   scripts/languageLab/generateCompleteLexicon.ts
+	new file:   scripts/languageLab/generateParadigms.ts
+	new file:   scripts/languageLab/generateWordlist.ts
+	new file:   scripts/languageLab/validateLexicon.ts
+	modified:   services/AXISService.ts
+	modified:   services/ai/aiCore.ts
+	new file:   services/ai/wizardPrompts.ts
+	new file:   services/ai/wizardSchemas.ts
+	modified:   services/aiService.original.ts
+	modified:   services/aiService.ts
+	modified:   services/authService.ts
+	modified:   services/coachChatService.ts
+	modified:   services/coachDatabaseService.ts
+	new file:   services/crossModalAnalyzer.pure.ts
+	modified:   services/crossModalAnalyzer.ts
+	modified:   services/dbtAIAdapter.ts
+	modified:   services/dbtService.ts
+	modified:   services/dynamicWorkoutArchitectService.ts
+	modified:   services/forumAIService.ts
+	modified:   services/forumBotService.ts
+	modified:   services/forumService.ts
+	modified:   services/geminiAudioService.ts
+	modified:   services/geminiLiveService.ts
+	modified:   services/guidanceDatabaseService.ts
+	modified:   services/insightDatabaseService.ts
+	modified:   services/insightGenerator.ts
+	modified:   services/insightTrackingService.ts
+	deleted:    services/integralBodyArchitectService.backup.ts
+	modified:   services/integralBodyArchitectService.integration.test.ts
+	modified:   services/integralBodyArchitectService.ts
+	modified:   services/integralBodyPersonalization.ts
+	modified:   services/intelligenceCacheService.ts
+	modified:   services/intelligenceHub.ts
+	modified:   services/intelligenceHubWorkerClient.ts
+	new file:   services/languageLabData.ts
+	new file:   services/languageLabLexicons.ts
+	new file:   services/languageLabMorphology.ts
+	new file:   services/languageLabRules.ts
+	new file:   services/languageLabService.ts
+	deleted:    services/lmntService.ts
+	modified:   services/migrationService.ts
+	modified:   services/patternRecognitionEngine.ts
+	modified:   services/practiceSubstitutionEngine.ts
+	modified:   services/synthesisLineageService.ts
+	modified:   services/wizardSessionService.ts
+	modified:   src/components/learning/SensemakingLab.tsx
+	modified:   src/services/ragService.ts
+	modified:   src/workers/intelligenceHubWorker.ts
+	new file:   tests/components/BioenergeneticsWizard.smoke.test.tsx
+	new file:   tests/components/DynamicWorkoutArchitectWizard.smoke.test.tsx
+	new file:   tests/components/IFSWizard.smoke.test.tsx
+	new file:   tests/components/IntegralBodyArchitectWizard.smoke.test.tsx
+	new file:   tests/components/JhanaTracker.smoke.test.tsx
+	new file:   tests/components/KeganAssessmentWizard.smoke.test.tsx
+	new file:   tests/components/MeditationWizard.smoke.test.tsx
+	new file:   tests/components/PolarityMapperWizard.smoke.test.tsx
+	new file:   tests/components/SchemaReflectionWizard.smoke.test.tsx
+	new file:   tests/components/SomaticGeneratorWizard.smoke.test.tsx
+	new file:   tests/components/SubjectObjectWizard.smoke.test.tsx
+	new file:   tests/components/__snapshots__/IFSWizard.smoke.test.tsx.snap
+	new file:   tests/components/__snapshots__/PolarityMapperWizard.smoke.test.tsx.snap
+	new file:   tests/components/__snapshots__/SubjectObjectWizard.smoke.test.tsx.snap
+	new file:   tests/services/languageLabMorphology.test.ts
+	modified:   types.ts
+	new file:   types.ts.orig
+	new file:   utils/formatters.ts
+	modified:   vite.config.ts
+
+Unmerged paths:
+  (use "git add/rm <file>..." as appropriate to mark resolution)
+	both modified:   .omc/project-memory.json
+	deleted by them: .omc/state/hud-state.json
+	deleted by them: .omc/state/subagent-tracking.json
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	git_status.txt
+	test_echo.txt
+

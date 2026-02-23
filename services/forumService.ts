@@ -42,13 +42,19 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, email, display_name, avatar_url, created_at')
+      .select('id, preferences, created_at')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
-      (profilesData as ForumAuthor[]).forEach((profile) => {
-        if (profile.id) {
-          profilesMap.set(profile.id, profile);
+      (profilesData as any[]).forEach((row) => {
+        if (row.id) {
+          const prefs = row.preferences || {};
+          profilesMap.set(row.id, {
+            id: row.id,
+            display_name: prefs.display_name || null,
+            avatar_url: prefs.avatar_url || null,
+            created_at: row.created_at,
+          });
         }
       });
     } else {
@@ -134,7 +140,8 @@ export const getThreads = async (
  */
 export const getThread = async (
   threadId: string,
-  postsLimit: number = 10
+  postsLimit: number = 10,
+  skipViewCount: boolean = false
 ): Promise<ForumThreadWithPosts | null> => {
   try {
     // Fetch thread
@@ -149,11 +156,13 @@ export const getThread = async (
       return null;
     }
 
-    // Increment view count
-    await (supabase as any)
-      .from('forum_threads')
-      .update({ view_count: ((threadData as any).view_count || 0) + 1 })
-      .eq('id', threadId);
+    // Increment view count (skip for internal refetches to avoid inflation)
+    if (!skipViewCount) {
+      await (supabase as any)
+        .from('forum_threads')
+        .update({ view_count: ((threadData as any).view_count || 0) + 1 })
+        .eq('id', threadId);
+    }
 
     // Fetch posts
     const { data: postsData, error: postsError } = await supabase
@@ -386,6 +395,20 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
     if (error) {
       console.error('Error creating post:', error);
       return null;
+    }
+
+    // Increment reply_count on parent thread
+    const { data: threadRow } = await (supabase as any)
+      .from('forum_threads')
+      .select('reply_count')
+      .eq('id', input.thread_id)
+      .single();
+
+    if (threadRow) {
+      await (supabase as any)
+        .from('forum_threads')
+        .update({ reply_count: (threadRow.reply_count || 0) + 1 })
+        .eq('id', input.thread_id);
     }
 
     return data as ForumPost;

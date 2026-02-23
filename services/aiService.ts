@@ -13,6 +13,7 @@
 // Core LLM functions
 export {
   callGrokThenAIJson,
+  callGPTOssNitroJson,
   generateText,
   getOpenRouterClient,
   callOpenRouterFallback,
@@ -29,6 +30,9 @@ export {
   summarizeThreeTwoOneSession,
   generateSocraticProbe,
   generateReflectiveProbe,
+  generateShadowGift,
+  generateWatchFor,
+  generatePhasedSocraticProbe,
   generateAqalReport,
   explainPractice,
   explainAttachmentPractices,
@@ -71,5 +75,9 @@ export {
   validatePolarity,
   reflectAndRefineIntention,
   analyzeNarrative,
-  synthesizeIntegration
+  synthesizeIntegration,
+  probeUltimateConcern,
+  analyzeUltimateConcern,
+  getCoherenceAuditResponse,
+  analyzeCoherenceAudit
 } from './aiService.original';
