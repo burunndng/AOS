@@ -210,7 +210,7 @@ export default function TabRoutes() {
     case 'my-insights':
       return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
     case 'recommendations':
-      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={() => handleGenerateIntelligentGuidance()} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
+      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':
