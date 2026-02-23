@@ -63,8 +63,8 @@ export default function AppOnboarding() {
         },
         {
             title: "Ready to Begin?",
-            subtitle: "Everything runs locally in your browser",
-            description: "Your data never leaves your device unless you choose to export it. No databases, no auth, just your private reflection space.",
+            subtitle: "Your data is entirely under your control",
+            description: "Practice freely with local storage, or create an account to unlock cloud sync, cross-device access, and advanced intelligence features.",
             icon: <Check size={48} className="text-emerald-400 mb-6" />,
             gradient: "from-emerald-600/20 to-indigo-600/20"
         }

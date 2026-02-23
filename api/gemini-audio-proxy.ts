@@ -17,7 +17,11 @@ import { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 
 // Simple in-memory rate limiter (scoped to this specific serverless instance)
-// Resets on cold start, but effectively prevents burst abuse
+// Resets on cold start, but effectively prevents burst abuse from a single attacker
+// on the same edge node.
+// Note: As pointed out in PR review, this is stateless per-invocation. 
+// A robust production solution requires a distributed cache (like Vercel KV, Upstash, or Redis)
+// to maintain a centralized rate limit counter across all function instances.
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const MAX_REQUESTS_PER_MINUTE = 30;
 
