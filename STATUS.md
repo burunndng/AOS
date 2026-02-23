@@ -1,3 +1,19 @@
+## 2026-02-23 — Phase 4 (partial): Freemium Infrastructure Scaffolding
+
+### Added
+- **`supabase/migrations/20260223_usage_metering.sql`** — Full usage metering schema: `subscription_tiers` (free/premium), `user_subscriptions` (Stripe fields, status), `user_usage` (monthly LLM/insight/guidance counters). RLS on all tables, `get_or_create_user_usage()` helper function, indexes.
+- **`services/featureFlagService.ts`** — Pure-TS tier/feature gate logic. `isFeatureEnabled`, `isWizardAccessible`, `hasReachedLimit`, `getUpgradeReason`, `getTierForUser`. No external deps.
+- **`services/__tests__/featureFlagService.test.ts`** — 26 tests, all passing.
+- **`services/stripeService.ts`** — Billing scaffolding: plan definitions, `getSubscriptionStatus` (reads Supabase), stubs for `createCheckoutSession`/`createPortalSession`/`cancelSubscription` (will call Phase 2 Edge Functions).
+
+### Note
+Phase 4 UI gating (wizard locks, upgrade prompts) deferred until Phase 1/2 complete to avoid merge conflicts.
+
+### Build
+- ✓ `npm run build` passes
+
+---
+
 ## 2026-02-23 — Phase 3: Test Coverage (Audit Plan)
 
 ### Fixed (Tests)
