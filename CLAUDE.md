@@ -47,7 +47,7 @@ State in `.beads/export-state/` — committed to git.
 
 ```
 Browser (React SPA)
-├── Wizards (27+ tools) ──┐
+├── Wizards (36 guided practice tools) ──┐
 ├── AI Coach (Construct) ──┼──▶ Service Layer ──┬──▶ Supabase (insights, sessions, guidance, forum)
 ├── Intelligence Hub ──────┘    (intelligenceHub.ts)├──▶ localStorage (coach msgs, drafts, cache)
 │                                                   └──▶ Web Worker (heavy analysis)
@@ -83,9 +83,9 @@ All browser-exposed vars need `VITE_` prefix. Set in `.env` locally, Vercel dash
 ├── types.ts                    # ALL interfaces — single source of truth
 ├── constants.ts                # Practice data, module definitions
 ├── components/
-│   ├── wizards/                # 27+ guided practice wizards
-│   ├── tabs/                   # 24 tab views
-│   ├── shared/                 # WizardFrame, MerkabaCoach, etc.
+│   ├── wizards/                # 36 guided practice wizards (+ 6 sub/utility wizards)
+│   ├── tabs/                   # 24+ tab views
+│   ├── shared/                 # WizardFrame, MerkabaCoach, AppOnboarding, WizardErrorBoundary
 │   ├── forum/                  # Forum components
 │   ├── visualizations/         # D3, Three.js, Sacred Geometry icons
 │   ├── coach/                  # AI Coach chat interface
@@ -183,13 +183,15 @@ All AI functions use `callGrokThenAIJson()` with Zod schemas.
 
 ## Wizards
 
-**Mind:** SubjectObject, PolarityMapper, KeganAssessment, PerspectiveShifter, AdaptiveCycle, BiasDetective, BiasFinder, Decision, SchemaDetective, ImmunityToChange, EightZones, ExaminingCoreBelief
+**Mind:** SubjectObject, PolarityMapper, KeganAssessment, PerspectiveShifter, AdaptiveCycle, BiasDetective, BiasFinder, Decision, SchemaDetective, ImmunityToChange, EightZones, ExaminingCoreBelief, DBTCoach, MoralReasoning, CoherenceAudit
 
-**Shadow:** IFS, BigMindProcess, ShadowJournaling, ThreeTwoOne, MemoryReconsolidation, RelationalPatternChatbot
+**Shadow:** IFS, BigMindProcess, ShadowJournaling, ThreeTwoOne, MemoryReconsolidation, RelationalPatternChatbot, GoldenShadow, PsychedelicJourney
 
-**Body:** Bioenergetics, IntegralBodyArchitect, DynamicWorkoutArchitect, SomaticGenerator, Meditation, JhanaTracker
+**Body:** Bioenergetics, IntegralBodyArchitect, DynamicWorkoutArchitect, SomaticGenerator, Meditation, JhanaTracker, AttachmentAssessment, AttachmentPractice, Interoception
 
-**Spirit:** RoleAlignment, ContextAIRootCause
+**Spirit:** RoleAlignment, ContextAIRootCause, StatesTraining, ContemplativeInquiry, UltimateConcern, TreeOfLife, IntegralPracticeDesigner, SexologyCoach, TherapyStyle
+
+**Utility/sub:** ExportData, ForumThread, BioenergeneticsSubWizard
 
 **Shared patterns:**
 - `WizardFrame` for consistent header/footer/progress
