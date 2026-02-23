@@ -276,6 +276,7 @@ export default function StatesTrainingWizard({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [timerComplete, setTimerComplete] = useState(false);
+  const [enableBell, setEnableBell] = useState(true);
 
   const [draft, updateDraft, , clearDraft] = useWizardDraft<StatesTrainingDraft>(
     DRAFT_KEY,
@@ -513,11 +514,10 @@ export default function StatesTrainingWizard({
             <button
               key={track}
               onClick={() => updateDraft({ selectedTrack: track })}
-              className={`relative text-left p-4 rounded-xl border transition-all ${
-                isSelected
+              className={`relative text-left p-4 rounded-xl border transition-all ${isSelected
                   ? 'border-teal-500 bg-teal-950/50 ring-1 ring-teal-500/40'
                   : 'border-slate-700 bg-slate-800/50 hover:border-slate-600 hover:bg-slate-800'
-              }`}
+                }`}
             >
               {isSuggested && (
                 <span className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 bg-teal-700 text-teal-100 rounded-full font-medium">
@@ -567,7 +567,18 @@ export default function StatesTrainingWizard({
           <p className="text-xs text-teal-400 font-semibold uppercase tracking-widest mb-1">
             {TRACK_META[draft.selectedTrack!]?.label} Practice
           </p>
-          <h3 className="text-lg sm:text-xl font-serif text-slate-100">Guided Practice</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg sm:text-xl font-serif text-slate-100">Guided Practice</h3>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enableBell}
+                onChange={(e) => setEnableBell(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-700 text-teal-500 focus:ring-teal-500/50 bg-slate-800 transition-colors"
+              />
+              <span className="text-xs text-slate-400 font-medium select-none">Enable bell chime</span>
+            </label>
+          </div>
           <p className="text-sm text-slate-400 mt-1">
             Follow the instructions below, then use the timer to track your practice duration.
           </p>
@@ -590,7 +601,30 @@ export default function StatesTrainingWizard({
         <div className="flex flex-col items-center py-2">
           <CountdownTimer
             durationMinutes={draft.practice.durationMinutes}
-            onComplete={() => setTimerComplete(true)}
+            onComplete={() => {
+              setTimerComplete(true);
+              if (enableBell) {
+                try {
+                  const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+                  const oscillator = audioCtx.createOscillator();
+                  const gainNode = audioCtx.createGain();
+
+                  oscillator.type = 'sine';
+                  oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+
+                  gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                  gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2);
+
+                  oscillator.connect(gainNode);
+                  gainNode.connect(audioCtx.destination);
+
+                  oscillator.start();
+                  oscillator.stop(audioCtx.currentTime + 2);
+                } catch (e) {
+                  console.error('Audio chime failed', e);
+                }
+              }
+            }}
           />
           {timerComplete && (
             <p className="mt-3 text-xs text-emerald-400 text-center">
@@ -665,9 +699,8 @@ export default function StatesTrainingWizard({
             <div className="flex-1 space-y-1">
               <p className="text-slate-400 font-medium">Assessed State</p>
               <p
-                className={`capitalize font-semibold ${
-                  mismatch ? 'text-amber-400' : 'text-teal-400'
-                }`}
+                className={`capitalize font-semibold ${mismatch ? 'text-amber-400' : 'text-teal-400'
+                  }`}
               >
                 {TRACK_META[analysis.assessedState]?.label}
               </p>
@@ -788,7 +821,7 @@ export default function StatesTrainingWizard({
         onClose();
       }}
       onBack={goBack}
-      onNext={hideNextOnStep3 ? () => {} : goNext}
+      onNext={hideNextOnStep3 ? () => { } : goNext}
       accentColor="teal"
       leftFooterSlot={
         step > 1 && step < 5 ? (
