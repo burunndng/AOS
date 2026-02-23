@@ -321,13 +321,20 @@ Respond directly to the user's message with the teaching transmission. Keep it c
       }
     } catch (error) {
       console.error('Error getting response:', error);
-      // Fallback response if API fails
-      const fallbackMessage: Message = {
-        role: 'assistant',
-        content: 'The teaching transcends words. Look directly at what you are now.',
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, fallbackMessage]);
+      // Fallback response if API fails — deduplicate to avoid stacking
+      const FALLBACK_TEXT = 'The connection to the teaching is temporarily interrupted. Please check your API credits or try again shortly.';
+      setMessages((prev) => {
+        const lastMsg = prev[prev.length - 1];
+        // Don't stack identical fallback messages
+        if (lastMsg?.role === 'assistant' && lastMsg.content === FALLBACK_TEXT) {
+          return prev;
+        }
+        return [...prev, {
+          role: 'assistant' as const,
+          content: FALLBACK_TEXT,
+          timestamp: new Date().toISOString(),
+        }];
+      });
     } finally {
       setIsLoading(false);
     }
@@ -374,7 +381,9 @@ Respond directly to the user's message with the teaching transmission. Keep it c
                   }`}
               >
                 <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                  {message.content}
+                  {message.role === 'user' && message.content === '<PRACTICE_RETURN>'
+                    ? '↩ Returning from practice...'
+                    : message.content}
                 </p>
               </div>
             </div>
@@ -392,17 +401,22 @@ Respond directly to the user's message with the teaching transmission. Keep it c
 
         {/* Input Area */}
         <div className="border-t border-indigo-500/20 p-4 sm:p-6 flex-shrink-0 relative">
-          {/* Practice Return Button */}
-          {messages.length > 2 && messages[messages.length - 1].role === 'assistant' && !isLoading && (
-            <div className="absolute -top-10 left-0 right-0 flex justify-center pointer-events-none">
-              <button
-                onClick={() => handleSend('<PRACTICE_RETURN>')}
-                className="pointer-events-auto text-xs font-semibold text-indigo-200 bg-stone-900 border border-indigo-500/50 hover:bg-indigo-900/60 rounded-full px-4 py-1.5 transition-all shadow-lg shadow-indigo-900/20 mb-2"
-              >
-                Return from Micro-Practice
-              </button>
-            </div>
-          )}
+          {/* Practice Return Button — only show when the last assistant message actually suggested a practice */}
+          {(() => {
+            const lastAssistant = messages[messages.length - 1];
+            const hasPractice = lastAssistant?.role === 'assistant' && !isLoading &&
+              /close your eyes|breathe|try this|notice|feel the|look at|ask yourself|sit with|pause|seconds?\.|who am i/i.test(lastAssistant.content);
+            return hasPractice ? (
+              <div className="absolute -top-10 left-0 right-0 flex justify-center pointer-events-none">
+                <button
+                  onClick={() => handleSend('<PRACTICE_RETURN>')}
+                  className="pointer-events-auto text-xs font-semibold text-indigo-200 bg-stone-900 border border-indigo-500/50 hover:bg-indigo-900/60 rounded-full px-4 py-1.5 transition-all shadow-lg shadow-indigo-900/20 mb-2"
+                >
+                  Return from Micro-Practice
+                </button>
+              </div>
+            ) : null;
+          })()}
           <div className="flex gap-3">
             <textarea
               value={input}
