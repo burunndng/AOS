@@ -1,0 +1,12 @@
+commit ac56c06672daa495555de56a49aa28c7181f5a98 (HEAD -> feat/spirit-tools-audit-group1)
+Author: Claude <claude@anthropic.com>
+Date:   Mon Feb 23 03:40:26 2026 +0000
+
+    Complete Audit: Crisis Detection in 3-2-1, context migration for TabRoutes, and type consolidation
+remote: error: Trace: a981140527b4167329fa12205dc0ac791c24527f69bcff817af96045f19193dd        
+remote: error: See https://gh.io/lfs for more information.        
+remote: error: File Parallel.Code-0.3.1.AppImage is 117.45 MB; this exceeds GitHub's file size limit of 100.00 MB        
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/burunndng/AOS.git
+ ! [remote rejected] feat/spirit-tools-audit-group1 -> feat/spirit-tools-audit-group1 (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/burunndng/AOS.git'

@@ -1,0 +1,2 @@
+origin	https://github.com/burunndng/AOS.git (fetch)
+origin	https://github.com/burunndng/AOS.git (push)
