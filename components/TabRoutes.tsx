@@ -95,6 +95,7 @@ export default function TabRoutes() {
   const {
     history,
     drafts,
+    setters,
   } = useWizardContext();
 
   const { addToast } = useToast();
@@ -187,19 +188,23 @@ export default function TabRoutes() {
   const linkedInsightIdForBrowse = undefined;
   const handleSaveAttachmentAssessment = (session: any) => { };
   const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
-  const logPlanFeedback = useCallback((feedback: {
-    planId: string;
-    date: string;
-    adherenceRating: number;
-    intensityFelt: number;
-    energyLevel: number;
-    blockers?: string;
-    notes?: string;
-  }) => {
+  const logPlanFeedback = useCallback((
+    planId: string,
+    dayDate: string,
+    dayName: string,
+    feedback: {
+      completedWorkout: boolean;
+      completedYinPractices: string[];
+      intensityFelt: number;
+      energyLevel: number;
+      blockers?: string;
+      notes?: string;
+    }
+  ) => {
     try {
       const key = 'aura-plan-feedback';
       const existing = JSON.parse(localStorage.getItem(key) || '[]');
-      existing.push({ ...feedback, loggedAt: new Date().toISOString() });
+      existing.push({ planId, dayDate, dayName, ...feedback, loggedAt: new Date().toISOString() });
       localStorage.setItem(key, JSON.stringify(existing.slice(-100))); // keep last 100 entries
     } catch (e) {
       console.warn('[TabRoutes] Failed to log plan feedback:', e);
@@ -207,10 +212,10 @@ export default function TabRoutes() {
   }, []);
   const getPlanProgress = () => null;
   const updatePlanStatus = useCallback((planId: string, status: 'active' | 'completed' | 'abandoned') => {
-    history.setIntegralBodyPlans((prev: any[]) =>
+    setters.setIntegralBodyPlans((prev: any[]) =>
       prev.map(plan => plan.id === planId ? { ...plan, status } : plan)
     );
-  }, [history]);
+  }, [setters]);
   const onShowCelebration = useCallback(() => {
     addToast('🎉 Practice complete! Keep up the great work.', 'success');
   }, [addToast]);
@@ -256,7 +261,7 @@ export default function TabRoutes() {
     case 'my-insights':
       return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
     case 'recommendations':
-      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
+      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={() => handleClearGuidanceCache(userId)} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':
