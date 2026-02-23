@@ -968,7 +968,7 @@ export const sanskritRules = {
       accusative: 'pitaram',
       genitive: 'pituḥ',
       locative: 'pitrau',
-      examples: 'kartṛ (doer), kartavya (one who should do)', 'sākṣin (witness)'
+      examples: 'kartṛ (doer), kartavya (one who should do), sākṣin (witness)'
     },
     {
       name: 'consonant-stem (mixed genders)',
