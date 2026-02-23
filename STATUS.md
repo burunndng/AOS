@@ -1,3 +1,15 @@
+## 2026-02-23 — Audit Completion: Items #6 & #9
+
+### Refactored (Architecture)
+- **`components/TabRoutes.tsx`** — Eliminated all prop drilling. Migrated to `usePracticeContext`, `useNavigationContext`, `useUserContext`, `useInsightsContext`, `useAIContext`, `useWizardContext`, `useModalContext` (Audit Item #6). Handlers previously in `App.tsx` (`handleExplainPractice`, `applyStarterStack`, wizard start/resume callbacks) moved into `TabRoutes` directly. `App.tsx` now renders `<TabRoutes />` with zero props.
+- **`contexts/InsightsContext.tsx`** — Added `markInsightAsAddressed` and `markInsightAsAddressedByPractice` helpers. These were previously no-op lambdas drilled from `App.tsx`.
+
+### Fixed (Types)
+- **`types.ts`** — Restored full canonical type set from `types.ts.orig`. Added `profile` and missing tab identifiers to `ActiveTab` union. Resolved drift between working codebase and `.orig` snapshot (Audit Item #9).
+- **`services/languageLabRules.ts`** — Fixed string literal syntax error that blocked `npm run type-check`.
+
+---
+
 ## 2026-02-23 — Audit Implementation: Items #1, #2, #3, #4, #5
 
 ### Refactored (Architecture)
@@ -18,11 +30,10 @@
 ### Improved (Safety / Clinical)
 - **`components/wizards/IFSWizard.tsx`** — Wired `detectCrisisLevel()` on every message send. HIGH crisis: AI response suppressed, SafetyBanner renders above chat input. CONCERN level: SafetyBanner shows but session continues. Added `crisisLevel` state.
 - **`components/wizards/MemoryReconsolidationWizard.tsx`** — Wired `detectCrisisLevel()` on `situationDescription` textarea onChange (fires when text > 30 chars) and on `beliefStatement` at the BELIEF_ARTICULATION → CONTRADICTION_DISCOVERY step advance. HIGH crisis blocks advancement and displays error message. SafetyBanner renders in both steps.
-
-### Notes
-- `IFSWizard.tsx` and `MemoryReconsolidationWizard.tsx` have pre-existing TypeScript errors (types imported from `types.ts` that have since drifted to `types.ts.orig`). These errors are **not caused by these changes** and are tracked as Audit Item #9 (Types.ts Consolidation).
+- **`components/wizards/ThreeTwoOneWizard.tsx`** — Implemented `detectCrisisLevel()` and `SafetyBanner` to match IFS/MemoryRecon safety standard (Audit Item #4). HIGH crisis blocks the next step and shows safety resources.
 
 ---
+
 
 ## 2026-02-22 — Spirit Tools Audit: Groups 1 & 2 Refinements
 
