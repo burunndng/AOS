@@ -1,6 +1,17 @@
-import React, { lazy } from 'react';
+import React, { lazy, useCallback } from 'react';
 import { ActiveTab, Practice, AttachmentAssessmentSession, IntegratedInsight } from '../types.ts';
 import { ModuleKey, AllPractice } from '../types.ts';
+import { practices as corePractices } from '../constants.ts';
+import * as aiService from '../services/aiService';
+import {
+  usePracticeContext,
+  useNavigationContext,
+  useUserContext,
+  useInsightsContext,
+  useAIContext,
+  useWizardContext,
+  useModalContext
+} from '../contexts';
 
 // Tab components
 const DashboardTab = lazy(() => import('./tabs/DashboardTab.tsx'));
@@ -35,161 +46,151 @@ const ForumTab = lazy(() => import('./tabs/ForumTab.tsx'));
 const ProfileTab = lazy(() => import('./tabs/ProfileTab.tsx'));
 const ILPGraphQuiz = lazy(() => import('./visualizations/ILPGraphQuiz.tsx').then(module => ({ default: module.ILPGraphQuiz })));
 
-interface TabRoutesProps {
-  activeTab: ActiveTab;
-  // Dashboard
-  openGuidedPracticeGenerator: () => void;
-  setActiveTab: (tab: ActiveTab) => void;
-  // Stack
-  practiceStack: AllPractice[];
-  removeFromStack: (id: string) => void;
-  practiceNotes: Record<string, string>;
-  updatePracticeNote: (id: string, note: string) => void;
-  openCustomPracticeModal: () => void;
-  // Browse
-  addToStack: (practice: Practice) => void;
-  handleExplainPractice: (practice: Practice) => void;
-  setCustomizationModalPractice: (practice: Practice | null) => void;
-  highlightPracticeId?: string;
-  linkedInsightIdForBrowse?: string;
-  markInsightAsAddressedByPractice: (insightId: string, practiceId: string, practiceName: string) => void;
-  attachmentAssessmentHistory: AttachmentAssessmentSession[];
-  // Tracker
-  completedToday: Record<string, boolean>;
-  togglePracticeCompletion: (id: string) => void;
-  dailyNotes: Record<string, string>;
-  updateDailyNote: (practiceId: string, note: string) => void;
-  findModuleKey: (practiceId: string) => ModuleKey | null;
-  // Streaks
-  completionHistory: Record<string, string[]>;
-  // Recommendations
-  starterStacks: Record<string, any>;
-  applyStarterStack: (stack: any[]) => void;
-  aiLoading: boolean;
-  aiError: string | null;
-  intelligentGuidance: any;
-  isGuidanceLoading: boolean;
-  guidanceError: string | null;
-  handleGenerateIntelligentGuidance: () => void;
-  handleClearGuidanceCache: () => void;
-  integratedInsights: IntegratedInsight[];
-  allPractices: AllPractice[];
-  personalizationSummary: any;
-  // Aqal
-  aqalReport: any;
-  generateAqalReport: () => void;
-  // Mind Tools
-  setActiveWizardAndLink: (wizardName: string, linkedInsightId?: string) => void;
-  historyAttachment: AttachmentAssessmentSession[];
-  handleSaveAttachmentAssessment: (session: AttachmentAssessmentSession) => void;
-  userId: string;
-  // Shadow Tools
-  onStart321: () => void;
-  onResume321: (id: string) => void;
-  onStartIFS: () => void;
-  onResumeIFS: (id: string) => void;
-  onStartMemoryRecon: () => void;
-  onResumeMemoryRecon: (id: string) => void;
-  onStartShadowJournal: () => void;
-  onOpenPsychedelicHub: () => void;
-  onViewShadowSession: (session: any) => void;
-  history321: any[];
-  historyIFS: any[];
-  memoryReconHistory: any[];
-  shadowSessionHistory: any[];
-  draft321: any;
-  draftIFS: any;
-  draftMemoryRecon: any;
-  draftPsychedelicJourney: any;
-  setDraft321: (session: any) => void;
-  setDraftIFS: (session: any) => void;
-  partsLibrary: any[];
-  markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
-  openEnergyWorkGuide: () => void;
-  // Body Tools
-  integralBodyPlans: any[];
-  workoutPrograms: any[];
-  planHistory: any[];
-  logPlanFeedback: (planId: string, feedback: any) => void;
-  getPlanProgress: (planId: string) => any;
-  updatePlanStatus: (planId: string, status: string) => void;
-  // Journey
-  journeyProgress: any;
-  updateJourneyProgress: (progress: any) => void;
-}
 
-export default function TabRoutes(props: TabRoutesProps) {
+export default function TabRoutes() {
   const {
     activeTab,
-    openGuidedPracticeGenerator,
     setActiveTab,
+    setActiveWizardAndLink,
+    setActiveWizard,
+  } = useNavigationContext();
+
+  const { userId } = useUserContext();
+
+  const {
     practiceStack,
     removeFromStack,
     practiceNotes,
     updatePracticeNote,
-    openCustomPracticeModal,
     addToStack,
-    handleExplainPractice,
-    setCustomizationModalPractice,
-    highlightPracticeId,
-    linkedInsightIdForBrowse,
-    markInsightAsAddressedByPractice,
-    attachmentAssessmentHistory,
     completedToday,
     togglePracticeCompletion,
     dailyNotes,
     updateDailyNote,
     findModuleKey,
     completionHistory,
-    starterStacks,
-    applyStarterStack,
+    setPracticeStack,
+  } = usePracticeContext();
+
+  const {
     aiLoading,
-    aiError,
     intelligentGuidance,
     isGuidanceLoading,
-    guidanceError,
     handleGenerateIntelligentGuidance,
-    handleClearGuidanceCache,
-    integratedInsights,
-    allPractices,
-    personalizationSummary,
     aqalReport,
     generateAqalReport,
-    setActiveWizardAndLink,
-    historyAttachment,
-    handleSaveAttachmentAssessment,
-    userId,
-    onStart321,
-    onResume321,
-    onStartIFS,
-    onResumeIFS,
-    onStartMemoryRecon,
-    onResumeMemoryRecon,
-    onStartShadowJournal,
-    onOpenPsychedelicHub,
-    onViewShadowSession,
-    history321,
-    historyIFS,
-    memoryReconHistory,
-    shadowSessionHistory,
-    draft321,
-    draftIFS,
-    draftMemoryRecon,
-    draftPsychedelicJourney,
-    setDraft321,
-    setDraftIFS,
-    partsLibrary,
+    aiError,
+    guidanceError,
+    clearGuidanceCache,
+  } = useAIContext();
+
+  const {
+    integratedInsights,
+    markInsightAsAddressedByPractice,
     markInsightAsAddressed,
-    openEnergyWorkGuide,
-    integralBodyPlans,
-    workoutPrograms,
-    planHistory,
-    logPlanFeedback,
-    getPlanProgress,
-    updatePlanStatus,
-    journeyProgress,
-    updateJourneyProgress,
-  } = props;
+  } = useInsightsContext();
+
+  const {
+    history,
+    drafts,
+  } = useWizardContext();
+
+  const {
+    setIsGuidedPracticeGeneratorOpen,
+    setIsCustomPracticeModalOpen,
+    setCustomizationModalPractice,
+    setIsEnergyWorkGuideOpen,
+    setViewingShadowSession,
+    setExplanationModal,
+  } = useModalContext();
+
+  const allPractices = Object.values(corePractices).flat();
+
+  // Handlers brought from App.tsx
+  const applyStarterStack = useCallback((practiceIds: string[]) => {
+    const practicesToAdd = allPractices.filter(p => practiceIds.includes(p.id));
+    setPracticeStack(prev => [...prev, ...practicesToAdd.filter(p => !prev.some(existing => existing.id === p.id))]);
+    setActiveTab('stack');
+  }, [allPractices, setPracticeStack, setActiveTab]);
+
+  const handleExplainPractice = useCallback(async (practiceObj: any) => {
+    setExplanationModal({ isOpen: true, title: practiceObj.name, explanation: "Aura is thinking..." });
+    try {
+      const explanation = await aiService.explainPractice(practiceObj);
+      setExplanationModal({ isOpen: true, title: practiceObj.name, explanation });
+    } catch (e) {
+      setExplanationModal({ isOpen: true, title: practiceObj.name, explanation: "Sorry, I couldn't generate an explanation." });
+    }
+  }, [setExplanationModal]);
+
+  const onStart321 = useCallback(() => {
+    drafts.setDraft321(null);
+    setActiveWizardAndLink('321');
+  }, [drafts, setActiveWizardAndLink]);
+
+  const onResume321 = useCallback((id: string) => {
+    setActiveWizardAndLink('321', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartIFS = useCallback(() => {
+    drafts.setDraftIFS(null);
+    setActiveWizardAndLink('ifs');
+  }, [drafts, setActiveWizardAndLink]);
+
+  const onResumeIFS = useCallback((id: string) => {
+    setActiveWizardAndLink('ifs', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartMemoryRecon = useCallback(() => {
+    drafts.setDraftMemoryRecon(null);
+    setActiveWizardAndLink('memory-reconsolidation');
+  }, [drafts, setActiveWizardAndLink]);
+
+  const onResumeMemoryRecon = useCallback((id: string) => {
+    setActiveWizardAndLink('memory-reconsolidation', id);
+  }, [setActiveWizardAndLink]);
+
+  const onStartShadowJournal = useCallback(() => {
+    setActiveWizardAndLink('shadow-journaling');
+  }, [setActiveWizardAndLink]);
+
+  const onOpenPsychedelicHub = useCallback(() => {
+    setActiveWizardAndLink('psychedelic-hub');
+  }, [setActiveWizardAndLink]);
+
+  // Dummy functions & static variables to match App.tsx's placeholders
+  const highlightPracticeId = undefined;
+  const linkedInsightIdForBrowse = undefined;
+  const handleSaveAttachmentAssessment = (session: any) => { };
+  const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
+  const logPlanFeedback = () => { };
+  const getPlanProgress = () => null;
+  const updatePlanStatus = () => { };
+  const updateJourneyProgress = () => { };
+  const journeyProgress = { visitedRegions: [], completedCards: [], earnedBadges: [] };
+  const historyAttachment = history.historyAttachment;
+  const attachmentAssessmentHistory = history.historyAttachment;
+  const history321 = history.history321;
+  const historyIFS = history.historyIFS;
+  const memoryReconHistory = history.memoryReconHistory;
+  const shadowSessionHistory = history.shadowSessionHistory;
+  const draft321 = drafts.draft321;
+  const draftIFS = drafts.draftIFS;
+  const draftMemoryRecon = drafts.draftMemoryRecon;
+  const draftPsychedelicJourney = drafts.draftPsychedelicJourney;
+  const setDraft321 = drafts.setDraft321;
+  const setDraftIFS = drafts.setDraftIFS;
+  const partsLibrary = history.partsLibrary;
+  const integralBodyPlans = history.integralBodyPlans;
+  const workoutPrograms = history.workoutPrograms;
+  const planHistory = history.integralBodyPlanHistory;
+  const personalizationSummary = null;
+  const handleClearGuidanceCache = clearGuidanceCache;
+  const openGuidedPracticeGenerator = () => setIsGuidedPracticeGeneratorOpen(true);
+  const openCustomPracticeModal = () => setIsCustomPracticeModalOpen(true);
+  const onViewShadowSession = (session: any) => setViewingShadowSession(session);
+  const starterStacks = {}; // Placeholder if needed
+
 
   switch (activeTab) {
     case 'dashboard':
@@ -209,7 +210,7 @@ export default function TabRoutes(props: TabRoutesProps) {
     case 'my-insights':
       return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
     case 'recommendations':
-      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={handleGenerateIntelligentGuidance} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
+      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={() => handleGenerateIntelligentGuidance()} onClearGuidanceCache={handleClearGuidanceCache} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':
