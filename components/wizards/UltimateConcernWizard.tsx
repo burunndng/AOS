@@ -41,13 +41,13 @@ const initialDraft: UltimateConcernDraft = {
 // Domain label map
 // ---------------------------------------------------------------------------
 const DOMAIN_LABELS: Record<ConcernDomain, { label: string; color: string }> = {
-  survival:   { label: 'Survival',   color: 'text-rose-300 bg-rose-900/30 border-rose-700/40' },
-  belonging:  { label: 'Belonging',  color: 'text-amber-300 bg-amber-900/30 border-amber-700/40' },
-  meaning:    { label: 'Meaning',    color: 'text-teal-300 bg-teal-900/30 border-teal-700/40' },
-  legacy:     { label: 'Legacy',     color: 'text-purple-300 bg-purple-900/30 border-purple-700/40' },
-  truth:      { label: 'Truth',      color: 'text-blue-300 bg-blue-900/30 border-blue-700/40' },
-  love:       { label: 'Love',       color: 'text-pink-300 bg-pink-900/30 border-pink-700/40' },
-  freedom:    { label: 'Freedom',    color: 'text-emerald-300 bg-emerald-900/30 border-emerald-700/40' },
+  survival: { label: 'Survival', color: 'text-rose-300 bg-rose-900/30 border-rose-700/40' },
+  belonging: { label: 'Belonging', color: 'text-amber-300 bg-amber-900/30 border-amber-700/40' },
+  meaning: { label: 'Meaning', color: 'text-teal-300 bg-teal-900/30 border-teal-700/40' },
+  legacy: { label: 'Legacy', color: 'text-purple-300 bg-purple-900/30 border-purple-700/40' },
+  truth: { label: 'Truth', color: 'text-blue-300 bg-blue-900/30 border-blue-700/40' },
+  love: { label: 'Love', color: 'text-pink-300 bg-pink-900/30 border-pink-700/40' },
+  freedom: { label: 'Freedom', color: 'text-emerald-300 bg-emerald-900/30 border-emerald-700/40' },
 };
 
 // ---------------------------------------------------------------------------
@@ -282,6 +282,7 @@ function StepCompletion({
   isLoading: boolean;
 }) {
   const domainMeta = domain ? DOMAIN_LABELS[domain] : null;
+  const history = React.useMemo(() => loadHistory(), []);
 
   if (isLoading) {
     return (
@@ -311,6 +312,42 @@ function StepCompletion({
         <div className="bg-slate-900/60 border border-teal-800/30 rounded-xl p-4 text-left">
           <p className="text-xs uppercase tracking-wider text-teal-400/60 mb-2">How you hold it</p>
           <p className="text-sm text-slate-300 leading-relaxed">{holdingDescription}</p>
+        </div>
+      )}
+
+      {/* Historical Shifts Timeline */}
+      {history.length > 1 && (
+        <div className="mt-6 text-left">
+          <h4 className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">
+            Historical Shifts
+          </h4>
+          <div className="relative pl-4">
+            <div className="absolute left-0 top-0 bottom-0 w-px bg-teal-800/40" />
+            <div className="space-y-2">
+              {history.slice(0, 8).map((entry, i) => {
+                const entryDomain = entry.domain ? DOMAIN_LABELS[entry.domain] : null;
+                const date = entry.completedAt
+                  ? new Date(entry.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' })
+                  : '—';
+                return (
+                  <div key={i} className={`relative pl-4 border-l-2 ${i === 0 ? 'border-teal-400' : 'border-slate-700'} rounded-r-lg bg-slate-800/40 p-2 transition-all`}>
+                    <div className={`absolute -left-[7px] top-3 w-3 h-3 rounded-full border-2 ${i === 0 ? 'border-teal-400 bg-teal-900' : 'border-slate-600 bg-slate-900'}`} />
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono text-slate-500">{date}</span>
+                      {entryDomain && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full border ${entryDomain.color}`}>
+                          {entryDomain.label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1 truncate">
+                      {entry.concern.length > 60 ? entry.concern.slice(0, 60) + '…' : entry.concern}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -594,9 +631,9 @@ ${sessionSummary}`;
       onNext={step === 0 ? () => setStep(1) : step < 5 ? handleNext : onClose}
       nextButtonText={
         step === 0 ? 'Begin' :
-        step === 4 ? 'Complete & Save' :
-        isLoading ? 'Please wait...' :
-        'Continue'
+          step === 4 ? 'Complete & Save' :
+            isLoading ? 'Please wait...' :
+              'Continue'
       }
       isLoading={isLoading && step > 0}
       accentColor="teal"
