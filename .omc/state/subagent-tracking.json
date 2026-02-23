@@ -48,10 +48,37 @@
       "started_at": "2026-02-16T08:33:17.956Z",
       "parent_mode": "none",
       "status": "running"
+    },
+    {
+      "agent_id": "a7da8973e7ef00625",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-23T16:55:05.022Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-23T16:58:11.647Z",
+      "duration_ms": 186625
+    },
+    {
+      "agent_id": "a3bc5a59eb64fe455",
+      "agent_type": "oh-my-claudecode:test-engineer",
+      "started_at": "2026-02-23T16:55:15.964Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-23T16:58:02.443Z",
+      "duration_ms": 166479
+    },
+    {
+      "agent_id": "a4ee30113e68829be",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-02-23T16:55:27.149Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-02-23T16:57:40.524Z",
+      "duration_ms": 133375
     }
   ],
-  "total_spawned": 7,
-  "total_completed": 0,
+  "total_spawned": 10,
+  "total_completed": 3,
   "total_failed": 0,
-  "last_updated": "2026-02-16T15:15:00.177Z"
+  "last_updated": "2026-02-23T16:58:13.688Z"
 }

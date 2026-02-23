@@ -146,17 +146,31 @@ export class GeminiLiveClient {
    * Connect to Gemini Live API WebSocket endpoint
    */
   async connect(): Promise<void> {
-    // SECURITY NOTE: The Gemini Live API uses a persistent WebSocket protocol that cannot be
-    // proxied through a standard HTTP serverless function (Vercel/Supabase Edge Functions).
-    // A proper production fix would require a WebSocket-capable intermediary server
-    // (e.g., Fly.io Node.js server or Deno Deploy) that forwards the WS connection server-side.
-    // For now, the key is scoped to read from VITE_GEMINI_LIVE_API_KEY to distinguish it
-    // from the primary VITE_GEMINI_API_KEY used elsewhere (which IS proxied).
-    // TODO Phase 2.5: Implement WebSocket proxy server to secure this endpoint.
-    const apiKey = import.meta.env.VITE_GEMINI_LIVE_API_KEY;
-
-    if (!apiKey) {
-      throw new Error('Gemini Live API key not configured. Set VITE_GEMINI_LIVE_API_KEY in your environment.');
+    // Fetch the Gemini Live API key from the server-side proxy so it is never
+    // baked into the client bundle. The proxy reads GEMINI_LIVE_API_KEY from
+    // the Vercel environment (no VITE_ prefix).
+    // SECURITY NOTE: The key is still transmitted to the browser at runtime so
+    // the client can open the WS directly — this is a known limitation of the
+    // Gemini Live BidiGenerateContent WebSocket API which Vercel serverless
+    // functions cannot fully proxy. A zero-trust fix (Phase 2.5) requires a
+    // persistent WS-capable server (Fly.io / Deno Deploy).
+    let apiKey: string;
+    try {
+      const proxyRes = await fetch('/api/gemini-live-proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get_key' }),
+      });
+      if (!proxyRes.ok) {
+        throw new Error(`Proxy returned ${proxyRes.status}`);
+      }
+      const data = await proxyRes.json() as { apiKey?: string };
+      if (!data.apiKey) {
+        throw new Error('No apiKey in proxy response');
+      }
+      apiKey = data.apiKey;
+    } catch (err) {
+      throw new Error(`Gemini Live API key fetch failed: ${String(err)}`);
     }
 
     const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;
