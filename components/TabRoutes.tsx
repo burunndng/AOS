@@ -1,4 +1,4 @@
-import React, { lazy, useCallback } from 'react';
+import React, { lazy, useCallback, useState } from 'react';
 import { ActiveTab, Practice, AttachmentAssessmentSession, IntegratedInsight } from '../types.ts';
 import { ModuleKey, AllPractice } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
@@ -12,6 +12,8 @@ import {
   useWizardContext,
   useModalContext
 } from '../contexts';
+import { useToast } from './shared/ToastContext.tsx';
+import { JourneyProgress } from '../types.ts';
 
 // Tab components
 const DashboardTab = lazy(() => import('./tabs/DashboardTab.tsx'));
@@ -95,6 +97,28 @@ export default function TabRoutes() {
     drafts,
   } = useWizardContext();
 
+  const { addToast } = useToast();
+
+  // Journey progress — persisted to localStorage
+  const JOURNEY_KEY = 'aura-journey-progress';
+  const [journeyProgress, setJourneyProgressState] = useState<JourneyProgress>(() => {
+    try {
+      const raw = localStorage.getItem(JOURNEY_KEY);
+      return raw ? JSON.parse(raw) : { visitedRegions: [], completedCards: [], earnedBadges: [] };
+    } catch {
+      return { visitedRegions: [], completedCards: [], earnedBadges: [] };
+    }
+  });
+
+  const updateJourneyProgress = useCallback((progress: JourneyProgress) => {
+    setJourneyProgressState(progress);
+    try {
+      localStorage.setItem(JOURNEY_KEY, JSON.stringify(progress));
+    } catch (e) {
+      console.warn('[TabRoutes] Failed to persist journey progress:', e);
+    }
+  }, []);
+
   const {
     setIsGuidedPracticeGeneratorOpen,
     setIsCustomPracticeModalOpen,
@@ -163,11 +187,33 @@ export default function TabRoutes() {
   const linkedInsightIdForBrowse = undefined;
   const handleSaveAttachmentAssessment = (session: any) => { };
   const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
-  const logPlanFeedback = () => { };
+  const logPlanFeedback = useCallback((feedback: {
+    planId: string;
+    date: string;
+    adherenceRating: number;
+    intensityFelt: number;
+    energyLevel: number;
+    blockers?: string;
+    notes?: string;
+  }) => {
+    try {
+      const key = 'aura-plan-feedback';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      existing.push({ ...feedback, loggedAt: new Date().toISOString() });
+      localStorage.setItem(key, JSON.stringify(existing.slice(-100))); // keep last 100 entries
+    } catch (e) {
+      console.warn('[TabRoutes] Failed to log plan feedback:', e);
+    }
+  }, []);
   const getPlanProgress = () => null;
-  const updatePlanStatus = () => { };
-  const updateJourneyProgress = () => { };
-  const journeyProgress = { visitedRegions: [], completedCards: [], earnedBadges: [] };
+  const updatePlanStatus = useCallback((planId: string, status: 'active' | 'completed' | 'abandoned') => {
+    history.setIntegralBodyPlans((prev: any[]) =>
+      prev.map(plan => plan.id === planId ? { ...plan, status } : plan)
+    );
+  }, [history]);
+  const onShowCelebration = useCallback(() => {
+    addToast('🎉 Practice complete! Keep up the great work.', 'success');
+  }, [addToast]);
   const historyAttachment = history.historyAttachment;
   const attachmentAssessmentHistory = history.historyAttachment;
   const history321 = history.history321;

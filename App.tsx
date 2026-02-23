@@ -14,6 +14,7 @@ import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx
 import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
+import { useToast } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -90,6 +91,9 @@ function AuraApp() {
 
   // 6. Modals
   const modals = useModalContext();
+
+  // 7. Toast
+  const { addToast } = useToast();
 
   // Handlers for ModalRoutes (explain/personalize/save custom practice)
   const handleExplainPractice = async (practice: any) => {
@@ -257,7 +261,7 @@ function AuraApp() {
               onNavigateToTab={handleTabChange}
               onAddPractice={addToStack}
               onOpenWizard={(id) => setActiveWizard(id as any)}
-              onShowCelebration={() => { }}
+              onShowCelebration={() => addToast('🎉 Practice complete! Keep going!', 'success')}
             />
           </Suspense>
         </div>
