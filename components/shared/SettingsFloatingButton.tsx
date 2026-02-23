@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Settings, Download, Upload, X, LogIn, LogOut, User } from 'lucide-react';
+import { Settings, Download, Upload, X, LogIn, LogOut, User, Shield, Scale } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
+import TermsOfServiceModal from '../legal/TermsOfServiceModal';
 
 interface SettingsFloatingButtonProps {
     onExport: () => void;
@@ -9,6 +11,8 @@ interface SettingsFloatingButtonProps {
 
 export default function SettingsFloatingButton({ onExport, onImport }: SettingsFloatingButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+    const [isTermsOpen, setIsTermsOpen] = useState(false);
     const { user, isAuthenticated, signOut, setShowAuthModal } = useAuth();
 
     return (
@@ -126,6 +130,29 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                                 </p>
                             </div>
                         </button>
+
+                        <div className="flex gap-2 pt-2 border-t border-stone-800">
+                            <button
+                                onClick={() => {
+                                    setIsTermsOpen(true);
+                                    setIsOpen(false);
+                                }}
+                                className="flex-1 flex flex-col items-center justify-center p-3 rounded-xl hover:bg-stone-800/50 transition-colors text-stone-400 hover:text-stone-300"
+                            >
+                                <Scale size={18} className="mb-1" />
+                                <span className="text-xs">Terms</span>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setIsPrivacyOpen(true);
+                                    setIsOpen(false);
+                                }}
+                                className="flex-1 flex flex-col items-center justify-center p-3 rounded-xl hover:bg-stone-800/50 transition-colors text-stone-400 hover:text-stone-300"
+                            >
+                                <Shield size={18} className="mb-1" />
+                                <span className="text-xs">Privacy</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
@@ -149,6 +176,9 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                     className={`transition-transform duration-300 ${isOpen ? 'rotate-90 text-white' : 'text-purple-300'}`}
                 />
             </button>
+
+            <PrivacyPolicyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
+            <TermsOfServiceModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
         </>
     );
 }
