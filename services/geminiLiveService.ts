@@ -153,7 +153,7 @@ export class GeminiLiveClient {
     // For now, the key is scoped to read from VITE_GEMINI_LIVE_API_KEY to distinguish it
     // from the primary VITE_GEMINI_API_KEY used elsewhere (which IS proxied).
     // TODO Phase 2.5: Implement WebSocket proxy server to secure this endpoint.
-    const apiKey = import.meta.env.VITE_GEMINI_LIVE_API_KEY || import.meta.env.VITE_GEMINI_API_KEY;
+    const apiKey = import.meta.env.VITE_GEMINI_LIVE_API_KEY;
 
     if (!apiKey) {
       throw new Error('Gemini Live API key not configured. Set VITE_GEMINI_LIVE_API_KEY in your environment.');
