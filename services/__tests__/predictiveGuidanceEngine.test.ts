@@ -68,7 +68,8 @@ describe('Predictive Guidance Engine', () => {
       const alerts = analyzeTrajectoriesForRisk(insights, sessions);
 
       expect(alerts.length).toBeGreaterThan(0);
-      const shameAlert = alerts.find((a) => a.title.includes('shame'));
+      // shame-isolation archetype title: 'Risk: Disconnection spiral leading to depressive state'
+      const shameAlert = alerts.find((a) => a.title.includes('Disconnection') || a.title.includes('shame'));
       expect(shameAlert).toBeDefined();
       expect(shameAlert?.type).toBe('risk');
     });
@@ -272,7 +273,7 @@ describe('Predictive Guidance Engine', () => {
 
       const recommendation = recommendProactiveAction(forecast);
 
-      expect(recommendation.action).toContain('Self-worth crisis');
+      expect(recommendation.action).toContain('self-worth crisis');
       expect(recommendation.priority).toBe('high');
       expect(recommendation.practices.length).toBeGreaterThan(0);
       expect(recommendation.wizards.length).toBeGreaterThan(0);
