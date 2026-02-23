@@ -6,6 +6,7 @@ import {
     EyeOfHorusIcon,
     SealedDocumentIcon,
 } from '../shared/SacredNavIcons';
+import PremiumFeatureGate from '../shared/PremiumFeatureGate';
 
 interface InsightsHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
@@ -35,6 +36,7 @@ const insightItems = [
         Icon: EyeOfHorusIcon,
         color: 'from-amber-950 to-orange-900',
         glowColor: 'rgba(245, 158, 11, 0.3)',
+        isPremium: true,
     },
     {
         id: 'print-report',
@@ -43,6 +45,7 @@ const insightItems = [
         Icon: SealedDocumentIcon,
         color: 'from-emerald-950 to-teal-900',
         glowColor: 'rgba(20, 184, 166, 0.3)',
+        isPremium: true,
     },
 ];
 
@@ -63,7 +66,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                     const Icon = item.Icon;
 
                     const getModuleStyles = (id: string) => {
-                        switch(id) {
+                        switch (id) {
                             case 'aqal': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
                             case 'my-insights': return 'border-rose-500/30 bg-stone-950 text-rose-400 shadow-rose-900/20';
                             case 'recommendations': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
@@ -75,38 +78,39 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                     const moduleStyles = getModuleStyles(item.id);
 
                     return (
-                        <button
-                            key={item.id}
-                            onClick={() => setActiveTab(item.id as ActiveTab)}
-                            className="group relative p-6 rounded-2xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
-                            style={{
-                                background: 'linear-gradient(135deg, rgba(15, 15, 20, 0.95), rgba(5, 5, 10, 0.98))',
-                                border: '1px solid rgba(255, 255, 255, 0.08)',
-                                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.03)',
-                            }}
-                        >
-                            <div
-                                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        <PremiumFeatureGate key={item.id} featureName={item.label} isPremiumFeature={item.isPremium}>
+                            <button
+                                onClick={() => setActiveTab(item.id as ActiveTab)}
+                                className="group relative p-6 rounded-2xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] w-full"
                                 style={{
-                                    background: `radial-gradient(circle at center, ${item.glowColor} 0%, transparent 70%)`,
+                                    background: 'linear-gradient(135deg, rgba(15, 15, 20, 0.95), rgba(5, 5, 10, 0.98))',
+                                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.03)',
                                 }}
-                            />
-                            <div className="relative z-10 flex items-start gap-4">
+                            >
                                 <div
-                                    className={`flex-shrink-0 w-14 h-14 rounded-xl border flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 ${moduleStyles}`}
-                                >
-                                    <Icon size={28} className="text-white" />
+                                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                    style={{
+                                        background: `radial-gradient(circle at center, ${item.glowColor} 0%, transparent 70%)`,
+                                    }}
+                                />
+                                <div className="relative z-10 flex items-start gap-4">
+                                    <div
+                                        className={`flex-shrink-0 w-14 h-14 rounded-xl border flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 ${moduleStyles}`}
+                                    >
+                                        <Icon size={28} className="text-white" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif italic">
+                                            {item.label}
+                                        </h3>
+                                        <p className="text-sm text-slate-300 group-hover:text-slate-300 transition-colors">
+                                            {item.description}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                    <h3 className="text-xl font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif italic">
-                                        {item.label}
-                                    </h3>
-                                    <p className="text-sm text-slate-300 group-hover:text-slate-300 transition-colors">
-                                        {item.description}
-                                    </p>
-                                </div>
-                            </div>
-                        </button>
+                            </button>
+                        </PremiumFeatureGate>
                     );
                 })}
             </div>

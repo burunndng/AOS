@@ -165,6 +165,14 @@ export default defineConfig(({ mode }) => {
               if (id.includes('topojson')) return 'vendor-topojson';
             }
 
+            if (id.includes('/constants/')) {
+              return 'constants';
+            }
+
+            if (id.includes('types.ts')) {
+              return 'types';
+            }
+
             if (id.includes('/src/components/mastery/')) {
               return 'mastery';
             }
