@@ -1,0 +1,32 @@
+commit ac56c06672daa495555de56a49aa28c7181f5a98
+Author: Claude <claude@anthropic.com>
+Date:   Mon Feb 23 03:40:26 2026 +0000
+
+    Complete Audit: Crisis Detection in 3-2-1, context migration for TabRoutes, and type consolidation
+
+.agent/rules/dam.md
+.omc/notepad.md
+.omc/project-memory.json
+.worktrees/task/model/.omc/sessions/418217a5-46a3-4e07-9771-67345124e31a.json
+.worktrees/task/wrap-up
+App.tsx
+Parallel.Code-0.3.1.AppImage
+STATUS.md
+components/TabRoutes.tsx
+components/WizardRoutes.tsx
+components/shared/AppOnboarding.tsx
+components/shared/WizardErrorBoundary.tsx
+components/wizards/AdvaitaMasterCoach.tsx
+components/wizards/IFSWizard.tsx
+components/wizards/MemoryReconsolidationWizard.tsx
+components/wizards/ThreeTwoOneWizard.tsx
+contexts/InsightsContext.tsx
+hooks/useWizardSessions.ts
+hooks/wizards/useWizardHandlers.ts
+hooks/wizards/useWizardState.ts
+hooks/wizards/useWizardSync.ts
+rewrite.js
+rewrite_tabroutes.mjs
+services/languageLabRules.ts
+types.ts
+vite.config.ts
