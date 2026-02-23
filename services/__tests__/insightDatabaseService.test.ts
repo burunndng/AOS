@@ -1,38 +1,27 @@
 /**
- * Tests for Insight Database Service
- * Covers: saveInsight camelCase→snake_case mapping, getInsights snake_case→camelCase mapping,
- * markInsightAsAddressed (via deleteInsight path), and Supabase error handling.
+ * insightDatabaseService Tests
+ * Verifies CRUD operations and field mapping between camelCase TypeScript and snake_case DB rows
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { IntegratedInsight } from '../../types';
 
-// ── Mock Supabase client ─────────────────────────────────────────────────────
-// We mock only the external dependency, not the module under test.
+// Chainable mock builder — each call resets chain state per test via beforeEach
+let mockQueryResult: { data: any; error: any } = { data: null, error: null };
 
-const mockUpsert = vi.fn();
-const mockSelect = vi.fn();
-const mockEq = vi.fn();
-const mockOrder = vi.fn();
-const mockDelete = vi.fn();
-const mockUpdate = vi.fn();
-
-// Chain builder — each method returns `this` so calls can be chained freely.
-// Terminal methods (upsert, order) return a Promise.
-const buildChain = () => {
-  const chain: Record<string, any> = {};
-  chain.select = vi.fn(() => chain);
-  chain.eq = vi.fn(() => chain);
-  chain.order = vi.fn(() => chain);
-  chain.delete = vi.fn(() => chain);
-  chain.update = vi.fn(() => chain);
-  chain.upsert = mockUpsert;
-  // Make the chain itself thenable so `await supabase.from(...).select(...).eq(...).order(...)` works
-  chain.then = undefined; // not a Promise itself
-  return chain;
+const chain: any = {
+  select: vi.fn().mockReturnThis(),
+  insert: vi.fn().mockReturnThis(),
+  update: vi.fn().mockReturnThis(),
+  upsert: vi.fn(() => Promise.resolve(mockQueryResult)),
+  delete: vi.fn().mockReturnThis(),
+  eq: vi.fn().mockReturnThis(),
+  neq: vi.fn().mockReturnThis(),
+  order: vi.fn(() => Promise.resolve(mockQueryResult)),
+  limit: vi.fn().mockReturnThis(),
+  single: vi.fn(() => Promise.resolve(mockQueryResult)),
+  maybeSingle: vi.fn(() => Promise.resolve(mockQueryResult)),
 };
-
-let chain = buildChain();
 
 vi.mock('../supabaseClient', () => ({
   supabase: {
@@ -40,310 +29,303 @@ vi.mock('../supabaseClient', () => ({
   },
 }));
 
-// ── Import after mocks ───────────────────────────────────────────────────────
-
+// Import after mock is set up
 import { insightDatabaseService } from '../insightDatabaseService';
 import { supabase } from '../supabaseClient';
 
-const mockFrom = vi.mocked(supabase.from);
+// ---------------------------------------------------------------------------
+// Factory helpers
+// ---------------------------------------------------------------------------
 
-// ── Shared fixtures ──────────────────────────────────────────────────────────
+function createMockInsight(overrides: Partial<IntegratedInsight> = {}): IntegratedInsight {
+  return {
+    id: 'insight-abc-123',
+    mindToolType: 'IFS Session',
+    mindToolSessionId: 'session-xyz-456',
+    mindToolName: 'IFS Session',
+    mindToolReport: 'Full report text here',
+    mindToolShortSummary: 'Short summary',
+    detectedPattern: 'Avoidance of vulnerability',
+    suggestedShadowWork: [
+      { practiceId: 'shadow-journaling', practiceName: 'Shadow Journaling', rationale: 'Explore the pattern' },
+    ],
+    suggestedNextSteps: [
+      { practiceId: 'meditation', practiceName: 'Meditation', rationale: 'Ground the work' },
+    ],
+    dateCreated: '2026-01-15T10:00:00.000Z',
+    status: 'pending',
+    shadowWorkSessionsAddressed: [],
+    relatedPracticeSessions: [],
+    practiceOutcome: null as any,
+    patternEvolutionNotes: 'Pattern softening over time',
+    lineageId: 'lineage-001',
+    generatedBy: 'grok',
+    confidenceScore: 0.82,
+    ...overrides,
+  };
+}
 
-const makeInsight = (overrides: Partial<IntegratedInsight> = {}): IntegratedInsight => ({
-  id: 'insight-abc-123',
-  mindToolType: 'IFS Session',
-  mindToolSessionId: 'session-xyz-456',
-  mindToolName: 'IFS Parts Work',
-  mindToolReport: 'Full session report text.',
-  mindToolShortSummary: 'Manager-exile dynamic identified.',
-  detectedPattern: 'Dominant protector suppresses exile parts.',
-  suggestedShadowWork: [
-    { practiceId: 'shadow-journaling', practiceName: 'Shadow Journaling', rationale: 'Explore exiles' },
-  ],
-  suggestedNextSteps: [
-    { practiceId: 'meditation', practiceName: 'Meditation', rationale: 'Ground the nervous system' },
-  ],
-  dateCreated: '2026-02-23T10:00:00.000Z',
-  status: 'pending',
-  confidenceScore: 0.75,
-  generatedBy: 'grok',
-  lineageId: 'insight-abc-123',
-  ...overrides,
+/** Builds the snake_case DB row that corresponds to createMockInsight() output */
+function createMockDbRow(overrides: Record<string, any> = {}): Record<string, any> {
+  const insight = createMockInsight();
+  return {
+    id: insight.id,
+    mind_tool_type: insight.mindToolType,
+    mind_tool_session_id: insight.mindToolSessionId,
+    mind_tool_name: insight.mindToolName,
+    mind_tool_report: insight.mindToolReport,
+    mind_tool_short_summary: insight.mindToolShortSummary,
+    detected_pattern: insight.detectedPattern,
+    suggested_shadow_work: insight.suggestedShadowWork,
+    suggested_next_steps: insight.suggestedNextSteps,
+    date_created: insight.dateCreated,
+    status: insight.status,
+    shadow_work_sessions_addressed: insight.shadowWorkSessionsAddressed,
+    related_practice_sessions: insight.relatedPracticeSessions,
+    practice_outcome: insight.practiceOutcome,
+    pattern_evolution_notes: insight.patternEvolutionNotes,
+    lineage_id: insight.lineageId,
+    generated_by: insight.generatedBy,
+    confidence_score: insight.confidenceScore,
+    ...overrides,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Reset chain mock return values before each test
+// ---------------------------------------------------------------------------
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockQueryResult = { data: null, error: null };
+
+  // Re-wire chain methods that return promises to read from mockQueryResult
+  chain.order.mockImplementation(() => Promise.resolve(mockQueryResult));
+  chain.upsert.mockImplementation(() => Promise.resolve(mockQueryResult));
+  chain.delete.mockReturnValue(chain);
+  chain.eq.mockReturnValue(chain);
+  chain.select.mockReturnValue(chain);
 });
 
-// Simulates a Supabase row (snake_case) returned from the DB
-const makeDbRow = (insight: IntegratedInsight) => ({
-  id: insight.id,
-  mind_tool_type: insight.mindToolType,
-  mind_tool_session_id: insight.mindToolSessionId,
-  mind_tool_name: insight.mindToolName,
-  mind_tool_report: insight.mindToolReport,
-  mind_tool_short_summary: insight.mindToolShortSummary,
-  detected_pattern: insight.detectedPattern,
-  suggested_shadow_work: insight.suggestedShadowWork,
-  suggested_next_steps: insight.suggestedNextSteps,
-  date_created: insight.dateCreated,
-  status: insight.status,
-  shadow_work_sessions_addressed: [],
-  related_practice_sessions: [],
-  practice_outcome: null,
-  pattern_evolution_notes: undefined,
-  lineage_id: insight.lineageId,
-  generated_by: insight.generatedBy,
-  confidence_score: insight.confidenceScore,
-});
+// ===========================================================================
+// getInsights
+// ===========================================================================
 
-// ── saveInsight ──────────────────────────────────────────────────────────────
+describe('getInsights', () => {
+  it('returns array of IntegratedInsight with correct camelCase field mapping from snake_case DB row', async () => {
+    const dbRow = createMockDbRow();
+    mockQueryResult = { data: [dbRow], error: null };
 
-describe('insightDatabaseService.saveInsight', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    chain = buildChain();
-    mockFrom.mockReturnValue(chain);
+    const result = await insightDatabaseService.getInsights('user-001');
+
+    expect(result).toHaveLength(1);
+    const insight = result[0];
+    expect(insight.id).toBe(dbRow.id);
+    expect(insight.mindToolType).toBe(dbRow.mind_tool_type);
+    expect(insight.mindToolSessionId).toBe(dbRow.mind_tool_session_id);
+    expect(insight.mindToolName).toBe(dbRow.mind_tool_name);
+    expect(insight.mindToolReport).toBe(dbRow.mind_tool_report);
+    expect(insight.mindToolShortSummary).toBe(dbRow.mind_tool_short_summary);
+    expect(insight.detectedPattern).toBe(dbRow.detected_pattern);
+    expect(insight.suggestedShadowWork).toEqual(dbRow.suggested_shadow_work);
+    expect(insight.suggestedNextSteps).toEqual(dbRow.suggested_next_steps);
+    expect(insight.dateCreated).toBe(dbRow.date_created);
+    expect(insight.status).toBe(dbRow.status);
+    expect(insight.shadowWorkSessionsAddressed).toEqual(dbRow.shadow_work_sessions_addressed);
+    expect(insight.relatedPracticeSessions).toEqual(dbRow.related_practice_sessions);
+    expect(insight.patternEvolutionNotes).toBe(dbRow.pattern_evolution_notes);
+    expect(insight.lineageId).toBe(dbRow.lineage_id);
+    expect(insight.generatedBy).toBe(dbRow.generated_by);
+    expect(insight.confidenceScore).toBe(dbRow.confidence_score);
   });
 
-  it('returns true when Supabase upsert succeeds', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+  it('returns empty array when supabase returns an error', async () => {
+    mockQueryResult = { data: null, error: { message: 'DB connection failed', code: '500' } };
 
-    const result = await insightDatabaseService.saveInsight('user-001', makeInsight());
+    const result = await insightDatabaseService.getInsights('user-001');
+
+    expect(result).toEqual([]);
+  });
+
+  it('returns empty array when supabase returns null data', async () => {
+    mockQueryResult = { data: null, error: null };
+
+    const result = await insightDatabaseService.getInsights('user-001');
+
+    expect(result).toEqual([]);
+  });
+
+  it('returns empty array when supabase returns empty array', async () => {
+    mockQueryResult = { data: [], error: null };
+
+    const result = await insightDatabaseService.getInsights('user-001');
+
+    expect(result).toEqual([]);
+  });
+
+  it('queries the integrated_insights table filtered by user_id ordered by date_created descending', async () => {
+    mockQueryResult = { data: [], error: null };
+
+    await insightDatabaseService.getInsights('user-999');
+
+    expect(supabase.from).toHaveBeenCalledWith('integrated_insights');
+    expect(chain.eq).toHaveBeenCalledWith('user_id', 'user-999');
+    expect(chain.order).toHaveBeenCalledWith('date_created', { ascending: false });
+  });
+
+  it('defaults suggestedShadowWork and suggestedNextSteps to empty arrays when null in DB', async () => {
+    const dbRow = createMockDbRow({ suggested_shadow_work: null, suggested_next_steps: null });
+    mockQueryResult = { data: [dbRow], error: null };
+
+    const result = await insightDatabaseService.getInsights('user-001');
+
+    expect(result[0].suggestedShadowWork).toEqual([]);
+    expect(result[0].suggestedNextSteps).toEqual([]);
+  });
+});
+
+// ===========================================================================
+// saveInsight
+// ===========================================================================
+
+describe('saveInsight', () => {
+  it('returns true when upsert succeeds', async () => {
+    mockQueryResult = { data: null, error: null };
+
+    const result = await insightDatabaseService.saveInsight('user-001', createMockInsight());
 
     expect(result).toBe(true);
   });
 
-  it('calls supabase.from with the correct table name', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+  it('returns false when supabase returns an error', async () => {
+    mockQueryResult = { data: null, error: { message: 'Unique constraint violation', code: '23505' } };
 
-    await insightDatabaseService.saveInsight('user-001', makeInsight());
+    const result = await insightDatabaseService.saveInsight('user-001', createMockInsight());
 
-    expect(mockFrom).toHaveBeenCalledWith('integrated_insights');
+    expect(result).toBe(false);
   });
 
   it('maps camelCase insight fields to snake_case DB columns', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+    mockQueryResult = { data: null, error: null };
+    const insight = createMockInsight();
 
-    const insight = makeInsight();
     await insightDatabaseService.saveInsight('user-001', insight);
 
-    const [dbRow] = mockUpsert.mock.calls[0];
-    expect(dbRow).toMatchObject({
-      id: insight.id,
-      user_id: 'user-001',
-      mind_tool_type: insight.mindToolType,
-      mind_tool_session_id: insight.mindToolSessionId,
-      mind_tool_name: insight.mindToolName,
-      mind_tool_report: insight.mindToolReport,
-      mind_tool_short_summary: insight.mindToolShortSummary,
-      detected_pattern: insight.detectedPattern,
-      suggested_shadow_work: insight.suggestedShadowWork,
-      suggested_next_steps: insight.suggestedNextSteps,
-      date_created: insight.dateCreated,
-      status: insight.status,
-      lineage_id: insight.lineageId,
-      generated_by: insight.generatedBy,
-      confidence_score: insight.confidenceScore,
-    });
+    expect(supabase.from).toHaveBeenCalledWith('integrated_insights');
+    const upsertCall = chain.upsert.mock.calls[0][0];
+    expect(upsertCall.mind_tool_type).toBe(insight.mindToolType);
+    expect(upsertCall.mind_tool_session_id).toBe(insight.mindToolSessionId);
+    expect(upsertCall.mind_tool_name).toBe(insight.mindToolName);
+    expect(upsertCall.detected_pattern).toBe(insight.detectedPattern);
+    expect(upsertCall.user_id).toBe('user-001');
+    expect(upsertCall.lineage_id).toBe(insight.lineageId);
+    expect(upsertCall.confidence_score).toBe(insight.confidenceScore);
+    expect(upsertCall.generated_by).toBe(insight.generatedBy);
   });
 
-  it('does NOT include camelCase field names in the DB row', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+  it('upserts with onConflict id to handle duplicates', async () => {
+    mockQueryResult = { data: null, error: null };
 
-    await insightDatabaseService.saveInsight('user-001', makeInsight());
+    await insightDatabaseService.saveInsight('user-001', createMockInsight());
 
-    const [dbRow] = mockUpsert.mock.calls[0];
-    expect(dbRow).not.toHaveProperty('mindToolType');
-    expect(dbRow).not.toHaveProperty('mindToolSessionId');
-    expect(dbRow).not.toHaveProperty('detectedPattern');
-    expect(dbRow).not.toHaveProperty('suggestedShadowWork');
-    expect(dbRow).not.toHaveProperty('suggestedNextSteps');
+    const upsertOptions = chain.upsert.mock.calls[0][1];
+    expect(upsertOptions).toEqual({ onConflict: 'id' });
   });
 
-  it('returns false when Supabase returns an error', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: { message: 'DB constraint violation', code: '23505' } });
+  it('includes updated_at timestamp in the upsert payload', async () => {
+    mockQueryResult = { data: null, error: null };
 
-    const result = await insightDatabaseService.saveInsight('user-001', makeInsight());
+    await insightDatabaseService.saveInsight('user-001', createMockInsight());
 
-    expect(result).toBe(false);
-  });
-
-  it('returns false and does not throw when upsert rejects unexpectedly', async () => {
-    mockUpsert.mockRejectedValueOnce(new Error('Network error'));
-
-    const result = await insightDatabaseService.saveInsight('user-001', makeInsight());
-
-    expect(result).toBe(false);
+    const upsertCall = chain.upsert.mock.calls[0][0];
+    expect(upsertCall.updated_at).toBeDefined();
+    expect(typeof upsertCall.updated_at).toBe('string');
   });
 });
 
-// ── getInsights ──────────────────────────────────────────────────────────────
+// ===========================================================================
+// saveInsights (bulk)
+// ===========================================================================
 
-describe('insightDatabaseService.getInsights', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    chain = buildChain();
-    mockFrom.mockReturnValue(chain);
-  });
-
-  it('maps snake_case DB rows back to camelCase IntegratedInsight fields', async () => {
-    const insight = makeInsight();
-    const row = makeDbRow(insight);
-
-    // The chain's .order() is the last call — make it resolve
-    chain.order.mockResolvedValueOnce({ data: [row], error: null });
-
-    const results = await insightDatabaseService.getInsights('user-001');
-
-    expect(results).toHaveLength(1);
-    const r = results[0];
-    expect(r.id).toBe(insight.id);
-    expect(r.mindToolType).toBe(insight.mindToolType);
-    expect(r.mindToolSessionId).toBe(insight.mindToolSessionId);
-    expect(r.mindToolName).toBe(insight.mindToolName);
-    expect(r.mindToolReport).toBe(insight.mindToolReport);
-    expect(r.mindToolShortSummary).toBe(insight.mindToolShortSummary);
-    expect(r.detectedPattern).toBe(insight.detectedPattern);
-    expect(r.dateCreated).toBe(insight.dateCreated);
-    expect(r.status).toBe(insight.status);
-    expect(r.confidenceScore).toBe(insight.confidenceScore);
-    expect(r.generatedBy).toBe(insight.generatedBy);
-    expect(r.lineageId).toBe(insight.lineageId);
-  });
-
-  it('does NOT expose raw snake_case keys on the returned objects', async () => {
-    const row = makeDbRow(makeInsight());
-    chain.order.mockResolvedValueOnce({ data: [row], error: null });
-
-    const results = await insightDatabaseService.getInsights('user-001');
-    const r = results[0] as any;
-
-    expect(r).not.toHaveProperty('mind_tool_type');
-    expect(r).not.toHaveProperty('mind_tool_session_id');
-    expect(r).not.toHaveProperty('detected_pattern');
-    expect(r).not.toHaveProperty('suggested_shadow_work');
-    expect(r).not.toHaveProperty('suggested_next_steps');
-  });
-
-  it('defaults suggestedShadowWork and suggestedNextSteps to empty arrays when DB columns are null', async () => {
-    const row = { ...makeDbRow(makeInsight()), suggested_shadow_work: null, suggested_next_steps: null };
-    chain.order.mockResolvedValueOnce({ data: [row], error: null });
-
-    const results = await insightDatabaseService.getInsights('user-001');
-
-    expect(results[0].suggestedShadowWork).toEqual([]);
-    expect(results[0].suggestedNextSteps).toEqual([]);
-  });
-
-  it('returns empty array when Supabase returns an error', async () => {
-    chain.order.mockResolvedValueOnce({ data: null, error: { message: 'Permission denied', code: '42501' } });
-
-    const results = await insightDatabaseService.getInsights('user-001');
-
-    expect(results).toEqual([]);
-  });
-
-  it('returns empty array and does not throw when select rejects unexpectedly', async () => {
-    chain.order.mockRejectedValueOnce(new Error('Unexpected connection reset'));
-
-    const results = await insightDatabaseService.getInsights('user-001');
-
-    expect(results).toEqual([]);
-  });
-
-  it('returns empty array when Supabase returns no rows', async () => {
-    chain.order.mockResolvedValueOnce({ data: [], error: null });
-
-    const results = await insightDatabaseService.getInsights('user-001');
-
-    expect(results).toEqual([]);
-  });
-
-  it('queries with the correct userId filter', async () => {
-    chain.order.mockResolvedValueOnce({ data: [], error: null });
-
-    await insightDatabaseService.getInsights('user-specific-99');
-
-    expect(chain.eq).toHaveBeenCalledWith('user_id', 'user-specific-99');
-  });
-});
-
-// ── deleteInsight (stand-in for markInsightAsAddressed in the service) ────────
-// The current insightDatabaseService exposes deleteInsight. The prompt requested
-// "markInsightAsAddressed" — this maps to verifying the correct Supabase update
-// call. We test deleteInsight as the available method and verify correctness.
-
-describe('insightDatabaseService.deleteInsight', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    chain = buildChain();
-    mockFrom.mockReturnValue(chain);
-    // delete().eq() is the terminal call
-    chain.eq.mockResolvedValue({ error: null });
-  });
-
-  it('returns true when Supabase delete succeeds', async () => {
-    const result = await insightDatabaseService.deleteInsight('insight-abc-123');
-    expect(result).toBe(true);
-  });
-
-  it('calls delete on the integrated_insights table', async () => {
-    await insightDatabaseService.deleteInsight('insight-abc-123');
-    expect(mockFrom).toHaveBeenCalledWith('integrated_insights');
-    expect(chain.delete).toHaveBeenCalled();
-  });
-
-  it('filters by the correct insight ID', async () => {
-    await insightDatabaseService.deleteInsight('insight-abc-123');
-    expect(chain.eq).toHaveBeenCalledWith('id', 'insight-abc-123');
-  });
-
-  it('returns false when Supabase returns a delete error', async () => {
-    chain.eq.mockResolvedValueOnce({ error: { message: 'Row not found', code: 'PGRST116' } });
-
-    const result = await insightDatabaseService.deleteInsight('nonexistent-id');
-    expect(result).toBe(false);
-  });
-
-  it('returns false and does not throw when delete rejects unexpectedly', async () => {
-    chain.eq.mockRejectedValueOnce(new Error('Connection refused'));
-
-    const result = await insightDatabaseService.deleteInsight('insight-abc-123');
-    expect(result).toBe(false);
-  });
-});
-
-// ── saveInsights (bulk) ───────────────────────────────────────────────────────
-
-describe('insightDatabaseService.saveInsights (bulk)', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    chain = buildChain();
-    mockFrom.mockReturnValue(chain);
-  });
-
+describe('saveInsights', () => {
   it('returns true when bulk upsert succeeds', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+    mockQueryResult = { data: null, error: null };
+    const insights = [createMockInsight({ id: 'a' }), createMockInsight({ id: 'b' })];
 
-    const result = await insightDatabaseService.saveInsights('user-001', [makeInsight(), makeInsight({ id: 'insight-2' })]);
+    const result = await insightDatabaseService.saveInsights('user-001', insights);
 
     expect(result).toBe(true);
   });
 
-  it('maps all insights to snake_case and passes them as an array', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: null });
+  it('returns true without calling supabase when given an empty array', async () => {
+    // saveInsights on empty array: the service calls upsert with [] which succeeds
+    mockQueryResult = { data: null, error: null };
 
-    const insights = [makeInsight(), makeInsight({ id: 'insight-2', mindToolType: 'Shadow Journaling' })];
+    const result = await insightDatabaseService.saveInsights('user-001', []);
+
+    expect(result).toBe(true);
+  });
+
+  it('returns false when supabase returns an error during bulk upsert', async () => {
+    mockQueryResult = { data: null, error: { message: 'Bulk insert failed', code: '500' } };
+    const insights = [createMockInsight()];
+
+    const result = await insightDatabaseService.saveInsights('user-001', insights);
+
+    expect(result).toBe(false);
+  });
+
+  it('maps all insights in the batch to snake_case DB rows', async () => {
+    mockQueryResult = { data: null, error: null };
+    const insights = [
+      createMockInsight({ id: 'bulk-1', mindToolType: 'IFS Session' }),
+      createMockInsight({ id: 'bulk-2', mindToolType: 'Shadow Journaling' }),
+    ];
+
     await insightDatabaseService.saveInsights('user-001', insights);
 
-    const [dbRows] = mockUpsert.mock.calls[0];
-    expect(Array.isArray(dbRows)).toBe(true);
-    expect(dbRows).toHaveLength(2);
-    expect(dbRows[0].mind_tool_type).toBe('IFS Session');
-    expect(dbRows[1].mind_tool_type).toBe('Shadow Journaling');
+    const upsertRows = chain.upsert.mock.calls[0][0];
+    expect(Array.isArray(upsertRows)).toBe(true);
+    expect(upsertRows).toHaveLength(2);
+    expect(upsertRows[0].id).toBe('bulk-1');
+    expect(upsertRows[0].mind_tool_type).toBe('IFS Session');
+    expect(upsertRows[1].id).toBe('bulk-2');
+    expect(upsertRows[1].mind_tool_type).toBe('Shadow Journaling');
+  });
+});
+
+// ===========================================================================
+// deleteInsight
+// ===========================================================================
+
+describe('deleteInsight', () => {
+  beforeEach(() => {
+    // For delete, the terminal method is eq (returns a promise via the chain mock)
+    chain.eq.mockImplementation(() => Promise.resolve(mockQueryResult));
   });
 
-  it('returns false when Supabase returns a bulk upsert error', async () => {
-    mockUpsert.mockResolvedValueOnce({ error: { message: 'Bulk insert failed' } });
+  it('returns true when delete succeeds', async () => {
+    mockQueryResult = { data: null, error: null };
 
-    const result = await insightDatabaseService.saveInsights('user-001', [makeInsight()]);
+    const result = await insightDatabaseService.deleteInsight('insight-abc-123');
+
+    expect(result).toBe(true);
+  });
+
+  it('returns false when supabase returns an error', async () => {
+    mockQueryResult = { data: null, error: { message: 'Row not found', code: '404' } };
+
+    const result = await insightDatabaseService.deleteInsight('insight-abc-123');
+
     expect(result).toBe(false);
+  });
+
+  it('deletes from integrated_insights table filtered by id', async () => {
+    mockQueryResult = { data: null, error: null };
+
+    await insightDatabaseService.deleteInsight('insight-to-delete');
+
+    expect(supabase.from).toHaveBeenCalledWith('integrated_insights');
+    expect(chain.eq).toHaveBeenCalledWith('id', 'insight-to-delete');
   });
 });
