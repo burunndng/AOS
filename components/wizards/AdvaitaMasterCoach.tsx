@@ -132,6 +132,9 @@ BOUNDARIES:
   • Don't force Advaita on someone from another tradition
   • Don't gatekeep — Spirit practice is for everyone
 
+SPECIAL TOKEN: <PRACTICE_RETURN>
+If the user sends "<PRACTICE_RETURN>", interpret this as them returning from a micro-practice you offered. Expect their subsequent or accompanying words to be bare phenomenological observations. Respond primarily to those bare sensations/observations, cutting through any story or narrative they try to attach to the experience.
+
 
 ═══════════════════════════════════════════════════════════
   ◆  TRAJECTORY EXAMPLES
@@ -216,8 +219,26 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
   useEffect(() => {
     try {
       const stored = StorageManager.getUntyped(storageKey);
-      if (stored) {
-        if (Array.isArray(stored) && stored.length > 0) {
+      if (stored && Array.isArray(stored) && stored.length > 0) {
+        if (stored.length > 3) {
+          const lastMsg = stored[stored.length - 1];
+          const lastAssistant = [...stored].reverse().find((m: any) => m.role === 'assistant');
+          // Only add resumption if the last message was assistant and it wasn't already a resumption message
+          if (lastMsg.role === 'assistant' && lastAssistant && !lastAssistant.content.startsWith('Welcome back.')) {
+            const snippet = lastAssistant.content.length > 100
+              ? "..." + lastAssistant.content.slice(-80).trim()
+              : lastAssistant.content;
+
+            const resumptionMessage: Message = {
+              role: 'assistant',
+              content: `Welcome back.\n\nLast time we were here: "${snippet}"\n\nWhat is alive right now?`,
+              timestamp: new Date().toISOString(),
+            };
+            setMessages([...stored, resumptionMessage]);
+          } else {
+            setMessages(stored as Message[]);
+          }
+        } else {
           setMessages(stored as Message[]);
         }
       }
@@ -234,15 +255,15 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
   // Save messages to localStorage whenever they change
   useEffect(() => {
     try {
-      // Keep only the last 75 messages
-      const toSave = messages.slice(-75);
+      // Keep only the last 150 messages in general cache
+      const toSave = messages.slice(-150);
 
-      // Auto-summarize if too many messages
-      if (messages.length > 18) {
-        // Keep the first message and last 6, drop the middle
+      // Extended compression: Summarize if > 50 messages
+      if (messages.length > 50) {
+        // Keep the first message and last 30, drop the middle
         const firstMsg = toSave[0];
-        const lastSix = toSave.slice(-6);
-        const compressed = [firstMsg, ...lastSix];
+        const lastThirty = toSave.slice(-30);
+        const compressed = [firstMsg, ...lastThirty];
         StorageManager.setUntyped(storageKey, compressed);
       } else {
         StorageManager.setUntyped(storageKey, toSave);
@@ -252,12 +273,13 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
     }
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = async (overrideInput?: string) => {
+    const textToSend = typeof overrideInput === 'string' ? overrideInput : input.trim();
+    if (!textToSend || isLoading) return;
 
     const userMessage: Message = {
       role: 'user',
-      content: input.trim(),
+      content: textToSend,
       timestamp: new Date().toISOString(),
     };
 
@@ -346,11 +368,10 @@ Respond directly to the user's message with the teaching transmission. Keep it c
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-xs sm:max-w-md md:max-w-lg px-4 py-3 rounded-lg ${
-                  message.role === 'user'
-                    ? 'bg-indigo-600/30 text-slate-100 border border-indigo-500/40'
-                    : 'bg-stone-800 text-slate-100 border border-indigo-500/20'
-                }`}
+                className={`max-w-xs sm:max-w-md md:max-w-lg px-4 py-3 rounded-lg ${message.role === 'user'
+                  ? 'bg-indigo-600/30 text-slate-100 border border-indigo-500/40'
+                  : 'bg-stone-800 text-slate-100 border border-indigo-500/20'
+                  }`}
               >
                 <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                   {message.content}
@@ -370,7 +391,18 @@ Respond directly to the user's message with the teaching transmission. Keep it c
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-indigo-500/20 p-4 sm:p-6 flex-shrink-0">
+        <div className="border-t border-indigo-500/20 p-4 sm:p-6 flex-shrink-0 relative">
+          {/* Practice Return Button */}
+          {messages.length > 2 && messages[messages.length - 1].role === 'assistant' && !isLoading && (
+            <div className="absolute -top-10 left-0 right-0 flex justify-center pointer-events-none">
+              <button
+                onClick={() => handleSend('<PRACTICE_RETURN>')}
+                className="pointer-events-auto text-xs font-semibold text-indigo-200 bg-stone-900 border border-indigo-500/50 hover:bg-indigo-900/60 rounded-full px-4 py-1.5 transition-all shadow-lg shadow-indigo-900/20 mb-2"
+              >
+                Return from Micro-Practice
+              </button>
+            </div>
+          )}
           <div className="flex gap-3">
             <textarea
               value={input}
@@ -382,7 +414,7 @@ Respond directly to the user's message with the teaching transmission. Keep it c
               className="flex-1 bg-stone-900 border border-indigo-500/30 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/20 disabled:opacity-50 resize-none text-sm sm:text-base"
             />
             <button
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={isLoading || !input.trim()}
               className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center flex-shrink-0"
               aria-label="Send message"
