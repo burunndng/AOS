@@ -2,6 +2,12 @@
 
 ### Fixed (Critical — Wiring)
 - **`App.tsx`** — `markInsightAsAddressed` passed to `WizardRoutes` was `() => { }` (noop). All 20+ wizards (`ThreeTwoOneWizard`, `IFSWizard`, `BiasDetectiveWizard`, `MemoryReconsolidationWizard`, etc.) call this on session completion to link insights to the triggering wizard session. Now wired to the real `InsightsContext.markInsightAsAddressed` which persists to both `localStorage` and Supabase.
+- **`components/TabRoutes.tsx`** — Wired all 4 remaining noops:
+  - `journeyProgress` / `updateJourneyProgress` — now a real `useState` loaded from and persisted to `aura-journey-progress` localStorage. `JourneyTab` autosaves region/card position and badge progress correctly.
+  - `logPlanFeedback` — persists feedback entries to `aura-plan-feedback` localStorage (capped at 100 entries).
+  - `updatePlanStatus` — updates the matching plan's `status` field via `history.setIntegralBodyPlans` in WizardContext.
+  - `onShowCelebration` — fires a `useToast` success notification.
+- **`App.tsx`** — `onShowCelebration` on `AnimatedMerkabaCoach` wired to `useToast` success toast.
 
 ### Refactored (Dead Code Removal)
 - **`App.tsx`** — Removed 70+ lines of prop-drilling to `<TabRoutes />`. `TabRoutes` was refactored in a prior session to use context directly (no props interface). All props were silently ignored, creating a confusing maintenance burden. `<TabRoutes />` now renders with zero props (context-driven).
