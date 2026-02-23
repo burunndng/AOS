@@ -255,13 +255,31 @@ const CONSCIOUSNESS_DATA: LevelData[] = [
 ];
 
 // Three.js Scene Component
-function ThreeScene() {
+function ThreeScene({ activeLevel }: { activeLevel: number | null }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const particlesRef = useRef<THREE.Points | null>(null);
   const lightsRef = useRef<THREE.Light[]>([]);
   const radarRef = useRef<THREE.Group | null>(null);
+
+  // Camera smooth interpolation targets
+  const targetCameraPos = useRef(new THREE.Vector3(0, 0, 30));
+  const baseCameraPos = useRef(new THREE.Vector3(0, 0, 30));
+
+  useEffect(() => {
+    if (activeLevel === null) {
+      targetCameraPos.current.set(0, 0, 30);
+    } else {
+      const radius = activeLevel * 3;
+      const angle = (activeLevel / 8) * Math.PI * 2;
+      targetCameraPos.current.set(
+        Math.cos(angle) * (radius * 0.8),
+        Math.sin(angle) * (radius * 0.8),
+        Math.max(15, radius + 5)
+      );
+    }
+  }, [activeLevel]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -444,10 +462,26 @@ function ThreeScene() {
         }
       });
 
-      // Subtle camera movement
-      camera.position.x = Math.sin(clock.getElapsedTime() * 0.1) * 5;
-      camera.position.y = Math.cos(clock.getElapsedTime() * 0.08) * 3;
-      camera.lookAt(0, 0, 0);
+      // Smooth camera movement
+      baseCameraPos.current.lerp(targetCameraPos.current, 0.03);
+
+      const driftX = Math.sin(clock.getElapsedTime() * 0.3) * (activeLevel === null ? 5 : 2);
+      const driftY = Math.cos(clock.getElapsedTime() * 0.25) * (activeLevel === null ? 3 : 1.5);
+
+      camera.position.set(
+        baseCameraPos.current.x + driftX,
+        baseCameraPos.current.y + driftY,
+        baseCameraPos.current.z
+      );
+
+      // Auto-tour rotation framing
+      if (activeLevel !== null) {
+        camera.lookAt(0, 0, 0);
+        // Add subtle rotation based on the level to frame the circuit better
+        camera.rotateZ((activeLevel / 8) * Math.PI * 0.1 * Math.sin(clock.getElapsedTime() * 0.5));
+      } else {
+        camera.lookAt(0, 0, 0);
+      }
 
       renderer.render(scene, camera);
     };
@@ -468,7 +502,7 @@ function ThreeScene() {
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationId);
-      
+
       // Dispose radar/grid rings
       if (radarRef.current) {
         radarRef.current.traverse((obj) => {
@@ -546,6 +580,26 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
   const [viewMode, setViewMode] = useState<ViewMode>('both');
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [showIntro, setShowIntro] = useState(true);
+  const [isTouring, setIsTouring] = useState(false);
+
+  useEffect(() => {
+    if (!isTouring) return;
+
+    let currentLevel = 1;
+    setSelectedLevel(currentLevel);
+
+    const interval = setInterval(() => {
+      currentLevel++;
+      if (currentLevel > 8) {
+        setIsTouring(false);
+        setSelectedLevel(null);
+        return;
+      }
+      setSelectedLevel(currentLevel);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [isTouring]);
 
   const selectedData = selectedLevel !== null ? CONSCIOUSNESS_DATA[selectedLevel - 1] : null;
 
@@ -553,7 +607,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
     <div className="fixed inset-0 bg-black z-50 overflow-y-auto">
       {/* Three.js Background */}
       <div className="fixed inset-0 -z-10">
-        <ThreeScene />
+        <ThreeScene activeLevel={selectedLevel} />
       </div>
 
       {/* Overlay Content */}
@@ -579,30 +633,46 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
         <div className="sticky top-16 bg-black/50 backdrop-blur-sm border-b border-slate-800/20 p-3 sm:p-4 flex gap-2 flex-wrap z-10">
           <button
             onClick={() => setViewMode('both')}
-            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
-              viewMode === 'both' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'both' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
           >
             Both
           </button>
           <button
             onClick={() => setViewMode('leary')}
-            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
-              viewMode === 'leary' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'leary' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
           >
             <Lightbulb size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Leary
           </button>
           <button
             onClick={() => setViewMode('wilber')}
-            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${
-              viewMode === 'wilber' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+            className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'wilber' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
           >
             <Layers size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Wilber
           </button>
+
+          <div className="ml-auto">
+            <button
+              onClick={() => {
+                if (isTouring) {
+                  setIsTouring(false);
+                  setSelectedLevel(null);
+                } else {
+                  setIsTouring(true);
+                }
+              }}
+              className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all border ${isTouring
+                  ? 'bg-rose-900/40 text-rose-300 border-rose-500/50 hover:bg-rose-900/60'
+                  : 'bg-emerald-900/40 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/60'
+                }`}
+            >
+              {isTouring ? 'Stop Tour' : 'Start Auto-Tour'}
+            </button>
+          </div>
         </div>
 
         {/* Levels Grid */}
@@ -611,12 +681,14 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
             {CONSCIOUSNESS_DATA.map(level => (
               <button
                 key={level.number}
-                onClick={() => setSelectedLevel(selectedLevel === level.number ? null : level.number)}
-                className={`relative group p-3 sm:p-4 rounded-lg border-2 transition-all duration-300 ${
-                  selectedLevel === level.number
+                onClick={() => {
+                  if (isTouring) setIsTouring(false);
+                  setSelectedLevel(selectedLevel === level.number ? null : level.number);
+                }}
+                className={`relative group p-3 sm:p-4 rounded-lg border-2 transition-all duration-300 ${selectedLevel === level.number
                     ? 'bg-slate-900/80 border-accent shadow-lg shadow-accent/50'
                     : 'bg-slate-900/40 border-slate-700/50 hover:border-slate-600'
-                }`}
+                  }`}
                 style={{
                   borderColor: selectedLevel === level.number ? '#a855f7' : undefined
                 }}

@@ -305,37 +305,67 @@ Respond ONLY with valid JSON. No commentary outside JSON.`;
 // Layer Map Visualization
 // ---------------------------------------------------------------------------
 function LayerMap({ rounds }: { rounds: InquiryRound[] }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   if (rounds.length === 0) return null;
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs sm:text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">
-        Inquiry Layer Map
-      </h3>
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-xs sm:text-sm font-semibold text-slate-400 uppercase tracking-wider">
+          Inquiry Layer Map
+        </h3>
+        {rounds.length > 1 && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1 transition-colors"
+          >
+            {isExpanded ? 'Collapse History' : 'Expand History'}
+            <svg
+              className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+              fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        )}
+      </div>
       <div className="relative pl-4">
         <div className="absolute left-0 top-0 bottom-0 w-px bg-slate-700" />
         <div className="space-y-2">
-          {rounds.map((round) => {
+          {rounds.map((round, index) => {
             const meta = LAYER_META[round.reflection.layerType];
+            const isLast = index === rounds.length - 1;
+            const isCollapsed = !isExpanded && !isLast;
+
             return (
               <div
                 key={round.roundNumber}
-                className={`relative pl-4 border-l-2 ${meta.borderClass} ${meta.glowClass ?? ''} rounded-r-lg bg-slate-800/60 p-2 sm:p-3 transition-all`}
+                className={`relative pl-4 border-l-2 ${meta.borderClass} ${!isCollapsed && meta.glowClass ? meta.glowClass : ''} rounded-r-lg bg-slate-800/60 transition-all duration-300 ${isCollapsed ? 'p-1.5 sm:p-2 opacity-60' : 'p-2 sm:p-3'}`}
               >
                 <div
-                  className={`absolute -left-[7px] top-3 w-3 h-3 rounded-full border-2 ${meta.borderClass} bg-slate-900`}
+                  className={`absolute -left-[7px] ${isCollapsed ? 'top-2.5' : 'top-3'} w-3 h-3 rounded-full border-2 ${meta.borderClass} bg-slate-900 transition-all duration-300`}
                 />
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="text-[10px] sm:text-xs font-mono text-slate-500 mr-2">
-                      Round {round.roundNumber}
-                    </span>
-                    <span className={`text-[10px] sm:text-xs font-semibold ${meta.textClass}`}>
-                      {meta.label}
-                    </span>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-0.5 truncate">
-                      {round.reflection.layerSummary}
-                    </p>
+                  <div className="min-w-0 w-full">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] sm:text-xs font-mono text-slate-500">
+                        R{round.roundNumber}
+                      </span>
+                      <span className={`text-[10px] sm:text-xs font-semibold ${meta.textClass}`}>
+                        {meta.label}
+                      </span>
+                      {isCollapsed && (
+                        <p className="text-[10px] sm:text-xs text-slate-300 truncate opacity-80 pl-2 border-l border-slate-700">
+                          {round.reflection.layerSummary}
+                        </p>
+                      )}
+                    </div>
+                    {!isCollapsed && (
+                      <p className="text-xs sm:text-sm text-slate-300 mt-0.5 truncate">
+                        {round.reflection.layerSummary}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -904,7 +934,7 @@ function ContemplativeInquiryWizardInner({
       showBackButton={currentStep > 0 && !isSummaryStep}
       onClose={handleSaveDraftAndClose}
       onBack={handleBack}
-      onNext={showFrameNextButton ? handleNext : () => {}}
+      onNext={showFrameNextButton ? handleNext : () => { }}
       nextButtonText={nextButtonText()}
       leftFooterSlot={
         isSummaryStep ? undefined : (

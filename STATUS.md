@@ -1,6 +1,23 @@
-## 2026-02-22 — Language Lab: Morphological Engine + Complete Lexicons (Final)
+## 2026-02-22 — Spirit Tools Audit: Groups 1 & 2 Refinements
 
-### Added
+### Improved (UI & UX)
+- **`TreeOfLifeWizard.tsx`** — Reduced chat modal max height to `h-[75vh]` for better backdrop visibility
+- **`StatesTrainingWizard.tsx`** — Added Web Audio API bell chime (440Hz sine wave) on timer complete, with enable/disable toggle
+- **`ContemplativeInquiryWizard.tsx`** — Added accordion collapse to `LayerMap` for prior rounds to reduce cognitive load during deep inquiry
+- **`UltimateConcernWizard.tsx`** — Added a "Historical Shifts" timeline to the completion screen (loaded from localStorage) for longitudinal tracking
+- **`MeditationWizard.tsx`** — Added an SVG radar chart to the results screen to visualize the 4-axis match profile (Goal, Personality, Practical, Cultural)
+
+### Improved (Logic & UX Refinements)
+- **`ConsciousnessGraph.tsx`** — Added "Start Auto-Tour" feature with `THREE.Vector3.lerp` and `rotateZ` to automatically cycle the camera through all 8 consciousness circuits dynamically.
+- **`AdvaitaMasterCoach.tsx`** — Extended history compression from 18 to 50 messages, added a floating `<PRACTICE_RETURN>` button for non-narrative observations, and created a context-aware greeting on return.
+- **`BigMindProcessWizard.tsx`** — Added 5 common archetype quick-add chips, evolved the voice selector into responsive pill buttons, added a profound radial-gradient UI shift during Witness/Integration stages, and anchored Integration with structured prompts.
+
+### Fixed
+- **`types.ts`** — Restored accidentally dropped types: `ConcernDomain`, `UltimateConcernDraft`, `BigMindStage`, `BigMindVoice`, `BigMindMessage`, `BigMindInsightSummary`, `BigMindSession`
+
+---
+
+## 2026-02-22 — Language Lab: Morphological Engine + Complete Lexicons (Final)### Added
 - **`services/languageLabLexicons.ts`** — Complete production lexicons (~1600+ entries per language):
   - **Neo-Latin**: 600+ entries across semantic domains (people, mind, nature, animals, food, abstract, modern, verbs, adjectives, adverbs, pronouns)
   - **Living Sanskrit**: 500+ entries (yoga/practice, mind/emotions, nature/elements, body/anatomy, senses, actions/verbs, adjectives, time, numbers)

@@ -1214,7 +1214,7 @@ export interface CrossModalInsight extends IntegratedInsight {
 // ============================================================================
 
 export type LanguageKey = 'neo-latin' | 'living-sanskrit' |
-                          'quenya' | 'evolved-esperanto';
+  'quenya' | 'evolved-esperanto';
 
 export interface LanguageLabResult {
   languageKey: LanguageKey;
@@ -1226,3 +1226,70 @@ export interface LanguageLabResult {
   revivalPhilosophy: string;
   generatedAt: string;
 }
+
+// ============================================================================
+// Ultimate Concern Types
+// ============================================================================
+
+export type ConcernDomain = 'survival' | 'belonging' | 'meaning' | 'legacy' | 'truth' | 'love' | 'freedom';
+
+export interface UltimateConcernDraft {
+  concern: string;
+  domain: ConcernDomain | null;
+  probingQuestions: string[];
+  probeAnswers: string[];
+  holdingDescription: string;
+  meaningMakingStructure: string;
+  actionValueGap: string;
+  stretchExercise: string;
+  stretchResponse: string;
+  completedAt?: string;
+  linkedInsightId?: string;
+}
+
+// ============================================================================
+// Big Mind Process Types
+// ============================================================================
+
+export type BigMindStage = 'VOICE_ID' | 'VOICE_DIALOGUE' | 'WITNESS' | 'INTEGRATION' | 'SUMMARY';
+
+export interface BigMindVoice {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  description?: string;
+}
+
+export interface BigMindMessage {
+  id: string;
+  role: 'user' | 'witness';
+  text: string;
+  voiceName?: string;
+  timestamp: string;
+  stage: BigMindStage;
+  isStreaming?: boolean;
+}
+
+export interface BigMindInsightSummary {
+  primaryVoices: string[];
+  witnessPerspective: string;
+  integrationCommitments: string[];
+  recommendedPractices: {
+    practiceId: string;
+    practiceName: string;
+    rationale: string;
+    alreadyInStack: boolean;
+  }[];
+}
+
+export interface BigMindSession {
+  id: string;
+  date: string;
+  currentStage: BigMindStage;
+  voices: BigMindVoice[];
+  messages: BigMindMessage[];
+  summary?: BigMindInsightSummary;
+  linkedInsightId?: string;
+  completedAt?: string;
+}
+
