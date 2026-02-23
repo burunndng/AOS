@@ -6,6 +6,8 @@ import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 
 // Content type for Gemini system instruction
 interface Content {
@@ -111,6 +113,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [userInput, setUserInput] = useState(''); // Text input for messages
   const [isSending, setIsSending] = useState(false); // Sending message state
   const [error, setError] = useState<string | null>(null);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none'); // Crisis detection
   const [ragSyncing, setRagSyncing] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
@@ -352,6 +355,19 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const sendMessage = async () => {
     const trimmedInput = userInput.trim();
     if (!trimmedInput || isSending) return;
+
+    // Crisis detection — check before sending to AI
+    const detected = detectCrisisLevel(trimmedInput);
+    setCrisisLevel(detected);
+    if (detected === 'high') {
+      // Suppress AI response for high-crisis content; show SafetyBanner only
+      setUserInput('');
+      setSession(prev => {
+        if (!prev) return null;
+        return { ...prev, transcript: [...prev.transcript, { role: 'user' as const, text: trimmedInput, phase: prev.currentPhase }] };
+      });
+      return;
+    }
 
     setIsSending(true);
     setUserInput('');
@@ -632,6 +648,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
       {/* Text Input Area */}
       <div className="border-t border-neutral-700 p-2 sm:p-3 bg-neutral-800/50">
+        {crisisLevel !== 'none' && (
+          <SafetyBanner crisisLevel={crisisLevel} className="mb-2" />
+        )}
         <div className="flex gap-1 sm:gap-2">
           <textarea
             value={userInput}
