@@ -1,7 +1,8 @@
 
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Practice, ModuleKey } from '../../types.ts';
-import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen } from 'lucide-react';
+import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen, Play, Wand2 } from 'lucide-react';
+import PracticeSession from '../shared/practice-interactive/PracticeSession.tsx';
 
 interface PracticeInfoModalProps {
   practice: Practice | null;
@@ -13,6 +14,7 @@ interface PracticeInfoModalProps {
   onPersonalizeClick: (practice: Practice) => void;
   onPracticeWithAI?: (practice: Practice) => void;
   hasAttachmentAssessment?: boolean;
+  onLaunchWizard?: (key: string) => void;
 }
 
 const moduleColors: Record<string, string> = {
@@ -31,12 +33,15 @@ export default function PracticeInfoModal({
   onExplainClick,
   onPersonalizeClick,
   onPracticeWithAI,
-  hasAttachmentAssessment
+  hasAttachmentAssessment,
+  onLaunchWizard,
 }: PracticeInfoModalProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const [sessionActive, setSessionActive] = useState(false);
 
   useEffect(() => {
     if (practice) {
+      setSessionActive(false);
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       if (contentRef.current) {
@@ -104,7 +109,11 @@ export default function PracticeInfoModal({
         </div>
 
         {/* Content Section */}
-        <div ref={contentRef} className="flex-grow overflow-y-auto p-6 sm:p-8 space-y-8 scroll-smooth">
+        <div ref={contentRef} className="flex-grow overflow-y-auto p-6 sm:p-8 scroll-smooth">
+        {sessionActive ? (
+          <PracticeSession practice={practice} onClose={() => setSessionActive(false)} />
+        ) : (
+          <div className="space-y-8">
           {practice.imageUrl && (
             <div className="rounded-2xl overflow-hidden bg-slate-950/50 p-2 border border-slate-800 shadow-inner">
               <img src={practice.imageUrl} alt={practice.name} className="w-full aspect-video object-cover rounded-xl" />
@@ -175,10 +184,33 @@ export default function PracticeInfoModal({
               </p>
             </div>
           )}
+          </div>
+        )}
         </div>
 
         {/* Footer Section */}
         <div className="p-4 sm:p-6 md:p-8 bg-slate-950/50 border-t border-slate-800">
+          {/* Top row: interactive + wizard buttons */}
+          {(practice.interactiveMode || practice.wizardKey) && (
+            <div className="flex gap-2 mb-3">
+              {practice.interactiveMode && !sessionActive && (
+                <button
+                  onClick={() => setSessionActive(true)}
+                  className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
+                >
+                  <Play size={16} /> Begin Practice
+                </button>
+              )}
+              {practice.wizardKey && onLaunchWizard && (
+                <button
+                  onClick={() => { onLaunchWizard(practice.wizardKey!); onClose(); }}
+                  className="flex-1 bg-accent/20 hover:bg-accent/30 text-accent border border-accent/40 font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
+                >
+                  <Wand2 size={16} /> Launch Wizard
+                </button>
+              )}
+            </div>
+          )}
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="flex flex-col sm:flex-row flex-1 gap-2">
               <button

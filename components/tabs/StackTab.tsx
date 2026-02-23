@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 // FIX: Correct import React, { useState } from 'react';
 import { AllPractice, ModuleKey, Practice, StarterStack } from '../../types.ts';
 import { modules, practices as corePractices } from '../../constants.ts';
-import { X, GripVertical, Edit2, Save, Plus, Sparkles, CheckCircle2, Trash2, MessageSquare, CheckCircle } from 'lucide-react';
+import { X, GripVertical, Edit2, Save, Plus, CheckCircle2, Trash2, MessageSquare, CheckCircle } from 'lucide-react';
+import { AlgorithmIcon, VoidBloomIcon } from '../visualizations/SacredGeometryIcons';
 
 interface StackItemProps {
   practice: AllPractice;
@@ -148,7 +149,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
             onClick={openGuidedPracticeGenerator}
             className="btn-luminous font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-all shadow-lg active:scale-95"
           >
-            <Sparkles size={18} /> <span>Generate Practice</span>
+            <AlgorithmIcon size={18} /> <span>Generate Practice</span>
           </button>
         </div>
       </header>
@@ -176,7 +177,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
       ) : (
         <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-slate-800 rounded-2xl bg-slate-900/20">
           <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
-            <Sparkles size={24} className="text-slate-600" />
+            <VoidBloomIcon size={24} className="text-slate-600" />
           </div>
           <h2 className="text-xl font-semibold font-mono text-slate-300">Your Stack is Empty</h2>
           <p className="text-slate-500 mt-2 max-w-sm">Start building your optimal practice ecology by browsing the library or generating a custom practice.</p>

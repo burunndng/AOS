@@ -29,7 +29,14 @@ import {
   predictDevelopmentalStage,
 } from './predictiveGuidanceEngine';
 import { clusterInsights, detectPatternFamilies } from './patternRecognitionEngine';
-import { analyzeInsights } from './intelligenceHubWorkerClient';
+import {
+  analyzeInsights,
+  analyzeTrajectoriesInWorker,
+  predictDevelopmentalStageInWorker,
+  forecastNextChallengeInWorker,
+  recommendProactiveActionInWorker,
+  detectCrossModalPatternsInWorker,
+} from './intelligenceHubWorkerClient';
 import { guidanceDatabaseService } from './guidanceDatabaseService';
 import {
   generatePracticeSequence,
@@ -91,11 +98,20 @@ interface WorkerAnalysisResult {
   contradictions: string[];
 }
 
+/**
+ * Wrapper for cached guidance data with caching metadata
+ * Separates domain object (IntelligentGuidance) from cache implementation details
+ */
+interface CachedGuidanceData {
+  guidance: IntelligentGuidance;
+  insightCountAtGeneration: number;
+}
+
 
 /**
- * Get cached guidance from Supabase
+ * Get cached guidance from Supabase with metadata
  */
-async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<IntelligentGuidance | null> {
+async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<CachedGuidanceData | null> {
   const contextHash = hashContext(context);
   let cached: { guidance: IntelligentGuidance; updatedAt: string } | null = null;
 
@@ -118,17 +134,25 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
     return null;
   }
 
-  return cached.guidance;
+  // Extract the insight count from the cached guidance object (attached during generation)
+  const insightCountAtGeneration = (cached.guidance as { _insightCountAtGeneration?: number })._insightCountAtGeneration ?? 0;
+
+  return {
+    guidance: cached.guidance,
+    insightCountAtGeneration,
+  };
 }
 
 /**
  * Cache guidance to Supabase
  * Silently fails on error (cache is nice-to-have, not critical for functionality)
  */
-async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance): Promise<void> {
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
   const contextHash = hashContext(context);
   try {
-    await guidanceDatabaseService.saveGuidance(userId, contextHash, guidance);
+    // Attach insight count for incremental update detection (avoid mutating original object)
+    const dataToCache = { ...guidance, _insightCountAtGeneration: insightCount };
+    await guidanceDatabaseService.saveGuidance(userId, contextHash, dataToCache as any);
   } catch (err) {
     // Cache write failure is non-critical - log but don't throw
     console.warn('[IntelligenceHub] Failed to cache guidance:', err);
@@ -152,14 +176,22 @@ export async function getIntelligentGuidance(
   }
 
   // Check cache first
-  const cached = await getCachedGuidance(userId, context);
-  if (cached) {
-    if (import.meta.env.DEV) {
-      console.log('[IntelligenceHub] Returning CACHED guidance');
-      console.log('[IntelligenceHub] Cache check - recommendations:', JSON.stringify(cached.recommendations).substring(0, 500));
-      console.log('[IntelligenceHub] Cache check - crossModalPatterns:', JSON.stringify(cached.crossModalPatterns).substring(0, 500));
+  const cachedData = await getCachedGuidance(userId, context);
+  if (cachedData) {
+    const currentInsightCount = (context.integratedInsights || []).length;
+    const newInsightsSinceCache = currentInsightCount - cachedData.insightCountAtGeneration;
+
+    if (newInsightsSinceCache < CONFIG.INCREMENTAL_UPDATE_THRESHOLD) {
+      // Fewer than 3 new insights — return cache without full AI regeneration
+      if (import.meta.env.DEV) {
+        console.log(`[IntelligenceHub] Returning CACHED guidance (${newInsightsSinceCache} new insights, below threshold of ${CONFIG.INCREMENTAL_UPDATE_THRESHOLD})`);
+      }
+      return cachedData.guidance;
     }
-    return cached;
+
+    if (import.meta.env.DEV) {
+      console.log(`[IntelligenceHub] ${newInsightsSinceCache} new insights since last cache — regenerating`);
+    }
   }
   if (import.meta.env.DEV) {
     console.log('[IntelligenceHub] No cache found - generating fresh guidance');
@@ -188,8 +220,10 @@ async function generateGuidanceInternal(
   console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
   const guidance = await generateGuidance(context, userProfile);
 
-  // Cache the result
-  await cacheGuidance(userId, context, guidance);
+  const insightCount = (context.integratedInsights || []).length;
+
+  // Cache the result with metadata
+  await cacheGuidance(userId, context, guidance, insightCount);
 
   return guidance;
 }
@@ -209,34 +243,42 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     context.integratedInsights.length
   );
 
-  // Run reflective analysis functions in Web Worker (off main thread)
+  // Run reflective analysis functions in Web Worker (off main thread), in parallel
   let recurringThemes: string[] = [];
   let crossPracticeConnections: string[] = [];
   let contradictions: string[] = [];
+  let crossModalPatterns: string[] = [];
 
-  try {
-    console.log('[IntelligenceHub] Attempting worker analysis for', context.integratedInsights.length, 'insights');
-    const workerAnalysis = await analyzeInsights(context.integratedInsights);
+  console.log('[IntelligenceHub] Attempting parallel worker analysis for', context.integratedInsights.length, 'insights');
+  const [workerAnalysisResult, crossModalRaw] = await Promise.allSettled([
+    analyzeInsights(context.integratedInsights),
+    detectCrossModalPatternsInWorker(context.wizardSessions || []),
+  ]);
 
-    recurringThemes = workerAnalysis.recurringThemes;
-    crossPracticeConnections = workerAnalysis.crossPracticeConnections;
-    contradictions = workerAnalysis.contradictions;
+  if (workerAnalysisResult.status === 'fulfilled') {
+    recurringThemes = workerAnalysisResult.value.recurringThemes;
+    crossPracticeConnections = workerAnalysisResult.value.crossPracticeConnections;
+    contradictions = workerAnalysisResult.value.contradictions;
     console.log('[IntelligenceHub] Worker analysis complete');
-  } catch (error) {
-    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', error);
-    // Silent fail - better to have no patterns than a frozen UI
-    recurringThemes = [];
-    crossPracticeConnections = [];
-    contradictions = [];
+  } else {
+    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', workerAnalysisResult.reason);
   }
 
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
-  let crossModalPatterns: string[] = [];
   try {
-    const patterns = detectCrossModalPatterns(context.wizardSessions || []);
+    let rawPatterns: any[] | null = null;
+    if (crossModalRaw.status === 'fulfilled' && crossModalRaw.value !== null) {
+      rawPatterns = crossModalRaw.value;
+    } else {
+      // Sync fallback if worker unavailable
+      if (crossModalRaw.status === 'rejected') {
+        console.warn('[IntelligenceHub] Worker cross-modal dispatch failed, using sync fallback:', crossModalRaw.reason);
+      }
+      rawPatterns = detectCrossModalPatterns(context.wizardSessions || []);
+    }
     // Map CrossModalPattern to readable strings (no description field exists)
-    crossModalPatterns = patterns
-      .map(p => {
+    crossModalPatterns = (rawPatterns || [])
+      .map((p: any) => {
         const parts: string[] = [];
         if (p.shadowTheme) parts.push(`Shadow: ${p.shadowTheme}`);
         if (p.somaticPattern) parts.push(`Body: ${p.somaticPattern}`);
@@ -244,7 +286,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
         if (p.spiritPattern) parts.push(`Spirit: ${p.spiritPattern}`);
         return parts.length > 0 ? parts.join(' | ') : null;
       })
-      .filter((s): s is string => s !== null)
+      .filter((s: string | null): s is string => s !== null)
       .slice(0, 5); // Limit to top 5 for token efficiency
     if (crossModalPatterns.length > 0) {
       console.log('[IntelligenceHub] Cross-modal patterns detected:', crossModalPatterns.length);
@@ -961,7 +1003,7 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
  * Clear cached guidance (useful when user wants fresh analysis)
  */
 export async function clearGuidanceCache(userId: string): Promise<void> {
-  StorageManager.delete(CONFIG.CACHE_KEY);
+  StorageManager.delete('intelligenceHubCache');
   try {
     await guidanceDatabaseService.deleteGuidance(userId);
   } catch (err) {
@@ -980,16 +1022,25 @@ async function generatePredictiveAlerts(context: IntelligenceContext): Promise<P
       return [];
     }
 
-    const alerts = analyzeTrajectoriesForRisk(insights, sessions);
-    const developmentalPhase = predictDevelopmentalStage(sessions, insights);
+    const [alertsResult, developmentalPhaseResult] = await Promise.allSettled([
+      analyzeTrajectoriesInWorker(insights, sessions).then(r => r ?? analyzeTrajectoriesForRisk(insights, sessions)),
+      predictDevelopmentalStageInWorker(sessions, insights).then(r => r ?? predictDevelopmentalStage(sessions, insights)),
+    ]);
+    const alerts = alertsResult.status === 'fulfilled' ? alertsResult.value : analyzeTrajectoriesForRisk(insights, sessions);
+    const developmentalPhase = developmentalPhaseResult.status === 'fulfilled' ? developmentalPhaseResult.value : predictDevelopmentalStage(sessions, insights);
 
     const patternFamilies = await buildPatternFamiliesFromInsights(insights);
     let forecastAlert: PredictiveAlert | null = null;
 
     if (patternFamilies.length > 0) {
-      const forecast = forecastNextChallenge(patternFamilies, insights.slice(0, 15));
+      const forecastRaw = await forecastNextChallengeInWorker(patternFamilies, insights.slice(0, 15))
+        .then(r => r ?? forecastNextChallenge(patternFamilies, insights.slice(0, 15)))
+        .catch(() => forecastNextChallenge(patternFamilies, insights.slice(0, 15)));
+      const forecast = forecastRaw;
       if (forecast) {
-        const proactiveRecommendation = recommendProactiveAction(forecast);
+        const proactiveRecommendation = await recommendProactiveActionInWorker(forecast)
+          .then(r => r ?? recommendProactiveAction(forecast))
+          .catch(() => recommendProactiveAction(forecast));
         forecastAlert = {
           id: `forecast-${Date.now()}`,
           type: 'transition',
@@ -1056,7 +1107,34 @@ function trackPatternEvolution(
   return {
     emerging: Array.from(currentPatterns).filter(p => !previousPatterns.has(p)),
     stable: Array.from(currentPatterns).filter(p => previousPatterns.has(p)),
-    evolving: [],  // TODO: implement evolution tracking (pattern refinement)
+    evolving: (() => {
+      // A pattern is evolving when the same mindToolType appears in both windows
+      // but with different detectedPattern text — the theme is recurring but shifting form
+      const evolvingPatterns: string[] = [];
+      const recentByTool = new Map<string, Set<string>>();
+      const previousByTool = new Map<string, Set<string>>();
+      for (const i of currentInsights) {
+        if (!recentByTool.has(i.mindToolType)) recentByTool.set(i.mindToolType, new Set());
+        recentByTool.get(i.mindToolType)!.add(i.detectedPattern);
+      }
+      for (const i of previousInsights) {
+        if (!previousByTool.has(i.mindToolType)) previousByTool.set(i.mindToolType, new Set());
+        previousByTool.get(i.mindToolType)!.add(i.detectedPattern);
+      }
+      for (const [tool, recentPatterns] of recentByTool) {
+        const prevPatterns = previousByTool.get(tool);
+        if (!prevPatterns) continue;
+        // Tool appears in both windows — check if any patterns differ (evolved)
+        const hasNewForm = Array.from(recentPatterns).some(p => !prevPatterns.has(p));
+        const hadPriorForm = Array.from(prevPatterns).some(p => !recentPatterns.has(p));
+        if (hasNewForm && hadPriorForm) {
+          // Pick the most recent pattern string as the representative
+          const representative = Array.from(recentPatterns)[0];
+          evolvingPatterns.push(representative);
+        }
+      }
+      return evolvingPatterns;
+    })(),
     dormant: Array.from(previousPatterns).filter(p => !currentPatterns.has(p))
   };
 }

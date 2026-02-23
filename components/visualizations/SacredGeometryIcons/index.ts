@@ -93,3 +93,24 @@ export { default as EnsoTriunityIcon } from './EnsoTriunityIcon';
 export { default as ResonanceFieldIcon } from './ResonanceFieldIcon';
 export { default as DyadBridgeIcon } from './DyadBridgeIcon';
 export { default as SomaticPillarIcon } from './SomaticPillarIcon';
+
+// SET 14: AETHON Icons (Gateway, Bloom)
+export { default as AethonGatewayIcon } from './AethonGatewayIcon';
+export { default as AethonBloomIcon } from './AethonBloomIcon';
+
+// SET 15: DBT Icons (Dialectical Behavior Therapy)
+export { default as DBTCoachMandalaIcon } from './DBTCoachMandalaIcon';
+export { default as DBTDistressToleranceIcon } from './DBTDistressToleranceIcon';
+export { default as DBTEmotionRegulationIcon } from './DBTEmotionRegulationIcon';
+export { default as DBTInterpersonalIcon } from './DBTInterpersonalIcon';
+export { default as DBTMindfulnessIcon } from './DBTMindfulnessIcon';
+
+// SET 16: Alchemical & Esoteric Icons
+export { default as AbrahadabraIcon } from './AbrahadabraIcon';
+export { default as ApophaticFrameIcon } from './ApophaticFrameIcon';
+export { default as NigredoIcon } from './NigredoIcon';
+export { default as PsychopompLanternIcon } from './PsychopompLanternIcon';
+
+// SET 17: Values & Coherence Icons (Integrity, Authenticity, Dharma)
+export { default as CelticContinuumIcon } from './CelticContinuumIcon';
+export { default as DharmaLotusIcon } from './DharmaLotusIcon';

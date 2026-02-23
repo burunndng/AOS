@@ -41,6 +41,15 @@ export const WIZARD_INSIGHT_POLICY = {
     'Bias Finder',
     'Tree of Life Coaching',
     'Advaita Master Coach',
+    'Golden Shadow',
+    'States Training',
+    'Attachment Practice',
+    'Contemplative Inquiry',
+    'Moral Reasoning',
+    'Interoception',
+    'Ultimate Concern',
+    'Practice Designer',
+    'Coherence Audit',
   ] as const,
 
   /**
@@ -222,6 +231,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'cold-exposure',
+        interactiveMode: 'countdown' as const,
+        interactiveConfig: { minDuration: 30, maxDuration: 300, defaultDuration: 60 },
         name: 'Cold Exposure',
         description: 'End your shower with 30-60 seconds of cold water.',
         why: 'Increases dopamine for hours (250%), improving mood and focus. Builds mental resilience by voluntarily exposing yourself to discomfort.',
@@ -255,6 +266,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'physiological-sigh',
+        interactiveMode: 'breath-pacer' as const,
+        interactiveConfig: { phases: [{ label: 'Inhale', duration: 4 }, { label: 'Short Inhale', duration: 1 }, { label: 'Exhale', duration: 8 }] },
         name: 'Physiological Sigh',
         description: 'The fastest known method to rapidly reduce stress and calm the nervous system in real-time.',
         why: "The double inhale re-expands collapsed air sacs (alveoli) in the lungs, increasing oxygen exchange efficiency. The extended exhale activates the parasympathetic (calming) branch of your nervous system, immediately lowering heart rate and promoting relaxation.",
@@ -300,6 +313,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'coherent-breathing',
+        interactiveMode: 'breath-pacer' as const,
+        interactiveConfig: { phases: [{ label: 'Inhale', duration: 5 }, { label: 'Exhale', duration: 5 }] },
         name: 'Coherent Breathing',
         description: 'A technique using a balanced 5.5-second inhale/exhale rhythm to synchronize heart, lungs, and brain, maximizing HRV and calming the nervous system.',
         why: "This specific rhythm (~5.5 breaths per minute) creates a state of 'coherence' in the body, where your heart rate, blood pressure, and brainwaves synchronize. This dramatically increases Heart Rate Variability (HRV), a key indicator of nervous system resilience, and efficiently shifts you into a calm, focused, and alert state.",
@@ -345,6 +360,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'microcosmic-orbit',
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: { steps: [{ text: 'Begin at the lower dantian (below navel). Breathe in, visualize energy gathering here.', duration: 30 }, { text: 'Move awareness to the sacrum. Feel warmth or tingling.', duration: 30 }, { text: 'Move to the Gate of Life (mingmen, opposite navel). Hold attention here.', duration: 30 }, { text: 'Rise to the middle dantian (heart center). Feel expansion.', duration: 30 }, { text: 'Reach the upper dantian (third eye). Rest awareness here.', duration: 30 }, { text: 'Crown of the head \u2014 feel connection upward.', duration: 30 }, { text: 'Descend through the front: third eye \u2192 throat \u2192 heart \u2192 solar plexus \u2192 lower dantian. Complete the circuit.', duration: 60 }] },
         name: 'Microcosmic Orbit',
         description: 'A Taoist breathing practice to circulate energy (Qi) through the body\'s primary channels, promoting vitality and balance.',
         why: 'This ancient practice cultivates and refines your internal energy (Qi), leading to improved vitality, emotional balance, and a profound sense of inner harmony. It is a foundational technique for advanced energy work and deepens mind-body connection.',
@@ -366,6 +383,8 @@ export const practices: PracticesData = {
       },
       {
         id: 'somatic-awareness',
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: { steps: [{ text: 'Bring attention to your feet and lower legs. Notice any sensations \u2014 temperature, pressure, tension, tingling.', duration: 30 }, { text: 'Move awareness up to your thighs and hips. Observe without judgment.', duration: 30 }, { text: 'Shift to your abdomen and lower back. Notice the rise and fall of breath here.', duration: 30 }, { text: 'Explore your chest, upper back, and shoulders. Where do you hold tension?', duration: 30 }, { text: 'Move into your arms and hands. Feel aliveness or numbness.', duration: 30 }, { text: 'Finally, your neck, face, and skull. Soften your jaw. Relax your eyes.', duration: 30 }] },
         name: 'Somatic Awareness Practice',
         description: 'A guided body-scanning practice that develops interoception — the ability to read your body\'s internal signals.',
         why: 'The body stores emotions and tension patterns. Learning to read your body\'s signals improves emotional intelligence, stress management, and embodied presence.',
@@ -428,7 +447,67 @@ export const practices: PracticesData = {
 - If they find nothing: "Numbness is also a sensation worth exploring"
 - Encourage gentle curiosity over forcing
 - Support any emotion that arises with presence and acceptance`
-      }
+      },
+      {
+        id: 'interoception',
+        name: 'Interoception Training',
+        description: 'Systematic practice to develop sensitivity to internal bodily signals and emotional somatic markers.',
+        why: 'Interoception is the foundation for emotional intelligence and embodied decision-making. Poor interoception correlates with anxiety, dissociation, and disconnection from your body\'s wisdom.',
+        evidence: 'Critchley & Garfinkel (2017) on interoception and emotion, Mehling et al. (2018) MAIA scale.',
+        timePerWeek: 0.5,
+        roi: 'HIGH',
+        difficulty: 'Low-Medium',
+        affectsSystem: ['interoception', 'emotional-intelligence', 'body-awareness', 'decision-making'],
+        how: [
+          '═══ BASIC PROTOCOL ═══',
+          '1. Ground (2 min): Feel your feet, hands, and contact points.',
+          '2. Scan (3-5 min): Move attention through your body slowly, noticing sensations.',
+          '3. Locate (3-5 min): Find the strongest sensation. Get curious about its qualities.',
+          '4. Name (2 min): Label the sensation (tight, warm, tingly, numb, etc.) and any associated emotion.',
+          '5. Move (2-3 min): Let your body respond naturally to the sensation discovered.',
+          '',
+          '═══ PROGRESSIVE LAYERS ═══',
+          'Level 1: Basic body awareness (temperature, pressure, movement)',
+          'Level 2: Emotional somatic markers (where do you feel anger? sadness? joy?)',
+          'Level 3: Gut signals (hunger, fullness, safety, danger)',
+          'Level 4: Subtle energy sensations (tingling, flow, blockage)',
+          '',
+          '═══ INTEGRATION ═══',
+          'Bring this awareness into daily life: "What is my body telling me right now?"',
+          'Use body signals for decision-making (gut feelings are real physiological data).',
+          'Track patterns: Which situations activate which sensations?'
+        ],
+        customizationQuestion: 'Are there specific emotions or situations where you feel disconnected from your body?'
+      },
+      {
+        id: 'nsdr',
+        name: 'NSDR / Yoga Nidra',
+        description: 'Non-Sleep Deep Rest (NSDR) and Yoga Nidra are protocols for deliberate downregulation of the nervous system. 20\u201330 minutes equals 1\u20132 hours of sleep for recovery and neuroplasticity.',
+        why: 'Deliberately accessing the hypnagogic state between waking and sleeping allows the nervous system to deeply restore. This accelerates learning consolidation, reduces stress hormones, and improves sleep quality without requiring actual sleep.',
+        evidence: 'Huberman Lab on NSDR protocols, Kamakhya Kumar (2008) on Yoga Nidra and autonomic variables, Datta et al. (2004) on sleep-dependent memory consolidation.',
+        timePerWeek: 60,
+        roi: 'HIGH',
+        difficulty: 'Low',
+        affectsSystem: ['nervous-system', 'recovery', 'neuroplasticity'],
+        interactiveMode: 'guided-steps' as const,
+        interactiveConfig: {
+          steps: [
+            { text: 'Lie down comfortably. Close your eyes. State your resolve (sankalpa): a short, positive intention for this session.', duration: 60 },
+            { text: 'Rotation of consciousness \u2014 right side: thumb, index finger, middle finger, ring finger, little finger, palm, back of hand, wrist, forearm, elbow, upper arm, shoulder, armpit, right side of chest, right side of abdomen, right hip, right thigh, kneecap, calf, ankle, heel, sole, right big toe... toes 2, 3, 4, 5.', duration: 90 },
+            { text: 'Left side: thumb, index finger, middle finger, ring finger, little finger, palm, back of hand, wrist, forearm, elbow, upper arm, shoulder, armpit, left side of chest, left side of abdomen, left hip, left thigh, kneecap, calf, ankle, heel, sole, left big toe... toes 2, 3, 4, 5.', duration: 90 },
+            { text: 'Back of body: right heel, left heel, right calf, left calf, right thigh, left thigh, right buttock, left buttock, lower back, middle back, upper back, right shoulder blade, left shoulder blade, back of right arm, back of left arm, back of neck, back of head.', duration: 60 },
+            { text: 'Front of body: top of head, forehead, right temple, left temple, right ear, left ear, right eye, left eye, right cheek, left cheek, nose, upper lip, lower lip, chin, throat, right chest, left chest, abdomen, navel.', duration: 60 },
+            { text: 'Rest in stillness. Let go of all effort. Simply be aware of being aware. Allow the body to integrate.', duration: 120 },
+          ]
+        },
+        how: [
+          'Lie down in a quiet space (Savasana position).',
+          'Set a timer for 20\u201330 minutes.',
+          'Follow a guided rotation of consciousness through each body part without moving.',
+          'Maintain the hypnagogic state \u2014 the boundary between waking and sleeping.',
+          'End by restating your sankalpa (intention).',
+        ],
+      },
     ],
     mind: [
       {
@@ -557,6 +636,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'bias-detective',
+        wizardKey: 'bias',
         name: 'Bias Detective',
         description: 'A guided practice to identify a recent decision and diagnose which cognitive biases shaped it.',
         why: 'To bring unconscious cognitive biases into conscious awareness, allowing for more rational and effective decision-making. Develops metacognition.',
@@ -574,6 +654,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'subject-object-explorer',
+        wizardKey: 'so',
         name: 'Subject-Object Explorer',
         description: 'Identify unconscious patterns you\'re "subject to" and make them "object" for conscious work.',
         why: 'What you\'re subject to runs you unconsciously. Making it object is the first step of vertical development and conscious growth.',
@@ -591,6 +672,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'perspective-shifter',
+        wizardKey: 'ps',
         name: 'Perspective-Shifter',
         description: 'View stuck situations from multiple perspectives (1st, 2nd, 3rd, Witness) to gain clarity and compassion.',
         why: 'Most conflict/confusion comes from being locked in one perspective. Shifting perspective dissolves stuck problems and develops cognitive flexibility.',
@@ -608,6 +690,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'polarity-mapper',
+        wizardKey: 'pm',
         name: 'Polarity Mapper',
         description: 'A guided wizard to reframe either/or dilemmas into manageable both/and polarities.',
         why: 'Many chronic problems are not solvable, but are polarities to be managed. This tool develops the capacity to hold two opposing truths, a key developmental milestone.',
@@ -765,6 +848,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'immunity-to-change',
+        wizardKey: 'immunity-to-change',
         name: 'Immunity to Change',
         description: 'A structured process to uncover the hidden competing commitments that unconsciously block the changes you want to make.',
         why: 'Reveals the hidden competing commitments that unconsciously prevent you from making changes you genuinely want to make. Explains why willpower alone fails.',
@@ -802,11 +886,45 @@ export const practices: PracticesData = {
           'Compare what you assumed vs. what occurred.'
         ],
         customizationQuestion: 'What is one change you\'ve genuinely tried to make but keep failing at?'
-      }
+      },
+      {
+        id: 'moral-reasoning',
+        wizardKey: 'moral-reasoning',
+        name: 'Moral Reasoning Workshop',
+        description: 'Explore ethical frameworks and develop capacity for nuanced moral judgment in complex situations.',
+        why: 'Moral development is a key indicator of psychological maturity. Moving beyond rigid rules to context-aware ethical reasoning enables wise action in ambiguous situations.',
+        evidence: 'Kohlberg moral development theory, Gilligan (1982) ethics of care, Rest et al. (1999) on moral judgment.',
+        timePerWeek: 0.5,
+        roi: 'HIGH',
+        difficulty: 'Medium-High',
+        affectsSystem: ['values', 'decision-making', 'relationships', 'integrity'],
+        how: [
+          '═══ FRAMEWORK EXPLORATION ═══',
+          'Consequentialism: Does the outcome matter most?',
+          'Deontology: Do duties and rules matter most?',
+          'Virtue Ethics: What kind of person do I want to be?',
+          'Care Ethics: What relationships require of me?',
+          'Relational: How do power dynamics affect this?',
+          '',
+          '═══ DILEMMA PROCESS ═══',
+          '1. Present the dilemma clearly.',
+          '2. Identify competing values (Who is affected? What do they need?)',
+          '3. Apply frameworks: What would each say?',
+          '4. Check your body: What feels true?',
+          '5. Decide: What will I commit to?',
+          '6. Integrate: What did I learn about my values?',
+          '',
+          '═══ PRACTICE ═══',
+          'Start with historical/fictional dilemmas.',
+          'Progress to real situations in your life.',
+          'Notice patterns in your moral reasoning.'
+        ]
+      },
     ],
     spirit: [
       {
         id: 'meditation',
+        wizardKey: 'meditation',
         name: 'Daily Meditation',
         description: '5-15 min daily practice of focused attention to train the mind.',
         why: 'The core training for your mind. Builds capacity for attention, emotional regulation, and equanimity. Consistency matters more than duration.',
@@ -1010,6 +1128,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'big-mind-process',
+        wizardKey: 'big-mind',
         name: 'Big Mind Process™',
         description: 'A dialogue process to identify, understand, and integrate inner voices, leading to an experience of Big Mind, Big Heart, and the Integrated Self.',
         why: 'To allow dualistic voices to fulfill their function without suppression, leading to wisdom, compassion, and the ability to maintain these states in daily life.',
@@ -1102,7 +1221,136 @@ export const practices: PracticesData = {
           '═══ GOAL ═══',
           'Not to create a state, but to recognize what is already here.'
         ]
-      }
+      },
+      {
+        id: 'states-training',
+        wizardKey: 'states-training',
+        name: 'States Training',
+        description: 'Learn to voluntarily access and stabilize different consciousness states (flow, witness, equanimity, clarity).',
+        why: 'States are temporary. Traits are stable. State training builds the neural pathways that make desired states more accessible and durable.',
+        evidence: 'Austin (2009) on state development, Hanson "Buddha\'s Brain" on trait building, Wilber (2000) on state-stage development.',
+        timePerWeek: 1,
+        roi: 'HIGH',
+        difficulty: 'Medium-High',
+        affectsSystem: ['consciousness', 'emotional-regulation', 'presence', 'clarity'],
+        how: [
+          '═══ STATE MAPPING ═══',
+          'Identify states you want to stabilize:',
+          '  Flow: Absorption in action',
+          '  Witness: Observing thoughts without identification',
+          '  Equanimity: Unshakeable peace amid change',
+          '  Clarity: Lucid perception of reality',
+          '  Love: Heart-centered connection',
+          '',
+          '═══ ACCESS METHODS ═══',
+          'For Flow: Engage in optimal-challenge activities',
+          'For Witness: Practice meditation, then watch life happen',
+          'For Equanimity: Practice non-preference (warm/cool, loud/quiet)',
+          'For Clarity: Use visualization, inquiry, or psychedelics (legal)',
+          'For Love: Loving-kindness practice, then extend to all beings',
+          '',
+          '═══ STABILIZATION ═══',
+          '1. Access the state through practice',
+          '2. Notice: How does your body feel? Your thoughts?',
+          '3. Anchor: Create a physical anchor (hand gesture, breath) in this state',
+          '4. Repeat: Practice 5-10x until the anchor triggers the state',
+          '5. Extend: Use the anchor in real life to return to the state'
+        ]
+      },
+      {
+        id: 'contemplative-inquiry',
+        wizardKey: 'contemplative-inquiry',
+        name: 'Contemplative Inquiry',
+        description: 'Use open-ended, sustained questioning to explore big questions: Who am I? What matters? Why do I exist?',
+        why: 'Contemplative inquiry develops your capacity to hold paradox and mystery without rushing to answers. It deepens wisdom, reduces reactivity, and aligns you with what actually matters.',
+        evidence: 'Baltes & Staudinger (2000) on wisdom, Underwood & Teresi (2002) Daily Spiritual Experience Scale.',
+        timePerWeek: 1,
+        roi: 'HIGH',
+        difficulty: 'Medium',
+        affectsSystem: ['meaning', 'values', 'presence', 'wisdom'],
+        how: [
+          '═══ CHOOSE A QUESTION ═══',
+          'Start with one that genuinely puzzles you:',
+          '"What is my true nature?"',
+          '"What do I really want?"',
+          '"Who will I become?"',
+          '"What does love require of me?"',
+          '',
+          '═══ CONTEMPLATION PRACTICE ═══',
+          '1. Settle (5 min): Meditate or ground yourself.',
+          '2. Ask: Pose your question slowly, internally.',
+          '3. Wait (10-15 min): Sit with it. Don\'t force an answer.',
+          '4. Notice: What arises? Images, feelings, insights?',
+          '5. Write: Journal whatever came, without editing.',
+          '6. Return: Ask the same question next session.',
+          '',
+          '═══ DEEPENING ═══',
+          'The same question will yield different answers over weeks/months.',
+          'Each layer reveals deeper truth.'
+        ]
+      },
+      {
+        id: 'ultimate-concern',
+        wizardKey: 'ultimate-concern',
+        name: 'Ultimate Concern',
+        description: 'Clarify your deepest values and what you\'re ultimately willing to sacrifice for—your existential commitments.',
+        why: 'Most people drift through life without clarifying what they ultimately care about. Clarity about ultimate concern (Tillich) provides direction, reduces anxiety, and enables authentic choice.',
+        evidence: 'Tillich (1951) on ultimate concern, Frankl logotherapy, Existential psychology (Yalom).',
+        timePerWeek: 0.5,
+        roi: 'VERY HIGH',
+        difficulty: 'Medium-High',
+        affectsSystem: ['meaning', 'authenticity', 'direction', 'values'],
+        how: [
+          '═══ EXCAVATE ═══',
+          'Reflect on your life:',
+          'What have you sacrificed time/money for?',
+          'What would you die for?',
+          'What breaks your heart when neglected?',
+          'What brings you most alive?',
+          '',
+          '═══ NAME IT ═══',
+          'Summarize your ultimate concern in 1-3 words.',
+          'Does it feel true? Does it resonate in your body?',
+          '',
+          '═══ TEST IT ═══',
+          'For the next week, let this guide one decision per day.',
+          'Does it feel aligned?',
+          '',
+          '═══ INTEGRATE ═══',
+          'Build your life around this concern.',
+          'Let it inform your practices, relationships, work, and ethics.'
+        ]
+      },
+      {
+        id: 'coherence-audit',
+        wizardKey: 'coherence-audit',
+        name: 'Coherence Audit',
+        description: 'Stress-test espoused vs operative values using your own behavioral history.',
+        why: 'Gap between stated and enacted values is a primary source of psychological suffering and developmental stagnation. Most people are not hypocritical—they\'re loyal to things they didn\'t consciously choose.',
+        evidence: 'Argyris & Schön (1974) theory-in-use vs espoused theory. Integral Stage Theory — 2nd tier values integration.',
+        timePerWeek: 0.5,
+        roi: 'VERY HIGH',
+        difficulty: 'High',
+        affectsSystem: ['values-integration', 'self-awareness', 'shadow', 'authenticity'],
+        how: [
+          '═══ ARTICULATE ═══',
+          'Name your most important values.',
+          'What matters most to you?',
+          '',
+          '═══ MIRROR ═══',
+          'Review what your actual session history shows.',
+          'Where do you invest time? What wizards/practices do you actually do?',
+          '',
+          '═══ EXPLORE ═══',
+          'Identify gaps between espoused and operative values.',
+          'Are you loyal to something you didn\'t consciously choose?',
+          '',
+          '═══ REFRAME ═══',
+          'This is not hypocrisy—it\'s misaligned loyalty.',
+          'Shadow work: what needs are being met by operative values?',
+          'What would it mean to realign?'
+        ]
+      },
     ],
     shadow: [
       {
@@ -1242,6 +1490,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'parts-dialogue',
+        wizardKey: 'ifs',
         name: 'Parts Dialogue (IFS)',
         description: '20-30 min journaling to understand internal conflicts.',
         why: 'Resolves internal conflicts by understanding the positive intent behind different "parts" of you (e.g., the inner critic, the people-pleaser).',
@@ -1285,6 +1534,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'memory-reconsolidation',
+        wizardKey: 'memory-reconsolidation',
         name: 'Memory Reconsolidation',
         description: 'A guided process to safely access and update old emotional memories by creating a "mismatch experience" during the reconsolidation window.',
         why: 'Old emotional memories can be updated when recalled in a safe context. This is how therapy actually works at the neural level — not by suppressing memories, but by rewriting their emotional charge.',
@@ -1355,6 +1605,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'schema-reflection',
+        wizardKey: 'schema-reflection',
         name: 'Schema Reflection',
         description: 'Identify and examine the deep emotional blueprints (schemas) from childhood that silently shape how you interpret the world.',
         why: 'Schemas are emotional blueprints from childhood that silently shape how you interpret the world. Recognizing them is the first step to freedom from automatic reactions.',
@@ -1367,6 +1618,7 @@ export const practices: PracticesData = {
       },
       {
         id: 'schema-detective',
+        wizardKey: 'schema-detective',
         name: 'Schema Detective',
         description: 'Uses scenario-based discovery to surface schemas you didn\'t know were running — unlike Schema Reflection where you pick, this one finds you.',
         why: 'Uses scenario-based discovery to surface schemas you didn\'t know were running. Unlike Schema Reflection (you pick), this one finds you through your reactions to situations.',
@@ -1376,10 +1628,114 @@ export const practices: PracticesData = {
         difficulty: 'Medium-High',
         affectsSystem: ['self-discovery', 'emotional-patterns', 'metacognition', 'behavior'],
         how: ['AI-guided detective process that presents you with everyday scenarios and analyzes your reactions.', 'Your emotional responses to hypothetical situations reveal which schemas are operating beneath awareness.', 'Maps discovered schemas to real-life patterns and relationships.', 'Provides actionable strategies for each schema uncovered.']
+      },
+      {
+        id: 'golden-shadow',
+        wizardKey: 'golden-shadow',
+        name: 'Golden Shadow Reclamation',
+        description: 'Reclaim disowned positive qualities by recognizing them in others you admire.',
+        why: 'What you admire intensely in others is often an underdeveloped part of yourself. Reclaiming these projected qualities dramatically expands your capacity and authenticity.',
+        evidence: 'Jungian psychology (positive shadow/golden shadow), projective identification theory.',
+        timePerWeek: 0.5,
+        roi: 'VERY HIGH',
+        difficulty: 'Medium',
+        affectsSystem: ['self-worth', 'potential', 'authenticity', 'admiration'],
+        how: [
+          '═══ IDENTIFY ═══',
+          'List people you deeply admire.',
+          'For each: What specific qualities do you admire most?',
+          'Be honest: What do you secretly wish you had more of?',
+          '',
+          '═══ EXCAVATE ═══',
+          'For each admired quality, ask:',
+          '"Do I already express this in small ways?"',
+          '"What stops me from developing this more?"',
+          '"What am I afraid will happen if I own this quality?"',
+          '',
+          '═══ RECLAIM ═══',
+          'Test: Take one small action expressing this quality.',
+          'Notice: What happens? How do you feel?',
+          'Integrate: "I give myself permission to be [quality]."',
+          '',
+          '═══ EXPERIMENTS ═══',
+          'If you admire boldness: Do one bold thing',
+          'If you admire creativity: Create something',
+          'If you admire compassion: Act with compassion',
+          'Notice: You already have it. You\'re just developing it.'
+        ],
+        customizationQuestion: 'Who is someone you deeply admire? What qualities do you most respect in them?'
+      },
+      {
+        id: 'attachment-practice',
+        wizardKey: 'attachment-practice',
+        name: 'Attachment Practice',
+        description: 'Develop secure attachment patterns through focused relational practices tailored to your attachment style.',
+        why: 'Attachment patterns formed in childhood run our relationships on autopilot. Consciously practicing new patterns rewires the neural circuits that underlie intimacy, trust, and interdependence.',
+        evidence: 'Bowlby & Ainsworth attachment theory, Johnson (2008) Emotionally Focused Therapy, Levine & Heller (2010) Attachment-based interventions.',
+        timePerWeek: 1,
+        roi: 'VERY HIGH',
+        difficulty: 'Medium-High',
+        affectsSystem: ['relationships', 'nervous-system', 'emotional-regulation', 'intimacy'],
+        how: [
+          '═══ IDENTIFY YOUR STYLE ═══',
+          'Secure: Comfortable with intimacy, can ask for what you need',
+          'Anxious: Crave closeness, fear abandonment, may pursue/protest',
+          'Avoidant: Uncomfortable with dependence, tend to withdraw',
+          'Fearful: Desire closeness but fear it, ambivalent approach-avoidance',
+          '',
+          '═══ TARGETED PRACTICES ═══',
+          'Anxious Attachment:',
+          '  Practice: Ask for reassurance directly (not through protest)',
+          '  Practice: Soothe yourself before seeking connection',
+          '  Practice: Trust that you are worthy without constant contact',
+          '',
+          'Avoidant Attachment:',
+          '  Practice: Stay present during conflict (resist withdrawal)',
+          '  Practice: Share one vulnerable feeling per week',
+          '  Practice: Say "I need you" to someone you trust',
+          '',
+          'All Styles:',
+          '  Practice: Eye contact (15 seconds silent gazing with partner)',
+          '  Practice: Ask "What do you need from me?" and listen',
+          '  Practice: Say "I trust you" and notice the feeling',
+          '',
+          '═══ INTEGRATION ═══',
+          'Attach to yourself first: Are you your own secure base?',
+          'Then extend to chosen relationships.'
+        ]
+      },
+    ],
+    meta: [
+      {
+        id: 'practice-designer',
+        name: 'Integral Practice Designer',
+        description: 'Custom-design your integrated practice stack based on your goals, context, and developmental stage.',
+        why: 'Off-the-shelf practices help, but personalized integration is transformative. This wizard generates your unique roadmap for Body, Mind, Spirit, and Shadow development.',
+        evidence: 'Integral psychology (Wilber AQAL), personalization research, self-determination theory.',
+        timePerWeek: 0,
+        roi: 'VERY HIGH',
+        difficulty: 'Low-Medium',
+        affectsSystem: ['meta', 'integration', 'personalization', 'direction'],
+        how: [
+          '═══ ASSESSMENT ═══',
+          'Clarify: What is your goal? What\'s your context?',
+          'Assess: Where are you in each module (Body, Mind, Spirit, Shadow)?',
+          'Prioritize: Which module needs most attention?',
+          '',
+          '═══ DESIGN ═══',
+          'Generates recommendations considering your current practices, history, available time, and developmental level.',
+          '',
+          '═══ SEQUENCE ═══',
+          'Creates a phased plan: Phase 1 (Weeks 1-4): Foundation building, Phase 2 (Weeks 5-12): Deepening and integration, Phase 3 (Weeks 13+): Stabilization and refinement',
+          '',
+          '═══ EXECUTE ═══',
+          'Track your progress and adjust as you go.',
+          'Return to the designer every 3 months to evolve your stack.'
+        ]
       }
     ]
   };
-  
+
   export const starterStacks: StarterStacksData = {
     spark: {
       name: '✨ Spark Stack (Foundation)',

@@ -10,6 +10,8 @@ import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplemen
 import TransparencyButton from '../shared/TransparencyButton.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
+import PsychopompLanternIcon from '../visualizations/SacredGeometryIcons/PsychopompLanternIcon';
+import StyledIconBox from '../shared/StyledIconBox';
 
 interface RecommendationsTabProps {
   starterStacks: Record<string, StarterStack>;
@@ -105,13 +107,24 @@ export default function RecommendationsTab({
       </header>
 
       {/* Intelligent Guidance Section - Primary Feature */}
-      <section className="bg-gradient-to-br from-purple-900/30 to-blue-900/30 border border-purple-500/50 rounded-lg p-6 shadow-xl">
+      <section className="relative bg-gradient-to-br from-purple-900/30 to-blue-900/30 border border-purple-500/50 rounded-lg p-6 shadow-xl overflow-hidden">
+        {/* Background icon - Aethon Gateway */}
+        <PsychopompLanternIcon className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 text-purple-400/10 pointer-events-none" size={400} />
+
+        <div className="relative z-10">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-              {React.createElement(getIconComponent('NoosphereNode') || 'div', { className: 'text-purple-400' })} AI Intelligence Hub
-            </h2>
-            <p className="text-slate-300 text-sm">Comprehensive guidance synthesizing all your developmental work</p>
+            <div className="flex items-start gap-3 mb-3">
+              <StyledIconBox className="p-2">
+                {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400', size: 24 })}
+              </StyledIconBox>
+              <div className="flex flex-col">
+                <h2 className="text-3xl font-bold tracking-tight text-slate-100">
+                  AI Intelligence Hub
+                </h2>
+                <p className="text-slate-300 text-sm mt-1">Comprehensive guidance synthesizing all your developmental work</p>
+              </div>
+            </div>
           </div>
           {intelligentGuidance && onClearGuidanceCache && (
             <button
@@ -359,6 +372,7 @@ export default function RecommendationsTab({
             </p>
           </div>
         )}
+        </div>{/* End z-10 wrapper */}
       </section>
 
       <SectionDivider />
@@ -577,35 +591,44 @@ function CrossModalPatternsSection({
 }) {
   const [crossModalPattern, setCrossModalPattern] = useState<string>('');
   const [isLoadingPatterns, setIsLoadingPatterns] = useState(false);
+  // Cache key based on insight IDs + count — avoids re-calling AI when same insights render again
+  const insightCacheKey = useMemo(
+    () => integratedInsights.map(i => i.id).sort().join(','),
+    [integratedInsights]
+  );
+  const lastLoadedKey = React.useRef<string>('');
 
   useEffect(() => {
+    // Skip if insights haven't meaningfully changed
+    if (insightCacheKey === lastLoadedKey.current) return;
+
     async function loadPatterns() {
       setIsLoadingPatterns(true);
       try {
-        // Aggregate insights by modality
+        // Map wizard type to modality via keyword matching on known wizard names
+        const BODY_TYPES = ['Somatic', 'Bioenergetics', 'Integral Body', 'Workout', 'Meditation', 'Jhana'];
+        const MIND_TYPES = ['Subject-Object', 'Polarity', 'Kegan', 'Perspective', 'Adaptive Cycle', 'Bias', 'Decision', 'Schema', 'Immunity', 'Eight Zones', 'Examining'];
+        const SPIRIT_TYPES = ['Role Alignment', 'Context AI', 'States', 'Big Mind', 'Attachment'];
+        const SHADOW_TYPES = ['IFS', '3-2-1', 'Shadow Journal', 'Relational Pattern', 'Memory Recons'];
+
+        const matchesType = (type: string, keywords: string[]) =>
+          keywords.some(kw => type?.toLowerCase().includes(kw.toLowerCase()));
+
         const bodyInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Body'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, BODY_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const mindInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Mind'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, MIND_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const spiritInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Spirit'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, SPIRIT_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const shadowInsights = integratedInsights
-          .filter((i) => i.mindToolType?.includes('Shadow'))
-          .map((i) => i.detectedPattern)
-          .join('; ')
-          .substring(0, 500);
+          .filter(i => matchesType(i.mindToolType, SHADOW_TYPES))
+          .map(i => i.detectedPattern).join('; ').substring(0, 500);
 
         const priorContext = {
           body: bodyInsights || '(No body practices yet)',
@@ -615,6 +638,7 @@ function CrossModalPatternsSection({
         };
 
         const pattern = await detectCrossModalPatternsWithAI(priorContext);
+        lastLoadedKey.current = insightCacheKey;
         setCrossModalPattern(pattern);
       } catch (error) {
         console.error('[RecommendationsTab] AI pattern detection failed:', error);
@@ -628,8 +652,9 @@ function CrossModalPatternsSection({
       loadPatterns();
     } else {
       setCrossModalPattern('');
+      lastLoadedKey.current = insightCacheKey;
     }
-  }, [integratedInsights]);
+  }, [insightCacheKey]);
 
   if (isLoadingPatterns) {
     return (

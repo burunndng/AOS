@@ -313,6 +313,13 @@ export default function MindToolsTab({
             color="purple"
             onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')}
           />
+          <ToolCard
+            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+            title="Moral Reasoning Workshop"
+            description="Explore ethical dilemmas and discover your moral reasoning structure."
+            color="indigo"
+            onStart={() => setActiveWizard('moral-reasoning')}
+          />
           <button
             onClick={() => setShowCrisisTools(true)}
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
@@ -328,6 +335,36 @@ export default function MindToolsTab({
             </div>
           </button>
         </div>
+      </section>
+
+      {/* Integral Practice Designer */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+          <div className="text-indigo-400">{React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 20 })}</div>
+          <h2>Integral Practice Design</h2>
+        </div>
+        <ToolCard
+          icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 20 })}
+          title="Integral Practice Designer"
+          description="Design your personalized Body-Mind-Spirit-Shadow practice stack with AI-guided integral assessment."
+          color="indigo"
+          onStart={() => setActiveWizard('integral-practice-designer')}
+        />
+      </section>
+
+      {/* Values & Authenticity */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+          <div className="text-amber-400">{React.createElement(getIconComponent('CelticContinuum') || 'div', { size: 20 })}</div>
+          <h2>Values & Authenticity</h2>
+        </div>
+        <ToolCard
+          icon={React.createElement(getIconComponent('DharmaLotus') || 'div', { size: 20 })}
+          title="Coherence Audit"
+          description="Stress-test espoused vs operative values using your behavioral history. Reframe gaps as misaligned loyalty."
+          color="blue"
+          onStart={() => setActiveWizard('coherence-audit')}
+        />
       </section>
 
       {/* Modals */}

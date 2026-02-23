@@ -48,7 +48,9 @@ interface InsightGenerationInput {
     | 'Bioenergetics'
     | 'Meditation Finder'
     | 'Decision Wizard'
-    | 'Psychedelic Journey';
+    | 'Psychedelic Journey'
+    | 'States Training'
+    | 'Coherence Audit';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
@@ -151,7 +153,7 @@ export async function generateInsightFromSession(
         messages,
         undefined,
         {
-          model: 'x-ai/grok-4.1-fast',
+          model: 'openai/gpt-oss-120b:exacto',
           maxTokens: 3000,
           temperature: 0.3,
           reasoning: { enabled: true }

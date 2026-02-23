@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
-import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
 import { practices } from '../../constants.ts';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
@@ -18,6 +17,7 @@ import {
   saveUnlock,
   logAnalyticsEvent,
 } from '../../services/coachDatabaseService.ts';
+import { generateCoachResponse, CoachContext } from '../../services/coachChatService.ts';
 import { typography, effects, theme, buttonSystem } from '../../theme.ts';
 
 const MAX_COACH_MESSAGES = 10;
@@ -745,34 +745,21 @@ export default function AnimatedMerkabaCoach({
             userProfile,
           };
 
-      let streamedText = '';
       const result = await generateCoachResponse(
         context,
         message,
         coachResponses.slice(-MAX_COACH_MESSAGES),
-        (chunk) => {
-          streamedText += chunk;
-          setCoachResponses(prev => {
-            if (prev.length === 0) return [{ role: 'coach', text: streamedText }];
-            const lastMessage = prev[prev.length - 1];
-            if (lastMessage?.role === 'coach') return [...prev.slice(0, -1), { ...lastMessage, text: streamedText }];
-            else return [...prev, { role: 'coach', text: streamedText }];
-          });
-        },
+        undefined,
         useAlternatePrompt
       );
 
       if (!result.success) throw new Error(result.error || 'Failed');
 
       const actionParse = parseCoachActions(result.text);
-      setCoachResponses(prev => {
-        const withResponse = prev.map((msg, i) =>
-          (i === prev.length - 1 && msg.role === 'coach')
-            ? { ...msg, text: actionParse.cleanedResponse }
-            : msg
-        );
-        return withResponse.slice(-MAX_COACH_MESSAGES);
-      });
+      setCoachResponses(prev => [...prev.slice(-(MAX_COACH_MESSAGES - 1)), {
+        role: 'coach',
+        text: actionParse.cleanedResponse
+      }]);
 
       if (actionParse.hasAction && actionParse.action) {
         await executeAction(actionParse.action);

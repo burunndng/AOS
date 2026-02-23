@@ -159,8 +159,18 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules')) {
               if (id.includes('react')) return 'vendor-react';
               if (id.includes('d3')) return 'vendor-d3';
-              if (id.includes('three')) return 'vendor-three';
+              // NOTE: three.js intentionally NOT pre-chunked here.
+              // It lazy-chunks with ConsciousnessGraph (only loaded when user opens that wizard).
+              // Pre-chunking was costing ~142KB gzip on every initial page load.
               if (id.includes('topojson')) return 'vendor-topojson';
+            }
+
+            if (id.includes('/constants/')) {
+              return 'constants';
+            }
+
+            if (id.includes('types.ts')) {
+              return 'types';
             }
 
             if (id.includes('/src/components/mastery/')) {

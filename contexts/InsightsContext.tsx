@@ -10,6 +10,8 @@ interface InsightsContextValue {
   setIntegratedInsights: React.Dispatch<React.SetStateAction<IntegratedInsight[]>>;
   isLoading: boolean;
   syncWithDatabase: () => Promise<void>;
+  markInsightAsAddressed: (insightId: string, toolType: string, sessionId: string) => void;
+  markInsightAsAddressedByPractice: (insightId: string, practiceId: string, practiceName: string) => void;
 }
 
 const InsightsContext = createContext<InsightsContextValue | undefined>(undefined);
@@ -17,40 +19,40 @@ const InsightsContext = createContext<InsightsContextValue | undefined>(undefine
 export function InsightsProvider({ children }: { children: ReactNode }) {
   const [integratedInsights, setIntegratedInsightsState] = useState<IntegratedInsight[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   // We'll get userId from useUserContext inside a nested component or via a side effect
   // Since InsightsProvider is often a parent of UserProvider, we might need to handle this carefully.
   // In App.tsx: Navigation -> Practice -> User -> Insights -> AI -> Wizard -> Modal
   // Wait, App.tsx shows UserProvider is a PARENT of InsightsProvider!
   // <UserProvider> <InsightsProvider> <AIProvider> ...
-  
+
   const { userId } = useUserContext();
 
   const loadInsights = useCallback(async () => {
     setIsLoading(true);
     console.time('[InsightsProvider] Loading integratedInsights');
-    
+
     try {
       // 1. Try to load from localStorage first (fast cache)
       const localInsights = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS) || [];
       setIntegratedInsightsState(localInsights);
-      
+
       // 2. If we have a userId, sync with Supabase
       if (userId) {
         const dbInsights = await insightDatabaseService.getInsights(userId);
-        
+
         if (dbInsights.length > 0) {
           // Merge logic: For now, if DB has data, it's the source of truth
           // In a more complex app, we'd do a timestamp-based merge
           setIntegratedInsightsState(dbInsights);
-          
+
           // Update cache
           StorageManager.set(STORAGE_KEYS.INTEGRATED_INSIGHTS, dbInsights);
-          
+
           // Migration check: If local has insights NOT in DB, upload them
           const dbIds = new Set(dbInsights.map(i => i.id));
           const unsynced = localInsights.filter(i => !dbIds.has(i.id));
-          
+
           if (unsynced.length > 0) {
             console.log('[InsightsProvider] Migrating unsynced local insights to DB:', unsynced.length);
             await insightDatabaseService.saveInsights(userId, unsynced);
@@ -111,8 +113,31 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
     await loadInsights();
   }, [loadInsights]);
 
+  const markInsightAsAddressed = useCallback((insightId: string, toolType: string, sessionId: string) => {
+    setIntegratedInsights(prev => prev.map(insight =>
+      insight.id === insightId
+        ? { ...insight, isAddressed: true, addressedAt: new Date().toISOString(), addressedBy: { type: 'tool', id: sessionId, toolType } }
+        : insight
+    ));
+  }, [setIntegratedInsights]);
+
+  const markInsightAsAddressedByPractice = useCallback((insightId: string, practiceId: string, practiceName: string) => {
+    setIntegratedInsights(prev => prev.map(insight =>
+      insight.id === insightId
+        ? { ...insight, isAddressed: true, addressedAt: new Date().toISOString(), addressedBy: { type: 'practice', id: practiceId, name: practiceName } }
+        : insight
+    ));
+  }, [setIntegratedInsights]);
+
   return (
-    <InsightsContext.Provider value={{ integratedInsights, setIntegratedInsights, isLoading, syncWithDatabase }}>
+    <InsightsContext.Provider value={{
+      integratedInsights,
+      setIntegratedInsights,
+      isLoading,
+      syncWithDatabase,
+      markInsightAsAddressed,
+      markInsightAsAddressedByPractice
+    }}>
       {children}
     </InsightsContext.Provider>
   );

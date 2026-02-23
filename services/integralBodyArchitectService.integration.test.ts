@@ -51,8 +51,10 @@ describe('Plan Synthesis Integration Tests', () => {
 
       const hasInjuryConflict = dayPlan.workout?.exercises.some(ex =>
         constraints.injuryRestrictions?.some(inj =>
-          inj.restrictions.some(r => 
-            ex.name.toLowerCase().includes(r.toLowerCase().split(' ')[0])
+          inj.restrictions.some(r =>
+            r.toLowerCase().split(' ').some(word =>
+              word.length > 3 && ex.name.toLowerCase().includes(word)
+            )
           )
         )
       );

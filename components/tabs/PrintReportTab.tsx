@@ -1,8 +1,11 @@
 import React, { useState, useRef } from 'react';
-import { 
+import {
   Zap, Loader, Copy, Download,
-  Sparkles, Brain, ArrowRight, Check, X, Shield, Cpu, Terminal
+  ArrowRight, Check, X, Shield, Cpu, Terminal
 } from 'lucide-react';
+import ApophaticFrameIcon from '../visualizations/SacredGeometryIcons/ApophaticFrameIcon';
+import { NoosphereNodeIcon } from '../visualizations/SacredGeometryIcons';
+import StyledIconBox from '../shared/StyledIconBox';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { redactAndSummarizeData } from '../../services/printReportService';
 import { callDeepseekReport } from '../../services/openRouterService';
@@ -180,8 +183,10 @@ export default function PrintReportTab() {
                 <div className="hidden lg:block lg:col-span-5 relative">
                   <div className="aspect-square rounded-full border border-white/10 flex items-center justify-center p-8 relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 animate-pulse" />
-                    <Brain className="w-32 h-32 text-slate-100 opacity-20" />
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    <StyledIconBox variant="large" className="p-3 relative z-10">
+                      <ApophaticFrameIcon className="text-slate-100" size={140} />
+                    </StyledIconBox>
+                    <div className="absolute inset-0 flex items-center justify-center z-0">
                       <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent animate-[scan_3s_ease-in-out_infinite]" />
                     </div>
                   </div>
@@ -258,7 +263,7 @@ export default function PrintReportTab() {
                   <div className="lg:col-span-1 space-y-6">
                     <div className="p-4 rounded-xl border border-white/5 bg-white/[0.02] space-y-4">
                       <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                        <Sparkles className="w-3 h-3" /> Key Indicators
+                        <NoosphereNodeIcon className="w-3 h-3" /> Key Indicators
                       </h4>
                       <div className="space-y-3">
                         <div className="space-y-1">
