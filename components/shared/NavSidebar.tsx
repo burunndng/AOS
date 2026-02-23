@@ -1,7 +1,7 @@
 
 import React from 'react';
 // FIX: Correct import path for types.
-import { ActiveTab, NavItem } from '../../types.ts';
+import { ActiveTab } from '../../types.ts';
 import {
     Download,
     Upload,
@@ -9,8 +9,12 @@ import {
     Menu,
     X,
     User,
+    Shield,
+    Scale,
 } from 'lucide-react';
 import UserProfileMenu from './UserProfileMenu';
+import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
+import TermsOfServiceModal from '../legal/TermsOfServiceModal';
 import {
     VesicaPiscisIcon,
     LabyrinthIcon,
@@ -162,43 +166,43 @@ const getGroupSeparatorClass = (groupName: string): string => {
     return 'bg-gradient-to-r from-purple-500/30 via-purple-400/20 to-transparent';
 };
 
-const NavButton = ({ item, isActive, onClick }: { item: NavItem, isActive: boolean, onClick: () => void }) => {
+const NavButton = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
     const colors = getModuleColors(item.id);
     return (
-    <button
-        onClick={onClick}
-        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${isActive
-            ? `bg-gradient-to-r ${colors.bg} ${colors.text} font-semibold border ${colors.border} shadow-lg`
-            : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
-            }`}
-        style={isActive ? {
-            boxShadow: colors.shadow,
-            backdropFilter: 'blur(16px)'
-        } : {
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.03)',
-            backdropFilter: 'blur(8px)'
-        }}
-    >
-        <item.icon size={18} className="group-hover:scale-110 transition-transform duration-500 ease-out" />
-        <span className="font-sans">{item.label}</span>
-        {/* Shimmer effect on hover */}
-        {!isActive && (
-            <div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-15 translate-x-[-100%] group-hover:translate-x-[100%] transition-all duration-1000 ease-out"
-                style={{ backgroundSize: '200% 100%' }}
-            />
-        )}
-        {/* Glow effect when active */}
-        {isActive && (
-            <div
-                className="absolute inset-0 rounded-lg opacity-50 animate-glow-pulse"
-                style={{
-                    background: `radial-gradient(circle at center, ${colors.glow} 0%, transparent 70%)`,
-                    pointerEvents: 'none'
-                }}
-            />
-        )}
-    </button>
+        <button
+            onClick={onClick}
+            className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-500 group relative overflow-hidden touch-target ${isActive
+                ? `bg-gradient-to-r ${colors.bg} ${colors.text} font-semibold border ${colors.border} shadow-lg`
+                : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50 hover:border hover:border-purple-500/25 hover:shadow-md'
+                }`}
+            style={isActive ? {
+                boxShadow: colors.shadow,
+                backdropFilter: 'blur(16px)'
+            } : {
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.03)',
+                backdropFilter: 'blur(8px)'
+            }}
+        >
+            <item.icon size={18} className="group-hover:scale-110 transition-transform duration-500 ease-out" />
+            <span className="font-sans">{item.label}</span>
+            {/* Shimmer effect on hover */}
+            {!isActive && (
+                <div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-15 translate-x-[-100%] group-hover:translate-x-[100%] transition-all duration-1000 ease-out"
+                    style={{ backgroundSize: '200% 100%' }}
+                />
+            )}
+            {/* Glow effect when active */}
+            {isActive && (
+                <div
+                    className="absolute inset-0 rounded-lg opacity-50 animate-glow-pulse"
+                    style={{
+                        background: `radial-gradient(circle at center, ${colors.glow} 0%, transparent 70%)`,
+                        pointerEvents: 'none'
+                    }}
+                />
+            )}
+        </button>
     );
 };
 
@@ -214,6 +218,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
     const [internalMenuOpen, setInternalMenuOpen] = React.useState(false);
     const isMobileMenuOpen = isOpen !== undefined ? isOpen : internalMenuOpen;
     const setIsMobileMenuOpen = onToggle || setInternalMenuOpen;
+
+    const [isPrivacyOpen, setIsPrivacyOpen] = React.useState(false);
+    const [isTermsOpen, setIsTermsOpen] = React.useState(false);
 
     const handleSparkClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -407,6 +414,15 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                             {/* Auth Profile Menu */}
                             <UserProfileMenu />
+
+                            <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
+                                <button onClick={() => setIsTermsOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
+                                    <Scale size={12} /> Terms
+                                </button>
+                                <button onClick={() => setIsPrivacyOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
+                                    <Shield size={12} /> Privacy
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </aside>
@@ -533,7 +549,19 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                     {/* Auth Profile Menu */}
                     <UserProfileMenu />
+
+                    <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
+                        <button onClick={() => setIsTermsOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
+                            <Scale size={12} /> Terms
+                        </button>
+                        <button onClick={() => setIsPrivacyOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
+                            <Shield size={12} /> Privacy
+                        </button>
+                    </div>
                 </div>
+
+                <PrivacyPolicyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
+                <TermsOfServiceModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
             </div>
         </aside>
     );
