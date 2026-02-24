@@ -438,7 +438,7 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
           setCurrentPractice(updatedPractice);
           setGeneratedPractices(prev => prev.map(p => p.id === updatedPractice.id ? updatedPractice : p));
         } catch (genErr) {
-          setError('Failed to generate audio for this practice. Make sure VITE_GEMINI_API_KEY is set.');
+          setError('Failed to generate audio for this practice. Please try again.');
           console.error('Audio generation error:', genErr);
           setIsLoading(false);
           return;
