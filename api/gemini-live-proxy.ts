@@ -55,7 +55,9 @@ const RequestSchema = z.object({
 
 function setCorsHeaders(res: VercelResponse, origin?: string): void {
     const allowedOrigin = 'https://auraos.space';
-    res.setHeader('Access-Control-Allow-Origin', origin === allowedOrigin ? allowedOrigin : allowedOrigin);
+    const isDev = process.env.NODE_ENV === 'development' && origin?.includes('localhost');
+    const responseOrigin = (origin === allowedOrigin || isDev) ? origin! : allowedOrigin;
+    res.setHeader('Access-Control-Allow-Origin', responseOrigin);
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
@@ -73,7 +75,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // Rate Limiting
-    const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress) || 'unknown';
     if (!checkRateLimit(ip)) {
         console.warn(`[gemini-live-proxy] Rate limit exceeded for IP: ${ip}`);
         return res.status(429).json({ error: 'Too Many Requests', details: 'Rate limit exceeded. Try again later.' });

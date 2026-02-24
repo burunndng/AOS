@@ -33,20 +33,21 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
   return (
     <div className="space-y-6 sm:space-y-8 pb-64">
       <header>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">AQAL Report</h1>
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-100 tracking-tighter">AQAL Report</h1>
         <p className="text-sm sm:text-base text-slate-400 mt-2">Get a holistic, AI-powered analysis of your practice across all four quadrants of your being.</p>
       </header>
 
-      <section className="bg-slate-800/50 border border-slate-700/80 rounded-lg p-6 text-center">
-        <Target size={32} className="mx-auto text-accent mb-4" />
-        <h2 className="text-3xl font-bold tracking-tight text-slate-100">Generate Your Integral Analysis</h2>
-        <p className="text-slate-400 my-3 max-w-2xl mx-auto">Aura will review your current practice stack, completion data, and notes to provide insights on your development in the "I", "We", "It", and "Its" quadrants.</p>
+      <section className="card-glass bg-stone-950/80 border border-accent/30 rounded-2xl p-8 relative overflow-hidden text-center max-w-4xl mx-auto">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <Target size={48} className="mx-auto text-accent mb-6 opacity-80" />
+        <h2 className="text-3xl font-serif text-slate-100 mb-4 tracking-wide">Generate Your Integral Analysis</h2>
+        <p className="text-slate-300 mb-10 max-w-lg mx-auto leading-relaxed font-light">Aura will review your current practice stack, completion data, and notes to provide insights on your development in the "I", "We", "It", and "Its" quadrants.</p>
 
         {/* NEW: Safe CSS-based AQAL Quadrants Visualization */}
         <div className="grid grid-cols-2 gap-2 max-w-2xl mx-auto my-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
-          <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-blue-900/30 transition-colors">
-            <span className="text-2xl font-bold text-blue-400">I</span>
-            <span className="text-xs text-blue-300 uppercase tracking-wider mt-1">Interior Individual</span>
+          <div className="bg-teal-900/20 border border-teal-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-teal-900/30 transition-colors">
+            <span className="text-2xl font-bold text-teal-400">I</span>
+            <span className="text-xs text-teal-300 uppercase tracking-wider mt-1">Interior Individual</span>
             <span className="text-[10px] text-slate-400 mt-2">Intentionality • Psychology</span>
           </div>
           <div className="bg-green-900/20 border border-green-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-green-900/30 transition-colors">
@@ -106,7 +107,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className={`bg-slate-800/50 border ${report.quadrantScores && report.quadrantScores.I <= 2 ? 'border-orange-500/50' : 'border-slate-800'} rounded-lg p-5 card-luminous-hover`}>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xl font-bold text-blue-300">I (Subjective)</h3>
+                  <h3 className="text-xl font-bold text-teal-300">I (Subjective)</h3>
                   {report.quadrantScores && (
                     <span className={`text-xs ${report.quadrantScores.I <= 2 ? 'text-orange-400 font-semibold' : 'text-slate-400'}`}>
                       {report.quadrantScores.I}/10 {report.quadrantScores.I <= 2 && '⚠️'}
@@ -116,7 +117,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
                 <p className="text-xs text-slate-500 italic mb-2">Interior-Individual: thoughts, feelings, consciousness</p>
                 {report.quadrantScores && (
                   <div className="w-full bg-slate-700 rounded-full h-1.5 mb-3">
-                    <div className="bg-blue-400 h-1.5 rounded-full" style={{ width: `${report.quadrantScores.I * 10}%` }}></div>
+                    <div className="bg-teal-400 h-1.5 rounded-full" style={{ width: `${report.quadrantScores.I * 10}%` }}></div>
                   </div>
                 )}
                 <p className="text-slate-300 text-sm leading-relaxed">{report.quadrantInsights.I}</p>

@@ -12,7 +12,7 @@ export function useWizardHandlers(
   setIntegratedInsights: any,
   history: any,
   setters: any,
-  integratedInsights: any = []
+  integratedInsights: coreTypes.IntegratedInsight[] = []
 ) {
   const { psychedelicJourneyHistory = [] } = history;
 
