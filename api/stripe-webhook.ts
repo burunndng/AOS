@@ -24,8 +24,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // Dormant implementation: just log and return 200
         console.log('[Stripe Webhook] Received payload in dormant mode');
         return res.status(200).json({ received: true, status: 'dormant' });
-    } catch (err: any) {
-        console.error('[Stripe Webhook] Error:', err.message);
-        return res.status(400).send(`Webhook Error: ${err.message}`);
+    } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+        console.error('[Stripe Webhook] Error:', errorMessage);
+        return res.status(400).send(`Webhook Error: ${errorMessage}`);
     }
 }
