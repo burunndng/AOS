@@ -1,9 +1,0 @@
-{"t":0,"agent":"system","event":"keyword_detected","keyword":"ultrawork"}
-{"t":0,"agent":"system","event":"mode_change","mode_from":"none","mode_to":"ultrawork"}
-{"t":0,"agent":"a487f5e","agent_type":"unknown","event":"agent_stop","success":true}
-{"t":0,"agent":"ab1c6e2","agent_type":"unknown","event":"agent_stop","success":true}
-{"t":0,"agent":"a280201","agent_type":"unknown","event":"agent_stop","success":true}
-{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:cancel"}
-{"t":0,"agent":"a0374c2","agent_type":"unknown","event":"agent_stop","success":true}
-{"t":0,"agent":"af5a32a","agent_type":"unknown","event":"agent_stop","success":true}
-{"t":0,"agent":"a89d068","agent_type":"unknown","event":"agent_stop","success":true}

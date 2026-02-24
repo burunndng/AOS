@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { WizardFrame } from '../shared/WizardFrame';
 import SafetyBanner from '../shared/SafetyBanner';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import {
   reflectAndRefineIntention,
