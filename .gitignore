@@ -32,5 +32,4 @@ dev-dist
 .claude/plugins/cache/temp_git_1767696634352_tota4j
 
 # oh-my-claudecode session/state files
-.omc/sessions/
-.omc/state/
+.omc/
