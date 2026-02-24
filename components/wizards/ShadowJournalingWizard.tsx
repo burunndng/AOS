@@ -10,6 +10,7 @@ import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { WizardFrame } from '../shared/WizardFrame';
 import type {
   ShadowSessionResult,
