@@ -9,13 +9,30 @@ import { executeWithFallback } from '../../utils/modelFallback';
 import { PRIMARY_MODELS, FALLBACK_MODELS } from '../../config/modelConfig';
 
 const PROXY_URL = '/api/openrouter-proxy';
+const AI_TIMEOUT_MS = 15_000;
+
+/** fetch with 15s timeout — prevents hung AI requests */
+async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('AI request timed out after 15s');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Helper function to call proxy for fallback model
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -50,7 +67,7 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
  */
 export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -126,7 +143,7 @@ export async function callGPTOssNitroJson<T>(
  */
 export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -161,7 +178,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
  */
 export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -196,7 +213,7 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
  */
 export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

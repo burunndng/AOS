@@ -20,6 +20,7 @@ import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { z } from 'zod';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 
 interface MemoryReconsolidationWizardProps {
   onClose: () => void;

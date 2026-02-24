@@ -428,6 +428,12 @@
       "type": "directory"
     },
     {
+      "path": "services/ai/aiCore.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771968849308,
+      "type": "file"
+    },
+    {
       "path": "services/geminiLiveService.ts",
       "accessCount": 4,
       "lastAccessed": 1771865784555,
@@ -473,6 +479,18 @@
       "path": "services/intelligenceCacheService.ts",
       "accessCount": 2,
       "lastAccessed": 1771865823673,
+      "type": "file"
+    },
+    {
+      "path": "index.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771968566926,
+      "type": "file"
+    },
+    {
+      "path": "vite-env.d.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771968581274,
       "type": "file"
     },
     {
@@ -575,6 +593,30 @@
       "path": "services/__tests__/insightDatabaseService.test.ts",
       "accessCount": 1,
       "lastAccessed": 1771865856551,
+      "type": "file"
+    },
+    {
+      "path": "public/legal/terms.md",
+      "accessCount": 1,
+      "lastAccessed": 1771968536724,
+      "type": "file"
+    },
+    {
+      "path": "public/legal/privacy.md",
+      "accessCount": 1,
+      "lastAccessed": 1771968545110,
+      "type": "file"
+    },
+    {
+      "path": "components/shared/DisclaimerBanner.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1771968547593,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 1,
+      "lastAccessed": 1771968570791,
       "type": "file"
     }
   ],

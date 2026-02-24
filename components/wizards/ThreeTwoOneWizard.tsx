@@ -13,6 +13,7 @@ import {
 import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { WizardFrame } from '../shared/WizardFrame';
 import { WizardLoadingOverlay } from '../shared/WizardLoadingOverlay';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
