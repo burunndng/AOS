@@ -307,7 +307,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
       const base64 = arrayBufferToBase64(audioBuffer);
       setAudioBase64(base64);
     } catch(e) {
-      setError(e instanceof Error ? e.message : "Failed to generate audio. Make sure VITE_GEMINI_API_KEY is set.");
+      setError(e instanceof Error ? e.message : "Failed to generate audio. Please try again.");
       console.error('[SomaticGenerator] Audio generation error:', e);
     } finally {
       setIsLoading(false);
