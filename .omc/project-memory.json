@@ -422,10 +422,22 @@
   },
   "hotPaths": [
     {
+      "path": "",
+      "accessCount": 8,
+      "lastAccessed": 1771949182786,
+      "type": "directory"
+    },
+    {
       "path": "services/predictiveGuidanceEngine.ts",
       "accessCount": 5,
       "lastAccessed": 1771865853002,
       "type": "directory"
+    },
+    {
+      "path": "hooks/useSubscription.ts",
+      "accessCount": 5,
+      "lastAccessed": 1771949289740,
+      "type": "file"
     },
     {
       "path": "services/geminiLiveService.ts",
@@ -440,6 +452,12 @@
       "type": "file"
     },
     {
+      "path": "api/gemini-live-proxy.ts",
+      "accessCount": 4,
+      "lastAccessed": 1771948681645,
+      "type": "file"
+    },
+    {
       "path": "services/__tests__/predictiveGuidanceEngine.test.ts",
       "accessCount": 3,
       "lastAccessed": 1771865802444,
@@ -449,6 +467,12 @@
       "path": "services/__tests__/intelligenceHub.test.ts",
       "accessCount": 3,
       "lastAccessed": 1771865853963,
+      "type": "file"
+    },
+    {
+      "path": "supabase/migrations/20260224_rls_missing_tables.sql",
+      "accessCount": 3,
+      "lastAccessed": 1771948675427,
       "type": "file"
     },
     {
@@ -473,6 +497,54 @@
       "path": "services/intelligenceCacheService.ts",
       "accessCount": 2,
       "lastAccessed": 1771865823673,
+      "type": "file"
+    },
+    {
+      "path": "hooks/wizards/useWizardHandlers.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771948682920,
+      "type": "file"
+    },
+    {
+      "path": "App.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771948934440,
+      "type": "directory"
+    },
+    {
+      "path": "components/shared/NavSidebar.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771948941398,
+      "type": "directory"
+    },
+    {
+      "path": "vite.config.ts",
+      "accessCount": 2,
+      "lastAccessed": 1771948943445,
+      "type": "directory"
+    },
+    {
+      "path": "components/shared/PremiumFeatureGate.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771949144927,
+      "type": "directory"
+    },
+    {
+      "path": "components/shared/PremiumPaywallModal.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771949145460,
+      "type": "directory"
+    },
+    {
+      "path": "components/tabs/InsightsHubTab.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1771949154895,
+      "type": "file"
+    },
+    {
+      "path": "STATUS.md",
+      "accessCount": 2,
+      "lastAccessed": 1771949697082,
       "type": "file"
     },
     {
@@ -536,12 +608,6 @@
       "type": "directory"
     },
     {
-      "path": "api/gemini-live-proxy.ts",
-      "accessCount": 1,
-      "lastAccessed": 1771865768400,
-      "type": "file"
-    },
-    {
       "path": "services/__tests__/memoryReconsolidationService.test.ts",
       "accessCount": 1,
       "lastAccessed": 1771865784081,
@@ -560,12 +626,6 @@
       "type": "file"
     },
     {
-      "path": "supabase/migrations/20260224_rls_missing_tables.sql",
-      "accessCount": 1,
-      "lastAccessed": 1771865815052,
-      "type": "file"
-    },
-    {
       "path": "types.ts",
       "accessCount": 1,
       "lastAccessed": 1771865825436,
@@ -575,6 +635,24 @@
       "path": "services/__tests__/insightDatabaseService.test.ts",
       "accessCount": 1,
       "lastAccessed": 1771865856551,
+      "type": "file"
+    },
+    {
+      "path": "api/stripe-webhook.ts",
+      "accessCount": 1,
+      "lastAccessed": 1771948822988,
+      "type": "directory"
+    },
+    {
+      "path": "docs/plans/23Feb-implementation_plan.md",
+      "accessCount": 1,
+      "lastAccessed": 1771948918933,
+      "type": "file"
+    },
+    {
+      "path": "supabase/migrations/20260224_freemium_tables.sql",
+      "accessCount": 1,
+      "lastAccessed": 1771949278144,
       "type": "file"
     }
   ],

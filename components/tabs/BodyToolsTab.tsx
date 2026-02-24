@@ -86,7 +86,7 @@ export default function BodyToolsTab({
   const [expandedWorkout, setExpandedWorkout] = useState<string | null>(null);
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-[100dvh]">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <OrganicWavePattern />
@@ -252,7 +252,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-{React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-emerald-400' })}
+              {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-emerald-400' })}
               Download as TXT
             </button>
             <button
@@ -263,7 +263,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-{React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-emerald-400' })}
+              {React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-emerald-400' })}
               Download as PDF
             </button>
           </div>
@@ -359,7 +359,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-{React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-teal-400' })}
+              {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-teal-400' })}
               Download as TXT
             </button>
             <button
@@ -370,7 +370,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-{React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-teal-400' })}
+              {React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-teal-400' })}
               Download as PDF
             </button>
           </div>
@@ -394,11 +394,10 @@ function WorkoutReportCard({
                 <div key={idx} className="bg-slate-900/50 border border-teal-500/20 rounded p-3">
                   <div className="flex items-center gap-2 mb-2">
                     <h6 className="font-medium text-slate-100">{workout.name}</h6>
-                    <span className={`text-xs px-2 py-0.5 rounded border ${
-                      workout.intensity === 'light' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-                      workout.intensity === 'moderate' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
-                      'bg-red-500/20 text-red-300 border-red-500/30'
-                    }`}>
+                    <span className={`text-xs px-2 py-0.5 rounded border ${workout.intensity === 'light' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
+                        workout.intensity === 'moderate' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
+                          'bg-red-500/20 text-red-300 border-red-500/30'
+                      }`}>
                       {workout.intensity}
                     </span>
                   </div>

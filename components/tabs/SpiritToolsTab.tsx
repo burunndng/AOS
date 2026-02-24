@@ -47,7 +47,7 @@ const RadialRingsPattern = () => (
 
 export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: SpiritToolsTabProps) {
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-[100dvh]">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <RadialRingsPattern />
@@ -481,13 +481,13 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('states-training')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('InquiryVortex') || getIconComponent('ApophaticFrame') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('InquiryVortex') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
               title="Contemplative Inquiry"
               description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
               onStart={() => setActiveWizard('contemplative-inquiry')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('AstralCompass') || getIconComponent('CelestialRose') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AstralCompass') || getIconComponent('RosaCrucis') || 'div', { size: 28, className: 'text-amber-400' })}
               title="Ultimate Concern"
               description="Clarify what you're ultimately committed to and willing to sacrifice for."
               onStart={() => setActiveWizard('ultimate-concern')}

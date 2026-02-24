@@ -45,7 +45,7 @@ export default function PrintReportTab() {
       const exportedData = StorageManager.exportAll();
       const redactedSummary = redactAndSummarizeData(exportedData);
       const report = await callDeepseekReport(redactedSummary);
-      
+
       const wordCount = report.split(/\s+/).length;
       setState(prev => ({
         ...prev,
@@ -59,7 +59,7 @@ export default function PrintReportTab() {
           minute: '2-digit'
         })
       }));
-      
+
       setReportText(report);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to generate report';
@@ -93,20 +93,20 @@ export default function PrintReportTab() {
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="relative h-screen w-full overflow-hidden bg-black text-slate-200 selection:bg-purple-500/30"
+      className="relative h-[100dvh] w-full overflow-hidden bg-black text-slate-200 selection:bg-purple-500/30"
     >
       {/* Dynamic Background System */}
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(17,24,39,1)_0%,rgba(0,0,0,1)_100%)]" />
-        
+
         {/* Animated Scanline Overlay */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
-        
+
         {/* Glow Orbs */}
         <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-teal-600/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       <div className="relative z-10 h-full flex flex-col">
@@ -124,10 +124,10 @@ export default function PrintReportTab() {
                 <p className="text-xs text-slate-500 font-mono tracking-widest uppercase">AOS // REPORT_MODULE_01</p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-sm">
-                <Shield className="w-3.5 h-3.5 text-blue-400" />
+                <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="text-[10px] font-medium text-slate-300 uppercase tracking-tighter">E2E Privacy Encrypted</span>
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function PrintReportTab() {
 
         <main className="flex-1 overflow-y-auto custom-scrollbar px-8 py-12">
           <div className="max-w-5xl mx-auto space-y-12">
-            
+
             {state.status === 'idle' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Intro Section */}
@@ -216,7 +216,7 @@ export default function PrintReportTab() {
                     <span className="text-xl font-black text-purple-400 font-mono">{Math.floor(state.progress)}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
-                    <div 
+                    <div
                       className="h-full bg-gradient-to-r from-purple-600 via-blue-500 to-emerald-400 rounded-full transition-all duration-500 ease-out shadow-[0_0_20px_rgba(168,85,247,0.4)]"
                       style={{ width: `${state.progress}%` }}
                     />
@@ -275,7 +275,7 @@ export default function PrintReportTab() {
                         <div className="space-y-1">
                           <p className="text-[10px] text-slate-500 uppercase">Privacy Score</p>
                           <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                            <div className="h-full bg-blue-500 w-[100%]" />
+                            <div className="h-full bg-emerald-500 w-[100%]" />
                           </div>
                         </div>
                       </div>
@@ -283,13 +283,13 @@ export default function PrintReportTab() {
                   </div>
 
                   <div className="lg:col-span-3 p-10 rounded-2xl border border-white/5 bg-white/[0.01] backdrop-blur-xl relative overflow-hidden group">
-                    
+
                     <div className="relative prose prose-invert max-w-none prose-p:text-slate-300 prose-p:leading-relaxed prose-headings:text-white prose-li:text-slate-300">
                       {reportText.split('\n').map((line, idx) => {
                         if (line.startsWith('## ')) {
                           return <h2 key={idx} className="text-xl font-bold mb-4 mt-8 first:mt-0 text-purple-400 font-mono tracking-tight underline decoration-purple-500/30 underline-offset-8">{line.replace('## ', '')}</h2>;
                         } else if (line.startsWith('### ')) {
-                          return <h3 key={idx} className="text-lg font-bold mb-3 mt-6 text-blue-400">{line.replace('### ', '')}</h3>;
+                          return <h3 key={idx} className="text-lg font-bold mb-3 mt-6 text-teal-400">{line.replace('### ', '')}</h3>;
                         } else if (line.startsWith('- ')) {
                           return <li key={idx} className="mb-2 list-none flex gap-2"><span className="text-purple-500">▹</span>{line.replace('- ', '')}</li>;
                         } else if (line.trim()) {

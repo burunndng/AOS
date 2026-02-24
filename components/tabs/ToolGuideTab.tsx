@@ -42,7 +42,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
   };
 
   return (
-    <div className="relative min-h-screen bg-stone-950 overflow-hidden pb-28 lg:pb-20">
+    <div className="relative min-h-[100dvh] bg-stone-950 overflow-hidden pb-28 lg:pb-20">
       {/* Background Gradients */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
@@ -133,11 +133,10 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
                       transition={{ delay: idx * 0.05 }}
                       onClick={() => handleToolSelect(tool)}
                       whileHover={{ x: 4 }}
-                      className={`text-left p-4 rounded-lg border bg-slate-800/30 hover:bg-slate-800/60 transition-all group ${
-                        tool.id === 'axis'
+                      className={`text-left p-4 rounded-lg border bg-slate-800/30 hover:bg-slate-800/60 transition-all group ${tool.id === 'axis'
                           ? 'border-red-700/40 shadow-[0_0_20px_rgba(108,36,36,0.4)]'
                           : 'border-slate-700/50 hover:border-slate-600'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-start gap-3">
                         <div className="text-slate-300 group-hover:text-slate-300 transition-colors flex-shrink-0 mt-1">
