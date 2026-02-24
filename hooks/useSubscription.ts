@@ -125,7 +125,7 @@ export function useSubscription() {
         return usage.llm_calls_used < tier.max_llm_calls_per_month;
     };
 
-    const getRemaningGuidanceRequests = () => {
+    const getRemainingGuidanceRequests = () => {
         if (!tier || !usage) return 3; // Default free fallback
         if (tier.id === 'premium') return 999;
         return Math.max(0, 3 - usage.guidance_requests_used);
@@ -138,7 +138,7 @@ export function useSubscription() {
         isLoading,
         isPremiumActive,
         canMakeLLMCall,
-        getRemaningGuidanceRequests,
+        getRemainingGuidanceRequests,
         refreshUsage
     };
 }
