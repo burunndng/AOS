@@ -1,19 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-black">
+<html lang="en" class="h-full bg-black dark">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description"
-    content="An integral life practice platform for personal development and consciousness exploration" />
-  <meta name="theme-color" content="#8b5cf6" />
+    content="AI-guided Integral Life Practice: Body, Mind, Spirit, Shadow development through guided wizards, assessments, and coaching." />
+  <meta property="og:title" content="Aura OS — Integral Life Practice">
+  <meta property="og:description" content="36+ AI-guided practice tools for Body, Mind, Spirit & Shadow development">
+  <meta property="og:image" content="https://auraos.space/og-image.png">
+  <meta property="og:url" content="https://auraos.space">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0c0a09" />
 
   <!-- PWA Support for iOS -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Aura ILP" />
+  <meta name="apple-mobile-web-app-title" content="Aura OS" />
+  <!-- We'll keep the pwa icons as is for now until requested to swap -->
   <link rel="icon" type="image/svg+xml" href="/pwa-64x64.svg" />
   <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
 
@@ -24,6 +30,7 @@
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preload" href="/fonts/CormorantGaramond-Regular.ttf" as="font" crossorigin>
 
   <!-- PWA Styles for Mobile -->
   <style>
@@ -39,6 +46,7 @@
       height: 100%;
       overflow: hidden;
       -webkit-overflow-scrolling: touch;
+      position: relative;
     }
 
     html {
@@ -67,9 +75,28 @@
         padding-top: max(1rem, env(safe-area-inset-top));
       }
     }
+
+    /* Minimal loading spinner */
+    .initial-loader {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
   </style>
 
-  <title>Aura ILP</title>
+  <title>Aura OS — Integral Life Practice</title>
   <!-- Distinctive Typography: Mystical Editorial -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +123,9 @@
 </head>
 
 <body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
-  <div id="root" class="h-full"></div>
+  <div id="root" class="h-full">
+    <div class="initial-loader"></div>
+  </div>
   <script type="module" src="/index.tsx"></script>
 </body>
 

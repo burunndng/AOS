@@ -11,19 +11,19 @@ import { getTabTheme, getLayoutClasses, type TabLayoutPreset } from './tabTheme'
 export interface TabShellProps {
   /** Tab identifier (must match TAB_THEMES key) */
   tab: string;
-  
+
   /** Main content to render */
   children: ReactNode;
-  
+
   /** Optional subtitle below main title */
   subtitle?: string;
-  
+
   /** Optional content to render in the header's right side */
   rightSlot?: ReactNode;
-  
+
   /** Override default layout preset */
   layoutOverride?: TabLayoutPreset;
-  
+
   /** Additional className for the main content wrapper */
   contentClassName?: string;
 }
@@ -37,21 +37,21 @@ export const TabShell: React.FC<TabShellProps> = ({
   contentClassName = '',
 }) => {
   const theme = getTabTheme(tab);
-  
+
   // Fallback if theme not found - render children without shell
   if (!theme) {
     console.warn(`[TabShell] No theme found for tab: ${tab}`);
     return <>{children}</>;
   }
-  
+
   const Icon = theme.icon;
   const layoutClasses = getLayoutClasses(layoutOverride || theme.preset);
-  
+
   return (
-    <div className="min-h-screen w-full relative">
+    <div className="min-h-[100dvh] w-full relative">
       {/* Page Background */}
       <div className={`fixed inset-0 ${theme.pageBg} -z-10`} />
-      
+
       {/* Optional Texture */}
       {theme.texture && (
         <div
@@ -59,7 +59,7 @@ export const TabShell: React.FC<TabShellProps> = ({
           style={{ background: theme.texture }}
         />
       )}
-      
+
       {/* Optional Glow for sacred/special tabs */}
       {theme.glow && (
         <div
@@ -67,7 +67,7 @@ export const TabShell: React.FC<TabShellProps> = ({
           style={{ boxShadow: `inset ${theme.glow}` }}
         />
       )}
-      
+
       {/* Main Content Container */}
       <div className={`relative z-0 ${layoutClasses}`}>
         {/* Header Section */}
@@ -86,7 +86,7 @@ export const TabShell: React.FC<TabShellProps> = ({
               >
                 <Icon className={`w-5 h-5 sm:w-6 sm:h-6 text-${theme.accent}`} />
               </div>
-              
+
               {/* Title + Subtitle */}
               <div className="min-w-0 flex-1">
                 <h1 className={`text-2xl sm:text-3xl font-bold text-${theme.accent} truncate`}>
@@ -99,7 +99,7 @@ export const TabShell: React.FC<TabShellProps> = ({
                 )}
               </div>
             </div>
-            
+
             {/* Right: Optional slot for actions/controls */}
             {rightSlot && (
               <div className="flex-shrink-0 ml-4">
@@ -108,7 +108,7 @@ export const TabShell: React.FC<TabShellProps> = ({
             )}
           </div>
         </header>
-        
+
         {/* Main Content */}
         <main className={`pb-12 sm:pb-16 ${contentClassName}`}>
           {children}

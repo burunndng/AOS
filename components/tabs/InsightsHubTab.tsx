@@ -52,12 +52,15 @@ const insightItems = [
 export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
     return (
         <div className="max-w-4xl mx-auto pb-28 lg:pb-32">
-            <div className="text-center mb-10">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-100 mb-3">
-                    Insights
+            <div className="text-center mb-10 pb-6 border-b border-white/5">
+                <div className="w-20 h-20 mx-auto rounded-full bg-stone-900/50 border border-purple-500/20 flex flex-col items-center justify-center mb-6 text-purple-400">
+                    <QuaternityIcon size={32} />
+                </div>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-serif text-slate-100 mb-4">
+                    The Intelligence Hub
                 </h1>
-                <p className="text-slate-300 text-lg">
-                    Analyze your progress and discover patterns
+                <p className="text-slate-300 text-lg max-w-xl mx-auto font-light leading-relaxed">
+                    Complete your first practice to generate cross-practice intelligence. As you engage with the various tools, this hub will automatically analyze your patterns.
                 </p>
             </div>
 
