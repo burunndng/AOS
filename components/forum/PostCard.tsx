@@ -130,6 +130,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
             rows={4}
+            maxLength={10000}
             className="
               w-full px-4 py-3 rounded-lg
               bg-stone-950/50 border border-stone-700
