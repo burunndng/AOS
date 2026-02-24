@@ -1,8 +1,0 @@
-{
-  "active": true,
-  "started_at": "2026-02-16T15:18:57.748Z",
-  "original_prompt": "in ecomode (i.e., waste minimum tokens, we're about to hit limit). Vercel build fails: \ntransforming...\n✓ 3293 modules transformed.\n✗ Build failed in 7.80s\nerror during build:\n[vite-plugin-pwa:build] There was an error during the build:\n  components/shared/AnimatedMerkabaCoach.tsx (5:9): \"generateCoachResponse\" is not exported by \"services/coachChatService.ts\", imported by \"components/shared/AnimatedMerkabaCoach.tsx\".\nAdditionally, handling the error in the 'buildEnd' hook caused the following error:\n  components/shared/AnimatedMerkabaCoach.tsx (5:9): \"generateCoachResponse\" is not exported by \"services/coachChatService.ts\", imported by \"components/shared/AnimatedMerkabaCoach.tsx\".\nfile: /vercel/path0/components/shared/AnimatedMerkabaCoach.tsx:5:9\n",
-  "session_id": "e33d36b1-1ca8-4616-8dc9-3cf12513dbc5",
-  "reinforcement_count": 5,
-  "last_checked_at": "2026-02-16T15:24:58.819Z"
-}

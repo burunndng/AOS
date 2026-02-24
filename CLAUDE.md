@@ -73,6 +73,7 @@ All browser-exposed vars need `VITE_` prefix. Set in `.env` locally, Vercel dash
 | `VITE_BOT_USER_ID` | No | AI Coach forum bot UUID |
 | `VITE_OPENAI_API_KEY` | No | RAG embeddings only |
 | `VITE_SUPABASE_S3_*` | No | RAG document upload |
+| `VITE_SENTRY_DSN` | No | Sentry error tracking (production only) |
 
 ## Project Structure
 

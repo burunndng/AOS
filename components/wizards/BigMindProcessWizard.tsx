@@ -5,6 +5,7 @@ import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, cre
 import * as ragService from '../../services/ragService.ts';
 import { motion, AnimatePresence } from 'framer-motion';
 import { typography, effects, theme, buttonSystem } from '../../theme.ts';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 
 interface BigMindProcessWizardProps {
   onClose: (draft?: Partial<BigMindSession>) => void;
