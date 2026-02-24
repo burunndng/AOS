@@ -148,7 +148,7 @@ export default function ShadowToolsTab({
   onOpenEnergyWorkGuide,
 }: ShadowToolsTabProps) {
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-[100dvh]">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <SpiralWebPattern />
@@ -217,7 +217,7 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('NigredoIcon') || getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
+                {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Golden Shadow Reclamation</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Reclaim your projected positive qualities from admired figures.</p>
@@ -397,7 +397,7 @@ export default function ShadowToolsTab({
               </button>
             </div>
           </div>
-          
+
           {/* Relational Pattern Tracker - Full Width Card */}
           <div className="relative bg-gradient-to-br from-indigo-950/40 to-purple-950/40 border-2 border-indigo-500/40 rounded-lg p-6 flex flex-col lg:col-span-3 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-transparent to-purple-500/5" />

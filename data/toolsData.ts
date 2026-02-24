@@ -109,7 +109,7 @@ export interface Module {
   id: ModuleId;
   label: string;
   description: string;
-  color: 'blue' | 'purple' | 'emerald' | 'amber';
+  color: 'teal' | 'purple' | 'emerald' | 'amber';
   count: number;
   tools: Tool[];
 }
@@ -766,7 +766,7 @@ export const modules: Module[] = [
     id: 'mind',
     label: 'Mind Tools',
     description: 'Cognitive development, emotional patterns, and meaning-making',
-    color: 'blue',
+    color: 'teal',
     count: mindTools.length,
     tools: mindTools
   },

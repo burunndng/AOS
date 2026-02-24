@@ -87,7 +87,7 @@ export default function AuthCallback() {
   }, []);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-stone-950">
+    <div className="flex items-center justify-center min-h-[100dvh] bg-stone-950">
       <div className="text-center p-8 max-w-md">
         {/* Loading Spinner */}
         {status === 'loading' && (
@@ -119,11 +119,10 @@ export default function AuthCallback() {
         )}
 
         {/* Message */}
-        <h2 className={`text-xl font-display mb-2 ${
-          status === 'success' ? 'text-emerald-400' :
-          status === 'error' ? 'text-rose-400' :
-          'text-amber-400'
-        }`}>
+        <h2 className={`text-xl font-display mb-2 ${status === 'success' ? 'text-emerald-400' :
+            status === 'error' ? 'text-rose-400' :
+              'text-amber-400'
+          }`}>
           {status === 'loading' && 'Confirming Email'}
           {status === 'success' && 'Success!'}
           {status === 'error' && 'Authentication Failed'}

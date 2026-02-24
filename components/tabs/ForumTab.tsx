@@ -142,7 +142,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   };
 
   return (
-    <div className="bg-black min-h-screen">
+    <div className="bg-black min-h-[100dvh]">
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-black/0 to-black/0 pointer-events-none" />
 
@@ -209,10 +209,9 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
               className={`
                 px-4 py-2 rounded-lg text-sm font-medium
                 transition-all duration-300
-                ${
-                  selectedCategory === 'all'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
-                    : 'bg-stone-900/50 text-stone-400 border border-stone-800 hover:bg-stone-900 hover:border-stone-700'
+                ${selectedCategory === 'all'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
+                  : 'bg-stone-900/50 text-stone-400 border border-stone-800 hover:bg-stone-900 hover:border-stone-700'
                 }
               `}
             >
@@ -234,10 +233,9 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                   className={`
                     px-4 py-2 rounded-lg text-sm font-medium
                     transition-all duration-300
-                    ${
-                      selectedCategory === category
-                        ? `bg-${config.colorClass.split('-')[1]}-500/20 ${config.colorClass} border ${config.borderHover.replace('hover:', '')} ${config.glowColor} shadow-lg`
-                        : 'bg-stone-900/50 text-stone-400 border border-stone-800 hover:bg-stone-900 hover:border-stone-700'
+                    ${selectedCategory === category
+                      ? `bg-${config.colorClass.split('-')[1]}-500/20 ${config.colorClass} border ${config.borderHover.replace('hover:', '')} ${config.glowColor} shadow-lg`
+                      : 'bg-stone-900/50 text-stone-400 border border-stone-800 hover:bg-stone-900 hover:border-stone-700'
                     }
                   `}
                 >
