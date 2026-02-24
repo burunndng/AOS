@@ -23,7 +23,7 @@ export default function ToolDetailCard({
 
   const colors = colorMap[module.color];
   const borderColor = {
-    blue: 'border-l-blue-500',
+    teal: 'border-l-teal-500',
     purple: 'border-l-purple-500',
     emerald: 'border-l-emerald-500',
     amber: 'border-l-amber-500'
