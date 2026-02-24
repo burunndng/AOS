@@ -23,40 +23,25 @@ DROP POLICY IF EXISTS "Anonymous access - insert" ON public.wizard_sessions;
 DROP POLICY IF EXISTS "Anonymous access - update" ON public.wizard_sessions;
 DROP POLICY IF EXISTS "Anonymous access - delete" ON public.wizard_sessions;
 
--- Auth-based RLS policies matching the pattern in 20260110_user_authentication.sql.
--- auth_user_id IS NULL AND auth.uid() IS NULL permits anonymous/localStorage users
--- whose sessions were saved before authentication was introduced.
+-- Auth-based RLS policies: only authenticated users can access their own sessions.
+-- Anonymous users' data is managed client-side (localStorage) and never stored in
+-- wizard_sessions, so no NULL-auth policy is needed or safe.
 CREATE POLICY "Users can view their own wizard sessions"
   ON public.wizard_sessions FOR SELECT
-  USING (
-    auth_user_id = auth.uid() OR
-    (auth_user_id IS NULL AND auth.uid() IS NULL)
-  );
+  USING (auth_user_id = auth.uid());
 
 CREATE POLICY "Users can insert their own wizard sessions"
   ON public.wizard_sessions FOR INSERT
-  WITH CHECK (
-    auth_user_id = auth.uid() OR
-    (auth_user_id IS NULL AND auth.uid() IS NULL)
-  );
+  WITH CHECK (auth_user_id = auth.uid());
 
 CREATE POLICY "Users can update their own wizard sessions"
   ON public.wizard_sessions FOR UPDATE
-  USING (
-    auth_user_id = auth.uid() OR
-    (auth_user_id IS NULL AND auth.uid() IS NULL)
-  )
-  WITH CHECK (
-    auth_user_id = auth.uid() OR
-    (auth_user_id IS NULL AND auth.uid() IS NULL)
-  );
+  USING (auth_user_id = auth.uid())
+  WITH CHECK (auth_user_id = auth.uid());
 
 CREATE POLICY "Users can delete their own wizard sessions"
   ON public.wizard_sessions FOR DELETE
-  USING (
-    auth_user_id = auth.uid() OR
-    (auth_user_id IS NULL AND auth.uid() IS NULL)
-  );
+  USING (auth_user_id = auth.uid());
 
 -- Grant permissions to match the pattern in 20260110_user_authentication.sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.wizard_sessions TO authenticated;

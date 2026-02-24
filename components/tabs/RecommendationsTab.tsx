@@ -102,7 +102,7 @@ export default function RecommendationsTab({
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-4xl font-bold font-mono text-slate-100 tracking-tighter">Recommendations</h1>
+        <h1 className="text-4xl font-bold font-serif text-slate-100 tracking-tighter">Recommendations</h1>
         <p className="text-slate-400 mt-2">Get AI-powered guidance that synthesizes all your wizard sessions, practices, and insights into coherent next steps.</p>
       </header>
 
@@ -112,266 +112,266 @@ export default function RecommendationsTab({
         <PsychopompLanternIcon className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 text-purple-400/10 pointer-events-none" size={400} />
 
         <div className="relative z-10">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <div className="flex items-start gap-3 mb-3">
-              <StyledIconBox className="p-2">
-                {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400', size: 24 })}
-              </StyledIconBox>
-              <div className="flex flex-col">
-                <h2 className="text-3xl font-bold tracking-tight text-slate-100">
-                  AI Intelligence Hub
-                </h2>
-                <p className="text-slate-300 text-sm mt-1">Comprehensive guidance synthesizing all your developmental work</p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="flex items-start gap-3 mb-3">
+                <StyledIconBox className="p-2">
+                  {React.createElement(getIconComponent('AethonBloom') || 'div', { className: 'text-purple-400', size: 24 })}
+                </StyledIconBox>
+                <div className="flex flex-col">
+                  <h2 className="text-3xl font-bold tracking-tight text-slate-100">
+                    AI Intelligence Hub
+                  </h2>
+                  <p className="text-slate-300 text-sm mt-1">Comprehensive guidance synthesizing all your developmental work</p>
+                </div>
               </div>
             </div>
+            {intelligentGuidance && onClearGuidanceCache && (
+              <button
+                onClick={onClearGuidanceCache}
+                className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1"
+                title="Clear cache and regenerate fresh guidance"
+              >
+                <RefreshCw size={14} /> Refresh
+              </button>
+            )}
           </div>
-          {intelligentGuidance && onClearGuidanceCache && (
-            <button
-              onClick={onClearGuidanceCache}
-              className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1"
-              title="Clear cache and regenerate fresh guidance"
-            >
-              <RefreshCw size={14} /> Refresh
-            </button>
+
+          {!intelligentGuidance && onGenerateGuidance && (
+            <div>
+              <p className="text-slate-400 mb-4">
+                Get intelligent routing to your next wizard, practice recommendations tailored to your current edge,
+                and coherent synthesis of your entire developmental journey.
+              </p>
+              <button
+                onClick={onGenerateGuidance}
+                disabled={isGuidanceLoading}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-lg flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+              >
+                {isGuidanceLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Analyzing your developmental journey...
+                  </>
+                ) : (
+                  <>
+                    {React.createElement(getIconComponent('NoosphereNode') || 'div', { size: 20 })} Generate AI Guidance
+                  </>
+                )}
+              </button>
+              {guidanceError && <p className="text-red-400 text-sm mt-4">{guidanceError}</p>}
+            </div>
           )}
-        </div>
 
-        {!intelligentGuidance && onGenerateGuidance && (
-          <div>
-            <p className="text-slate-400 mb-4">
-              Get intelligent routing to your next wizard, practice recommendations tailored to your current edge,
-              and coherent synthesis of your entire developmental journey.
-            </p>
-            <button
-              onClick={onGenerateGuidance}
-              disabled={isGuidanceLoading}
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-lg flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-            >
-              {isGuidanceLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  Analyzing your developmental journey...
-                </>
-              ) : (
-                <>
-                  {React.createElement(getIconComponent('NoosphereNode') || 'div', { size: 20 })} Generate AI Guidance
-                </>
-              )}
-            </button>
-            {guidanceError && <p className="text-red-400 text-sm mt-4">{guidanceError}</p>}
-          </div>
-        )}
+          {intelligentGuidance && (
+            <div className="space-y-6">
+              {/* Synthesis */}
+              <div className="bg-slate-800/60 border border-purple-500/30 rounded-lg p-5">
+                <h3 className="text-lg font-semibold text-purple-300 mb-3 flex items-center gap-2">
+                  <TrendingUp size={18} /> Where You Are
+                </h3>
+                <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.synthesis)}</p>
+              </div>
 
-        {intelligentGuidance && (
-          <div className="space-y-6">
-            {/* Synthesis */}
-            <div className="bg-slate-800/60 border border-purple-500/30 rounded-lg p-5">
-              <h3 className="text-lg font-semibold text-purple-300 mb-3 flex items-center gap-2">
-                <TrendingUp size={18} /> Where You Are
-              </h3>
-              <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.synthesis)}</p>
-            </div>
+              {/* Primary Focus */}
+              <div className="bg-slate-800/60 border border-teal-500/30 rounded-lg p-5">
+                <h3 className="text-lg font-semibold text-teal-300 mb-3 flex items-center gap-2">
+                  <Target size={18} /> Primary Focus
+                </h3>
+                <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.primaryFocus)}</p>
+              </div>
 
-            {/* Primary Focus */}
-            <div className="bg-slate-800/60 border border-blue-500/30 rounded-lg p-5">
-              <h3 className="text-lg font-semibold text-blue-300 mb-3 flex items-center gap-2">
-                <Target size={18} /> Primary Focus
-              </h3>
-              <p className="text-slate-200 leading-relaxed">{stripCitations(intelligentGuidance.primaryFocus)}</p>
-            </div>
+              {/* Cross-Modal Patterns Section */}
+              <CrossModalPatternsSection
+                integratedInsights={integratedInsights}
+                allPractices={allPractices}
+                onAddPractice={handleAddPracticeToStack}
+              />
 
-            {/* Cross-Modal Patterns Section */}
-            <CrossModalPatternsSection
-              integratedInsights={integratedInsights}
-              allPractices={allPractices}
-              onAddPractice={handleAddPracticeToStack}
-            />
+              {/* Recommendations */}
+              <div className="space-y-4">
+                <h3 className="text-xl font-semibold text-slate-100">Recommended Next Steps</h3>
 
-            {/* Recommendations */}
-            <div className="space-y-4">
-              <h3 className="text-xl font-semibold text-slate-100">Recommended Next Steps</h3>
-
-              {/* Next Wizard */}
-              {intelligentGuidance.recommendations.nextWizard && (
-                <div className="bg-gradient-to-br from-purple-900/40 to-purple-800/40 border border-purple-500/50 rounded-lg p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <h4 className="text-lg font-semibold text-purple-200">{intelligentGuidance.recommendations.nextWizard.name}</h4>
-                      <span className="text-xs font-mono bg-purple-500/20 text-purple-300 px-2 py-1 rounded mt-1 inline-block">
-                        {intelligentGuidance.recommendations.nextWizard.priority} priority
-                      </span>
+                {/* Next Wizard */}
+                {intelligentGuidance.recommendations.nextWizard && (
+                  <div className="bg-gradient-to-br from-purple-900/40 to-purple-800/40 border border-purple-500/50 rounded-lg p-5">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h4 className="text-lg font-semibold text-purple-200">{intelligentGuidance.recommendations.nextWizard.name}</h4>
+                        <span className="text-xs font-mono bg-purple-500/20 text-purple-300 px-2 py-1 rounded mt-1 inline-block">
+                          {intelligentGuidance.recommendations.nextWizard.priority} priority
+                        </span>
+                      </div>
+                      <Sparkles className="text-purple-400" size={24} />
                     </div>
-                    <Sparkles className="text-purple-400" size={24} />
+                    <p className="text-slate-300 mb-2"><strong>Why:</strong> {intelligentGuidance.recommendations.nextWizard.reason}</p>
+                    <p className="text-slate-300"><strong>Focus on:</strong> {intelligentGuidance.recommendations.nextWizard.focus}</p>
                   </div>
-                  <p className="text-slate-300 mb-2"><strong>Why:</strong> {intelligentGuidance.recommendations.nextWizard.reason}</p>
-                  <p className="text-slate-300"><strong>Focus on:</strong> {intelligentGuidance.recommendations.nextWizard.focus}</p>
-                </div>
-              )}
+                )}
 
-              {/* Practice Changes - Enhanced with Sequencing */}
-              {intelligentGuidance.recommendations.practiceChanges?.add && intelligentGuidance.recommendations.practiceChanges.add.length > 0 && (
-                <div>
-                  <h4 className="text-md font-semibold text-slate-200 mb-3">Recommended Practices to Add</h4>
-                  <div className="space-y-3">
-                    {intelligentGuidance.recommendations.practiceChanges.add.map((rec, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => rec.practice && handleAddPracticeToStack(rec.practice)}
-                        className="w-full text-left bg-slate-700/50 hover:bg-slate-700 border border-slate-600/50 hover:border-purple-500/50 rounded-lg p-4 transition group"
-                      >
-                        {/* Header with sequence and priority */}
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-baseline gap-2">
-                            {rec.sequenceWeek && (
-                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">
-                                {rec.sequenceWeek}
+                {/* Practice Changes - Enhanced with Sequencing */}
+                {intelligentGuidance.recommendations.practiceChanges?.add && intelligentGuidance.recommendations.practiceChanges.add.length > 0 && (
+                  <div>
+                    <h4 className="text-md font-semibold text-slate-200 mb-3">Recommended Practices to Add</h4>
+                    <div className="space-y-3">
+                      {intelligentGuidance.recommendations.practiceChanges.add.map((rec, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => rec.practice && handleAddPracticeToStack(rec.practice)}
+                          className="w-full text-left bg-slate-700/50 hover:bg-slate-700 border border-slate-600/50 hover:border-purple-500/50 rounded-lg p-4 transition group"
+                        >
+                          {/* Header with sequence and priority */}
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-baseline gap-2">
+                              {rec.sequenceWeek && (
+                                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">
+                                  {rec.sequenceWeek}
+                                </span>
+                              )}
+                              <h5 className="font-semibold text-slate-100 group-hover:text-purple-300">
+                                {rec.practice?.name || 'Practice'}
+                              </h5>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {rec.practice && (
+                                <TransparencyButton
+                                  recommendationId={`practice-${idx}-${rec.practice.name.toLowerCase().replace(/\s+/g, '-')}`}
+                                  practiceName={rec.practice.name}
+                                  variant="inline"
+                                  size="sm"
+                                />
+                              )}
+                              <span className={`text-xs font-mono px-2 py-1 rounded ${rec.priority === 'high' ? 'bg-red-500/20 text-red-300' :
+                                rec.priority === 'medium' ? 'bg-amber-500/20 text-amber-300' :
+                                  'bg-teal-500/20 text-teal-300'
+                                }`}>
+                                {rec.priority}
                               </span>
-                            )}
-                            <h5 className="font-semibold text-slate-100 group-hover:text-purple-300">
-                              {rec.practice?.name || 'Practice'}
-                            </h5>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {rec.practice && (
-                              <TransparencyButton
-                                recommendationId={`practice-${idx}-${rec.practice.name.toLowerCase().replace(/\s+/g, '-')}`}
-                                practiceName={rec.practice.name}
-                                variant="inline"
-                                size="sm"
-                              />
-                            )}
-                            <span className={`text-xs font-mono px-2 py-1 rounded ${rec.priority === 'high' ? 'bg-red-500/20 text-red-300' :
-                              rec.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-300' :
-                                'bg-blue-500/20 text-blue-300'
-                              }`}>
-                              {rec.priority}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Reason */}
-                        <p className="text-sm text-slate-300 mb-3">{rec.reason}</p>
-
-                        {/* Details grid */}
-                        {(rec.sequenceGuidance || rec.timeCommitment || rec.expectedBenefits) && (
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                            {rec.sequenceGuidance && (
-                              <div className="flex items-start gap-2 text-xs">
-                                <Target size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
-                                <div>
-                                  <p className="text-slate-400">When to Start</p>
-                                  <p className="text-slate-200">{rec.sequenceGuidance}</p>
-                                </div>
-                              </div>
-                            )}
-                            {rec.timeCommitment && (
-                              <div className="flex items-start gap-2 text-xs">
-                                <Clock size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
-                                <div>
-                                  <p className="text-slate-400">Time Commitment</p>
-                                  <p className="text-slate-200">{rec.timeCommitment}</p>
-                                </div>
-                              </div>
-                            )}
-                            {rec.expectedBenefits && (
-                              <div className="flex items-start gap-2 text-xs">
-                                <Sparkles size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
-                                <div>
-                                  <p className="text-slate-400">Expected Benefits</p>
-                                  <p className="text-slate-200">{rec.expectedBenefits}</p>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Micro-Habit (High Actionability) */}
-                        {rec.microHabit && (
-                          <div className="bg-emerald-900/20 border border-emerald-700/30 rounded p-3 mb-3 flex items-start gap-3">
-                            <Zap size={16} className="text-emerald-400 mt-0.5 flex-shrink-0" />
-                            <div>
-                              <p className="text-xs text-emerald-300 font-semibold mb-1">Micro-Habit (&lt;2 mins):</p>
-                              <p className="text-xs text-emerald-100">{rec.microHabit}</p>
                             </div>
                           </div>
-                        )}
 
-                        {/* Integration Tips */}
-                        {rec.integrationTips && (
-                          <div className="bg-slate-700/30 rounded p-3 mb-3">
-                            <p className="text-xs text-slate-400 font-semibold mb-1">Integration Tips:</p>
-                            <p className="text-xs text-slate-300">{rec.integrationTips}</p>
+                          {/* Reason */}
+                          <p className="text-sm text-slate-300 mb-3">{rec.reason}</p>
+
+                          {/* Details grid */}
+                          {(rec.sequenceGuidance || rec.timeCommitment || rec.expectedBenefits) && (
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                              {rec.sequenceGuidance && (
+                                <div className="flex items-start gap-2 text-xs">
+                                  <Target size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
+                                  <div>
+                                    <p className="text-slate-400">When to Start</p>
+                                    <p className="text-slate-200">{rec.sequenceGuidance}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {rec.timeCommitment && (
+                                <div className="flex items-start gap-2 text-xs">
+                                  <Clock size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
+                                  <div>
+                                    <p className="text-slate-400">Time Commitment</p>
+                                    <p className="text-slate-200">{rec.timeCommitment}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {rec.expectedBenefits && (
+                                <div className="flex items-start gap-2 text-xs">
+                                  <Sparkles size={14} className="text-purple-400 mt-0.5 flex-shrink-0" />
+                                  <div>
+                                    <p className="text-slate-400">Expected Benefits</p>
+                                    <p className="text-slate-200">{rec.expectedBenefits}</p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Micro-Habit (High Actionability) */}
+                          {rec.microHabit && (
+                            <div className="bg-emerald-900/20 border border-emerald-700/30 rounded p-3 mb-3 flex items-start gap-3">
+                              <Zap size={16} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                              <div>
+                                <p className="text-xs text-emerald-300 font-semibold mb-1">Micro-Habit (&lt;2 mins):</p>
+                                <p className="text-xs text-emerald-100">{rec.microHabit}</p>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Integration Tips */}
+                          {rec.integrationTips && (
+                            <div className="bg-slate-700/30 rounded p-3 mb-3">
+                              <p className="text-xs text-slate-400 font-semibold mb-1">Integration Tips:</p>
+                              <p className="text-xs text-slate-300">{rec.integrationTips}</p>
+                            </div>
+                          )}
+
+                          {/* Add Button */}
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-500">Click to add to your stack</span>
+                            <ArrowRight size={16} className="text-slate-400 group-hover:text-purple-400 transition" />
                           </div>
-                        )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-                        {/* Add Button */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-slate-500">Click to add to your stack</span>
-                          <ArrowRight size={16} className="text-slate-400 group-hover:text-purple-400 transition" />
-                        </div>
-                      </button>
+                {/* Insight Work */}
+                {intelligentGuidance.recommendations.insightWork && (
+                  <div className="bg-slate-800/60 border border-amber-500/30 rounded-lg p-5">
+                    <h4 className="text-md font-semibold text-amber-300 mb-2">Pattern to Work With</h4>
+                    <p className="text-slate-200 mb-2"><strong>{stripCitations(intelligentGuidance.recommendations.insightWork.pattern)}</strong></p>
+                    <p className="text-slate-300 text-sm">{stripCitations(intelligentGuidance.recommendations.insightWork.approachSuggestion)}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Reasoning */}
+              <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-5">
+                <h3 className="text-lg font-semibold text-slate-200 mb-4">How It All Connects</h3>
+                <div className="space-y-3 text-sm">
+                  {intelligentGuidance.reasoning.whatINoticed.length > 0 && (
+                    <div>
+                      <p className="text-slate-400 font-medium mb-1">What I Noticed:</p>
+                      <ul className="list-disc list-inside text-slate-300 space-y-1">
+                        {intelligentGuidance.reasoning.whatINoticed.map((item, idx) => (
+                          <li key={idx}>{stripCitations(item)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {intelligentGuidance.reasoning.howItConnects.length > 0 && (
+                    <div>
+                      <p className="text-slate-400 font-medium mb-1">Connections:</p>
+                      <ul className="list-disc list-inside text-slate-300 space-y-1">
+                        {intelligentGuidance.reasoning.howItConnects.map((item, idx) => (
+                          <li key={idx}>{stripCitations(item)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Cautions */}
+              {intelligentGuidance.cautions && intelligentGuidance.cautions.length > 0 && (
+                <div className="bg-amber-900/20 border border-amber-700/50 rounded-lg p-4">
+                  <h3 className="text-md font-semibold text-amber-300 mb-2 flex items-center gap-2">
+                    <AlertTriangle size={18} /> Cautions
+                  </h3>
+                  <ul className="list-disc list-inside text-amber-200/90 text-sm space-y-1">
+                    {intelligentGuidance.cautions.map((caution, idx) => (
+                      <li key={idx}>{stripCitations(caution)}</li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
 
-              {/* Insight Work */}
-              {intelligentGuidance.recommendations.insightWork && (
-                <div className="bg-slate-800/60 border border-amber-500/30 rounded-lg p-5">
-                  <h4 className="text-md font-semibold text-amber-300 mb-2">Pattern to Work With</h4>
-                  <p className="text-slate-200 mb-2"><strong>{stripCitations(intelligentGuidance.recommendations.insightWork.pattern)}</strong></p>
-                  <p className="text-slate-300 text-sm">{stripCitations(intelligentGuidance.recommendations.insightWork.approachSuggestion)}</p>
-                </div>
-              )}
+              <p className="text-xs text-slate-500 text-center">
+                Generated {new Date(intelligentGuidance.generatedAt).toLocaleString()} • Cached for 24 hours
+              </p>
             </div>
-
-            {/* Reasoning */}
-            <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-5">
-              <h3 className="text-lg font-semibold text-slate-200 mb-4">How It All Connects</h3>
-              <div className="space-y-3 text-sm">
-                {intelligentGuidance.reasoning.whatINoticed.length > 0 && (
-                  <div>
-                    <p className="text-slate-400 font-medium mb-1">What I Noticed:</p>
-                    <ul className="list-disc list-inside text-slate-300 space-y-1">
-                      {intelligentGuidance.reasoning.whatINoticed.map((item, idx) => (
-                        <li key={idx}>{stripCitations(item)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {intelligentGuidance.reasoning.howItConnects.length > 0 && (
-                  <div>
-                    <p className="text-slate-400 font-medium mb-1">Connections:</p>
-                    <ul className="list-disc list-inside text-slate-300 space-y-1">
-                      {intelligentGuidance.reasoning.howItConnects.map((item, idx) => (
-                        <li key={idx}>{stripCitations(item)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Cautions */}
-            {intelligentGuidance.cautions && intelligentGuidance.cautions.length > 0 && (
-              <div className="bg-amber-900/20 border border-amber-700/50 rounded-lg p-4">
-                <h3 className="text-md font-semibold text-amber-300 mb-2 flex items-center gap-2">
-                  <AlertTriangle size={18} /> Cautions
-                </h3>
-                <ul className="list-disc list-inside text-amber-200/90 text-sm space-y-1">
-                  {intelligentGuidance.cautions.map((caution, idx) => (
-                    <li key={idx}>{stripCitations(caution)}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <p className="text-xs text-slate-500 text-center">
-              Generated {new Date(intelligentGuidance.generatedAt).toLocaleString()} • Cached for 24 hours
-            </p>
-          </div>
-        )}
+          )}
         </div>{/* End z-10 wrapper */}
       </section>
 
@@ -402,7 +402,7 @@ export default function RecommendationsTab({
                       ? 'text-red-400'
                       : directive.impact === 'medium'
                         ? 'text-amber-400'
-                        : 'text-blue-400'
+                        : 'text-teal-400'
                       }`}
                     size={24}
                   />
@@ -418,7 +418,7 @@ export default function RecommendationsTab({
                         ? 'bg-red-500/20 text-red-300'
                         : directive.impact === 'medium'
                           ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-blue-500/20 text-blue-300'
+                          : 'bg-teal-500/20 text-teal-300'
                         }`}>
                         {directive.impact} impact
                       </span>
@@ -445,9 +445,9 @@ export default function RecommendationsTab({
 
       {/* Insight-Based Recommendations Section */}
       {pendingInsights.length > 0 && (
-        <section className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-700/50 rounded-lg p-6">
+        <section className="bg-gradient-to-br from-teal-900/20 to-purple-900/20 border border-teal-700/50 rounded-lg p-6">
           <h2 className="text-3xl font-bold tracking-tight text-slate-100 mb-2 flex items-center gap-3">
-            <Lightbulb className="text-blue-400" /> Pattern-Based Recommendations
+            <Lightbulb className="text-teal-400" /> Pattern-Based Recommendations
           </h2>
           <p className="text-slate-400 mb-6">Based on patterns detected in your recent sessions:</p>
 
@@ -459,11 +459,11 @@ export default function RecommendationsTab({
                 <div className="mb-4">
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="text-lg font-semibold text-slate-100">{insight.mindToolName}</h3>
-                    <span className="text-xs font-mono bg-blue-500/20 text-blue-300 px-2 py-1 rounded">
+                    <span className="text-xs font-mono bg-teal-500/20 text-teal-300 px-2 py-1 rounded">
                       {insight.mindToolType}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-300 bg-slate-700/30 p-3 rounded border-l-2 border-blue-500">
+                  <p className="text-sm text-slate-300 bg-slate-700/30 p-3 rounded border-l-2 border-teal-500">
                     {insight.detectedPattern}
                   </p>
                 </div>
@@ -481,11 +481,11 @@ export default function RecommendationsTab({
                             <button
                               key={sw.practiceId}
                               onClick={() => handleAddPracticeToStack(practice)}
-                              className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-blue-500/50 transition group"
+                              className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-teal-500/50 transition group"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1">
-                                  <p className="font-medium text-slate-200 group-hover:text-blue-300">{sw.practiceName}</p>
+                                  <p className="font-medium text-slate-200 group-hover:text-teal-300">{sw.practiceName}</p>
                                   <p className="text-xs text-slate-400 mt-1">{sw.rationale}</p>
                                 </div>
                                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
@@ -495,7 +495,7 @@ export default function RecommendationsTab({
                                     variant="icon"
                                     size="sm"
                                   />
-                                  <ArrowRight size={16} className="text-slate-500 group-hover:text-blue-400" />
+                                  <ArrowRight size={16} className="text-slate-500 group-hover:text-teal-400" />
                                 </div>
                               </div>
                             </button>
@@ -635,6 +635,7 @@ function CrossModalPatternsSection({
           mind: mindInsights || '(No mind practices yet)',
           spirit: spiritInsights || '(No spirit practices yet)',
           shadow: shadowInsights || '(No shadow practices yet)',
+          crossModalPatterns: ''
         };
 
         const pattern = await detectCrossModalPatternsWithAI(priorContext);

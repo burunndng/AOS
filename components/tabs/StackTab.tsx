@@ -175,12 +175,29 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-slate-800 rounded-2xl bg-slate-900/20">
-          <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
-            <VoidBloomIcon size={24} className="text-slate-600" />
+        <div className="max-w-3xl mx-auto mt-16 mb-16 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+          <div className="card-glass border border-accent/30 rounded-2xl p-8 relative overflow-hidden bg-stone-950/80 text-center">
+            {/* Subtle top decoration */}
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+
+            <VoidBloomIcon size={48} className="text-accent mx-auto mb-6 opacity-80" />
+
+            <h2 className="text-3xl font-serif text-slate-100 mb-4 tracking-wide">
+              Design your practice stack
+            </h2>
+            <p className="text-slate-300 max-w-lg mx-auto leading-relaxed font-light mb-8">
+              Your stack is currently empty. Build your optimal practice ecology by browsing the library, generating a custom practice, or selecting a starter stack below.
+            </p>
+
+            <button
+              onClick={openGuidedPracticeGenerator}
+              className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+              <AlgorithmIcon size={18} />
+              <span>Generate Practice Stack</span>
+            </button>
           </div>
-          <h2 className="text-xl font-semibold font-mono text-slate-300">Your Stack is Empty</h2>
-          <p className="text-slate-500 mt-2 max-w-sm">Start building your optimal practice ecology by browsing the library or generating a custom practice.</p>
         </div>
       )}
 
