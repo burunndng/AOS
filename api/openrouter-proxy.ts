@@ -44,19 +44,20 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-// Allowed model whitelist — all models from config/modelConfig.ts plus extras
+// Allowed model whitelist — prevent clients from routing to expensive or unauthorized models
 const ALLOWED_MODELS = new Set([
-  // PRIMARY_MODELS
-  'x-ai/grok-4.1-fast',
-  'grok-4.1-fast-non-reasoning',
+  'grok/grok-4.1-fast',
+  'deepseek/deepseek-v3.2-exp',
+  'qwen/qwen3-30b-a3b-instruct-2507',
+  'deepseek/deepseek-v3.2',
+  'minimax/minimax-m2.5',
   'openai/gpt-oss-120b',
+  // Legacy / preset variants
   'openai/gpt-oss-120b:exacto',
   'openai/gpt-oss-120b:nitro',
+  'grok-4.1-fast-non-reasoning',
   'deepseek-v3.2@preset/32exp',
-  // FALLBACK_MODELS
-  'qwen/qwen3-30b-a3b-instruct-2507',
-  // Additional allowed models
-  'deepseek/deepseek-v3.2-exp',
+  'x-ai/grok-4.1-fast',
 ]);
 
 // Request validation schema
