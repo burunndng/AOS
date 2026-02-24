@@ -309,6 +309,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder="Share your thoughts..."
                   rows={4}
+                  maxLength={10000}
                   className="
                     w-full px-4 py-3 rounded-lg
                     bg-stone-900/50 border border-stone-800
