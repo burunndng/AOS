@@ -220,7 +220,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
   };
 
   return (
-    <div className="min-h-screen w-full relative bg-stone-950">
+    <div className="min-h-[100dvh] w-full relative bg-stone-950">
       {/* Full page background */}
       <div className="fixed inset-0 bg-gradient-to-br from-stone-950 via-stone-950 to-slate-950 -z-10" />
 
@@ -246,8 +246,8 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
 
         {/* SIDEBAR: The Path */}
         <div className={`flex-shrink-0 bg-gradient-to-b from-slate-950 to-stone-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-slate-800/50 lg:inset-auto border-0 lg:border-r transition-all duration-400 ease-out ${sidebarOpen
-            ? 'w-72 lg:w-80 opacity-100 translate-x-0 shadow-2xl border-r'
-            : 'w-0 lg:w-80 opacity-0 lg:opacity-100 -translate-x-full lg:translate-x-0 lg:border-r pointer-events-none lg:pointer-events-auto'
+          ? 'w-72 lg:w-80 opacity-100 translate-x-0 shadow-2xl border-r'
+          : 'w-0 lg:w-80 opacity-0 lg:opacity-100 -translate-x-full lg:translate-x-0 lg:border-r pointer-events-none lg:pointer-events-auto'
           }`}>
 
           {/* Header with Sacred Geometry accent */}
@@ -278,8 +278,8 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                     <button
                       onClick={() => { setSelectedRegion(region.id); setSelectedCardIndex(0); window.innerWidth < 1024 && setSidebarOpen(false); }}
                       className={`flex items-center gap-3 w-full text-left mb-2 group rounded-xl px-3 py-3 transition-all duration-300 min-h-[52px] ${isRegionActive
-                          ? `bg-slate-800/80 shadow-lg ${rColors.glow} border border-slate-700/50`
-                          : 'hover:bg-slate-800/40 border border-transparent'
+                        ? `bg-slate-800/80 shadow-lg ${rColors.glow} border border-slate-700/50`
+                        : 'hover:bg-slate-800/40 border border-transparent'
                         }`}
                     >
                       <div className={`flex-shrink-0 transition-transform duration-300 ${isRegionActive ? 'scale-110' : 'group-hover:scale-105'}`}>
@@ -307,10 +307,10 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                               key={card.id}
                               onClick={() => { setSelectedCardIndex(cIdx); window.innerWidth < 1024 && setSidebarOpen(false); }}
                               className={`flex items-center justify-between w-full text-left py-2 px-3 rounded-lg text-sm min-h-[40px] transition-all duration-200 group ${isCardActive
-                                  ? `bg-gradient-to-r ${rColors.bg} to-transparent text-amber-50 font-medium border-l-2 border-amber-500 pl-2.5`
-                                  : isCardComplete
-                                    ? 'text-slate-500 hover:bg-slate-800/40 hover:text-slate-300'
-                                    : 'text-slate-300 hover:bg-slate-800/40 hover:text-slate-200'
+                                ? `bg-gradient-to-r ${rColors.bg} to-transparent text-amber-50 font-medium border-l-2 border-amber-500 pl-2.5`
+                                : isCardComplete
+                                  ? 'text-slate-500 hover:bg-slate-800/40 hover:text-slate-300'
+                                  : 'text-slate-300 hover:bg-slate-800/40 hover:text-slate-200'
                                 }`}
                             >
                               <span className="truncate pr-2 flex-1 text-xs">{card.title}</span>

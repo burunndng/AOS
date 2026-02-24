@@ -9,7 +9,7 @@ export default function LoadingFallback({ text = 'Loading...', size = 'medium' }
   const sizeClasses = {
     small: 'h-32',
     medium: 'h-64',
-    large: 'h-screen',
+    large: 'h-[100dvh]',
   };
 
   return (

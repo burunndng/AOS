@@ -20,13 +20,13 @@ interface MindToolsTabProps {
 
 // Specialized Card Components for distinct visual identity
 const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, meta: string }) => (
-  <div className="group relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:border-blue-500/30 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
+  <div className="group relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:border-teal-500/30 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
       {icon}
     </div>
     <div className="relative z-10 flex flex-col h-full">
       <div className="flex items-start justify-between mb-4">
-        <div className="bg-blue-500/10 p-3 rounded-xl border border-blue-500/20 text-blue-400 group-hover:text-blue-300 group-hover:scale-110 transition-all duration-300">
+        <div className="bg-teal-500/10 p-3 rounded-xl border border-teal-500/20 text-teal-400 group-hover:text-teal-300 group-hover:scale-110 transition-all duration-300">
           {icon}
         </div>
       </div>
@@ -41,7 +41,7 @@ const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: Rea
         </div>
         <button
           onClick={onStart}
-          className="w-full bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-blue-900/20"
+          className="w-full bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-teal-900/20"
         >
           <span>Start Assessment</span>
           <ArrowRight size={16} />
@@ -51,19 +51,19 @@ const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: Rea
   </div>
 );
 
-const ToolCard = ({ icon, title, description, onStart, color = "blue" }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, color?: "blue" | "indigo" | "purple" | "cyan" }) => {
+const ToolCard = ({ icon, title, description, onStart, color = "teal" }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, color?: "teal" | "emerald" | "amber" | "purple" }) => {
   const colors = {
-    blue: "text-blue-400 bg-blue-500/10 border-blue-500/20 hover:border-blue-500/40",
-    indigo: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20 hover:border-indigo-500/40",
-    purple: "text-purple-400 bg-purple-500/10 border-purple-500/20 hover:border-purple-500/40",
-    cyan: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20 hover:border-cyan-500/40"
+    teal: "text-teal-400 bg-teal-500/10 border-teal-500/20 hover:border-teal-500/40",
+    emerald: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/40",
+    amber: "text-amber-400 bg-amber-500/10 border-amber-500/20 hover:border-amber-500/40",
+    purple: "text-purple-400 bg-purple-500/10 border-purple-500/20 hover:border-purple-500/40"
   };
 
   const btnColors = {
-    blue: "hover:bg-blue-600",
-    indigo: "hover:bg-indigo-600",
-    purple: "hover:bg-purple-600",
-    cyan: "hover:bg-cyan-600"
+    teal: "hover:bg-teal-600",
+    emerald: "hover:bg-emerald-600",
+    amber: "hover:bg-amber-600",
+    purple: "hover:bg-purple-600"
   };
 
   return (
@@ -105,15 +105,15 @@ export default function MindToolsTab({
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-screen space-y-12 pb-28 lg:pb-20">
+    <div className="relative min-h-[100dvh] space-y-12 pb-28 lg:pb-20">
 
       {/* Header */}
       <header className="relative">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 text-blue-400">
+          <div className="p-2 bg-teal-500/10 rounded-lg border border-teal-500/20 text-teal-400">
             {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 24 })}
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tight">Mind Lab</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-100 tracking-tight">Mind Lab</h1>
         </div>
         <p className="text-slate-300 max-w-2xl text-lg leading-relaxed">
           Advanced protocols to map your psyche, reveal blind spots, and accelerate cognitive development.
@@ -122,7 +122,7 @@ export default function MindToolsTab({
 
       {/* Deep Analysis Section - Premium Cards */}
       <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
           <div className="text-accent">{React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}</div>
           <h2>Deep Analysis Protocols</h2>
         </div>
@@ -166,7 +166,7 @@ export default function MindToolsTab({
       <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg mb-2">
+            <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg mb-2">
               <div className="text-pink-400">{React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 20 })}</div>
               <h2>Attachment & Relationships</h2>
             </div>
@@ -207,8 +207,8 @@ export default function MindToolsTab({
                     key={style}
                     onClick={() => setSelectedAttachmentStyle(style)}
                     className={`px-4 py-2 rounded-full font-medium text-sm transition-all whitespace-nowrap ${selectedAttachmentStyle === style
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      ? 'bg-slate-100 text-slate-900'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                       }`}
                   >
                     {style.charAt(0).toUpperCase() + style.slice(1)} Guide
@@ -244,7 +244,7 @@ export default function MindToolsTab({
 
       {/* Utility Tools Grid */}
       <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
           <div className="text-yellow-400">{React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}</div>
           <h2>Rapid Cognitive Tools</h2>
         </div>
@@ -254,28 +254,28 @@ export default function MindToolsTab({
             icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 20 })}
             title="Decision Wizard"
             description="Navigate complex life decisions through structured reflection."
-            color="blue"
+            color="teal"
             onStart={() => setActiveWizard('decision-wizard')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
             title="Bias Finder"
             description="AI-guided Socratic inquiry to identify cognitive biases."
-            color="cyan"
+            color="emerald"
             onStart={() => setActiveWizard('biasfinder')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Perspective Shifter"
             description="Systematically adopt 1st, 2nd, and 3rd person views."
-            color="indigo"
+            color="amber"
             onStart={() => setActiveWizard('ps')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Polarity Mapper"
             description="Manage complex 'both/and' tensions effectively."
-            color="blue"
+            color="teal"
             onStart={() => setActiveWizard('pm')}
           />
           <ToolCard
@@ -289,21 +289,21 @@ export default function MindToolsTab({
             icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
             title="Role Alignment"
             description="Align your roles with deeper values."
-            color="blue"
+            color="teal"
             onStart={() => setActiveWizard('role-alignment')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
             title="8 Zones of Knowing"
             description="Integral methodological pluralism framework."
-            color="cyan"
+            color="emerald"
             onStart={() => setActiveWizard('eight-zones')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
             title="Adaptive Cycle"
             description="Map your system across growth and renewal."
-            color="indigo"
+            color="amber"
             onStart={() => setActiveWizard('adaptive-cycle')}
           />
           <ToolCard
@@ -317,7 +317,7 @@ export default function MindToolsTab({
             icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
             title="Moral Reasoning Workshop"
             description="Explore ethical dilemmas and discover your moral reasoning structure."
-            color="indigo"
+            color="amber"
             onStart={() => setActiveWizard('moral-reasoning')}
           />
           <button
@@ -339,30 +339,30 @@ export default function MindToolsTab({
 
       {/* Integral Practice Designer */}
       <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
-          <div className="text-indigo-400">{React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 20 })}</div>
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
+          <div className="text-amber-400">{React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 20 })}</div>
           <h2>Integral Practice Design</h2>
         </div>
         <ToolCard
           icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 20 })}
           title="Integral Practice Designer"
           description="Design your personalized Body-Mind-Spirit-Shadow practice stack with AI-guided integral assessment."
-          color="indigo"
+          color="amber"
           onStart={() => setActiveWizard('integral-practice-designer')}
         />
       </section>
 
       {/* Values & Authenticity */}
       <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-mono text-lg border-b border-slate-800 pb-2">
-          <div className="text-amber-400">{React.createElement(getIconComponent('CelticContinuum') || 'div', { size: 20 })}</div>
+        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
+          <div className="text-amber-400">{React.createElement(getIconComponent('EnsoTriunity') || 'div', { size: 20 })}</div>
           <h2>Values & Authenticity</h2>
         </div>
         <ToolCard
-          icon={React.createElement(getIconComponent('DharmaLotus') || 'div', { size: 20 })}
+          icon={React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 20 })}
           title="Coherence Audit"
           description="Stress-test espoused vs operative values using your behavioral history. Reframe gaps as misaligned loyalty."
-          color="blue"
+          color="teal"
           onStart={() => setActiveWizard('coherence-audit')}
         />
       </section>
