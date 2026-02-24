@@ -202,7 +202,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
     const bodyTools = ['Somatic Practice', 'Attachment Assessment', 'Integral Body Plan', 'Workout Program'];
     const spiritTools = ['Jhana Guide', 'Meditation Finder', 'Consciousness Graph', 'Eight Zones'];
 
-    if (mindTools.includes(toolType)) return { name: 'Mind', color: 'text-blue-400 bg-blue-900/30 border-blue-700/50' };
+    if (mindTools.includes(toolType)) return { name: 'Mind', color: 'text-teal-400 bg-teal-900/30 border-teal-700/50' };
     if (shadowTools.includes(toolType)) return { name: 'Shadow', color: 'text-amber-400 bg-amber-900/30 border-amber-700/50' };
     if (bodyTools.includes(toolType)) return { name: 'Body', color: 'text-teal-400 bg-teal-900/30 border-teal-700/50' };
     if (spiritTools.includes(toolType)) return { name: 'Spirit', color: 'text-purple-400 bg-purple-900/30 border-purple-700/50' };
@@ -215,7 +215,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
       <div className="mb-6 sm:mb-8">
         <div className="flex items-center gap-2 sm:gap-3 mb-2">
           <BookOpen size={28} className="text-accent flex-shrink-0" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100">Insight Journal</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-100">Insight Journal</h1>
         </div>
         <p className="text-sm sm:text-base text-slate-400">
           A comprehensive record of all patterns detected and insights generated from your practice sessions
@@ -313,15 +313,32 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
 
       {/* Insights grouped by date */}
       {filteredInsights.length === 0 ? (
-        <div className="text-center py-16">
-          <Lightbulb size={48} className="text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400 text-lg">No insights found</p>
-          <p className="text-slate-500 text-sm mt-2">
-            {integratedInsights.length === 0
-              ? 'Complete wizard sessions to generate insights'
-              : 'Try adjusting your filters or search query'
-            }
-          </p>
+        <div className="max-w-3xl mx-auto mt-16 mb-16 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+          <div className="card-glass border border-accent/30 rounded-2xl p-8 relative overflow-hidden bg-stone-950/80 text-center">
+            {/* Subtle top decoration */}
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+
+            <TransformativeArcIcon size={48} className="text-accent mx-auto mb-6 opacity-80" />
+
+            <h2 className="text-3xl font-serif text-slate-100 mb-4 tracking-wide">
+              Your journal awaits
+            </h2>
+            <p className="text-slate-300 max-w-lg mx-auto leading-relaxed font-light mb-8">
+              {integratedInsights.length === 0
+                ? 'Complete a practice to see reflections here. As you engage with the various tools, this journal will auto-document your patterns and insights.'
+                : 'No insights match your current filters. Try adjusting your search query or selecting a different tool type.'}
+            </p>
+
+            {integratedInsights.length === 0 && (
+              <button
+                onClick={() => setActiveTab('browse')}
+                className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                <span>Browse Practices</span>
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <VirtualizedInsightList

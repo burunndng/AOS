@@ -491,7 +491,7 @@ function EmptyPanel() {
 
 export default function AQALLearningTab() {
   return (
-    <div className="min-h-screen bg-stone-950">
+    <div className="min-h-[100dvh] bg-stone-950">
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-violet-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
