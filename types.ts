@@ -3294,3 +3294,39 @@ export interface TherapyAssessmentResults {
   allScores: Record<TherapyModalityId, number>;
 }
 
+
+// ============================================================================
+// Coherence Audit Types
+// ============================================================================
+
+export interface CoherenceAuditMessage {
+  role: 'user' | 'bot';
+  text: string;
+  timestamp: string;
+}
+
+export interface CoherenceAuditAnalysis {
+  espousedVsOperativeGaps: Array<{
+    value: string;
+    evidence: string;
+    gap: string;
+  }>;
+  loyaltyReframe: string;
+  shadowWork: string;
+}
+
+export interface CoherenceAuditSession {
+  id: string;
+  wizardType?: string;
+  date: string;
+  userId?: string;
+  sessionData?: any;
+  startedAt?: string | Date;
+  conversation: CoherenceAuditMessage[];
+  espousedValues: string[];
+  behavioralFindings: string[];
+  loyaltyObjects?: string[];
+  linkedInsightId?: string | null;
+  coherenceAnalysis?: CoherenceAuditAnalysis;
+  completedAt?: string | Date;
+}

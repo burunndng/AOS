@@ -133,9 +133,9 @@ function AuraApp() {
       console.log('Export complete');
     } catch (err) {
       console.error('Export failed:', err);
-      alert('Failed to export data');
+      addToast('Failed to export data', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleImport = useCallback(() => {
     // ... (keep implementation)
@@ -154,13 +154,13 @@ function AuraApp() {
           window.location.reload();
         } catch (err) {
           console.error('Import failed:', err);
-          alert('Failed to import data');
+          addToast('Failed to import data', 'error');
         }
       };
       reader.readAsText(file);
     };
     input.click();
-  }, []);
+  }, [addToast]);
 
   // Note: Shadow tool handlers and allPractices are now handled inside TabRoutes via context.
 

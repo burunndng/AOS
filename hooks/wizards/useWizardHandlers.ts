@@ -11,8 +11,10 @@ export function useWizardHandlers(
   setActiveTab: any,
   setIntegratedInsights: any,
   history: any,
-  setters: any
+  setters: any,
+  integratedInsights: any = []
 ) {
+  const { psychedelicJourneyHistory = [] } = history;
 
   const {
     setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -24,8 +26,8 @@ export function useWizardHandlers(
     setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
     setContextAIHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
     setDraftPM, setDraftKegan, setDraftRelational, setDraftAttachment, setDraftRoleAlignment,
-    setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftBioenergetics, setDraftMeditation,
-    setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit
+    setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
+    setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon
   } = setters;
 
   // --- Session Handlers ---

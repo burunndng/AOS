@@ -35,7 +35,7 @@ export default function TermsOfServiceModal({ isOpen, onClose }: TermsOfServiceM
 
                 {/* Content */}
                 <div className="p-6 overflow-y-auto custom-scrollbar space-y-6 text-stone-300">
-                    <p className="text-sm text-stone-500">Last Updated: {new Date().toLocaleDateString()}</p>
+                    <p className="text-sm text-stone-500">Last Updated: February 23, 2026</p>
 
                     <section className="space-y-3">
                         <h3 className="text-lg font-bold text-white">1. Acceptance of Terms</h3>

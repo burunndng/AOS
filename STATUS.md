@@ -1,3 +1,11 @@
+## 2026-02-24 — Address Remaining PR Feedback (typo fix + freemium migration)
+
+### Fixed
+- **`hooks/useSubscription.ts`** — Renamed `getRemaningGuidanceRequests` → `getRemainingGuidanceRequests` (missing 'i' typo). No call sites exist yet so no other files updated.
+- **`supabase/migrations/20260224_freemium_tables.sql`** — New migration for freemium tables referenced by `useSubscription` hook: `subscription_tiers` (lookup, seeded with free/premium rows), `user_subscriptions` (one per user), `user_usage` (monthly counters). Includes RLS policies, grants, and `get_or_create_user_usage` RPC.
+
+---
+
 ## 2026-02-23 — Phase 1: Noop Handler Wiring + App.tsx Cleanup
 
 ### Fixed (Critical — Wiring)
