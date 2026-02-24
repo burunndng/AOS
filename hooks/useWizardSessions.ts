@@ -11,6 +11,7 @@ import { wizardSessionService } from '../services/wizardSessionService';
 import { useWizardState } from './wizards/useWizardState';
 import { useWizardSync } from './wizards/useWizardSync';
 import { useWizardHandlers } from './wizards/useWizardHandlers';
+import { useToast } from '../components/shared/ToastContext';
 
 export function useWizardSessions(
   userId: string,
@@ -26,6 +27,7 @@ export function useWizardSessions(
   setActiveWizard: (wizard: string | null) => void
 ) {
   const [isPending, startTransition] = useTransition();
+  const { addToast } = useToast();
 
   // --- Helper: Insight Refresh ---
   const generateInsightAndRefreshGuidance = useCallback(async (
@@ -60,9 +62,10 @@ export function useWizardSessions(
         return null;
       }
       console.error('[generateInsightAndRefreshGuidance] Error:', err);
+      addToast('AI Generation failed. The network might be busy.', 'error');
       throw err;
     }
-  }, [practiceStack, practiceNotes, integratedInsights, completedToday, userProfile, setIntelligentGuidance]);
+  }, [practiceStack, practiceNotes, integratedInsights, completedToday, userProfile, setIntelligentGuidance, addToast]);
 
 
   const { drafts, history, setters } = useWizardState();
@@ -77,7 +80,8 @@ export function useWizardSessions(
     setActiveTab,
     setIntegratedInsights,
     history,
-    setters
+    setters,
+    integratedInsights
   );
 
   return {
