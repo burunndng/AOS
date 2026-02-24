@@ -8,6 +8,7 @@ import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyze
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 
 // Content type for Gemini system instruction
 interface Content {

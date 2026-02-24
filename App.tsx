@@ -15,6 +15,7 @@ import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
 import { useToast } from './components/shared/ToastContext.tsx';
+import { DisclaimerBanner } from './components/shared/DisclaimerBanner.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -230,6 +231,7 @@ function AuraApp() {
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 pb-28 lg:pb-8 relative z-10" style={{ background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)', WebkitOverflowScrolling: 'touch' }}>
+          <DisclaimerBanner />
           <Suspense fallback={<TabLoadingFallback />}>
             {/* TabRoutes reads all state from context directly - no props needed */}
             <TabRoutes />
