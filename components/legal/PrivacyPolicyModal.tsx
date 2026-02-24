@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Shield } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 interface PrivacyPolicyModalProps {
     isOpen: boolean;
@@ -7,6 +8,17 @@ interface PrivacyPolicyModalProps {
 }
 
 export default function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps) {
+    const [content, setContent] = useState<string>('Loading...');
+
+    useEffect(() => {
+        if (isOpen) {
+            fetch('/legal/privacy.md')
+                .then(res => res.text())
+                .then(text => setContent(text))
+                .catch(() => setContent('Failed to load privacy policy. Please contact privacy@auraos.space.'));
+        }
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     return (
@@ -34,41 +46,27 @@ export default function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyMod
                 </div>
 
                 {/* Content */}
-                <div className="p-6 overflow-y-auto custom-scrollbar space-y-6 text-stone-300">
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">1. Local-First Architecture</h3>
-                        <p>
-                            AOS (Aura OS) is built with a local-first philosophy. By default, your practice sessions, insights, and preferences are stored exclusively on your device using your browser's local storage. This data never leaves your device unless you explicitly enable cloud sync or use our AI features.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">2. AI Integration & Data Processing</h3>
-                        <p>
-                            When utilizing AI-powered features (such as the Intelligence Hub or advanced practice wizards), specifically selected text from your session is securely transmitted to our AI partners (e.g., Anthropic, OpenAI, or Google) exclusively for the purpose of generating insights.
-                        </p>
-                        <p>
-                            We act as a proxy to conceal your API keys and rate-limit requests. <b>Your data is not retained by us</b> and our AI partners are strictly prohibited from using your data to train their models pursuant to their enterprise privacy agreements.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">3. Cloud Sync (Optional)</h3>
-                        <p>
-                            If you choose to create an account to unlock Premium or cross-device capabilities, your data will be securely synced to our encrypted database (hosted via Supabase), protected by Row Level Security (RLS). You retain full ownership of this data and may request total deletion at any time.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">4. Your GDPR Rights</h3>
-                        <p>
-                            You maintain the right to:
-                            <ul className="list-disc pl-5 mt-2 space-y-1">
-                                <li>Access your data (via the "Export Data" functionality located in Settings).</li>
-                                <li>Erase your data instantly by clearing your browser's local storage or clicking "Reset All Data".</li>
-                            </ul>
-                        </p>
-                    </section>
+                <div className="p-6 overflow-y-auto custom-scrollbar text-stone-300 markdown-content">
+                    <ReactMarkdown
+                        components={{
+                            h1: ({ ...props }) => <h1 className="hidden" {...props} />,
+                            h2: ({ ...props }) => <h2 className="text-lg font-bold text-white mt-6 mb-3" {...props} />,
+                            h3: ({ ...props }) => <h3 className="text-md font-semibold text-white mt-4 mb-2" {...props} />,
+                            p: ({ ...props }) => <p className="mb-4 leading-relaxed" {...props} />,
+                            ul: ({ ...props }) => <ul className="list-disc pl-5 mb-4 space-y-1" {...props} />,
+                            li: ({ ...props }) => <li className="mb-1" {...props} />,
+                            table: ({ ...props }) => (
+                                <div className="overflow-x-auto mb-6">
+                                    <table className="w-full text-sm text-left border-collapse" {...props} />
+                                </div>
+                            ),
+                            thead: ({ ...props }) => <thead className="bg-stone-800/50" {...props} />,
+                            th: ({ ...props }) => <th className="p-2 border border-stone-700 font-bold" {...props} />,
+                            td: ({ ...props }) => <td className="p-2 border border-stone-700 text-stone-400" {...props} />,
+                        }}
+                    >
+                        {content}
+                    </ReactMarkdown>
                 </div>
 
                 {/* Footer */}

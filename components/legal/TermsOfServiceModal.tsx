@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Scale } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 interface TermsOfServiceModalProps {
     isOpen: boolean;
@@ -7,6 +8,17 @@ interface TermsOfServiceModalProps {
 }
 
 export default function TermsOfServiceModal({ isOpen, onClose }: TermsOfServiceModalProps) {
+    const [content, setContent] = useState<string>('Loading...');
+
+    useEffect(() => {
+        if (isOpen) {
+            fetch('/legal/terms.md')
+                .then(res => res.text())
+                .then(text => setContent(text))
+                .catch(() => setContent('Failed to load terms of service. Please contact support@auraos.space.'));
+        }
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     return (
@@ -34,36 +46,20 @@ export default function TermsOfServiceModal({ isOpen, onClose }: TermsOfServiceM
                 </div>
 
                 {/* Content */}
-                <div className="p-6 overflow-y-auto custom-scrollbar space-y-6 text-stone-300">
-                    <p className="text-sm text-stone-500">Last Updated: February 23, 2026</p>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">1. Acceptance of Terms</h3>
-                        <p>
-                            By accessing and utilizing AOS (Aura OS), you consent to these Terms of Service. If you disagree with any portion of these terms, you may not access the service.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">2. Not Medical Advice</h3>
-                        <p>
-                            AOS is an educational tool for personal development, integral life practice, and self-reflection. It is <strong>not a substitute for professional mental health counseling, therapy, or medical advice</strong>. By using this application, you acknowledge that you are solely responsible for your psychological and emotional well-being.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">3. Freemium Software</h3>
-                        <p>
-                            AOS offers both free and premium subscription tiers. Basic access is provided free of charge utilizing your browser's local storage. Premium features (such as unlimited Cloud Sync and advanced Intelligence Hub functionality) require a paid subscription. We reserve the right to modify our service tiers at our discretion.
-                        </p>
-                    </section>
-
-                    <section className="space-y-3">
-                        <h3 className="text-lg font-bold text-white">4. Limitation of Liability</h3>
-                        <p>
-                            Because AOS relies heavily on emergent AI responses, we cannot guarantee the accuracy, completeness, or suitability of generated insights. In no event shall we be held liable for any damages arising out of your use or inability to use the platform.
-                        </p>
-                    </section>
+                <div className="p-6 overflow-y-auto custom-scrollbar text-stone-300 markdown-content">
+                    <ReactMarkdown
+                        components={{
+                            h1: ({ ...props }) => <h1 className="hidden" {...props} />,
+                            h2: ({ ...props }) => <h2 className="text-lg font-bold text-white mt-6 mb-3" {...props} />,
+                            h3: ({ ...props }) => <h3 className="text-md font-semibold text-white mt-4 mb-2" {...props} />,
+                            p: ({ ...props }) => <p className="mb-4 leading-relaxed" {...props} />,
+                            ul: ({ ...props }) => <ul className="list-disc pl-5 mb-4 space-y-1" {...props} />,
+                            li: ({ ...props }) => <li className="mb-1" {...props} />,
+                            strong: ({ ...props }) => <strong className="font-bold text-white" {...props} />,
+                        }}
+                    >
+                        {content}
+                    </ReactMarkdown>
                 </div>
 
                 {/* Footer */}
