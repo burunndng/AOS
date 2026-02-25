@@ -47,7 +47,7 @@ const categoryConfig: Record<
     icon: <NetworkNodesIcon size={16} />,
     label: 'Insights',
     description: 'Deep reflections and breakthrough moments',
-    colorClass: 'text-cyan-400',
+    colorClass: 'text-teal-400',
     glowColor: 'shadow-cyan-500/20',
     borderHover: 'hover:border-cyan-500/40',
   },
@@ -166,7 +166,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
         {/* Header */}
         <div className="mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
-            <span className="w-2 h-2 rounded-full bg-cyan-500 shadow-lg shadow-cyan-500/50" />
+            <span className="w-2 h-2 rounded-full bg-teal-500 shadow-lg shadow-cyan-500/50" />
             <span className="text-xs font-bold text-slate-300 uppercase tracking-[0.2em]">
               Community Forum
             </span>
@@ -185,7 +185,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
           {stats && (
             <div className="flex items-center gap-6 text-sm text-stone-500">
               <div className="flex items-center gap-2">
-                <MessageCircle size={16} className="text-cyan-500" />
+                <MessageCircle size={16} className="text-teal-500" />
                 <span>
                   {stats.totalThreads} {stats.totalThreads === 1 ? 'thread' : 'threads'}
                 </span>
@@ -210,7 +210,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                 px-4 py-2 rounded-lg text-sm font-medium
                 transition-all duration-300
                 ${selectedCategory === 'all'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
+                  ? 'bg-teal-500/20 text-teal-300 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
                   : 'bg-stone-900/50 text-stone-400 border border-stone-800 hover:bg-stone-900 hover:border-stone-700'
                 }
               `}
@@ -277,7 +277,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
         {!isAuthenticated && (
           <div className="mb-8 p-6 rounded-xl bg-stone-900/50 border border-stone-800">
             <p className="text-stone-400 text-sm">
-              <span className="text-cyan-400 font-medium">Sign in</span> to start discussions and
+              <span className="text-teal-400 font-medium">Sign in</span> to start discussions and
               contribute to the community.
             </p>
           </div>
@@ -327,7 +327,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                       {/* Thread Title */}
                       <h3 className="text-base font-medium text-stone-200 group-hover:text-stone-50 transition-colors duration-200 mb-1">
                         {thread.is_pinned && (
-                          <span className="text-cyan-500 mr-2" title="Pinned">
+                          <span className="text-teal-500 mr-2" title="Pinned">
                             📌
                           </span>
                         )}

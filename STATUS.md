@@ -1,3 +1,15 @@
+## 2026-02-25 — Freemium Profile & Account Readiness
+
+### Added
+- **`types.ts`** — `UserPreferences` now includes `subscription_tier`, `subscription_status`, `subscription_expires_at`, `wizard_session_count`. `ForumAuthor` includes `subscription_tier`.
+- **`hooks/useSubscription.ts`** — Replaced stub (was querying non-existent DB tables) with preferences-based hook. Returns `tier`, `isProOrAbove`, `sessionsRemaining`, gate helpers (`canRunWizard`, `canUseIntelligenceHub`, `canExportJournal`, `isPremiumWizard`), and `recordWizardSession()`.
+- **`components/tabs/ProfileTab.tsx`** — Full overhaul: plan badge (Free/Pro/Founding), upgrade card for free users with feature list + sessions-remaining counter, danger zone with confirmation input.
+- **`components/forum/PostCard.tsx`** — Pro/Founding tier badges next to author name (chips, only when tier is set in preferences).
+- **`services/forumService.ts`** — `fetchUserProfiles` now extracts and propagates `subscription_tier` from `preferences` JSONB.
+- **`components/shared/WizardFrame.tsx`** — New `premiumGated?: boolean` prop: blurs content and shows centered "Pro Feature" lock overlay. Stripe wiring is Phase 2.
+
+---
+
 ## 2026-02-24 — Phase 5: UI/UX Polish & Theme Consistency
 
 ### Improved (UI & UX)

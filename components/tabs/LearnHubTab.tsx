@@ -90,9 +90,9 @@ const learnItems = [
         label: 'Integral Theory',
         description: 'Core concepts: quadrants, levels, lines, states, and types',
         category: 'Theory',
-        colorClass: 'text-cyan-400',
+        colorClass: 'text-teal-400',
         glowColor: 'shadow-cyan-500/20',
-        borderHover: 'hover:border-cyan-500/40',
+        borderHover: 'hover:border-teal-500/40',
     },
     {
         id: 'aqal-learning',

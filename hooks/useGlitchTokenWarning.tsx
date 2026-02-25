@@ -203,7 +203,7 @@ export function GlitchWarningModal({
 
           <button
             onClick={onOpenMirage}
-            className="w-full px-4 py-2 rounded font-mono text-sm bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-200 border border-cyan-500/50 transition-colors"
+            className="w-full px-4 py-2 rounded font-mono text-sm bg-teal-600/20 hover:bg-teal-600/30 text-teal-200 border border-teal-500/50 transition-colors"
           >
             Learn in MIRAGE
           </button>

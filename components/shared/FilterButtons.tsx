@@ -10,7 +10,7 @@ interface FilterButtonsProps {
 
 const filterOptions: { id: FilterOption; label: string; color: string }[] = [
   { id: 'all', label: 'All Tools', color: 'slate' },
-  { id: 'mind', label: 'Mind', color: 'blue' },
+  { id: 'mind', label: 'Mind', color: 'teal' },
   { id: 'shadow', label: 'Shadow', color: 'purple' },
   { id: 'body', label: 'Body', color: 'emerald' },
   { id: 'spirit', label: 'Spirit', color: 'amber' }
@@ -21,9 +21,9 @@ const colorClasses = {
     active: 'bg-slate-500/30 text-slate-100 border-slate-400/50',
     inactive: 'bg-slate-800/40 text-slate-400 border-slate-700/30 hover:border-slate-600'
   },
-  blue: {
-    active: 'bg-blue-500/30 text-blue-100 border-blue-400/50',
-    inactive: 'bg-slate-800/40 text-slate-400 border-slate-700/30 hover:border-blue-600'
+  teal: {
+    active: 'bg-teal-500/30 text-teal-100 border-teal-400/50',
+    inactive: 'bg-slate-800/40 text-slate-400 border-slate-700/30 hover:border-teal-600'
   },
   purple: {
     active: 'bg-purple-500/30 text-purple-100 border-purple-400/50',

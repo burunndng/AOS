@@ -85,7 +85,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
   const filterChipColors: Record<string, string> = {
     all: 'bg-slate-700 text-slate-200 border-slate-600',
     body: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    mind: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+    mind: 'bg-teal-500/15 text-teal-400 border-teal-500/30',
     spirit: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
     shadow: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
   };
@@ -93,7 +93,7 @@ export default function BrowseTab({ practiceStack, addToStack, onExplainClick, o
   const filterChipInactive: Record<string, string> = {
     all: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:bg-slate-800/50',
     body: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-emerald-400 hover:border-emerald-500/20',
-    mind: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-cyan-400 hover:border-cyan-500/20',
+    mind: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-teal-400 hover:border-teal-500/20',
     spirit: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-yellow-400 hover:border-yellow-500/20',
     shadow: 'bg-slate-900/50 text-slate-500 border-slate-800 hover:text-purple-400 hover:border-purple-500/20',
   };

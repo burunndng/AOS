@@ -32,7 +32,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 const quadrantAccents: Record<QuadrantId, { dot: string; bg: string; text: string }> = {
   I: { dot: 'bg-purple-400', bg: 'bg-purple-500/10', text: 'text-purple-200' },
   WE: { dot: 'bg-rose-400', bg: 'bg-rose-500/10', text: 'text-rose-200' },
-  IT: { dot: 'bg-cyan-400', bg: 'bg-cyan-500/10', text: 'text-cyan-200' },
+  IT: { dot: 'bg-teal-400', bg: 'bg-teal-500/10', text: 'text-teal-200' },
   ITS: { dot: 'bg-emerald-400', bg: 'bg-emerald-500/10', text: 'text-emerald-200' },
 };
 

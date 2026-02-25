@@ -424,8 +424,8 @@ ${session.selfReflection || 'Not yet completed'}
         <h3 className="text-xl font-bold text-slate-100">The Three Stages</h3>
 
         <div className="space-y-4">
-          <div className="border-l-4 border-blue-500 pl-4">
-            <h4 className="font-bold text-blue-300">Socialized Mind (Stage 3)</h4>
+          <div className="border-l-4 border-teal-500 pl-4">
+            <h4 className="font-bold text-teal-300">Socialized Mind (Stage 3)</h4>
             <p className="text-sm text-slate-300 mt-1">
               You are shaped by the expectations and judgments of your environment. Your sense of self is embedded in relationships.
               Approval, disapproval, and interpersonal conflict directly affect your identity. You cannot fully step back from
@@ -537,7 +537,7 @@ ${session.selfReflection || 'Not yet completed'}
             <div className={`h-1.5 flex-1 rounded-full ${
               currentResponse.length >= 150 ? 'bg-green-500' :
               currentResponse.length >= 50 ? 'bg-amber-500' :
-              currentResponse.length >= 30 ? 'bg-blue-500' :
+              currentResponse.length >= 30 ? 'bg-teal-500' :
               'bg-neutral-700'
             }`}>
               <div className="h-full rounded-full bg-current transition-all" style={{ width: `${Math.min(100, (currentResponse.length / 150) * 100)}%` }} />
@@ -545,7 +545,7 @@ ${session.selfReflection || 'Not yet completed'}
             <span className={`whitespace-nowrap ${
               currentResponse.length >= 150 ? 'text-green-400' :
               currentResponse.length >= 50 ? 'text-amber-400' :
-              currentResponse.length >= 30 ? 'text-blue-400' :
+              currentResponse.length >= 30 ? 'text-teal-400' :
               'text-slate-500'
             }`}>
               {currentResponse.length < 30 ? `${30 - currentResponse.length} more chars needed` :
@@ -572,8 +572,8 @@ ${session.selfReflection || 'Not yet completed'}
           </details>
         </div>
 
-        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-2 sm:p-4">
-          <p className="text-xs sm:text-sm font-semibold text-blue-300 mb-1">Reflection tip</p>
+        <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-2 sm:p-4">
+          <p className="text-xs sm:text-sm font-semibold text-teal-300 mb-1">Reflection tip</p>
           <p className="text-xs text-slate-400">Try to describe your actual experience, not what you think the "right" answer is. There are no better or worse responses — honest self-observation is what matters most.</p>
         </div>
       </div>
@@ -645,8 +645,8 @@ ${session.selfReflection || 'Not yet completed'}
     const { centerOfGravity, confidence, domainVariation, developmentalEdge, recommendations, fullAnalysis } = session.overallInterpretation;
 
     const stageColors: Record<KeganStage, string> = {
-      'Socialized Mind': 'text-blue-300',
-      'Socialized/Self-Authoring Transition': 'text-blue-300',
+      'Socialized Mind': 'text-teal-300',
+      'Socialized/Self-Authoring Transition': 'text-teal-300',
       'Self-Authoring Mind': 'text-purple-300',
       'Self-Authoring/Self-Transforming Transition': 'text-purple-300',
       'Self-Transforming Mind': 'text-amber-300'
@@ -740,7 +740,7 @@ ${session.selfReflection || 'Not yet completed'}
             {KEGAN_PROMPTS.map(prompt => (
               <div key={prompt.id} className="border-l-2 border-neutral-600 pl-4 space-y-1">
                 <p className="text-sm font-semibold text-slate-200">{prompt.prompt}</p>
-                <p className="text-xs text-blue-300"><strong>Socialized:</strong> {prompt.stage3Indicator}</p>
+                <p className="text-xs text-teal-300"><strong>Socialized:</strong> {prompt.stage3Indicator}</p>
                 <p className="text-xs text-purple-300"><strong>Self-Authoring:</strong> {prompt.stage4Indicator}</p>
                 <p className="text-xs text-amber-300"><strong>Self-Transforming:</strong> {prompt.stage5Indicator}</p>
               </div>
@@ -762,8 +762,8 @@ ${session.selfReflection || 'Not yet completed'}
   const renderReflection = () => (
     <div className="space-y-6 animate-fade-in">
       {insightContext && (
-        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-          <p className="text-sm text-blue-200">
+        <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
+          <p className="text-sm text-teal-200">
             <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
           </p>
         </div>
@@ -809,8 +809,8 @@ ${session.selfReflection || 'Not yet completed'}
         </div>
       </div>
 
-      <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-300 mb-2">Next Steps</h4>
+      <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
+        <h4 className="font-semibold text-teal-300 mb-2">Next Steps</h4>
         <ul className="text-sm text-slate-300 space-y-2">
           <li>• Review the Subject-Object Explorer tool to work with specific patterns</li>
           <li>• Consider practices that support developmental growth (meditation, therapy, shadow work)</li>

@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Bot } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
 import { formatTimeAgo } from '../../utils/formatters';
 
@@ -82,7 +82,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
 
           {/* Author Info */}
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className={`text-sm font-medium ${isAIPost ? 'text-amber-300' : 'text-stone-200'}`}>
                 {getUserName()}
               </span>
@@ -90,6 +90,18 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
                 <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300 flex items-center gap-1">
                   <Bot size={10} />
                   AI Coach
+                </span>
+              )}
+              {!isAIPost && post.author?.subscription_tier === 'pro' && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-900/30 border border-amber-700/40 text-xs font-medium text-amber-400 flex items-center gap-1">
+                  <Star size={9} />
+                  Pro
+                </span>
+              )}
+              {!isAIPost && post.author?.subscription_tier === 'founding' && (
+                <span className="px-1.5 py-0.5 rounded-full bg-purple-900/30 border border-purple-600/40 text-xs font-medium text-purple-300 flex items-center gap-1">
+                  <Crown size={9} />
+                  Founding
                 </span>
               )}
             </div>
@@ -106,7 +118,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsEditing(true)}
-              className="p-2 rounded-lg text-stone-400 hover:text-cyan-400 hover:bg-stone-800 transition-colors"
+              className="p-2 rounded-lg text-stone-400 hover:text-purple-400 hover:bg-stone-800 transition-colors"
               title="Edit post"
             >
               <Edit2 size={16} />
@@ -135,7 +147,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
               w-full px-4 py-3 rounded-lg
               bg-stone-950/50 border border-stone-700
               text-stone-200 placeholder-stone-600
-              focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50
+              focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
               transition-all duration-200
               text-base
             "
@@ -146,8 +158,8 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
               disabled={!editContent.trim() || saving}
               className="
                 px-4 py-2 rounded-lg text-sm font-medium
-                bg-cyan-600 text-white
-                hover:bg-cyan-500
+                bg-purple-600 text-white
+                hover:bg-purple-500
                 disabled:opacity-50 disabled:cursor-not-allowed
                 transition-colors
                 flex items-center gap-2

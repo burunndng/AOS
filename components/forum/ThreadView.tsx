@@ -216,8 +216,8 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         {/* Thread Header */}
         <div className="mb-8 p-6 rounded-xl bg-stone-900/50 border border-stone-800">
           {/* Category Badge */}
-          <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30">
-            <span className="text-xs font-medium text-cyan-400 uppercase tracking-wide">
+          <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30">
+            <span className="text-xs font-medium text-purple-400 uppercase tracking-wide">
               {thread.category.replace('-', ' ')}
             </span>
           </div>
@@ -225,7 +225,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           {/* Title */}
           <h1 className="text-3xl font-serif font-light text-stone-100 mb-3">
             {thread.is_pinned && (
-              <span className="text-cyan-500 mr-2" title="Pinned">
+              <span className="text-purple-500 mr-2" title="Pinned">
                 📌
               </span>
             )}
@@ -314,7 +314,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                     w-full px-4 py-3 rounded-lg
                     bg-stone-900/50 border border-stone-800
                     text-stone-200 placeholder-stone-600
-                    focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50
+                    focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
                     transition-all duration-200
                     text-base
                   "
@@ -327,7 +327,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                   className="
                     px-6 py-3 rounded-lg text-sm font-medium
                     bg-gradient-to-br from-cyan-600 to-cyan-700
-                    text-white border border-cyan-500/40
+                    text-white border border-purple-500/40
                     hover:from-cyan-500 hover:to-cyan-600
                     hover:shadow-lg hover:shadow-cyan-500/30
                     disabled:opacity-50 disabled:cursor-not-allowed
@@ -343,7 +343,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         ) : (
           <div className="p-6 rounded-xl bg-stone-900/50 border border-stone-800 text-center">
             <p className="text-stone-400">
-              <span className="text-cyan-400 font-medium">Sign in</span> to reply to this
+              <span className="text-purple-400 font-medium">Sign in</span> to reply to this
               discussion.
             </p>
           </div>

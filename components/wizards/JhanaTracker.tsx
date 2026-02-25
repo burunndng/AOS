@@ -282,9 +282,9 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{jhana.description}</p>
             </div>
 
-            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 sm:p-5">
+            <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
-                <Target className="text-blue-400" size={18} />
+                <Target className="text-teal-400" size={18} />
                 <h4 className="font-bold text-slate-100 text-sm sm:text-base">How to Recognize This State</h4>
               </div>
               <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{jhana.howToRecognize}</p>
@@ -369,9 +369,9 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
     return (
       <div className="space-y-6 animate-fade-in">
 
-        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+        <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
           <p className="text-slate-300 text-sm">
-            <Info size={16} className="inline mr-2 text-blue-400" />
+            <Info size={16} className="inline mr-2 text-teal-400" />
             Quick log for tracking your meditation sessions. For detailed guidance on jhana states, switch to Instructional Guide mode.
           </p>
         </div>

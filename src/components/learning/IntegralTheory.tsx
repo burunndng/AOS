@@ -52,7 +52,7 @@ const integralData = {
         shadow: "You might despise 'weak' people—because you've disowned your own vulnerability."
       },
       {
-        color: "bg-blue-600",
+        color: "bg-teal-600",
         label: "Blue",
         title: "Order",
         desc: "There's a right way. Follow it.",
@@ -260,14 +260,14 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
         onClick={onToggle}
         className={`relative w-full px-6 py-5 flex items-center justify-between transition-all duration-300 ${
           isOpen 
-            ? 'bg-gradient-to-r from-indigo-900/30 via-purple-900/20 to-slate-900/30'
+            ? 'bg-gradient-to-r from-teal-900/30 via-purple-900/20 to-slate-900/30'
             : 'bg-slate-900/30 hover:bg-slate-800/40'
         }`}
       >
         <div className="flex items-center gap-4">
           <div className={`p-2.5 rounded-xl transition-colors duration-300 ${
             isOpen 
-              ? 'bg-indigo-500/15 border border-indigo-500/30 shadow-lg shadow-indigo-500/10' 
+              ? 'bg-teal-500/15 border border-teal-500/30 shadow-lg shadow-indigo-500/10' 
               : 'bg-slate-800/50 border border-slate-700/50'
           }`}>
             {icon}
@@ -319,8 +319,8 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'hero',
       title: "The Integral Operating System",
       subtitle: "Start here: What are you not seeing?",
-      icon: <Eye size={20} className="text-indigo-400" />,
-      color: "border-indigo-500",
+      icon: <Eye size={20} className="text-teal-400" />,
+      color: "border-teal-500",
       component: <HeroSection data={integralData.hero} />
     },
     {
@@ -335,7 +335,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'lines',
       title: "Your Developmental Fingerprint",
       subtitle: "Lines of development - growth is beautifully jagged",
-      icon: <LineChart size={20} className="text-cyan-400" />,
+      icon: <LineChart size={20} className="text-teal-400" />,
       color: "border-cyan-500",
       component: <LinesSection data={integralData.lines} />
     },
@@ -390,9 +390,9 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       <svg className="fixed inset-0 w-full h-full -z-10 opacity-[0.08] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="integral-mandala-rings" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
-            <circle cx="100" cy="100" r="20" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-indigo-400" />
+            <circle cx="100" cy="100" r="20" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-teal-400" />
             <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-purple-400" />
-            <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-indigo-400" />
+            <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-teal-400" />
             <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-violet-400" />
             <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="0.2" className="text-purple-400" />
           </pattern>
@@ -423,8 +423,8 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       <div className="flex gap-8">
         {/* Left sidebar TOC - only visible on larger screens */}
         <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-24 self-start">
-          <nav className="space-y-2 bg-slate-900/40 backdrop-blur-sm rounded-xl p-4 border border-indigo-500/10">
-            <p className="text-xs font-semibold text-indigo-400/70 uppercase tracking-wide mb-4">
+          <nav className="space-y-2 bg-slate-900/40 backdrop-blur-sm rounded-xl p-4 border border-teal-500/10">
+            <p className="text-xs font-semibold text-teal-400/70 uppercase tracking-wide mb-4">
               Sections
             </p>
             {sections.map((section) => (
@@ -436,7 +436,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
                 }}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all ${
                   openPanels.has(section.id)
-                    ? 'bg-indigo-500/15 text-indigo-200 border-l-2 border-indigo-400 shadow-sm shadow-indigo-500/20'
+                    ? 'bg-teal-500/15 text-teal-200 border-l-2 border-teal-400 shadow-sm shadow-indigo-500/20'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                 }`}
               >
