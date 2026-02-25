@@ -30,7 +30,7 @@ export default function Button({
     lg: 'px-6 py-3 text-lg',
   };
 
-  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400`;
+  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400`;
 
   return (
     <button

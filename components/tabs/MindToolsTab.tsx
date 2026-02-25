@@ -105,7 +105,7 @@ export default function MindToolsTab({
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-[100dvh] space-y-12 pb-28 lg:pb-20">
+    <div className="relative min-h-[100dvh] space-y-12 pb-32 lg:pb-8">
 
       {/* Header */}
       <header className="relative">

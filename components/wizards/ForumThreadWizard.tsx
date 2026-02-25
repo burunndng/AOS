@@ -111,7 +111,7 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
       onClose={onClose}
       onBack={handleBack}
       onNext={handleNext}
-      accentColor="cyan"
+      accentColor="teal"
     >
       {currentStep === 1 && (
         <div className="space-y-6">
