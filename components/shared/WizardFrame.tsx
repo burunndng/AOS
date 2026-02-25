@@ -1,5 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { X, ArrowLeft, ArrowRight, Loader, Lock, Star } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface WizardFrameProps {
   title: string;
@@ -43,6 +44,16 @@ const progressColorMap = {
   teal: 'bg-teal-500',
 };
 
+async function redirectToCheckout(userId: string, userEmail?: string) {
+  const res = await fetch('/api/stripe-checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, userEmail }),
+  });
+  const { url } = await res.json();
+  if (url) window.location.href = url;
+}
+
 export function WizardFrame({
   title,
   currentStep,
@@ -59,6 +70,8 @@ export function WizardFrame({
   leftFooterSlot,
   premiumGated = false,
 }: WizardFrameProps) {
+  const { user } = useAuth();
+  const [upgrading, setUpgrading] = useState(false);
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
   return (
@@ -114,10 +127,16 @@ export function WizardFrame({
                   This practice is available on the Pro plan. Upgrade to unlock unlimited access.
                 </p>
                 <button
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-sm font-semibold rounded-lg transition-colors"
-                  onClick={() => {/* Phase 2: Stripe */}}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-sm font-semibold rounded-lg transition-colors disabled:opacity-60"
+                  disabled={upgrading}
+                  onClick={async () => {
+                    if (!user?.id) return;
+                    setUpgrading(true);
+                    await redirectToCheckout(user.id, user.email ?? undefined);
+                    setUpgrading(false);
+                  }}
                 >
-                  <Star size={14} /> Get Pro Access
+                  <Star size={14} /> {upgrading ? 'Redirecting…' : 'Get Pro Access'}
                 </button>
               </div>
             </div>
