@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSubscription } from '../../hooks/useSubscription';
 import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
 import { IntegratedInsight } from '../../types.ts';
 import { StorageManager } from '../../.claude/lib/storageManager';
@@ -24,6 +25,7 @@ interface MeditationWizardProps {
 type WizardStep = 'welcome' | 'assessment' | 'results' | 'practice-details';
 
 export default function MeditationWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: MeditationWizardProps) {
+  const { recordWizardSession } = useSubscription();
   const [step, setStep] = useState<WizardStep>('welcome');
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
@@ -127,6 +129,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         name: report.topRecommendation.practice.name,
       },
     };
+
+    void recordWizardSession();
 
     // Call onSessionSave handler if provided (for Intelligence Hub integration)
     if (onSessionSave) {
