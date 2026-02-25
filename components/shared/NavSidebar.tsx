@@ -68,7 +68,7 @@ const groupToHubMap: Record<string, ActiveTab> = {
     'Resources': 'learn-hub', // Resources fit with learning materials
 };
 
-const navItems = [
+export const navItems = [
     // 1. Dashboard (Top)
     { id: 'dashboard', label: 'Dashboard', icon: VesicaPiscisIcon },
 
@@ -110,6 +110,17 @@ const navItems = [
     { id: 'outro', label: 'Outro', icon: FlowerOfLifeIcon, group: 'Resources' },
     { id: 'profile', label: 'My Profile', icon: User, group: 'Resources' },
 ];
+
+const navGroups: { label: string; accentColor: string; defaultCollapsed?: boolean }[] = [
+    { label: 'Start Here',          accentColor: '#c084fc' },
+    { label: 'Practice',            accentColor: '#34d399' },
+    { label: 'Toolkits',            accentColor: '#fbbf24' },
+    { label: 'Insights & Analysis', accentColor: '#818cf8' },
+    { label: 'Theory & Knowledge',  accentColor: '#7dd3fc', defaultCollapsed: true },
+    { label: 'Resources',           accentColor: '#94a3b8', defaultCollapsed: true },
+];
+
+const COLLAPSED_KEY = 'aura-nav-collapsed-groups';
 
 const moduleColorMap = {
     amber: {
@@ -206,9 +217,108 @@ const NavButton = ({ item, isActive, onClick }: { item: typeof navItems[0], isAc
     );
 };
 
+interface NavGroupProps {
+    group: { label: string; accentColor: string; defaultCollapsed?: boolean };
+    items: typeof navItems;
+    isCollapsed: boolean;
+    onToggle: (label: string) => void;
+    activeTab: string;
+    setActiveTab: (tab: ActiveTab) => void;
+    isMobile?: boolean;
+}
+
+const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle, activeTab, setActiveTab, isMobile }) => {
+    const contentRef = React.useRef<HTMLDivElement>(null);
+    const [contentHeight, setContentHeight] = React.useState(0);
+
+    React.useEffect(() => {
+        const el = contentRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(() => setContentHeight(el.scrollHeight));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    const isExpanded = !isCollapsed;
+    const expandDuration = isMobile ? 260 : 320;
+    const collapseDuration = isMobile ? 190 : 240;
+    const staggerDelay = isMobile ? 24 : 30;
+
+    const groupId = `nav-group-${group.label.replace(/\s+/g, '-')}`;
+
+    return (
+        <div className={`rounded-lg transition-colors duration-300 ${isExpanded ? 'bg-white/[0.02]' : ''}`}>
+            <button
+                aria-expanded={isExpanded}
+                aria-controls={groupId}
+                onClick={() => onToggle(group.label)}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-left group/hdr relative"
+            >
+                <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 rounded-full"
+                    style={{
+                        height: isExpanded ? '20px' : '8px',
+                        opacity: isExpanded ? 1 : 0,
+                        backgroundColor: group.accentColor,
+                        boxShadow: isExpanded ? `0 0 8px ${group.accentColor}` : 'none',
+                        transition: isExpanded
+                            ? 'height 400ms cubic-bezier(0.34,1.56,0.64,1), opacity 300ms ease-out, box-shadow 300ms ease-out'
+                            : 'height 200ms ease-in, opacity 200ms ease-in',
+                    }}
+                />
+                <span className={`flex-1 font-mono text-xs font-semibold uppercase tracking-widest transition-colors duration-200 ${isExpanded ? 'text-slate-200' : 'text-neutral-500 group-hover/hdr:text-neutral-300'}`}>
+                    {group.label}
+                </span>
+                <svg
+                    className="w-3 h-3 flex-shrink-0"
+                    style={{
+                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                        opacity: isExpanded ? 0.6 : 0.3,
+                        transition: 'transform 300ms ease-out, opacity 200ms ease-out',
+                    }}
+                    viewBox="0 0 12 12" fill="none"
+                >
+                    <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+            </button>
+
+            <div
+                id={groupId}
+                aria-hidden={!isExpanded}
+                {...(!isExpanded ? { inert: '' } : {})}
+                style={{
+                    height: isExpanded ? contentHeight : 0,
+                    overflow: 'hidden',
+                    transition: isExpanded
+                        ? `height ${expandDuration}ms cubic-bezier(0.0,0.0,0.2,1)`
+                        : `height ${collapseDuration}ms cubic-bezier(0.4,0.0,1,1)`,
+                }}
+            >
+                <div ref={contentRef} className="pb-1 space-y-0.5 pt-0.5">
+                    {items.map((item, index) => (
+                        <div
+                            key={item.id}
+                            style={{
+                                opacity: isExpanded ? 1 : 0,
+                                transform: isExpanded ? 'translateX(0)' : 'translateX(-4px)',
+                                transition: `opacity 200ms ease-out ${index * staggerDelay}ms, transform 200ms ease-out ${index * staggerDelay}ms`,
+                            }}
+                        >
+                            <NavButton
+                                item={item}
+                                isActive={activeTab === item.id}
+                                onClick={() => setActiveTab(item.id as ActiveTab)}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 
 export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle }: NavSidebarProps) {
-    let lastGroup: string | undefined = undefined;
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
@@ -222,6 +332,38 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
     const [isPrivacyOpen, setIsPrivacyOpen] = React.useState(false);
     const [isTermsOpen, setIsTermsOpen] = React.useState(false);
     const [isControlCenterOpen, setIsControlCenterOpen] = React.useState(false);
+
+    const [collapsedGroups, setCollapsedGroups] = React.useState<Set<string>>(() => {
+        try {
+            const stored = localStorage.getItem(COLLAPSED_KEY);
+            if (stored) return new Set(JSON.parse(stored));
+        } catch {}
+        return new Set(['Theory & Knowledge', 'Resources']);
+    });
+
+    const toggleGroup = (label: string) => {
+        setCollapsedGroups(prev => {
+            const next = new Set(prev);
+            if (next.has(label)) next.delete(label);
+            else next.add(label);
+            localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+            return next;
+        });
+    };
+
+    // Auto-expand active tab's group
+    React.useEffect(() => {
+        const activeItem = navItems.find(i => i.id === activeTab);
+        if (activeItem?.group) {
+            setCollapsedGroups(prev => {
+                if (!prev.has(activeItem.group!)) return prev;
+                const next = new Set(prev);
+                next.delete(activeItem.group!);
+                localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+                return next;
+            });
+        }
+    }, [activeTab]);
 
     const handleSparkClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -356,25 +498,26 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                     {/* Mobile Navigation Content */}
                     <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-2 -mr-2 pb-4">
-                        {navItems.map(item => {
-                            const isGroupStart = item.group && item.group !== lastGroup;
-                            lastGroup = item.group;
+                        {/* Dashboard — pinned */}
+                        {navItems.filter(i => !i.group).map(item => (
+                            <NavButton key={item.id} item={item} isActive={activeTab === item.id} onClick={() => setActiveTab(item.id as ActiveTab)} />
+                        ))}
+
+                        {/* Collapsible groups */}
+                        {navGroups.map(group => {
+                            const groupItems = navItems.filter(i => i.group === group.label);
+                            if (groupItems.length === 0) return null;
                             return (
-                                <React.Fragment key={item.id}>
-                                    {isGroupStart && (
-                                        <div className="mt-5 mb-2">
-                                            <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase px-3 tracking-widest opacity-80">
-                                                {item.group}
-                                            </h2>
-                                            <div className={`h-px ${getGroupSeparatorClass(item.group!)} mt-2.5`}></div>
-                                        </div>
-                                    )}
-                                    <NavButton
-                                        item={item}
-                                        isActive={activeTab === item.id}
-                                        onClick={() => setActiveTab(item.id as ActiveTab)}
-                                    />
-                                </React.Fragment>
+                                <NavGroup
+                                    key={group.label}
+                                    group={group}
+                                    items={groupItems}
+                                    isCollapsed={collapsedGroups.has(group.label)}
+                                    onToggle={toggleGroup}
+                                    activeTab={activeTab}
+                                    setActiveTab={setActiveTab}
+                                    isMobile={true}
+                                />
                             );
                         })}
                     </nav>
@@ -431,7 +574,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
         );
     }
 
-    // Desktop Navigation (unchanged from original)
+    // Desktop Navigation
     return (
         <aside
             className="w-64 p-4 flex flex-col sticky top-0 h-screen"
@@ -480,37 +623,25 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                 </div>
             </div>
             <nav className="flex flex-col gap-1 mt-6 flex-grow overflow-y-auto pr-2 -mr-2">
-                {navItems.map(item => {
-                    const isGroupStart = item.group && item.group !== lastGroup;
-                    lastGroup = item.group;
+                {/* Dashboard — pinned */}
+                {navItems.filter(i => !i.group).map(item => (
+                    <NavButton key={item.id} item={item} isActive={activeTab === item.id} onClick={() => setActiveTab(item.id as ActiveTab)} />
+                ))}
+
+                {/* Collapsible groups */}
+                {navGroups.map(group => {
+                    const groupItems = navItems.filter(i => i.group === group.label);
+                    if (groupItems.length === 0) return null;
                     return (
-                        <React.Fragment key={item.id}>
-                            {isGroupStart && (
-                                <div className="mt-5 mb-2">
-                                    <button
-                                        onClick={() => {
-                                            const hubId = groupToHubMap[item.group!];
-                                            if (hubId) {
-                                                setActiveTab(hubId as ActiveTab);
-                                            }
-                                        }}
-                                        className="w-full text-left font-mono text-xs font-semibold text-neutral-500 hover:text-purple-400 uppercase px-3 tracking-widest opacity-80 hover:opacity-100 transition-all duration-300 rounded py-1.5 hover:bg-purple-500/10 cursor-pointer group"
-                                        aria-label={`Navigate to ${item.group} hub`}
-                                    >
-                                        <span className="inline-flex items-center gap-2">
-                                            {item.group}
-                                            <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-                                        </span>
-                                    </button>
-                                    <div className={`h-px ${getGroupSeparatorClass(item.group!)} mt-2.5`}></div>
-                                </div>
-                            )}
-                            <NavButton
-                                item={item}
-                                isActive={activeTab === item.id}
-                                onClick={() => setActiveTab(item.id as ActiveTab)}
-                            />
-                        </React.Fragment>
+                        <NavGroup
+                            key={group.label}
+                            group={group}
+                            items={groupItems}
+                            isCollapsed={collapsedGroups.has(group.label)}
+                            onToggle={toggleGroup}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
+                        />
                     );
                 })}
             </nav>

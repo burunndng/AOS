@@ -1,3 +1,20 @@
+## [Collapsible Nav — inert + ResizeObserver] — 2026-02-25
+What: `aria-hidden` alone doesn't prevent keyboard focus on collapsed items. Use `inert` attribute instead.
+Where: `components/shared/NavSidebar.tsx` NavGroup
+Reuse when: Any animated collapse/expand that contains focusable elements — always add `inert` when hidden.
+
+## [Collapsible Nav — height animation] — 2026-02-25
+What: `height: auto` can't be transitioned. Measure with ResizeObserver (not items.length effect) — handles initial paint + content changes correctly.
+Where: `components/shared/NavSidebar.tsx` NavGroup
+Reuse when: Any animated height collapse in React.
+
+## [navItems exported] — 2026-02-25
+What: `navItems` is now `export const navItems` in NavSidebar.tsx so App.tsx can pass it to CommandPalette.
+Where: `components/shared/NavSidebar.tsx` line 70
+Reuse when: Need nav item list outside NavSidebar.
+
+---
+
 ## [External Ideation Specs] — 2026-02-20
 
 **What:** ILP ideation AI assumes DB fields and service patterns that may not match real codebase
@@ -55,3 +72,20 @@
 **Where:** `components/wizards/IFSWizard.tsx`, `MemoryReconsolidationWizard.tsx`, `ThreeTwoOneWizard.tsx`, `utils/crisisDetection.ts`
 
 **Reuse when:** Every new shadow/depth-psychology wizard must wire `detectCrisisLevel()` at the first major user text input. Import `SafetyBanner` from shared components. Do not implement custom crisis logic per-wizard.
+
+---
+
+## user_profiles has no email column — 2026-02-25
+What: email lives in auth.users only; user_profiles has id, display_name, preferences, is_admin, created_at
+Where: services/adminService.ts, contexts/AuthContext.tsx
+Reuse when: any SQL or Supabase query targeting user email — must JOIN via auth.users e.g. `WHERE id = (SELECT id FROM auth.users WHERE email = '...')`
+
+## forumService named exports pattern — 2026-02-25
+What: forumService exports named functions (getThreads, createPost etc), NOT a default object. Returns `{ threads, total }` from getThreads.
+Where: services/forumService.ts
+Reuse when: dynamic import of forumService — use `mod.getThreads()` not `mod.forumService.fetchThreads()`
+
+## Admin panel activation — 2026-02-25
+What: is_admin flag must be set manually in Supabase after signup. Gear icon (bottom-left) only appears when is_admin=true. Sign out + back in required after SQL update.
+Where: contexts/AuthContext.tsx, components/admin/AdminPanel.tsx
+Reuse when: debugging why admin panel isn't showing

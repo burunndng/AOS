@@ -1,3 +1,14 @@
+## 2026-02-25 — Nav UX Overhaul + Cmd+K Command Palette
+
+### Added
+- **`components/shared/CommandPalette.tsx`** — Cmd+K overlay with alias search (`ifs`, `321`, `aqal`, etc.), recents (last 5 visited tabs), keyboard nav (↑↓ Enter Esc), group badges, full ARIA (`role="combobox"`, `aria-expanded`, `aria-live`). Closes on backdrop click.
+
+### Changed
+- **`components/shared/NavSidebar.tsx`** — Replaced flat `lastGroup` mutation pattern with `navGroups` data structure + `NavGroup` component. Groups are collapsible with animated height transitions (ResizeObserver-measured, not length-based). `collapsedGroups` state persists to `aura-nav-collapsed-groups` localStorage. "Theory & Knowledge" and "Resources" default collapsed. Active tab's group auto-expands. `inert` attribute on collapsed content prevents keyboard focus on hidden items. Both desktop and mobile use same component (mobile gets 20% faster animation timing). Control Center animation unchanged (already collapsible).
+- **`App.tsx`** — Import `navItems` (now exported) + `CommandPalette`. Added `isCommandPaletteOpen` state + global `keydown` listener for Ctrl/Cmd+K. `CommandPalette` rendered at root level.
+
+---
+
 ## 2026-02-25 — Freemium "Maybe Later" Soft Dismiss
 
 ### Changed
