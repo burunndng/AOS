@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass } from 'lucide-react';
+import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { modules, Tool, ModuleId } from '../../data/toolsData';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import FilterButtons, { FilterOption } from '../shared/FilterButtons';
@@ -62,7 +62,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
         >
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="p-2 bg-slate-800 rounded-lg border border-slate-700">
-              <Compass className="text-slate-300" size={28} />
+              <MerkabaIcon className="text-slate-300" size={28} />
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-mono text-slate-100 tracking-tight">
               Tool Guide Hub
