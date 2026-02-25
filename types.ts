@@ -2936,6 +2936,7 @@ export interface UserProfile {
   preferences: UserPreferences;
   created_at: string;
   updated_at: string;
+  is_admin?: boolean;
 }
 
 /**
@@ -2966,6 +2967,16 @@ export interface AuthUser {
   email: string;
   displayName: string | null;
   avatarUrl: string | null;
+  isAdmin?: boolean;
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  display_name: string | null;
+  preferences: UserPreferences;
+  is_admin: boolean;
+  created_at: string;
 }
 
 /**

@@ -79,6 +79,23 @@ const MAX_AI_POSTS_PER_THREAD = 3;
  */
 const DAILY_COMMENT_MIN = 15;
 
+// ============================================================================
+// ADMIN BOT CONFIG (read from localStorage, set via AdminPanel)
+// ============================================================================
+
+function getBotConfig(): { posts_per_day: number; active_persona_ids: string[] } {
+  try {
+    const raw = localStorage.getItem('aura-admin-bot-config');
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { posts_per_day: 5, active_persona_ids: ['Mara', 'Theo', 'Rin', 'Sola'] };
+}
+
+function getActivePersonas() {
+  const config = getBotConfig();
+  return BOT_PERSONAS.filter(p => config.active_persona_ids.includes(p.name));
+}
+
 /**
  * Daily topic maximum — bot creates at most this many new threads/day
  */
@@ -218,7 +235,10 @@ export const forumAIService = {
    */
   async generateAIResponse(context: ThreadContext): Promise<{ text: string; persona: BotPersona } | null> {
     try {
-      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+      const personas = getActivePersonas();
+      const persona = personas.length > 0
+        ? personas[Math.floor(Math.random() * personas.length)]
+        : BOT_PERSONAS[0];
 
       // Build conversation context — label posts so bot knows what to reply to
       const recentPosts = context.recentPosts;
@@ -331,7 +351,10 @@ Do NOT sign off with your name — it will be shown automatically. Do NOT mentio
   async generateBotTopic(): Promise<{ title: string; description: string; category: string } | null> {
     try {
       const seed = TOPIC_SEEDS[Math.floor(Math.random() * TOPIC_SEEDS.length)];
-      const persona = BOT_PERSONAS[Math.floor(Math.random() * BOT_PERSONAS.length)];
+      const personas = getActivePersonas();
+      const persona = personas.length > 0
+        ? personas[Math.floor(Math.random() * personas.length)]
+        : BOT_PERSONAS[0];
 
       const prompt = `${persona.systemPrompt}
 
@@ -409,7 +432,8 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
       ]);
 
       // --- Post comments until daily minimum is met ---
-      const commentsNeeded = DAILY_COMMENT_MIN - commentCount;
+      const dailyLimit = getBotConfig().posts_per_day;
+      const commentsNeeded = Math.min(dailyLimit, DAILY_COMMENT_MIN) - commentCount;
       if (commentsNeeded > 0) {
         // Shuffle all threads and try to post to them
         const candidates = [...threads]
