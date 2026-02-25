@@ -1,3 +1,27 @@
+## 2026-02-25 — Freemium Gates + Stripe Checkout + Forum Banner
+
+### Added
+- **`api/stripe-checkout.ts`** — POST endpoint creates Stripe Checkout session, returns redirect URL. Accepts `userId` + `userEmail`, embeds `userId` in session metadata.
+- **`api/stripe-webhook.ts`** — Handles `checkout.session.completed`, upgrades `user_profiles.preferences.subscription_tier` to `'pro'` via Supabase admin client. Signature verification via `STRIPE_WEBHOOK_SECRET`.
+- **`stripe` package** — Added to dependencies.
+
+### Changed
+- **`components/shared/PremiumFeatureGate.tsx`** — `DORMANT_MODE = false` (gates now live). Fixed `isPremiumActive` → `isProOrAbove` bug (was silently granting access to everyone).
+- **`components/wizards/PsychedelicJourneyWizard.tsx`** — `premiumGated` wired to `WizardFrame` for free users.
+- **`components/wizards/SexologyCoachWizard.tsx`** — Custom premium gate modal before age gate.
+- **`components/wizards/SubjectObjectWizard.tsx`** — `recordWizardSession()` fires on completion.
+- **`components/wizards/ShadowJournalingWizard.tsx`** — `recordWizardSession()` fires in `handleComplete`.
+- **`components/wizards/MeditationWizard.tsx`** — `recordWizardSession()` fires before `onSessionSave`.
+- **`components/shared/WizardFrame.tsx`** — Upgrade button now calls `/api/stripe-checkout` with loading state.
+- **`components/tabs/ProfileTab.tsx`** — Upgrade button wired to `/api/stripe-checkout` with loading state.
+- **`components/tabs/ForumTab.tsx`** — Replaced external video with refined SVG constellation animation (teal theme, glow filters, organic per-node drift, ~2KB, zero network requests).
+
+### Pending (manual)
+- Set `STRIPE_PRO_PRICE_ID` in Vercel env vars (create price in Stripe dashboard first)
+- Set `STRIPE_WEBHOOK_SECRET` in Vercel env vars (register webhook endpoint in Stripe dashboard)
+
+---
+
 ## 2026-02-25 — Freemium Profile & Account Readiness
 
 ### Added
