@@ -54,14 +54,14 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
               pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg border backdrop-blur-md transition-all animate-fade-in-up
               ${toast.type === 'success' ? 'bg-emerald-900/80 border-emerald-500/50 text-emerald-100' : ''}
               ${toast.type === 'error' ? 'bg-red-900/80 border-red-500/50 text-red-100' : ''}
-              ${toast.type === 'info' ? 'bg-blue-900/80 border-blue-500/50 text-blue-100' : ''}
+              ${toast.type === 'info' ? 'bg-teal-900/80 border-teal-500/50 text-teal-100' : ''}
               ${toast.type === 'warning' ? 'bg-amber-900/80 border-amber-500/50 text-amber-100' : ''}
             `}
             role="alert"
           >
             {toast.type === 'success' && <CheckCircle size={20} className="text-emerald-400" />}
             {toast.type === 'error' && <AlertCircle size={20} className="text-red-400" />}
-            {toast.type === 'info' && <Info size={20} className="text-blue-400" />}
+            {toast.type === 'info' && <Info size={20} className="text-teal-400" />}
             {toast.type === 'warning' && <AlertTriangle size={20} className="text-amber-400" />}
             
             <p className="text-sm font-medium">{toast.message}</p>

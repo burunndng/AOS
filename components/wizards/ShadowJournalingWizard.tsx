@@ -257,8 +257,8 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
 
   // Insight context banner for headerSlot
   const headerSlot = insightContext ? (
-    <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-      <p className="text-sm text-blue-200">
+    <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4">
+      <p className="text-sm text-purple-200">
         <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
       </p>
     </div>
@@ -334,7 +334,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                     </h4>
                     <span className={`
                       text-xs px-2 py-1 rounded-full
-                      ${exercise.phase === 'discovery' ? 'bg-blue-500/20 text-blue-300' : ''}
+                      ${exercise.phase === 'discovery' ? 'bg-purple-500/20 text-purple-300' : ''}
                       ${exercise.phase === 'excavation' ? 'bg-amber-500/20 text-amber-300' : ''}
                       ${exercise.phase === 'dialogue' ? 'bg-purple-500/20 text-purple-300' : ''}
                       ${exercise.phase === 'integration' ? 'bg-emerald-500/20 text-emerald-300' : ''}
@@ -497,12 +497,12 @@ function ExerciseForm({
       </div>
 
       {showInstructions && (
-        <div className="bg-indigo-900/20 border border-indigo-500/40 rounded-lg p-6 space-y-4">
+        <div className="bg-purple-900/20 border border-purple-500/40 rounded-lg p-6 space-y-4">
           <div className="flex items-start justify-between">
-            <h4 className="text-lg font-semibold text-indigo-300">Instructions</h4>
+            <h4 className="text-lg font-semibold text-purple-300">Instructions</h4>
             <button
               onClick={() => setShowInstructions(false)}
-              className="text-indigo-400 hover:text-indigo-300 text-sm"
+              className="text-purple-400 hover:text-purple-300 text-sm"
             >
               Hide
             </button>
@@ -518,7 +518,7 @@ function ExerciseForm({
       {!showInstructions && (
         <button
           onClick={() => setShowInstructions(true)}
-          className="text-indigo-400 hover:text-indigo-300 text-sm"
+          className="text-purple-400 hover:text-purple-300 text-sm"
         >
           Show Instructions
         </button>

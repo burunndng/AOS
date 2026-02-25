@@ -85,7 +85,7 @@ export default function BreathPacer({ phases, onStop }: BreathPacerProps) {
 
         {/* Animated breath ring */}
         <div
-          className="rounded-full border-2 border-indigo-400/60 bg-indigo-500/10 transition-transform"
+          className="rounded-full border-2 border-emerald-400/60 bg-emerald-500/10 transition-transform"
           style={{
             width: 160,
             height: 160,
@@ -98,7 +98,7 @@ export default function BreathPacer({ phases, onStop }: BreathPacerProps) {
         {/* Center text */}
         <div className="absolute flex flex-col items-center">
           <span className="text-2xl font-bold text-white tabular-nums">{timeLeft}</span>
-          <span className="text-xs text-indigo-300 font-semibold mt-1">{currentPhase.label}</span>
+          <span className="text-xs text-emerald-300 font-semibold mt-1">{currentPhase.label}</span>
         </div>
       </div>
 
@@ -109,7 +109,7 @@ export default function BreathPacer({ phases, onStop }: BreathPacerProps) {
             key={i}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
               i === phaseIndex && running
-                ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/50'
+                ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50'
                 : 'bg-slate-800 text-slate-500'
             }`}
           >
@@ -121,7 +121,7 @@ export default function BreathPacer({ phases, onStop }: BreathPacerProps) {
       <div className="flex gap-3">
         <button
           onClick={toggle}
-          className="px-6 py-2 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition-all active:scale-95"
+          className="px-6 py-2 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition-all active:scale-95"
         >
           {running ? 'Pause' : 'Start'}
         </button>

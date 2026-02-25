@@ -123,7 +123,7 @@ export default function CountdownTimer({ minDuration, maxDuration, defaultDurati
 
       <div className="flex gap-3">
         {!running && !finished && (
-          <button onClick={start} className="px-6 py-2 rounded-xl font-bold text-sm bg-cyan-600 hover:bg-cyan-500 text-white transition-all active:scale-95">
+          <button onClick={start} className="px-6 py-2 rounded-xl font-bold text-sm bg-teal-600 hover:bg-teal-500 text-white transition-all active:scale-95">
             Start
           </button>
         )}

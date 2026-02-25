@@ -241,8 +241,8 @@ export default function MetamodernBridgeBuilder() {
       id: 'matrix',
       title: 'Interactive Bridge Matrix',
       subtitle: 'Click any cell to explore the intersection',
-      icon: <Grid3x3 size={20} className="text-cyan-400" />,
-      color: 'border-cyan-500',
+      icon: <Grid3x3 size={20} className="text-teal-400" />,
+      color: 'border-teal-500',
       component: (
         <div className="space-y-6">
           <BridgeMatrix

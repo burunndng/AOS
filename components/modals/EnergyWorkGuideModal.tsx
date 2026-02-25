@@ -54,7 +54,7 @@ export default function EnergyWorkGuideModal({ isOpen, onClose }: EnergyWorkGuid
                 Bioenergetic Grounding
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
                 Microcosmic Orbit
               </li>
               <li className="flex items-center gap-2">

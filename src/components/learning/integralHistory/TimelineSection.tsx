@@ -31,12 +31,12 @@ const getEventIcon = (type: 'publication' | 'institution' | 'media' | 'event' | 
 };
 
 const EVENT_COLORS = {
-  publication: 'from-blue-500 to-cyan-600',
+  publication: 'from-blue-500 to-teal-600',
   institution: 'from-emerald-500 to-teal-600',
   media: 'from-purple-500 to-violet-600',
   event: 'from-amber-500 to-yellow-600',
   milestone: 'from-rose-500 to-pink-600',
-  essay: 'from-indigo-500 to-blue-600',
+  essay: 'from-teal-500 to-blue-600',
   movement: 'from-fuchsia-500 to-purple-600'
 };
 
@@ -85,7 +85,7 @@ export function TimelineSection({ data }: TimelineProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-6 md:p-10 shadow-xl">
           <div className="relative">
-            <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-purple-500 via-indigo-500 to-cyan-500 -translate-x-1/2 rounded-full" />
+            <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-purple-500 via-teal-500 to-teal-500 -translate-x-1/2 rounded-full" />
 
             <div className="space-y-12">
               {filteredEvents.map((event, idx) => {
@@ -174,7 +174,7 @@ export function TimelineSection({ data }: TimelineProps) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/10 p-6 text-cyan-100">
+        <div className="rounded-2xl border border-teal-400/40 bg-teal-400/10 p-6 text-teal-100">
           <p className={`${typography.h4} text-white mb-2`}>An Evolving Theory</p>
           <p className={typography.body}>
             This timeline is not exhaustive—it highlights key moments in Integral Theory's public emergence. The theory continues to evolve through applications in education, therapy, organizational development, ecological design, and personal practice. You are part of this living tradition.

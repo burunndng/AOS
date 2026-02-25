@@ -682,7 +682,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Essential Profile Section */}
       <CollapsibleSection
         title="Essential Profile"
-        icon={<User size={18} className="text-cyan-400" />}
+        icon={<User size={18} className="text-teal-400" />}
         isExpanded={expandedSections.essentialProfile}
         onToggle={() => toggleSection('essentialProfile')}
       >
@@ -990,7 +990,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Yang Constraints Section */}
       <CollapsibleSection
         title="Yang Constraints (Training & Lifestyle)"
-        icon={<Dumbbell size={18} className="text-blue-400" />}
+        icon={<Dumbbell size={18} className="text-teal-400" />}
         isExpanded={expandedSections.yangConstraints}
         onToggle={() => toggleSection('yangConstraints')}
       >
@@ -1474,12 +1474,12 @@ interface DeliveryStepProps {
 function DeliveryStep({ plan, expandedDay, onToggleDay, onLaunchYin, onLaunchYang }: DeliveryStepProps) {
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-blue-700 rounded-lg p-4 sm:p-5">
+      <div className="bg-gradient-to-r from-blue-900/30 to-teal-900/30 border border-teal-700 rounded-lg p-4 sm:p-5">
         <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2">Integrated Weekly Blueprint</h3>
         <p className="text-slate-300 text-xs sm:text-sm">{plan.weekSummary}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 sm:mt-4">
           <StatCard label="Daily Protein" value={`${plan.dailyTargets.proteinGrams}g`} accent="text-accent" />
-          <StatCard label="Workouts" value={`${plan.dailyTargets.workoutDays}x`} accent="text-blue-400" />
+          <StatCard label="Workouts" value={`${plan.dailyTargets.workoutDays}x`} accent="text-teal-400" />
           <StatCard label="Yin Practice" value={`${plan.dailyTargets.yinPracticeMinutes}min`} accent="text-teal-400" />
           <StatCard label="Sleep" value={`${plan.dailyTargets.sleepHours}h`} accent="text-purple-400" />
         </div>
@@ -1524,8 +1524,8 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
       {isExpanded && (
         <div className="p-4 border-t border-neutral-700 space-y-4 text-sm">
           {day.workout && (
-            <div className="bg-blue-900/20 border border-blue-700 rounded-md p-3">
-              <h5 className="font-semibold text-blue-300 mb-2 flex items-center gap-2">
+            <div className="bg-teal-900/20 border border-teal-700 rounded-md p-3">
+              <h5 className="font-semibold text-teal-300 mb-2 flex items-center gap-2">
                 <Dumbbell size={16} /> {day.workout.name}
               </h5>
               <div className="space-y-2">
@@ -1538,11 +1538,11 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
               </div>
               <div className="flex items-center justify-between mt-3">
                 {day.workout.notes && (
-                  <p className="text-xs text-blue-200 italic max-w-sm">{day.workout.notes}</p>
+                  <p className="text-xs text-teal-200 italic max-w-sm">{day.workout.notes}</p>
                 )}
                 <button
                   onClick={() => onLaunchYang(day.workout as WorkoutRoutine)}
-                  className="text-blue-300 hover:text-blue-200 text-xs font-medium underline"
+                  className="text-teal-300 hover:text-teal-200 text-xs font-medium underline"
                 >
                   Launch Dynamic Workout Architect
                 </button>
