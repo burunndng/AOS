@@ -458,3 +458,41 @@ export const FlowerCoreIcon: React.FC<IconProps> = (props) => (
     </SacredIconWrapper>
 );
 
+/**
+ * SacredLockIcon
+ * Concept: The Threshold Seal — passage requires initiation
+ * Symbolism: Octagram (cosmic order), outer circle (completion), vesica piscis keyhole (gateway/threshold)
+ * Geometry: 8-pointed star via two overlapping squares rotated 45°, inscribed circle r=10, keyhole as vesica piscis
+ */
+export const SacredLockIcon: React.FC<IconProps> = (props) => (
+    <SacredIconWrapper {...props} strokeWidth={1}>
+        {/* Outer circle — the seal boundary */}
+        <circle cx="12" cy="12" r="10" strokeWidth={0.75} opacity={0.5} />
+
+        {/* Octagram — two squares rotated 45° */}
+        {/* Square 1 */}
+        <rect x="5.5" y="5.5" width="13" height="13" rx="0.5" strokeWidth={0.75} opacity={0.6} />
+        {/* Square 2 — rotated 45° */}
+        <rect x="5.5" y="5.5" width="13" height="13" rx="0.5" strokeWidth={0.75} opacity={0.6}
+            transform="rotate(45 12 12)" />
+
+        {/* Inner circle — inner sanctum */}
+        <circle cx="12" cy="12" r="5.5" strokeWidth={1} />
+
+        {/* Keyhole — vesica piscis motif */}
+        {/* Circle portion of keyhole */}
+        <circle cx="12" cy="10.5" r="2" strokeWidth={1} />
+        {/* Triangular shaft of keyhole */}
+        <path d="M10.5 12 L11.2 15 L12.8 15 L13.5 12" strokeWidth={1} strokeLinejoin="round" />
+
+        {/* 8 radial tick marks at star points */}
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
+            const rad = (angle * Math.PI) / 180;
+            const x1 = 12 + 7 * Math.cos(rad);
+            const y1 = 12 + 7 * Math.sin(rad);
+            const x2 = 12 + 9.5 * Math.cos(rad);
+            const y2 = 12 + 9.5 * Math.sin(rad);
+            return <line key={angle} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={0.75} opacity={0.7} />;
+        })}
+    </SacredIconWrapper>
+);
