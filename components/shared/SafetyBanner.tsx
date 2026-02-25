@@ -67,7 +67,7 @@ export default function SafetyBanner({ crisisLevel, className = '' }: SafetyBann
             </div>
 
             <div className="flex items-start gap-3">
-              <MessageCircle size={20} className="text-cyan-400 flex-shrink-0 mt-1" />
+              <MessageCircle size={20} className="text-teal-400 flex-shrink-0 mt-1" />
               <div>
                 <div className="font-semibold text-slate-200">
                   Crisis Text Line
@@ -79,7 +79,7 @@ export default function SafetyBanner({ crisisLevel, className = '' }: SafetyBann
             </div>
 
             <div className="flex items-start gap-3">
-              <ExternalLink size={20} className="text-blue-400 flex-shrink-0 mt-1" />
+              <ExternalLink size={20} className="text-teal-400 flex-shrink-0 mt-1" />
               <div>
                 <div className="font-semibold text-slate-200">
                   International Resources
@@ -88,7 +88,7 @@ export default function SafetyBanner({ crisisLevel, className = '' }: SafetyBann
                   href={CRISIS_RESOURCES.international.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-400 hover:text-blue-300 underline text-sm mt-1 inline-block"
+                  className="text-teal-400 hover:text-teal-300 underline text-sm mt-1 inline-block"
                 >
                   {CRISIS_RESOURCES.international.name}
                 </a>

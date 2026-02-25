@@ -436,7 +436,7 @@ export default function OutroTab() {
   return (
     <div className="min-h-[100dvh] bg-stone-950">
       {/* Ambient gradient overlay */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-cyan-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-teal-900/5 via-stone-950/0 to-stone-950/0 pointer-events-none" />
 
       <div className="relative max-w-5xl mx-auto px-4 py-8 lg:py-12 pb-32">
         {/* Header */}
@@ -460,7 +460,7 @@ export default function OutroTab() {
         <section className="mb-10">
           <div className="flex items-center gap-3 mb-6 px-1">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900/80 border border-stone-800">
-              <span className="text-cyan-400 text-base">⬢</span>
+              <span className="text-teal-400 text-base">⬢</span>
             </div>
             <div>
               <h2 className="text-lg font-semibold text-stone-200 tracking-wide">Globe to Map Transformation</h2>

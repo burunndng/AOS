@@ -78,8 +78,8 @@ export function HeroSection({ data }: HeroProps) {
             <p className={`${typography.body} text-slate-300`}>
               {data.body}
             </p>
-            <div className="rounded-2xl border border-cyan-500/40 bg-cyan-500/5 p-5 text-cyan-100 shadow-[0_0_25px_rgba(6,182,212,0.25)]">
-              <p className={`${typography.label} text-cyan-300 mb-2`}>Historical Koan</p>
+            <div className="rounded-2xl border border-teal-500/40 bg-teal-500/5 p-5 text-teal-100 shadow-[0_0_25px_rgba(6,182,212,0.25)]">
+              <p className={`${typography.label} text-teal-300 mb-2`}>Historical Koan</p>
               <p className={`${typography.h4} text-white`}>{data.koan}</p>
             </div>
 
@@ -127,7 +127,7 @@ export function HeroSection({ data }: HeroProps) {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {era.focus.map(item => (
                         <span key={item} className={`${typography.caption} uppercase tracking-[0.3em] rounded-full border px-3 py-1 ${
-                          isActive ? 'border-cyan-400/60 text-cyan-200' : 'border-white/15 text-slate-400'
+                          isActive ? 'border-teal-400/60 text-teal-200' : 'border-white/15 text-slate-400'
                         }`}>
                           {item}
                         </span>

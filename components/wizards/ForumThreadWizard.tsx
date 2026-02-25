@@ -39,7 +39,7 @@ const categoryOptions: Array<{
     label: 'Insights',
     description: 'Deep reflections and breakthrough moments',
     icon: <NetworkNodesIcon size={20} />,
-    colorClass: 'text-cyan-400',
+    colorClass: 'text-teal-400',
   },
   {
     value: 'questions',
@@ -157,7 +157,7 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
                     border-2 transition-all duration-200
                     ${
                       category === option.value
-                        ? 'border-cyan-500 bg-cyan-500/10'
+                        ? 'border-cyan-500 bg-teal-500/10'
                         : 'border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-600'
                     }
                   `}
@@ -190,8 +190,8 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
           <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
             <div className="text-xs text-slate-500 uppercase tracking-wide mb-2">Review</div>
             <h3 className="text-lg font-medium text-slate-100 mb-2">{title}</h3>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30">
-              <span className="text-xs font-medium text-cyan-400 uppercase tracking-wide">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-cyan-500/30">
+              <span className="text-xs font-medium text-teal-400 uppercase tracking-wide">
                 {categoryOptions.find((c) => c.value === category)?.label}
               </span>
             </div>
@@ -224,9 +224,9 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
           </div>
 
           {/* Guidance */}
-          <div className="p-4 rounded-lg bg-cyan-500/5 border border-cyan-500/20">
+          <div className="p-4 rounded-lg bg-teal-500/5 border border-cyan-500/20">
             <p className="text-sm text-slate-400 leading-relaxed">
-              <strong className="text-cyan-400">Tip:</strong> Clear, specific posts tend to get more
+              <strong className="text-teal-400">Tip:</strong> Clear, specific posts tend to get more
               helpful responses. Consider sharing what you've already tried, what's working, and
               what you're curious about.
             </p>

@@ -186,13 +186,13 @@ function ModalityCard({
   const accentColors: Record<number, string> = {
     0: 'from-purple-500 via-purple-400 to-purple-500',
     1: 'from-amber-500 via-amber-400 to-amber-500',
-    2: 'from-indigo-500 via-indigo-400 to-indigo-500',
+    2: 'from-purple-500 via-purple-400 to-purple-500',
   };
 
   const borderColors: Record<number, string> = {
     0: 'border-purple-700/40',
     1: 'border-amber-700/40',
-    2: 'border-indigo-700/40',
+    2: 'border-purple-700/40',
   };
 
   return (

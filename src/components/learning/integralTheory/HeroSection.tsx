@@ -79,7 +79,7 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
         {[...Array(30)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-1 h-1 bg-indigo-500/20 rounded-full animate-pulse"
+            className="absolute w-1 h-1 bg-teal-500/20 rounded-full animate-pulse"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -95,7 +95,7 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
         {/* Header */}
         <div className="text-center mb-16 space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 backdrop-blur-sm">
-            <div className="text-indigo-400">
+            <div className="text-teal-400">
               {React.createElement(getIconComponent('RecursionWell') || Eye, { size: 16 })}
             </div>
             <span className="text-sm text-slate-300">{data.subtitle}</span>
@@ -138,7 +138,7 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
                   </div>
 
                   {/* Pulsing ring */}
-                  <div className="absolute inset-0 rounded-full border-2 border-indigo-500/30 animate-ping"
+                  <div className="absolute inset-0 rounded-full border-2 border-teal-500/30 animate-ping"
                        style={{ animationDuration: '3s' }} />
                 </div>
               </div>

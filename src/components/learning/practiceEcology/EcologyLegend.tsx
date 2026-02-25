@@ -77,8 +77,8 @@ export const EcologyLegend: React.FC<EcologyLegendProps> = ({ maxIntensity = 5 }
         {/* Time horizon cards */}
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           <div className="rounded-lg bg-slate-900/50 border border-slate-700/40 p-3 flex gap-3">
-            <div className="p-1.5 rounded-lg bg-cyan-500/10 h-fit">
-              <Clock size={14} className="text-cyan-400" />
+            <div className="p-1.5 rounded-lg bg-teal-500/10 h-fit">
+              <Clock size={14} className="text-teal-400" />
             </div>
             <div>
               <div className="text-xs font-semibold text-slate-200 mb-1">Short-term</div>

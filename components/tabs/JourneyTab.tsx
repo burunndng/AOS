@@ -234,7 +234,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         </svg>
       </div>
 
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-80px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800/60 bg-stone-950/80 backdrop-blur-sm shadow-2xl relative mx-4 my-4">
+      <div className="flex flex-col lg:flex-row h-[calc(100dvh-80px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800/60 bg-stone-950/80 backdrop-blur-sm shadow-2xl relative mx-4 my-4">
 
         {/* Mobile Backdrop when Sidebar is Open */}
         {sidebarOpen && (

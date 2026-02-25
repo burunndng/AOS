@@ -19,7 +19,7 @@ export const ErrorAlert: React.FC<ErrorAlertProps> = ({
   const colors = {
     error: 'bg-red-900/30 border-red-700 text-red-200',
     warning: 'bg-yellow-900/30 border-yellow-700 text-yellow-200',
-    info: 'bg-blue-900/30 border-blue-700 text-blue-200',
+    info: 'bg-teal-900/30 border-teal-700 text-teal-200',
   };
 
   return (

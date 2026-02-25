@@ -18,7 +18,7 @@ const toolCategories = [
         label: 'Mind Tools',
         description: 'Cognitive exercises, belief work, perspective shifting',
         Icon: IcosahedronIcon,
-        color: 'from-blue-950 to-indigo-900',
+        color: 'from-blue-950 to-teal-900',
         glowColor: 'rgba(99, 102, 241, 0.3)',
     },
     {
@@ -50,7 +50,7 @@ const toolCategories = [
         label: 'Sensemaking Lab',
         description: 'Pattern recognition, synthesis, insight mapping',
         Icon: PentacleIcon,
-        color: 'from-cyan-950 to-sky-900',
+        color: 'from-teal-950 to-sky-900',
         glowColor: 'rgba(14, 165, 233, 0.3)',
     },
 ];
@@ -73,11 +73,11 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
 
                     const getModuleStyles = (id: string) => {
                         switch(id) {
-                            case 'mind-tools': return 'border-blue-500/30 bg-stone-950 text-blue-400 shadow-blue-900/20';
+                            case 'mind-tools': return 'border-teal-500/30 bg-stone-950 text-teal-400 shadow-blue-900/20';
                             case 'body-tools': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
                             case 'spirit-tools': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
                             case 'shadow-tools': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
-                            case 'sensemaking-lab': return 'border-cyan-500/30 bg-stone-950 text-cyan-400 shadow-cyan-900/20';
+                            case 'sensemaking-lab': return 'border-teal-500/30 bg-stone-950 text-teal-400 shadow-cyan-900/20';
                             default: return 'border-stone-700 bg-stone-950 text-stone-400';
                         }
                     };
