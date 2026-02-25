@@ -1524,7 +1524,7 @@ export default function FrameworkEncyclopedia() {
         display: 'flex',
         flexDirection: 'column',
         gap: spacing.xl,
-        minHeight: '100vh',
+        minHeight: '100dvh',
         position: 'relative',
       }}
     >
