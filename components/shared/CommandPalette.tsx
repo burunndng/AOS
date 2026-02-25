@@ -30,14 +30,17 @@ const trackRecent = (tabId: string) => {
     const stored = JSON.parse(localStorage.getItem('aura-nav-recent') || '[]') as string[];
     const updated = [tabId, ...stored.filter(id => id !== tabId)].slice(0, 5);
     localStorage.setItem('aura-nav-recent', JSON.stringify(updated));
-  } catch {}
+  } catch (error) {
+    console.error('Failed to track recent item in localStorage:', error);
+  }
 };
 
 const getRecentItems = (navItems: NavItem[]): NavItem[] => {
   try {
     const ids = JSON.parse(localStorage.getItem('aura-nav-recent') || '[]') as string[];
     return ids.map(id => navItems.find(i => i.id === id)).filter(Boolean) as NavItem[];
-  } catch {
+  } catch (error) {
+    console.error('Failed to get recent items from localStorage:', error);
     return [];
   }
 };
