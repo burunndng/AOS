@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 
 
 // Core Components (always loaded)
-import NavSidebar from './components/shared/NavSidebar.tsx';
+import NavSidebar, { navItems } from './components/shared/NavSidebar.tsx';
+import { CommandPalette, trackRecent } from './components/shared/CommandPalette.tsx';
 import BottomNavBar from './components/shared/BottomNavBar.tsx';
 import SettingsFloatingButton from './components/shared/SettingsFloatingButton.tsx';
 import { TabLoadingFallback, WizardLoadingFallback } from './components/shared/LoadingFallback.tsx';
@@ -81,6 +82,19 @@ function AuraApp() {
     navigationStack, linkedInsightId,
     navigateBack, handleTabChange
   } = nav;
+
+  // Command Palette
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(v => !v);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   // 3. Insights (now from context)
   const { integratedInsights, markInsightAsAddressed } = useInsightsContext();
@@ -373,6 +387,16 @@ function AuraApp() {
           <AdminPanel isOpen={showAdminPanel} onClose={() => setShowAdminPanel(false)} />
         </Suspense>
       )}
+
+      {/* Cmd+K Command Palette */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        navItems={navItems}
+        onNavigate={(id) => {
+          handleTabChange(id as any);
+        }}
+      />
     </div>
   );
 }
