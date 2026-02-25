@@ -532,8 +532,8 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-3 sm:space-y-4 bg-gray-50">
           {insightContext && (
-            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
-              <p className="text-xs sm:text-sm text-blue-800">
+            <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
+              <p className="text-xs sm:text-sm text-teal-800">
                 <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
               </p>
             </div>
@@ -724,7 +724,7 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => setShowPracticeGenerator(true)}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs sm:text-sm"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-xs sm:text-sm"
                   title="Generate a guided practice session based on identified biases"
                 >
                   <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />

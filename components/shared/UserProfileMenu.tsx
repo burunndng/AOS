@@ -62,7 +62,7 @@ export default function UserProfileMenu() {
     return (
       <button
         onClick={handleSignIn}
-        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-cyan-400 hover:bg-cyan-900/30 hover:border hover:border-cyan-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
+        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-teal-400 hover:bg-teal-900/30 hover:border hover:border-teal-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
       >
         <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />

@@ -59,7 +59,7 @@ const getIntensityStyles = (intensity: number, isSelected: boolean, isHovered: b
 const quadrantAccents: Record<QuadrantId, { dot: string; border: string; label: string }> = {
   I: { dot: 'bg-purple-400', border: 'border-purple-500/30', label: 'Interior · Individual' },
   WE: { dot: 'bg-rose-400', border: 'border-rose-500/30', label: 'Interior · Collective' },
-  IT: { dot: 'bg-cyan-400', border: 'border-cyan-500/30', label: 'Exterior · Individual' },
+  IT: { dot: 'bg-teal-400', border: 'border-teal-500/30', label: 'Exterior · Individual' },
   ITS: { dot: 'bg-emerald-400', border: 'border-emerald-500/30', label: 'Exterior · Collective' },
 };
 

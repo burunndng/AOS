@@ -67,7 +67,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         position: 'relative',
         background: 'linear-gradient(180deg, rgba(10, 10, 15, 1) 0%, rgba(15, 15, 20, 1) 100%)',
       }}

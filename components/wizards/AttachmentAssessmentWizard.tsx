@@ -210,7 +210,7 @@ export default function AttachmentAssessmentWizard({
       const styleColors = {
         secure: 'from-green-900 to-emerald-900',
         anxious: 'from-orange-900 to-yellow-900',
-        avoidant: 'from-blue-900 to-cyan-900',
+        avoidant: 'from-blue-900 to-purple-900',
         fearful: 'from-red-900 to-pink-900',
       };
 
@@ -259,7 +259,7 @@ export default function AttachmentAssessmentWizard({
               </p>
             </div>
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 space-y-1">
-              <p className="text-xs font-semibold text-blue-300 uppercase">Avoidance</p>
+              <p className="text-xs font-semibold text-purple-300 uppercase">Avoidance</p>
               <p className="text-xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
               <p className="text-xs text-slate-400">
                 {result.avoidance < 3.5 ? 'Comfortable close' : 'Prefer distance'}
@@ -275,7 +275,7 @@ export default function AttachmentAssessmentWizard({
           </div>
 
           {ragSyncing && (
-            <div className="p-2 bg-blue-900/20 border border-blue-700/50 rounded-lg text-xs text-blue-300 text-center">
+            <div className="p-2 bg-purple-900/20 border border-purple-700/50 rounded-lg text-xs text-purple-300 text-center">
               Syncing to your knowledge base...
             </div>
           )}

@@ -45,7 +45,7 @@ export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks }) =>
               </ul>
             </div>
             <div className="bg-slate-950/50 rounded-lg p-4">
-              <div className="font-semibold text-cyan-300 mb-2">🔧 Bridge Moves:</div>
+              <div className="font-semibold text-teal-300 mb-2">🔧 Bridge Moves:</div>
               <ul className="space-y-1 text-slate-300">
                 {framework.bridgeMoves.map((move, index) => (
                   <li key={index}>• {move}</li>

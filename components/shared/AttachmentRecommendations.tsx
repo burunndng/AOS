@@ -125,7 +125,7 @@ export default function AttachmentRecommendations({
                         phaseCompletion === 100
                           ? 'bg-green-500'
                           : phaseCompletion > 0
-                            ? 'bg-blue-500'
+                            ? 'bg-teal-500'
                             : 'bg-slate-700'
                       }`}
                       style={{ width: `${phaseCompletion}%` }}

@@ -63,7 +63,7 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
     <section className="grid lg:grid-cols-2 gap-12 items-center">
       {/* Left: Text content */}
       <div className="space-y-6">
-        <div className="inline-flex items-center gap-2 text-indigo-400 font-semibold uppercase tracking-wider text-sm">
+        <div className="inline-flex items-center gap-2 text-teal-400 font-semibold uppercase tracking-wider text-sm">
           <TrendingUp size={16} />
           {data.concept}
         </div>
@@ -79,7 +79,7 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
               key={idx}
               className={`group p-4 rounded-xl border transition-all duration-300 cursor-pointer ${
                 hoveredLine === idx
-                  ? 'bg-indigo-500/10 border-indigo-500/50'
+                  ? 'bg-teal-500/10 border-teal-500/50'
                   : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
               }`}
               onMouseEnter={() => setHoveredLine(idx)}
@@ -91,7 +91,7 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
               </div>
               <p className="text-xs text-slate-400 mb-2">{axis.desc}</p>
               {hoveredLine === idx && (
-                <p className="text-xs text-indigo-300 italic mt-2 pt-2 border-t border-slate-800">
+                <p className="text-xs text-teal-300 italic mt-2 pt-2 border-t border-slate-800">
                   {axis.example}
                 </p>
               )}
@@ -99,7 +99,7 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
           ))}
         </div>
 
-        <p className="text-sm text-slate-500 italic border-l-2 border-indigo-500/30 pl-4 leading-relaxed">
+        <p className="text-sm text-slate-500 italic border-l-2 border-teal-500/30 pl-4 leading-relaxed">
           {data.caption}
         </p>
       </div>
@@ -230,28 +230,28 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             onClick={() => setLevels([80, 35, 70, 30, 85, 40, 75, 25])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
+            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-teal-500/50 transition-all text-left group"
           >
             <div className="text-xs font-semibold text-slate-300 mb-1">The Intellectual</div>
             <div className="text-[10px] text-slate-500">High cognitive, low emotional</div>
           </button>
           <button
             onClick={() => setLevels([45, 85, 40, 80, 50, 75, 55, 70])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
+            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-teal-500/50 transition-all text-left group"
           >
             <div className="text-xs font-semibold text-slate-300 mb-1">The Empath</div>
             <div className="text-[10px] text-slate-500">High emotional, relational focus</div>
           </button>
           <button
             onClick={() => setLevels([65, 60, 55, 50, 70, 40, 45, 30])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
+            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-teal-500/50 transition-all text-left group"
           >
             <div className="text-xs font-semibold text-slate-300 mb-1">The Achiever</div>
             <div className="text-[10px] text-slate-500">Balanced but avoiding shadow</div>
           </button>
           <button
             onClick={() => setLevels([70, 65, 75, 70, 80, 60, 68, 85])}
-            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-indigo-500/50 transition-all text-left group"
+            className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 hover:border-teal-500/50 transition-all text-left group"
           >
             <div className="text-xs font-semibold text-slate-300 mb-1">The Integrator</div>
             <div className="text-[10px] text-slate-500">High development across lines</div>

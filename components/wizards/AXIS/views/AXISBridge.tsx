@@ -282,18 +282,18 @@ ${instructions}`;
         </div>
 
         {/* Prompt 2: Synthesis Prompt */}
-        <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-xl overflow-hidden flex flex-col">
-          <div className="px-6 py-4 bg-indigo-950/50 border-b border-indigo-500/20 flex items-center justify-between">
+        <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl overflow-hidden flex flex-col">
+          <div className="px-6 py-4 bg-purple-950/50 border-b border-purple-500/20 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <FileText size={20} className="text-indigo-400" />
+              <FileText size={20} className="text-purple-400" />
               <div>
-                <h3 className="font-semibold text-indigo-100">2. Synthesis Prompt</h3>
-                <p className="text-xs text-indigo-300/70">END your conversation</p>
+                <h3 className="font-semibold text-purple-100">2. Synthesis Prompt</h3>
+                <p className="text-xs text-purple-300/70">END your conversation</p>
               </div>
             </div>
             <button
               onClick={copySynthesis}
-              className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-all"
+              className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-medium transition-all"
             >
               {copiedSynthesis ? <Check size={14} /> : <Copy size={14} />}
               {copiedSynthesis ? 'Copied!' : 'Copy'}

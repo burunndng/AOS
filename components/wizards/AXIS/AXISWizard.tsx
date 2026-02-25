@@ -168,8 +168,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 sm:py-4 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center shrink-0">
-              <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-indigo-400" />
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-500/20 flex items-center justify-center shrink-0">
+              <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-teal-400" />
             </div>
             <h1 className="text-base sm:text-xl font-semibold text-slate-100 truncate">AXIS</h1>
           </div>

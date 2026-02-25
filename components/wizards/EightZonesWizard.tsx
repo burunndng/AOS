@@ -332,9 +332,9 @@ export default function EightZonesWizard({
 
     return (
       <div className="space-y-6">
-        <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
+        <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
           <h3 className="text-lg font-semibold font-mono text-slate-100 flex items-center gap-2 mb-3">
-            <MessageCircle className="text-blue-400" size={20} />
+            <MessageCircle className="text-teal-400" size={20} />
             Discovering Connections: Zones {zoneA} & {zoneB}
           </h3>
           <p className="text-slate-300 text-sm">
@@ -348,8 +348,8 @@ export default function EightZonesWizard({
             <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-md rounded-lg p-3 ${
                 entry.role === 'user'
-                  ? 'bg-cyan-900/50 border border-cyan-700 text-cyan-100'
-                  : 'bg-blue-900/50 border border-blue-700 text-blue-100'
+                  ? 'bg-teal-900/50 border border-teal-700 text-teal-100'
+                  : 'bg-teal-900/50 border border-teal-700 text-teal-100'
               }`}>
                 <p className="text-xs font-semibold mb-1">{entry.role === 'user' ? 'You' : 'Facilitator'}</p>
                 <p className="text-sm">{entry.text}</p>
@@ -373,7 +373,7 @@ export default function EightZonesWizard({
             className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50"
           />
           {isLoadingConnection && (
-            <p className="text-xs text-blue-400 mt-2 flex items-center gap-2">
+            <p className="text-xs text-teal-400 mt-2 flex items-center gap-2">
               <Loader size={12} className="animate-spin" /> Listening...
             </p>
           )}
@@ -389,7 +389,7 @@ export default function EightZonesWizard({
               updateSession({ currentStep: nextStep });
             }}
             disabled={connectionDialogue.length < 2}
-            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Continue to Next Zone →
           </button>
@@ -417,19 +417,19 @@ export default function EightZonesWizard({
             </p>
             <ul className="space-y-2 sm:space-y-3 text-sm sm:text-base text-slate-300">
               <li className="flex items-start gap-2 sm:gap-3">
-                <span className="text-cyan-400 font-bold">1.</span>
+                <span className="text-teal-400 font-bold">1.</span>
                 <span>Define your focal question or issue</span>
               </li>
               <li className="flex items-start gap-2 sm:gap-3">
-                <span className="text-cyan-400 font-bold">2.</span>
+                <span className="text-teal-400 font-bold">2.</span>
                 <span>Explore all 8 zones systematically</span>
               </li>
               <li className="flex items-start gap-2 sm:gap-3">
-                <span className="text-cyan-400 font-bold">3.</span>
+                <span className="text-teal-400 font-bold">3.</span>
                 <span>Receive AI-enhanced insights for each zone</span>
               </li>
               <li className="flex items-start gap-2 sm:gap-3">
-                <span className="text-cyan-400 font-bold">4.</span>
+                <span className="text-teal-400 font-bold">4.</span>
                 <span>Synthesize an integrated, holistic understanding</span>
               </li>
             </ul>
@@ -478,7 +478,7 @@ export default function EightZonesWizard({
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-bold px-2 py-1 rounded bg-cyan-500/20 text-cyan-300">
+                <span className="text-xs font-bold px-2 py-1 rounded bg-teal-500/20 text-teal-300">
                   {zone.quadrant} {zone.perspective.toUpperCase()}
                 </span>
                 <span className="text-sm text-slate-400">Zone {zoneNum} of 8</span>
@@ -551,7 +551,7 @@ export default function EightZonesWizard({
             )}
             {isLoading ? (
               <div className="text-center py-12">
-                <div className="animate-spin w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto mb-4"></div>
+                <div className="animate-spin w-12 h-12 border-4 border-teal-400 border-t-transparent rounded-full mx-auto mb-4"></div>
                 <p className="text-slate-400">Synthesizing your analysis across all zones...</p>
               </div>
             ) : synthesisData ? (
@@ -586,12 +586,12 @@ export default function EightZonesWizard({
                   </ul>
                 </div>
 
-                <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 space-y-2">
-                  <p className="font-semibold text-cyan-300 mb-2">Recommendations (Next Steps):</p>
+                <div className="bg-teal-900/20 border border-teal-500/30 rounded-lg p-4 space-y-2">
+                  <p className="font-semibold text-teal-300 mb-2">Recommendations (Next Steps):</p>
                   <ul className="space-y-1">
                     {synthesisData.recommendations.map((rec: string, idx: number) => (
                       <li key={idx} className="text-slate-300 text-sm flex items-start gap-2">
-                        <span className="text-cyan-400 mt-1">•</span>
+                        <span className="text-teal-400 mt-1">•</span>
                         <span>{rec}</span>
                       </li>
                     ))}
@@ -618,14 +618,14 @@ export default function EightZonesWizard({
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Lightbulb className="text-white" size={32} />
               </div>
               <h3 className="text-2xl font-bold font-mono text-slate-100">Analysis Complete</h3>
               <p className="text-slate-300 mt-2">Your 8-zone integral analysis has been generated and saved.</p>
             </div>
 
-            <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-cyan-500/30 rounded-xl p-6 space-y-4">
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-teal-500/30 rounded-xl p-6 space-y-4">
               <div>
                 <div className="text-sm text-slate-400 mb-1">Focal Question</div>
                 <div className="text-lg font-medium text-slate-100">{session.focalQuestion}</div>
@@ -634,7 +634,7 @@ export default function EightZonesWizard({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-sm text-slate-400 mb-1">Zones Analyzed</div>
-                  <div className="text-2xl font-bold text-cyan-300">8</div>
+                  <div className="text-2xl font-bold text-teal-300">8</div>
                 </div>
                 <div>
                   <div className="text-sm text-slate-400 mb-1">Insights Generated</div>
@@ -681,12 +681,12 @@ export default function EightZonesWizard({
 
         <div className="h-1 bg-neutral-800">
           <div
-            className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <div className="p-3 sm:p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
+        <div className="p-3 sm:p-8 max-h-[calc(100dvh-16rem)] overflow-y-auto">
           {error && (
             <div className="mb-4 sm:mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-3 sm:p-4">
               <div className="text-red-200 font-medium mb-2 text-sm sm:text-base">Error</div>
@@ -701,8 +701,8 @@ export default function EightZonesWizard({
           )}
 
           {insightContext && (
-            <div className="mb-4 sm:mb-6 bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-blue-200">
+            <div className="mb-4 sm:mb-6 bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 sm:p-4">
+              <p className="text-xs sm:text-sm text-teal-200">
                 <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
               </p>
             </div>

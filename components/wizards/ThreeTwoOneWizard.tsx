@@ -208,7 +208,7 @@ function IntensitySlider({ value, onChange, label }: { value: number; onChange: 
 // --- Dialogue Depth Indicator ---
 function DialogueDepthIndicator({ exchangeCount }: { exchangeCount: number }) {
   const phase = exchangeCount < 2 ? 'Opening' : exchangeCount < 4 ? 'Exploring' : exchangeCount < 6 ? 'Approaching the gift' : 'Gift territory';
-  const color = exchangeCount < 2 ? 'text-slate-500' : exchangeCount < 4 ? 'text-blue-400' : exchangeCount < 6 ? 'text-purple-400' : 'text-emerald-400';
+  const color = exchangeCount < 2 ? 'text-slate-500' : exchangeCount < 4 ? 'text-purple-400' : exchangeCount < 6 ? 'text-purple-400' : 'text-emerald-400';
   const ready = exchangeCount >= 3;
 
   return (
@@ -547,7 +547,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <p className="text-xs text-slate-400">Face It. Observe the quality as if watching someone else.</p>
               </div>
               <div className="bg-slate-800/60 border border-slate-700/50 rounded-lg p-4 space-y-2">
-                <div className="flex items-center gap-2 text-blue-400"><Ear size={18} /><span className="text-sm font-semibold">2nd Person</span></div>
+                <div className="flex items-center gap-2 text-purple-400"><Ear size={18} /><span className="text-sm font-semibold">2nd Person</span></div>
                 <p className="text-xs text-slate-400">Talk to It. Dialogue with the quality directly.</p>
               </div>
               <div className="bg-slate-800/60 border border-slate-700/50 rounded-lg p-4 space-y-2">
@@ -589,7 +589,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               </p>
             )}
             {insightContext && (
-              <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 text-sm text-blue-200 space-y-2">
+              <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4 text-sm text-purple-200 space-y-2">
                 <p className="font-bold flex items-center gap-2"><Lightbulb size={14} /> From your insight:</p>
                 <p>"{insightContext.detectedPattern}"</p>
               </div>
@@ -732,14 +732,14 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
         return (
           <div className="space-y-4">
             <h3 className="text-lg font-serif text-slate-100 flex items-center gap-2">
-              <Ear className="text-blue-400" size={20} />
+              <Ear className="text-purple-400" size={20} />
               Talk to It
-              <span className="text-xs text-blue-400/70 font-mono ml-1">2nd person</span>
+              <span className="text-xs text-purple-400/70 font-mono ml-1">2nd person</span>
             </h3>
             {!compactMode && (
-              <div className="bg-blue-900/10 border border-blue-800/30 rounded-lg p-3">
+              <div className="bg-purple-900/10 border border-purple-800/30 rounded-lg p-3">
                 <p className="text-sm text-slate-400">
-                  Now address <strong className="text-blue-300">"{session?.trigger}"</strong> directly, as a "you."
+                  Now address <strong className="text-purple-300">"{session?.trigger}"</strong> directly, as a "you."
                   Ask it questions. Listen for its answers. The AI will respond as the quality — let the conversation unfold naturally.
                 </p>
               </div>
@@ -751,7 +751,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               {dialogueTranscript.map((entry, idx) => (
                 <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] sm:max-w-[70%] rounded-xl p-3 sm:p-4 ${entry.role === 'user'
-                    ? 'bg-blue-900/40 border border-blue-700/50 text-blue-100'
+                    ? 'bg-purple-900/40 border border-purple-700/50 text-purple-100'
                     : 'bg-purple-900/40 border border-purple-700/50 text-purple-100'
                     }`}>
                     <p className="text-[10px] font-semibold mb-1 uppercase tracking-wider opacity-60">
@@ -772,14 +772,14 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               <div ref={chatEndRef} />
             </div>
             {!compactMode && dialogueTranscript.length === 0 && (
-              <div className="bg-blue-900/10 border border-blue-800/30 rounded-lg p-3">
-                <p className="text-xs text-blue-300 font-semibold mb-2">Suggested openings:</p>
+              <div className="bg-purple-900/10 border border-purple-800/30 rounded-lg p-3">
+                <p className="text-xs text-purple-300 font-semibold mb-2">Suggested openings:</p>
                 <div className="flex flex-wrap gap-2">
                   {['What do you want for me?', 'Why are you here?', 'What are you protecting?'].map(q => (
                     <button
                       key={q}
                       onClick={() => handleDialogueSubmit(q)}
-                      className="text-xs bg-blue-900/30 border border-blue-700/40 text-blue-200 rounded-full px-3 py-1.5 hover:bg-blue-800/40 transition"
+                      className="text-xs bg-purple-900/30 border border-purple-700/40 text-purple-200 rounded-full px-3 py-1.5 hover:bg-purple-800/40 transition"
                     >
                       {q}
                     </button>
@@ -961,9 +961,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <p className="text-[10px] text-amber-400 uppercase">Trigger</p>
                 <p className="text-xs text-slate-300 mt-1 truncate">{session?.trigger}</p>
               </div>
-              <div className="bg-blue-900/10 border border-blue-800/20 rounded-lg p-3 text-center">
-                <Ear className="text-blue-400 mx-auto mb-1" size={16} />
-                <p className="text-[10px] text-blue-400 uppercase">Dialogue</p>
+              <div className="bg-purple-900/10 border border-purple-800/20 rounded-lg p-3 text-center">
+                <Ear className="text-purple-400 mx-auto mb-1" size={16} />
+                <p className="text-[10px] text-purple-400 uppercase">Dialogue</p>
                 <p className="text-xs text-slate-300 mt-1">{exchangeCount} exchanges</p>
               </div>
               <div className="bg-yellow-900/10 border border-yellow-800/20 rounded-lg p-3 text-center">
@@ -1003,7 +1003,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <div className="mt-2 space-y-2 pl-3 border-l border-purple-800/40 max-h-48 overflow-y-auto">
                   {dialogueTranscript.map((entry, idx) => (
                     <p key={idx} className="text-xs text-slate-500">
-                      <span className={entry.role === 'user' ? 'text-blue-400' : 'text-purple-400'}>
+                      <span className={entry.role === 'user' ? 'text-purple-400' : 'text-purple-400'}>
                         {entry.role === 'user' ? 'You' : session?.trigger}:
                       </span> {entry.text}
                     </p>

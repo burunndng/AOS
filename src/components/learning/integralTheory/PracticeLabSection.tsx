@@ -40,7 +40,7 @@ const practiceModules: PracticeModule[] = [
 
 const categoryColors = {
   Body: 'bg-red-500/20 text-red-300 border-red-500/30',
-  Mind: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+  Mind: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
   Spirit: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
   Shadow: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
 };
