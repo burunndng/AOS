@@ -105,7 +105,7 @@ export default function MyInsightsTab({
   }
 
   return (
-    <div className="max-w-4xl mx-auto pb-28 lg:pb-20 space-y-8">
+    <div className="max-w-4xl mx-auto pb-32 lg:pb-8 space-y-8">
       {/* Header */}
       <header>
         <div className="flex items-center gap-3 mb-2">

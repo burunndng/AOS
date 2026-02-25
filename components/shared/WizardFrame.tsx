@@ -1,5 +1,5 @@
 import React, { ReactNode, useState } from 'react';
-import { X, ArrowLeft, ArrowRight, Loader, Lock, Star } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Loader, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface WizardFrameProps {
@@ -12,7 +12,7 @@ interface WizardFrameProps {
   onClose: () => void;
   onBack: () => void;
   onNext: () => void;
-  accentColor?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'purple' | 'blue' | 'cyan' | 'teal';
+  accentColor?: 'teal' | 'emerald' | 'amber' | 'rose' | 'purple';
   children: ReactNode;
   /** Optional content to show below the header (e.g., insight context banners) */
   headerSlot?: ReactNode;
@@ -23,25 +23,19 @@ interface WizardFrameProps {
 }
 
 const colorMap = {
-  indigo: 'bg-teal-600 hover:bg-teal-700 text-white',
+  teal: 'bg-teal-600 hover:bg-teal-700 text-white',
   emerald: 'bg-emerald-600 hover:bg-emerald-700 text-white',
   amber: 'bg-amber-600 hover:bg-amber-700 text-white',
   rose: 'bg-rose-600 hover:bg-rose-700 text-white',
   purple: 'bg-purple-600 hover:bg-purple-700 text-white',
-  blue: 'bg-teal-600 hover:bg-teal-700 text-white',
-  cyan: 'bg-teal-600 hover:bg-teal-700 text-white',
-  teal: 'bg-teal-600 hover:bg-teal-700 text-white',
 };
 
 const progressColorMap = {
-  indigo: 'bg-teal-500',
+  teal: 'bg-teal-500',
   emerald: 'bg-emerald-500',
   amber: 'bg-amber-500',
   rose: 'bg-rose-500',
   purple: 'bg-purple-500',
-  blue: 'bg-teal-500',
-  cyan: 'bg-teal-500',
-  teal: 'bg-teal-500',
 };
 
 async function redirectToCheckout(userId: string, userEmail?: string) {
@@ -64,7 +58,7 @@ export function WizardFrame({
   onClose,
   onBack,
   onNext,
-  accentColor = 'indigo',
+  accentColor = 'teal',
   children,
   headerSlot,
   leftFooterSlot,
@@ -136,7 +130,7 @@ export function WizardFrame({
                     setUpgrading(false);
                   }}
                 >
-                  <Star size={14} /> {upgrading ? 'Redirecting…' : 'Get Pro Access'}
+                  <div className="w-3.5 h-3.5 rotate-45 border-2 border-slate-950 shrink-0" /> {upgrading ? 'Redirecting…' : 'Get Pro Access'}
                 </button>
               </div>
             </div>
