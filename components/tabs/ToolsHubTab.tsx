@@ -73,7 +73,7 @@ export default function ToolsHubTab({ setActiveTab }: ToolsHubTabProps) {
 
                     const getModuleStyles = (id: string) => {
                         switch(id) {
-                            case 'mind-tools': return 'border-teal-500/30 bg-stone-950 text-teal-400 shadow-blue-900/20';
+                            case 'mind-tools': return 'border-teal-500/30 bg-stone-950 text-teal-400 shadow-teal-900/20';
                             case 'body-tools': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
                             case 'spirit-tools': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
                             case 'shadow-tools': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';

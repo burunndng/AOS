@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
-import { Send, X, Trash2, Sparkles, Bot, Zap, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
+import { Send, X, Trash2, Bot, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
+import ResonanceFieldIcon from '../visualizations/SacredGeometryIcons/ResonanceFieldIcon';
+import LightningPathIcon from '../visualizations/SacredGeometryIcons/LightningPathIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
 import { practices } from '../../constants.ts';
@@ -894,10 +896,10 @@ export default function AnimatedMerkabaCoach({
               <div className="flex items-start gap-3 relative z-10">
                 <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow'}`}>
                   {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
-                   currentSuggestion.module === 'body' ? <Zap size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'body' ? <LightningPathIcon size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'spirit' ? <Heart size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'shadow' ? <Ghost size={14} className={sugColor.text} /> :
-                   <Sparkles size={14} className={sugColor.text} />}
+                   <ResonanceFieldIcon size={14} className={sugColor.text} />}
                 </div>
                 <div className="flex-1">
                   <p className={`${typography.label} ${sugColor.text} mb-1 uppercase tracking-wider font-bold drop-shadow-sm`}>
@@ -1008,7 +1010,7 @@ export default function AnimatedMerkabaCoach({
                             { icon: History, label: 'How is my consistency?', cmd: 'How is my practice consistency and streak history looking?' },
                             { icon: Layout, label: 'What is missing from my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack?' },
                             { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
-                            { icon: Sparkles, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
+                            { icon: ResonanceFieldIcon, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
                           ].map((item, i) => (
                                                             <button
                                                               key={i}

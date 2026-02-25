@@ -1,3 +1,10 @@
+## 2026-02-25 — Freemium "Maybe Later" Soft Dismiss
+
+### Changed
+- **`components/shared/PremiumFeatureGate.tsx`** — Added `dismissed` state. Clicking "Maybe later" in the paywall modal now grants full session access to the gated feature (sets `dismissed=true`). Gates reset on page reload. Freemium enforcement stays intact for when Stripe is live.
+
+---
+
 ## 2026-02-25 — Freemium Gates + Stripe Checkout + Forum Banner
 
 ### Added

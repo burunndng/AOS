@@ -58,7 +58,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
       <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-28 lg:pb-20">
+      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-amber-400 via-amber-300 to-orange-400 bg-clip-text text-transparent tracking-tighter pl-4">Spirit Tools</h1>
