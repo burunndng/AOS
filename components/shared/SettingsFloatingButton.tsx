@@ -160,7 +160,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Floating Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="fixed top-4 right-4 sm:top-auto sm:bottom-24 sm:right-auto sm:left-4 z-40 lg:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
+                className="fixed top-4 right-4 sm:top-auto sm:bottom-32 sm:right-auto sm:left-4 z-40 lg:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
                 style={{
                     background: isOpen
                         ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.9))'
