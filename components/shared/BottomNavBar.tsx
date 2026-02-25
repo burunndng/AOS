@@ -6,6 +6,7 @@ import {
     MetatronsCubeIcon,
     EyeOfHorusIcon,
     TreeOfLifeIcon,
+    FlowerOfLifeIcon,
 } from './SacredNavIcons';
 
 interface BottomNavBarProps {
@@ -18,6 +19,7 @@ const primaryTabs = [
     { id: 'practice-hub', label: 'Practice', Icon: SquaredCircleIcon },
     { id: 'tools', label: 'Tools', Icon: MetatronsCubeIcon },
     { id: 'insights-hub', label: 'Insights', Icon: EyeOfHorusIcon },
+    { id: 'forum', label: 'Community', Icon: FlowerOfLifeIcon },
     { id: 'learn-hub', label: 'Learn', Icon: TreeOfLifeIcon },
 ] as const;
 
@@ -34,7 +36,7 @@ export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarPr
             }}
             aria-label="Primary navigation"
         >
-            <div className="flex items-center justify-around h-20 px-2">
+            <div className="flex items-center justify-around h-20 px-1">
                 {primaryTabs.map((tab) => {
                     const isActive = activeTab === tab.id;
                     const Icon = tab.Icon;
@@ -43,7 +45,7 @@ export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarPr
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id as ActiveTab)}
-                            className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'text-purple-300' : 'text-neutral-400 hover:text-neutral-200'
+                            className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-2 rounded-lg transition-all duration-300 ${isActive ? 'text-purple-300' : 'text-neutral-400 hover:text-neutral-200'
                                 }`}
                             style={
                                 isActive
