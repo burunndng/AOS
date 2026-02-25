@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, lazy, Suspense } from 'react';
+import React, { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 
 
 // Core Components (always loaded)
@@ -19,6 +19,7 @@ import { DisclaimerBanner } from './components/shared/DisclaimerBanner.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
+const AdminPanel = lazy(() => import('./components/admin/AdminPanel.tsx'));
 
 // Routing Components
 import TabRoutes from './components/TabRoutes.tsx';
@@ -51,7 +52,7 @@ import {
   useWizardContext,
   useModalContext
 } from './contexts';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SubscriptionProvider } from './contexts/SubscriptionContext';
 
 function AuraApp() {
@@ -96,6 +97,11 @@ function AuraApp() {
 
   // 7. Toast
   const { addToast } = useToast();
+
+  // 8. Admin
+  const { user: authUser } = useAuth();
+  const isAdmin = authUser?.isAdmin === true;
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
 
   // Handlers for ModalRoutes (explain/personalize/save custom practice)
   const handleExplainPractice = async (practice: any) => {
@@ -347,6 +353,26 @@ function AuraApp() {
         onExport={handleExport}
         onImport={handleImport}
       />
+
+      {/* Admin floating button — only visible to admin users */}
+      {isAdmin && (
+        <button
+          onClick={() => setShowAdminPanel(true)}
+          className="fixed bottom-4 left-4 z-40 w-9 h-9 rounded-full bg-slate-800 border border-red-900/50 flex items-center justify-center shadow-lg hover:bg-slate-700 transition-colors"
+          title="Admin Panel"
+          aria-label="Open admin panel"
+        >
+          <span className="text-base leading-none">⚙️</span>
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />
+        </button>
+      )}
+
+      {/* Admin Panel */}
+      {isAdmin && (
+        <Suspense fallback={null}>
+          <AdminPanel isOpen={showAdminPanel} onClose={() => setShowAdminPanel(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
