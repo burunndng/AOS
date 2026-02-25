@@ -1,144 +1,89 @@
-import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../services/supabaseClient';
+/**
+ * useSubscription - Freemium tier and quota logic
+ *
+ * Reads subscription_tier from user_profiles.preferences JSONB (no DB migration needed).
+ * No Stripe wired yet — this is the single gate source so payments bolt on cleanly.
+ */
+
+import { useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { authService } from '../services/authService';
 
-export interface SubscriptionTier {
-    id: 'free' | 'premium';
-    name: string;
-    max_llm_calls_per_month: number;
-    max_insights_stored: number;
-    max_wizards: number;
-    price_monthly_usd: number;
+export type SubscriptionTierName = 'free' | 'pro' | 'founding';
+
+const FREE_WIZARD_SESSIONS_PER_DAY = 5;
+
+// Wizards behind Pro gate
+export const PREMIUM_WIZARD_IDS = [
+  'psychedelic-journey',
+  'sexology-coach',
+] as const;
+
+export interface SubscriptionState {
+  tier: SubscriptionTierName;
+  isProOrAbove: boolean;
+  isFounding: boolean;
+  /** Sessions used today (from preferences) */
+  sessionsUsedToday: number;
+  /** Remaining wizard sessions today (null = unlimited) */
+  sessionsRemaining: number | null;
+  canRunWizard: () => boolean;
+  canUseIntelligenceHub: () => boolean;
+  canExportJournal: () => boolean;
+  isPremiumWizard: (wizardId: string) => boolean;
+  /** Call on wizard completion to increment daily counter */
+  recordWizardSession: () => Promise<void>;
 }
 
-export interface UserSubscription {
-    id: string;
-    user_id: string;
-    tier_id: 'free' | 'premium';
-    stripe_customer_id: string | null;
-    stripe_subscription_id: string | null;
-    status: 'active' | 'canceled' | 'past_due';
-    current_period_start: string | null;
-    current_period_end: string | null;
-}
+export function useSubscription(): SubscriptionState {
+  const { user } = useAuth();
 
-export interface UserUsage {
-    id: string;
-    user_id: string;
-    month: string; // YYYY-MM
-    llm_calls_used: number;
-    insights_generated: number;
-    guidance_requests_used: number;
-}
+  const tier: SubscriptionTierName = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const prefs = (user as any)?.preferences as Record<string, any> | undefined;
+    const t = prefs?.subscription_tier;
+    if (t === 'pro' || t === 'founding') return t;
+    return 'free';
+  }, [user]);
 
-export function useSubscription() {
-    const { user, isAuthenticated } = useAuth();
-    const [tier, setTier] = useState<SubscriptionTier | null>(null);
-    const [subscription, setSubscription] = useState<UserSubscription | null>(null);
-    const [usage, setUsage] = useState<UserUsage | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [defaultFreeTier, setDefaultFreeTier] = useState<SubscriptionTier | null>(null);
+  const sessionsUsedToday: number = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const prefs = (user as any)?.preferences as Record<string, any> | undefined;
+    return Number(prefs?.wizard_session_count) || 0;
+  }, [user]);
 
-    // Helper to get current YYYY-MM
-    const getCurrentMonth = () => {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    };
+  const isProOrAbove = tier === 'pro' || tier === 'founding';
+  const isFounding = tier === 'founding';
+  const sessionsRemaining = isProOrAbove
+    ? null
+    : Math.max(0, FREE_WIZARD_SESSIONS_PER_DAY - sessionsUsedToday);
 
-    // 1. Fetch the default Free tier definition so unauthenticated users still have baseline limits
-    useEffect(() => {
-        const fetchFreeTier = async () => {
-            const { data } = await (supabase as any)
-                .from('subscription_tiers')
-                .select('*')
-                .eq('id', 'free')
-                .single();
-            if (data) setDefaultFreeTier(data as SubscriptionTier);
-        };
-        fetchFreeTier();
-    }, []);
+  const canRunWizard = () =>
+    isProOrAbove || sessionsUsedToday < FREE_WIZARD_SESSIONS_PER_DAY;
 
-    // 2. Fetch authenticated user's specific tier, sub, and usage
-    const fetchSubscriptionData = useCallback(async () => {
-        if (!isAuthenticated || !user) {
-            setTier(defaultFreeTier);
-            setSubscription(null);
-            setUsage(null);
-            return;
-        }
+  const canUseIntelligenceHub = () => isProOrAbove;
+  const canExportJournal = () => isProOrAbove;
 
-        setIsLoading(true);
-        const month = getCurrentMonth();
+  const isPremiumWizard = (wizardId: string) =>
+    (PREMIUM_WIZARD_IDS as readonly string[]).includes(wizardId);
 
-        try {
-            // 1. Get Subscription (and linked Tier)
-            const { data: subData } = await (supabase as any)
-                .from('user_subscriptions')
-                .select(`
-          *,
-          subscription_tiers (*)
-        `)
-                .eq('user_id', user.id)
-                .single();
+  const recordWizardSession = async () => {
+    if (!user) return;
+    await authService.updateProfile({
+      preferences: { wizard_session_count: sessionsUsedToday + 1 },
+    } as any);
+  };
 
-            if (subData) {
-                setSubscription(subData as UserSubscription);
-                if (subData.subscription_tiers) {
-                    setTier(subData.subscription_tiers as SubscriptionTier);
-                }
-            } else {
-                // Fallback to free tier if no subscription row exists yet
-                setTier(defaultFreeTier);
-            }
-
-            // 2. Get Usage (creates row if missing via RPC)
-            const { data: usageData, error: usageErr } = await (supabase as any).rpc('get_or_create_user_usage', {
-                p_user_id: user.id,
-                p_month: month
-            });
-
-            if (!usageErr && usageData) {
-                setUsage(usageData as UserUsage);
-            }
-        } catch (e) {
-            console.error('[useSubscription] Error fetching data:', e);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [isAuthenticated, user, defaultFreeTier]);
-
-    useEffect(() => {
-        fetchSubscriptionData();
-    }, [fetchSubscriptionData]);
-
-    // Method to manually re-sync after an action (like generating guidance)
-    const refreshUsage = () => fetchSubscriptionData();
-
-    // Utility logic for feature-gating:
-    // Note: During the current phase, we treat everyone as "Premium" functionally 
-    // until the paywall actually goes live.
-    const isPremiumActive = subscription?.tier_id === 'premium' && subscription?.status === 'active';
-
-    // Usage Checkers
-    const canMakeLLMCall = () => {
-        if (!tier || !usage) return true; // Fail open if data missing
-        return usage.llm_calls_used < tier.max_llm_calls_per_month;
-    };
-
-    const getRemainingGuidanceRequests = () => {
-        if (!tier || !usage) return 3; // Default free fallback
-        if (tier.id === 'premium') return 999;
-        return Math.max(0, 3 - usage.guidance_requests_used);
-    };
-
-    return {
-        tier,
-        subscription,
-        usage,
-        isLoading,
-        isPremiumActive,
-        canMakeLLMCall,
-        getRemainingGuidanceRequests,
-        refreshUsage
-    };
+  return {
+    tier,
+    isProOrAbove,
+    isFounding,
+    sessionsUsedToday,
+    sessionsRemaining,
+    canRunWizard,
+    canUseIntelligenceHub,
+    canExportJournal,
+    isPremiumWizard,
+    recordWizardSession,
+  };
 }

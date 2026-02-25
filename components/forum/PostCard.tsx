@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Bot } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
 import { formatTimeAgo } from '../../utils/formatters';
 
@@ -82,7 +82,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
 
           {/* Author Info */}
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className={`text-sm font-medium ${isAIPost ? 'text-amber-300' : 'text-stone-200'}`}>
                 {getUserName()}
               </span>
@@ -90,6 +90,18 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
                 <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300 flex items-center gap-1">
                   <Bot size={10} />
                   AI Coach
+                </span>
+              )}
+              {!isAIPost && post.author?.subscription_tier === 'pro' && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-900/30 border border-amber-700/40 text-xs font-medium text-amber-400 flex items-center gap-1">
+                  <Star size={9} />
+                  Pro
+                </span>
+              )}
+              {!isAIPost && post.author?.subscription_tier === 'founding' && (
+                <span className="px-1.5 py-0.5 rounded-full bg-purple-900/30 border border-purple-600/40 text-xs font-medium text-purple-300 flex items-center gap-1">
+                  <Crown size={9} />
+                  Founding
                 </span>
               )}
             </div>
@@ -130,6 +142,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
             rows={4}
+            maxLength={10000}
             className="
               w-full px-4 py-3 rounded-lg
               bg-stone-950/50 border border-stone-700
