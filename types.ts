@@ -2950,6 +2950,11 @@ export interface UserPreferences {
     insight_notifications?: boolean;
     weekly_summary?: boolean;
   };
+  // Freemium tier fields — stored in preferences JSONB, no migration needed
+  subscription_tier?: 'free' | 'pro' | 'founding';
+  subscription_status?: 'active' | 'canceled' | 'trialing';
+  subscription_expires_at?: string; // ISO date
+  wizard_session_count?: number; // daily quota tracking
   [key: string]: any; // Allow custom preferences
 }
 
@@ -3058,6 +3063,7 @@ export interface ForumAuthor {
   display_name?: string | null;
   avatar_url?: string | null;
   created_at?: string;
+  subscription_tier?: 'free' | 'pro' | 'founding';
 }
 
 export interface ForumThread {

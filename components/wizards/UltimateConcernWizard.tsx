@@ -45,7 +45,7 @@ const DOMAIN_LABELS: Record<ConcernDomain, { label: string; color: string }> = {
   belonging: { label: 'Belonging', color: 'text-amber-300 bg-amber-900/30 border-amber-700/40' },
   meaning: { label: 'Meaning', color: 'text-teal-300 bg-teal-900/30 border-teal-700/40' },
   legacy: { label: 'Legacy', color: 'text-purple-300 bg-purple-900/30 border-purple-700/40' },
-  truth: { label: 'Truth', color: 'text-blue-300 bg-blue-900/30 border-blue-700/40' },
+  truth: { label: 'Truth', color: 'text-amber-300 bg-amber-900/30 border-amber-700/40' },
   love: { label: 'Love', color: 'text-pink-300 bg-pink-900/30 border-pink-700/40' },
   freedom: { label: 'Freedom', color: 'text-emerald-300 bg-emerald-900/30 border-emerald-700/40' },
 };

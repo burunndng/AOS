@@ -68,11 +68,11 @@ const TEST_ICONS: Record<SchemaTestId, React.ReactNode> = {
 };
 
 const TEST_COLORS: Record<SchemaTestId, string> = {
-  'core-schema': 'from-blue-600/30 to-blue-800/30 border-blue-500/40',
+  'core-schema': 'from-blue-600/30 to-blue-800/30 border-teal-500/40',
   'mode-identification': 'from-purple-600/30 to-purple-800/30 border-purple-500/40',
   'coping-style': 'from-amber-600/30 to-amber-800/30 border-amber-500/40',
   'trigger-pattern': 'from-rose-600/30 to-rose-800/30 border-rose-500/40',
-  'ems': 'from-blue-600/30 to-blue-800/30 border-blue-500/40',
+  'ems': 'from-blue-600/30 to-blue-800/30 border-teal-500/40',
   'schema-modes': 'from-purple-600/30 to-purple-800/30 border-purple-500/40'
 };
 
@@ -554,9 +554,9 @@ function SchemaDetectiveWizard({
 
       <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4 space-y-3">
         <h3 className="text-sm font-semibold text-slate-300">Your Journey Starts Here</h3>
-        <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-blue-500/40 rounded-lg p-3 sm:p-4">
+        <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-teal-500/40 rounded-lg p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
-            <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 flex-shrink-0 mt-0.5" />
+            <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-teal-400 flex-shrink-0 mt-0.5" />
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <span className="text-sm sm:text-base font-semibold text-slate-100">Core Schema Assessment</span>
@@ -578,7 +578,7 @@ function SchemaDetectiveWizard({
       </div>
 
       {insightContext && (
-        <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-3 sm:p-4">
+        <div className="bg-teal-900/20 border border-teal-700/40 rounded-lg p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
             <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mt-0.5 flex-shrink-0" />
             <div>
@@ -845,7 +845,7 @@ function SchemaDetectiveWizard({
                 >
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                     currentLikertValue === option.value
-                      ? 'border-indigo-400 bg-indigo-500'
+                      ? 'border-teal-400 bg-teal-500'
                       : 'border-neutral-500'
                   }`}>
                     {currentLikertValue === option.value && (
@@ -1013,7 +1013,7 @@ function SchemaDetectiveWizard({
                       onClick={() => handleLikertResponse(item.id, opt.value)}
                       className={`p-1.5 sm:p-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                         currentValue === opt.value
-                          ? 'bg-amber-600 text-white border-2 border-indigo-400'
+                          ? 'bg-amber-600 text-white border-2 border-teal-400'
                           : 'bg-neutral-700/50 text-slate-300 border border-neutral-600 hover:bg-neutral-700 hover:border-neutral-500'
                       }`}
                     >
@@ -1122,8 +1122,8 @@ function SchemaDetectiveWizard({
 
         {/* EMSA Schema Scores */}
         {result.schemaScores && result.schemaScores.length > 0 && (
-          <div className="bg-blue-900/20 border border-blue-700/40 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-blue-300 mb-3">Schema Scores (EMSA 90-Item)</h3>
+          <div className="bg-teal-900/20 border border-teal-700/40 rounded-lg p-5">
+            <h3 className="text-sm font-semibold text-teal-300 mb-3">Schema Scores (EMSA 90-Item)</h3>
             <p className="text-xs text-slate-400 mb-4">Schemas scoring ≥15 (out of 30) are considered present. Each schema is rated across 5 items on a 6-point scale.</p>
             <div className="space-y-2">
               {result.schemaScores.map((schema, i) => {
@@ -1293,7 +1293,7 @@ function SchemaDetectiveWizard({
             </button>
             <button
               onClick={() => setShowChat(!showChat)}
-              className="px-4 py-2 bg-amber-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition text-sm sm:text-base"
+              className="px-4 py-2 bg-amber-600 hover:bg-teal-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition text-sm sm:text-base"
             >
               <MessageCircle className="w-4 h-4" />
               {showChat ? 'Close Chat' : 'Discuss Results'}
@@ -1428,7 +1428,7 @@ function SchemaDetectiveWizard({
 
         {/* Integrated Sentence */}
         {unifiedProfile.integratedSentence && (
-          <div className="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-2 border-amber-500/40 rounded-lg p-6">
+          <div className="bg-gradient-to-br from-teal-900/30 to-purple-900/30 border-2 border-amber-500/40 rounded-lg p-6">
             <div className="flex items-start gap-3">
               <Brain className="w-6 h-6 text-amber-400 flex-shrink-0 mt-1" />
               <div>
@@ -1450,7 +1450,7 @@ function SchemaDetectiveWizard({
               {unifiedProfile.schemaToModeTriggerFlows.map((flow, i) => (
                 <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="px-3 py-1 bg-blue-600/30 border border-blue-500/50 rounded-full text-sm font-medium text-blue-300">
+                    <div className="px-3 py-1 bg-teal-600/30 border border-teal-500/50 rounded-full text-sm font-medium text-teal-300">
                       {String(flow.schema).replace(/-/g, ' ')}
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-500" />
@@ -1523,7 +1523,7 @@ function SchemaDetectiveWizard({
                   <p className="text-xs text-slate-400 mb-2 italic">{soma.sensation}</p>
                   <div className="flex flex-wrap gap-1">
                     {soma.linkedSchemas.map((schema, si) => (
-                      <span key={si} className="px-1.5 py-0.5 bg-blue-900/30 border border-blue-700/40 rounded text-xs text-blue-300">
+                      <span key={si} className="px-1.5 py-0.5 bg-teal-900/30 border border-teal-700/40 rounded text-xs text-teal-300">
                         {String(schema).replace(/-/g, ' ')}
                       </span>
                     ))}
@@ -1545,7 +1545,7 @@ function SchemaDetectiveWizard({
               {unifiedProfile.historicalOrigins.map((origin, i) => (
                 <div key={i} className="bg-neutral-900/50 rounded-lg p-4 border-l-4 border-amber-500/50">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-0.5 bg-blue-600/30 border border-blue-500/50 rounded text-xs font-medium text-blue-300">
+                    <span className="px-2 py-0.5 bg-teal-600/30 border border-teal-500/50 rounded text-xs font-medium text-teal-300">
                       {String(origin.schema).replace(/-/g, ' ')}
                     </span>
                   </div>
@@ -1586,7 +1586,7 @@ function SchemaDetectiveWizard({
         )}
 
         {/* Developmental Focus */}
-        <div className="bg-indigo-900/20 border border-indigo-700/40 rounded-lg p-4">
+        <div className="bg-teal-900/20 border border-teal-700/40 rounded-lg p-4">
           <h3 className="text-sm font-semibold text-amber-300 mb-2">Growth Direction</h3>
           <p className="text-sm text-slate-300">{unifiedProfile.developmentalFocus}</p>
         </div>

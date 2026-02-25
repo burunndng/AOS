@@ -24,7 +24,7 @@ const PHASES = [
   { id: 2, label: 'Wilber II', years: '1980-1987', theme: 'Developmental Stages', color: 'from-orange-500 to-amber-600' },
   { id: 3, label: 'Wilber III', years: '1987-1997', theme: 'Holarchies & Systems', color: 'from-emerald-500 to-teal-600' },
   { id: 4, label: 'Wilber IV', years: '1997-2003', theme: 'AQAL Framework', color: 'from-cyan-500 to-blue-600' },
-  { id: 5, label: 'Wilber V', years: '2003-present', theme: 'Post-Metaphysics', color: 'from-purple-500 to-indigo-600' }
+  { id: 5, label: 'Wilber V', years: '2003-present', theme: 'Post-Metaphysics', color: 'from-purple-500 to-teal-600' }
 ];
 
 export function WilberSection({ data }: WilberProps) {
@@ -99,7 +99,7 @@ export function WilberSection({ data }: WilberProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
           <div className="flex items-center gap-3 mb-6">
-            {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 28, className: "text-blue-300" })}
+            {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 28, className: "text-teal-300" })}
             <h3 className={typography.h4}>Major Works</h3>
           </div>
           <div className="space-y-3">
@@ -113,7 +113,7 @@ export function WilberSection({ data }: WilberProps) {
                   aria-expanded={isExpanded}
                   className={`w-full rounded-2xl border transition-all duration-300 text-left ${
                     isExpanded
-                      ? 'border-indigo-400/60 bg-indigo-500/15 shadow-[0_0_20px_rgba(99,102,241,0.3)]'
+                      ? 'border-teal-400/60 bg-teal-500/15 shadow-[0_0_20px_rgba(99,102,241,0.3)]'
                       : 'border-white/10 bg-white/5 hover:bg-white/10'
                   }`}
                 >
@@ -121,7 +121,7 @@ export function WilberSection({ data }: WilberProps) {
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-baseline gap-3 mb-2">
-                          <span className="inline-block rounded-lg bg-indigo-500/30 px-3 py-1 text-sm font-semibold text-white">
+                          <span className="inline-block rounded-lg bg-teal-500/30 px-3 py-1 text-sm font-semibold text-white">
                             {work.year}
                           </span>
                           <p className={`${typography.h4}`}>{work.title}</p>

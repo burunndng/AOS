@@ -66,7 +66,7 @@ const CATEGORY_CONFIG: Record<MCQCategory, { title: string; question: string; ic
   challenges: {
     title: 'Step 2: Challenges',
     question: 'What challenges or concerns do you foresee?',
-    icon: <Lightbulb size={20} className="text-blue-400" />,
+    icon: <Lightbulb size={20} className="text-teal-400" />,
   },
   advantages: {
     title: 'Step 3: Desired Benefits',
@@ -450,7 +450,7 @@ ${completedSession.analysis.integralFraming}
       <button
         onClick={generateOptions}
         disabled={!session.topic.trim() || session.status === 'generating'}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base"
+        className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base"
       >
         {session.status === 'generating' ? (
           <>
@@ -498,14 +498,14 @@ ${completedSession.analysis.integralFraming}
                 onClick={() => handleToggleOption(currentCategory, option)}
                 className={`w-full text-left flex items-start gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 transition-all ${
                   isSelected
-                    ? 'bg-blue-500/10 border-blue-500 shadow-lg'
+                    ? 'bg-teal-500/10 border-teal-500 shadow-lg'
                     : 'bg-slate-900/40 border-slate-700 hover:border-slate-600'
                 }`}
               >
                 <div
                   className={`flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border-2 flex items-center justify-center transition-all ${
                     isSelected
-                      ? 'bg-blue-600 border-blue-600'
+                      ? 'bg-teal-600 border-teal-600'
                       : 'border-slate-600'
                   }`}
                 >
@@ -524,7 +524,7 @@ ${completedSession.analysis.integralFraming}
           {!showCustomInput[currentCategory] ? (
             <button
               onClick={() => setShowCustomInput(prev => ({ ...prev, [currentCategory]: true }))}
-              className="w-full flex items-center gap-2 p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 border-dashed border-slate-700 hover:border-blue-500/50 bg-slate-900/20 hover:bg-slate-900/40 text-slate-400 hover:text-blue-400 transition-all"
+              className="w-full flex items-center gap-2 p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 border-dashed border-slate-700 hover:border-teal-500/50 bg-slate-900/20 hover:bg-slate-900/40 text-slate-400 hover:text-teal-400 transition-all"
             >
               <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-xs sm:text-sm font-medium">Add Your Own</span>
@@ -540,13 +540,13 @@ ${completedSession.analysis.integralFraming}
                   if (e.key === 'Escape') setShowCustomInput(prev => ({ ...prev, [currentCategory]: false }));
                 }}
                 placeholder="Type your own reason..."
-                className="flex-1 bg-slate-900 border border-blue-500 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 bg-slate-900 border border-teal-500 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               />
               <button
                 onClick={() => handleAddCustom(currentCategory)}
                 disabled={!customInputs[currentCategory].trim()}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition text-xs sm:text-sm"
+                className="bg-teal-600 hover:bg-teal-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition text-xs sm:text-sm"
               >
                 Add
               </button>
@@ -578,7 +578,7 @@ ${completedSession.analysis.integralFraming}
 
         {/* Synthesis */}
         <div>
-          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-blue-400 font-bold mb-2">What Emerged</p>
+          <p className="text-[9px] sm:text-xs uppercase tracking-widest text-teal-400 font-bold mb-2">What Emerged</p>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{session.analysis.synthesis}</p>
         </div>
 
@@ -602,8 +602,8 @@ ${completedSession.analysis.integralFraming}
         </div>
 
         {/* Closing */}
-        <div className="bg-gradient-to-r from-blue-950/30 to-purple-950/30 border-l-4 border-blue-500 rounded-lg p-3 sm:p-5">
-          <p className="text-xs sm:text-sm text-blue-200 italic leading-relaxed">{session.analysis.closing}</p>
+        <div className="bg-gradient-to-r from-blue-950/30 to-purple-950/30 border-l-4 border-teal-500 rounded-lg p-3 sm:p-5">
+          <p className="text-xs sm:text-sm text-teal-200 italic leading-relaxed">{session.analysis.closing}</p>
         </div>
       </div>
     );
@@ -615,7 +615,7 @@ ${completedSession.analysis.integralFraming}
 
   const renderLoading = () => (
     <div className="flex flex-col items-center justify-center py-20">
-      <div className="animate-spin h-12 w-12 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
+      <div className="animate-spin h-12 w-12 border-4 border-teal-500 border-t-transparent rounded-full mb-4" />
       <p className="text-slate-400 text-lg">Generating your reflection...</p>
     </div>
   );
@@ -629,7 +629,7 @@ ${completedSession.analysis.integralFraming}
       <p className="text-red-400 text-center mb-6">{session.error}</p>
       <button
         onClick={() => setSession(prev => ({ ...prev, status: 'input', error: undefined }))}
-        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition"
+        className="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-xl transition"
       >
         Try Again
       </button>
@@ -706,7 +706,7 @@ ${completedSession.analysis.integralFraming}
             <button
               onClick={handleNextMCQStep}
               disabled={!canProceedMCQ}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition text-xs sm:text-sm"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition text-xs sm:text-sm"
             >
               <span className="hidden sm:inline">{mcqStepIndex === MCQ_STEPS.length - 1 ? 'Get Reflection' : 'Next'}</span>
               <span className="sm:hidden">{mcqStepIndex === MCQ_STEPS.length - 1 ? 'Reflect' : 'Next'}</span>
@@ -719,7 +719,7 @@ ${completedSession.analysis.integralFraming}
           <div className="p-3 sm:p-6 border-t border-slate-800">
             <button
               onClick={onClose}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 sm:py-3 rounded-xl transition text-sm sm:text-base"
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 sm:py-3 rounded-xl transition text-sm sm:text-base"
             >
               Close
             </button>

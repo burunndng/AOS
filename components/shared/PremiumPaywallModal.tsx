@@ -42,7 +42,7 @@ export default function PremiumPaywallModal({ isOpen, onClose, featureName = 'Th
                             Aura OS Premium
                         </h2>
 
-                        <p className="text-indigo-300 font-medium">
+                        <p className="text-teal-300 font-medium">
                             {featureName} requires an active subscription
                         </p>
 

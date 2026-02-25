@@ -202,7 +202,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
             <div
               className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg text-sm ${
                 msg.role === 'user'
-                  ? 'bg-indigo-600/40 text-slate-100 border border-indigo-500/30'
+                  ? 'bg-teal-600/40 text-slate-100 border border-teal-500/30'
                   : 'bg-slate-700/50 text-slate-200 border border-slate-600/30'
               }`}
             >
@@ -243,12 +243,12 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about your results..."
           disabled={isLoading}
-          className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+          className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+          className="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
           aria-label="Send message"
         >
           <Send className="w-4 h-4" />

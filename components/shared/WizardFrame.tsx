@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { X, ArrowLeft, ArrowRight, Loader } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Loader, Lock, Star } from 'lucide-react';
 
 interface WizardFrameProps {
   title: string;
@@ -17,27 +17,29 @@ interface WizardFrameProps {
   headerSlot?: ReactNode;
   /** Optional content for the left side of the footer (e.g., "Save Draft & Close" button) */
   leftFooterSlot?: ReactNode;
+  /** When true, blurs content and shows a Pro upgrade overlay */
+  premiumGated?: boolean;
 }
 
 const colorMap = {
-  indigo: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+  indigo: 'bg-teal-600 hover:bg-teal-700 text-white',
   emerald: 'bg-emerald-600 hover:bg-emerald-700 text-white',
   amber: 'bg-amber-600 hover:bg-amber-700 text-white',
   rose: 'bg-rose-600 hover:bg-rose-700 text-white',
   purple: 'bg-purple-600 hover:bg-purple-700 text-white',
-  blue: 'bg-blue-600 hover:bg-blue-700 text-white',
-  cyan: 'bg-cyan-600 hover:bg-cyan-700 text-white',
+  blue: 'bg-teal-600 hover:bg-teal-700 text-white',
+  cyan: 'bg-teal-600 hover:bg-teal-700 text-white',
   teal: 'bg-teal-600 hover:bg-teal-700 text-white',
 };
 
 const progressColorMap = {
-  indigo: 'bg-indigo-500',
+  indigo: 'bg-teal-500',
   emerald: 'bg-emerald-500',
   amber: 'bg-amber-500',
   rose: 'bg-rose-500',
   purple: 'bg-purple-500',
-  blue: 'bg-blue-500',
-  cyan: 'bg-cyan-500',
+  blue: 'bg-teal-500',
+  cyan: 'bg-teal-500',
   teal: 'bg-teal-500',
 };
 
@@ -54,7 +56,8 @@ export function WizardFrame({
   accentColor = 'indigo',
   children,
   headerSlot,
-  leftFooterSlot
+  leftFooterSlot,
+  premiumGated = false,
 }: WizardFrameProps) {
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
@@ -96,8 +99,29 @@ export function WizardFrame({
 
 
         {/* Main Content - Improved scrolling for iOS */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
-          {children}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className={premiumGated ? 'blur-sm pointer-events-none select-none' : undefined}>
+            {children}
+          </div>
+          {premiumGated && (
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm z-10">
+              <div className="text-center px-6 py-8 bg-slate-900 border border-amber-700/40 rounded-2xl shadow-2xl max-w-sm mx-4">
+                <div className="w-14 h-14 rounded-full bg-amber-900/30 border border-amber-600/40 flex items-center justify-center mx-auto mb-4">
+                  <Lock size={24} className="text-amber-400" />
+                </div>
+                <h3 className="text-lg font-display text-amber-300 mb-2">Pro Feature</h3>
+                <p className="text-sm text-slate-400 mb-5 leading-relaxed">
+                  This practice is available on the Pro plan. Upgrade to unlock unlimited access.
+                </p>
+                <button
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-sm font-semibold rounded-lg transition-colors"
+                  onClick={() => {/* Phase 2: Stripe */}}
+                >
+                  <Star size={14} /> Get Pro Access
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}

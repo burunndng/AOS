@@ -92,7 +92,7 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
     <section className="space-y-16 relative">
       {/* Section header */}
       <div className="text-center space-y-4">
-        <div className="inline-flex items-center gap-2 text-indigo-400 text-sm uppercase tracking-wider font-semibold">
+        <div className="inline-flex items-center gap-2 text-teal-400 text-sm uppercase tracking-wider font-semibold">
           <Mountain size={16} />
           {data.concept}
         </div>
@@ -143,7 +143,7 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
                               {stage.label}
                             </span>
                             {isTier2 && (
-                              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] bg-indigo-500/20 text-indigo-300 uppercase tracking-wide">
+                              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] bg-teal-500/20 text-teal-300 uppercase tracking-wide">
                                 Tier 2
                               </span>
                             )}

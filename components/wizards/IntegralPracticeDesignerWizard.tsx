@@ -419,7 +419,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   const renderAssessment = () => (
     <div className="space-y-6">
       <div className="flex justify-center mb-4">
-        <WorldEngineIcon className="w-16 h-16 text-indigo-400" />
+        <WorldEngineIcon className="w-16 h-16 text-teal-400" />
       </div>
       <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
         <h3 className="font-bold text-slate-200 mb-2">Design Mode: {draft.mode}</h3>
@@ -548,11 +548,11 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   const renderCommitment = () => (
     <div className="space-y-4">
       {adherenceReview && (
-        <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-3">
-          <p className="text-sm text-blue-200 mb-2">
+        <div className="bg-teal-900/30 border border-teal-700 rounded-lg p-3">
+          <p className="text-sm text-teal-200 mb-2">
             Your previous plan is {adherenceReview.daysOld?.toFixed(0)} days old with {(adherenceReview.adherenceRate * 100).toFixed(0)}% adherence.
           </p>
-          <p className="text-xs text-blue-300">Consider what worked and what didn't in your commitment.</p>
+          <p className="text-xs text-teal-300">Consider what worked and what didn't in your commitment.</p>
         </div>
       )}
       <div>
@@ -571,7 +571,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   // Render Step 4: Activation (commitment review before generating insight)
   const renderCompletion = () => (
     <div className="space-y-4 text-center">
-      <WorldEngineIcon className="w-16 h-16 mx-auto text-indigo-400" />
+      <WorldEngineIcon className="w-16 h-16 mx-auto text-teal-400" />
       <h3 className="text-xl font-bold text-slate-200">Activate Your Plan</h3>
       <p className="text-slate-400">
         Your {draft.weeklyMinutes}-minute weekly practice plan is ready.
@@ -597,7 +597,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
           </div>
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-colors min-h-[44px]"
+            className="w-full px-6 py-3 bg-teal-600 hover:bg-teal-500 text-white font-medium rounded-lg transition-colors min-h-[44px]"
           >
             Close
           </button>
