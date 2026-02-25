@@ -19,12 +19,13 @@ export default function PremiumFeatureGate({
 }: PremiumFeatureGateProps) {
     const { isProOrAbove } = useSubscription();
     const [showPaywall, setShowPaywall] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
 
     // DORMANT_MODE = true means all premium features are unlocked for everyone.
     // Set to false when ready to launch Freemium.
     const DORMANT_MODE = false;
 
-    const hasAccess = DORMANT_MODE || isProOrAbove || !isPremiumFeature;
+    const hasAccess = DORMANT_MODE || isProOrAbove || !isPremiumFeature || dismissed;
 
     if (!hasAccess) {
         return (
@@ -49,7 +50,7 @@ export default function PremiumFeatureGate({
 
                 <PremiumPaywallModal
                     isOpen={showPaywall}
-                    onClose={() => setShowPaywall(false)}
+                    onClose={() => { setShowPaywall(false); setDismissed(true); }}
                     featureName={featureName}
                 />
             </div>
