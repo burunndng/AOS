@@ -394,7 +394,7 @@ function AuraApp() {
         onClose={() => setIsCommandPaletteOpen(false)}
         navItems={navItems}
         onNavigate={(id) => {
-          handleTabChange(id as any);
+          handleTabChange(id as ActiveTab);
         }}
       />
     </div>
