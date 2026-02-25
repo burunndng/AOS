@@ -54,6 +54,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
             display_name: prefs.display_name || null,
             avatar_url: prefs.avatar_url || null,
             created_at: row.created_at,
+            subscription_tier: prefs.subscription_tier || undefined,
           });
         }
       });
