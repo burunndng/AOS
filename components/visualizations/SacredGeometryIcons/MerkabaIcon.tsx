@@ -22,44 +22,39 @@ export default function MerkabaIcon({
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox="0 0 100 100"
       fill="none"
       stroke={color}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       className={className}
     >
-      {/* PRIMARY (2px) — Ascending tetrahedron face */}
-      <polygon
-        points="12,3 20.5,18 3.5,18"
-        strokeWidth="2"
-      />
+      <defs>
+        <filter id="merkaba-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
 
-      {/* PRIMARY (2px) — Descending tetrahedron face */}
-      <polygon
-        points="12,21 3.5,6 20.5,6"
-        strokeWidth="2"
-      />
+      <g filter="url(#merkaba-glow)">
+        {/* Ascending tetrahedron face */}
+        <polygon points="50,8 92,78 8,78" strokeWidth="1" />
 
-      {/* SECONDARY (1.5px) — Central axis: the pillar between worlds */}
-      <line x1="12" y1="3" x2="12" y2="21" strokeWidth="1.5" opacity="0.7" />
+        {/* Descending tetrahedron face */}
+        <polygon points="50,92 8,22 92,22" strokeWidth="1" />
 
-      {/* DATA LINES (1px) — Spin horizon */}
-      <ellipse cx="12" cy="12" rx="9.5" ry="2.5" strokeWidth="1" opacity="0.5" />
+        {/* Spin horizon */}
+        <ellipse cx="50" cy="50" rx="42" ry="11" strokeWidth="0.6" opacity="0.6" />
 
-      {/* DETAILS (0.5px) — Counter-spin horizon */}
-      <ellipse cx="12" cy="12" rx="7" ry="1.8" strokeWidth="0.5" opacity="0.3" />
+        {/* Central axis */}
+        <line x1="50" y1="8" x2="50" y2="92" strokeWidth="0.5" opacity="0.4" />
 
-      {/* DETAILS (0.5px) — Field breath markers at cardinal edges */}
-      <line x1="12" y1="3" x2="12" y2="1.5" strokeWidth="0.5" opacity="0.4" />
-      <line x1="12" y1="21" x2="12" y2="22.5" strokeWidth="0.5" opacity="0.4" />
-
-      {/* FOCAL — Merkaba heart */}
-      <circle cx="12" cy="12" r="1.8" fill={color} stroke="none" />
-
-      {/* FOCAL — Apex and nadir anchors */}
-      <circle cx="12" cy="3" r="0.8" fill={color} stroke="none" />
-      <circle cx="12" cy="21" r="0.8" fill={color} stroke="none" />
+        {/* Merkaba heart */}
+        <circle cx="50" cy="50" r="2.5" fill={color} stroke="none" />
+      </g>
     </svg>
   );
 }
