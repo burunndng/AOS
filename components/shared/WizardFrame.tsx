@@ -1,5 +1,6 @@
 import React, { ReactNode, useState } from 'react';
-import { X, ArrowLeft, ArrowRight, Loader, Lock } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Loader } from 'lucide-react';
+import { SacredLockIcon } from './SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface WizardFrameProps {
@@ -66,6 +67,7 @@ export function WizardFrame({
 }: WizardFrameProps) {
   const { user } = useAuth();
   const [upgrading, setUpgrading] = useState(false);
+  const [gateDismissed, setGateDismissed] = useState(false);
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
 
   return (
@@ -107,14 +109,14 @@ export function WizardFrame({
 
         {/* Main Content - Improved scrolling for iOS */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <div className={premiumGated ? 'blur-sm pointer-events-none select-none' : undefined}>
+          <div className={premiumGated && !gateDismissed ? 'blur-sm pointer-events-none select-none' : undefined}>
             {children}
           </div>
-          {premiumGated && (
+          {premiumGated && !gateDismissed && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm z-10">
               <div className="text-center px-6 py-8 bg-slate-900 border border-amber-700/40 rounded-2xl shadow-2xl max-w-sm mx-4">
                 <div className="w-14 h-14 rounded-full bg-amber-900/30 border border-amber-600/40 flex items-center justify-center mx-auto mb-4">
-                  <Lock size={24} className="text-amber-400" />
+                  <SacredLockIcon size={32} className="text-amber-400" />
                 </div>
                 <h3 className="text-lg font-display text-amber-300 mb-2">Pro Feature</h3>
                 <p className="text-sm text-slate-400 mb-5 leading-relaxed">
@@ -131,6 +133,12 @@ export function WizardFrame({
                   }}
                 >
                   <div className="w-3.5 h-3.5 rotate-45 border-2 border-slate-950 shrink-0" /> {upgrading ? 'Redirecting…' : 'Get Pro Access'}
+                </button>
+                <button
+                  className="mt-2 text-xs text-slate-500 hover:text-slate-300 transition-colors"
+                  onClick={() => setGateDismissed(true)}
+                >
+                  Maybe Later
                 </button>
               </div>
             </div>
