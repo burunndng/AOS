@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useSubscription } from '../../hooks/useSubscription';
 import { BookOpen, Sparkles, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
@@ -44,8 +45,9 @@ export default function ShadowJournalingWizard({
   onClose,
   onComplete,
   insightContext,
-  markInsightAsAddressed
+  markInsightAsAddressed,
 }: ShadowJournalingWizardProps) {
+  const { recordWizardSession } = useSubscription();
   const [phase, setPhase] = useState<WizardPhase>('welcome');
   const [selectedExercise, setSelectedExercise] = useState<ShadowExerciseTemplate | null>(null);
   const [userEntry, setUserEntry] = useState<Record<string, string | number>>({});
@@ -152,6 +154,7 @@ export default function ShadowJournalingWizard({
       linkedInsightId
     };
 
+    void recordWizardSession();
     onComplete(session);
 
     // Mark Intelligence Hub insight as addressed

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSubscription } from '../../hooks/useSubscription';
 import { SubjectObjectSession, SubjectObjectStep, IntegratedInsight } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, RefreshCw } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
@@ -25,6 +26,7 @@ const TOTAL_STEPS = STEPS.length;
 
 
 export default function SubjectObjectWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: SubjectObjectWizardProps) {
+  const { recordWizardSession } = useSubscription();
   // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
@@ -134,6 +136,7 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
         } else if (session.currentStep === 'INTEGRATION_SHIFT') {
             const completedSession = { ...session, currentStep: 'COMPLETE' as const };
             onSave(completedSession);
+            void recordWizardSession();
             handleCompleteWithRAG(completedSession);
             return; // Exit before setting state
         }
