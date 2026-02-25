@@ -12,7 +12,7 @@ export default function Heading({
   children,
   ...props
 }: HeadingProps) {
-  const baseClass = 'font-mono font-bold text-slate-100';
+  const baseClass = 'font-serif font-bold text-slate-100';
 
   const sizeClasses = {
     1: 'text-4xl md:text-5xl',
@@ -22,7 +22,7 @@ export default function Heading({
   };
 
   const moduleColors = {
-    mind: 'text-blue-400',
+    mind: 'text-amber-400',
     shadow: 'text-purple-400',
     body: 'text-emerald-400',
     spirit: 'text-amber-400',
