@@ -429,7 +429,7 @@ function StepPsychoeducation({
   const styleColors: Record<AttachmentStyle, string> = {
     secure: 'text-emerald-300',
     anxious: 'text-amber-300',
-    avoidant: 'text-blue-300',
+    avoidant: 'text-purple-300',
     disorganised: 'text-rose-300',
   };
 
@@ -541,7 +541,7 @@ function StepChainAnalysis({
   const boxes = [
     { label: 'Trigger', value: analysis.trigger, color: 'border-amber-700/50 bg-amber-950/20' },
     { label: 'Internal Narrative', value: analysis.internalNarrative, color: 'border-purple-700/50 bg-purple-950/20' },
-    { label: 'Attachment Bid', value: analysis.attachmentBid, color: 'border-blue-700/50 bg-blue-950/20' },
+    { label: 'Attachment Bid', value: analysis.attachmentBid, color: 'border-purple-700/50 bg-purple-950/20' },
     { label: 'Protective Strategy', value: analysis.protectiveStrategy, color: 'border-rose-700/50 bg-rose-950/20' },
   ];
 
@@ -609,7 +609,7 @@ function StepExperiment({
         { label: 'Hypothesis', value: experiment.hypothesis, accent: 'text-purple-300' },
         { label: 'The Experiment', value: experiment.experiment, accent: 'text-purple-300' },
         { label: 'Safety Behaviour to Suspend', value: experiment.safetyBehaviourToSuspend, accent: 'text-amber-300' },
-        { label: 'Reflection Question', value: experiment.reflection, accent: 'text-blue-300' },
+        { label: 'Reflection Question', value: experiment.reflection, accent: 'text-purple-300' },
       ].map(({ label, value, accent }) => (
         <div key={label} className="bg-slate-900/60 border border-purple-900/30 rounded-xl p-4 space-y-1">
           <p className={`text-xs font-semibold uppercase tracking-wider ${accent}`}>{label}</p>

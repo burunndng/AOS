@@ -349,12 +349,12 @@ Respond directly to the user's message with the teaching transmission. Keep it c
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-stone-950 border border-indigo-500/40 rounded-lg shadow-2xl flex flex-col w-full max-w-2xl h-[85vh] sm:h-[80vh] md:h-[90vh]">
+      <div className="bg-stone-950 border border-amber-500/40 rounded-lg shadow-2xl flex flex-col w-full max-w-2xl h-[85vh] sm:h-[80vh] md:h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-indigo-500/20 flex-shrink-0">
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-amber-500/20 flex-shrink-0">
           <div className="flex items-center gap-3">
             <TwinPillarsIcon size={32} color="rgb(99, 102, 241)" className="flex-shrink-0" />
-            <h1 className="text-xl sm:text-2xl font-serif font-bold text-indigo-300">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-amber-300">
               Advaita Master Coach
             </h1>
           </div>
@@ -376,8 +376,8 @@ Respond directly to the user's message with the teaching transmission. Keep it c
             >
               <div
                 className={`max-w-xs sm:max-w-md md:max-w-lg px-4 py-3 rounded-lg ${message.role === 'user'
-                  ? 'bg-indigo-600/30 text-slate-100 border border-indigo-500/40'
-                  : 'bg-stone-800 text-slate-100 border border-indigo-500/20'
+                  ? 'bg-amber-600/30 text-slate-100 border border-amber-500/40'
+                  : 'bg-stone-800 text-slate-100 border border-amber-500/20'
                   }`}
               >
                 <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
@@ -390,8 +390,8 @@ Respond directly to the user's message with the teaching transmission. Keep it c
           ))}
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-stone-800 border border-indigo-500/20 rounded-lg px-4 py-3 flex items-center gap-2">
-                <Loader2 size={16} className="text-indigo-400 animate-spin" />
+              <div className="bg-stone-800 border border-amber-500/20 rounded-lg px-4 py-3 flex items-center gap-2">
+                <Loader2 size={16} className="text-amber-400 animate-spin" />
                 <span className="text-sm text-slate-400">Listening...</span>
               </div>
             </div>
@@ -400,7 +400,7 @@ Respond directly to the user's message with the teaching transmission. Keep it c
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-indigo-500/20 p-4 sm:p-6 flex-shrink-0 relative">
+        <div className="border-t border-amber-500/20 p-4 sm:p-6 flex-shrink-0 relative">
           {/* Practice Return Button — only show when the last assistant message actually suggested a practice */}
           {(() => {
             const lastAssistant = messages[messages.length - 1];
@@ -410,7 +410,7 @@ Respond directly to the user's message with the teaching transmission. Keep it c
               <div className="absolute -top-10 left-0 right-0 flex justify-center pointer-events-none">
                 <button
                   onClick={() => handleSend('<PRACTICE_RETURN>')}
-                  className="pointer-events-auto text-xs font-semibold text-indigo-200 bg-stone-900 border border-indigo-500/50 hover:bg-indigo-900/60 rounded-full px-4 py-1.5 transition-all shadow-lg shadow-indigo-900/20 mb-2"
+                  className="pointer-events-auto text-xs font-semibold text-amber-200 bg-stone-900 border border-amber-500/50 hover:bg-amber-900/60 rounded-full px-4 py-1.5 transition-all shadow-lg shadow-indigo-900/20 mb-2"
                 >
                   Return from Micro-Practice
                 </button>
@@ -425,12 +425,12 @@ Respond directly to the user's message with the teaching transmission. Keep it c
               placeholder="Share what arises..."
               disabled={isLoading}
               rows={2}
-              className="flex-1 bg-stone-900 border border-indigo-500/30 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/20 disabled:opacity-50 resize-none text-sm sm:text-base"
+              className="flex-1 bg-stone-900 border border-amber-500/30 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 disabled:opacity-50 resize-none text-sm sm:text-base"
             />
             <button
               onClick={() => handleSend()}
               disabled={isLoading || !input.trim()}
-              className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center flex-shrink-0"
+              className="bg-amber-600 hover:bg-amber-500 disabled:bg-amber-600/50 disabled:cursor-not-allowed text-white px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center flex-shrink-0"
               aria-label="Send message"
             >
               {isLoading ? (

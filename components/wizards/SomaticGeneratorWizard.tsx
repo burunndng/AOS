@@ -109,7 +109,7 @@ const PracticeTypeSelector = ({
           Practice Type
           <button 
             onClick={(e) => {e.preventDefault(); setShowInfo(showInfo ? null : selected);}}
-            className="ml-2 text-xs text-blue-400 hover:text-blue-300"
+            className="ml-2 text-xs text-emerald-400 hover:text-emerald-300"
           >
             (What's this?)
           </button>
@@ -387,7 +387,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             </div>
 
             {selectedPreset && (
-                <div className="bg-blue-900/30 border border-blue-700 rounded-md p-4 text-sm text-blue-200 space-y-2 animate-fade-in">
+                <div className="bg-emerald-900/30 border border-emerald-700 rounded-md p-4 text-sm text-emerald-200 space-y-2 animate-fade-in">
                     <p className="font-bold">{selectedPreset.name} Preset Details:</p>
                     <p>{selectedPreset.description}</p>
                     {selectedPreset.evidenceLevel && <SafetyRating level={selectedPreset.evidenceLevel} />}
@@ -409,7 +409,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     )}
                     {selectedPreset.citations && selectedPreset.citations.length > 0 && (
                         <div>
-                            <p className="font-semibold text-blue-300 flex items-center gap-1"><Lightbulb size={14}/> Citations:</p>
+                            <p className="font-semibold text-emerald-300 flex items-center gap-1"><Lightbulb size={14}/> Citations:</p>
                             <ul className="list-disc list-inside ml-4 text-xs">
                                 {selectedPreset.citations.map((s, i) => <li key={i}>{s}</li>)}
                             </ul>
@@ -424,18 +424,18 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             </div>
 
             {suggestedType && suggestedType !== practiceType && (
-                <div className="bg-blue-900/30 border border-blue-700 rounded-md p-3 flex items-start gap-2 animate-fade-in">
-                    <Lightbulb size={16} className="text-blue-400 mt-0.5" />
-                    <div className="flex-1 text-sm text-blue-200">
+                <div className="bg-emerald-900/30 border border-emerald-700 rounded-md p-3 flex items-start gap-2 animate-fade-in">
+                    <Lightbulb size={16} className="text-emerald-400 mt-0.5" />
+                    <div className="flex-1 text-sm text-emerald-200">
                         <p>Based on your intention, <strong>{suggestedType}</strong> might work well.</p>
                         <button 
                             onClick={() => setPracticeType(suggestedType)}
-                            className="mt-1 text-xs underline hover:text-blue-100"
+                            className="mt-1 text-xs underline hover:text-emerald-100"
                         >
                             Use this suggestion
                         </button>
                     </div>
-                    <button onClick={() => setSuggestedType(null)} className="text-blue-400 hover:text-blue-300">
+                    <button onClick={() => setSuggestedType(null)} className="text-emerald-400 hover:text-emerald-300">
                         <X size={14} />
                     </button>
                 </div>
@@ -514,7 +514,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 <div className="flex gap-2">
                     <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
                     {audioBase64 && <>
-                        <button onClick={togglePlayback} className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
+                        <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
                         <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
                     </>}
                 </div>
@@ -533,8 +533,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             <main className="p-3 sm:p-6 flex-grow overflow-y-auto">
                 {error && <p className="text-red-400 bg-red-900/30 p-2 rounded-md text-xs sm:text-sm mb-4">{error}</p>}
                 {insightContext && (
-                  <div className="mb-4 bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4">
-                    <p className="text-xs sm:text-sm text-blue-200">
+                  <div className="mb-4 bg-emerald-900/20 border border-emerald-700/50 rounded-lg p-3 sm:p-4">
+                    <p className="text-xs sm:text-sm text-emerald-200">
                       <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
                     </p>
                   </div>

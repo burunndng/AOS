@@ -112,7 +112,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
                                 <span className={`
                   ${typography.caption} uppercase tracking-widest px-2 py-0.5 rounded
                   ${entry.category === 'history' ? 'bg-amber-900/20 text-amber-500' :
-                                        entry.category === 'philosophy' ? 'bg-blue-900/20 text-blue-500' :
+                                        entry.category === 'philosophy' ? 'bg-teal-900/20 text-teal-500' :
                                             'bg-teal-900/20 text-teal-500'}
                 `}>
                                     {entry.category}

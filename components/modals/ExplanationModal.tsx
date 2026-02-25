@@ -38,13 +38,13 @@ interface ExplanationModalProps {
 
 const confidenceColor = (confidence: string): string => {
   if (confidence === 'high') return 'bg-green-900/40 border-green-700/50 text-green-300';
-  if (confidence === 'medium') return 'bg-blue-900/40 border-blue-700/50 text-blue-300';
+  if (confidence === 'medium') return 'bg-teal-900/40 border-teal-700/50 text-teal-300';
   return 'bg-amber-900/40 border-amber-700/50 text-amber-300';
 };
 
 const confidenceBadgeColor = (confidence: 'high' | 'medium' | 'low'): string => {
   if (confidence === 'high') return 'bg-green-500/20 text-green-300 border border-green-500/50';
-  if (confidence === 'medium') return 'bg-blue-500/20 text-blue-300 border border-blue-500/50';
+  if (confidence === 'medium') return 'bg-teal-500/20 text-teal-300 border border-teal-500/50';
   return 'bg-amber-500/20 text-amber-300 border border-amber-500/50';
 };
 
@@ -73,7 +73,7 @@ export default function ExplanationModal({
       return {
         title: 'Language matches the data',
         message: 'The app is exploring early patterns from a few sessions. This is a suggestion to try—not a definitive diagnosis. More sessions will strengthen confidence.',
-        color: 'bg-blue-900/20 border-blue-700/30 text-blue-300'
+        color: 'bg-teal-900/20 border-teal-700/30 text-teal-300'
       };
     }
 
@@ -257,7 +257,7 @@ export default function ExplanationModal({
 
                 const colorClass = confMsg.color;
                 const textColor = colorClass.includes('blue-900')
-                  ? 'text-blue-400'
+                  ? 'text-teal-400'
                   : colorClass.includes('amber-900')
                     ? 'text-amber-400'
                     : 'text-emerald-400';
@@ -305,8 +305,8 @@ export default function ExplanationModal({
               )}
 
               {/* Transparency Message */}
-              <div className="bg-blue-900/20 border border-blue-700/30 rounded-lg p-4 text-center">
-                <p className="text-sm text-blue-300">
+              <div className="bg-teal-900/20 border border-teal-700/30 rounded-lg p-4 text-center">
+                <p className="text-sm text-teal-300">
                   <strong>Transparency in Action:</strong> This explanation shows you exactly how the app arrived at
                   this recommendation. You can verify the reasoning, challenge it with new data, or try a different
                   practice instead.

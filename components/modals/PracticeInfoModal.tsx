@@ -19,7 +19,7 @@ interface PracticeInfoModalProps {
 
 const moduleColors: Record<string, string> = {
   body: 'text-orange-400 bg-orange-400/10',
-  mind: 'text-cyan-400 bg-cyan-400/10',
+  mind: 'text-teal-400 bg-teal-400/10',
   spirit: 'text-yellow-400 bg-yellow-400/10',
   shadow: 'text-purple-400 bg-purple-400/10'
 };
@@ -122,7 +122,7 @@ export default function PracticeInfoModal({
 
           <div className="grid grid-cols-3 gap-3 sm:gap-4">
             <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
-              <Clock size={20} className="mx-auto text-cyan-400 mb-2 group-hover:scale-110 transition-transform" />
+              <Clock size={20} className="mx-auto text-teal-400 mb-2 group-hover:scale-110 transition-transform" />
               <p className="font-bold text-slate-100">{practice.timePerWeek}h</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Per Week</p>
             </div>
@@ -196,7 +196,7 @@ export default function PracticeInfoModal({
               {practice.interactiveMode && !sessionActive && (
                 <button
                   onClick={() => setSessionActive(true)}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
+                  className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
                 >
                   <Play size={16} /> Begin Practice
                 </button>
@@ -251,7 +251,7 @@ export default function PracticeInfoModal({
             ) : (
               <button
                 onClick={() => onAdd(practice)}
-                className="sm:flex-[0.6] bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
+                className="sm:flex-[0.6] bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
               >
                 <Plus size={18} /> <span>Add to Stack</span>
               </button>

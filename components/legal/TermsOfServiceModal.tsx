@@ -33,7 +33,7 @@ export default function TermsOfServiceModal({ isOpen, onClose }: TermsOfServiceM
             <div className="relative w-full max-w-2xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-stone-800 bg-stone-900/50 sticky top-0 z-10">
-                    <div className="flex items-center gap-3 text-indigo-400">
+                    <div className="flex items-center gap-3 text-teal-400">
                         <Scale size={24} />
                         <h2 className="text-xl font-bold font-serif italic text-white">Terms of Service</h2>
                     </div>

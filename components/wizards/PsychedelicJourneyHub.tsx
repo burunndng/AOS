@@ -116,7 +116,7 @@ export default function PsychedelicJourneyHub({
               aria-label="Start or resume psychedelic preparation"
             >
               {/* Hover glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Content */}
               <div className="relative z-10 flex flex-col h-full">
@@ -168,25 +168,25 @@ export default function PsychedelicJourneyHub({
             {/* Integration Card */}
             <button
               onClick={() => setView('integration-wizard')}
-              className="group relative bg-stone-950/80 border border-indigo-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-indigo-400/60 hover:shadow-lg hover:shadow-indigo-500/20 text-left"
+              className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 sm:p-8 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-indigo-500/20 text-left"
               aria-label="Start or resume psychedelic integration"
             >
               {/* Hover glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Content */}
               <div className="relative z-10 flex flex-col h-full">
                 {/* Icon and title */}
                 <div className="flex items-start gap-4 mb-4">
                   <div className="flex-shrink-0">
-                    <EvolutionaryUnfoldingIcon className="w-12 h-12 sm:w-16 sm:h-16 text-indigo-400" />
+                    <EvolutionaryUnfoldingIcon className="w-12 h-12 sm:w-16 sm:h-16 text-purple-400" />
                   </div>
                   <div className="flex-1">
                     <h2 className="text-xl sm:text-2xl font-serif font-bold text-slate-100 mb-2">
                       Integration
                     </h2>
                     {integrationStarted && (
-                      <span className="inline-flex items-center gap-1 text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded">
+                      <span className="inline-flex items-center gap-1 text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">
                         <CheckCircle2 size={12} />
                         In Progress
                       </span>
@@ -201,7 +201,7 @@ export default function PsychedelicJourneyHub({
 
                 {/* When to use */}
                 <div className="mb-6">
-                  <h3 className="text-xs font-semibold text-indigo-300 mb-2 uppercase tracking-wide">
+                  <h3 className="text-xs font-semibold text-purple-300 mb-2 uppercase tracking-wide">
                     When to Use
                   </h3>
                   <ul className="text-xs text-slate-400 space-y-1">
@@ -214,7 +214,7 @@ export default function PsychedelicJourneyHub({
                 {/* Action button area */}
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-500">30-45 minutes</span>
-                  <span className="text-xs sm:text-sm font-medium text-indigo-400 group-hover:text-indigo-300 transition">
+                  <span className="text-xs sm:text-sm font-medium text-purple-400 group-hover:text-purple-300 transition">
                     {hasDraft && integrationStarted ? 'Resume →' : 'Start →'}
                   </span>
                 </div>

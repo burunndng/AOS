@@ -163,7 +163,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
   if (!state) {
     return (
       <div className="fixed inset-0 z-50 bg-stone-950 flex justify-center items-center" style={{ height: '100dvh' }}>
-        <div className="w-20 h-20 bg-gradient-to-br from-purple-600/10 to-indigo-600/10 rounded-full flex items-center justify-center animate-pulse">
+        <div className="w-20 h-20 bg-gradient-to-br from-purple-600/10 to-purple-600/10 rounded-full flex items-center justify-center animate-pulse">
           <DBTCoachMandalaIcon size={64} color="currentColor" className="text-purple-400" />
         </div>
       </div>
@@ -196,7 +196,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         {phase === 'consent' && (
           <div className="space-y-6 animate-in fade-in duration-500">
             <div className="flex justify-center mb-4">
-              <div className="w-24 h-24 bg-gradient-to-br from-purple-600/15 to-indigo-600/15 border border-purple-500/20 rounded-full flex items-center justify-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-purple-600/15 to-purple-600/15 border border-purple-500/20 rounded-full flex items-center justify-center">
                 <DBTCoachMandalaIcon size={72} color="currentColor" className="text-purple-400" />
               </div>
             </div>
@@ -274,7 +274,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
             {[
               { mode: 'cope_now' as DBTCoachMode, icon: DBTDistressToleranceIcon, title: 'Cope Now', desc: 'I need help managing distress RIGHT NOW', color: 'rose', border: 'border-rose-500/30 hover:border-rose-400/50', iconColor: 'text-rose-400', titleColor: 'text-rose-300', glow: 'hover:shadow-rose-500/10' },
               { mode: 'learn' as DBTCoachMode, icon: DBTMindfulnessIcon, title: 'Learn Skills', desc: 'Explore and practice DBT skills systematically', color: 'purple', border: 'border-purple-500/30 hover:border-purple-400/50', iconColor: 'text-purple-400', titleColor: 'text-purple-300', glow: 'hover:shadow-purple-500/10' },
-              { mode: 'diary' as DBTCoachMode, icon: DBTEmotionRegulationIcon, title: 'Diary Card', desc: 'Track emotions, urges, and skills used today', color: 'indigo', border: 'border-indigo-500/30 hover:border-indigo-400/50', iconColor: 'text-indigo-400', titleColor: 'text-indigo-300', glow: 'hover:shadow-indigo-500/10' },
+              { mode: 'diary' as DBTCoachMode, icon: DBTEmotionRegulationIcon, title: 'Diary Card', desc: 'Track emotions, urges, and skills used today', color: 'indigo', border: 'border-purple-500/30 hover:border-purple-400/50', iconColor: 'text-purple-400', titleColor: 'text-purple-300', glow: 'hover:shadow-indigo-500/10' },
               { mode: 'chain_analysis' as DBTCoachMode, icon: DBTInterpersonalIcon, title: 'Chain Analysis', desc: 'Understand a challenging behavior step-by-step', color: 'violet', border: 'border-violet-500/30 hover:border-violet-400/50', iconColor: 'text-violet-400', titleColor: 'text-violet-300', glow: 'hover:shadow-violet-500/10' },
             ].map(({ mode, icon: Icon, title, desc, border, iconColor, titleColor, glow }) => (
               <button
@@ -318,7 +318,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
             <div className="flex-1 overflow-y-auto rounded-2xl bg-stone-900/40 border border-stone-800/50 p-4 space-y-4 mb-4">
               {state.currentSession.messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-600/10 to-indigo-600/10 rounded-full flex items-center justify-center mb-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-600/10 to-purple-600/10 rounded-full flex items-center justify-center mb-4">
                     <DBTMindfulnessIcon size={48} color="currentColor" className="text-purple-400" />
                   </div>
                   <p className="text-stone-400 text-sm max-w-xs">
@@ -429,11 +429,11 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         {/* DIARY (Placeholder) */}
         {phase === 'diary' && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="bg-indigo-950/20 border border-indigo-700/30 rounded-2xl p-6 sm:p-8 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-indigo-600/15 to-purple-600/15 border border-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <DBTEmotionRegulationIcon size={56} color="currentColor" className="text-indigo-400" />
+            <div className="bg-purple-950/20 border border-purple-700/30 rounded-2xl p-6 sm:p-8 text-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-purple-600/15 to-purple-600/15 border border-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <DBTEmotionRegulationIcon size={56} color="currentColor" className="text-purple-400" />
               </div>
-              <h3 className="text-xl font-serif font-bold text-indigo-100 mb-2">Diary Card</h3>
+              <h3 className="text-xl font-serif font-bold text-purple-100 mb-2">Diary Card</h3>
               <p className="text-sm text-stone-400 mb-2 max-w-sm mx-auto">
                 Track your emotions, urges, and skills used today.
               </p>
@@ -452,7 +452,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         {phase === 'complete' && (
           <div className="space-y-6 animate-in fade-in duration-500 text-center py-8">
             <div className="flex flex-col items-center">
-              <div className="w-24 h-24 bg-gradient-to-br from-purple-600/15 to-indigo-600/15 border border-purple-500/20 rounded-full flex items-center justify-center mb-4">
+              <div className="w-24 h-24 bg-gradient-to-br from-purple-600/15 to-purple-600/15 border border-purple-500/20 rounded-full flex items-center justify-center mb-4">
                 <DBTCoachMandalaIcon size={72} color="currentColor" className="text-purple-400" />
               </div>
               <h2 className="font-serif text-2xl font-bold text-stone-100 mb-2">Session Complete</h2>

@@ -46,7 +46,7 @@ import { EcologyLegend } from './practiceEcology/EcologyLegend';
 const quadrantAccents: Record<QuadrantId, { dot: string; gradient: string }> = {
   I: { dot: 'bg-purple-400', gradient: 'from-purple-500 to-fuchsia-500' },
   WE: { dot: 'bg-rose-400', gradient: 'from-pink-500 to-rose-500' },
-  IT: { dot: 'bg-cyan-400', gradient: 'from-blue-500 to-cyan-500' },
+  IT: { dot: 'bg-teal-400', gradient: 'from-blue-500 to-cyan-500' },
   ITS: { dot: 'bg-emerald-400', gradient: 'from-emerald-500 to-teal-500' },
 };
 

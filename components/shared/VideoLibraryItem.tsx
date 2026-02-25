@@ -18,7 +18,7 @@ const domainColors: Record<string, string> = {
     Body: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
     Shadow: 'text-slate-400 border-slate-500/30 bg-slate-500/10',
     Spirit: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
-    Theory: 'text-blue-400 border-blue-500/30 bg-blue-500/10',
+    Theory: 'text-teal-400 border-teal-500/30 bg-teal-500/10',
 };
 
 // Map domains to modality icons

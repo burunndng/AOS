@@ -16,7 +16,7 @@ const getIconForPractice = (practiceId: string) => {
     'the-bow': <Heart size={32} className="text-rose-400" />,
     'pelvic-rocking': <Activity size={32} className="text-orange-400" />,
     'connected-breathing': <Wind size={32} className="text-violet-400" />,
-    'extended-exhalation': <Wind size={32} className="text-cyan-400" />,
+    'extended-exhalation': <Wind size={32} className="text-emerald-400" />,
     'sound-movement': <Volume2 size={32} className="text-pink-400" />
   };
   return iconMap[practiceId] || <Heart size={32} className="text-slate-400" />;

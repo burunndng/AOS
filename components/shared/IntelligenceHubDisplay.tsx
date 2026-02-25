@@ -84,7 +84,7 @@ export function IntelligenceHubDisplay({
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mb-4"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-400 mb-4"></div>
         <p className="text-slate-400">Synthesizing your developmental data...</p>
       </div>
     );
@@ -162,7 +162,7 @@ export function IntelligenceHubDisplay({
       {/* Where You Are Section */}
       <section className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Target className="text-cyan-400" size={24} />
+          <Target className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Where You Are</h2>
         </div>
         <div className="prose prose-invert prose-slate max-w-none">
@@ -171,9 +171,9 @@ export function IntelligenceHubDisplay({
       </section>
 
       {/* Primary Focus Section */}
-      <section className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-700/50 rounded-lg p-6">
+      <section className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-amber-700/50 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Lightbulb className="text-blue-400" size={24} />
+          <Lightbulb className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Primary Focus</h2>
         </div>
         <div className="prose prose-invert prose-slate max-w-none">
@@ -220,11 +220,11 @@ export function IntelligenceHubDisplay({
 
         {reasoning.whatINoticed.length > 0 && (
           <div className="mb-4">
-            <h3 className="text-lg font-semibold text-cyan-300 mb-2">What I Noticed:</h3>
+            <h3 className="text-lg font-semibold text-amber-300 mb-2">What I Noticed:</h3>
             <ul className="space-y-2">
               {reasoning.whatINoticed.map((item, idx) => (
                 <li key={idx} className="text-slate-300 flex items-start gap-2">
-                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-amber-400 mt-1">•</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -234,11 +234,11 @@ export function IntelligenceHubDisplay({
 
         {reasoning.howItConnects.length > 0 && (
           <div>
-            <h3 className="text-lg font-semibold text-cyan-300 mb-2">Connections:</h3>
+            <h3 className="text-lg font-semibold text-amber-300 mb-2">Connections:</h3>
             <ul className="space-y-2">
               {reasoning.howItConnects.map((item, idx) => (
                 <li key={idx} className="text-slate-300 flex items-start gap-2">
-                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-amber-400 mt-1">•</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -408,13 +408,13 @@ function WizardRecommendationCard({
       ? 'bg-red-500/20 text-red-300 border-red-500/50'
       : wizard.priority === 'medium'
         ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50'
-        : 'bg-blue-500/20 text-blue-300 border-blue-500/50';
+        : 'bg-amber-500/20 text-amber-300 border-amber-500/50';
 
   return (
-    <section className="bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border-2 border-cyan-500/50 rounded-lg p-6 hover:border-cyan-400 transition-all">
+    <section className="bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border-2 border-amber-500/50 rounded-lg p-6 hover:border-amber-400 transition-all">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Sparkles className="text-cyan-400" size={24} />
+          <Sparkles className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Recommended Wizard</h2>
         </div>
         <div className="flex items-center gap-2">
@@ -430,7 +430,7 @@ function WizardRecommendationCard({
         </div>
       </div>
 
-      <h3 className="text-xl font-semibold text-cyan-100 mb-3">{wizard.name}</h3>
+      <h3 className="text-xl font-semibold text-amber-100 mb-3">{wizard.name}</h3>
 
       <div className="space-y-3 mb-4">
         <div>
@@ -440,7 +440,7 @@ function WizardRecommendationCard({
 
         <div>
           <p className="text-sm text-slate-400 mb-1">What to focus on:</p>
-          <p className="text-cyan-200 italic">"{wizard.focus}"</p>
+          <p className="text-amber-200 italic">"{wizard.focus}"</p>
         </div>
 
         {wizard.timing && (
@@ -466,7 +466,7 @@ function WizardRecommendationCard({
 
       <button
         onClick={() => onLaunch(wizard.type)}
-        className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+        className="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
       >
         <BookOpen size={18} />
         Start {wizard.name}
@@ -503,7 +503,7 @@ function PracticeRecommendationsCard({
                     ? 'bg-red-500/20 text-red-300'
                     : rec.priority === 'medium'
                       ? 'bg-yellow-500/20 text-yellow-300'
-                      : 'bg-blue-500/20 text-blue-300'
+                      : 'bg-amber-500/20 text-amber-300'
                   }`}
               >
                 {rec.priority}
@@ -513,7 +513,7 @@ function PracticeRecommendationsCard({
             <p className="text-sm text-slate-400 mb-3">{rec.reason}</p>
 
             {rec.integration && (
-              <p className="text-xs text-cyan-300 mb-3 italic">💡 {rec.integration}</p>
+              <p className="text-xs text-amber-300 mb-3 italic">💡 {rec.integration}</p>
             )}
 
             <div className="flex items-center justify-between">
@@ -540,7 +540,7 @@ function PracticeRecommendationsCard({
 function StackBalanceCard({ balance }: { balance: any }) {
   const modules = [
     { key: 'body', label: 'Body', color: 'bg-red-500', textColor: 'text-red-300' },
-    { key: 'mind', label: 'Mind', color: 'bg-blue-500', textColor: 'text-blue-300' },
+    { key: 'mind', label: 'Mind', color: 'bg-amber-500', textColor: 'text-amber-300' },
     { key: 'spirit', label: 'Spirit', color: 'bg-purple-500', textColor: 'text-purple-300' },
     { key: 'shadow', label: 'Shadow', color: 'bg-slate-600', textColor: 'text-slate-300' },
   ];
@@ -586,7 +586,7 @@ function CrossModalPatternsCard({
   const modalityConfig = {
     shadow: { label: 'Shadow', color: 'bg-slate-700', textColor: 'text-slate-300' },
     body: { label: 'Body', color: 'bg-red-600', textColor: 'text-red-200' },
-    mind: { label: 'Mind', color: 'bg-blue-600', textColor: 'text-blue-200' },
+    mind: { label: 'Mind', color: 'bg-amber-600', textColor: 'text-amber-200' },
     spirit: { label: 'Spirit', color: 'bg-purple-600', textColor: 'text-purple-200' },
   };
 
