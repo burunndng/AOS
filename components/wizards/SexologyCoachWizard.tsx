@@ -3,6 +3,7 @@ import { X, Send, Sparkles } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import { useSubscription } from '../../hooks/useSubscription';
 
 interface SexologyMessage {
   role: 'user' | 'assistant';
@@ -35,6 +36,7 @@ const SCARLETT_VEX_AVATAR = (
 );
 
 export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWizardProps) {
+  const { isProOrAbove, isPremiumWizard } = useSubscription();
   const [showAgeGate, setShowAgeGate] = useState(true);
   const [session, setSession] = useState<SexologySession | null>(null);
   const [inputText, setInputText] = useState('');
@@ -172,6 +174,29 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
       handleSend();
     }
   };
+
+  // Premium gate
+  if (!isProOrAbove && isPremiumWizard('sexology-coach')) {
+    return (
+      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
+        <div className="bg-stone-950 border border-amber-700/40 rounded-2xl max-w-sm p-8 shadow-2xl text-center">
+          <div className="w-14 h-14 rounded-full bg-amber-900/30 border border-amber-600/40 flex items-center justify-center mx-auto mb-4">
+            <span className="text-amber-400 text-2xl">🔒</span>
+          </div>
+          <h3 className="text-lg font-semibold text-amber-300 mb-2">Pro Feature</h3>
+          <p className="text-sm text-slate-400 mb-5 leading-relaxed">
+            Scarlett Vex is available on the Pro plan. Upgrade to unlock unlimited access.
+          </p>
+          <button
+            onClick={onClose}
+            className="w-full bg-stone-800 hover:bg-stone-700 text-slate-300 px-6 py-3 rounded-lg font-semibold transition"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Age gate modal
   if (showAgeGate) {

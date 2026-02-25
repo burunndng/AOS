@@ -17,6 +17,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { WizardFrame } from '../shared/WizardFrame';
+import { useSubscription } from '../../hooks/useSubscription';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
@@ -265,6 +266,7 @@ export default function PsychedelicJourneyWizard({
   markInsightAsAddressed,
   mode = 'prep',
 }: PsychedelicJourneyWizardProps) {
+  const { isProOrAbove, isPremiumWizard } = useSubscription();
   const getInitialPhase = (): WizardPhase => {
     if (mode === 'integration') {
       return 'welcome-back'; // Start at integration
@@ -1261,6 +1263,7 @@ export default function PsychedelicJourneyWizard({
       currentStep={currentStep}
       totalSteps={totalSteps}
       accentColor="purple"
+      premiumGated={!isProOrAbove && isPremiumWizard('psychedelic-journey')}
       onClose={onClose}
       onBack={handleBack}
       onNext={handleNext}
