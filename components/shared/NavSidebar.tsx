@@ -337,16 +337,26 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
         try {
             const stored = localStorage.getItem(COLLAPSED_KEY);
             if (stored) return new Set(JSON.parse(stored));
-        } catch {}
+        } catch (error) {
+            console.error('Failed to load collapsed groups from localStorage:', error);
+        }
         return new Set(['Theory & Knowledge', 'Resources']);
     });
+
+    // Persist collapsed state — pure updaters above, side effect here
+    React.useEffect(() => {
+        try {
+            localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+        } catch (error) {
+            console.error('Failed to save collapsed groups to localStorage:', error);
+        }
+    }, [collapsedGroups]);
 
     const toggleGroup = (label: string) => {
         setCollapsedGroups(prev => {
             const next = new Set(prev);
             if (next.has(label)) next.delete(label);
             else next.add(label);
-            localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
             return next;
         });
     };
@@ -359,7 +369,6 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                 if (!prev.has(activeItem.group!)) return prev;
                 const next = new Set(prev);
                 next.delete(activeItem.group!);
-                localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
                 return next;
             });
         }
