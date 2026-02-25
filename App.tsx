@@ -232,11 +232,13 @@ function AuraApp() {
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 pb-28 lg:pb-8 relative z-10" style={{ background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)', WebkitOverflowScrolling: 'touch' }}>
-          <DisclaimerBanner />
           <Suspense fallback={<TabLoadingFallback />}>
             {/* TabRoutes reads all state from context directly - no props needed */}
             <TabRoutes />
           </Suspense>
+          <div className="mt-8">
+            <DisclaimerBanner />
+          </div>
         </div>
       </main>
 
