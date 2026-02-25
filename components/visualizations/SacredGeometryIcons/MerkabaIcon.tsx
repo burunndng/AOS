@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface MerkabaIconProps {
   size?: number;
@@ -17,6 +17,8 @@ export default function MerkabaIcon({
   color = 'currentColor',
   className = ''
 }: MerkabaIconProps) {
+  const glowId = useId();
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -30,7 +32,7 @@ export default function MerkabaIcon({
       className={className}
     >
       <defs>
-        <filter id="merkaba-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="1.5" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
@@ -39,7 +41,7 @@ export default function MerkabaIcon({
         </filter>
       </defs>
 
-      <g filter="url(#merkaba-glow)">
+      <g filter={`url(#${glowId})`}>
         {/* Ascending tetrahedron face */}
         <polygon points="50,8 92,78 8,78" strokeWidth="1" />
 
