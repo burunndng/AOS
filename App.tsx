@@ -52,6 +52,7 @@ import {
   useModalContext
 } from './contexts';
 import { AuthProvider } from './contexts/AuthContext';
+import { SubscriptionProvider } from './contexts/SubscriptionContext';
 
 function AuraApp() {
   // Check if we're handling an auth callback
@@ -354,21 +355,23 @@ export default function App() {
       <ErrorBoundary>
         <StorageQuotaWarning />
         <AuthProvider>
-          <NavigationProvider>
-            <PracticeProvider>
-              <UserProvider>
-                <InsightsProvider>
-                  <AIProvider>
-                    <WizardProvider>
-                      <ModalProvider>
-                        <AuraApp />
-                      </ModalProvider>
-                    </WizardProvider>
-                  </AIProvider>
-                </InsightsProvider>
-              </UserProvider>
-            </PracticeProvider>
-          </NavigationProvider>
+          <SubscriptionProvider>
+            <NavigationProvider>
+              <PracticeProvider>
+                <UserProvider>
+                  <InsightsProvider>
+                    <AIProvider>
+                      <WizardProvider>
+                        <ModalProvider>
+                          <AuraApp />
+                        </ModalProvider>
+                      </WizardProvider>
+                    </AIProvider>
+                  </InsightsProvider>
+                </UserProvider>
+              </PracticeProvider>
+            </NavigationProvider>
+          </SubscriptionProvider>
         </AuthProvider>
       </ErrorBoundary>
     </ToastProvider>

@@ -686,7 +686,7 @@ export default function EightZonesWizard({
           />
         </div>
 
-        <div className="p-3 sm:p-8 max-h-[calc(100vh-16rem)] overflow-y-auto">
+        <div className="p-3 sm:p-8 max-h-[calc(100dvh-16rem)] overflow-y-auto">
           {error && (
             <div className="mb-4 sm:mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-3 sm:p-4">
               <div className="text-red-200 font-medium mb-2 text-sm sm:text-base">Error</div>
