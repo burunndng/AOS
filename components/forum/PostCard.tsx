@@ -106,7 +106,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsEditing(true)}
-              className="p-2 rounded-lg text-stone-400 hover:text-cyan-400 hover:bg-stone-800 transition-colors"
+              className="p-2 rounded-lg text-stone-400 hover:text-purple-400 hover:bg-stone-800 transition-colors"
               title="Edit post"
             >
               <Edit2 size={16} />
@@ -134,7 +134,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
               w-full px-4 py-3 rounded-lg
               bg-stone-950/50 border border-stone-700
               text-stone-200 placeholder-stone-600
-              focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50
+              focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
               transition-all duration-200
               text-base
             "
@@ -145,8 +145,8 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
               disabled={!editContent.trim() || saving}
               className="
                 px-4 py-2 rounded-lg text-sm font-medium
-                bg-cyan-600 text-white
-                hover:bg-cyan-500
+                bg-purple-600 text-white
+                hover:bg-purple-500
                 disabled:opacity-50 disabled:cursor-not-allowed
                 transition-colors
                 flex items-center gap-2

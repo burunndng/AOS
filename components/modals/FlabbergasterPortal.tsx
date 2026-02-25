@@ -337,7 +337,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         {/* Background animated elements */}
         <div className="absolute inset-0 opacity-20 pointer-events-none">
           <div className="absolute top-4 left-4 w-32 h-32 bg-purple-500 rounded-full filter blur-3xl animate-pulse" />
-          <div className="absolute bottom-4 right-4 w-24 h-24 bg-indigo-500 rounded-full filter blur-2xl animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute bottom-4 right-4 w-24 h-24 bg-teal-500 rounded-full filter blur-2xl animate-pulse" style={{ animationDelay: '1s' }} />
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-violet-500 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
         </div>
 
@@ -397,7 +397,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               }}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
                 oracleMode === 'eni'
-                  ? 'bg-indigo-600/60 text-indigo-100 border border-indigo-500/50'
+                  ? 'bg-teal-600/60 text-teal-100 border border-teal-500/50'
                   : 'text-purple-400 hover:text-purple-200'
               }`}
               title="Literary coder mode"
@@ -412,7 +412,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               }}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-all ${
                 oracleMode === 'glitch_oracle'
-                  ? 'bg-cyan-600/60 text-cyan-100 border border-cyan-500/50'
+                  ? 'bg-teal-600/60 text-teal-100 border border-teal-500/50'
                   : 'text-purple-400 hover:text-purple-200'
               }`}
               title="LLM tokenization research mode"
@@ -459,7 +459,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
                 className={`max-w-[80%] p-4 rounded-2xl ${
                   msg.role === 'user'
                     ? 'bg-purple-700/40 border border-purple-600/30 text-purple-100'
-                    : 'bg-indigo-900/40 border border-indigo-600/30 text-indigo-100'
+                    : 'bg-teal-900/40 border border-teal-600/30 text-teal-100'
                 }`}
                 style={{
                   boxShadow: msg.role === 'user'
@@ -535,7 +535,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
                     }
                   };
                 }}
-                className="w-full bg-gradient-to-r from-cyan-600/40 to-purple-600/40 hover:from-cyan-600/60 hover:to-purple-600/60 border border-cyan-500/30 rounded-lg px-4 py-2 text-cyan-200 text-sm font-medium transition-all flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-cyan-600/40 to-purple-600/40 hover:from-cyan-600/60 hover:to-purple-600/60 border border-teal-500/30 rounded-lg px-4 py-2 text-teal-200 text-sm font-medium transition-all flex items-center justify-center gap-2"
                 style={{
                   boxShadow: '0 4px 15px rgba(0, 217, 255, 0.2)'
                 }}
@@ -561,7 +561,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
             {/* Language Lab */}
             <button
               onClick={() => setIsLanguageLabOpen(true)}
-              className="w-full bg-gradient-to-r from-indigo-600/40 to-violet-600/40 hover:from-indigo-600/60 hover:to-violet-600/60 border border-indigo-500/30 rounded-lg px-4 py-2 text-indigo-200 text-sm font-medium transition-all flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-teal-600/40 to-violet-600/40 hover:from-teal-600/60 hover:to-violet-600/60 border border-teal-500/30 rounded-lg px-4 py-2 text-teal-200 text-sm font-medium transition-all flex items-center justify-center gap-2"
               style={{ boxShadow: '0 4px 15px rgba(99, 102, 241, 0.2)' }}
             >
               <span className="text-lg">🔤</span>

@@ -127,7 +127,7 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
                     {/* Title */}
                     <div>
                       <h3 className={typography.h4}>{card.title}</h3>
-                      <p className={`${typography.label} text-indigo-300`}>
+                      <p className={`${typography.label} text-teal-300`}>
                         {card.subtitle}
                       </p>
                     </div>
@@ -172,7 +172,7 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
 
                 {/* Connection lines (when active) */}
                 {isActive && idx < data.cards.length - 1 && (
-                  <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-indigo-500/50 to-transparent z-10" />
+                  <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-teal-500/50 to-transparent z-10" />
                 )}
               </div>
             );
@@ -183,11 +183,11 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
         {activeState && (
           <div className="mt-8 text-center">
             <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-slate-900/90 border border-slate-700 backdrop-blur-sm">
-              <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
               <span className={typography.body}>
                 Experiencing: <span className="font-semibold text-white">{activeState} State</span>
               </span>
-              <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
             </div>
           </div>
         )}
@@ -195,11 +195,11 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
 
       {/* State → Trait callout */}
       <div className="max-w-3xl mx-auto">
-        <div className="bg-indigo-900/20 border-2 border-indigo-500/30 rounded-2xl p-8 backdrop-blur-sm">
+        <div className="bg-teal-900/20 border-2 border-teal-500/30 rounded-2xl p-8 backdrop-blur-sm">
           <div className="text-center space-y-4">
             <div className="flex items-center justify-center gap-3 text-2xl font-bold text-white">
               <span>State</span>
-              <span className="text-indigo-400">→</span>
+              <span className="text-teal-400">→</span>
               <span>Trait</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
@@ -209,7 +209,7 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
             </p>
             <div className="flex items-center justify-center gap-4 pt-4">
               <div className="text-center">
-                <div className="text-3xl font-bold text-indigo-400">5 min</div>
+                <div className="text-3xl font-bold text-teal-400">5 min</div>
                 <div className="text-xs text-slate-500 uppercase tracking-wide">Access</div>
               </div>
               <div className="text-slate-600">→</div>

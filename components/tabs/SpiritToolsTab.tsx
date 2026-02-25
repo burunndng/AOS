@@ -425,7 +425,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 32, className: 'text-amber-400' })}
                 <h3 className="text-2xl font-bold tracking-tight text-slate-100">The Insight Ouroboros</h3>
-                <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full font-semibold border border-cyan-500/30">3D Interactive</span>
+                <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full font-semibold border border-amber-500/30">3D Interactive</span>
               </div>
               <p className="text-slate-300 mb-4 leading-relaxed">
                 Visualize the 16 ñanas as an ouroboros—the ancient symbol of a snake eating its tail. This 3D interactive visualization

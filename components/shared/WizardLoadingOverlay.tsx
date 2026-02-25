@@ -38,8 +38,8 @@ export function WizardLoadingOverlay({
       <div className="bg-slate-900 border border-slate-700 p-8 rounded-2xl shadow-2xl max-w-sm w-full flex flex-col items-center text-center">
         
         <div className="relative mb-6">
-          <div className="w-16 h-16 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-          <Loader className="w-8 h-8 text-indigo-400 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse" />
+          <div className="w-16 h-16 border-4 border-teal-500/20 border-t-indigo-500 rounded-full animate-spin" />
+          <Loader className="w-8 h-8 text-teal-400 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse" />
         </div>
 
         <h3 className="text-xl font-bold text-slate-100 mb-2">{message}</h3>

@@ -63,10 +63,10 @@ export function ResilienceMonitor({ onOpenMirage }: ResilienceMonitorProps) {
         : '🔴';
 
   return (
-    <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-6 space-y-4">
+    <div className="bg-slate-800/50 border border-teal-500/30 rounded-lg p-6 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="font-mono text-sm font-bold text-cyan-200 flex items-center gap-2">
+        <h3 className="font-mono text-sm font-bold text-teal-200 flex items-center gap-2">
           <Database size={16} />
           AI RESILIENCE MONITOR
         </h3>
@@ -93,7 +93,7 @@ export function ResilienceMonitor({ onOpenMirage }: ResilienceMonitorProps) {
       <div className="grid grid-cols-3 gap-3 text-xs">
         <div className="bg-slate-700/30 rounded p-3 border border-slate-600/50">
           <div className="text-slate-400 text-xs">Analyzed</div>
-          <div className="font-bold text-cyan-200 text-sm">{metrics.totalEncounters}</div>
+          <div className="font-bold text-teal-200 text-sm">{metrics.totalEncounters}</div>
         </div>
 
         <div className="bg-slate-700/30 rounded p-3 border border-slate-600/50">
@@ -140,7 +140,7 @@ export function ResilienceMonitor({ onOpenMirage }: ResilienceMonitorProps) {
       {/* Learn Button */}
       <button
         onClick={onOpenMirage}
-        className="w-full mt-4 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/50 rounded px-3 py-2 text-xs text-cyan-300 transition-colors font-mono font-bold"
+        className="w-full mt-4 bg-teal-600/20 hover:bg-teal-600/30 border border-teal-500/50 rounded px-3 py-2 text-xs text-teal-300 transition-colors font-mono font-bold"
       >
         Explore in MIRAGE Tokenization Researcher →
       </button>

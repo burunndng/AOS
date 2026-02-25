@@ -25,7 +25,7 @@ interface SynthesisProps {
 const quadrantColors = {
   I: { gradient: 'from-purple-500 to-fuchsia-600', glow: 'shadow-purple-500/30', text: 'text-purple-400' },
   WE: { gradient: 'from-pink-500 to-rose-600', glow: 'shadow-pink-500/30', text: 'text-pink-400' },
-  IT: { gradient: 'from-blue-500 to-cyan-600', glow: 'shadow-blue-500/30', text: 'text-blue-400' },
+  IT: { gradient: 'from-blue-500 to-cyan-600', glow: 'shadow-blue-500/30', text: 'text-teal-400' },
   ITS: { gradient: 'from-emerald-500 to-teal-600', glow: 'shadow-emerald-500/30', text: 'text-emerald-400' }
 };
 
@@ -41,7 +41,7 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
     <section className="space-y-16 pt-12 border-t border-slate-800">
       {/* Section header */}
       <div className="text-center space-y-4">
-        <div className="inline-flex items-center gap-2 text-indigo-400 uppercase tracking-wider font-semibold">
+        <div className="inline-flex items-center gap-2 text-teal-400 uppercase tracking-wider font-semibold">
           {React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 16 })}
           <span className={typography.label}>{data.concept}</span>
         </div>
@@ -73,8 +73,8 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
                 </div>
 
                 {/* Pulsing rings */}
-                <div className="absolute inset-0 rounded-full border-2 border-indigo-500/20 animate-ping" style={{ animationDuration: '4s' }} />
-                <div className="absolute inset-0 rounded-full border border-indigo-500/10" style={{ transform: 'scale(1.2)' }} />
+                <div className="absolute inset-0 rounded-full border-2 border-teal-500/20 animate-ping" style={{ animationDuration: '4s' }} />
+                <div className="absolute inset-0 rounded-full border border-teal-500/10" style={{ transform: 'scale(1.2)' }} />
               </div>
             </div>
 
@@ -187,9 +187,9 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
 
       {/* Integration message */}
       <div className="max-w-3xl mx-auto">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border border-indigo-500/20 p-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900/30 to-purple-900/30 border border-teal-500/20 p-8">
           {/* Background glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl -z-10" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-teal-600/10 rounded-full blur-3xl -z-10" />
 
           <div className="relative text-center space-y-6">
             <div className={typography.h3}>
@@ -203,7 +203,7 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
             <div className="flex items-center justify-center gap-2 text-sm text-slate-400 pt-4">
               <span className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 font-medium">I</span>
               <span>→</span>
-              <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 font-medium">IT</span>
+              <span className="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 font-medium">IT</span>
               <span>→</span>
               <span className="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 font-medium">WE</span>
               <span>→</span>
@@ -220,10 +220,10 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
           className="group relative px-10 py-5 rounded-full font-bold text-lg transition-all flex items-center gap-3 overflow-hidden"
         >
           {/* Gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 transition-transform group-hover:scale-110" />
+          <div className="absolute inset-0 bg-gradient-to-r from-teal-600 via-purple-600 to-pink-600 transition-transform group-hover:scale-110" />
 
           {/* Glow effect */}
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+          <div className="absolute inset-0 bg-gradient-to-r from-teal-600 to-purple-600 blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
 
           {/* Content */}
           <span className="relative text-white">{data.cta}</span>
