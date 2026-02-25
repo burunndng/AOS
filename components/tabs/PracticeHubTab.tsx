@@ -68,7 +68,7 @@ export default function PracticeHubTab({ setActiveTab }: PracticeHubTabProps) {
                             case 'stack': return 'border-purple-500/30 bg-stone-950 text-purple-400 shadow-purple-900/20';
                             case 'tracker': return 'border-emerald-500/30 bg-stone-950 text-emerald-400 shadow-emerald-900/20';
                             case 'streaks': return 'border-amber-500/30 bg-stone-950 text-amber-400 shadow-amber-900/20';
-                            case 'browse': return 'border-blue-500/30 bg-stone-950 text-blue-400 shadow-blue-900/20';
+                            case 'browse': return 'border-teal-500/30 bg-stone-950 text-teal-400 shadow-teal-900/20';
                             default: return 'border-stone-700 bg-stone-950 text-stone-400';
                         }
                     };
