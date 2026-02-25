@@ -74,6 +74,7 @@ export default function ProfileTab() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [upgrading, setUpgrading] = useState(false);
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
@@ -322,9 +323,21 @@ export default function ProfileTab() {
               </ul>
               <button
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-semibold rounded-lg transition-colors"
-                onClick={() => {/* Phase 2: Stripe checkout */}}
+                disabled={upgrading}
+                onClick={async () => {
+                  if (!user?.id) return;
+                  setUpgrading(true);
+                  const res = await fetch('/api/stripe-checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: user.id, userEmail: user.email }),
+                  });
+                  const { url } = await res.json();
+                  if (url) window.location.href = url;
+                  setUpgrading(false);
+                }}
               >
-                Get Early Access <ArrowUpRight size={13} />
+                {upgrading ? 'Redirecting…' : 'Get Early Access'} <ArrowUpRight size={13} />
               </button>
             </div>
             <div className="text-right flex-shrink-0">
