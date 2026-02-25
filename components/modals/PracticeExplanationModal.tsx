@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import DOMPurify from 'dompurify';
 
 interface PracticeExplanationModalProps {
   isOpen: boolean;
@@ -61,7 +62,7 @@ export default function PracticeExplanationModal({ isOpen, onClose, title, expla
           </button>
         </div>
         <div className="mt-4 text-slate-300 leading-relaxed custom-explanation-content">
-          <div dangerouslySetInnerHTML={{ __html: formattedExplanation }} />
+          <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formattedExplanation) }} />
         </div>
       </div>
     </div>
