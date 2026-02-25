@@ -81,7 +81,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
           {selectedStream && (
             <div className="rounded-2xl border-2 border-white/20 bg-gradient-to-br from-slate-800/50 to-slate-900/50 p-6 md:p-8 transition duration-300">
               <div className="flex items-center gap-3 mb-6">
-                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 24, className: "text-cyan-300" })}
+                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 24, className: "text-teal-300" })}
                 <h4 className={typography.h3}>{selectedStream.category}</h4>
               </div>
               <div className="grid gap-4">
@@ -108,7 +108,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
                         </div>
                         <div
                           className={`flex-shrink-0 w-2 h-2 rounded-full transition-all duration-300 ${
-                            isHovered ? 'w-3 h-3 bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.8)]' : 'bg-slate-600'
+                            isHovered ? 'w-3 h-3 bg-teal-400 shadow-[0_0_15px_rgba(34,211,238,0.8)]' : 'bg-slate-600'
                           }`}
                         />
                       </div>

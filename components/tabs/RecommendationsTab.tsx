@@ -393,7 +393,7 @@ export default function RecommendationsTab({
                   ? 'border-red-500/50 bg-red-900/10'
                   : directive.impact === 'medium'
                     ? 'border-amber-500/50 bg-amber-900/10'
-                    : 'border-blue-500/50 bg-blue-900/10'
+                    : 'border-teal-500/50 bg-teal-900/10'
                   }`}
               >
                 <div className="flex items-start gap-4">

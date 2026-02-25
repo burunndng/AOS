@@ -42,7 +42,7 @@ export default function SchemaAnalysis({
   // Severity badge styling
   const getSeverityStyle = (assessment: string): string => {
     if (assessment.toLowerCase().includes('low')) {
-      return 'bg-blue-900/40 text-blue-200 border-blue-800';
+      return 'bg-teal-900/40 text-teal-200 border-teal-800';
     } else if (assessment.toLowerCase().includes('moderate')) {
       return 'bg-amber-900/40 text-amber-200 border-amber-800';
     } else if (assessment.toLowerCase().includes('significant')) {

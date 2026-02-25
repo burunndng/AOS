@@ -95,7 +95,7 @@ interface IFSWizardProps {
 
 // Phase metadata for UI display
 const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; color: string }> = {
-  'IDENTIFY': { label: '1. Identify', description: 'Find the protective part that needs your attention', color: 'from-blue-600 to-cyan-500' },
+  'IDENTIFY': { label: '1. Identify', description: 'Find the protective part that needs your attention', color: 'from-blue-600 to-purple-500' },
   'EXPLORE': { label: '2. Explore', description: 'Understand what this part is trying to protect you from', color: 'from-purple-600 to-pink-500' },
   'DEEPEN': { label: '3. Deepen', description: 'Get to the vulnerable feelings beneath the protection', color: 'from-amber-600 to-orange-500' },
   'UNBURDEN': { label: '4. Unburden', description: 'Release the extreme beliefs and burdens this part carries', color: 'from-rose-600 to-red-500' },
@@ -543,11 +543,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {session && currentPhase !== 'CLOSING' && (session.partName || session.partRole || isAnalyzingPartProfile) && (
             <div className="bg-neutral-700/50 p-2.5 rounded-md text-xs text-slate-300">
               <p className="font-semibold mb-1.5 flex items-center gap-2">
-                <Sparkles size={14} className="text-cyan-400" />
+                <Sparkles size={14} className="text-purple-400" />
                 Part Profile
                 {isAnalyzingPartProfile && (
-                  <span className="ml-auto text-[10px] text-cyan-400 flex items-center gap-1">
-                    <div className="w-2.5 h-2.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span className="ml-auto text-[10px] text-purple-400 flex items-center gap-1">
+                    <div className="w-2.5 h-2.5 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
                     Analyzing...
                   </span>
                 )}
@@ -558,7 +558,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px]"><span className="font-semibold">Name:</span> <span className="text-cyan-300">{session.partName || 'N/A'}</span></p>
+                  <p className="text-[11px]"><span className="font-semibold">Name:</span> <span className="text-purple-300">{session.partName || 'N/A'}</span></p>
                   <p className="text-[11px]"><span className="font-semibold">Role:</span> {session.partRole || 'N/A'}</p>
                   <p className="text-[11px]"><span className="font-semibold">Fears:</span> {session.partFears || 'N/A'}</p>
                   <p className="text-[11px]"><span className="font-semibold">Intent:</span> {session.partPositiveIntent || 'N/A'}</p>
@@ -670,7 +670,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
-            className="px-2 sm:px-4 py-1.5 sm:py-3 bg-cyan-600 hover:bg-cyan-700 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white rounded-lg text-xs sm:text-sm font-medium transition self-end touch-target shrink-0"
+            className="px-2 sm:px-4 py-1.5 sm:py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white rounded-lg text-xs sm:text-sm font-medium transition self-end touch-target shrink-0"
           >
             <span className="hidden sm:inline">{isSending ? 'Sending...' : 'Send'}</span>
             <span className="sm:hidden">{isSending ? '...' : '→'}</span>
@@ -686,7 +686,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       <div className="max-w-xl w-full space-y-4 sm:space-y-6">
         {/* Title */}
         <div className="text-center">
-          <h2 className="text-xl sm:text-3xl font-bold text-cyan-300 mb-1">Internal Family Systems</h2>
+          <h2 className="text-xl sm:text-3xl font-bold text-purple-300 mb-1">Internal Family Systems</h2>
           <p className="text-xs sm:text-base text-slate-400">A dialogue with your inner parts</p>
         </div>
 
@@ -703,12 +703,12 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           <div>
             <h3 className="text-sm sm:text-base font-semibold text-slate-100 mb-2 sm:mb-3">The 6 Phases</h3>
             <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">1.</span><span className="text-slate-300"><span className="font-semibold">Identify:</span> Notice which part is present</span></div>
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">2.</span><span className="text-slate-300"><span className="font-semibold">Explore:</span> Understand its role and history</span></div>
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">3.</span><span className="text-slate-300"><span className="font-semibold">Deepen:</span> Feel the protective intent</span></div>
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">4.</span><span className="text-slate-300"><span className="font-semibold">Unburden:</span> Release extreme beliefs</span></div>
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">5.</span><span className="text-slate-300"><span className="font-semibold">Integrate:</span> Welcome this part back</span></div>
-              <div className="flex gap-2 items-start"><span className="text-cyan-400 font-bold min-w-[1.5rem]">6.</span><span className="text-slate-300"><span className="font-semibold">Closing:</span> Reflect and plan next steps</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">1.</span><span className="text-slate-300"><span className="font-semibold">Identify:</span> Notice which part is present</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">2.</span><span className="text-slate-300"><span className="font-semibold">Explore:</span> Understand its role and history</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">3.</span><span className="text-slate-300"><span className="font-semibold">Deepen:</span> Feel the protective intent</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">4.</span><span className="text-slate-300"><span className="font-semibold">Unburden:</span> Release extreme beliefs</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">5.</span><span className="text-slate-300"><span className="font-semibold">Integrate:</span> Welcome this part back</span></div>
+              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">6.</span><span className="text-slate-300"><span className="font-semibold">Closing:</span> Reflect and plan next steps</span></div>
             </div>
           </div>
         </div>
@@ -716,7 +716,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         {/* CTA Button */}
         <button
           onClick={() => setHasStartedSession(true)}
-          className="w-full px-4 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
+          className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
         >
           Begin Session
         </button>
@@ -730,8 +730,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
         <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
           <header className="p-4 border-b border-neutral-700 flex justify-between items-start sticky top-0 bg-neutral-800/95">
-            <h2 className="text-xl font-bold text-cyan-300 flex items-center gap-2">
-              <MerkabaIcon size={24} className="text-cyan-400" /> IFS Session
+            <h2 className="text-xl font-bold text-purple-300 flex items-center gap-2">
+              <MerkabaIcon size={24} className="text-purple-400" /> IFS Session
             </h2>
             <button
               onClick={() => handleClose(null)}
@@ -758,8 +758,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full sm:max-w-2xl lg:max-w-4xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
         <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800/90 backdrop-blur-md">
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-cyan-300 flex items-center gap-2">
-              <MerkabaIcon size={24} className="text-cyan-400 shrink-0" /> <span className="truncate">IFS</span>
+            <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-purple-300 flex items-center gap-2">
+              <MerkabaIcon size={24} className="text-purple-400 shrink-0" /> <span className="truncate">IFS</span>
             </h2>
             <p className="text-[11px] sm:text-sm text-slate-400 mt-0.5 truncate">{PHASE_CONFIG[currentPhase].label}</p>
           </div>
@@ -802,11 +802,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {session && currentPhase !== 'CLOSING' && (
               <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
                 <p className="font-semibold mb-2 flex items-center gap-2">
-                  <Sparkles size={16} className="text-cyan-400" />
+                  <Sparkles size={16} className="text-purple-400" />
                   Part Profile
                   {isAnalyzingPartProfile && (
-                    <span className="ml-auto text-xs text-cyan-400 flex items-center gap-1">
-                      <div className="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                    <span className="ml-auto text-xs text-purple-400 flex items-center gap-1">
+                      <div className="w-3 h-3 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
                       Analyzing...
                     </span>
                   )}
@@ -817,7 +817,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                   </div>
                 ) : (
                   <>
-                    <p className="font-semibold">Part Name: <span className="text-cyan-300">{session.partName || 'N/A'}</span></p>
+                    <p className="font-semibold">Part Name: <span className="text-purple-300">{session.partName || 'N/A'}</span></p>
                     <p>Role: {session.partRole || 'N/A'}</p>
                     <p>Fears: {session.partFears || 'N/A'}</p>
                     <p>Intent: {session.partPositiveIntent || 'N/A'}</p>
@@ -828,9 +828,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
             {currentPhase === 'CLOSING' && summaryData && (
               <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
-                <p className="font-semibold text-cyan-300">Session Summary:</p>
+                <p className="font-semibold text-purple-300">Session Summary:</p>
                 <p>{summaryData.summary}</p>
-                <p className="font-semibold text-cyan-300 mt-3">AI Indications:</p>
+                <p className="font-semibold text-purple-300 mt-3">AI Indications:</p>
                 <ul className="list-disc list-inside ml-2">
                   {summaryData.aiIndications.map((ind, idx) => <li key={idx}>{ind}</li>)}
                 </ul>

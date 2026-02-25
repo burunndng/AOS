@@ -111,8 +111,8 @@ export default function ContextAIRootCauseWizard({
 
   const getQuadrantColor = (quadrant: string): string => {
     switch (quadrant) {
-      case 'individual-internal': return 'bg-blue-900/40 border-blue-500/40';
-      case 'individual-external': return 'bg-indigo-900/40 border-indigo-500/40';
+      case 'individual-internal': return 'bg-teal-900/40 border-teal-500/40';
+      case 'individual-external': return 'bg-teal-900/40 border-teal-500/40';
       case 'collective-internal': return 'bg-purple-900/40 border-purple-500/40';
       case 'collective-external': return 'bg-pink-900/40 border-pink-500/40';
       default: return 'bg-neutral-900/40 border-neutral-500/40';

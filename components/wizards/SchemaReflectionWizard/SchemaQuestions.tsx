@@ -77,7 +77,7 @@ export default function SchemaQuestions({
       'How It Shows Up': 'bg-amber-900/40 text-amber-200 border-amber-800',
       'Impact on Life': 'bg-red-900/40 text-red-200 border-red-800',
       'Coping Strategies': 'bg-emerald-900/40 text-emerald-200 border-emerald-800',
-      'Self-Awareness': 'bg-blue-900/40 text-blue-200 border-blue-800',
+      'Self-Awareness': 'bg-teal-900/40 text-teal-200 border-teal-800',
       'Moving Forward': 'bg-violet-900/40 text-violet-200 border-violet-800'
     };
     return colorMap[category || ''] || 'bg-slate-800 text-slate-200 border-slate-700';

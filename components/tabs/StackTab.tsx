@@ -16,14 +16,14 @@ interface StackItemProps {
 
 const moduleColors: Record<string, string> = {
   body: 'border-orange-500/30 bg-orange-500/5 hover:border-orange-500/50',
-  mind: 'border-cyan-500/30 bg-cyan-500/5 hover:border-cyan-500/50',
+  mind: 'border-teal-500/30 bg-teal-500/5 hover:border-teal-500/50',
   spirit: 'border-yellow-500/30 bg-yellow-500/5 hover:border-yellow-500/50',
   shadow: 'border-purple-500/30 bg-purple-500/5 hover:border-purple-500/50'
 };
 
 const moduleIconColors: Record<string, string> = {
   body: 'text-orange-400',
-  mind: 'text-cyan-400',
+  mind: 'text-teal-400',
   spirit: 'text-yellow-400',
   shadow: 'text-purple-400'
 };
@@ -227,7 +227,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
                       applyStarterStack(stack.practices);
                     }
                   }}
-                  className="mt-5 bg-blue-600/80 hover:bg-blue-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition shadow-lg shadow-blue-900/20"
+                  className="mt-5 bg-teal-600/80 hover:bg-teal-600 text-white text-sm font-bold py-2 px-4 rounded-lg transition shadow-lg shadow-blue-900/20"
                 >
                   Apply this Stack
                 </button>

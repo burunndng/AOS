@@ -14,7 +14,7 @@ interface PracticeCardProps {
 
 const moduleIcons: Record<string, React.ReactNode> = {
   body: <Activity size={18} className="text-emerald-400" />,
-  mind: <Brain size={18} className="text-cyan-400" />,
+  mind: <Brain size={18} className="text-teal-400" />,
   spirit: <Compass size={18} className="text-yellow-400" />,
   shadow: <Ghost size={18} className="text-purple-400" />
 };
@@ -128,7 +128,7 @@ export const PracticeCard = memo(function PracticeCard({
             </div>
           ) : (
             <button
-              className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1.5 px-4 py-2 rounded-full shadow-md"
+              className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-500 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1.5 px-4 py-2 rounded-full shadow-md"
               onClick={handleAddClick}
             >
               <Plus size={14} /> Add to Stack

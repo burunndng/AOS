@@ -158,21 +158,21 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
         <React.Fragment key={step.value}>
           <div className="flex flex-col items-center flex-1">
             <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-300 text-xs sm:text-sm ${
-              index < currentIndex ? 'bg-cyan-500 text-white' :
-              index === currentIndex ? 'bg-cyan-600 text-white ring-4 ring-cyan-500/30' :
+              index < currentIndex ? 'bg-teal-500 text-white' :
+              index === currentIndex ? 'bg-teal-600 text-white ring-4 ring-teal-500/30' :
               'bg-neutral-700 text-slate-400'
             }`}>
               {index < currentIndex ? '✓' : index + 1}
             </div>
             <p className={`mt-1 sm:mt-2 text-[10px] sm:text-xs text-center max-w-[60px] sm:max-w-[80px] leading-tight ${
-              index === currentIndex ? 'text-cyan-300 font-bold' : 'text-slate-400'
+              index === currentIndex ? 'text-teal-300 font-bold' : 'text-slate-400'
             }`}>
               {step.label}
             </p>
           </div>
           {index < steps.length - 1 && (
             <div className={`flex-auto h-0.5 transition-all duration-300 ${
-              index < currentIndex ? 'bg-cyan-500' : 'bg-neutral-700'
+              index < currentIndex ? 'bg-teal-500' : 'bg-neutral-700'
             }`} />
           )}
         </React.Fragment>
@@ -510,7 +510,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           <h1 className="text-xl sm:text-3xl font-bold tracking-tight font-display truncate pr-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
             Immunity to Change
           </h1>
-          <p className="text-xs sm:text-sm text-cyan-100/70 mt-1 sm:mt-2 font-sans">
+          <p className="text-xs sm:text-sm text-teal-100/70 mt-1 sm:mt-2 font-sans">
             Kegan & Lahey framework for revealing hidden competing commitments
           </p>
         </div>
@@ -526,7 +526,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
               <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-xl p-6 sm:p-8">
-                <h2 className="text-xl sm:text-2xl font-bold text-cyan-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                <h2 className="text-xl sm:text-2xl font-bold text-teal-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                   The Architecture of Immunity to Change
                 </h2>
                 <p className="text-slate-300 leading-relaxed mb-4 text-sm sm:text-base">
@@ -561,11 +561,11 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   </div>
                 </div>
 
-                <div className="bg-cyan-500/10 border border-amber-500/30 rounded-lg p-4">
+                <div className="bg-teal-500/10 border border-amber-500/30 rounded-lg p-4">
                   <div className="flex items-start gap-3">
                     <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
                     <div className="text-xs sm:text-sm text-slate-300">
-                      <strong className="text-cyan-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
+                      <strong className="text-teal-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
                     </div>
                   </div>
                 </div>
@@ -579,9 +579,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                   <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-cyan-300 font-bold text-sm">1</span>
+                    <span className="text-teal-300 font-bold text-sm">1</span>
                   </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                     Select Developmental Domain
                   </h2>
                 </div>
@@ -599,7 +599,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }}
                       className={`text-left p-4 sm:p-6 rounded-xl border-2 transition-all ${
                         selectedCategory === category.id
-                          ? 'bg-amber-500/20 border-cyan-400 shadow-lg shadow-cyan-500/20'
+                          ? 'bg-amber-500/20 border-teal-400 shadow-lg shadow-cyan-500/20'
                           : 'bg-neutral-900/40 border-slate-700 hover:border-amber-500/50'
                       }`}
                     >
@@ -625,9 +625,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                   <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-cyan-300 font-bold text-sm">1</span>
+                    <span className="text-teal-300 font-bold text-sm">1</span>
                   </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                     Specify Your Goal
                   </h2>
                 </div>
@@ -646,7 +646,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       }}
                       className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                         selectedGoal === goal
-                          ? 'bg-amber-500/20 border-cyan-400 text-cyan-100 font-medium'
+                          ? 'bg-amber-500/20 border-teal-400 text-teal-100 font-medium'
                           : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
                       }`}
                     >
@@ -658,7 +658,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     onClick={() => setSelectedGoal('custom')}
                     className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                       selectedGoal === 'custom'
-                        ? 'bg-amber-500/20 border-cyan-400 text-cyan-100 font-medium'
+                        ? 'bg-amber-500/20 border-teal-400 text-teal-100 font-medium'
                         : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
                     }`}
                   >
@@ -843,12 +843,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <>
                   {/* Review Columns 1 & 2 */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="bg-cyan-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
+                    <div className="bg-teal-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
                       <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-cyan-300 font-bold text-xs sm:text-sm">I</span>
+                          <span className="text-teal-300 font-bold text-xs sm:text-sm">I</span>
                         </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-cyan-100">Improvement Goal</h3>
+                        <h3 className="text-sm sm:text-lg font-bold text-teal-100">Improvement Goal</h3>
                       </div>
                       <p className="text-slate-300 text-xs sm:text-sm">{getFullGoalText()}</p>
                     </div>
@@ -871,9 +871,9 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   {/* Chain visual separator */}
                   <div className="flex items-center justify-center py-2 sm:py-4">
                     <div className="flex items-center gap-2">
-                      <ChevronRight size={20} className="text-cyan-500 sm:w-6 sm:h-6" />
+                      <ChevronRight size={20} className="text-teal-500 sm:w-6 sm:h-6" />
                       <Unlock size={20} className="text-purple-400 animate-pulse sm:w-6 sm:h-6" />
-                      <ChevronRight size={20} className="text-cyan-500 sm:w-6 sm:h-6" />
+                      <ChevronRight size={20} className="text-teal-500 sm:w-6 sm:h-6" />
                     </div>
                   </div>
 
@@ -914,12 +914,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     </div>
                   </div>
 
-                  <div className="bg-cyan-500/10 border border-amber-500/30 rounded-lg p-4 sm:p-6 mt-4 sm:mt-6">
+                  <div className="bg-teal-500/10 border border-amber-500/30 rounded-lg p-4 sm:p-6 mt-4 sm:mt-6">
                     <div className="flex items-start gap-2 sm:gap-3">
                       <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
                       <div className="text-xs sm:text-sm text-slate-300 space-y-2">
                         <p>
-                          <strong className="text-cyan-300">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
+                          <strong className="text-teal-300">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
                         </p>
                         <p className="text-slate-400 text-xs">
                           <strong>Reference:</strong> Kegan, R., & Lahey, L. L. (2009). Immunity to Change: How to Overcome It and Unlock Potential in Yourself and Your Organization. Harvard Business School Press.
@@ -931,7 +931,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   <div className="flex justify-end">
                     <button
                       onClick={exportToMarkdown}
-                      className="px-3 sm:px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
+                      className="px-3 sm:px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
                     >
                       <Download size={16} />
                       Export Analysis
@@ -945,18 +945,18 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           {/* Complete */}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-cyan-400">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-teal-400">
                 <Check size={32} className="text-amber-400 sm:w-10 sm:h-10" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-cyan-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+              <h2 className="text-2xl sm:text-3xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                 System Revealed
               </h2>
               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                 Your Immunity to Change analysis has been saved. You now possess explicit visibility into the psychological homeostasis that maintains your current equilibrium—the foundation for genuine developmental transformation.
               </p>
-              <div className="bg-cyan-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
+              <div className="bg-teal-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
                 <p className="text-slate-300 text-xs sm:text-sm">
-                  <strong className="text-cyan-300">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
+                  <strong className="text-teal-300">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
                 </p>
               </div>
             </div>
@@ -980,7 +980,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           <button
             onClick={handleBack}
             disabled={currentStep === 'INTRODUCTION' || isGenerating}
-            className="px-3 sm:px-6 py-2 border-2 border-amber-500 text-cyan-300 rounded-lg hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
+            className="px-3 sm:px-6 py-2 border-2 border-amber-500 text-teal-300 rounded-lg hover:bg-teal-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             <ArrowLeft size={16} />
             <span className="hidden sm:inline">Back</span>
@@ -989,7 +989,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           <button
             onClick={handleNext}
             disabled={isGenerating}
-            className="px-3 sm:px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
+            className="px-3 sm:px-6 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
             <ArrowRight size={16} />

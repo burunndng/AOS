@@ -444,7 +444,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Workout Structure Section */}
       <CollapsibleSection
         title="Workout Structure"
-        icon={<Dumbbell size={18} className="text-blue-400" />}
+        icon={<Dumbbell size={18} className="text-emerald-400" />}
         isExpanded={expandedSections.structure}
         onToggle={() => toggleSection('structure')}
       >
@@ -697,7 +697,7 @@ function WorkoutCard({
   onToggleSaved
 }: WorkoutCardProps) {
   const intensityColor = {
-    light: 'bg-blue-500/20 border-blue-500/50 text-blue-300',
+    light: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300',
     moderate: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
     intense: 'bg-red-500/20 border-red-500/50 text-red-300'
   };

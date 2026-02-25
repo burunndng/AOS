@@ -857,7 +857,7 @@ export default function AnimatedMerkabaCoach({
 
   const getModuleColor = (module?: ModuleKey) => {
     switch (module) {
-      case 'mind': return { text: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/10', shadow: 'shadow-cyan-500/20' };
+      case 'mind': return { text: 'text-teal-400', border: 'border-teal-500/30', bg: 'bg-teal-500/10', shadow: 'shadow-cyan-500/20' };
       case 'body': return { text: 'text-emerald-400', border: 'border-emerald-500/30', bg: 'bg-emerald-500/10', shadow: 'shadow-emerald-500/20' };
       case 'spirit': return { text: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/10', shadow: 'shadow-amber-500/20' };
       case 'shadow': return { text: 'text-purple-400', border: 'border-purple-500/30', bg: 'bg-purple-500/10', shadow: 'shadow-purple-500/20' };
