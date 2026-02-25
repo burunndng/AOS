@@ -1,15 +1,14 @@
 
-import React from 'react';
+import React, { useId } from 'react';
 
 interface MerkabaIconProps extends React.SVGProps<SVGSVGElement> {
-  // FIX: Add a 'size' prop to control width and height for easier usage.
-  // If 'size' is provided, it will override 'width' and 'height' from React.SVGProps.
   size?: number;
 }
 
 export const MerkabaIcon: React.FC<MerkabaIconProps> = ({ size, ...props }) => {
-  const finalWidth = size ?? props.width ?? 24; // Use size, then props.width, then default to 24
-  const finalHeight = size ?? props.height ?? 24; // Use size, then props.height, then default to 24
+  const glowId = useId();
+  const finalWidth = size ?? props.width ?? 24;
+  const finalHeight = size ?? props.height ?? 24;
 
   return (
     <svg
@@ -17,47 +16,38 @@ export const MerkabaIcon: React.FC<MerkabaIconProps> = ({ size, ...props }) => {
       viewBox="0 0 100 100"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       width={finalWidth}
       height={finalHeight}
       {...props}
     >
-      {/* Upward-pointing tetrahedron */}
-      {/* Front face */}
-      <path d="M50 15 L30 65 L70 65 Z" fill="currentColor" fillOpacity="0.15" />
-      {/* Left face */}
-      <path d="M50 15 L30 65 L20 50 Z" fill="currentColor" fillOpacity="0.08" />
-      {/* Right face */}
-      <path d="M50 15 L70 65 L80 50 Z" fill="currentColor" fillOpacity="0.12" />
-      {/* Edges */}
-      <path d="M50 15 L30 65" />
-      <path d="M50 15 L70 65" />
-      <path d="M50 15 L20 50" />
-      <path d="M50 15 L80 50" />
-      <path d="M30 65 L20 50" />
-      <path d="M70 65 L80 50" />
-      <path d="M20 50 L80 50" />
+      <defs>
+        <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
 
-      {/* Downward-pointing tetrahedron (interlocking) */}
-      {/* Front face */}
-      <path d="M50 85 L30 35 L70 35 Z" fill="currentColor" fillOpacity="0.15" />
-      {/* Left face */}
-      <path d="M50 85 L30 35 L20 50 Z" fill="currentColor" fillOpacity="0.08" />
-      {/* Right face */}
-      <path d="M50 85 L70 35 L80 50 Z" fill="currentColor" fillOpacity="0.12" />
-      {/* Edges */}
-      <path d="M50 85 L30 35" />
-      <path d="M50 85 L70 35" />
-      <path d="M50 85 L20 50" />
-      <path d="M50 85 L80 50" />
-      <path d="M30 35 L20 50" />
-      <path d="M70 35 L80 50" />
+      <g filter={`url(#${glowId})`}>
+        {/* Ascending tetrahedron face */}
+        <polygon points="50,8 92,78 8,78" strokeWidth="1" />
 
-      {/* Base triangles to emphasize the interlocking */}
-      <path d="M30 35 L70 35 L30 65 Z" strokeOpacity="0.4" />
-      <path d="M70 35 L70 65 L30 65 Z" strokeOpacity="0.4" />
+        {/* Descending tetrahedron face */}
+        <polygon points="50,92 8,22 92,22" strokeWidth="1" />
+
+        {/* Spin horizon */}
+        <ellipse cx="50" cy="50" rx="42" ry="11" strokeWidth="0.6" opacity="0.6" />
+
+        {/* Central axis */}
+        <line x1="50" y1="8" x2="50" y2="92" strokeWidth="0.5" opacity="0.4" />
+
+        {/* Merkaba heart */}
+        <circle cx="50" cy="50" r="2.5" fill="currentColor" stroke="none" />
+      </g>
     </svg>
   );
 };
