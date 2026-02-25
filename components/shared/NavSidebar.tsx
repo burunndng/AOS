@@ -221,6 +221,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
     const [isPrivacyOpen, setIsPrivacyOpen] = React.useState(false);
     const [isTermsOpen, setIsTermsOpen] = React.useState(false);
+    const [isControlCenterOpen, setIsControlCenterOpen] = React.useState(false);
 
     const handleSparkClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -515,9 +516,16 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
             </nav>
             {/* Control Center Section */}
             <div className="flex-shrink-0 pt-3 border-t border-purple-500/20">
-                <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
-                    Control Center
-                </h2>
+                <button
+                    onClick={() => setIsControlCenterOpen(v => !v)}
+                    className="w-full flex items-center justify-between px-3 mb-1 group"
+                >
+                    <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
+                        Control Center
+                    </h2>
+                    <span className={`text-neutral-600 text-xs transition-transform duration-200 ${isControlCenterOpen ? 'rotate-180' : ''}`}>▾</span>
+                </button>
+                {isControlCenterOpen && (
                 <div className="space-y-0.5 p-1 rounded-lg" style={{
                     background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                     border: '1px solid rgba(192,132,252,0.12)'
@@ -559,6 +567,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         </button>
                     </div>
                 </div>
+                )}
 
                 <PrivacyPolicyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
                 <TermsOfServiceModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />

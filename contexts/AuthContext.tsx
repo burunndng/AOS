@@ -22,6 +22,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import authService from '../services/authService';
+import { supabase } from '../services/supabaseClient';
 import type {
   AuthContextValue,
   AuthUser,
@@ -68,12 +69,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (mounted) {
           setSession(currentSession);
-          setUser(currentUser);
           setIsLoading(false);
 
           if (currentUser) {
+            // Fetch is_admin for initial load
+            const { data: profile } = await supabase
+              .from('user_profiles')
+              .select('is_admin')
+              .eq('id', currentUser.id)
+              .maybeSingle();
+            if (profile?.is_admin === true) {
+              currentUser = { ...currentUser, isAdmin: true };
+            }
+            setUser(currentUser);
             console.log('[AuthContext] User authenticated:', currentUser.email);
           } else {
+            setUser(null);
             console.log('[AuthContext] No authenticated user');
           }
         }
@@ -99,8 +110,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     console.log('[AuthContext] Setting up auth state listener');
 
-    const unsubscribe = authService.onAuthStateChange((authUser) => {
+    const unsubscribe = authService.onAuthStateChange(async (authUser) => {
       console.log('[AuthContext] Auth state changed:', authUser?.email || 'signed out');
+
+      if (authUser) {
+        // Fetch is_admin flag
+        const { data: profile } = await supabase
+          .from('user_profiles')
+          .select('is_admin')
+          .eq('id', authUser.id)
+          .maybeSingle();
+        authUser = { ...authUser, isAdmin: profile?.is_admin === true };
+      }
 
       setUser(authUser);
 
