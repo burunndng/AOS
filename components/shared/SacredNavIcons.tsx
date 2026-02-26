@@ -496,3 +496,103 @@ export const SacredLockIcon: React.FC<IconProps> = (props) => (
         })}
     </SacredIconWrapper>
 );
+
+/**
+ * OctagramStarIcon
+ * Concept: The Star of Lakshmi — dual overlapping squares, full K8 connectivity
+ * Symbolism: Two squares (matter + spirit), octagram (8-fold path), outer circle
+ *            (completion), inner octagon (threshold), filled nodes at all vertices
+ * Geometry: 100×100 viewBox. R=42 outer, R_IN=32.1 inner (exact intersection math).
+ *           Full connectivity: octagon + skip-3 + long diagonals + two squares.
+ *           All strokes/nodes size-adaptive via targetPx × 100/sz.
+ */
+export const OctagramStarIcon: React.FC<IconProps> = ({ size = 24, className, style }) => {
+    const sz = typeof size === 'number' ? size : parseInt(size as string, 10) || 24;
+
+    const CX = 50, CY = 50;
+    const R = 42;      // outer vertex radius
+    const R_IN = 32.1; // inner intersection ring (exact: sqrt(11.72²+28.28²) with R=42)
+
+    const pt = (deg: number, r: number): [number, number] => {
+        const rad = (deg - 90) * Math.PI / 180;
+        return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
+    };
+
+    // 8 outer points [0]=T [1]=TR [2]=R [3]=BR [4]=B [5]=BL [6]=L [7]=TL
+    const o = [0, 45, 90, 135, 180, 225, 270, 315].map(d => pt(d, R));
+    // 8 inner intersection nodes (between adjacent outer pairs)
+    const inn = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => pt(d, R_IN));
+
+    const fmt = (pts: [number, number][]) =>
+        pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+
+    // Size-adaptive stroke widths (targetPx × 100 / sz)
+    const sw  = (0.85 * 100) / sz;  // primary — two squares
+    const swM = (0.55 * 100) / sz;  // medium — inner octagon
+    const swD = (0.38 * 100) / sz;  // thin — outer ring, diagonals, skip-3
+    const nrO = (2.0  * 100) / sz;  // outer node radius
+    const nrI = (1.35 * 100) / sz;  // inner node radius
+    const nrC = (2.5  * 100) / sz;  // center node radius
+
+    // Square 1: cardinal T,R,B,L (indices 0,2,4,6)
+    const sq1 = [o[0], o[2], o[4], o[6]];
+    // Square 2: diagonal TR,BR,BL,TL (indices 1,3,5,7)
+    const sq2 = [o[1], o[3], o[5], o[7]];
+
+    // Skip-3 connections (each vertex to vertex 3 steps away — 8 unique pairs)
+    const skip3: [number, number][] = [[0,3],[1,4],[2,5],[3,6],[4,7],[0,5],[1,6],[2,7]];
+    // Long diagonals — opposite vertices (4 pairs)
+    const diags: [number, number][] = [[0,4],[1,5],[2,6],[3,7]];
+
+    return (
+        <svg width={sz} height={sz} viewBox="0 0 100 100" fill="none"
+            xmlns="http://www.w3.org/2000/svg" className={className} style={style}>
+
+            {/* Outermost circle */}
+            <circle cx={CX} cy={CY} r={45} stroke="currentColor" strokeWidth={swD} opacity={0.22} />
+
+            {/* Outer octagon — adjacent vertex ring */}
+            <polygon points={fmt(o)} stroke="currentColor" strokeWidth={swD}
+                fill="none" opacity={0.38} />
+
+            {/* Long diagonals through center */}
+            {diags.map(([a, b], i) => (
+                <line key={`d${i}`} x1={o[a][0]} y1={o[a][1]} x2={o[b][0]} y2={o[b][1]}
+                    stroke="currentColor" strokeWidth={swD} opacity={0.28} />
+            ))}
+
+            {/* Skip-3 connections — inner lattice */}
+            {skip3.map(([a, b], i) => (
+                <line key={`s${i}`} x1={o[a][0]} y1={o[a][1]} x2={o[b][0]} y2={o[b][1]}
+                    stroke="currentColor" strokeWidth={swD} opacity={0.2} />
+            ))}
+
+            {/* Square 1 — cardinal axis */}
+            <polygon points={fmt(sq1)} stroke="currentColor" strokeWidth={sw}
+                fill="none" strokeLinejoin="miter" opacity={0.92} />
+
+            {/* Square 2 — diagonal axis, rotated 45° */}
+            <polygon points={fmt(sq2)} stroke="currentColor" strokeWidth={sw}
+                fill="none" strokeLinejoin="miter" opacity={0.92} />
+
+            {/* Inner octagon at intersection ring */}
+            <polygon points={fmt(inn)} stroke="currentColor" strokeWidth={swM}
+                fill="none" opacity={0.5} />
+
+            {/* Outer vertex nodes */}
+            {o.map(([x, y], i) => (
+                <circle key={`on${i}`} cx={x} cy={y} r={nrO} fill="currentColor" opacity={0.95} />
+            ))}
+
+            {/* Inner intersection nodes */}
+            {inn.map(([x, y], i) => (
+                <circle key={`in${i}`} cx={x} cy={y} r={nrI} fill="currentColor" opacity={0.7} />
+            ))}
+
+            {/* Center — halo + dot */}
+            <circle cx={CX} cy={CY} r={nrC * 1.7} stroke="currentColor"
+                strokeWidth={swD} fill="none" opacity={0.38} />
+            <circle cx={CX} cy={CY} r={nrC} fill="currentColor" opacity={0.92} />
+        </svg>
+    );
+};

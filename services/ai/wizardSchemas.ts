@@ -270,3 +270,72 @@ export const LanguageLabOutputSchema = z.object({
 });
 
 export type LanguageLabOutput = z.infer<typeof LanguageLabOutputSchema>;
+
+// ============================================================================
+// Relational Field Mapper Schemas
+// ============================================================================
+
+export const relationshipEntrySchema = z.object({
+  name: z.string(),
+  type: z.enum(['family','romantic','friendship','work','community']),
+  connectionQuality: z.number().min(1).max(10),
+  conflictFrequency: z.enum(['rarely','monthly','weekly','daily']),
+  feltSense: z.string(),
+  roleYouPlay: z.string(),
+});
+export type RelationshipEntry = z.infer<typeof relationshipEntrySchema>;
+
+export const relationalFieldSchema = z.object({
+  dominantRole: z.string(),
+  projectionTargets: z.array(z.string()),
+  shadowHypothesis: z.string(),
+  attachmentPattern: z.enum(['secure','anxious','avoidant','disorganized']),
+  developmentalEdge: z.string(),
+  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice']),
+  practicePerStrain: z.array(z.object({ relationship: z.string(), practice: z.string() })),
+});
+export type RelationalFieldAnalysis = z.infer<typeof relationalFieldSchema>;
+
+// ============================================================================
+// Life Architecture Wizard Schemas
+// ============================================================================
+
+export const architectureAuditSchema = z.object({
+  primaryValueGaps: z.array(z.string()),
+  energyDrains: z.array(z.string()),
+  energySources: z.array(z.string()),
+  habitLoops: z.array(z.object({ trigger: z.string(), behavior: z.string(), reward: z.string() })),
+  redesignTargets: z.array(z.string()),
+  practiceStackAlignment: z.array(z.object({ practiceId: z.string(), supported: z.boolean(), note: z.string() })),
+});
+export type ArchitectureAudit = z.infer<typeof architectureAuditSchema>;
+
+export const architectureRedesignSchema = z.object({
+  structuralChange: z.string(),
+  implementation: z.string(),
+  timeline: z.string(),
+  successIndicator: z.string(),
+  connectionToValues: z.string(),
+});
+export type ArchitectureRedesign = z.infer<typeof architectureRedesignSchema>;
+
+// ============================================================================
+// Cultural Shadow Excavator Schemas
+// ============================================================================
+
+export const culturalLineageSchema = z.object({
+  dominantNarratives: z.array(z.string()),
+  scapegoatPatterns: z.array(z.string()),
+  collectiveDefenses: z.array(z.string()),
+});
+export type CulturalLineageAnalysis = z.infer<typeof culturalLineageSchema>;
+
+export const culturalShadowSchema = z.object({
+  collectiveShadowThemes: z.array(z.string()),
+  personalAlignment: z.string(),
+  inheritedBeliefs: z.array(z.string()),
+  altitudeEstimate: z.enum(['amber','orange','green','teal','turquoise']),
+  liberationMoves: z.array(z.object({ pattern: z.string(), practice: z.string() })),
+  recommendedWizard: z.enum(['321','golden-shadow','kegan','contemplative-inquiry']),
+});
+export type CulturalShadowAnalysis = z.infer<typeof culturalShadowSchema>;
