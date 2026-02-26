@@ -48,6 +48,9 @@ const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
 const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.tsx'));
+const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper.tsx'));
+const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
+const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcavator.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -538,6 +541,42 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   userId={userId}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
+                />
+              );
+            case 'relational-field':
+              return (
+                <RelationalFieldMapper
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  onSaveSession={handlers.handleSaveSession}
+                  draft={drafts.draftRelationalField}
+                  insightContext={insightContext}
+                  markInsightAsAddressed={markInsightAsAddressed}
+                  userId={userId}
+                />
+              );
+            case 'life-arch':
+              return (
+                <LifeArchitectureWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  onSaveSession={handlers.handleSaveSession}
+                  draft={drafts.draftLifeArch}
+                  insightContext={insightContext}
+                  markInsightAsAddressed={markInsightAsAddressed}
+                  userId={userId}
+                />
+              );
+            case 'cultural-shadow':
+              return (
+                <CulturalShadowExcavator
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  onSaveSession={handlers.handleSaveSession}
+                  draft={drafts.draftCulturalShadow}
+                  insightContext={insightContext}
+                  markInsightAsAddressed={markInsightAsAddressed}
+                  userId={userId}
                 />
               );
             default:

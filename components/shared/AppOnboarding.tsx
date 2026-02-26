@@ -8,7 +8,7 @@ import {
     ResonatorIcon,
     CelestialRoseIcon,
     ThirdEyeIcon,
-    NoosphereNodeIcon,
+    HyperTesseractIcon,
     AscensionFlameIcon,
 } from '../visualizations/SacredGeometryIcons';
 
@@ -88,7 +88,7 @@ export default function AppOnboarding() {
             description: "As you complete practices, Aura analyzes your sessions locally — connecting dots between physical symptoms, recurring shadow projections, and cognitive biases into one synthesized picture.",
             icon: (
                 <div className="text-purple-400 mb-4">
-                    <NoosphereNodeIcon size={72} color="currentColor" />
+                    <HyperTesseractIcon size={72} color="currentColor" />
                 </div>
             ),
             accentBorder: 'border-purple-500/30',
@@ -113,6 +113,7 @@ export default function AppOnboarding() {
     ];
 
     const slide = slides[step];
+    if (!slide) return null;
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md">
