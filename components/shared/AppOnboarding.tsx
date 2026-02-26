@@ -113,6 +113,7 @@ export default function AppOnboarding() {
     ];
 
     const slide = slides[step];
+    if (!slide) return null;
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md">
