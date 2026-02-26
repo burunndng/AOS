@@ -16,7 +16,7 @@ import UserProfileMenu from './UserProfileMenu';
 import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
 import TermsOfServiceModal from '../legal/TermsOfServiceModal';
 import {
-    VesicaPiscisIcon,
+    OctagramStarIcon,
     LabyrinthIcon,
     OctagramIcon,
     SquaredCircleIcon,
@@ -70,7 +70,7 @@ const groupToHubMap: Record<string, ActiveTab> = {
 
 export const navItems = [
     // 1. Dashboard (Top)
-    { id: 'dashboard', label: 'Dashboard', icon: VesicaPiscisIcon },
+    { id: 'dashboard', label: 'Dashboard', icon: OctagramStarIcon },
 
     // 2. Start Here (Onboarding)
     { id: 'journey', label: 'The Journey', icon: LabyrinthIcon, group: 'Start Here' },
