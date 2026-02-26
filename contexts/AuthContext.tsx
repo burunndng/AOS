@@ -78,10 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .select('is_admin')
               .eq('id', currentUser.id)
               .maybeSingle();
-            if (profile?.is_admin === true) {
-              currentUser = { ...currentUser, isAdmin: true };
-            }
-            setUser(currentUser);
+            const updatedUser = { ...currentUser, isAdmin: profile?.is_admin === true };
+            setUser(updatedUser);
             console.log('[AuthContext] User authenticated:', currentUser.email);
           } else {
             setUser(null);
