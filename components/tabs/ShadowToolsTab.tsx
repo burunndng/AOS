@@ -249,6 +249,50 @@ export default function ShadowToolsTab({
             </div>
           </div>
 
+          {/* Relational Field Mapper */}
+          <div
+            onClick={() => setActiveWizard('relational-field')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
+            role="button"
+            aria-label="Open Relational Field Mapper"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('relational-field'); } }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('DyadBridge') || getIconComponent('InfiniteBridge') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Field Mapper</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Map your relational web to detect projections, patterns, and growth edges across significant relationships.</p>
+              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+                Start New
+              </button>
+            </div>
+          </div>
+
+          {/* Cultural Shadow Excavator */}
+          <div
+            onClick={() => setActiveWizard('cultural-shadow')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
+            role="button"
+            aria-label="Open Cultural Shadow Excavator"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('cultural-shadow'); } }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Cultural Shadow Excavator</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Excavate the collective conditioning your culture installed — inherited beliefs, collective shadow, and worldview.</p>
+              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+                Start New
+              </button>
+            </div>
+          </div>
+
           {/* DBT Skills Coach */}
           <div
             onClick={() => setActiveWizard('dbt-coach')}
