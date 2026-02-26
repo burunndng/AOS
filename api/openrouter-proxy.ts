@@ -73,6 +73,11 @@ const OpenRouterRequestSchema = z.object({
     .min(1, 'Messages array cannot be empty'),
   temperature: z.number().optional(),
   max_tokens: z.number().optional(),
+  stream: z.boolean().optional(),
+  preset: z.string().optional(),
+  reasoning: z.object({
+    enabled: z.boolean().optional(),
+  }).optional(),
   response_format: z.object({ type: z.string() }).optional(),
   provider: z.object({
     quantizations: z.array(z.string()).optional(),
