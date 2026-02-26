@@ -367,6 +367,21 @@ export default function MindToolsTab({
         />
       </section>
 
+      {/* Structural Alignment (AQAL Its Quadrant) */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 text-stone-300 font-bold font-serif text-lg border-l-2 border-amber-600/50 pl-3">
+          <div className="text-amber-400">{React.createElement(getIconComponent('FlowerOfLife') || 'div', { size: 20 })}</div>
+          <h2>Structural Alignment</h2>
+        </div>
+        <ToolCard
+          icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 20 })}
+          title="Life Architecture Wizard"
+          description="Audit the structural conditions — environment, habits, roles, energy — that support or undermine your growth."
+          color="amber"
+          onStart={() => setActiveWizard('life-arch')}
+        />
+      </section>
+
       {/* Modals */}
       {showAttachmentWizard && (
         <AttachmentAssessmentWizard
