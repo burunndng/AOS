@@ -3347,3 +3347,50 @@ export interface CoherenceAuditSession {
   coherenceAnalysis?: CoherenceAuditAnalysis;
   completedAt?: string | Date;
 }
+
+// ============================================================================
+// Relational Field Mapper Session
+// ============================================================================
+
+export interface RelationalFieldSession {
+  id: string;
+  date: string;
+  relationships: RelationshipEntry[];
+  analysis?: RelationalFieldAnalysis;
+  currentStep: number;
+  linkedInsightId?: string;
+}
+
+// ============================================================================
+// Life Architecture Wizard Session
+// ============================================================================
+
+export interface LifeArchSession {
+  id: string;
+  date: string;
+  environmentNotes: string;
+  habitNotes: string;
+  roleNotes: string;
+  energyNotes: string;
+  currentStep: number;
+  audit?: ArchitectureAudit;
+  redesigns?: ArchitectureRedesign[];
+  linkedInsightId?: string;
+}
+
+// ============================================================================
+// Cultural Shadow Excavator Session
+// ============================================================================
+
+export interface CulturalShadowSession {
+  id: string;
+  date: string;
+  lineageNotes: string;
+  inheritedBeliefsNotes: string;
+  collectiveShadowNotes: string;
+  personalShadowNotes: string;
+  currentStep: number;
+  lineageAnalysis?: CulturalLineageAnalysis;
+  shadowAnalysis?: CulturalShadowAnalysis;
+  linkedInsightId?: string;
+}
