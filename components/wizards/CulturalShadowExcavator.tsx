@@ -44,6 +44,30 @@ const COLLECTIVE_SHADOW_OPTIONS = [
   'What emotions are forbidden?'
 ];
 
+const SUCCESS_WORTH_OPTIONS = [
+  'Financial security = worth',
+  'Hard work = moral virtue',
+  'Status symbols = achievement',
+  'Productivity = value',
+  'Competition = success'
+];
+
+const EMOTIONS_BODY_OPTIONS = [
+  'Emotions = weakness',
+  'Body = shameful',
+  'Expressing feelings = dangerous',
+  'Strength = stoicism',
+  'Vulnerability = failure'
+];
+
+const RELATIONSHIPS_FAMILY_OPTIONS = [
+  'Duty over desire',
+  'Loyalty = self-sacrifice',
+  'Family obligation first',
+  'Harmony = conflict avoidance',
+  'Obligation = love'
+];
+
 const newSession = (): CulturalShadowSession => ({
   id: crypto.randomUUID(),
   date: new Date().toISOString(),
@@ -226,49 +250,89 @@ Output ONLY valid JSON (2 objects):
         <div className="space-y-4">
           <div className="bg-stone-900/50 border border-purple-700/50 rounded-lg p-4">
             <h4 className="font-semibold text-purple-300 mb-3">Inherited Beliefs</h4>
-            <p className="text-sm text-stone-300 mb-4">Complete each: "My culture taught me that [topic] is..."</p>
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">Success & Worth</label>
-                <textarea
-                  value={session.inheritedBeliefsNotes.split('|||')[0] || ''}
-                  onChange={(e) => {
-                    const parts = session.inheritedBeliefsNotes.split('|||');
-                    parts[0] = e.target.value;
-                    setSession(s => ({ ...s, inheritedBeliefsNotes: parts.join('|||') }));
-                  }}
-                  placeholder="...financial security, hard work, status symbols..."
-                  className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
-                  rows={2}
-                />
+            <p className="text-sm text-stone-300 mb-4">Select what your culture taught you about each domain:</p>
+
+            {/* Success & Worth */}
+            <div className="mb-4">
+              <label className="text-xs font-semibold text-purple-300 block mb-2">Success & Worth</label>
+              <div className="flex flex-wrap gap-2">
+                {SUCCESS_WORTH_OPTIONS.map(option => (
+                  <button
+                    key={option}
+                    onClick={() => {
+                      const notes = session.inheritedBeliefsNotes.split('|||').filter(n => n.trim());
+                      if (notes.includes(option)) {
+                        notes.splice(notes.indexOf(option), 1);
+                      } else {
+                        notes.push(option);
+                      }
+                      setSession(s => ({ ...s, inheritedBeliefsNotes: notes.join('|||') }));
+                    }}
+                    className={`px-3 py-2 rounded-full text-xs font-medium transition min-h-[44px] ${
+                      session.inheritedBeliefsNotes.includes(option)
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-stone-700/40 text-stone-300 hover:bg-stone-600/50'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
               </div>
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">Emotions & The Body</label>
-                <textarea
-                  value={session.inheritedBeliefsNotes.split('|||')[1] || ''}
-                  onChange={(e) => {
-                    const parts = session.inheritedBeliefsNotes.split('|||');
-                    parts[1] = e.target.value;
-                    setSession(s => ({ ...s, inheritedBeliefsNotes: parts.join('|||') }));
-                  }}
-                  placeholder="...weakness, shameful, repressed, strong/stoic..."
-                  className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
-                  rows={2}
-                />
+            </div>
+
+            {/* Emotions & The Body */}
+            <div className="mb-4">
+              <label className="text-xs font-semibold text-purple-300 block mb-2">Emotions & The Body</label>
+              <div className="flex flex-wrap gap-2">
+                {EMOTIONS_BODY_OPTIONS.map(option => (
+                  <button
+                    key={option}
+                    onClick={() => {
+                      const notes = session.inheritedBeliefsNotes.split('|||').filter(n => n.trim());
+                      if (notes.includes(option)) {
+                        notes.splice(notes.indexOf(option), 1);
+                      } else {
+                        notes.push(option);
+                      }
+                      setSession(s => ({ ...s, inheritedBeliefsNotes: notes.join('|||') }));
+                    }}
+                    className={`px-3 py-2 rounded-full text-xs font-medium transition min-h-[44px] ${
+                      session.inheritedBeliefsNotes.includes(option)
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-stone-700/40 text-stone-300 hover:bg-stone-600/50'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
               </div>
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">Relationships & Family</label>
-                <textarea
-                  value={session.inheritedBeliefsNotes.split('|||')[2] || ''}
-                  onChange={(e) => {
-                    const parts = session.inheritedBeliefsNotes.split('|||');
-                    parts[2] = e.target.value;
-                    setSession(s => ({ ...s, inheritedBeliefsNotes: parts.join('|||') }));
-                  }}
-                  placeholder="...duty, loyalty, sacrifice, obligation..."
-                  className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
-                  rows={2}
-                />
+            </div>
+
+            {/* Relationships & Family */}
+            <div>
+              <label className="text-xs font-semibold text-purple-300 block mb-2">Relationships & Family</label>
+              <div className="flex flex-wrap gap-2">
+                {RELATIONSHIPS_FAMILY_OPTIONS.map(option => (
+                  <button
+                    key={option}
+                    onClick={() => {
+                      const notes = session.inheritedBeliefsNotes.split('|||').filter(n => n.trim());
+                      if (notes.includes(option)) {
+                        notes.splice(notes.indexOf(option), 1);
+                      } else {
+                        notes.push(option);
+                      }
+                      setSession(s => ({ ...s, inheritedBeliefsNotes: notes.join('|||') }));
+                    }}
+                    className={`px-3 py-2 rounded-full text-xs font-medium transition min-h-[44px] ${
+                      session.inheritedBeliefsNotes.includes(option)
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-stone-700/40 text-stone-300 hover:bg-stone-600/50'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
