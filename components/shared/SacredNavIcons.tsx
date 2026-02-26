@@ -496,3 +496,76 @@ export const SacredLockIcon: React.FC<IconProps> = (props) => (
         })}
     </SacredIconWrapper>
 );
+
+/**
+ * OctagramStarIcon
+ * Concept: The Star of Navigation — dual squares forming cosmic crossroads
+ * Symbolism: Two overlapping squares (matter + spirit), octagram (8-fold path),
+ *            inner octagon (transition zone), nodes (vertices of consciousness)
+ * Geometry: Two squares rotated 45° to each other, outer r=9, inner intersections r≈6.89
+ */
+export const OctagramStarIcon: React.FC<IconProps> = (props) => {
+    // Outer star points: 8 vertices at r=9, alternating 0°/45° squares
+    // Diamond square (axis: top/right/bottom/left)
+    const diamond = [
+        [12, 3],    // top
+        [21, 12],   // right
+        [12, 21],   // bottom
+        [3, 12],    // left
+    ];
+    // Axis square (diagonal: corners)
+    const axis = [
+        [18.36, 5.64],  // top-right
+        [18.36, 18.36], // bottom-right
+        [5.64, 18.36],  // bottom-left
+        [5.64, 5.64],   // top-left
+    ];
+    // Inner octagon intersection points (r≈6.89)
+    const inner = [
+        [14.64, 5.64],
+        [18.36, 9.36],
+        [18.36, 14.64],
+        [14.64, 18.36],
+        [9.36, 18.36],
+        [5.64, 14.64],
+        [5.64, 9.36],
+        [9.36, 5.64],
+    ];
+    const NODE_R = 0.7;
+
+    return (
+        <SacredIconWrapper {...props} strokeWidth={1}>
+            {/* Diamond square */}
+            <polygon
+                points={diamond.map(p => p.join(',')).join(' ')}
+                strokeWidth={0.9}
+                fill="none"
+            />
+            {/* Axis square */}
+            <polygon
+                points={axis.map(p => p.join(',')).join(' ')}
+                strokeWidth={0.9}
+                fill="none"
+            />
+            {/* Inner octagon */}
+            <polygon
+                points={inner.map(p => p.join(',')).join(' ')}
+                strokeWidth={0.5}
+                opacity={0.6}
+                fill="none"
+            />
+            {/* Outer vertex nodes */}
+            {[...diamond, ...axis].map(([x, y], i) => (
+                <circle key={`out-${i}`} cx={x} cy={y} r={NODE_R} fill="currentColor" stroke="none" />
+            ))}
+            {/* Inner octagon nodes */}
+            {inner.map(([x, y], i) => (
+                <circle key={`in-${i}`} cx={x} cy={y} r={NODE_R * 0.8} fill="currentColor" stroke="none" opacity={0.8} />
+            ))}
+            {/* Center cross */}
+            <line x1={10.5} y1={12} x2={13.5} y2={12} strokeWidth={0.8} />
+            <line x1={12} y1={10.5} x2={12} y2={13.5} strokeWidth={0.8} />
+            <circle cx={12} cy={12} r={NODE_R * 0.9} fill="currentColor" stroke="none" />
+        </SacredIconWrapper>
+    );
+};
