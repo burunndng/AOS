@@ -1,0 +1,368 @@
+import React, { useState, useEffect, useCallback, memo } from 'react';
+import { WizardFrame } from '../shared/WizardFrame';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { relationalFieldSchema, type RelationalFieldAnalysis, type RelationshipEntry } from '../../services/ai/wizardSchemas';
+import { practices } from '../../constants';
+import { RelationalFieldSession } from '../../types';
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  onSaveSession: (session: RelationalFieldSession) => void;
+  draft?: RelationalFieldSession | null;
+  insightContext?: any;
+  markInsightAsAddressed: (insightId: string, toolType: string, sessionId: string) => void;
+  userId: string;
+}
+
+const STEPS = [
+  'Introduction',
+  'Relationships',
+  'Analysis',
+  'Field Portrait',
+  'Practices',
+  'Complete'
+];
+
+const newSession = (): RelationalFieldSession => ({
+  id: crypto.randomUUID(),
+  date: new Date().toISOString(),
+  relationships: [],
+  currentStep: 0,
+});
+
+const RelationalFieldMapper = memo(({
+  isOpen,
+  onClose,
+  onSaveSession,
+  draft,
+  insightContext,
+  markInsightAsAddressed,
+  userId
+}: Props) => {
+  const [session, setSession] = useState<RelationalFieldSession>(() => draft ?? newSession());
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [newRel, setNewRel] = useState<Partial<RelationshipEntry>>({});
+
+  useEffect(() => {
+    if (draft) setSession(draft);
+  }, [draft]);
+
+  if (!isOpen) return null;
+
+  const handleAddRelationship = () => {
+    if (newRel.name && newRel.type && newRel.connectionQuality && newRel.conflictFrequency && newRel.feltSense && newRel.roleYouPlay) {
+      setSession(s => ({
+        ...s,
+        relationships: [...s.relationships, newRel as RelationshipEntry]
+      }));
+      setNewRel({});
+    }
+  };
+
+  const handleRemoveRelationship = (idx: number) => {
+    setSession(s => ({
+      ...s,
+      relationships: s.relationships.filter((_, i) => i !== idx)
+    }));
+  };
+
+  const buildPrompt = (): string => {
+    return `You are an integral psychotherapist analyzing a relational field map.
+
+User's relationships:
+${JSON.stringify(session.relationships, null, 2)}
+
+Analyze this relational field:
+1. What is the dominant role the user plays across relationships? (caretaker, mediator, challenger, dependent, protector, etc.)
+2. Identify 2-3 people/dynamics where the user likely projects disowned parts of themselves. What quality?
+3. What attachment pattern is evident? (secure, anxious, avoidant, disorganized)
+4. What developmental edge is this relational field calling the user toward?
+5. For each strained relationship (low quality OR high conflict), suggest ONE targeted practice.
+
+Output ONLY valid JSON matching this structure:
+{
+  "dominantRole": "string describing primary relational role",
+  "projectionTargets": ["person/pattern", "person/pattern"],
+  "shadowHypothesis": "description of likely disowned qualities being projected",
+  "attachmentPattern": "secure|anxious|avoidant|disorganized",
+  "developmentalEdge": "what relational capacity this field is calling forth",
+  "recommendedWizard": "ifs|321|golden-shadow|attachment-practice",
+  "practicePerStrain": [{"relationship": "name", "practice": "practice recommendation"}]
+}`;
+  };
+
+  const handleAnalyze = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await callGrokThenAIJson(buildPrompt(), relationalFieldSchema);
+      setSession(s => ({
+        ...s,
+        analysis: result,
+        currentStep: 3
+      }));
+    } catch (e: any) {
+      setError(e.message || 'Analysis failed. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleComplete = async () => {
+    onSaveSession(session);
+    if (insightContext) {
+      markInsightAsAddressed(insightContext.id, 'Relational Field Mapper', session.id);
+    }
+    await generateInsightFromSession({
+      wizardType: 'Relational Field Mapper',
+      sessionId: session.id,
+      sessionName: 'Relational Field Mapper',
+      sessionReport: JSON.stringify({
+        relationshipCount: session.relationships.length,
+        averageQuality: session.relationships.length > 0
+          ? (session.relationships.reduce((sum, r) => sum + r.connectionQuality, 0) / session.relationships.length).toFixed(1)
+          : 'N/A',
+        analysis: session.analysis,
+      }),
+      sessionSummary: session.analysis?.developmentalEdge ?? 'Mapped relational field',
+      userId,
+      availablePractices: Object.values(practices).flatMap(category =>
+        Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+      ),
+    });
+    onClose();
+  };
+
+  return (
+    <WizardFrame
+      title="Relational Field Mapper"
+      steps={STEPS}
+      currentStep={session.currentStep}
+      onClose={onClose}
+      onNext={() => {
+        if (session.currentStep === 1) {
+          if (session.relationships.length < 1) {
+            setError('Add at least 1 relationship to continue');
+            return;
+          }
+          setSession(s => ({ ...s, currentStep: 2 }));
+        } else if (session.currentStep === 2) {
+          handleAnalyze();
+        } else {
+          setSession(s => ({ ...s, currentStep: Math.min(s.currentStep + 1, STEPS.length - 1) }));
+        }
+      }}
+      onBack={() => setSession(s => ({ ...s, currentStep: Math.max(s.currentStep - 1, 0) }))}
+      isLoading={isLoading}
+    >
+      {error && (
+        <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded text-rose-800 text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Step 0: Intro */}
+      {session.currentStep === 0 && (
+        <div className="space-y-4">
+          <div className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-lg p-6">
+            <h3 className="text-lg font-serif font-bold text-rose-900 mb-3">We Quadrant: Relational Field Work</h3>
+            <p className="text-rose-800 mb-3">Your relationships form a living system. This system mirrors your inner world and shapes your growth.</p>
+            <p className="text-rose-800 mb-3"><strong>What you'll discover:</strong></p>
+            <ul className="text-rose-800 space-y-1 ml-4 list-disc mb-3">
+              <li>Your dominant relational role (caretaker, mediator, challenger, etc.)</li>
+              <li>Which people carry your disowned qualities (shadow projections)</li>
+              <li>Your attachment pattern across relationships</li>
+              <li>The relational developmental edge your field is calling you toward</li>
+              <li>One targeted practice per strained relationship</li>
+            </ul>
+            <p className="text-rose-700 text-sm italic">This work bridges interior (your shadow) and relational (we) quadrants.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 1: Add relationships */}
+      {session.currentStep === 1 && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+            <h4 className="font-semibold text-slate-800">Add Relationship</h4>
+            <input
+              type="text"
+              placeholder="Name or relationship"
+              value={newRel.name || ''}
+              onChange={(e) => setNewRel(r => ({ ...r, name: e.target.value }))}
+              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+            />
+            <select
+              value={newRel.type || ''}
+              onChange={(e) => setNewRel(r => ({ ...r, type: e.target.value as any }))}
+              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+            >
+              <option value="">Select type...</option>
+              <option value="family">Family</option>
+              <option value="romantic">Romantic</option>
+              <option value="friendship">Friendship</option>
+              <option value="work">Work</option>
+              <option value="community">Community</option>
+            </select>
+            <div>
+              <label className="text-sm text-slate-700">Connection Quality: {newRel.connectionQuality || '5'}/10</label>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value={newRel.connectionQuality || 5}
+                onChange={(e) => setNewRel(r => ({ ...r, connectionQuality: parseInt(e.target.value) }))}
+                className="w-full"
+              />
+            </div>
+            <select
+              value={newRel.conflictFrequency || ''}
+              onChange={(e) => setNewRel(r => ({ ...r, conflictFrequency: e.target.value as any }))}
+              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+            >
+              <option value="">Select conflict frequency...</option>
+              <option value="rarely">Rarely</option>
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+              <option value="daily">Daily</option>
+            </select>
+            <textarea
+              placeholder="Felt sense: What do you feel around this person?"
+              value={newRel.feltSense || ''}
+              onChange={(e) => setNewRel(r => ({ ...r, feltSense: e.target.value }))}
+              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+              rows={2}
+            />
+            <textarea
+              placeholder="Role you play in this relationship"
+              value={newRel.roleYouPlay || ''}
+              onChange={(e) => setNewRel(r => ({ ...r, roleYouPlay: e.target.value }))}
+              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+              rows={2}
+            />
+            <button
+              onClick={handleAddRelationship}
+              disabled={!newRel.name || !newRel.type || !newRel.connectionQuality || !newRel.conflictFrequency || !newRel.feltSense || !newRel.roleYouPlay}
+              className="w-full px-3 py-2 bg-rose-600 text-white rounded font-semibold disabled:opacity-50"
+            >
+              Add Relationship
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-slate-700">{session.relationships.length} relationships added</p>
+            {session.relationships.map((rel, idx) => (
+              <div key={idx} className="bg-rose-50 border border-rose-200 rounded p-3">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <p className="font-semibold text-rose-900">{rel.name}</p>
+                    <p className="text-xs text-rose-700">{rel.type} • Quality: {rel.connectionQuality}/10 • Conflict: {rel.conflictFrequency}</p>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveRelationship(idx)}
+                    className="text-rose-600 hover:text-rose-800 text-sm"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <p className="text-xs text-rose-800"><strong>Role:</strong> {rel.roleYouPlay}</p>
+                <p className="text-xs text-rose-800"><strong>Felt:</strong> {rel.feltSense}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Step 2: Loading → Analysis */}
+      {session.currentStep === 2 && (
+        <div className="text-center py-8">
+          <p className="text-slate-700 mb-4">Analyzing your relational field...</p>
+          <div className="animate-spin h-8 w-8 border-4 border-rose-300 border-t-rose-600 rounded-full mx-auto"></div>
+        </div>
+      )}
+
+      {/* Step 3: Field Portrait */}
+      {session.currentStep === 3 && session.analysis && (
+        <div className="space-y-4">
+          <div className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-lg p-4">
+            <h4 className="font-semibold text-rose-900 mb-2">Dominant Relational Role</h4>
+            <p className="text-rose-800">{session.analysis.dominantRole}</p>
+          </div>
+
+          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-lg p-4">
+            <h4 className="font-semibold text-amber-900 mb-2">Attachment Pattern</h4>
+            <p className="text-amber-800 capitalize">{session.analysis.attachmentPattern}</p>
+          </div>
+
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+            <h4 className="font-semibold text-purple-900 mb-2">Shadow Hypothesis</h4>
+            <p className="text-purple-800">{session.analysis.shadowHypothesis}</p>
+          </div>
+
+          <div className="bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-200 rounded-lg p-4">
+            <h4 className="font-semibold text-teal-900 mb-2">Developmental Edge</h4>
+            <p className="text-teal-800">{session.analysis.developmentalEdge}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 4: Projections & Practices */}
+      {session.currentStep === 4 && session.analysis && (
+        <div className="space-y-4">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <h4 className="font-semibold text-slate-900 mb-3">Projection Targets</h4>
+            <div className="space-y-2">
+              {session.analysis.projectionTargets.map((target, idx) => (
+                <div key={idx} className="bg-white border border-slate-200 rounded p-2 text-sm text-slate-700">
+                  <p className="font-semibold">{target}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <h4 className="font-semibold text-slate-900 mb-3">Targeted Practices</h4>
+            <div className="space-y-2">
+              {session.analysis.practicePerStrain.map((item, idx) => (
+                <div key={idx} className="bg-white border border-slate-200 rounded p-2">
+                  <p className="text-xs font-semibold text-slate-700">{item.relationship}</p>
+                  <p className="text-sm text-slate-800">{item.practice}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+            <p className="text-sm text-rose-800">
+              <strong>Next step:</strong> {session.analysis.recommendedWizard === 'ifs' ? '3-2-1 Process or IFS Session' :
+              session.analysis.recommendedWizard === '321' ? '3-2-1 Reflection' :
+              session.analysis.recommendedWizard === 'golden-shadow' ? 'Golden Shadow Reclamation' :
+              'Attachment Practice'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 5: Complete */}
+      {session.currentStep === 5 && (
+        <div className="text-center py-8 space-y-4">
+          <div className="text-4xl">✨</div>
+          <p className="text-lg font-serif font-bold text-rose-900">Relational field mapped</p>
+          <p className="text-slate-700">Your relational web has been analyzed. Use the targeted practices to work with the projections and edge your relationships are revealing.</p>
+          <button
+            onClick={handleComplete}
+            className="mt-6 px-6 py-2 bg-rose-600 text-white rounded-lg font-semibold hover:bg-rose-700"
+          >
+            Save & Complete
+          </button>
+        </div>
+      )}
+    </WizardFrame>
+  );
+});
+
+RelationalFieldMapper.displayName = 'RelationalFieldMapper';
+export default RelationalFieldMapper;
