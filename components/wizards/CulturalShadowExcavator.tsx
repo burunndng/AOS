@@ -98,19 +98,24 @@ const CulturalShadowExcavator = memo(({
   if (!isOpen) return null;
 
   const buildPrompt = (): string => {
+    const lineageItems = session.lineageNotes.split('|||').filter(item => item.trim());
+    const inheritedBeliefItems = session.inheritedBeliefsNotes.split('|||').filter(item => item.trim());
+    const collectiveShadowItems = session.collectiveShadowNotes.split('|||').filter(item => item.trim());
+    const personalAwareness = parseInt(session.personalShadowNotes) || 5;
+
     return `You are a depth psychologist and cultural analyst specializing in collective shadow work.
 
-Cultural Lineage Notes:
-${session.lineageNotes}
+Cultural Lineage (${lineageItems.length} selected):
+${lineageItems.length > 0 ? lineageItems.map(item => `- ${item}`).join('\n') : 'No lineage selections made'}
 
-Inherited Beliefs:
-${session.inheritedBeliefsNotes}
+Inherited Beliefs (${inheritedBeliefItems.length} selected):
+${inheritedBeliefItems.length > 0 ? inheritedBeliefItems.map(item => `- ${item}`).join('\n') : 'No belief selections made'}
 
-Collective Shadow Reflections:
-${session.collectiveShadowNotes}
+Collective Shadow Reflections (${collectiveShadowItems.length} selected):
+${collectiveShadowItems.length > 0 ? collectiveShadowItems.map(item => `- ${item}`).join('\n') : 'No shadow pattern selections made'}
 
 Personal-Cultural Shadow Intersection:
-${session.personalShadowNotes}
+Awareness level: ${personalAwareness}/10 - ${personalAwareness <= 3 ? "Little awareness - patterns feel invisible" : personalAwareness <= 6 ? "Moderate awareness - some patterns visible" : "High awareness - clear pattern recognition"}
 
 Analyze this user's relationship to their cultural conditioning:
 1. What are the dominant narratives their culture tells about success, worth, relationships, emotions, the body?
