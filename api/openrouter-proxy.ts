@@ -137,6 +137,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       messages: parsed.messages,
       ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
       ...(parsed.max_tokens && { max_tokens: parsed.max_tokens }),
+      ...(parsed.stream !== undefined && { stream: parsed.stream }),
+      ...(parsed.preset && { preset: parsed.preset }),
+      ...(parsed.reasoning && { reasoning: parsed.reasoning }),
       ...(parsed.response_format && { response_format: parsed.response_format }),
       ...(parsed.provider && { provider: parsed.provider }),
     };
