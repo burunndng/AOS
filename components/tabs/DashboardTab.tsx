@@ -1,8 +1,8 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Box, FileText, Compass } from 'lucide-react';
+import { Box, FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
-import { FlowerOfLifeIcon, CompassRoseIcon } from '../shared/SacredNavIcons';
+import { FlowerOfLifeIcon, CompassRoseIcon, OctagramStarIcon } from '../shared/SacredNavIcons';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
 
 // Lazy load heavy components
@@ -94,7 +94,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
           {/* Icon */}
           <div className="relative">
-            <Compass size={160} className={`text-accent mx-auto opacity-90 transition-all duration-700 ${isPlaying ? 'drop-shadow-[0_0_30px_rgba(20,184,166,0.5)]' : 'drop-shadow-[0_0_20px_rgba(20,184,166,0.3)]'}`} />
+            <OctagramStarIcon size={160} className={`text-accent mx-auto opacity-90 transition-all duration-700 ${isPlaying ? 'drop-shadow-[0_0_30px_rgba(20,184,166,0.5)]' : 'drop-shadow-[0_0_20px_rgba(20,184,166,0.3)]'}`} />
           </div>
         </div>
 

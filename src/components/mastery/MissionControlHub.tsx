@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { typography } from '../../../theme';
 import { ModulePod, ModuleMastery } from './ModulePod';
+import { ChevronRight, Flame, Target, PlayCircle } from 'lucide-react';
 import {
-  BookOpen,
-  Brain,
-  Heart,
-  Eye,
-  Layers,
-  Compass,
-  ChevronRight,
-  Flame,
-  Target,
-  History as HistoryIcon,
-  Trophy as TrophyIcon,
-  ScrollText,
-  PlayCircle
-} from 'lucide-react';
+  CompassRoseIcon,
+  HexagramIcon,
+  LotusIcon,
+  YinYangIcon,
+  MandalaIcon,
+  EndlessKnotIcon,
+  ScrollIcon,
+  OctagramIcon,
+  GrowthSpiralIcon,
+} from '../../../components/shared/SacredNavIcons';
 import { ILPGraphCategory, DifficultyLevel, QuizResult, QuizQuestion } from '../../../types';
 import { QUIZ_RESULTS_STORAGE_KEY, getQuizQuestions, getWeakSpotQuestions } from '../../../data/ilpGraphQuizzes';
 import { getUserGamificationProfile, UserGamificationState } from '../../../.claude/lib/quizGamification';
@@ -44,67 +41,67 @@ const moduleConfigs: Record<ILPGraphCategory, any> = {
   core: {
     name: 'Core Concepts',
     description: 'Foundations of Integral Life Practice',
-    icon: Compass,
+    icon: CompassRoseIcon,
     color: {
-      primary: '#8B7355',
-      light: '#A69076',
-      dark: '#6B5344',
-      glow: 'rgba(139, 115, 85, 0.2)',
+      primary: '#d6a756',
+      light: '#f59e0b',
+      dark: '#92400e',
+      glow: 'rgba(245, 158, 11, 0.2)',
     },
   },
   body: {
     name: 'Body Module',
     description: 'Gross, subtle, and causal embodiment',
-    icon: Heart,
+    icon: LotusIcon,
     color: {
-      primary: '#8B4513',
-      light: '#A0522D',
-      dark: '#6B3410',
-      glow: 'rgba(139, 69, 19, 0.2)',
+      primary: '#34d399',
+      light: '#6ee7b7',
+      dark: '#065f46',
+      glow: 'rgba(52, 211, 153, 0.2)',
     },
   },
   mind: {
     name: 'Mind Module',
     description: 'Cognitive development and perspective-taking',
-    icon: Brain,
+    icon: HexagramIcon,
     color: {
-      primary: '#2C5F5C',
-      light: '#3D7A76',
-      dark: '#1E4340',
-      glow: 'rgba(44, 95, 92, 0.2)',
+      primary: '#60a5fa',
+      light: '#93c5fd',
+      dark: '#1e3a8a',
+      glow: 'rgba(96, 165, 250, 0.2)',
     },
   },
   spirit: {
     name: 'Spirit Module',
     description: 'States, stages, and contemplative practice',
-    icon: Eye,
+    icon: MandalaIcon,
     color: {
-      primary: '#5D4E6D',
-      light: '#7A6B8A',
-      dark: '#453A52',
-      glow: 'rgba(93, 78, 109, 0.2)',
+      primary: '#2dd4bf',
+      light: '#5eead4',
+      dark: '#134e4a',
+      glow: 'rgba(45, 212, 191, 0.2)',
     },
   },
   shadow: {
     name: 'Shadow Module',
     description: 'Integration of disowned aspects',
-    icon: Layers,
+    icon: YinYangIcon,
     color: {
-      primary: '#4A4A4A',
-      light: '#666666',
-      dark: '#333333',
-      glow: 'rgba(74, 74, 74, 0.2)',
+      primary: '#c084fc',
+      light: '#d8b4fe',
+      dark: '#4c1d95',
+      glow: 'rgba(192, 132, 252, 0.2)',
     },
   },
   'integral-theory': {
     name: 'Integral Theory',
     description: 'AQAL framework and metatheory',
-    icon: BookOpen,
+    icon: EndlessKnotIcon,
     color: {
-      primary: '#204E4A',
-      light: '#2C5F5C',
-      dark: '#163532',
-      glow: 'rgba(32, 78, 74, 0.2)',
+      primary: '#a78bfa',
+      light: '#c4b5fd',
+      dark: '#3b0764',
+      glow: 'rgba(167, 139, 250, 0.2)',
     },
   },
 };
@@ -283,25 +280,25 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
           onClick={() => setActiveTab('hub')}
           className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'hub' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
         >
-          <Compass size={14} /> Mission Control
+          <CompassRoseIcon size={14} /> Practice
         </button>
         <button
           onClick={() => setActiveTab('history')}
           className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'history' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
         >
-          <HistoryIcon size={14} /> History
+          <ScrollIcon size={14} /> History
         </button>
         <button
           onClick={() => setActiveTab('arena')}
           className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'arena' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
         >
-          <TrophyIcon size={14} /> Arena
+          <OctagramIcon size={14} /> Mastery
         </button>
         <button
           onClick={() => setActiveTab('archives')}
           className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'archives' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
         >
-          <ScrollText size={14} /> Archives
+          <GrowthSpiralIcon size={14} /> Lore
         </button>
       </div>
 
@@ -365,8 +362,8 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               className="bg-stone-900/20 border border-stone-800/50 hover:bg-amber-900/20 hover:border-amber-900/50 transition-all rounded-xl p-4 flex flex-col items-center justify-center text-center group"
             >
               <PlayCircle className="text-stone-600 group-hover:text-amber-500 mb-2" size={24} />
-              <span className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest">Protocol: Weak Spot</span>
-              <span className="text-[9px] text-stone-700 mt-1 uppercase">Recommended for mastery</span>
+              <span className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest">Targeted Practice</span>
+              <span className="text-[9px] text-stone-700 mt-1 uppercase">Recommended for integration</span>
             </button>
           </div>
 
@@ -453,7 +450,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
                   disabled={availableQuestionCount === 0 || isLoading}
                   className="w-full py-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-30 disabled:grayscale transition-all text-black font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2"
                 >
-                  Start Mission <ChevronRight size={18} />
+                  Begin Practice <ChevronRight size={18} />
                 </button>
               </div>
             </div>
@@ -469,7 +466,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
       {/* Footer */}
       <div className="pt-10 border-t border-stone-800/30 flex justify-center">
         <p className="text-[10px] text-stone-600 uppercase tracking-[0.3em]">
-          Integrated Life Practice Mastery Interface
+          ILP Knowledge · Integral Life Practice
         </p>
       </div>
     </div>

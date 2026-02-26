@@ -1,5 +1,4 @@
 import React from 'react';
-import { LucideIcon } from 'lucide-react';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
 import { typography, getButtonClass } from '../../../theme';
 
@@ -16,7 +15,7 @@ interface ModulePodProps {
   id: string;
   name: string;
   description?: string;
-  icon: LucideIcon;
+  icon: React.FC<{ size?: number; className?: string; color?: string }>;
   mastery: ModuleMastery;
   color: {
     primary: string;
