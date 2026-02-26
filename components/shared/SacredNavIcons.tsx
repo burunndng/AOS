@@ -502,70 +502,69 @@ export const SacredLockIcon: React.FC<IconProps> = (props) => (
  * Concept: The Star of Navigation — dual squares forming cosmic crossroads
  * Symbolism: Two overlapping squares (matter + spirit), octagram (8-fold path),
  *            inner octagon (transition zone), nodes (vertices of consciousness)
- * Geometry: Two squares rotated 45° to each other, outer r=9, inner intersections r≈6.89
+ * Geometry: 100×100 internal space, outer r=40, inner r≈30.6 (0.766×outer)
+ *           Size-adaptive strokes: always ~0.9px visual at any render size
  */
-export const OctagramStarIcon: React.FC<IconProps> = (props) => {
-    // Outer star points: 8 vertices at r=9, alternating 0°/45° squares
-    // Diamond square (axis: top/right/bottom/left)
-    const diamond = [
-        [12, 3],    // top
-        [21, 12],   // right
-        [12, 21],   // bottom
-        [3, 12],    // left
-    ];
-    // Axis square (diagonal: corners)
-    const axis = [
-        [18.36, 5.64],  // top-right
-        [18.36, 18.36], // bottom-right
-        [5.64, 18.36],  // bottom-left
-        [5.64, 5.64],   // top-left
-    ];
-    // Inner octagon intersection points (r≈6.89)
-    const inner = [
-        [14.64, 5.64],
-        [18.36, 9.36],
-        [18.36, 14.64],
-        [14.64, 18.36],
-        [9.36, 18.36],
-        [5.64, 14.64],
-        [5.64, 9.36],
-        [9.36, 5.64],
-    ];
-    const NODE_R = 0.7;
+export const OctagramStarIcon: React.FC<IconProps> = ({ size = 24, className, style }) => {
+    const sz = typeof size === 'number' ? size : parseInt(size as string, 10) || 24;
+
+    // Internal 100×100 coordinate space, center at (50,50)
+    const R = 40;           // outer vertices radius
+    const R_IN = R * 0.766; // inner octagon intersections (≈30.64)
+    const CX = 50, CY = 50;
+
+    const pt = (deg: number, r: number): [number, number] => {
+        const rad = (deg - 90) * Math.PI / 180;
+        return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
+    };
+
+    const diamond = [0, 90, 180, 270].map(d => pt(d, R));
+    const axisQ   = [45, 135, 225, 315].map(d => pt(d, R));
+    const inner   = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => pt(d, R_IN));
+
+    const toPoints = (pts: [number, number][]) =>
+        pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+
+    // Size-adaptive: target ~0.9px visual stroke regardless of render size
+    // In 100×100 viewBox at sz pixels: 1 unit = sz/100 px
+    // so strokeWidth (in units) = targetPx × 100 / sz
+    const sw  = (0.9 * 100) / sz;   // primary stroke
+    const swD = (0.5 * 100) / sz;   // detail stroke
+    const nr  = (1.0 * 100) / sz;   // node radius
+    const nr2 = nr * 0.72;          // inner node radius
 
     return (
-        <SacredIconWrapper {...props} strokeWidth={1}>
+        <svg width={sz} height={sz} viewBox="0 0 100 100" fill="none"
+            xmlns="http://www.w3.org/2000/svg" className={className} style={style}>
+
             {/* Diamond square */}
-            <polygon
-                points={diamond.map(p => p.join(',')).join(' ')}
-                strokeWidth={0.9}
-                fill="none"
-            />
+            <polygon points={toPoints(diamond)} stroke="currentColor" strokeWidth={sw}
+                strokeLinejoin="miter" fill="none" />
+
             {/* Axis square */}
-            <polygon
-                points={axis.map(p => p.join(',')).join(' ')}
-                strokeWidth={0.9}
-                fill="none"
-            />
+            <polygon points={toPoints(axisQ)} stroke="currentColor" strokeWidth={sw}
+                strokeLinejoin="miter" fill="none" />
+
             {/* Inner octagon */}
-            <polygon
-                points={inner.map(p => p.join(',')).join(' ')}
-                strokeWidth={0.5}
-                opacity={0.6}
-                fill="none"
-            />
-            {/* Outer vertex nodes */}
-            {[...diamond, ...axis].map(([x, y], i) => (
-                <circle key={`out-${i}`} cx={x} cy={y} r={NODE_R} fill="currentColor" stroke="none" />
+            <polygon points={toPoints(inner)} stroke="currentColor" strokeWidth={swD}
+                fill="none" opacity={0.55} />
+
+            {/* Outer vertex nodes — 8 points */}
+            {[...diamond, ...axisQ].map(([x, y], i) => (
+                <circle key={`o${i}`} cx={x} cy={y} r={nr} fill="currentColor" />
             ))}
+
             {/* Inner octagon nodes */}
             {inner.map(([x, y], i) => (
-                <circle key={`in-${i}`} cx={x} cy={y} r={NODE_R * 0.8} fill="currentColor" stroke="none" opacity={0.8} />
+                <circle key={`i${i}`} cx={x} cy={y} r={nr2} fill="currentColor" opacity={0.75} />
             ))}
+
             {/* Center cross */}
-            <line x1={10.5} y1={12} x2={13.5} y2={12} strokeWidth={0.8} />
-            <line x1={12} y1={10.5} x2={12} y2={13.5} strokeWidth={0.8} />
-            <circle cx={12} cy={12} r={NODE_R * 0.9} fill="currentColor" stroke="none" />
-        </SacredIconWrapper>
+            <line x1={CX - 5} y1={CY} x2={CX + 5} y2={CY}
+                stroke="currentColor" strokeWidth={sw} />
+            <line x1={CX} y1={CY - 5} x2={CX} y2={CY + 5}
+                stroke="currentColor" strokeWidth={sw} />
+            <circle cx={CX} cy={CY} r={nr} fill="currentColor" />
+        </svg>
     );
 };
