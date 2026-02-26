@@ -5,15 +5,14 @@
  * while maintaining overall design coherence.
  */
 
-import { 
-  Compass, 
-  Layers, 
-  BookOpen, 
-  Network, 
-  Sprout, 
-  Map, 
-  Trophy,
-  type LucideIcon 
+import {
+  Compass,
+  Layers,
+  BookOpen,
+  Network,
+  Sprout,
+  Map,
+  type LucideIcon
 } from 'lucide-react';
 
 /**
@@ -126,14 +125,14 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   },
   
   'quiz': {
-    label: 'ILP Mastery',
-    icon: Trophy,
-    accent: 'amber-400',
-    headerBg: 'from-amber-950/30 via-slate-950 to-slate-950',
-    pageBg: 'bg-gradient-to-br from-slate-950 via-amber-950/10 to-slate-950',
-    surfaceBg: 'bg-slate-900/40 border-amber-800/25',
+    label: 'ILP Knowledge',
+    icon: Compass,
+    accent: 'stone-300',
+    headerBg: 'from-stone-950/80 via-stone-950 to-stone-950',
+    pageBg: 'bg-stone-950',
+    surfaceBg: 'bg-stone-900/40 border-stone-800/25',
     preset: 'reading',
-    texture: 'radial-gradient(ellipse 50% 50% at 70% 30%, rgba(251, 191, 36, 0.03) 0%, transparent 50%)',
+    texture: 'radial-gradient(ellipse 50% 50% at 70% 30%, rgba(167, 139, 250, 0.03) 0%, transparent 50%)',
   },
 };
 
