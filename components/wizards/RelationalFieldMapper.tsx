@@ -52,6 +52,9 @@ const RelationalFieldMapper = memo(({
 
   if (!isOpen) return null;
 
+  const FELT_SENSE_OPTIONS = ['Calm', 'Energized', 'Anxious', 'Safe', 'Challenged', 'Supported', 'Isolated', 'Thriving'];
+  const ROLE_OPTIONS = ['Caretaker', 'Mediator', 'Challenger', 'Dependent', 'Protector', 'Listener', 'Initiator', 'Peacekeeper'];
+
   const handleAddRelationship = () => {
     if (newRel.name && newRel.type && newRel.connectionQuality && newRel.conflictFrequency && newRel.feltSense && newRel.roleYouPlay) {
       setSession(s => ({
@@ -159,7 +162,7 @@ Output ONLY valid JSON matching this structure:
       isLoading={isLoading}
     >
       {error && (
-        <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded text-rose-800 text-sm">
+        <div className="mb-4 p-3 bg-purple-50 border border-purple-200 rounded text-purple-800 text-sm">
           {error}
         </div>
       )}
@@ -167,18 +170,18 @@ Output ONLY valid JSON matching this structure:
       {/* Step 0: Intro */}
       {session.currentStep === 0 && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-lg p-6">
-            <h3 className="text-lg font-serif font-bold text-rose-900 mb-3">We Quadrant: Relational Field Work</h3>
-            <p className="text-rose-800 mb-3">Your relationships form a living system. This system mirrors your inner world and shapes your growth.</p>
-            <p className="text-rose-800 mb-3"><strong>What you'll discover:</strong></p>
-            <ul className="text-rose-800 space-y-1 ml-4 list-disc mb-3">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-6">
+            <h3 className="text-lg font-serif font-bold text-purple-900 mb-3">We Quadrant: Relational Field Work</h3>
+            <p className="text-purple-800 mb-3">Your relationships form a living system. This system mirrors your inner world and shapes your growth.</p>
+            <p className="text-purple-800 mb-3"><strong>What you'll discover:</strong></p>
+            <ul className="text-purple-800 space-y-1 ml-4 list-disc mb-3">
               <li>Your dominant relational role (caretaker, mediator, challenger, etc.)</li>
               <li>Which people carry your disowned qualities (shadow projections)</li>
               <li>Your attachment pattern across relationships</li>
               <li>The relational developmental edge your field is calling you toward</li>
               <li>One targeted practice per strained relationship</li>
             </ul>
-            <p className="text-rose-700 text-sm italic">This work bridges interior (your shadow) and relational (we) quadrants.</p>
+            <p className="text-purple-700 text-sm italic">This work bridges interior (your shadow) and relational (we) quadrants.</p>
           </div>
         </div>
       )}
@@ -186,19 +189,19 @@ Output ONLY valid JSON matching this structure:
       {/* Step 1: Add relationships */}
       {session.currentStep === 1 && (
         <div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
-            <h4 className="font-semibold text-slate-800">Add Relationship</h4>
+          <div className="bg-stone-900/50 border border-purple-700/50 rounded-lg p-4 space-y-3">
+            <h4 className="font-semibold text-purple-300">Add Relationship</h4>
             <input
               type="text"
               placeholder="Name or relationship"
               value={newRel.name || ''}
               onChange={(e) => setNewRel(r => ({ ...r, name: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+              className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
             />
             <select
               value={newRel.type || ''}
               onChange={(e) => setNewRel(r => ({ ...r, type: e.target.value as any }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+              className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
             >
               <option value="">Select type...</option>
               <option value="family">Family</option>
@@ -208,20 +211,20 @@ Output ONLY valid JSON matching this structure:
               <option value="community">Community</option>
             </select>
             <div>
-              <label className="text-sm text-slate-700">Connection Quality: {newRel.connectionQuality || '5'}/10</label>
+              <label className="text-sm text-stone-300">Connection Quality: {newRel.connectionQuality || '5'}/10</label>
               <input
                 type="range"
                 min="1"
                 max="10"
                 value={newRel.connectionQuality || 5}
                 onChange={(e) => setNewRel(r => ({ ...r, connectionQuality: parseInt(e.target.value) }))}
-                className="w-full"
+                className="w-full accent-purple-600"
               />
             </div>
             <select
               value={newRel.conflictFrequency || ''}
               onChange={(e) => setNewRel(r => ({ ...r, conflictFrequency: e.target.value as any }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+              className="w-full px-3 py-2 border border-purple-700 rounded text-sm bg-stone-950 text-stone-300"
             >
               <option value="">Select conflict frequency...</option>
               <option value="rarely">Rarely</option>
@@ -229,47 +232,69 @@ Output ONLY valid JSON matching this structure:
               <option value="weekly">Weekly</option>
               <option value="daily">Daily</option>
             </select>
-            <textarea
-              placeholder="Felt sense: What do you feel around this person?"
-              value={newRel.feltSense || ''}
-              onChange={(e) => setNewRel(r => ({ ...r, feltSense: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
-              rows={2}
-            />
-            <textarea
-              placeholder="Role you play in this relationship"
-              value={newRel.roleYouPlay || ''}
-              onChange={(e) => setNewRel(r => ({ ...r, roleYouPlay: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
-              rows={2}
-            />
+            <div>
+              <label className="text-sm text-stone-300 block mb-2">Felt Sense Around This Person</label>
+              <div className="flex flex-wrap gap-2">
+                {FELT_SENSE_OPTIONS.map(option => (
+                  <button
+                    key={option}
+                    onClick={() => setNewRel(r => ({ ...r, feltSense: r.feltSense === option ? '' : option }))}
+                    className={`px-3 py-2 rounded-full text-xs font-medium transition min-h-[44px] ${
+                      newRel.feltSense === option
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-stone-700/40 text-stone-300 hover:bg-stone-600/50'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="text-sm text-stone-300 block mb-2">Role You Play in This Relationship</label>
+              <div className="flex flex-wrap gap-2">
+                {ROLE_OPTIONS.map(option => (
+                  <button
+                    key={option}
+                    onClick={() => setNewRel(r => ({ ...r, roleYouPlay: r.roleYouPlay === option ? '' : option }))}
+                    className={`px-3 py-2 rounded-full text-xs font-medium transition min-h-[44px] ${
+                      newRel.roleYouPlay === option
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-stone-700/40 text-stone-300 hover:bg-stone-600/50'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
             <button
               onClick={handleAddRelationship}
               disabled={!newRel.name || !newRel.type || !newRel.connectionQuality || !newRel.conflictFrequency || !newRel.feltSense || !newRel.roleYouPlay}
-              className="w-full px-3 py-2 bg-rose-600 text-white rounded font-semibold disabled:opacity-50"
+              className="w-full px-3 py-2 bg-purple-600 text-white rounded font-semibold disabled:opacity-50 min-h-[44px]"
             >
               Add Relationship
             </button>
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-slate-700">{session.relationships.length} relationships added</p>
+            <p className="text-sm font-semibold text-stone-300">{session.relationships.length} relationships added</p>
             {session.relationships.map((rel, idx) => (
-              <div key={idx} className="bg-rose-50 border border-rose-200 rounded p-3">
+              <div key={idx} className="bg-purple-900/30 border border-purple-700/50 rounded p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <p className="font-semibold text-rose-900">{rel.name}</p>
-                    <p className="text-xs text-rose-700">{rel.type} • Quality: {rel.connectionQuality}/10 • Conflict: {rel.conflictFrequency}</p>
+                    <p className="font-semibold text-purple-300">{rel.name}</p>
+                    <p className="text-xs text-purple-400">{rel.type} • Quality: {rel.connectionQuality}/10 • Conflict: {rel.conflictFrequency}</p>
                   </div>
                   <button
                     onClick={() => handleRemoveRelationship(idx)}
-                    className="text-rose-600 hover:text-rose-800 text-sm"
+                    className="text-purple-400 hover:text-purple-300 text-sm min-h-[44px]"
                   >
                     Remove
                   </button>
                 </div>
-                <p className="text-xs text-rose-800"><strong>Role:</strong> {rel.roleYouPlay}</p>
-                <p className="text-xs text-rose-800"><strong>Felt:</strong> {rel.feltSense}</p>
+                <p className="text-xs text-purple-300"><strong>Role:</strong> {rel.roleYouPlay}</p>
+                <p className="text-xs text-purple-300"><strong>Felt:</strong> {rel.feltSense}</p>
               </div>
             ))}
           </div>
@@ -279,17 +304,17 @@ Output ONLY valid JSON matching this structure:
       {/* Step 2: Loading → Analysis */}
       {session.currentStep === 2 && (
         <div className="text-center py-8">
-          <p className="text-slate-700 mb-4">Analyzing your relational field...</p>
-          <div className="animate-spin h-8 w-8 border-4 border-rose-300 border-t-rose-600 rounded-full mx-auto"></div>
+          <p className="text-stone-300 mb-4">Analyzing your relational field...</p>
+          <div className="animate-spin h-8 w-8 border-4 border-purple-400/40 border-t-purple-600 rounded-full mx-auto"></div>
         </div>
       )}
 
       {/* Step 3: Field Portrait */}
       {session.currentStep === 3 && session.analysis && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-lg p-4">
-            <h4 className="font-semibold text-rose-900 mb-2">Dominant Relational Role</h4>
-            <p className="text-rose-800">{session.analysis.dominantRole}</p>
+          <div className="bg-gradient-to-br from-purple-900/40 to-purple-900/20 border border-purple-700/50 rounded-lg p-4">
+            <h4 className="font-semibold text-purple-300 mb-2">Dominant Relational Role</h4>
+            <p className="text-purple-200">{session.analysis.dominantRole}</p>
           </div>
 
           <div className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-lg p-4">
@@ -335,8 +360,8 @@ Output ONLY valid JSON matching this structure:
             </div>
           </div>
 
-          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
-            <p className="text-sm text-rose-800">
+          <div className="bg-purple-900/30 border border-purple-700/50 rounded-lg p-4">
+            <p className="text-sm text-purple-200">
               <strong>Next step:</strong> {session.analysis.recommendedWizard === 'ifs' ? '3-2-1 Process or IFS Session' :
               session.analysis.recommendedWizard === '321' ? '3-2-1 Reflection' :
               session.analysis.recommendedWizard === 'golden-shadow' ? 'Golden Shadow Reclamation' :
@@ -350,11 +375,11 @@ Output ONLY valid JSON matching this structure:
       {session.currentStep === 5 && (
         <div className="text-center py-8 space-y-4">
           <div className="text-4xl">✨</div>
-          <p className="text-lg font-serif font-bold text-rose-900">Relational field mapped</p>
-          <p className="text-slate-700">Your relational web has been analyzed. Use the targeted practices to work with the projections and edge your relationships are revealing.</p>
+          <p className="text-lg font-serif font-bold text-purple-300">Relational field mapped</p>
+          <p className="text-stone-300">Your relational web has been analyzed. Use the targeted practices to work with the projections and edge your relationships are revealing.</p>
           <button
             onClick={handleComplete}
-            className="mt-6 px-6 py-2 bg-rose-600 text-white rounded-lg font-semibold hover:bg-rose-700"
+            className="mt-6 px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 min-h-[44px]"
           >
             Save & Complete
           </button>
