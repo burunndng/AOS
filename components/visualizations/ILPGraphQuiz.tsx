@@ -34,12 +34,12 @@ interface QuizStats {
 }
 
 const moduleColorHex: Record<ILPGraphCategory, string> = {
-  core: '#8B7355',
-  body: '#8B4513',
-  mind: '#2C5F5C',
-  spirit: '#5D4E6D',
-  shadow: '#4A4A4A',
-  'integral-theory': '#2C5F5C',
+  core: '#d6a756',
+  body: '#34d399',
+  mind: '#60a5fa',
+  spirit: '#2dd4bf',
+  shadow: '#c084fc',
+  'integral-theory': '#a78bfa',
 };
 
 const categoryLabel: Record<ILPGraphCategory, string> = {
@@ -377,15 +377,15 @@ export const ILPGraphQuiz: React.FC = () => {
       subtitle="Deepen your integral understanding through contemplative inquiry"
     >
       <div className="w-full">
-        <h1 className="text-3xl md:text-4xl font-serif font-medium mb-2 text-stone-100">
-          ILP Mastery Path
+        <h1 className="text-3xl md:text-4xl font-serif font-light mb-2 text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400">
+          ILP Knowledge
         </h1>
         <p className="text-stone-500 mb-8">Explore and integrate the dimensions of Integral Life Practice</p>
 
         {isQuizDataLoading && step === 'menu' ? (
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500 mx-auto mb-4"></div>
               <p className="text-stone-400">Loading quiz data...</p>
             </div>
           </div>
