@@ -435,14 +435,16 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
           className="w-full bg-stone-950/50 text-stone-200 placeholder-stone-600 text-sm px-4 py-3.5 rounded-xl border border-stone-800 focus:border-stone-500 focus:ring-0 transition-all pr-12 font-mono"
           disabled={disabled}
         />
-        <button 
+        <motion.button
           type="submit"
-          disabled={disabled || !localMessage.trim()} 
+          disabled={disabled || !localMessage.trim()}
           className="absolute right-2 p-2 bg-stone-800 hover:bg-stone-700 text-amber-500 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-stone-700 shadow-lg"
           aria-label="Send"
+          whileTap={{ scale: 0.88 }}
+          transition={{ duration: 0.1 }}
         >
           {isLoading ? <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" /> : <Send size={16} />}
-        </button>
+        </motion.button>
       </div>
     </form>
   );
@@ -877,13 +879,21 @@ export default function AnimatedMerkabaCoach({
     }
   }, [animationState]);
 
-  if (!isOpen) {
-    const sugColor = getModuleColor(currentSuggestion?.module);
+  const sugColor = getModuleColor(currentSuggestion?.module);
 
-    return (
-      <div className="fixed right-4 sm:right-8 z-[70]" style={{
-        bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
-      }}>
+  return (
+    <>
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            key="button-view"
+            className="fixed right-4 sm:right-8 z-[70]"
+            style={{ bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))' }}
+            initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? {} : { opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+          >
         <AnimatePresence>
           {/* Initial Greeting Bubble or Proactive Suggestion */}
           {(showSuggestionBadge && currentSuggestion) ? (
@@ -955,12 +965,22 @@ export default function AnimatedMerkabaCoach({
             transition={{ duration: 0.3 }}
           />
         </motion.button>
-      </div>
-    );
-  }
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-  return (
-    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85dvh] sm:h-[700px] max-h-[85dvh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} animate-fade-in-up overflow-hidden`} role="dialog" aria-labelledby="coach-dialog-title">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="chat-panel"
+            className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85dvh] sm:h-[700px] max-h-[85dvh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} overflow-hidden`}
+            role="dialog"
+            aria-labelledby="coach-dialog-title"
+            initial={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
+            transition={{ duration: 0.32, ease: [0.25, 1, 0.5, 1] }}
+          >
       <h2 id="coach-dialog-title" className="sr-only">AI Practice Coach</h2>
       <div className="sticky top-0 z-10 bg-neutral-900/50 p-4 flex items-center justify-between border-b border-stone-800/60 backdrop-blur-md">
 
@@ -1012,13 +1032,17 @@ export default function AnimatedMerkabaCoach({
                             { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
                             { icon: ResonanceFieldIcon, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
                           ].map((item, i) => (
-                                                            <button
+                                                            <motion.button
                                                               key={i}
                                                               onClick={() => handleSendMessage(item.cmd)}
                                                               className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-950/90 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-900 transition-all group text-left shadow-lg"
+                                                              initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
+                                                              animate={{ opacity: 1, y: 0 }}
+                                                              transition={{ delay: 0.15 + i * 0.08, duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+                                                              whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
                                                             >                              <item.icon size={16} className="text-stone-300 group-hover:text-amber-500/80 transition-colors shrink-0" />
                               <span className="text-xs text-stone-400 group-hover:text-stone-200 font-serif italic tracking-wide">{item.label}</span>
-                            </button>
+                            </motion.button>
                           ))}
                         </div>
             <button onClick={() => setUseAlternatePrompt(!useAlternatePrompt)} className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4 font-bold">
@@ -1030,6 +1054,9 @@ export default function AnimatedMerkabaCoach({
       </div>
 
       <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} isLoading={isLoading} />
-    </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
