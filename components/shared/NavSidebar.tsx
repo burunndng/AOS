@@ -659,14 +659,16 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                 <button
                     onClick={() => setIsControlCenterOpen(v => !v)}
                     className="w-full flex items-center justify-between px-3 mb-1 group"
+                    aria-expanded={isControlCenterOpen}
+                    aria-controls="control-center-menu"
                 >
-                    <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
+                    <span className="font-mono text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
                         Control Center
-                    </h2>
+                    </span>
                     <span className={`text-neutral-600 text-xs transition-transform duration-200 ${isControlCenterOpen ? 'rotate-180' : ''}`}>▾</span>
                 </button>
                 {isControlCenterOpen && (
-                <div className="space-y-0.5 p-1 rounded-lg" style={{
+                <div id="control-center-menu" className="space-y-0.5 p-1 rounded-lg" style={{
                     background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                     border: '1px solid rgba(192,132,252,0.12)'
                 }}>
