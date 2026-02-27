@@ -1,10 +1,12 @@
 
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 // FIX: Add `Practice` to the type imports to resolve errors on lines 29 and 36.
 import { CustomPractice, ModuleKey, Practice } from '../../types.ts';
 import { modules } from '../../constants.ts';
 import { X, Save, Sparkles, AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import * as aiService from '../../services/aiService.ts';
 import { practices as corePractices } from '../../constants.ts';
 
@@ -17,6 +19,7 @@ interface CustomPracticeModalProps {
 type BuilderStep = 'MODULE' | 'GOAL' | 'RESEARCH' | 'STRUCTURE' | 'REFINE' | 'REVIEW';
 
 export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomPracticeModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   // Navigation
   const [step, setStep] = useState<BuilderStep>('MODULE');
   const [isLoading, setIsLoading] = useState(false);
@@ -351,8 +354,14 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
-      <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+      <motion.div
+        className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
+        initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
+        transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+      >
         <header className="p-3 sm:p-4 border-b border-slate-700"><div className="flex justify-between items-start mb-3 gap-2"><div className="min-w-0 flex-1"><h2 className="text-xl sm:text-2xl font-bold text-slate-50 break-words">Practice Builder</h2><p className="text-xs text-slate-400 mt-1">{getStepLabel()}</p></div><button onClick={onClose} className="text-slate-500 hover:text-slate-300 p-1.5 flex-shrink-0 rounded hover:bg-slate-700/50 transition"><X size={20}/></button></div><div className="w-full bg-slate-700 h-1 rounded-full overflow-hidden"><div className="bg-neutral-500 h-full transition-all" style={{ width: `${((currentStepIndex + 1) / 6) * 100}%` }}/></div></header>
         <main className="p-4 sm:p-6 flex-grow overflow-y-auto">{error && <p className="text-red-400 text-sm mb-4 bg-red-900/30 p-2 rounded-md">{error}</p>}{renderStep()}</main>
         <footer className="p-3 sm:p-4 border-t border-slate-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
@@ -362,7 +371,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
             {step !== 'MODULE' && <button onClick={handleNext} disabled={isLoading || (step === 'GOAL' && !goal.trim()) || (step === 'RESEARCH' && (!why.trim() || !evidence.trim())) || (step === 'STRUCTURE' && (!name.trim() || !description.trim() || howSteps.length === 0 || howSteps.some(s => !s.trim())))} className={`${step === 'REVIEW' ? 'bg-green-600 hover:bg-green-700' : 'btn-luminous'} disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 flex-1 sm:flex-none text-sm sm:text-base touch-target`}>{step === 'REVIEW' ? <><Save size={16}/> <span className="hidden sm:inline">Save Practice</span><span className="sm:hidden">Save</span></> : <><span className="hidden sm:inline">Next</span><span className="sm:hidden">→</span> <ArrowRight size={16}/></>}</button>}
           </div>
         </footer>
-      </div>
+      </motion.div>
     </div>
   );
 }
