@@ -5,6 +5,7 @@ import LightningPathIcon from '../visualizations/SacredGeometryIcons/LightningPa
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
 import { practices } from '../../constants.ts';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import {
@@ -33,7 +34,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
   rotationDuration: number
 }) => {
   // Respect user's motion preferences for accessibility
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = useReducedMotion();
 
   // Memoize spark durations to prevent random() from being called every render
   const sparkDurations = useMemo(() => {
@@ -168,11 +169,15 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
                   key={`ring-${i}`}
                   className="absolute border rounded-full"
                   style={{
+                    width: config.maxSize,
+                    height: config.maxSize,
                     borderColor: i % 2 === 0 ? primaryColor : secondaryColor,
                     borderWidth: config.borderWidth,
+                    marginLeft: -(config.maxSize / 2),
+                    marginTop: -(config.maxSize / 2),
                   }}
-                  initial={{ width: 0, height: 0, opacity: 0 }}
-                  animate={{ width: config.maxSize, height: config.maxSize, opacity: 0 }}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 0 }}
                   transition={{
                     duration: config.duration,
                     repeat: Infinity,
@@ -396,8 +401,9 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
       {animationState === 'thinking' && !prefersReducedMotion && (
         <motion.div
           className="absolute z-0 border border-amber-500/20 rounded-full"
-          initial={{ width: '40px', height: '40px', opacity: 0.5 }}
-          animate={{ width: '120px', height: '120px', opacity: 0 }}
+          style={{ width: '120px', height: '120px', marginLeft: '-60px', marginTop: '-60px' }}
+          initial={{ scale: 0.33, opacity: 0.5 }}
+          animate={{ scale: 1, opacity: 0 }}
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
         />
       )}
@@ -469,7 +475,7 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
 });
 
 const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], isLoading: boolean }) => {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = useReducedMotion();
 
   // Strip markdown formatting from coach messages to ensure plain text display
   const cleanText = (text: string, role: string): string => {
@@ -594,7 +600,7 @@ export default function AnimatedMerkabaCoach({
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Respect user's motion preferences for accessibility
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = useReducedMotion();
 
   // Detect mobile viewport changes
   useEffect(() => {
