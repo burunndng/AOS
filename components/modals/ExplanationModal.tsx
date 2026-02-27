@@ -12,7 +12,9 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { X, HelpCircle, AlertCircle, CheckCircle2, TrendingUp, Zap } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface ExplanationData {
   recommendation: string;
@@ -57,6 +59,7 @@ export default function ExplanationModal({
   isLoading = false,
   error = null,
 }: ExplanationModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [verificationStatus, setVerificationStatus] = useState<{
     isValid: boolean;
     issues?: string[];
@@ -140,8 +143,14 @@ export default function ExplanationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-w-2xl w-full max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <motion.div
+        className="bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-w-2xl w-full max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh] overflow-y-auto"
+        initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={prefersReducedMotion ? {} : { opacity: 0, scale: 0.95 }}
+        transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+      >
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-slate-900 to-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -338,7 +347,7 @@ export default function ExplanationModal({
             </button>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

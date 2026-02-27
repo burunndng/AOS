@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
@@ -25,6 +25,7 @@ const moduleCards = [
 export default function AppOnboarding() {
     const [isOpen, setIsOpen] = useState(false);
     const [step, setStep] = useState(0);
+    const nextButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         const hasOnboarded = StorageManager.getUntyped(ONBOARDING_KEY);
@@ -32,6 +33,13 @@ export default function AppOnboarding() {
             setIsOpen(true);
         }
     }, []);
+
+    // Auto-focus next button for keyboard accessibility
+    useEffect(() => {
+        if (isOpen && nextButtonRef.current) {
+            nextButtonRef.current.focus();
+        }
+    }, [isOpen, step]);
 
     if (!isOpen) return null;
 
@@ -44,6 +52,12 @@ export default function AppOnboarding() {
         if (step < slides.length - 1) {
             setStep(s => s + 1);
         } else {
+            handleComplete();
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Escape') {
             handleComplete();
         }
     };
@@ -116,7 +130,13 @@ export default function AppOnboarding() {
     if (!slide) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="onboarding-title"
+            onKeyDown={handleKeyDown}
+        >
             <AnimatePresence mode="wait">
                 <motion.div
                     key={step}
@@ -143,6 +163,7 @@ export default function AppOnboarding() {
                         </motion.div>
 
                         <motion.h1
+                            id="onboarding-title"
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.15, duration: 0.4 }}
@@ -185,6 +206,7 @@ export default function AppOnboarding() {
                         </div>
 
                         <button
+                            ref={nextButtonRef}
                             onClick={handleNext}
                             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${
                                 step === 0 ? 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400' :
