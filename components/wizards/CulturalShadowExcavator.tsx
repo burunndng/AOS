@@ -90,6 +90,7 @@ const CulturalShadowExcavator = memo(({
   const [session, setSession] = useState<CulturalShadowSession>(() => draft ?? newSession());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (draft) setSession(draft);
@@ -155,32 +156,40 @@ Output ONLY valid JSON (2 objects):
         shadowAnalysis: result,
         currentStep: 7
       }));
+      setIsLoading(false);
     } catch (e: any) {
       setError(e.message || 'Analysis failed. Please try again.');
-    } finally {
       setIsLoading(false);
     }
   };
 
   const handleComplete = async () => {
-    onSaveSession(session);
-    if (insightContext) {
-      markInsightAsAddressed(insightContext.id, 'Cultural Shadow Excavator', session.id);
+    setIsSaving(true);
+    setError(null);
+    try {
+      onSaveSession(session);
+      if (insightContext) {
+        markInsightAsAddressed(insightContext.id, 'Cultural Shadow Excavator', session.id);
+      }
+      await generateInsightFromSession({
+        wizardType: 'Cultural Shadow Excavator',
+        sessionId: session.id,
+        sessionName: 'Cultural Shadow Excavator',
+        sessionReport: JSON.stringify({
+          shadowAnalysis: session.shadowAnalysis,
+        }),
+        sessionSummary: session.shadowAnalysis?.personalAlignment ?? 'Cultural shadow excavated',
+        userId,
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+        ),
+      });
+      onClose();
+    } catch (e: any) {
+      setError(e.message || 'Failed to save. Please try again.');
+    } finally {
+      setIsSaving(false);
     }
-    await generateInsightFromSession({
-      wizardType: 'Cultural Shadow Excavator',
-      sessionId: session.id,
-      sessionName: 'Cultural Shadow Excavator',
-      sessionReport: JSON.stringify({
-        shadowAnalysis: session.shadowAnalysis,
-      }),
-      sessionSummary: session.shadowAnalysis?.personalAlignment ?? 'Cultural shadow excavated',
-      userId,
-      availablePractices: Object.values(practices).flatMap(category =>
-        Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
-      ),
-    });
-    onClose();
   };
 
   return (
@@ -475,9 +484,10 @@ Output ONLY valid JSON (2 objects):
           <p className="text-stone-300">You've named the conditioning you inherited. Seeing it clearly is the first step to transcending it. The next work is integrating these shadow materials into a more whole, liberated self.</p>
           <button
             onClick={handleComplete}
-            className="mt-6 px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 min-h-[44px]"
+            disabled={isSaving}
+            className={`mt-6 px-6 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            Save & Complete
+            {isSaving ? 'Saving...' : 'Save & Complete'}
           </button>
         </div>
       )}
