@@ -57,7 +57,13 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "key": "!^index\\.html$"
+        }
+      ]
     }
   ]
 }
