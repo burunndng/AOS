@@ -248,21 +248,64 @@ export default function AdaptiveCycleWizard({
         );
 
       case 'LANDSCAPE':
+        const QUADRANT_STYLES: Record<string, { border: string; bg: string; icon: React.ReactNode; dot: string }> = {
+          r: {
+            border: 'border-emerald-700/50',
+            bg: 'bg-emerald-900/15',
+            icon: <TrendingUp size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" />,
+            dot: 'bg-emerald-500',
+          },
+          K: {
+            border: 'border-blue-700/50',
+            bg: 'bg-blue-900/15',
+            icon: <Shield size={16} className="text-blue-400 flex-shrink-0 mt-0.5" />,
+            dot: 'bg-blue-500',
+          },
+          Ω: {
+            border: 'border-amber-700/50',
+            bg: 'bg-amber-900/15',
+            icon: <Zap size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />,
+            dot: 'bg-amber-500',
+          },
+          α: {
+            border: 'border-purple-700/50',
+            bg: 'bg-purple-900/15',
+            icon: <RefreshCw size={16} className="text-purple-400 flex-shrink-0 mt-0.5" />,
+            dot: 'bg-purple-500',
+          },
+        };
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">Adaptive Cycle Landscape</h3>
-            <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-6 min-h-96">
-              {cycleMap ? (
-                <div className="text-slate-300">
-                  <p className="text-sm mb-4">Your {systemToAnalyze} system analyzed:</p>
-                  <pre className="text-xs overflow-auto max-h-80 text-slate-400">
-                    {JSON.stringify(cycleMap, null, 2)}
-                  </pre>
-                </div>
-              ) : (
-                <p className="text-slate-400">Loading landscape analysis...</p>
-              )}
+            <div>
+              <h3 className="text-lg font-semibold text-slate-100">Adaptive Cycle Landscape</h3>
+              <p className="text-xs text-slate-400 mt-1">System analyzed: <span className="text-slate-300 italic">{systemToAnalyze}</span></p>
             </div>
+            {cycleMap ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(['r', 'K', 'Ω', 'α'] as const).map((phase) => {
+                  const quadrant = cycleMap[phase];
+                  const style = QUADRANT_STYLES[phase];
+                  return (
+                    <div key={phase} className={`rounded-lg border ${style.border} ${style.bg} p-4 space-y-2`}>
+                      <div className="flex items-center gap-2">
+                        {style.icon}
+                        <h4 className="text-sm font-semibold text-slate-100">{quadrant.title}</h4>
+                      </div>
+                      <ul className="space-y-1.5">
+                        {quadrant.points.map((point, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+                            <span className={`w-1.5 h-1.5 rounded-full ${style.dot} flex-shrink-0 mt-1.5`} />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-slate-400 text-sm">Loading landscape analysis...</p>
+            )}
           </div>
         );
 
