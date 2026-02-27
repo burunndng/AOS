@@ -26,6 +26,7 @@ export function useWizardState() {
   const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
   const [draftPsychedelicJourney, setDraftPsychedelicJourney] = useLocalStorage<Partial<coreTypes.PsychedelicJourneySession> | null>('draftPsychedelicJourney', null);
   const [draftCoherenceAudit, setDraftCoherenceAudit] = useLocalStorage<coreTypes.CoherenceAuditSession | null>('draftCoherenceAudit', null);
+  const [draftLifeArch, setDraftLifeArch] = useLocalStorage<coreTypes.LifeArchSession | null>('draftLifeArch', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -59,6 +60,7 @@ export function useWizardState() {
   const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
   const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession[]>('examiningCoreBeliefHistory', []);
   const [psychedelicJourneyHistory, setPsychedelicJourneyHistory] = useLocalStorage<coreTypes.PsychedelicJourneySession[]>('psychedelicJourneyHistory', []);
+  const [lifeArchHistory, setLifeArchHistory] = useLocalStorage<coreTypes.LifeArchSession[]>('lifeArchHistory', []);
 
 
   return {
@@ -71,7 +73,8 @@ export function useWizardState() {
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
       draftAdaptiveCycle: _draftAdaptiveCycle, setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
       draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief,
-      draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit
+      draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit,
+      draftLifeArch, setDraftLifeArch
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -80,7 +83,8 @@ export function useWizardState() {
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
       planProgressByDay, bioenergeneticsHistory, meditationWizardHistory, decisionWizardHistory,
-      examiningCoreBeliefHistory, psychedelicJourneyHistory, immunityToChangeHistory, contextAIHistory
+      examiningCoreBeliefHistory, psychedelicJourneyHistory, immunityToChangeHistory, contextAIHistory,
+      lifeArchHistory
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -90,10 +94,10 @@ export function useWizardState() {
       setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
       setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory,
       setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
-      setContextAIHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
+      setContextAIHistory, setLifeArchHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
       setDraftPM, setDraftKegan, setDraftRelational, setDraftAttachment, setDraftRoleAlignment,
       setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
-      setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit
+      setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftLifeArch
     }
   };
 }
