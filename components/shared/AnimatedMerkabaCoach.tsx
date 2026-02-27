@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo, useMemo } from 'react';
 import { Send, X, Trash2, Bot, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
 import ResonanceFieldIcon from '../visualizations/SacredGeometryIcons/ResonanceFieldIcon';
 import LightningPathIcon from '../visualizations/SacredGeometryIcons/LightningPathIcon';
@@ -34,6 +34,24 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
 }) => {
   // Respect user's motion preferences for accessibility
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Memoize spark durations to prevent random() from being called every render
+  const sparkDurations = useMemo(() => {
+    const sparkConfigs = {
+      idle: { count: 6, size: 1.5, maxRadius: 80, duration: [2.5, 3.5], opacity: 0.8 },
+      thinking: { count: 12, size: 2, maxRadius: 100, duration: [1.5, 2.5], opacity: 1.0 },
+      speaking: { count: 8, size: 1.8, maxRadius: 90, duration: [2, 3], opacity: 0.9 },
+      alert: { count: 16, size: 2.5, maxRadius: 120, duration: [1, 2], opacity: 1.1 },
+      celebration: { count: 20, size: 3, maxRadius: 110, duration: [0.8, 1.5], opacity: 1.2 },
+      concerned: { count: 4, size: 1.2, maxRadius: 60, duration: [3, 4], opacity: 0.6 },
+    };
+    const config = sparkConfigs[animationState as keyof typeof sparkConfigs] || sparkConfigs.idle;
+
+    // Generate random durations once per state change
+    return [...Array(config.count)].map(() =>
+      config.duration[0] + Math.random() * (config.duration[1] - config.duration[0])
+    );
+  }, [animationState]);
 
   // Vortex orbital motion (advanced choreography)
   const getVortexMotion = () => {
@@ -168,12 +186,12 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
             {/* Energy Sparks - State-Specific Particle System */}
             {(() => {
               const sparkConfigs = {
-                idle: { count: 6, size: 1.5, maxRadius: 80, duration: [2.5, 3.5], opacity: 0.8 },
-                thinking: { count: 12, size: 2, maxRadius: 100, duration: [1.5, 2.5], opacity: 1.0 },
-                speaking: { count: 8, size: 1.8, maxRadius: 90, duration: [2, 3], opacity: 0.9 },
-                alert: { count: 16, size: 2.5, maxRadius: 120, duration: [1, 2], opacity: 1.1 },
-                celebration: { count: 20, size: 3, maxRadius: 110, duration: [0.8, 1.5], opacity: 1.2 },
-                concerned: { count: 4, size: 1.2, maxRadius: 60, duration: [3, 4], opacity: 0.6 },
+                idle: { count: 6, size: 1.5, maxRadius: 80, opacity: 0.8 },
+                thinking: { count: 12, size: 2, maxRadius: 100, opacity: 1.0 },
+                speaking: { count: 8, size: 1.8, maxRadius: 90, opacity: 0.9 },
+                alert: { count: 16, size: 2.5, maxRadius: 120, opacity: 1.1 },
+                celebration: { count: 20, size: 3, maxRadius: 110, opacity: 1.2 },
+                concerned: { count: 4, size: 1.2, maxRadius: 60, opacity: 0.6 },
               };
               const config = sparkConfigs[animationState as keyof typeof sparkConfigs] || sparkConfigs.idle;
 
@@ -198,7 +216,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
                       scale: [0, 1.5, 0]
                     }}
                     transition={{
-                      duration: config.duration[0] + Math.random() * (config.duration[1] - config.duration[0]),
+                      duration: sparkDurations[i],
                       repeat: Infinity,
                       delay: i * 0.08,
                       ease: "easeOut"
@@ -975,11 +993,17 @@ export default function AnimatedMerkabaCoach({
             key="chat-panel"
             className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85dvh] sm:h-[700px] max-h-[85dvh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} overflow-hidden`}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="coach-dialog-title"
             initial={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
             transition={{ duration: 0.32, ease: [0.25, 1, 0.5, 1] }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setIsOpen(false);
+              }
+            }}
           >
       <h2 id="coach-dialog-title" className="sr-only">AI Practice Coach</h2>
       <div className="sticky top-0 z-10 bg-neutral-900/50 p-4 flex items-center justify-between border-b border-stone-800/60 backdrop-blur-md">
@@ -999,8 +1023,8 @@ export default function AnimatedMerkabaCoach({
           </div>
         </div>
         <div className="flex gap-1">
-          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5"><Trash2 size={16} /></button>
-          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5"><X size={16} /></button>
+          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5" aria-label="Clear conversation"><Trash2 size={16} /></button>
+          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5" aria-label="Close coach"><X size={16} /></button>
         </div>
       </div>
 

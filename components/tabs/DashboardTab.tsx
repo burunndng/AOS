@@ -81,11 +81,12 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </header>
 
         {/* Central icon with subtle glow */}
-        <div
-          className="animate-fade-in-up relative py-4 mb-4 cursor-pointer"
+        <button
+          type="button"
+          className="animate-fade-in-up relative py-4 mb-4 cursor-pointer bg-transparent border-0 p-0 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950 rounded-lg"
           style={{ animationDelay: '100ms' }}
           onClick={initAudio}
-          title={isPlaying ? "Pause Ambient Audio" : "Play Ambient Audio"}
+          aria-label={isPlaying ? "Pause ambient audio" : "Play ambient audio"}
         >
           {/* Subtle icon halo */}
           <div className="absolute inset-0 flex items-center justify-center -z-10">
@@ -96,7 +97,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           <div className="relative">
             <OctagramStarIcon size={160} className={`text-accent mx-auto opacity-90 transition-all duration-700 ${isPlaying ? 'drop-shadow-[0_0_30px_rgba(20,184,166,0.5)]' : 'drop-shadow-[0_0_20px_rgba(20,184,166,0.3)]'}`} />
           </div>
-        </div>
+        </button>
 
         {/* Action buttons - refined styling */}
         <div className="mt-8 flex flex-col sm:flex-row gap-4 animate-fade-in-up justify-center" style={{ animationDelay: '200ms' }}>
