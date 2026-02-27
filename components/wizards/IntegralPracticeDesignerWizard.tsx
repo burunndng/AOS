@@ -25,6 +25,7 @@ import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callGPTOssNitroJson } from '../../services/aiService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import { STORAGE_KEYS } from '../../.claude/lib/storageSchemas';
 import { ModuleBalance, PracticeDesign, WizardInsight } from '../../services/ai/wizardSchemas';
 import { moduleBalanceSchema, practiceDesignSchema, wizardInsightSchema } from '../../services/ai/wizardSchemas';
 import type { IntegratedInsight } from '../../types';
@@ -36,8 +37,8 @@ import { WorldEngineIcon } from '../visualizations/SacredGeometryIcons';
 // localStorage keys
 // ============================================================================
 const DRAFT_KEY = 'aura-draft-practice-designer';
-const HISTORY_KEY = 'aura-practiceDesignerHistory';
-const ACTIVE_PLAN_KEY = 'aura-currentPracticeDesign';
+const HISTORY_KEY = STORAGE_KEYS.PRACTICE_DESIGNER_HISTORY;
+const ACTIVE_PLAN_KEY = STORAGE_KEYS.PRACTICE_DESIGNER_ACTIVE_PLAN;
 const HISTORY_CAP = 75;
 
 // ============================================================================
@@ -97,7 +98,7 @@ function detectDesignMode(insightCount: number): DesignMode {
 // Helper: Load adherence review if plan <7 days old
 // ============================================================================
 function loadAdherenceReview(): AdherenceReview | null {
-  const activePlan = StorageManager.get<any>(ACTIVE_PLAN_KEY);
+  const activePlan = StorageManager.get(ACTIVE_PLAN_KEY);
   if (!activePlan || !activePlan.date) return null;
 
   const planDate = new Date(activePlan.date).getTime();
@@ -401,7 +402,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
       StorageManager.set(ACTIVE_PLAN_KEY, activePlan);
 
       // Save to history (capped)
-      const history = StorageManager.get<PracticeDesignerSession[]>(HISTORY_KEY) || [];
+      const history = StorageManager.get(HISTORY_KEY) || [];
       const updated = [draft, ...history].slice(0, HISTORY_CAP);
       StorageManager.set(HISTORY_KEY, updated);
 
