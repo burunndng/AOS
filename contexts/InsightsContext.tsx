@@ -92,9 +92,13 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
         // Fire-and-forget database persistence (doesn't block state update)
         (async () => {
           try {
-            if (Array.isArray(value) && value.length > prev.length) {
-              const newInsight = value[value.length - 1];
-              await insightDatabaseService.saveInsight(userId, newInsight);
+            // Detect single new insight: one more item than before, and the first item is new
+            const isSingleNewInsight =
+              newValue.length === prev.length + 1 &&
+              newValue[0]?.id &&
+              !prev.find(i => i.id === newValue[0].id);
+            if (isSingleNewInsight) {
+              await insightDatabaseService.saveInsight(userId, newValue[0]);
             } else {
               // Bulk save for other operations (delete, addressed status update, etc.)
               await insightDatabaseService.saveInsights(userId, newValue);
@@ -116,7 +120,14 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
   const markInsightAsAddressed = useCallback((insightId: string, toolType: string, sessionId: string) => {
     setIntegratedInsights(prev => prev.map(insight =>
       insight.id === insightId
-        ? { ...insight, isAddressed: true, addressedAt: new Date().toISOString(), addressedBy: { type: 'tool', id: sessionId, toolType } }
+        ? {
+            ...insight,
+            status: 'addressed' as const,
+            shadowWorkSessionsAddressed: [
+              ...(insight.shadowWorkSessionsAddressed ?? []),
+              { shadowToolType: toolType, shadowSessionId: sessionId, dateCompleted: new Date().toISOString() }
+            ]
+          }
         : insight
     ));
   }, [setIntegratedInsights]);
@@ -124,7 +135,14 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
   const markInsightAsAddressedByPractice = useCallback((insightId: string, practiceId: string, practiceName: string) => {
     setIntegratedInsights(prev => prev.map(insight =>
       insight.id === insightId
-        ? { ...insight, isAddressed: true, addressedAt: new Date().toISOString(), addressedBy: { type: 'practice', id: practiceId, name: practiceName } }
+        ? {
+            ...insight,
+            status: 'addressed' as const,
+            shadowWorkSessionsAddressed: [
+              ...(insight.shadowWorkSessionsAddressed ?? []),
+              { shadowToolType: practiceName, shadowSessionId: practiceId, dateCompleted: new Date().toISOString() }
+            ]
+          }
         : insight
     ));
   }, [setIntegratedInsights]);
