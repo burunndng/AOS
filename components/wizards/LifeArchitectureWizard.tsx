@@ -199,9 +199,9 @@ Output ONLY valid JSON:
         audit: result,
         currentStep: 6
       }));
+      setIsLoading(false);
     } catch (e: any) {
       setError(e.message || 'Audit failed. Please try again.');
-    } finally {
       setIsLoading(false);
     }
   };

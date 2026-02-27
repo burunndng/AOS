@@ -107,9 +107,9 @@ Output ONLY valid JSON matching this structure:
         analysis: result,
         currentStep: 3
       }));
+      setIsLoading(false);
     } catch (e: any) {
       setError(e.message || 'Analysis failed. Please try again.');
-    } finally {
       setIsLoading(false);
     }
   };

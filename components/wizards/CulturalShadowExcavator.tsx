@@ -155,9 +155,9 @@ Output ONLY valid JSON (2 objects):
         shadowAnalysis: result,
         currentStep: 7
       }));
+      setIsLoading(false);
     } catch (e: any) {
       setError(e.message || 'Analysis failed. Please try again.');
-    } finally {
       setIsLoading(false);
     }
   };
