@@ -120,6 +120,7 @@ const LifeArchitectureWizard = memo(({
   const [session, setSession] = useState<LifeArchSession>(() => draft ?? newSession());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // MCQ state
   const [environment, setEnvironment] = useState<EnvironmentAudit>({ focus: 3, creativity: 3, rest: 3, distractions: [] });
@@ -207,28 +208,36 @@ Output ONLY valid JSON:
   };
 
   const handleComplete = async () => {
-    onSaveSession(session);
-    if (insightContext) {
-      markInsightAsAddressed(insightContext.id, 'Life Architecture Wizard', session.id);
+    setIsSaving(true);
+    setError(null);
+    try {
+      onSaveSession(session);
+      if (insightContext) {
+        markInsightAsAddressed(insightContext.id, 'Life Architecture Wizard', session.id);
+      }
+      await generateInsightFromSession({
+        wizardType: 'Life Architecture Wizard',
+        sessionId: session.id,
+        sessionName: 'Life Architecture Wizard',
+        sessionReport: JSON.stringify({
+          audit: session.audit,
+          environment,
+          habits,
+          roles,
+          energy
+        }),
+        sessionSummary: session.audit?.redesignTargets?.join('; ') ?? 'Life architecture analyzed',
+        userId,
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+        ),
+      });
+      onClose();
+    } catch (e: any) {
+      setError(e.message || 'Failed to save. Please try again.');
+    } finally {
+      setIsSaving(false);
     }
-    await generateInsightFromSession({
-      wizardType: 'Life Architecture Wizard',
-      sessionId: session.id,
-      sessionName: 'Life Architecture Wizard',
-      sessionReport: JSON.stringify({
-        audit: session.audit,
-        environment,
-        habits,
-        roles,
-        energy
-      }),
-      sessionSummary: session.audit?.redesignTargets?.join('; ') ?? 'Life architecture analyzed',
-      userId,
-      availablePractices: Object.values(practices).flatMap(category =>
-        Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
-      ),
-    });
-    onClose();
   };
 
   return (
@@ -499,9 +508,10 @@ Output ONLY valid JSON:
           <p className="text-stone-300">You now see the structural conditions that support or sabotage your growth. Small, strategic changes to environment, habits, and energy allocation will unlock your practice.</p>
           <button
             onClick={handleComplete}
-            className="mt-6 px-6 py-3 min-h-[44px] bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-all"
+            disabled={isSaving}
+            className={`mt-6 px-6 py-3 min-h-[44px] bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            Save & Complete
+            {isSaving ? 'Saving...' : 'Save & Complete'}
           </button>
         </div>
       )}
