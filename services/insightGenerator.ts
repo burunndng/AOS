@@ -39,10 +39,12 @@ interface InsightGenerationInput {
     | 'Somatic Practice'
     | 'Jhana Guide'
     | 'Attachment Assessment'
+    | 'Attachment Practice'
     | 'Integral Body Plan'
     | 'Workout Program'
     | 'Shadow Journaling'
     | 'Immunity to Change'
+    | 'DBT Coach'
     | 'Context AI Root Cause'
     | 'Schema Detective'
     | 'Bioenergetics'
@@ -50,7 +52,18 @@ interface InsightGenerationInput {
     | 'Decision Wizard'
     | 'Psychedelic Journey'
     | 'States Training'
-    | 'Coherence Audit';
+    | 'Coherence Audit'
+    | 'Tree of Life Coaching'
+    | 'Advaita Master Coach'
+    | 'Golden Shadow'
+    | 'Contemplative Inquiry'
+    | 'Moral Reasoning'
+    | 'Interoception'
+    | 'Ultimate Concern'
+    | 'Practice Designer'
+    | 'Relational Field Mapper'
+    | 'Life Architecture Wizard'
+    | 'Cultural Shadow Excavator';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
@@ -153,7 +166,7 @@ export async function generateInsightFromSession(
         messages,
         undefined,
         {
-          model: 'openai/gpt-oss-120b:exacto',
+          model: 'x-ai/grok-4.1-fast',
           maxTokens: 3000,
           temperature: 0.3,
           reasoning: { enabled: true }
@@ -275,8 +288,10 @@ Session Name: ${sessionName}
 Session Report:
 ${sessionReport}
 
-Available Practices:
+Available Practices (use these EXACT names only):
 ${practiceList}
+
+IMPORTANT: When recommending practices, you MUST use the practice names EXACTLY as listed above. Do not invent, abbreviate, or rephrase practice names — only choose from the list provided.
 
 ${toneInstructions}`;
 
