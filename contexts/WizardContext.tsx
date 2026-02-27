@@ -179,6 +179,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     handleSavePsychedelicJourneySession: async () => {},
     handleSaveCoherenceAuditSession: async () => {},
     handleSaveLifeArchSession: async () => {},
+    handleSaveRelationalFieldSession: async () => {},
+    handleSaveCulturalShadowSession: async () => {},
   },
 } as any;
 
