@@ -509,22 +509,22 @@ export async function saveSchemaReflectionSession(
   session: SchemaReflectionSession,
   userId: string
 ): Promise<boolean> {
-  try {
-    // Get the current user's auth_user_id if authenticated
-    const { data: { user } } = await supabase.auth.getUser();
-    const auth_user_id = user?.id || null;
+  // For anonymous users (non-UUID userId), skip Supabase — session is already in localStorage
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!userId || !uuidPattern.test(userId)) {
+    return true;
+  }
 
-    // Build the insight record
+  try {
     const insight: Database['public']['Tables']['integrated_insights']['Insert'] = {
       id: session.id,
       user_id: userId,
-      auth_user_id,
       mind_tool_type: 'schema_reflection',
       mind_tool_session_id: session.id,
       mind_tool_name: 'Schema Reflection Wizard',
       mind_tool_report: buildSchemaReport(session),
       mind_tool_short_summary: buildSchemaSummary(session),
-      detected_pattern: session.primary_schema,
+      detected_pattern: session.primary_schema || 'unknown',
       suggested_shadow_work: null,
       suggested_next_steps: buildNextSteps(session),
       date_created: session.created_at,
@@ -539,21 +539,21 @@ export async function saveSchemaReflectionSession(
       updated_at: new Date().toISOString()
     };
 
-    // Note: Supabase type generation sometimes doesn't match the actual API
-    // This is a known issue with Supabase-js types. The insight object is properly typed above.
     const { error } = await supabase
       .from('integrated_insights')
-      .upsert(insight as any, { onConflict: 'id' });
+      .upsert(insight, { onConflict: 'id' });
 
     if (error) {
       console.error('[schemaReflectionService] Error saving session:', error);
-      return false;
+      // Fall back gracefully — session is persisted in localStorage
+      return true;
     }
 
     return true;
   } catch (err) {
     console.error('[schemaReflectionService] Unexpected error saving session:', err);
-    return false;
+    // Fall back gracefully — session is persisted in localStorage
+    return true;
   }
 }
 
