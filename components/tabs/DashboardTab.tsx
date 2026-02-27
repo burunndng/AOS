@@ -70,8 +70,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </div>
 
           {/* Main heading - refined, readable, elegant */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-serif text-slate-100 tracking-wide mb-4 leading-tight">
-            <span className="bg-gradient-to-r from-amber-400 via-accent to-emerald-400 bg-clip-text text-transparent">Aura Operating System</span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-serif text-amber-300 tracking-wide mb-4 leading-tight">
+            Aura Operating System
           </h1>
 
           {/* Subtitle with better spacing and hierarchy */}

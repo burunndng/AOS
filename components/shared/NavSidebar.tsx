@@ -266,7 +266,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
                             : 'height 200ms ease-in, opacity 200ms ease-in',
                     }}
                 />
-                <span className={`flex-1 font-mono text-xs font-semibold uppercase tracking-widest transition-colors duration-200 ${isExpanded ? 'text-slate-200' : 'text-neutral-500 group-hover/hdr:text-neutral-300'}`}>
+                <span className={`flex-1 font-sans text-xs font-semibold uppercase tracking-widest transition-colors duration-200 ${isExpanded ? 'text-slate-200' : 'text-neutral-500 group-hover/hdr:text-neutral-300'}`}>
                     {group.label}
                 </span>
                 <svg
@@ -490,7 +490,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 />
                             </div>
                             <div>
-                                <span className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent block">
+                                <span className="font-display text-2xl font-semibold tracking-tight text-purple-300 block">
                                     Aura OS
                                 </span>
                                 <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
@@ -533,7 +533,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                     {/* Mobile Control Center Section — pb-20 clears the fixed bottom nav bar */}
                     <div className="flex-shrink-0 pt-3 border-t border-purple-500/20 pb-20" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
-                        <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
+                        <h2 className="font-sans text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
                             Control Center
                         </h2>
                         <div className="space-y-0.5 p-1 rounded-lg" style={{
@@ -625,7 +625,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     />
                 </div>
                 <div>
-                    <span className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent block" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
+                    <span className="font-display text-3xl font-semibold tracking-tight text-purple-300 block" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
                         Aura OS
                     </span>
                     <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
@@ -662,7 +662,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     aria-expanded={isControlCenterOpen}
                     aria-controls="control-center-menu"
                 >
-                    <span className="font-mono text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
+                    <span className="font-sans text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
                         Control Center
                     </span>
                     <span className={`text-neutral-600 text-xs transition-transform duration-200 ${isControlCenterOpen ? 'rotate-180' : ''}`}>▾</span>
