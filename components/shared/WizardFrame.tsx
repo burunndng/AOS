@@ -155,7 +155,7 @@ export function WizardFrame({
                 onClick={onBack}
                 disabled={isLoading}
                 aria-label="Back"
-                className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-slate-600"
               >
                 <ArrowLeft className="w-3 sm:w-4 h-3 sm:h-4" />
                 <span className="hidden sm:inline">Back</span>
@@ -169,7 +169,7 @@ export function WizardFrame({
             onClick={onNext}
             disabled={isLoading}
             aria-label={nextButtonText}
-            className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${colorMap[accentColor]}`}
+            className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/30 ${colorMap[accentColor]}`}
           >
             {isLoading ? (
               <>
