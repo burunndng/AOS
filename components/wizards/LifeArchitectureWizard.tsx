@@ -193,7 +193,7 @@ Output ONLY valid JSON:
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson(buildPrompt(), architectureAuditSchema);
+      const result = await callGrokThenAIJson('LifeArchitectureWizard', buildPrompt(), architectureAuditSchema);
       setSession(s => ({
         ...s,
         audit: result,
