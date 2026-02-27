@@ -69,7 +69,7 @@ const ToolCard = ({ icon, title, description, onStart, color = "teal" }: { icon:
   return (
     <button
       onClick={onStart}
-      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-all duration-300 hover:bg-slate-800 hover:shadow-lg ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
+      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-all duration-300 hover:bg-slate-800 hover:shadow-lg hover:scale-105 cursor-pointer ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
     >
       <div className="flex items-start gap-4">
         <div className={`p-3 rounded-lg ${colors[color]} group-hover:scale-110 transition-transform duration-300`}>

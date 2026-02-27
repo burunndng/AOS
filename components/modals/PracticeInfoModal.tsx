@@ -1,7 +1,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Practice, ModuleKey } from '../../types.ts';
 import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen, Play, Wand2 } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import PracticeSession from '../shared/practice-interactive/PracticeSession.tsx';
 
 interface PracticeInfoModalProps {
@@ -36,6 +38,7 @@ export default function PracticeInfoModal({
   hasAttachmentAssessment,
   onLaunchWizard,
 }: PracticeInfoModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const contentRef = useRef<HTMLDivElement>(null);
   const [sessionActive, setSessionActive] = useState(false);
 
@@ -83,10 +86,14 @@ export default function PracticeInfoModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex justify-center items-center z-[100] p-4 animate-fade-in" onClick={onClose}>
-      <div
-        className="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-pop-in flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex justify-center items-center z-[100] p-4" onClick={onClose}>
+      <motion.div
+        className="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
+        initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={prefersReducedMotion ? {} : { opacity: 0, scale: 0.9 }}
+        transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
       >
         {/* Header Section */}
         <div className="relative p-6 sm:p-8 border-b border-slate-800 flex justify-between items-start">
@@ -258,7 +265,7 @@ export default function PracticeInfoModal({
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

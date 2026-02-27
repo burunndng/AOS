@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo, useMemo } from 'react';
 import { Send, X, Trash2, Bot, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
 import ResonanceFieldIcon from '../visualizations/SacredGeometryIcons/ResonanceFieldIcon';
 import LightningPathIcon from '../visualizations/SacredGeometryIcons/LightningPathIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoachMessage, ModuleKey, ModuleInfo, AllPractice, ActiveTab } from '../../types.ts';
 import { practices } from '../../constants.ts';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { coachAwarenessService, AwarenessContext } from '../../services/coachAwarenessService.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import {
@@ -33,7 +34,25 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
   rotationDuration: number
 }) => {
   // Respect user's motion preferences for accessibility
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = useReducedMotion();
+
+  // Memoize spark durations to prevent random() from being called every render
+  const sparkDurations = useMemo(() => {
+    const sparkConfigs = {
+      idle: { count: 6, size: 1.5, maxRadius: 80, duration: [2.5, 3.5], opacity: 0.8 },
+      thinking: { count: 12, size: 2, maxRadius: 100, duration: [1.5, 2.5], opacity: 1.0 },
+      speaking: { count: 8, size: 1.8, maxRadius: 90, duration: [2, 3], opacity: 0.9 },
+      alert: { count: 16, size: 2.5, maxRadius: 120, duration: [1, 2], opacity: 1.1 },
+      celebration: { count: 20, size: 3, maxRadius: 110, duration: [0.8, 1.5], opacity: 1.2 },
+      concerned: { count: 4, size: 1.2, maxRadius: 60, duration: [3, 4], opacity: 0.6 },
+    };
+    const config = sparkConfigs[animationState as keyof typeof sparkConfigs] || sparkConfigs.idle;
+
+    // Generate random durations once per state change
+    return [...Array(config.count)].map(() =>
+      config.duration[0] + Math.random() * (config.duration[1] - config.duration[0])
+    );
+  }, [animationState]);
 
   // Vortex orbital motion (advanced choreography)
   const getVortexMotion = () => {
@@ -150,11 +169,15 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
                   key={`ring-${i}`}
                   className="absolute border rounded-full"
                   style={{
+                    width: config.maxSize,
+                    height: config.maxSize,
                     borderColor: i % 2 === 0 ? primaryColor : secondaryColor,
                     borderWidth: config.borderWidth,
+                    marginLeft: -(config.maxSize / 2),
+                    marginTop: -(config.maxSize / 2),
                   }}
-                  initial={{ width: 0, height: 0, opacity: 0 }}
-                  animate={{ width: config.maxSize, height: config.maxSize, opacity: 0 }}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 0 }}
                   transition={{
                     duration: config.duration,
                     repeat: Infinity,
@@ -168,12 +191,12 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
             {/* Energy Sparks - State-Specific Particle System */}
             {(() => {
               const sparkConfigs = {
-                idle: { count: 6, size: 1.5, maxRadius: 80, duration: [2.5, 3.5], opacity: 0.8 },
-                thinking: { count: 12, size: 2, maxRadius: 100, duration: [1.5, 2.5], opacity: 1.0 },
-                speaking: { count: 8, size: 1.8, maxRadius: 90, duration: [2, 3], opacity: 0.9 },
-                alert: { count: 16, size: 2.5, maxRadius: 120, duration: [1, 2], opacity: 1.1 },
-                celebration: { count: 20, size: 3, maxRadius: 110, duration: [0.8, 1.5], opacity: 1.2 },
-                concerned: { count: 4, size: 1.2, maxRadius: 60, duration: [3, 4], opacity: 0.6 },
+                idle: { count: 6, size: 1.5, maxRadius: 80, opacity: 0.8 },
+                thinking: { count: 12, size: 2, maxRadius: 100, opacity: 1.0 },
+                speaking: { count: 8, size: 1.8, maxRadius: 90, opacity: 0.9 },
+                alert: { count: 16, size: 2.5, maxRadius: 120, opacity: 1.1 },
+                celebration: { count: 20, size: 3, maxRadius: 110, opacity: 1.2 },
+                concerned: { count: 4, size: 1.2, maxRadius: 60, opacity: 0.6 },
               };
               const config = sparkConfigs[animationState as keyof typeof sparkConfigs] || sparkConfigs.idle;
 
@@ -198,7 +221,7 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
                       scale: [0, 1.5, 0]
                     }}
                     transition={{
-                      duration: config.duration[0] + Math.random() * (config.duration[1] - config.duration[0]),
+                      duration: sparkDurations[i],
                       repeat: Infinity,
                       delay: i * 0.08,
                       ease: "easeOut"
@@ -378,8 +401,9 @@ const MerkabaAvatar = memo(({ animationState, primaryColor, secondaryColor, rota
       {animationState === 'thinking' && !prefersReducedMotion && (
         <motion.div
           className="absolute z-0 border border-amber-500/20 rounded-full"
-          initial={{ width: '40px', height: '40px', opacity: 0.5 }}
-          animate={{ width: '120px', height: '120px', opacity: 0 }}
+          style={{ width: '120px', height: '120px', marginLeft: '-60px', marginTop: '-60px' }}
+          initial={{ scale: 0.33, opacity: 0.5 }}
+          animate={{ scale: 1, opacity: 0 }}
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
         />
       )}
@@ -435,21 +459,23 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
           className="w-full bg-stone-950/50 text-stone-200 placeholder-stone-600 text-sm px-4 py-3.5 rounded-xl border border-stone-800 focus:border-stone-500 focus:ring-0 transition-all pr-12 font-mono"
           disabled={disabled}
         />
-        <button 
+        <motion.button
           type="submit"
-          disabled={disabled || !localMessage.trim()} 
+          disabled={disabled || !localMessage.trim()}
           className="absolute right-2 p-2 bg-stone-800 hover:bg-stone-700 text-amber-500 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-stone-700 shadow-lg"
           aria-label="Send"
+          whileTap={{ scale: 0.88 }}
+          transition={{ duration: 0.1 }}
         >
           {isLoading ? <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" /> : <Send size={16} />}
-        </button>
+        </motion.button>
       </div>
     </form>
   );
 });
 
 const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], isLoading: boolean }) => {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = useReducedMotion();
 
   // Strip markdown formatting from coach messages to ensure plain text display
   const cleanText = (text: string, role: string): string => {
@@ -483,7 +509,7 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
             `}>
               {cleanText(msg.text, msg.role)}
             </div>
-            {msg.role === 'coach' && <span className="text-[10px] text-stone-600 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
+            {msg.role === 'coach' && <span className="text-[10px] text-stone-400 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
           </div>
         </motion.div>
       ))}
@@ -569,21 +595,11 @@ export default function AnimatedMerkabaCoach({
   const [hasEverOpened, setHasEverOpened] = useState(() => {
     return StorageManager.getUntyped('aura-coach-opened') === 'true';
   });
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Respect user's motion preferences for accessibility
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Detect mobile viewport changes
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const prefersReducedMotion = useReducedMotion();
 
   // Auto-scroll chat
   useEffect(() => {
@@ -835,8 +851,8 @@ export default function AnimatedMerkabaCoach({
       primary = '#fb923c'; // Orange
       secondary = '#f97316';
     } else if (currentTab.includes('mind')) {
-      primary = '#22d3ee'; // Cyan
-      secondary = '#0ea5e9';
+      primary = '#fbbf24'; // Amber (matches module system)
+      secondary = '#14b8a6'; // Teal
     } else if (currentTab.includes('spirit')) {
       primary = '#facc15'; // Yellow
       secondary = '#14b8a6';
@@ -877,13 +893,21 @@ export default function AnimatedMerkabaCoach({
     }
   }, [animationState]);
 
-  if (!isOpen) {
-    const sugColor = getModuleColor(currentSuggestion?.module);
+  const sugColor = getModuleColor(currentSuggestion?.module);
 
-    return (
-      <div className="fixed right-4 sm:right-8 z-[70]" style={{
-        bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))'
-      }}>
+  return (
+    <>
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            key="button-view"
+            className="fixed right-4 sm:right-8 z-[70]"
+            style={{ bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 2rem))' }}
+            initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? {} : { opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+          >
         <AnimatePresence>
           {/* Initial Greeting Bubble or Proactive Suggestion */}
           {(showSuggestionBadge && currentSuggestion) ? (
@@ -931,10 +955,9 @@ export default function AnimatedMerkabaCoach({
 
         <motion.button
           onClick={handleOpen}
-          className="relative group outline-none"
+          className="relative group outline-none w-[100px] md:w-[120px] h-[100px] md:h-[120px]"
           whileHover={prefersReducedMotion ? {} : { scale: 1.05 }}
           whileTap={prefersReducedMotion ? {} : { scale: 0.95 }}
-          style={{ width: isMobile ? '100px' : '120px', height: isMobile ? '100px' : '120px' }}
           aria-label="Open AI Coach"
         >
           <motion.div 
@@ -955,12 +978,28 @@ export default function AnimatedMerkabaCoach({
             transition={{ duration: 0.3 }}
           />
         </motion.button>
-      </div>
-    );
-  }
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-  return (
-    <div className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85dvh] sm:h-[700px] max-h-[85dvh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} animate-fade-in-up overflow-hidden`} role="dialog" aria-labelledby="coach-dialog-title">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="chat-panel"
+            className={`fixed bottom-0 left-0 right-0 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[420px] sm:max-w-md w-full h-[85dvh] sm:h-[700px] max-h-[85dvh] sm:rounded-2xl rounded-t-2xl flex flex-col z-[60] bg-neutral-950/90 backdrop-blur-2xl border border-stone-800/60 ${effects.shadowLarge} overflow-hidden`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="coach-dialog-title"
+            initial={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? {} : { opacity: 0, y: 48 }}
+            transition={{ duration: 0.32, ease: [0.25, 1, 0.5, 1] }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setIsOpen(false);
+              }
+            }}
+          >
       <h2 id="coach-dialog-title" className="sr-only">AI Practice Coach</h2>
       <div className="sticky top-0 z-10 bg-neutral-900/50 p-4 flex items-center justify-between border-b border-stone-800/60 backdrop-blur-md">
 
@@ -979,8 +1018,8 @@ export default function AnimatedMerkabaCoach({
           </div>
         </div>
         <div className="flex gap-1">
-          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5"><Trash2 size={16} /></button>
-          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5"><X size={16} /></button>
+          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5" aria-label="Clear conversation"><Trash2 size={16} /></button>
+          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5" aria-label="Close coach"><X size={16} /></button>
         </div>
       </div>
 
@@ -1012,13 +1051,17 @@ export default function AnimatedMerkabaCoach({
                             { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
                             { icon: ResonanceFieldIcon, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
                           ].map((item, i) => (
-                                                            <button
+                                                            <motion.button
                                                               key={i}
                                                               onClick={() => handleSendMessage(item.cmd)}
                                                               className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-950/90 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-900 transition-all group text-left shadow-lg"
+                                                              initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
+                                                              animate={{ opacity: 1, y: 0 }}
+                                                              transition={{ delay: 0.15 + i * 0.08, duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+                                                              whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
                                                             >                              <item.icon size={16} className="text-stone-300 group-hover:text-amber-500/80 transition-colors shrink-0" />
                               <span className="text-xs text-stone-400 group-hover:text-stone-200 font-serif italic tracking-wide">{item.label}</span>
-                            </button>
+                            </motion.button>
                           ))}
                         </div>
             <button onClick={() => setUseAlternatePrompt(!useAlternatePrompt)} className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4 font-bold">
@@ -1030,6 +1073,9 @@ export default function AnimatedMerkabaCoach({
       </div>
 
       <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} isLoading={isLoading} />
-    </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

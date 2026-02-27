@@ -262,11 +262,11 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
                         backgroundColor: group.accentColor,
                         boxShadow: isExpanded ? `0 0 8px ${group.accentColor}` : 'none',
                         transition: isExpanded
-                            ? 'height 400ms cubic-bezier(0.34,1.56,0.64,1), opacity 300ms ease-out, box-shadow 300ms ease-out'
+                            ? 'height 400ms cubic-bezier(0.25,1,0.5,1), opacity 300ms ease-out, box-shadow 300ms ease-out'
                             : 'height 200ms ease-in, opacity 200ms ease-in',
                     }}
                 />
-                <span className={`flex-1 font-mono text-xs font-semibold uppercase tracking-widest transition-colors duration-200 ${isExpanded ? 'text-slate-200' : 'text-neutral-500 group-hover/hdr:text-neutral-300'}`}>
+                <span className={`flex-1 font-sans text-xs font-semibold uppercase tracking-widest transition-colors duration-200 ${isExpanded ? 'text-slate-200' : 'text-neutral-500 group-hover/hdr:text-neutral-300'}`}>
                     {group.label}
                 </span>
                 <svg
@@ -490,9 +490,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 />
                             </div>
                             <div>
-                                <h1 className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent">
+                                <span className="font-display text-2xl font-semibold tracking-tight text-purple-300 block">
                                     Aura OS
-                                </h1>
+                                </span>
                                 <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
                             </div>
                         </div>
@@ -533,7 +533,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                     {/* Mobile Control Center Section — pb-20 clears the fixed bottom nav bar */}
                     <div className="flex-shrink-0 pt-3 border-t border-purple-500/20 pb-20" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
-                        <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
+                        <h2 className="font-sans text-xs font-semibold text-neutral-500 uppercase mb-2 px-3 tracking-widest opacity-80">
                             Control Center
                         </h2>
                         <div className="space-y-0.5 p-1 rounded-lg" style={{
@@ -569,11 +569,11 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             <UserProfileMenu />
 
                             <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
-                                <button onClick={() => setIsTermsOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                                    <Scale size={12} /> Terms
+                                <button onClick={() => setIsTermsOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
+                                    <Scale size={14} /> Terms
                                 </button>
-                                <button onClick={() => setIsPrivacyOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                                    <Shield size={12} /> Privacy
+                                <button onClick={() => setIsPrivacyOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
+                                    <Shield size={14} /> Privacy
                                 </button>
                             </div>
                         </div>
@@ -625,9 +625,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     />
                 </div>
                 <div>
-                    <h1 className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
+                    <span className="font-display text-3xl font-semibold tracking-tight text-purple-300 block" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
                         Aura OS
-                    </h1>
+                    </span>
                     <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
                 </div>
             </div>
@@ -659,14 +659,16 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                 <button
                     onClick={() => setIsControlCenterOpen(v => !v)}
                     className="w-full flex items-center justify-between px-3 mb-1 group"
+                    aria-expanded={isControlCenterOpen}
+                    aria-controls="control-center-menu"
                 >
-                    <h2 className="font-mono text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
+                    <span className="font-sans text-xs font-semibold text-neutral-500 uppercase tracking-widest opacity-80 group-hover:opacity-100 transition-opacity">
                         Control Center
-                    </h2>
+                    </span>
                     <span className={`text-neutral-600 text-xs transition-transform duration-200 ${isControlCenterOpen ? 'rotate-180' : ''}`}>▾</span>
                 </button>
                 {isControlCenterOpen && (
-                <div className="space-y-0.5 p-1 rounded-lg" style={{
+                <div id="control-center-menu" className="space-y-0.5 p-1 rounded-lg" style={{
                     background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                     border: '1px solid rgba(192,132,252,0.12)'
                 }}>
