@@ -560,7 +560,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <LifeArchitectureWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
-                  onSaveSession={handlers.handleSaveSession}
+                  onSaveSession={handlers.handleSaveLifeArchSession}
                   draft={drafts.draftLifeArch}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
