@@ -509,7 +509,7 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
             `}>
               {cleanText(msg.text, msg.role)}
             </div>
-            {msg.role === 'coach' && <span className="text-[10px] text-stone-600 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
+            {msg.role === 'coach' && <span className="text-[10px] text-stone-400 mt-1 uppercase tracking-widest pl-4 font-bold">Construct</span>}
           </div>
         </motion.div>
       ))}
