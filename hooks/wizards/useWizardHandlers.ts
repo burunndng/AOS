@@ -27,7 +27,8 @@ export function useWizardHandlers(
     setContextAIHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
     setDraftPM, setDraftKegan, setDraftRelational, setDraftAttachment, setDraftRoleAlignment,
     setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
-    setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon
+    setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon,
+    setLifeArchHistory, setDraftLifeArch
   } = setters;
 
   // --- Session Handlers ---
@@ -1134,6 +1135,22 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
   }
 
 
+  const handleSaveLifeArchSession = useCallback(async (session: coreTypes.LifeArchSession) => {
+    setLifeArchHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftLifeArch(null);
+
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'Life Architecture Wizard',
+        content: session,
+        created_at: session.date
+      });
+    }
+    // Insight generation and navigation handled by the wizard component itself
+  }, [userId, setLifeArchHistory, setDraftLifeArch]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment, handleSaveRelationalSession,
@@ -1142,6 +1159,6 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveAdaptiveCycleSession, handleSaveWorkoutProgram, handleSaveMemoryReconSession, handleSaveShadowSession,
     handleSaveSchemaSession, handleSaveBioenergetics, handleSaveMeditationWizard, handleSaveImmunityToChange,
     handleSaveContextAIRootCause, handleSaveDecisionSession, handleSaveExaminingCoreBelief, handleSavePsychedelicJourneySession,
-    handleSaveCoherenceAuditSession
+    handleSaveCoherenceAuditSession, handleSaveLifeArchSession
   };
 }
