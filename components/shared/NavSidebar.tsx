@@ -262,7 +262,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
                         backgroundColor: group.accentColor,
                         boxShadow: isExpanded ? `0 0 8px ${group.accentColor}` : 'none',
                         transition: isExpanded
-                            ? 'height 400ms cubic-bezier(0.34,1.56,0.64,1), opacity 300ms ease-out, box-shadow 300ms ease-out'
+                            ? 'height 400ms cubic-bezier(0.25,1,0.5,1), opacity 300ms ease-out, box-shadow 300ms ease-out'
                             : 'height 200ms ease-in, opacity 200ms ease-in',
                     }}
                 />
@@ -569,11 +569,11 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             <UserProfileMenu />
 
                             <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
-                                <button onClick={() => setIsTermsOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                                    <Scale size={12} /> Terms
+                                <button onClick={() => setIsTermsOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
+                                    <Scale size={14} /> Terms
                                 </button>
-                                <button onClick={() => setIsPrivacyOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                                    <Shield size={12} /> Privacy
+                                <button onClick={() => setIsPrivacyOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
+                                    <Shield size={14} /> Privacy
                                 </button>
                             </div>
                         </div>
