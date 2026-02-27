@@ -5,6 +5,7 @@ import { generateInsightFromSession } from '../../services/insightGenerator';
 import { culturalShadowSchema, type CulturalShadowAnalysis } from '../../services/ai/wizardSchemas';
 import { practices } from '../../constants';
 import { CulturalShadowSession } from '../../types';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 
 interface Props {
   isOpen: boolean;
@@ -87,6 +88,7 @@ const CulturalShadowExcavator = memo(({
   markInsightAsAddressed,
   userId
 }: Props) => {
+  const { setIntegratedInsights } = useInsightsContext();
   const [session, setSession] = useState<CulturalShadowSession>(() => draft ?? newSession());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,7 +173,7 @@ Output ONLY valid JSON (2 objects):
       if (insightContext) {
         markInsightAsAddressed(insightContext.id, 'Cultural Shadow Excavator', session.id);
       }
-      await generateInsightFromSession({
+      const insight = await generateInsightFromSession({
         wizardType: 'Cultural Shadow Excavator',
         sessionId: session.id,
         sessionName: 'Cultural Shadow Excavator',
@@ -184,6 +186,7 @@ Output ONLY valid JSON (2 objects):
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
       });
+      setIntegratedInsights(prev => [insight, ...prev]);
       onClose();
     } catch (e: any) {
       setError(e.message || 'Failed to save. Please try again.');
