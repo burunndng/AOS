@@ -139,7 +139,7 @@ export async function generateInsightFromSession(
       : 0.65; // Default moderate confidence if no data context
 
     // Prepare context for AI
-    const practiceList = availablePractices.map((p) => `- ${p.name} (${p.category || 'General'})`).join('\n');
+    const practiceList = availablePractices.map((p) => `- ${p.name}`).join('\n');
 
     // Build adaptive prompt with user profile context
     const prompt = buildAdaptivePrompt(

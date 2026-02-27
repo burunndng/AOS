@@ -5,6 +5,7 @@ import { generateInsightFromSession } from '../../services/insightGenerator';
 import { relationalFieldSchema, type RelationalFieldAnalysis, type RelationshipEntry } from '../../services/ai/wizardSchemas';
 import { practices } from '../../constants';
 import { RelationalFieldSession } from '../../types';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 
 interface Props {
   isOpen: boolean;
@@ -41,6 +42,7 @@ const RelationalFieldMapper = memo(({
   markInsightAsAddressed,
   userId
 }: Props) => {
+  const { setIntegratedInsights } = useInsightsContext();
   const [session, setSession] = useState<RelationalFieldSession>(() => draft ?? newSession());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,7 +125,7 @@ Output ONLY valid JSON matching this structure:
       if (insightContext) {
         markInsightAsAddressed(insightContext.id, 'Relational Field Mapper', session.id);
       }
-      await generateInsightFromSession({
+      const insight = await generateInsightFromSession({
         wizardType: 'Relational Field Mapper',
         sessionId: session.id,
         sessionName: 'Relational Field Mapper',
@@ -140,6 +142,7 @@ Output ONLY valid JSON matching this structure:
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
       });
+      setIntegratedInsights(prev => [insight, ...prev]);
       onClose();
     } catch (e: any) {
       setError(e.message || 'Failed to save. Please try again.');
