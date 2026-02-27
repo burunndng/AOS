@@ -101,7 +101,7 @@ Output ONLY valid JSON matching this structure:
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson(buildPrompt(), relationalFieldSchema);
+      const result = await callGrokThenAIJson('RelationalFieldMapper', buildPrompt(), relationalFieldSchema);
       setSession(s => ({
         ...s,
         analysis: result,

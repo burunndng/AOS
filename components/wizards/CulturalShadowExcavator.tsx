@@ -98,24 +98,29 @@ const CulturalShadowExcavator = memo(({
   if (!isOpen) return null;
 
   const buildPrompt = (): string => {
-    const lineageItems = session.lineageNotes.split('|||').filter(item => item.trim());
-    const inheritedBeliefItems = session.inheritedBeliefsNotes.split('|||').filter(item => item.trim());
-    const collectiveShadowItems = session.collectiveShadowNotes.split('|||').filter(item => item.trim());
+    const formatList = (notes: string, title: string, emptyText: string) => {
+      const items = notes.split('|||').filter(item => item.trim());
+      const list = items.length > 0 ? items.map(item => `- ${item}`).join('\n') : emptyText;
+      return `${title} (${items.length} selected):\n${list}`;
+    };
+
     const personalAwareness = parseInt(session.personalShadowNotes) || 5;
+    const awarenessText = personalAwareness <= 3
+      ? "Little awareness - patterns feel invisible"
+      : personalAwareness <= 6
+        ? "Moderate awareness - some patterns visible"
+        : "High awareness - clear pattern recognition";
 
     return `You are a depth psychologist and cultural analyst specializing in collective shadow work.
 
-Cultural Lineage (${lineageItems.length} selected):
-${lineageItems.length > 0 ? lineageItems.map(item => `- ${item}`).join('\n') : 'No lineage selections made'}
+${formatList(session.lineageNotes, 'Cultural Lineage', 'No lineage selections made')}
 
-Inherited Beliefs (${inheritedBeliefItems.length} selected):
-${inheritedBeliefItems.length > 0 ? inheritedBeliefItems.map(item => `- ${item}`).join('\n') : 'No belief selections made'}
+${formatList(session.inheritedBeliefsNotes, 'Inherited Beliefs', 'No belief selections made')}
 
-Collective Shadow Reflections (${collectiveShadowItems.length} selected):
-${collectiveShadowItems.length > 0 ? collectiveShadowItems.map(item => `- ${item}`).join('\n') : 'No shadow pattern selections made'}
+${formatList(session.collectiveShadowNotes, 'Collective Shadow Reflections', 'No shadow pattern selections made')}
 
 Personal-Cultural Shadow Intersection:
-Awareness level: ${personalAwareness}/10 - ${personalAwareness <= 3 ? "Little awareness - patterns feel invisible" : personalAwareness <= 6 ? "Moderate awareness - some patterns visible" : "High awareness - clear pattern recognition"}
+Awareness level: ${personalAwareness}/10 - ${awarenessText}
 
 Analyze this user's relationship to their cultural conditioning:
 1. What are the dominant narratives their culture tells about success, worth, relationships, emotions, the body?
@@ -144,7 +149,7 @@ Output ONLY valid JSON (2 objects):
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson(buildPrompt(), culturalShadowSchema);
+      const result = await callGrokThenAIJson('CulturalShadowExcavator', buildPrompt(), culturalShadowSchema);
       setSession(s => ({
         ...s,
         shadowAnalysis: result,
