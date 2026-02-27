@@ -60,11 +60,8 @@
       "destination": "/index.html",
       "has": [
         {
-          "type": {
-            "host": {
-              "value": "!^index\\.html$"
-            }
-          }
+          "type": "host",
+          "value": "!^index\\.html$"
         }
       ]
     }
