@@ -595,21 +595,11 @@ export default function AnimatedMerkabaCoach({
   const [hasEverOpened, setHasEverOpened] = useState(() => {
     return StorageManager.getUntyped('aura-coach-opened') === 'true';
   });
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Respect user's motion preferences for accessibility
   const prefersReducedMotion = useReducedMotion();
-
-  // Detect mobile viewport changes
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -965,10 +955,9 @@ export default function AnimatedMerkabaCoach({
 
         <motion.button
           onClick={handleOpen}
-          className="relative group outline-none"
+          className="relative group outline-none w-[100px] md:w-[120px] h-[100px] md:h-[120px]"
           whileHover={prefersReducedMotion ? {} : { scale: 1.05 }}
           whileTap={prefersReducedMotion ? {} : { scale: 0.95 }}
-          style={{ width: isMobile ? '100px' : '120px', height: isMobile ? '100px' : '120px' }}
           aria-label="Open AI Coach"
         >
           <motion.div 
