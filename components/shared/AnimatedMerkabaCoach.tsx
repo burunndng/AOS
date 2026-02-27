@@ -861,8 +861,8 @@ export default function AnimatedMerkabaCoach({
       primary = '#fb923c'; // Orange
       secondary = '#f97316';
     } else if (currentTab.includes('mind')) {
-      primary = '#22d3ee'; // Cyan
-      secondary = '#0ea5e9';
+      primary = '#fbbf24'; // Amber (matches module system)
+      secondary = '#14b8a6'; // Teal
     } else if (currentTab.includes('spirit')) {
       primary = '#facc15'; // Yellow
       secondary = '#14b8a6';

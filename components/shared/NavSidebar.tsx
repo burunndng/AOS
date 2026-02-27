@@ -490,9 +490,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 />
                             </div>
                             <div>
-                                <h1 className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent">
+                                <span className="font-display text-2xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent block">
                                     Aura OS
-                                </h1>
+                                </span>
                                 <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
                             </div>
                         </div>
@@ -625,9 +625,9 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     />
                 </div>
                 <div>
-                    <h1 className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
+                    <span className="font-display text-3xl font-semibold tracking-tight bg-gradient-to-r from-purple-300 via-purple-200 to-yellow-300 bg-clip-text text-transparent block" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
                         Aura OS
-                    </h1>
+                    </span>
                     <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
                 </div>
             </div>
