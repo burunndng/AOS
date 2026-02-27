@@ -148,17 +148,17 @@ export default function BiasPracticeSessionGenerator({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-slate-950 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-purple-800/30">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 flex items-center justify-between sticky top-0 z-10">
+        <div className="bg-gradient-to-r from-purple-950/60 to-purple-900/40 text-white p-6 flex items-center justify-between sticky top-0 z-10 border-b border-purple-800/30">
           <div className="flex items-center gap-3">
             <BookOpen size={24} />
             <div>
               <h2 className="text-xl font-bold">Practice Session</h2>
-              <p className="text-sm text-purple-100">Guided therapeutic exercise</p>
+              <p className="text-sm text-purple-300">Guided therapeutic exercise</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition">
+          <button onClick={onClose} className="hover:bg-purple-800/30 p-2 rounded-lg transition">
             <X size={24} />
           </button>
         </div>
@@ -168,7 +168,7 @@ export default function BiasPracticeSessionGenerator({
           {/* Therapeutic Approach Selection */}
           {!generatedPractice && (
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-gray-700">
+              <label className="block text-sm font-semibold text-slate-200">
                 Therapeutic Approach
               </label>
               <div className="grid grid-cols-3 gap-3">
@@ -177,8 +177,8 @@ export default function BiasPracticeSessionGenerator({
                     key={approach}
                     onClick={() => setTherapeuticApproach(approach)}
                     className={`p-3 rounded-lg transition ${therapeuticApproach === approach
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? 'bg-purple-800 text-purple-100 border border-purple-600'
+                        : 'bg-slate-800/60 text-slate-300 border border-slate-700/50 hover:bg-slate-800/80'
                       }`}
                   >
                     <div className="font-semibold capitalize">{approach}</div>
@@ -197,11 +197,11 @@ export default function BiasPracticeSessionGenerator({
 
           {/* Error Display */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-              <AlertCircle className="text-red-600 mt-0.5 flex-shrink-0" size={20} />
+            <div className="bg-rose-950/40 border border-rose-800/50 rounded-lg p-4 flex items-start gap-3">
+              <AlertCircle className="text-rose-400 mt-0.5 flex-shrink-0" size={20} />
               <div>
-                <p className="font-semibold text-red-900">Error</p>
-                <p className="text-red-800 text-sm">{error}</p>
+                <p className="font-semibold text-rose-300">Error</p>
+                <p className="text-rose-200/80 text-sm">{error}</p>
               </div>
             </div>
           )}
@@ -210,31 +210,31 @@ export default function BiasPracticeSessionGenerator({
           {generatedPractice ? (
             <div className="space-y-4">
               {/* Practice Info */}
-              <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4">
-                <h3 className="font-bold text-lg text-gray-800 mb-3">{generatedPractice.title}</h3>
+              <div className="bg-purple-950/20 border border-purple-800/40 rounded-lg p-4">
+                <h3 className="font-bold text-lg text-slate-100 mb-3">{generatedPractice.title}</h3>
 
                 <div className="grid grid-cols-2 gap-3 text-sm mb-3">
                   <div>
-                    <p className="text-gray-600">Duration</p>
-                    <p className="font-semibold text-gray-800 flex items-center gap-1">
+                    <p className="text-slate-400">Duration</p>
+                    <p className="font-semibold text-slate-200 flex items-center gap-1">
                       <Clock size={16} />
                       ~{generatedPractice.duration} minutes
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Approach</p>
-                    <p className="font-semibold text-gray-800">{generatedPractice.approach.split('-')[0]}</p>
+                    <p className="text-slate-400">Approach</p>
+                    <p className="font-semibold text-slate-200">{generatedPractice.approach.split('-')[0]}</p>
                   </div>
                 </div>
 
                 {generatedPractice.biasesAddressed.length > 0 && (
                   <div>
-                    <p className="text-gray-600 text-sm mb-2">Addresses these biases:</p>
+                    <p className="text-slate-400 text-sm mb-2">Addresses these biases:</p>
                     <div className="flex flex-wrap gap-2">
                       {generatedPractice.biasesAddressed.map((bias) => (
                         <span
                           key={bias}
-                          className="bg-purple-200 text-purple-900 text-xs px-3 py-1 rounded-full"
+                          className="bg-purple-800/50 text-purple-200 text-xs px-3 py-1 rounded-full border border-purple-700/50"
                         >
                           {bias}
                         </span>
@@ -254,17 +254,17 @@ export default function BiasPracticeSessionGenerator({
               )}
 
               {/* Script Preview */}
-              <div className="border border-gray-200 rounded-lg">
+              <div className="border border-slate-700/50 rounded-lg bg-slate-800/30">
                 <button
                   onClick={() => setShowScript(!showScript)}
-                  className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition"
+                  className="w-full p-4 flex items-center justify-between hover:bg-slate-700/30 transition"
                 >
-                  <span className="font-semibold text-gray-800">Script Preview</span>
-                  <span className="text-gray-500">{showScript ? '−' : '+'}</span>
+                  <span className="font-semibold text-slate-200">Script Preview</span>
+                  <span className="text-slate-400">{showScript ? '−' : '+'}</span>
                 </button>
                 {showScript && (
-                  <div className="border-t border-gray-200 p-4 bg-gray-50 max-h-60 overflow-y-auto">
-                    <p className="text-gray-700 whitespace-pre-wrap text-sm leading-relaxed">
+                  <div className="border-t border-slate-700/50 p-4 bg-slate-800/50 max-h-60 overflow-y-auto">
+                    <p className="text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">
                       {generatedPractice.script}
                     </p>
                   </div>
@@ -274,7 +274,7 @@ export default function BiasPracticeSessionGenerator({
               {/* Download Button */}
               <button
                 onClick={downloadAudio}
-                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-purple-100 font-semibold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2 border border-purple-600/50"
               >
                 <Download size={20} />
                 Download Practice Audio
@@ -286,7 +286,7 @@ export default function BiasPracticeSessionGenerator({
                   setGeneratedPractice(null);
                   setShowScript(false);
                 }}
-                className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-4 rounded-lg transition"
+                className="w-full bg-slate-800/60 hover:bg-slate-700/60 text-slate-200 font-semibold py-3 px-4 rounded-lg transition border border-slate-700/50"
               >
                 Generate Different Version
               </button>
@@ -295,7 +295,7 @@ export default function BiasPracticeSessionGenerator({
             <button
               onClick={generatePractice}
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-4 px-6 rounded-lg transition flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-600 disabled:from-slate-700 disabled:to-slate-700 text-purple-100 font-semibold py-4 px-6 rounded-lg transition flex items-center justify-center gap-2 border border-purple-600/50 disabled:border-slate-600/50"
             >
               {isLoading ? (
                 <>
