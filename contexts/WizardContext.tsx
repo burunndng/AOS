@@ -82,6 +82,8 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     setDraftPsychedelicJourney: () => {},
     draftCoherenceAudit: null,
     setDraftCoherenceAudit: () => {},
+    draftLifeArch: null,
+    setDraftLifeArch: () => {},
   },
   // History arrays (empty)
   history: {
@@ -176,6 +178,7 @@ const defaultContext: ReturnType<typeof useWizardSessions> = {
     handleSaveDecisionSession: async () => {},
     handleSavePsychedelicJourneySession: async () => {},
     handleSaveCoherenceAuditSession: async () => {},
+    handleSaveLifeArchSession: async () => {},
   },
 } as any;
 
