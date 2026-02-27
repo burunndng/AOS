@@ -5,6 +5,7 @@ import { generateInsightFromSession } from '../../services/insightGenerator';
 import { architectureAuditSchema, type ArchitectureAudit } from '../../services/ai/wizardSchemas';
 import { practices } from '../../constants';
 import { LifeArchSession } from '../../types';
+import { useInsightsContext } from '../../contexts/InsightsContext';
 
 interface Props {
   isOpen: boolean;
@@ -117,6 +118,7 @@ const LifeArchitectureWizard = memo(({
   markInsightAsAddressed,
   userId
 }: Props) => {
+  const { setIntegratedInsights } = useInsightsContext();
   const [session, setSession] = useState<LifeArchSession>(() => draft ?? newSession());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -215,7 +217,7 @@ Output ONLY valid JSON:
       if (insightContext) {
         markInsightAsAddressed(insightContext.id, 'Life Architecture Wizard', session.id);
       }
-      await generateInsightFromSession({
+      const insight = await generateInsightFromSession({
         wizardType: 'Life Architecture Wizard',
         sessionId: session.id,
         sessionName: 'Life Architecture Wizard',
@@ -232,6 +234,7 @@ Output ONLY valid JSON:
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
       });
+      setIntegratedInsights(prev => [insight, ...prev]);
       onClose();
     } catch (e: any) {
       setError(e.message || 'Failed to save. Please try again.');
