@@ -39,7 +39,7 @@
           "value": "public, max-age=0, must-revalidate"
         },
         {
-          "key": "Service-Worker-Allowed",
+          "key": "Service-WorkerAllowed",
           "value": "/"
         }
       ]
@@ -77,8 +77,14 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|.*\\.\\.\\w+).*)",
+      "destination": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "!^index\\.html$"
+        }
+      ]
     }
   ]
 }
