@@ -149,7 +149,7 @@ Output ONLY valid JSON (2 objects):
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson(buildPrompt(), culturalShadowSchema);
+      const result = await callGrokThenAIJson('CulturalShadowExcavator', buildPrompt(), culturalShadowSchema);
       setSession(s => ({
         ...s,
         shadowAnalysis: result,
