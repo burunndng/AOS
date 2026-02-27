@@ -1151,6 +1151,32 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     // Insight generation and navigation handled by the wizard component itself
   }, [userId, setLifeArchHistory, setDraftLifeArch]);
 
+  const handleSaveRelationalFieldSession = useCallback(async (session: coreTypes.RelationalFieldSession) => {
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'Relational Field Mapper',
+        content: session,
+        created_at: session.date
+      });
+    }
+    // Insight generation and navigation handled by the wizard component itself
+  }, [userId]);
+
+  const handleSaveCulturalShadowSession = useCallback(async (session: coreTypes.CulturalShadowSession) => {
+    if (userId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.id,
+        type: 'Cultural Shadow Excavator',
+        content: session,
+        created_at: session.date
+      });
+    }
+    // Insight generation and navigation handled by the wizard component itself
+  }, [userId]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment, handleSaveRelationalSession,
@@ -1159,6 +1185,6 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveAdaptiveCycleSession, handleSaveWorkoutProgram, handleSaveMemoryReconSession, handleSaveShadowSession,
     handleSaveSchemaSession, handleSaveBioenergetics, handleSaveMeditationWizard, handleSaveImmunityToChange,
     handleSaveContextAIRootCause, handleSaveDecisionSession, handleSaveExaminingCoreBelief, handleSavePsychedelicJourneySession,
-    handleSaveCoherenceAuditSession, handleSaveLifeArchSession
+    handleSaveCoherenceAuditSession, handleSaveLifeArchSession, handleSaveRelationalFieldSession, handleSaveCulturalShadowSession
   };
 }
