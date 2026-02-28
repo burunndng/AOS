@@ -277,7 +277,7 @@ export default function IntegralBodyArchitectWizard({
       clearDraft();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to generate plan. Please try again.');
-      setStep('BLUEPRINT');
+      setStep('BLUEPRINT_YANG');
     } finally {
       setIsLoading(false);
     }
