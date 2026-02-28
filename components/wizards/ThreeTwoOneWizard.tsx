@@ -1,4 +1,5 @@
 
+import { BreathingTransition } from '../shared/BreathingTransition';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../../types.ts';
 import { Lightbulb, MessageCircle, Heart, Zap, Loader, Eye, Ear, Hand, CheckCircle, Wind, ArrowRight } from 'lucide-react';
@@ -529,6 +530,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               <Heart className="text-purple-400 shrink-0" size={24} />
               The 3-2-1 Shadow Process
             </h3>
+            <p className="text-xs text-slate-500">
+              Based on Ken Wilber's Integral 3-2-1 Shadow Process — <em>Integral Life Practice</em> (2008)
+            </p>
             {insightContext && (
               <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4">
                 <p className="text-sm text-purple-200">
@@ -751,7 +755,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               {dialogueTranscript.map((entry, idx) => (
                 <div key={idx} className={`flex gap-3 ${entry.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] sm:max-w-[70%] rounded-xl p-3 sm:p-4 ${entry.role === 'user'
-                    ? 'bg-purple-900/40 border border-purple-700/50 text-purple-100'
+                    ? 'bg-slate-700/60 border border-slate-600/60 text-slate-100'
                     : 'bg-purple-900/40 border border-purple-700/50 text-purple-100'
                     }`}>
                     <p className="text-[10px] font-semibold mb-1 uppercase tracking-wider opacity-60">
@@ -825,14 +829,12 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               Be It
               <span className="text-xs text-yellow-400/70 font-mono ml-1">1st person</span>
             </h3>
-            {!compactMode && (
-              <div className="bg-yellow-900/10 border border-yellow-800/30 rounded-lg p-3">
-                <p className="text-sm text-slate-400">
-                  Now <em>become</em> <strong className="text-yellow-300">"{session?.trigger}"</strong>.
-                  Speak as "I." This is the most transformative step — let yourself fully inhabit this quality, even if it feels uncomfortable.
-                </p>
-              </div>
-            )}
+            <div className="bg-yellow-900/10 border border-yellow-800/30 rounded-lg p-3">
+              <p className="text-sm text-slate-400">
+                Close your eyes for a moment. Breathe into <strong className="text-yellow-300">"{session?.trigger}"</strong>.
+                Let it settle in your body. When you're ready, open your eyes and speak as "I am {session?.trigger}..."
+              </p>
+            </div>
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-2">"I am..." — speak as the quality</label>
               <textarea
@@ -927,16 +929,6 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
               />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">Supporting practice <span className="text-slate-500 font-normal">(optional)</span></label>
-              <input
-                type="text"
-                value={integrationPlan.relatedPracticeId || ''}
-                onChange={(e) => setIntegrationPlan(prev => ({ ...prev, relatedPracticeId: e.target.value }))}
-                placeholder="e.g., Journaling, meditation, IFS work"
-                className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
-              />
-            </div>
           </div>
         );
 
@@ -949,8 +941,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
             {/* Shadow Gift - the star of the show */}
             {session?.shadowGift && (
               <div className="bg-gradient-to-r from-purple-900/30 to-pink-900/20 border border-purple-600/40 rounded-xl p-5 text-center">
-                <p className="text-xs text-purple-400 uppercase tracking-widest mb-2">Shadow Gift Discovered</p>
+                <p className="text-xs text-purple-400 uppercase tracking-widest mb-2">A Gift This Shadow May Be Offering</p>
                 <p className="text-lg sm:text-xl font-serif text-purple-100 leading-relaxed">{session.shadowGift}</p>
+                <p className="text-xs text-purple-300/60 mt-2 italic">Does this resonate? Let it inform your integration.</p>
               </div>
             )}
 
@@ -1003,7 +996,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <div className="mt-2 space-y-2 pl-3 border-l border-purple-800/40 max-h-48 overflow-y-auto">
                   {dialogueTranscript.map((entry, idx) => (
                     <p key={idx} className="text-xs text-slate-500">
-                      <span className={entry.role === 'user' ? 'text-purple-400' : 'text-purple-400'}>
+                      <span className={entry.role === 'user' ? 'text-slate-400' : 'text-purple-400'}>
                         {entry.role === 'user' ? 'You' : session?.trigger}:
                       </span> {entry.text}
                     </p>

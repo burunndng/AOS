@@ -446,3 +446,188 @@ export function getSephirothByPillar(pillar: 'Middle' | 'Severity' | 'Mercy' | '
 export function getPath(fromId: string, toId: string): Path | undefined {
   return PATHS.find((p) => (p.from === fromId && p.to === toId) || (p.from === toId && p.to === fromId));
 }
+
+// ============================================================================
+// Qliphoth Shadow Data
+// Each Sephira's shadow/dark side in the Hermetic Kabbalistic tradition
+// ============================================================================
+
+export interface Qliphoth {
+  name: string;
+  theme: string;
+  manifestations: string[];
+}
+
+export const QLIPHOTH: Record<string, Qliphoth> = {
+  kether: {
+    name: 'Thaumiel (the Divided)',
+    theme: 'Spiritual pride and dualistic thinking that mimics unity while maintaining separation.',
+    manifestations: [
+      'Using spiritual insight as a form of superiority over others',
+      'Claiming transcendence while avoiding ordinary human accountability',
+      'Nihilistic dissolution — using "emptiness" to bypass genuine engagement',
+    ],
+  },
+  chokmah: {
+    name: 'Ghagiel (the Hinderers)',
+    theme: 'Reckless, scattered force — creative energy that destroys rather than initiates.',
+    manifestations: [
+      'Starting many things with intensity but never completing them',
+      'Dominating others with your vision, leaving no room for theirs',
+      'Mistaking reactivity and impulsiveness for authentic boldness',
+    ],
+  },
+  binah: {
+    name: 'Satariel (the Concealers)',
+    theme: 'Smothering control disguised as nurturing — form that imprisons instead of contains.',
+    manifestations: [
+      'Keeping others dependent under the guise of care and protection',
+      'Withdrawing into depression or isolation to avoid vulnerability',
+      'Rigid structure that prevents organic growth and natural change',
+    ],
+  },
+  chesed: {
+    name: "Gha'agsheblah (Excess)",
+    theme: 'Blind generosity that enables dysfunction and fanatical expansion without limits.',
+    manifestations: [
+      'Giving to others to avoid confronting your own needs',
+      'Tolerating harmful behavior in the name of unconditional love',
+      'Grandiose plans that collapse because limits were never acknowledged',
+    ],
+  },
+  gevurah: {
+    name: 'Golachab (the Burning Ones)',
+    theme: 'Cruelty, rigidity, and punitive self-attack masquerading as discernment.',
+    manifestations: [
+      'Turning the sword of judgment inward in relentless self-criticism',
+      'Using strength as a weapon to dominate rather than refine',
+      'Refusing to bend even when flexibility would serve the higher good',
+    ],
+  },
+  tiferet: {
+    name: 'Thagirion (the Disputers)',
+    theme: 'A false self that spiritually bypasses genuine development while appearing integrated.',
+    manifestations: [
+      'Performing wholeness while suppressing genuine pain or conflict',
+      'Identifying so strongly with the "witness" that you avoid real engagement',
+      'Using spiritual identity as a shield against authentic self-examination',
+    ],
+  },
+  netzach: {
+    name: "A'arab Zaraq (Ravens of Dispersion)",
+    theme: 'Creative and emotional energy scattered into obsession, lust, and dissipation.',
+    manifestations: [
+      'Following every passion without discernment until all energy is dispersed',
+      'Addictive relationship to pleasure, beauty, or creative intensity',
+      'Emotional flooding that prevents sustained commitment or completion',
+    ],
+  },
+  hod: {
+    name: 'Samael (the Poison of God)',
+    theme: 'The intellect turned toward manipulation, self-deception, and analysis paralysis.',
+    manifestations: [
+      'Using intelligence to rationalize what you already want to believe',
+      'Endless analysis as avoidance of the action you already know is needed',
+      'Communicating to impress or deceive rather than to genuinely connect',
+    ],
+  },
+  yesod: {
+    name: 'Gamaliel (the Obscene)',
+    theme: 'Fantasy, illusion, and addiction — subconscious forces that bind rather than liberate.',
+    manifestations: [
+      'Living in imagination or plans while avoiding present-moment reality',
+      'Unconscious patterns running on autopilot despite conscious intentions',
+      'Seeking altered states or escapism rather than transforming ordinary experience',
+    ],
+  },
+  malkuth: {
+    name: 'Nahemoth (the Whisperers)',
+    theme: 'Materialism and spiritual disconnection — the kingdom that has forgotten the King.',
+    manifestations: [
+      'Measuring worth entirely through productivity, appearance, or accumulation',
+      'Treating the body as a machine to optimize rather than a sacred dwelling',
+      'Busyness used as a spiritual bypass — no time for depth or presence',
+    ],
+  },
+  daat: {
+    name: 'The Abyss Itself',
+    theme: 'Ego dissolution weaponized as nihilism — using the void to escape rather than to know.',
+    manifestations: [
+      'Intellectually embracing "no-self" as a way to avoid personal responsibility',
+      'Entering liminal states without integration, becoming chronically ungrounded',
+      'Spiritual nihilism — "nothing matters" used to justify stagnation',
+    ],
+  },
+};
+
+// ============================================================================
+// Pathworking Visualization Templates (~200 words each, second-person present tense)
+// {challenge} placeholder replaced at runtime with user's stated challenge
+// ============================================================================
+
+export const PATHWORKING_TEMPLATES: Record<string, string> = {
+  kether: `You stand at the threshold of pure space. There is no floor, no ceiling — only luminous white emptiness extending in every direction. The challenge you carry — {challenge} — rests in your hands like a stone. As you open your palms, you notice it has no fixed weight. It shifts. Sometimes heavy, sometimes light. You do not need to solve it here. You bring your attention to the crown of your head, where a thin thread of light connects you to something vast — something that existed before you had a name for yourself. Rest into that thread. Feel it hold you. What comes when you stop gripping the question? What becomes possible when you allow the not-knowing to be complete? Let any image, impulse, or quality arise without directing it. The crown does not answer. It illuminates. Remain here in the brightness, breath following breath, until something surfaces that your ordinary mind would not have found alone. When you are ready, bring that quality back with you.`,
+
+  chokmah: `You stand on a high cliff at dawn. The wind is cutting and absolute. Below you, the world stretches in every direction. The challenge you carry — {challenge} — is alive in your chest as heat, as urgency, as something that wants to move. Don't suppress it. Let it rise. Feel the creative fire that this challenge is touching in you — beneath the worry, beneath the story. What wants to be initiated? Not what should happen, or what is safe, but what is genuinely calling for your boldest YES? Let that impulse take shape. Perhaps it is an image, a direction, a feeling of purpose so clear it almost frightens you. Chokmah is the lightning flash — it does not deliberate. It strikes. Let yourself be struck now. What truth arrives unbidden, whole and sharp, before the mind can complicate it? Receive it. Remember it. You will bring it back.`,
+
+  binah: `You descend into a vast, dark cave — warm and ancient, the smell of earth everywhere. This is not an empty darkness. It is full. The challenge you carry — {challenge} — you place it down on the earth floor in front of you. You do not need to fix it, reframe it, or resolve it. What if it is asking to be understood, not solved? Feel the weight of this challenge as something that has its own timing, its own gestation. Binah does not rush. What is being born through this difficulty? What understanding is slowly taking shape in the darkness? Let the great mother's quality of patient, encompassing knowing arise in you. Feel what it is like to hold your situation without needing to change it — for just this moment. What do you understand about it now that action has been obscuring?`,
+
+  chesed: `You stand in an open field at the height of summer. The sun is generous and warm. All around you, things are growing — effortlessly, abundantly. The challenge you carry — {challenge} — you hold it up to the light. Chesed asks: where has scarcity been your assumption? Where have you believed there was not enough — enough support, enough love, enough capacity — to move through this? Let the warmth of this field enter you. Feel what it is like to be genuinely supported. Imagine the resources you would need — not just material, but the qualities of spirit: courage, generosity, trust, patience. Feel each of these as real and available. What shifts in your relationship to this challenge when you inhabit abundance rather than lack? Let a quality of expansive trust settle in your chest. What becomes possible from here?`,
+
+  gevurah: `You stand before a great forge. The heat is intense, precise. Metal glows red in the center. The challenge you carry — {challenge} — is held in the fire. This is not punishment. This is refinement. Gevurah asks: what must be cut away? Not with cruelty, but with the sharp love of discernment. What is weak in your engagement with this challenge — what evasions, false justifications, comfortable stories — are being burned off right now? Let the discomfort of that stripping be present. What remains when the soft things are gone? You notice a blade on the anvil, cooled and sharp. It is the quality of your true strength — not hardness, but precision. What does your most discerning, courageous self know about this challenge that the rest of you has been avoiding? Receive that knowledge now.`,
+
+  tiferet: `You stand at the center of a great wheel of light. Every direction from this center holds a different quality — love and power, receptivity and initiative, feeling and thought. The challenge you carry — {challenge} — you place it exactly at the center with you. Tiferet is the self that holds all of these without being overwhelmed by any. Feel your own center now — not a thought about yourself, but the actual felt sense of being here, being you, beneath all the roles and stories. What does your truest self — the witness beneath all performance — already know about this challenge? Not what you think you should do. Not what others expect. What is the authentic response that arises from the deepest place in you? Let it surface. Let it be simple.`,
+
+  netzach: `You walk through a wild garden at dusk. Everything is alive — vivid greens, deep reds, the hum of insects. You feel your own desire moving through you. The challenge you carry — {challenge} — is connected to something you feel deeply. Something you care about with your whole body, not just your head. What do you love about what's at stake here? Not what you think you should care about — what actually moves you, grieves you, excites you? Let that feeling be full, unedited. Netzach does not moderate. It feels completely. What emotion wants to be honored that you've been managing or minimizing? Let it come. And in that full feeling, what do you find underneath — what desire, what longing, what beauty are you protecting? Bring that forward. It has wisdom.`,
+
+  hod: `You stand in a library of infinite corridors. Every book is a pattern — a map of how things work. The challenge you carry — {challenge} — you set it on a reading table in the center. Hod asks: what is the actual structure here? Not your fear about it, not your hope — the actual, clear pattern. Where are the connections? What information do you actually have versus what you're assuming? Let your mind grow very clear and still, like still water that reflects accurately. What do you see in the structure of this challenge that your emotional investment has been obscuring? What is genuinely true here, stated plainly? And where might your own mind — so brilliant at analysis — have been constructing a convincing story that serves a hidden agenda? What does pure, honest seeing reveal?`,
+
+  yesod: `You descend to a place beneath the ordinary world — the space of dreams, of images that arise before language. The challenge you carry — {challenge} — takes on a different form here. It may appear as a figure, an animal, a landscape, a color. Let it become whatever it needs to become. You are in the realm where the subconscious speaks in symbol. Don't force an image — wait. Something will arrive. When it does, simply observe it. What qualities does it have? How does it move? What does it want? You are beneath your habitual thinking here, in the place where patterns run before you consciously decide. What is the deeper pattern beneath this challenge? What has been running on its own, without your conscious awareness? Let the image show you what the mind has been hiding.`,
+
+  malkuth: `You stand on bare earth. You feel the ground beneath your feet — solid, reliable, real. Your breath moves. Your heart beats. The challenge you carry — {challenge} — is not abstract here. It is a physical situation, with real actions, real bodies, real consequences in the world. Malkuth strips away everything except what is actually true in matter and time. What is the most concrete, grounded truth about this situation? Not a metaphor — what are the actual facts? What specific action is available to you in the next week — not a concept, a real step, with a real day, a real result? Feel the weight of commitment landing in your body. Something shifts when vagueness becomes specificity. What does your body know that your mind is still debating? Trust that knowledge. Ground it into form.`,
+
+  daat: `You stand at the edge of an abyss. There is nothing beneath you — and yet you are not falling. This is the place of Daat, the hidden Sephira, the place where what you know dissolves into what cannot be known. The challenge you carry — {challenge} — you hold it out over the edge. You do not drop it. You let yourself feel the terrifying openness of not knowing how this resolves. Not pretending to know. Not managing the uncertainty with spiritual concepts. Genuinely not knowing. What is here in that openness? What quality — perhaps unexpected — lives on the other side of your certainty? Daat is the place where the old self cannot cross. Some part of you must dissolve before the integration can happen. What in you is being asked to let go — not as performance, but as genuine release? Let it fall into the abyss. Something truer is waiting.`,
+};
+
+// ============================================================================
+// Step-specific AI prompt builders for the structured practice wizard
+// ============================================================================
+
+export function buildGroundingQuestionsPrompt(sephira: Sephira, challengeText: string): string {
+  return `You are a skilled guide in the Western Kabbalistic tradition.
+The practitioner is working with ${sephira.name} (${sephira.hebrew}) — ${sephira.archetype}.
+${sephira.description}
+
+They have brought this challenge: "${challengeText}"
+
+Generate exactly 3 penetrating questions that invite genuine self-examination through the lens of ${sephira.name}.
+
+Rules:
+- Questions must be specific to their stated challenge, not generic ${sephira.name} questions
+- Use ${sephira.name}'s specific concerns and vocabulary
+- Questions should create real reflection — do not soften them
+- Each question probes a different angle
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "questions": [
+    "First penetrating question that engages their specific challenge through ${sephira.name}?",
+    "Second question from a different angle of ${sephira.name}'s concerns?",
+    "Third question that touches the most uncomfortable truth ${sephira.name} illuminates here?"
+  ]
+}`;
+}
+
+export function buildEmergenceReflectionPrompt(
+  sephira: Sephira,
+  challengeText: string,
+  pathworkingReport: string
+): string {
+  return `You are embodying ${sephira.name} (${sephira.hebrew}) — ${sephira.archetype} — as a skilled Kabbalistic guide.
+
+The practitioner has just completed a pathworking contemplation.
+Their challenge was: "${challengeText}"
+What emerged for them: "${pathworkingReport}"
+
+Respond as a guide who draws out what they reported with one precise follow-up question, connects it to ${sephira.name}'s teaching, and does NOT interpret for them. 80-120 words. No markdown.`;
+}

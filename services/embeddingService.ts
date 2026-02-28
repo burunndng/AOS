@@ -34,7 +34,7 @@ export interface ChunkWithEmbedding {
  * Generate embedding for a single piece of text
  *
  * @param text - Text to generate embedding for
- * @returns Embedding vector (1536 dimensions)
+ * @returns Embedding vector (4096 dimensions)
  */
 export async function generateEmbedding(text: string): Promise<EmbeddingResult> {
   try {
@@ -70,12 +70,6 @@ export async function generateEmbedding(text: string): Promise<EmbeddingResult> 
 
     let embedding = data.data[0].embedding;
     console.log('[EmbeddingService] ✅ Embedding received:', embedding.length, 'dimensions');
-
-    // Qwen generates 4096-dim vectors, truncate to 1536 for Supabase compatibility
-    if (embedding && embedding.length > 1536) {
-      embedding = embedding.slice(0, 1536);
-      console.log('[EmbeddingService] 📐 Truncated to 1536 dimensions for Supabase');
-    }
 
     return {
       success: true,
