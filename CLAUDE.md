@@ -264,6 +264,42 @@ All keys prefixed `aura-*`. Managed by `src/lib/storageManager.ts`.
 | Reprinting entire files | Use `git diff` |
 | Solving same problem twice | Check/update `LEARNINGS.md` |
 
+## Design Context
+
+### Users
+Three overlapping archetypes in equal measure:
+- **Seekers in growth** — actively working on psychological/spiritual development, curious and motivated
+- **Therapy-adjacent users** — processing difficult experiences, needing safety and containment
+- **Intellectual explorers** — drawn to Integral Theory as a rigorous framework, cerebral and engaged
+
+Users open AOS in moments of intentional self-examination — not casual browsing. The interface must meet that seriousness.
+
+### Brand Personality
+**Sacred · Rigorous · Mysterious · Empowering · Clear**
+
+AOS occupies a rare intersection: intellectually credible AND spiritually alive. It takes shadow work, developmental theory, and contemplative practice seriously — without dumbing them down or softening them into wellness-brand comfort.
+
+### Aesthetic Direction
+- **Theme:** "Alchemical Void" — dark stone/slate backgrounds (`bg-stone-950`, `bg-slate-950`)
+- **Module accents:** amber (Mind), emerald (Body), purple (Shadow), teal (Spirit), rose (alerts/crisis)
+- **Typography:** Cormorant Garamond (`font-serif`) for headings — elegant, antiquarian weight
+- **Icons:** Sacred geometry (`components/visualizations/SacredGeometryIcons/`) — never Lucide Sparkles
+- **Core emotion to evoke:** Profound depth — *this goes somewhere most apps don't*
+
+**Anti-references (explicitly avoid):**
+- Corporate wellness pastels — no Calm, Headspace, or BetterHelp softness
+- New-age kitsch — no crystals-and-stars aesthetic; must feel intellectually credible
+- Clinical sterility — not a therapy app, not a medical product
+
+### Design Principles
+1. **Depth over delight** — every interaction should feel like it matters. Avoid playful or whimsical UI flourishes.
+2. **Sacred containment** — dark, bounded spaces create psychological safety for shadow work. Light = exposure; dark = depth.
+3. **Credible gravity** — typography, spacing, and copy must signal intellectual seriousness. No fluffy microcopy.
+4. **Earned revelation** — information unfolds progressively. Resist showing everything at once; create a sense of layers.
+5. **Embodied precision** — WCAG 2.1 AA accessibility is non-negotiable. 44px touch targets. `dvh` not `vh`. Mobile-first always.
+
+---
+
 ## LEARNINGS.md Format
 
 ```

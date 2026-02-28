@@ -89,9 +89,19 @@ export async function generateSynthesisBrief(
     ? `Prior Persistent Core Truths (MUST carry all forward — only add, never remove):\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
     : 'No prior core truths yet (first session or none established).';
 
+  const modeEmphasis: Record<string, string> = {
+    'emotional-pattern': 'Emphasize emotional shifts, recurring feelings, avoidance patterns, what was unspoken.',
+    'behavioral-change': 'Emphasize action edges, follow-through tracking, habit patterns, concrete next steps.',
+    'identity-transition': 'Emphasize evolving narratives, values shifts, identity language changes, ambiguity held.',
+    'relational': 'Emphasize relational dynamics, projection patterns, boundary themes, interpersonal patterns.',
+    'general': 'Balanced emphasis across emotional, behavioral, and conceptual dimensions.',
+  };
+  const modeNote = anchor.mode ? `Anchor Mode: ${anchor.mode} — ${modeEmphasis[anchor.mode] || ''}` : '';
+
   const prompt = `You are generating a Continuity Brief for an AI-guided session. This will be stored and fed as context to a future session. Optimize for: density (token-efficient, no filler), parseability (structured data), actionable intelligence (what the next session needs to continue effectively).
 
 Identity Anchor: ${anchor.content}
+${modeNote}
 Session Intention: ${intention}
 Success Criteria: ${successCriteria || 'None specified'}
 Activity Type: ${activityType || 'reflection'}

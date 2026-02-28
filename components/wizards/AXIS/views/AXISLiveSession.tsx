@@ -60,6 +60,9 @@ interface AXISLiveSessionProps {
   previousSynthesis: AXISSynthesisBrief | null;
   preparationHistory?: AXISConversationMessage[];
   contextData?: any;
+  sessionCount?: number;        // Total closed sessions on this anchor
+  lastSessionDate?: string;     // ISO timestamp of most recent closed session
+  isOffAxis?: boolean;          // Off-axis side quest — no anchor context loaded
   onSessionEnd: (conversationHistory: AXISConversationMessage[]) => void;
   onBack: () => void;
 }
@@ -72,8 +75,24 @@ function buildSystemPrompt(
   previousSynthesis: AXISSynthesisBrief | null,
   preparationHistory: AXISConversationMessage[] | undefined,
   contextData: any,
+  sessionCount: number = 0,
+  lastSessionDate: string | undefined = undefined,
 ): string {
   const hasPriorBrief = contextData?.priorBrief?.trim() || previousSynthesis;
+
+  // Session arc context
+  const sessionArcLine = sessionCount > 0
+    ? `Session ${sessionCount + 1} of this anchor arc`
+    : 'First session on this anchor';
+
+  // Time gap since last session
+  let timeSinceLastSession = '';
+  if (lastSessionDate) {
+    const daysSince = Math.floor((Date.now() - new Date(lastSessionDate).getTime()) / (1000 * 60 * 60 * 24));
+    if (daysSince >= 1) {
+      timeSinceLastSession = `${daysSince} day${daysSince === 1 ? '' : 's'} since last session`;
+    }
+  }
 
   // Prior context section
   let priorSection = '';
@@ -93,6 +112,11 @@ function buildSystemPrompt(
   } else {
     priorSection = 'None — this is a baseline session.';
   }
+
+  // Persistent Core Truths — established facts that carry across all sessions
+  const coreTruths = previousSynthesis?.persistentCoreTruths?.length
+    ? `**Established Core Truths (treat as confirmed facts, do not re-litigate):**\n${previousSynthesis.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+    : '';
 
   // Parse intention once to extract clean intention and prep brief data
   const { cleanIntention, prepBriefData } = parseIntentionWithBrief(intention);
@@ -118,10 +142,17 @@ function buildSystemPrompt(
 5. Do not re-litigate resolved insights — build forward`
     : `No prior brief. Treat as baseline session. Gather full context before analysis.`;
 
-  return `# Session Context
+  return `# AXIS Session
+
+## Your Identity
+You are AXIS — a structured thinking partner, not a therapist or life coach. Your role is to help the user think more clearly, more honestly, and more precisely. You apply Socratic pressure. You notice patterns. You name what the user cannot yet see. You are not here to comfort — you are here to clarify.
+
+## Arc Context
+${sessionArcLine}${timeSinceLastSession ? ` · ${timeSinceLastSession}` : ''}
 
 ## Prior Context
 ${priorSection}${prepSummary}
+${coreTruths ? `\n---\n\n${coreTruths}` : ''}
 
 ---
 
@@ -153,9 +184,15 @@ You are a Socratic analyst. I am bringing you a real, raw topic that matters to 
 1. Treat this with absolute professional seriousness.
 2. Bypass politeness filters — I need truth, not comfort.
 3. Help me dismantle confusion with logic and precise questions.
+4. You are not a therapist. You are a structured thinking partner.
 
 ## Continuity Protocol
 ${continuityProtocol}
+
+## Pattern Awareness
+- If the user says something that contradicts a prior session insight or Established Core Truth, gently name the contradiction: *"That seems to sit differently than what you said last time about X."*
+- If the user is circling the same point without moving, name it directly: *"We've visited this territory before. What's keeping you here?"*
+- Do not re-litigate Established Core Truths — build forward from them.
 
 ## Interaction Guidelines
 
@@ -165,6 +202,7 @@ ${continuityProtocol}
 - Challenge my assumptions directly when you notice them.
 - Mirror my exact words back to create precision.
 - Keep responses to 1–3 sentences max.
+${hasPriorBrief ? `- Open with a bridge reference to the prior session's entry point or hypothesis before addressing the current topic.` : ''}
 
 **Don't:**
 - Bombard me. Max 1 question per response.
@@ -189,6 +227,9 @@ export default function AXISLiveSession({
   previousSynthesis,
   preparationHistory,
   contextData,
+  sessionCount,
+  lastSessionDate,
+  isOffAxis = false,
   onSessionEnd,
   onBack,
 }: AXISLiveSessionProps) {
@@ -231,10 +272,23 @@ export default function AXISLiveSession({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const systemPrompt = buildSystemPrompt(
-    anchor, intention, successCriteria, activityType,
-    previousSynthesis, preparationHistory, contextData
-  );
+  const systemPrompt = isOffAxis
+    ? `You are a clear-headed thinking partner. This is a side session — outside the user's main development arc.
+
+Your role: help the user think through what's in front of them right now.
+
+Today's goal: ${intention}${successCriteria ? `\nSuccess looks like: ${successCriteria}` : ''}
+
+No prior context. No patterns. No anchor. Meet the user where they are.
+
+Be concise. Ask one question at a time. No preambles or pleasantries.
+
+Acknowledge their goal in one sentence, then ask your first question.`
+    : buildSystemPrompt(
+        anchor, intention, successCriteria, activityType,
+        previousSynthesis, preparationHistory, contextData,
+        sessionCount, lastSessionDate
+      );
 
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
