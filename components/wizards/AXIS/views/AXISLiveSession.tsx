@@ -177,8 +177,10 @@ ${anchor.content}
 
 ## This Session
 
+**Focus Mode:** ${anchor.mode || 'general'}
 **Topic:** ${contextData?.topic || cleanIntention}
-**My Intention:** ${cleanIntention}
+**User Prompt:** ${contextData?.prompt || cleanIntention}
+${contextData?.context ? `**Additional Context:** ${contextData.context}\n` : ''}
 ${successCriteria ? `**Success Criteria:** ${successCriteria}\n` : ''}
 ${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}\n` : ''}
 
