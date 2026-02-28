@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { X, ArrowRight, Heart, Dumbbell, Wind, CheckCircle, Download, Play, ChevronDown, ChevronUp, Share2, AlertCircle, Plus, Trash2, Clock, FileText, User, Target, Utensils } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext.tsx';
+import { X, ArrowRight, Heart, Dumbbell, Wind, CheckCircle, Download, Play, ChevronDown, ChevronUp, Share2, AlertCircle, Plus, Trash2, Clock, FileText, User, Target, Utensils, Sparkles } from 'lucide-react';
 import {
   IntegralBodyPlan,
   YangConstraints,
@@ -16,6 +17,8 @@ import {
 } from '../../types.ts';
 import { generateIntegralWeeklyPlan } from '../../services/integralBodyArchitectService.ts';
 import { formatIntegralBodyPlanAsText, downloadAsFile } from '../../services/planExportUtils.ts';
+import { generateInsightFromSession } from '../../services/insightGenerator.ts';
+import { practices } from '../../constants.ts';
 
 interface PracticeHandoffPayload {
   name: string;
@@ -157,6 +160,7 @@ export default function IntegralBodyArchitectWizard({
   insightContext,
   markInsightAsAddressed
 }: IntegralBodyArchitectWizardProps) {
+  const { user } = useAuth();
   const [step, setStep] = useState<WizardStep>('INTAKE');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -182,6 +186,9 @@ export default function IntegralBodyArchitectWizard({
 
   const [generatedPlan, setGeneratedPlan] = useState<IntegralBodyPlan | null>(null);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+  const [reflectionText, setReflectionText] = useState('');
+  const [isGeneratingInsight, setIsGeneratingInsight] = useState(false);
+  const [reflectionError, setReflectionError] = useState('');
 
   const toggleEquipment = (item: string) => {
     updateDraft({ equipment: equipment.includes(item) ? equipment.filter(i => i !== item) : [...equipment, item] });
@@ -278,8 +285,69 @@ export default function IntegralBodyArchitectWizard({
 
   const handleSavePlan = () => {
     if (!generatedPlan) return;
-    onSave(generatedPlan);
-    setStep('HANDOFF');
+    setReflectionText('');
+    setReflectionError('');
+    setStep('REFLECTION');
+  };
+
+  const handleReflectionComplete = async () => {
+    if (!generatedPlan || !user) return;
+
+    setReflectionError('');
+    setIsGeneratingInsight(true);
+
+    try {
+      // Build session report from generated plan
+      const sessionReport = `
+Goal: ${goalStatement}
+Yin Practice Intention: ${yinGoal}
+User Reflection: ${reflectionText || '(no written reflection)'}
+
+Generated Plan Summary:
+- Week starts: ${generatedPlan.weekStartDate}
+- Workouts per week: ${generatedPlan.dailyPlans.filter(d => d.yangRoutine).length}
+- Yin practices scheduled: ${generatedPlan.dailyPlans.filter(d => d.yinPractice).length}
+- Primary Yang Focus: ${primaryGoal}
+- Stress level reported: ${stressLevel}/10
+      `.trim();
+
+      const sessionSummary = `User completed Integral Body Architect wizard with goal: "${goalStatement}". Generated personalized weekly plan integrating Yang (fitness/nutrition) and Yin (contemplative) practices. User reflection: "${reflectionText || 'not provided'}"`;
+
+      // Build available practices list from all categories
+      const availablePractices = [
+        ...(practices.body || []),
+        ...(practices.mind || []),
+        ...(practices.shadow || []),
+        ...(practices.spirit || []),
+      ].map(p => ({ id: p.id, name: p.name }));
+
+      // Generate insight
+      await generateInsightFromSession({
+        wizardType: 'Integral Body Plan',
+        sessionId: `iba-${user.id}-${Date.now()}`,
+        sessionName: `IBA Session: ${goalStatement}`,
+        sessionReport,
+        sessionSummary,
+        userId: user.id,
+        availablePractices,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
+      });
+
+      // Save plan after insight generation
+      onSave(generatedPlan);
+      setStep('HANDOFF');
+    } catch (e) {
+      // Graceful fallback: save plan even if insight generation fails
+      console.error('Insight generation failed, saving plan anyway:', e);
+      onSave(generatedPlan);
+      setStep('HANDOFF');
+    } finally {
+      setIsGeneratingInsight(false);
+    }
   };
 
   const handleExportShoppingList = useCallback(() => {
@@ -423,6 +491,15 @@ export default function IntegralBodyArchitectWizard({
             onLaunchYang={handleYangLaunch}
           />
         );
+      case 'REFLECTION':
+        return (
+          <ReflectionStep
+            reflection={reflectionText}
+            onReflectionChange={setReflectionText}
+            bodyReflection={intakeBodyReflection}
+            error={reflectionError}
+          />
+        );
       case 'HANDOFF':
         return (
           <div className="text-center py-12 space-y-6">
@@ -554,6 +631,33 @@ export default function IntegralBodyArchitectWizard({
                 className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
                 Save & Continue <ArrowRight size={20} />
+              </button>
+            </div>
+          )}
+
+          {step === 'REFLECTION' && (
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+              <button
+                onClick={() => setStep('DELIVERY')}
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+                disabled={isGeneratingInsight}
+              >
+                Back
+              </button>
+              <button
+                onClick={handleReflectionComplete}
+                disabled={isGeneratingInsight}
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isGeneratingInsight ? (
+                  <>
+                    <Sparkles size={20} className="animate-spin" /> Analyzing...
+                  </>
+                ) : (
+                  <>
+                    Complete <CheckCircle size={20} />
+                  </>
+                )}
               </button>
             </div>
           )}
@@ -1848,6 +1952,50 @@ function StatCard({ label, value, accent }: { label: string; value: string; acce
     <div className="bg-neutral-900/50 rounded-md p-2 sm:p-3 text-center">
       <div className={`text-lg sm:text-2xl font-bold ${accent}`}>{value}</div>
       <div className="text-[10px] sm:text-xs text-slate-400 mt-1">{label}</div>
+    </div>
+  );
+}
+
+interface ReflectionStepProps {
+  reflection: string;
+  onReflectionChange: (v: string) => void;
+  bodyReflection: string;
+  error: string;
+}
+
+function ReflectionStep({ reflection, onReflectionChange, bodyReflection, error }: ReflectionStepProps) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-lg font-semibold text-slate-100 mb-1">Reflect on your plan</h3>
+        <p className="text-sm text-slate-400">How does this week feel? What excites or concerns you? This shapes ongoing Intelligence Hub guidance.</p>
+      </div>
+
+      {bodyReflection && (
+        <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-sm">
+          <p className="text-slate-500 font-semibold mb-1 text-xs uppercase tracking-wide">Your body check-in from start</p>
+          <p className="text-slate-300 italic">"{bodyReflection}"</p>
+        </div>
+      )}
+
+      <div>
+        <label className="block text-sm font-semibold text-slate-300 mb-3">What's your honest take?</label>
+        <textarea
+          value={reflection}
+          onChange={(e) => onReflectionChange(e.target.value)}
+          placeholder="E.g., 'Excited to do strength training but worried about time. The yin practices look interesting but I'm not sure I'll stick with them.'"
+          rows={4}
+          className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm leading-relaxed"
+        />
+        <p className="text-xs text-slate-500 mt-2">Optional: This helps the Intelligence Hub give you more relevant guidance over time.</p>
+      </div>
+
+      {error && (
+        <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-sm text-red-200 flex items-start gap-2">
+          <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
     </div>
   );
 }
