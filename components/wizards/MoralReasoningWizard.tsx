@@ -1,15 +1,19 @@
 /**
  * MoralReasoningWizard.tsx
  *
- * 5-step wizard for exploring moral reasoning structure via AI-generated dilemmas.
+ * 9-step wizard for exploring moral reasoning structure via AI-generated dilemmas.
  * Module: Mind (amber accent)
  *
  * Steps:
- *  1. Context      - domain/profession dropdown + optional context textarea
- *  2. Dilemma      - AI-generated scenario displayed as styled prose
- *  3. User Reasoning - user responds + AI probe questions
- *  4. Structural Analysis - AI analyzes reasoning structure, balance, blind spots
- *  5. Stretch & Completion - stretch exercise, response, insight generation, save
+ *  1. Context Setup     - domain/profession dropdown + optional context textarea
+ *  2. Dilemma 1         - AI-generated first scenario
+ *  3. Your POV 1        - user responds from own perspective
+ *  4. Stakeholder POV 1 - user reasons AS dilemma1.keyStakeholder
+ *  5. Dilemma 2         - AI-generated contrasting scenario (loaded during step 4)
+ *  6. Your POV 2        - user responds from own perspective
+ *  7. Opposing POV 2    - user reasons AS dilemma2.keyStakeholder
+ *  8. Structural Analysis - AI synthesizes all 4 reasoning texts
+ *  9. Stretch & Completion - stretch exercise, response, insight generation, save
  *
  * CRITICAL: Stage numbers are NEVER displayed. dominantStage is a descriptive string.
  */
@@ -58,6 +62,7 @@ const moralDilemmaSchema = z.object({
   stakeholders: z.array(z.string()).min(2),
   coreConflict: z.string().min(1),
   probe: z.string().min(1),
+  keyStakeholder: z.string().min(1),
 });
 
 const moralAnalysisSchema = z.object({
@@ -68,6 +73,9 @@ const moralAnalysisSchema = z.object({
   blindSpots: z.array(z.string()).min(1),
   stretchExercise: z.string().min(1),
   stretchRationale: z.string().min(1),
+  crossSituationalPattern: z.string().min(1),
+  perspectiveTakingScore: z.number().min(0).max(1),
+  perspectiveTakingNotes: z.string().min(1),
 });
 
 type MoralDilemma = z.infer<typeof moralDilemmaSchema>;
@@ -83,6 +91,10 @@ interface MoralReasoningDraft {
   customContext: string;
   dilemma: MoralDilemma | null;
   reasoning: string;
+  stakeholderPov1: string;
+  dilemma2: MoralDilemma | null;
+  reasoning2: string;
+  stakeholderPov2: string;
   probeAnswers: Record<string, string>;
   additionalProbes: string[];
   analysis: MoralAnalysis | null;
@@ -97,6 +109,10 @@ const INITIAL_DRAFT: MoralReasoningDraft = {
   customContext: '',
   dilemma: null,
   reasoning: '',
+  stakeholderPov1: '',
+  dilemma2: null,
+  reasoning2: '',
+  stakeholderPov2: '',
   probeAnswers: {},
   additionalProbes: [],
   analysis: null,
@@ -120,16 +136,22 @@ interface MoralReasoningWizardProps {
 async function generateMoralDilemma(
   domain: string,
   customContext: string,
+  previousDilemma?: MoralDilemma | null,
 ): Promise<MoralDilemma> {
   const domainLabel = DOMAIN_OPTIONS.find(d => d.value === domain)?.label || domain;
   const contextNote = customContext.trim()
     ? `Additional context from the user: "${customContext.trim()}".`
     : '';
 
+  const contrastNote = previousDilemma
+    ? `Generate a CONTRASTING dilemma that explores a different ethical axis and stakeholder tension than this previous dilemma: "${previousDilemma.scenario.substring(0, 200)}...". The new dilemma should probe a distinctly different moral orientation.`
+    : '';
+
   const prompt = `You are a moral philosophy educator creating a realistic, nuanced ethical dilemma for developmental reflection.
 
 Domain: ${domainLabel}
 ${contextNote}
+${contrastNote}
 
 Generate a moral dilemma that is:
 - Grounded in the specified domain with realistic details
@@ -137,21 +159,30 @@ Generate a moral dilemma that is:
 - Structured around a real tension between competing values (justice vs care, individual vs collective, honesty vs loyalty, etc.)
 - Appropriate for adult self-reflection (not clinical/therapeutic)
 
-Return a JSON object matching this schema:
+Return a JSON object:
 {
-  "scenario": "A detailed 3-5 sentence narrative description of the dilemma situation",
-  "domainTag": "Short domain label (e.g. 'Healthcare', 'Tech Ethics')",
-  "stakeholders": ["Array", "of", "2-4", "key stakeholders"],
-  "coreConflict": "One sentence stating the central ethical tension",
-  "probe": "An opening question to invite the user's first response"
-}`;
+  "scenario": "A nurse discovers her supervisor falsified a patient's medication records to avoid a malpractice report. Reporting it will protect future patients but may end the supervisor's career and destabilize the ward. Staying silent protects the team but leaves a dangerous precedent.",
+  "domainTag": "Healthcare Ethics",
+  "stakeholders": ["Nurse", "Supervisor", "Patients", "Hospital Administration"],
+  "coreConflict": "Institutional loyalty and team stability versus patient safety and professional integrity.",
+  "probe": "What would you do in this situation, and what values or principles guide that choice?",
+  "keyStakeholder": "The Supervisor"
+}
+
+The keyStakeholder field must name a specific role whose perspective would most sharpen the ethical tension — someone whose interests and reasoning would differ meaningfully from the user's natural viewpoint.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callGrokThenAIJson('MoralReasoningWizard', prompt, 'qwen-fallback-default', moralDilemmaSchema);
 }
 
 async function analyzeMoralReasoning(
-  dilemma: MoralDilemma,
-  reasoning: string,
+  dilemma1: MoralDilemma,
+  reasoning1: string,
+  stakeholderPov1: string,
+  dilemma2: MoralDilemma,
+  reasoning2: string,
+  stakeholderPov2: string,
   probeAnswers: Record<string, string>,
 ): Promise<MoralAnalysis> {
   const probeText = Object.entries(probeAnswers)
@@ -159,29 +190,47 @@ async function analyzeMoralReasoning(
     .map(([k, v]) => `Probe "${k}": ${v}`)
     .join('\n');
 
-  const prompt = `You are an expert in moral development theory (Kohlberg, Gilligan, Rest, Haidt). Analyze the user's moral reasoning WITHOUT mentioning stage numbers at all.
+  const prompt = `You are an expert in moral development theory (Kohlberg, Gilligan, Rest, Haidt). Analyze the user's moral reasoning across two dilemmas and two stakeholder perspective exercises WITHOUT mentioning stage numbers at all.
 
-DILEMMA:
-${dilemma.scenario}
+DILEMMA 1:
+${dilemma1.scenario}
 
-USER RESPONSE:
-${reasoning}
+USER RESPONSE (own perspective):
+${reasoning1}
+
+USER RESPONSE (as ${dilemma1.keyStakeholder}):
+${stakeholderPov1}
+
+DILEMMA 2:
+${dilemma2.scenario}
+
+USER RESPONSE (own perspective):
+${reasoning2}
+
+USER RESPONSE (as ${dilemma2.keyStakeholder}):
+${stakeholderPov2}
 
 ADDITIONAL PROBE ANSWERS:
 ${probeText || '(none)'}
 
-Analyze the structure of this reasoning and return a JSON object:
+Analyze the structure of this reasoning across all four texts and return a JSON object:
 {
-  "dominantStage": "A short descriptive phrase capturing the reasoning orientation (e.g., 'Conventional Role-Conforming', 'Principled Rights-Based', 'Care-Centered Contextual', 'Systemic Post-Conventional'). NEVER use a number.",
-  "structureDescription": "2-3 sentences describing how the person is framing the dilemma and what moral logic they are using",
-  "reasoningIndicators": ["3-5 specific observations from the text that reveal the reasoning structure"],
-  "justiceCareBalance": 0.0,
-  "blindSpots": ["2-3 perspectives or considerations the reasoning appears to overlook"],
-  "stretchExercise": "A concrete 2-3 sentence reflective exercise that gently challenges the user to consider their less-dominant moral orientation",
-  "stretchRationale": "1-2 sentences explaining why this stretch matters for their development"
+  "dominantStage": "Conventional Role-Conforming",
+  "structureDescription": "The person frames both dilemmas through institutional obligations and role expectations, prioritizing what a 'good professional' would do over abstract principles or relational care.",
+  "reasoningIndicators": ["References to professional duty in both dilemmas", "Appeals to what colleagues would expect", "Discomfort with rule-breaking even when harm is clear"],
+  "justiceCareBalance": 0.35,
+  "blindSpots": ["Systemic causes of the dilemmas are not examined", "Emotional and relational costs to vulnerable parties are minimized"],
+  "stretchExercise": "Imagine you are the least powerful stakeholder in each scenario. Write two sentences from their perspective about what a just outcome would look and feel like for them.",
+  "stretchRationale": "Your reasoning consistently centers authority figures and institutional norms. Foregrounding the least powerful stakeholder would expand your moral field.",
+  "crossSituationalPattern": "Across both dilemmas the user defaults to deferring to institutional frameworks rather than challenging them, even when individual harm is evident.",
+  "perspectiveTakingScore": 0.52,
+  "perspectiveTakingNotes": "The stakeholder responses show moderate perspective-taking — the user captures surface-level interests of the role but does not fully inhabit the emotional stakes or value conflicts the stakeholder would feel."
 }
 
-For justiceCareBalance: use a number from -1.0 to 1.0 where -1 = pure care orientation, 0 = balanced, +1 = pure justice orientation.`;
+For justiceCareBalance: use -1.0 (pure care) to 1.0 (pure justice), with 0.0 as balanced.
+For perspectiveTakingScore: 0.0 = no genuine perspective shift, 1.0 = fully inhabited the other's viewpoint.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callGrokThenAIJson('MoralReasoningWizard', prompt, 'qwen-fallback-default', moralAnalysisSchema);
 }
@@ -298,7 +347,7 @@ export default function MoralReasoningWizard({
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   const step = draft.step;
-  const TOTAL_STEPS = 5;
+  const TOTAL_STEPS = 9;
 
   // ---------------------------------------------------------------------------
   // Navigation helpers
@@ -341,45 +390,106 @@ export default function MoralReasoningWizard({
   }, [draft.dilemma, updateDraft]);
 
   // ---------------------------------------------------------------------------
-  // Step 3 -> 4: run structural analysis
+  // Step 3 -> 4: validate reasoning, crisis check, move on
   // ---------------------------------------------------------------------------
-  const handleStep3Next = useCallback(async () => {
+  const handleStep3Next = useCallback(() => {
     if (!draft.reasoning.trim()) {
       setError('Please describe what you would do and why before continuing.');
       return;
     }
-    setError(null);
-
-    // Crisis check on user reasoning
     const detectedCrisisLevel = detectCrisisLevel(draft.reasoning);
     setCrisisLevel(detectedCrisisLevel);
+    updateDraft({ step: 4 });
+  }, [draft.reasoning, updateDraft]);
 
+  // ---------------------------------------------------------------------------
+  // Step 4 -> 5: validate stakeholderPov1, generate dilemma2, move on
+  // ---------------------------------------------------------------------------
+  const handleStep4Next = useCallback(async () => {
+    if (!draft.stakeholderPov1.trim()) {
+      setError('Please write your reasoning as the stakeholder before continuing.');
+      return;
+    }
+    setError(null);
+    setIsLoading(true);
+    try {
+      const dilemma2 = await generateMoralDilemma(draft.domain, draft.customContext, draft.dilemma);
+      updateDraft({ dilemma2, step: 5 });
+    } catch (err) {
+      console.error('[MoralReasoning] generateMoralDilemma (2) failed:', err);
+      setError('Could not generate second dilemma. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [draft.stakeholderPov1, draft.domain, draft.customContext, draft.dilemma, updateDraft]);
+
+  // ---------------------------------------------------------------------------
+  // Step 5 -> 6
+  // ---------------------------------------------------------------------------
+  const handleStep5Next = useCallback(() => {
+    if (!draft.dilemma2) return;
+    updateDraft({ step: 6 });
+  }, [draft.dilemma2, updateDraft]);
+
+  // ---------------------------------------------------------------------------
+  // Step 6 -> 7: validate reasoning2
+  // ---------------------------------------------------------------------------
+  const handleStep6Next = useCallback(() => {
+    if (!draft.reasoning2.trim()) {
+      setError('Please describe what you would do and why before continuing.');
+      return;
+    }
+    updateDraft({ step: 7 });
+  }, [draft.reasoning2, updateDraft]);
+
+  // ---------------------------------------------------------------------------
+  // Step 7 -> 8: validate stakeholderPov2, run full analysis
+  // ---------------------------------------------------------------------------
+  const handleStep7Next = useCallback(async () => {
+    if (!draft.stakeholderPov2.trim()) {
+      setError('Please write your reasoning as the stakeholder before continuing.');
+      return;
+    }
+    setError(null);
     setIsLoading(true);
     try {
       const analysis = await analyzeMoralReasoning(
         draft.dilemma!,
         draft.reasoning,
+        draft.stakeholderPov1,
+        draft.dilemma2!,
+        draft.reasoning2,
+        draft.stakeholderPov2,
         draft.probeAnswers,
       );
-      updateDraft({ analysis, step: 4 });
+      updateDraft({ analysis, step: 8 });
     } catch (err) {
       console.error('[MoralReasoning] analyzeMoralReasoning failed:', err);
       setError('Analysis failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
-  }, [draft.reasoning, draft.dilemma, draft.probeAnswers, updateDraft]);
+  }, [
+    draft.stakeholderPov2,
+    draft.dilemma,
+    draft.reasoning,
+    draft.stakeholderPov1,
+    draft.dilemma2,
+    draft.reasoning2,
+    draft.probeAnswers,
+    updateDraft,
+  ]);
 
   // ---------------------------------------------------------------------------
-  // Step 4 -> 5
+  // Step 8 -> 9
   // ---------------------------------------------------------------------------
-  const handleStep4Next = useCallback(() => {
+  const handleStep8Next = useCallback(() => {
     if (!draft.analysis) return;
-    updateDraft({ step: 5 });
+    updateDraft({ step: 9 });
   }, [draft.analysis, updateDraft]);
 
   // ---------------------------------------------------------------------------
-  // Step 5: generate insight + save
+  // Step 9: generate insight + save
   // ---------------------------------------------------------------------------
   const handleComplete = useCallback(async () => {
     if (isSaving || savedInsight) return;
@@ -387,25 +497,45 @@ export default function MoralReasoningWizard({
     setError(null);
 
     try {
-      const { analysis, dilemma, reasoning, stretchResponse, domain, sessionId } = draft;
+      const {
+        analysis,
+        dilemma,
+        dilemma2,
+        reasoning,
+        reasoning2,
+        stakeholderPov1,
+        stakeholderPov2,
+        stretchResponse,
+        domain,
+        sessionId,
+      } = draft;
 
       const report = [
         `Domain: ${DOMAIN_OPTIONS.find(d => d.value === domain)?.label || domain}`,
         '',
-        `Dilemma: ${dilemma?.scenario || ''}`,
-        `Core Conflict: ${dilemma?.coreConflict || ''}`,
+        `Dilemma 1: ${dilemma?.scenario || ''}`,
+        `Core Conflict 1: ${dilemma?.coreConflict || ''}`,
         '',
-        `User Response: ${reasoning}`,
+        `User Response (own POV): ${reasoning}`,
+        `User Response (as ${dilemma?.keyStakeholder || 'stakeholder'}): ${stakeholderPov1}`,
+        '',
+        `Dilemma 2: ${dilemma2?.scenario || ''}`,
+        `Core Conflict 2: ${dilemma2?.coreConflict || ''}`,
+        '',
+        `User Response 2 (own POV): ${reasoning2}`,
+        `User Response 2 (as ${dilemma2?.keyStakeholder || 'stakeholder'}): ${stakeholderPov2}`,
         '',
         `Reasoning Structure: ${analysis?.dominantStage || ''} — ${analysis?.structureDescription || ''}`,
         `Justice-Care Balance: ${analysis?.justiceCareBalance?.toFixed(2) || '0.00'}`,
         `Blind Spots: ${analysis?.blindSpots.join('; ') || ''}`,
+        `Cross-Situational Pattern: ${analysis?.crossSituationalPattern || ''}`,
+        `Perspective-Taking Score: ${analysis?.perspectiveTakingScore !== undefined ? Math.round(analysis.perspectiveTakingScore * 100) + '%' : 'N/A'}`,
         '',
         `Stretch Exercise: ${analysis?.stretchExercise || ''}`,
         `Stretch Response: ${stretchResponse}`,
       ].join('\n');
 
-      const summary = `Explored a ${DOMAIN_OPTIONS.find(d => d.value === domain)?.label || domain} dilemma. Reasoning structure: ${analysis?.dominantStage || 'unknown'}. Key blind spots: ${analysis?.blindSpots.slice(0, 2).join(', ') || 'none identified'}.`;
+      const summary = `Explored two ${DOMAIN_OPTIONS.find(d => d.value === domain)?.label || domain} dilemmas with stakeholder perspective exercises. Reasoning structure: ${analysis?.dominantStage || 'unknown'}. Key blind spots: ${analysis?.blindSpots.slice(0, 2).join(', ') || 'none identified'}.`;
 
       const insight = await generateInsightFromSession({
         wizardType: 'Moral Reasoning' as any,
@@ -456,15 +586,34 @@ export default function MoralReasoningWizard({
     if (step === 2) return handleStep2Next();
     if (step === 3) return handleStep3Next();
     if (step === 4) return handleStep4Next();
-    if (step === 5) return handleComplete();
-  }, [step, handleStep1Next, handleStep2Next, handleStep3Next, handleStep4Next, handleComplete]);
+    if (step === 5) return handleStep5Next();
+    if (step === 6) return handleStep6Next();
+    if (step === 7) return handleStep7Next();
+    if (step === 8) return handleStep8Next();
+    if (step === 9) return handleComplete();
+  }, [
+    step,
+    handleStep1Next,
+    handleStep2Next,
+    handleStep3Next,
+    handleStep4Next,
+    handleStep5Next,
+    handleStep6Next,
+    handleStep7Next,
+    handleStep8Next,
+    handleComplete,
+  ]);
 
   const nextButtonText = (() => {
     if (step === 1) return isLoading ? 'Generating Dilemma...' : 'Generate Dilemma';
     if (step === 2) return 'Begin Reflection';
-    if (step === 3) return isLoading ? 'Analyzing...' : 'Analyze My Reasoning';
-    if (step === 4) return 'Stretch Exercise';
-    if (step === 5) return isSaving ? 'Saving...' : savedInsight ? 'Saved' : 'Complete Session';
+    if (step === 3) return 'Next: Stakeholder Perspective';
+    if (step === 4) return isLoading ? 'Generating Dilemma 2...' : 'Next: Second Dilemma';
+    if (step === 5) return 'Begin Reflection';
+    if (step === 6) return 'Next: Stakeholder Perspective';
+    if (step === 7) return isLoading ? 'Analyzing...' : 'Analyze My Reasoning';
+    if (step === 8) return 'Stretch Exercise';
+    if (step === 9) return isSaving ? 'Saving...' : savedInsight ? 'Saved' : 'Complete Session';
     return 'Next';
   })();
 
@@ -481,7 +630,7 @@ export default function MoralReasoningWizard({
           Set Your Context
         </h3>
         <p className="text-sm text-slate-400">
-          Choose the domain where you face ethical decisions. The AI will craft a dilemma grounded in your context.
+          Choose the domain where you face ethical decisions. The AI will craft two dilemmas grounded in your context.
         </p>
       </div>
 
@@ -507,9 +656,9 @@ export default function MoralReasoningWizard({
         label="Additional context (optional)"
         value={draft.customContext}
         onChange={val => updateDraft({ customContext: val })}
-        placeholder="Describe your specific role, situation, or any constraints you'd like the dilemma to reflect..."
+        placeholder="Describe your specific role, situation, or any constraints you'd like the dilemmas to reflect..."
         rows={4}
-        hint="This helps tailor the dilemma to your real-world circumstances."
+        hint="This helps tailor both dilemmas to your real-world circumstances."
       />
 
       {insightContext && (
@@ -522,52 +671,53 @@ export default function MoralReasoningWizard({
     </div>
   );
 
+  const renderDilemmaCard = (d: MoralDilemma, label: string) => (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
+          {label}
+        </h3>
+        <p className="text-sm text-slate-400">
+          Read the scenario carefully. There is no single right answer — the tension is intentional.
+        </p>
+      </div>
+
+      {/* Domain tag */}
+      <div>
+        <span className="inline-block bg-amber-900/50 border border-amber-700/50 text-amber-300 text-xs font-mono px-2.5 py-0.5 rounded-full">
+          {d.domainTag}
+        </span>
+      </div>
+
+      {/* Scenario prose block */}
+      <div className="bg-slate-800/70 border border-slate-600 rounded-xl p-5 text-slate-200 text-sm sm:text-base leading-relaxed font-serif shadow-inner">
+        {d.scenario}
+      </div>
+
+      {/* Stakeholders */}
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Stakeholders</p>
+        <div className="flex flex-wrap gap-2">
+          {d.stakeholders.map(s => (
+            <span key={s} className="bg-slate-700/60 border border-slate-600 text-slate-300 text-xs px-2.5 py-1 rounded-full">
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Core conflict */}
+      <div className="bg-amber-950/20 border-l-4 border-amber-600 pl-4 py-2">
+        <p className="text-xs font-semibold text-amber-400 mb-1">Core Ethical Tension</p>
+        <p className="text-sm text-amber-200 italic">{d.coreConflict}</p>
+      </div>
+    </div>
+  );
+
   const renderStep2 = () => {
     const d = draft.dilemma;
     if (!d) return null;
-
-    return (
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
-            Your Dilemma
-          </h3>
-          <p className="text-sm text-slate-400">
-            Read the scenario carefully. There is no single right answer — the tension is intentional.
-          </p>
-        </div>
-
-        {/* Domain tag */}
-        <div>
-          <span className="inline-block bg-amber-900/50 border border-amber-700/50 text-amber-300 text-xs font-mono px-2.5 py-0.5 rounded-full">
-            {d.domainTag}
-          </span>
-        </div>
-
-        {/* Scenario prose block */}
-        <div className="bg-slate-800/70 border border-slate-600 rounded-xl p-5 text-slate-200 text-sm sm:text-base leading-relaxed font-serif shadow-inner">
-          {d.scenario}
-        </div>
-
-        {/* Stakeholders */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Stakeholders</p>
-          <div className="flex flex-wrap gap-2">
-            {d.stakeholders.map(s => (
-              <span key={s} className="bg-slate-700/60 border border-slate-600 text-slate-300 text-xs px-2.5 py-1 rounded-full">
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Core conflict */}
-        <div className="bg-amber-950/20 border-l-4 border-amber-600 pl-4 py-2">
-          <p className="text-xs font-semibold text-amber-400 mb-1">Core Ethical Tension</p>
-          <p className="text-sm text-amber-200 italic">{d.coreConflict}</p>
-        </div>
-      </div>
-    );
+    return renderDilemmaCard(d, 'Dilemma 1');
   };
 
   const renderStep3 = () => {
@@ -578,7 +728,7 @@ export default function MoralReasoningWizard({
       <div className="space-y-6">
         <div className="space-y-1">
           <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
-            Your Reasoning
+            Your Reasoning — Dilemma 1
           </h3>
           <p className="text-sm text-slate-400">
             Respond in your own words. The AI will analyze the structure of your moral reasoning — not judge it.
@@ -608,8 +758,123 @@ export default function MoralReasoningWizard({
   };
 
   const renderStep4 = () => {
+    const d = draft.dilemma;
+    if (!d) return null;
+
+    return (
+      <div className="space-y-6">
+        <div className="space-y-1">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
+            Reason as: {d.keyStakeholder}
+          </h3>
+          <p className="text-sm text-slate-400">
+            Set aside your own perspective. Step into the role of {d.keyStakeholder}. What would they prioritize and why?
+          </p>
+        </div>
+
+        {/* Condensed dilemma reference */}
+        <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-4">
+          <p className="text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Dilemma 1 — Brief Summary</p>
+          <p className="text-sm text-slate-300 leading-relaxed font-serif">{d.scenario}</p>
+          <div className="mt-3 pt-3 border-t border-slate-700">
+            <p className="text-xs text-amber-400/80 italic">{d.coreConflict}</p>
+          </div>
+        </div>
+
+        <DraftTextArea
+          label={`Reasoning as ${d.keyStakeholder}...`}
+          value={draft.stakeholderPov1}
+          onChange={val => updateDraft({ stakeholderPov1: val })}
+          placeholder={`From ${d.keyStakeholder}'s perspective, what matters most here? What pressures, values, and interests would shape their decision?`}
+          rows={6}
+          hint="Inhabit this role as fully as you can — their fears, loyalties, and priorities."
+        />
+      </div>
+    );
+  };
+
+  const renderStep5 = () => {
+    const d = draft.dilemma2;
+    if (!d) return null;
+    return renderDilemmaCard(d, 'Dilemma 2');
+  };
+
+  const renderStep6 = () => {
+    const d = draft.dilemma2;
+    if (!d) return null;
+
+    return (
+      <div className="space-y-6">
+        <div className="space-y-1">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
+            Your Reasoning — Dilemma 2
+          </h3>
+          <p className="text-sm text-slate-400">
+            Respond from your own perspective again. This second dilemma is designed to probe a different ethical axis.
+          </p>
+        </div>
+
+        {/* Opening probe from AI */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <p className="text-xs font-semibold text-amber-400 mb-1.5">Reflection Prompt</p>
+          <p className="text-sm text-slate-200 italic">{d.probe}</p>
+        </div>
+
+        <DraftTextArea
+          label="What would you do, and why?"
+          value={draft.reasoning2}
+          onChange={val => updateDraft({ reasoning2: val })}
+          placeholder="Describe your decision and the values, principles, or considerations driving it..."
+          rows={7}
+          hint="Write freely. Compare your instincts here with your response to the first dilemma."
+        />
+      </div>
+    );
+  };
+
+  const renderStep7 = () => {
+    const d = draft.dilemma2;
+    if (!d) return null;
+
+    return (
+      <div className="space-y-6">
+        <div className="space-y-1">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-amber-300">
+            Reason as: {d.keyStakeholder}
+          </h3>
+          <p className="text-sm text-slate-400">
+            Set aside your own perspective. Step into the role of {d.keyStakeholder}. What would they prioritize and why?
+          </p>
+        </div>
+
+        {/* Condensed dilemma reference */}
+        <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-4">
+          <p className="text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Dilemma 2 — Brief Summary</p>
+          <p className="text-sm text-slate-300 leading-relaxed font-serif">{d.scenario}</p>
+          <div className="mt-3 pt-3 border-t border-slate-700">
+            <p className="text-xs text-amber-400/80 italic">{d.coreConflict}</p>
+          </div>
+        </div>
+
+        <DraftTextArea
+          label={`Reasoning as ${d.keyStakeholder}...`}
+          value={draft.stakeholderPov2}
+          onChange={val => updateDraft({ stakeholderPov2: val })}
+          placeholder={`From ${d.keyStakeholder}'s perspective, what matters most here? What pressures, values, and interests would shape their decision?`}
+          rows={6}
+          hint="Inhabit this role as fully as you can — their fears, loyalties, and priorities."
+        />
+      </div>
+    );
+  };
+
+  const renderStep8 = () => {
     const a = draft.analysis;
     if (!a) return null;
+
+    const ptPct = a.perspectiveTakingScore !== undefined
+      ? Math.round(a.perspectiveTakingScore * 100)
+      : null;
 
     return (
       <div className="space-y-6">
@@ -618,7 +883,7 @@ export default function MoralReasoningWizard({
             Structural Analysis
           </h3>
           <p className="text-sm text-slate-400">
-            Here is how the AI mapped the structure of your moral reasoning.
+            Here is how the AI mapped the structure of your moral reasoning across both dilemmas.
           </p>
         </div>
 
@@ -659,11 +924,40 @@ export default function MoralReasoningWizard({
             ))}
           </div>
         </div>
+
+        {/* Cross-situational pattern */}
+        {a.crossSituationalPattern && (
+          <div className="bg-slate-800/50 border-l-4 border-purple-500 pl-4 py-3 space-y-1">
+            <p className="text-xs font-semibold text-purple-400 uppercase tracking-wider">Cross-Situational Pattern</p>
+            <p className="text-sm text-slate-300 leading-relaxed">{a.crossSituationalPattern}</p>
+          </div>
+        )}
+
+        {/* Perspective-taking score */}
+        {ptPct !== null && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Perspective-Taking</p>
+            <div className="flex items-center gap-3">
+              <span
+                className={`inline-flex items-center justify-center w-14 h-14 rounded-full border-2 text-lg font-bold font-mono shrink-0 ${
+                  ptPct >= 70
+                    ? 'border-emerald-500 text-emerald-300 bg-emerald-950/40'
+                    : ptPct >= 40
+                    ? 'border-amber-500 text-amber-300 bg-amber-950/40'
+                    : 'border-rose-500 text-rose-300 bg-rose-950/40'
+                }`}
+              >
+                {ptPct}%
+              </span>
+              <p className="text-sm text-slate-300 leading-relaxed">{a.perspectiveTakingNotes}</p>
+            </div>
+          </div>
+        )}
       </div>
     );
   };
 
-  const renderStep5 = () => {
+  const renderStep9 = () => {
     const a = draft.analysis;
     if (!a) return null;
 
@@ -738,7 +1032,7 @@ export default function MoralReasoningWizard({
         ) : undefined
       }
     >
-      {error && step !== 5 && (
+      {error && step !== 9 && (
         <div className="mb-4 bg-rose-950/40 border border-rose-700 rounded-lg p-3 text-xs text-rose-300">
           {error}
         </div>
@@ -749,6 +1043,10 @@ export default function MoralReasoningWizard({
       {step === 3 && renderStep3()}
       {step === 4 && renderStep4()}
       {step === 5 && renderStep5()}
+      {step === 6 && renderStep6()}
+      {step === 7 && renderStep7()}
+      {step === 8 && renderStep8()}
+      {step === 9 && renderStep9()}
     </WizardFrame>
   );
 }
