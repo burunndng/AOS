@@ -102,12 +102,26 @@ function buildSystemPrompt(
     const ns = previousSynthesis.nextSession;
     const up = previousSynthesis.userPatterns;
     const sf = previousSynthesis.sessionFindings;
+    const an = previousSynthesis.analystNotes;
+    
     priorSection = [
+      `**Prior Session Continuity Brief:**`,
       up?.coreDynamic && `Core dynamic: ${up.coreDynamic}`,
+      up?.typicalDefenses && `Typical Defenses: ${up.typicalDefenses}`,
+      up?.blindSpots && `Blind Spots: ${up.blindSpots}`,
+      up?.triggers && `Triggers: ${up.triggers}`,
+      `---`,
       sf?.keyInsight && `Last key insight: ${sf.keyInsight}`,
+      sf?.presentingToRoot && `Presenting to Root: ${sf.presentingToRoot}`,
+      sf?.shift && `Shift Achieved: ${sf.shift}`,
+      `---`,
+      an?.effective && `What worked well last time: ${an.effective}`,
+      an?.avoid && `What to avoid: ${an.avoid}`,
+      `---`,
       ns?.entryPoint && `Suggested entry point: ${ns.entryPoint}`,
       ns?.hypothesisToTest && `Hypothesis to test: ${ns.hypothesisToTest}`,
       previousSynthesis.openThreads?.length && `Open threads: ${previousSynthesis.openThreads.join('; ')}`,
+      previousSynthesis.cumulativeContext && `\n**Cumulative Trajectory:**\n${previousSynthesis.cumulativeContext}`
     ].filter(Boolean).join('\n');
   } else {
     priorSection = 'None — this is a baseline session.';
