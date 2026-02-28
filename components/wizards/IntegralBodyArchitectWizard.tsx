@@ -312,7 +312,7 @@ Generated Plan Summary:
 - Stress level reported: ${stressLevel}/10
       `.trim();
 
-      const sessionSummary = `User completed Integral Body Architect wizard with goal: "${goalStatement}". Generated personalized weekly plan integrating Yang (fitness/nutrition) and Yin (contemplative) practices. User reflection: "${reflectionText || 'not provided'}"`;
+      const sessionSummary = `User completed Integral Body Architect wizard with goal: ${goalStatement || 'unspecified'}. Generated personalized weekly plan integrating Yang (fitness/nutrition) and Yin (contemplative) practices. User reflection: ${reflectionText || 'not provided'}`;
 
       // Build available practices list from all categories
       const availablePractices: Array<{ id: string; name: string }> = [];
