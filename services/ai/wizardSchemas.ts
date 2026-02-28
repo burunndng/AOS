@@ -340,3 +340,26 @@ export const culturalShadowSchema = z.object({
   recommendedWizard: z.enum(['321','golden-shadow','kegan','contemplative-inquiry']),
 });
 export type CulturalShadowAnalysis = z.infer<typeof culturalShadowSchema>;
+
+// ============================================================================
+// Kegan Assessment Scoring Schema
+// ============================================================================
+
+export const keganScoringSchema = z.object({
+  centerOfGravityLabel: z.enum([
+    'The Socialized Mind',
+    'Transitioning: Socialized to Self-Authored',
+    'The Self-Authored Mind',
+    'Transitioning: Self-Authored to Self-Transforming',
+    'The Self-Transforming Mind',
+  ]),
+  numericScore: z.number().min(2.0).max(5.0),
+  subjectObjectMap: z.object({
+    subjectTo: z.string().min(20).max(300),
+    objectTo: z.string().min(20).max(300),
+  }),
+  domainSplit: z.string().min(30).max(600),
+  growthEdge: z.string().min(30).max(800),
+});
+
+export type KeganScoringResult = z.infer<typeof keganScoringSchema>;
