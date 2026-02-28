@@ -98,7 +98,7 @@ export async function generateSynthesisBrief(
   };
   const modeNote = anchor.mode ? `Anchor Mode: ${anchor.mode} — ${modeEmphasis[anchor.mode] || ''}` : '';
 
-  const prompt = `You are generating a Continuity Brief for an AI-guided session. This will be stored and fed as context to a future session. Optimize for: density (token-efficient, no filler), parseability (structured data), actionable intelligence (what the next session needs to continue effectively).
+  const prompt = `You are generating a Continuity Brief for an AI-guided session. This will be stored and fed as context to a future session. The previous brief was too synthetic and lost key nuances. Your goal is to provide a RICH, DEEP, and DESCRIPTIVE synthesis. Do not just use clinical shorthand — capture the actual texture of the user's struggle, the specific metaphors they used, and the precise edges of their realization. Ensure that the next session has all the critical context needed to pick up exactly where this one left off without losing momentum.
 
 Identity Anchor: ${anchor.content}
 ${modeNote}
@@ -111,31 +111,31 @@ ${priorCoreTruths}
 Session Transcript:
 ${transcript}
 
-Generate the following JSON (max 350 words total, surgical and LLM-parseable):
+Generate the following JSON. Write descriptive, nuanced paragraphs for each field (except openThreads and persistentCoreTruths which are arrays). Do not be overly brief.
 {
   "userPatterns": {
-    "coreDynamic": "Avoidance through intellectualization when emotional stakes rise",
-    "typicalDefenses": "Reframes personal failure as systemic problem",
-    "blindSpots": "Does not see how self-sabotage serves identity protection",
-    "triggers": "Direct questions about motivation and fear"
+    "coreDynamic": "Describe the core dynamic in detail. How exactly does it manifest? What is the specific mechanism of avoidance or engagement?",
+    "typicalDefenses": "What specific defensive maneuvers were used in this session? Give examples of how they deflected or rationalized.",
+    "blindSpots": "What are they still fundamentally not seeing? What is the protective function of this blind spot?",
+    "triggers": "What specific words, concepts, or emotional stakes caused them to react or shut down?"
   },
   "sessionFindings": {
-    "presentingToRoot": "Career frustration → fear of being seen as mediocre",
-    "keyInsight": "The standard they hold others to is the one they secretly apply to themselves",
-    "shift": "Yes: acknowledged the double standard for the first time",
-    "successCriteriaMet": "Partial — named the pattern but did not explore origin"
+    "presentingToRoot": "Trace the exact narrative arc from what they thought the problem was, to the deeper root uncovered.",
+    "keyInsight": "What was the profound realization of this session? Use their own impactful phrasing if applicable.",
+    "shift": "Describe the tangible shift in perspective, emotion, or somatic state that occurred.",
+    "successCriteriaMet": "Evaluate deeply whether the intention was met, and what specific work remains."
   },
   "analystNotes": {
-    "effective": "Concrete hypotheticals and asking what they would tell a friend",
-    "avoid": "Abstract framings and asking 'why' directly"
+    "effective": "What specific interventions, metaphors, or angles worked best to break through their defenses?",
+    "avoid": "What approaches caused them to retreat, intellectualize, or disengage?"
   },
-  "openThreads": ["Where the standard originated", "Whether they have ever felt good enough"],
+  "openThreads": ["A specific un-investigated question or thread", "Another unresolved tension from the session"],
   "nextSession": {
-    "entryPoint": "Last time you said the standard came from outside you. Where exactly?",
-    "hypothesisToTest": "The standard is a borrowed identity, not a chosen one"
+    "entryPoint": "Write a highly specific, compelling opening statement or question for the exact moment the next session begins.",
+    "hypothesisToTest": "What is the next layer of the psychological or spiritual hypothesis to investigate?"
   },
-  "cumulativeContext": "Baseline session — no prior context.",
-  "persistentCoreTruths": ["Identity is protected through performance standards", "Emotional stakes trigger intellectualization as defense"]
+  "cumulativeContext": "Synthesize the entire trajectory of their work so far, combining the Prior Context with today's breakthroughs into a cohesive narrative.",
+  "persistentCoreTruths": ["A fundamental, undeniable truth about their pattern", "Another core truth that must not be forgotten"]
 }
 
 Note: persistentCoreTruths — include ALL truths from prior sessions plus any new ones established this session. Never remove a prior truth. Maximum 8 total.
