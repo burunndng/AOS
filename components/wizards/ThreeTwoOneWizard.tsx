@@ -10,6 +10,7 @@ import {
   generateShadowGift,
   generateWatchFor,
   generatePhasedSocraticProbe,
+  generateDialogueOpeners,
 } from '../../services/aiService.ts';
 import type { WizardSequenceContext } from '../../services/wizardSequenceContext.ts';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
@@ -263,6 +264,9 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
   const [beItSomaticPrompt, setBeItSomaticPrompt] = useState('');
   const [dialogueInput, setDialogueInput] = useState('');
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
+  const [dialogueOpeners, setDialogueOpeners] = useState<string[]>([
+    'What do you want for me?', 'Why are you here?', 'What are you protecting?',
+  ]);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const exchangeCount = Math.floor(dialogueTranscript.filter(e => e.role === 'user').length);
@@ -361,6 +365,15 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
       return () => clearTimeout(timer);
     }
   }, [embodimentAnalysis.embodimentStatement, step, handleGenerateBeItPrompt]);
+
+  // Generate trigger-adaptive dialogue openers when entering TALK_TO_IT
+  useEffect(() => {
+    if (step === 'TALK_TO_IT' && session?.trigger && dialogueTranscript.length === 0) {
+      generateDialogueOpeners(session.trigger).then(setDialogueOpeners).catch(() => {
+        // keep defaults already set in state
+      });
+    }
+  }, [step, session?.trigger]);
 
   const handleNext = async () => {
     const nextStep = STEP_ORDER[STEP_ORDER.indexOf(step) + 1];
@@ -779,7 +792,7 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               <div className="bg-purple-900/10 border border-purple-800/30 rounded-lg p-3">
                 <p className="text-xs text-purple-300 font-semibold mb-2">Suggested openings:</p>
                 <div className="flex flex-wrap gap-2">
-                  {['What do you want for me?', 'Why are you here?', 'What are you protecting?'].map(q => (
+                  {dialogueOpeners.map(q => (
                     <button
                       key={q}
                       onClick={() => handleDialogueSubmit(q)}
@@ -835,8 +848,43 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 Let it settle in your body. When you're ready, open your eyes and speak as "I am {session?.trigger}..."
               </p>
             </div>
+            {/* BE IT scaffold — give the quality its voice before the full statement */}
+            <div className="space-y-3 border border-yellow-800/30 rounded-lg p-4 bg-yellow-900/5">
+              <p className="text-xs text-yellow-400/80 uppercase tracking-widest font-semibold">Speak as the quality</p>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">What I need from you is...</label>
+                <input
+                  type="text"
+                  value={(embodimentAnalysis as any).qualityNeed || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityNeed: e.target.value } as any))}
+                  placeholder="recognition, space to exist, to stop being hidden..."
+                  className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">What you've been denying me is...</label>
+                <input
+                  type="text"
+                  value={(embodimentAnalysis as any).qualityDenial || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityDenial: e.target.value } as any))}
+                  placeholder="your anger, your ambition, your tenderness..."
+                  className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">The gift I'm trying to give you is...</label>
+                <input
+                  type="text"
+                  value={(embodimentAnalysis as any).qualityGift || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityGift: e.target.value } as any))}
+                  placeholder="strength, protection, clarity, aliveness..."
+                  className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">"I am..." — speak as the quality</label>
+              <label className="block text-sm font-semibold text-slate-300 mb-2">"I am..." — now speak as the quality in full</label>
               <textarea
                 value={embodimentAnalysis.embodimentStatement || ''}
                 onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, embodimentStatement: e.target.value }))}
@@ -909,6 +957,26 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 </p>
               </div>
             )}
+            {/* Gift-claimed bridge — surface what was named in BE IT before asking for re-owning */}
+            {((embodimentAnalysis as any).qualityGift || embodimentAnalysis.coreMessage) && (
+              <div className="bg-purple-900/20 border border-purple-700/40 rounded-lg p-4">
+                <p className="text-xs text-purple-400 uppercase tracking-widest mb-2">The gift named</p>
+                <p className="text-sm text-purple-200 italic leading-relaxed">
+                  "{(embodimentAnalysis as any).qualityGift || embodimentAnalysis.coreMessage}"
+                </p>
+              </div>
+            )}
+            <div>
+              <label className="block text-sm font-semibold text-slate-300 mb-1">What have you been denying yourself that this quality was trying to give you?</label>
+              <p className="text-xs text-slate-500 mb-2">Name it plainly — one sentence.</p>
+              <textarea
+                value={(integrationPlan as any).giftClaimed || ''}
+                onChange={(e) => setIntegrationPlan(prev => ({ ...prev, giftClaimed: e.target.value } as any))}
+                placeholder="I've been denying myself..."
+                rows={2}
+                className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
+              />
+            </div>
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-2">How will you re-own this quality?</label>
               <textarea

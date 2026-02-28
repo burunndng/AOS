@@ -33,6 +33,7 @@ export {
   generateShadowGift,
   generateWatchFor,
   generatePhasedSocraticProbe,
+  generateDialogueOpeners,
   generateAqalReport,
   explainPractice,
   explainAttachmentPractices,
