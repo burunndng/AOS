@@ -306,8 +306,8 @@ User Reflection: ${reflectionText || '(no written reflection)'}
 
 Generated Plan Summary:
 - Week starts: ${generatedPlan.weekStartDate}
-- Workouts per week: ${generatedPlan.dailyPlans.filter(d => d.yangRoutine).length}
-- Yin practices scheduled: ${generatedPlan.dailyPlans.filter(d => d.yinPractice).length}
+- Workouts per week: ${generatedPlan.days.filter(d => d.workout).length}
+- Yin practices scheduled: ${generatedPlan.days.filter(d => d.yinPractices.length > 0).length}
 - Primary Yang Focus: ${primaryGoal}
 - Stress level reported: ${stressLevel}/10
       `.trim();
