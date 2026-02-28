@@ -3,11 +3,12 @@
  * Entry point with identity anchor and activity selection
  */
 
-import React, { useState } from 'react';
-import { ChevronRight, Edit2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { ChevronRight, Edit2, Download, Upload } from 'lucide-react';
 import type { AXISAnchor, AXISActivityType, AXISSynthesisBrief } from '../../../../types';
 import AXISAnchorEditor from '../components/AXISAnchorEditor';
 import AXISActivityPicker from '../components/AXISActivityPicker';
+import { exportAllData, importAllData, downloadExportJSON, type AXISExportData } from '../../../../services/AXISStorage';
 
 interface AXISDashboardProps {
   anchor: AXISAnchor | null;
@@ -20,6 +21,7 @@ interface AXISDashboardProps {
   onViewHistory: () => void;
   onCreateAnchor: (content: string) => void;
   onEditAnchor: (content: string) => void;
+  onDataImported?: () => void;
 }
 
 export default function AXISDashboard({
@@ -33,9 +35,33 @@ export default function AXISDashboard({
   onViewHistory,
   onCreateAnchor,
   onEditAnchor,
+  onDataImported,
 }: AXISDashboardProps) {
   const [isEditingAnchor, setIsEditingAnchor] = useState(!hasAnchor);
   const [selectedActivity, setSelectedActivity] = useState<AXISActivityType | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = async () => {
+    const data = await exportAllData();
+    downloadExportJSON(data);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImportError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text) as AXISExportData;
+      await importAllData(data);
+      onDataImported?.();
+    } catch (err) {
+      setImportError('Invalid export file. Please use a valid AXIS export.');
+    }
+    // Reset file input
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const handleActivitySelect = (activity: AXISActivityType) => {
     setSelectedActivity(activity);
@@ -132,6 +158,36 @@ export default function AXISDashboard({
           </div>
         </>
       )}
+
+      {/* Data Export / Import */}
+      <div className="border-t border-slate-700 pt-4">
+        <div className="flex gap-2 items-center">
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded transition-colors"
+          >
+            <Download size={12} />
+            Export data
+          </button>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded transition-colors"
+          >
+            <Upload size={12} />
+            Import
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
+        </div>
+        {importError && (
+          <p className="text-xs text-red-400 mt-1">{importError}</p>
+        )}
+      </div>
     </div>
   );
 }
