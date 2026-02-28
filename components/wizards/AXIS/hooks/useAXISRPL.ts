@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import type { AXISSession } from '../../../../types';
-import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
+import { readRPLCooldowns, writeRPLCooldowns } from '../../../../services/AXISStorage';
 
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'is', 'are', 'was', 'i', 'me', 'my', 'to', 'of', 'and',
@@ -31,7 +31,7 @@ function jaccard(a: string, b: string): number {
 }
 
 export interface RPLTrigger {
-  type: 'title-repetition' | 'high-frequency' | 'open-accumulation' | 'anchor-review';
+  type: 'title-repetition' | 'high-frequency' | 'open-accumulation' | 'anchor-review' | 'time-gap-medium' | 'time-gap-long';
   message: string;
   question: string;
 }
@@ -41,28 +41,21 @@ interface RPLCooldown {
   expiresAt: string;
 }
 
-const STORAGE_KEY = 'aura-AXIS-rpl-cooldowns';
-
 function getCooldowns(): RPLCooldown[] {
-  const raw = StorageManager.getUntyped(STORAGE_KEY);
-  if (!raw) return [];
-  try {
-    return raw as RPLCooldown[];
-  } catch (e) {
-    return [];
-  }
+  return readRPLCooldowns();
 }
 
 function setCooldown(patternType: string, hours: number = 48) {
   const cooldowns = getCooldowns().filter(c => c.patternType !== patternType);
   const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
   cooldowns.push({ patternType, expiresAt });
-  StorageManager.setUntyped(STORAGE_KEY, cooldowns);
+  writeRPLCooldowns(cooldowns);
 }
 
 export function useAXISRPL(
   sessions: AXISSession[],
-  anchorLastUpdatedAt?: string
+  anchorLastUpdatedAt?: string,
+  lastSessionDate?: string
 ): RPLTrigger | null {
   return useMemo(() => {
     const now = Date.now();
@@ -73,6 +66,32 @@ export function useAXISRPL(
       const cd = cooldowns.find(c => c.patternType === type);
       return cd && new Date(cd.expiresAt).getTime() > now;
     };
+
+    // Check 0a: Time-gap long (14+ days) — near re-onboarding
+    if (!isOnCooldown('time-gap-long') && lastSessionDate) {
+      const daysSince = Math.floor((now - new Date(lastSessionDate).getTime()) / (1000 * 60 * 60 * 24));
+      if (daysSince >= 14) {
+        setCooldown('time-gap-long', 7 * 24); // 7-day cooldown so it doesn't fire every session
+        return {
+          type: 'time-gap-long',
+          message: `It's been ${daysSince} days since your last session.`,
+          question: 'A lot can shift in two weeks. Would it help to briefly revisit where you were before diving in?',
+        };
+      }
+    }
+
+    // Check 0b: Time-gap medium (3–13 days) — gentle surface
+    if (!isOnCooldown('time-gap-medium') && lastSessionDate) {
+      const daysSince = Math.floor((now - new Date(lastSessionDate).getTime()) / (1000 * 60 * 60 * 24));
+      if (daysSince >= 3 && daysSince < 14) {
+        setCooldown('time-gap-medium', 3 * 24); // 3-day cooldown
+        return {
+          type: 'time-gap-medium',
+          message: `It's been ${daysSince} days since your last session.`,
+          question: 'Has anything shifted around your anchor in that time?',
+        };
+      }
+    }
 
     // Check 1: Anchor review (30 days)
     if (!isOnCooldown('anchor-review') && anchorLastUpdatedAt) {
@@ -148,7 +167,7 @@ export function useAXISRPL(
     }
 
     return null;
-  }, [sessions, anchorLastUpdatedAt]);
+  }, [sessions, anchorLastUpdatedAt, lastSessionDate]);
 }
 
 export { setCooldown as setRPLCooldown };

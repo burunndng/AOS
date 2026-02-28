@@ -22,9 +22,10 @@ import AXISModePicker from './views/AXISModePicker';
 import AXISPreparation from './views/AXISPreparation';
 import AXISLiveSession from './views/AXISLiveSession';
 import AXISSynthesis from './views/AXISSynthesis';
+import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history';
+type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
 
 interface AXISWizardProps {
   userId: string;
@@ -35,6 +36,7 @@ interface AXISWizardProps {
 export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardProps) {
   const [currentStep, setCurrentStep] = useState<Step>('dashboard');
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
+  const [isOffAxisMode, setIsOffAxisMode] = useState(false);
   const [dismissedRPL, setDismissedRPL] = useState<any>(null);
   const [contextData, setContextData] = useState<any>(null);
   const [refinedIntention, setRefinedIntention] = useState('');
@@ -53,7 +55,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     linkInsight
   } = useAXISSessions();
 
-  const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt);
+  const lastSessionDate = sessions
+    .filter(s => s.status === 'closed' && !s.isOffAxis)
+    .sort((a, b) => new Date(b.closedAt ?? b.createdAt).getTime() - new Date(a.closedAt ?? a.createdAt).getTime())[0]?.closedAt;
+
+  const rplTrigger = useAXISRPL(sessions, anchor?.updatedAt, lastSessionDate);
 
   // Load previous synthesis on mount — auth users from Supabase, anon from localStorage
   useEffect(() => {
@@ -63,6 +69,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
   // Transition Handlers
   const handleStartFraming = () => {
+    setIsOffAxisMode(false);
+    setCurrentStep('framing');
+  };
+
+  const handleStartOffAxis = () => {
+    setIsOffAxisMode(true);
     setCurrentStep('framing');
   };
 
@@ -73,7 +85,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       updateSessionStatus(currentSession.id, 'closed');
     }
     const session = createSession(activityType || 'other', title, intention, successCriteria);
-    const sessionWithContext = contextInfo ? { ...session, contextData: contextInfo } : session;
+    const sessionWithContext = {
+      ...session,
+      ...(contextInfo ? { contextData: contextInfo } : {}),
+      ...(isOffAxisMode ? { isOffAxis: true } : {}),
+    };
     setCurrentSession(sessionWithContext);
     setContextData(contextInfo);
 
@@ -123,7 +139,18 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       setCurrentStep('anchor-create');
       return;
     }
-    // Session already created during Framing — just transition
+    // Returning users (have prior synthesis + at least 1 session): skip standalone Preparation step.
+    // The LLM will open with a bridge reference derived from the prior brief's entryPoint.
+    if (previousSynthesis && sessions.length > 0) {
+      // Use the session's intention as-is (no preparation refinement needed)
+      if (currentSession) {
+        setCurrentSession({ ...currentSession, refinedIntention: currentSession.intention });
+      }
+      setRefinedIntention(currentSession?.intention ?? '');
+      setCurrentStep('live-session');
+      return;
+    }
+    // First-time users: go through Preparation
     setCurrentStep('preparation');
   };
 
@@ -150,12 +177,20 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     if (currentSession) {
       updateSessionStatus(currentSession.id, 'closed');
     }
-    setPreviousSynthesis(brief); // Bug 1 fix: update in-memory brief for same-session continuity
-    setCurrentStep('dashboard');
+    setPreviousSynthesis(brief);
     setCurrentSession(null);
     setRefinedIntention('');
     setPreparationHistory([]);
     setConversationHistory([]);
+
+    // Meta-Mirror: trigger after every 5th closed non-off-axis session
+    const closedCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
+    const isMultipleOfFive = closedCount > 0 && closedCount % 5 === 0;
+    if (isMultipleOfFive && !currentSession?.isOffAxis) {
+      setCurrentStep('meta-synthesis');
+    } else {
+      setCurrentStep('dashboard');
+    }
   };
 
   return (
@@ -203,6 +238,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               previousSynthesis={previousSynthesis}
               onStartFraming={handleStartFraming}
               onStartNative={handleStartNative}
+              onStartOffAxis={handleStartOffAxis}
               onViewHistory={() => setCurrentStep('history')}
               onCreateAnchor={createAnchor}
               onEditAnchor={saveAnchor}
@@ -255,6 +291,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               previousSynthesis={previousSynthesis}
               preparationHistory={preparationHistory}
               contextData={contextData}
+              sessionCount={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length}
+              lastSessionDate={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).sort((a, b) => new Date(b.closedAt ?? b.createdAt).getTime() - new Date(a.closedAt ?? a.createdAt).getTime())[0]?.closedAt}
+              isOffAxis={currentSession?.isOffAxis}
               onSessionEnd={handleSessionEnd}
               onBack={() => setCurrentStep('preparation')}
             />
@@ -262,7 +301,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
           {currentStep === 'synthesis' && currentSession && anchor && (
             <AXISSynthesis
-              session={{ ...currentSession, preparationHistory, mode: 'native' }}
+              session={{ ...currentSession, preparationHistory }}
               anchor={anchor}
               conversationHistory={conversationHistory}
               userId={authUserId || userId}
@@ -286,6 +325,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
           {currentStep === 'reflection' && currentSession && (
             <AXISReflectionView
               session={currentSession}
+              anchorMode={anchor?.mode}
               onComplete={handleReflectionComplete}
               onBack={() => setCurrentStep('waiting')}
             />
@@ -304,6 +344,14 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               sessions={sessions || []}
               onBack={() => setCurrentStep('dashboard')}
               onSelectSession={() => setCurrentStep('dashboard')}
+            />
+          )}
+
+          {currentStep === 'meta-synthesis' && anchor && (
+            <AXISMetaSynthesisView
+              sessions={sessions || []}
+              anchor={anchor}
+              onComplete={() => setCurrentStep('dashboard')}
             />
           )}
         </div>
