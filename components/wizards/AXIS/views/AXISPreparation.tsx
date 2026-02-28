@@ -30,16 +30,21 @@ const buildSystemPrompt = (
   );
 
   parts.push(`\n--- INTAKE CONTEXT ---`);
-  parts.push(`Topic: ${contextData?.topic || framingIntention}`);
+  parts.push(`**Topic:** ${contextData?.topic || framingIntention}`);
   if (contextData?.prompt && contextData.prompt !== framingIntention) {
-    parts.push(`User wrote: "${contextData.prompt}"`);
+    parts.push(`**User wrote:** "${contextData.prompt}"`);
   }
-  if (contextData?.context) parts.push(`Additional context: ${contextData.context}`);
-  if (contextData?.helpType) parts.push(`What they need: ${contextData.helpType}`);
-  if (contextData?.challengeLevel) parts.push(`Challenge level: ${contextData.challengeLevel}`);
-  if (contextData?.urgency) parts.push(`Urgency: ${contextData.urgency}`);
-  if (contextData?.broaderContext) parts.push(`Broader context: ${contextData.broaderContext}`);
-  if (contextData?.broaderDetails) parts.push(`Details: ${contextData.broaderDetails}`);
+  if (contextData?.context) parts.push(`**Additional context:** ${contextData.context}`);
+
+  parts.push(`\n**User Instructions (MUST FOLLOW):**`);
+  if (contextData?.helpType) parts.push(`- What they need: ${contextData.helpType}`);
+  if (contextData?.challengeLevel) parts.push(`- Challenge level: ${contextData.challengeLevel}`);
+  if (contextData?.urgency) parts.push(`- Urgency: ${contextData.urgency}`);
+  
+  if (contextData?.broaderContext) {
+    parts.push(`\n**Broader context:** ${contextData.broaderContext}`);
+    if (contextData?.broaderDetails) parts.push(`*Details:* ${contextData.broaderDetails}`);
+  }
 
   parts.push(`\n--- IDENTITY ANCHOR ---\n${anchor.content}`);
 

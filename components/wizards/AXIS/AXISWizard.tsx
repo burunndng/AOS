@@ -92,6 +92,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     };
     setCurrentSession(sessionWithContext);
     setContextData(contextInfo);
+    
+    // Explicitly persist contextData so it's not lost on reload
+    if (contextInfo) {
+      updateSessionData(session.id, { contextData: contextInfo });
+    }
 
     if (activityType === 'ai-conversation') {
       setCurrentStep('mode-picker');
@@ -249,6 +254,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <AXISFraming
               onComplete={handleFramingComplete}
               onBack={() => setCurrentStep('dashboard')}
+              previousSynthesis={previousSynthesis}
             />
           )}
 
