@@ -11,7 +11,6 @@ export default defineConfig(({ mode }) => {
 
   // Get API keys from environment variables (passed by GitHub Actions) or .env files
   const geminiApiKey = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY;
-  const grokApiKey = process.env.GROK_API_KEY || env.GROK_API_KEY;
   const openrouterApiKey = process.env.OPENROUTER_API_KEY || env.OPENROUTER_API_KEY;
 
   return {
@@ -142,8 +141,7 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.API_KEY': JSON.stringify(geminiApiKey),
       'process.env.GEMINI_API_KEY': JSON.stringify(geminiApiKey),
-      'process.env.GROK_API_KEY': JSON.stringify(grokApiKey),
-'process.env.OPENROUTER_API_KEY': JSON.stringify(openrouterApiKey)
+      'process.env.OPENROUTER_API_KEY': JSON.stringify(openrouterApiKey),
     },
     resolve: {
       alias: {

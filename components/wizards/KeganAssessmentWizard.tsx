@@ -63,6 +63,41 @@ const FORCED_CHOICE_QUESTIONS: ForcedChoiceQuestion[] = [
     optionA: 'I feel I should change — this relationship helps define who I am.',
     optionB: 'I resist — losing that part of me would mean losing myself.',
   },
+  {
+    id: 'conflict-1',
+    domain: 'Conflict',
+    question: 'You are in a serious disagreement with someone you respect. What feels most important?',
+    optionA: 'Finding a resolution that preserves the relationship and restores harmony.',
+    optionB: 'Being fully honest about my position, even if the conflict deepens.',
+  },
+  {
+    id: 'authority-1',
+    domain: 'Authority',
+    question: 'An expert or authority figure gives you guidance that contradicts your own judgment.',
+    optionA: 'I defer to their expertise — they probably know something I don\'t.',
+    optionB: 'I weigh their view seriously but ultimately trust my own assessment.',
+  },
+  {
+    id: 'failure-1',
+    domain: 'Failure',
+    question: 'You fail at something meaningful and others are aware of it. What dominates your inner experience?',
+    optionA: 'Worry about how others now see me — whether I\'ve lost their respect.',
+    optionB: 'Disappointment in myself measured against my own standards for the work.',
+  },
+  {
+    id: 'identity-2',
+    domain: 'Identity',
+    question: 'You are asked to take on a role that fits you perfectly — but it conflicts with your group\'s expectations.',
+    optionA: 'I hesitate — stepping outside the group\'s image of me feels disloyal.',
+    optionB: 'I pursue it — others\' expectations don\'t define what I\'m capable of becoming.',
+  },
+  {
+    id: 'values-2',
+    domain: 'Values',
+    question: 'Your closest community holds a belief you\'ve come to quietly disagree with.',
+    optionA: 'I keep my view private — risking the relationship isn\'t worth it.',
+    optionB: 'I find a way to speak it — holding a private truth I can\'t voice costs too much.',
+  },
 ];
 
 // ─── Component ────────────────────────────────────────────────────────────────
