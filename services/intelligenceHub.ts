@@ -13,6 +13,7 @@ import type {
   IntegratedInsight,
   PredictiveAlert,
   PatternFamily,
+  AllSessionTypes,
 } from '../types';
 import { practices as allPractices } from '../constants';
 import { summarizeWizardSessionsForAI } from '../utils/sessionSummarizer';
@@ -274,7 +275,7 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       if (crossModalRaw.status === 'rejected') {
         console.warn('[IntelligenceHub] Worker cross-modal dispatch failed, using sync fallback:', crossModalRaw.reason);
       }
-      rawPatterns = detectCrossModalPatterns(context.wizardSessions || []);
+      rawPatterns = detectCrossModalPatterns((context.wizardSessions || []) as unknown as AllSessionTypes[]);
     }
     // Map CrossModalPattern to readable strings (no description field exists)
     crossModalPatterns = (rawPatterns || [])

@@ -1,10 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Send, Sparkles, FlaskConical } from 'lucide-react';
 import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { useSubscription } from '../../hooks/useSubscription';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
+import ProtocolPanel from './sexology/ProtocolPanel';
+import ProtocolDrawer from './sexology/ProtocolDrawer';
+import type { SexologyProtocol } from '../../data/sexologyProtocols';
 
 interface SexologyMessage {
   role: 'user' | 'assistant';
@@ -24,17 +29,17 @@ interface SexologyCoachWizardProps {
   userId?: string;
 }
 
-const INITIAL_MESSAGE = `Hi, I'm Scarlett Vex. I'm here to help you explore sexual health, desire, pleasure, and embodiment without shame or judgment.
+const INITIAL_MESSAGE = `I'm Scarlett Vex — dual doctorates in clinical sexology and comparative theology, which is an odd combination that turns out to be useful.
 
-Whether you're curious about your sexuality, navigating challenges, exploring new territory, or recovering from past experiences, this is a confidential space for honest conversation.
-
-What would you like to explore today?`;
+What brings you here? Curiosity, a specific challenge, recovering from something, or you just want to understand how you work?`;
 
 const SCARLETT_VEX_AVATAR = (
-  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-sm">
+  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
     SV
   </div>
 );
+
+type OverlayView = 'none' | 'drawer' | 'protocol';
 
 export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWizardProps) {
   const { isProOrAbove, isPremiumWizard } = useSubscription();
@@ -43,6 +48,9 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   const [session, setSession] = useState<SexologySession | null>(null);
   const [inputText, setInputText] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+  const [overlayView, setOverlayView] = useState<OverlayView>('none');
+  const [activeProtocol, setActiveProtocol] = useState<SexologyProtocol | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Load session from localStorage on mount
@@ -55,27 +63,25 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
           setSession(saved as SexologySession);
         } catch (e) {
           console.error('Failed to load sexology session:', e);
-          setSession({
-            id: `sexology-${Date.now()}`,
-            messages: [
-              { role: 'assistant', content: INITIAL_MESSAGE, timestamp: Date.now() }
-            ],
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
+          initNewSession();
         }
       } else if (!session) {
-        setSession({
-          id: `sexology-${Date.now()}`,
-          messages: [
-            { role: 'assistant', content: INITIAL_MESSAGE, timestamp: Date.now() }
-          ],
-          createdAt: Date.now(),
-          updatedAt: Date.now()
-        });
+        initNewSession();
       }
     }
-  }, [showAgeGate, session]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAgeGate]);
+
+  const initNewSession = () => {
+    setSession({
+      id: `sexology-${Date.now()}`,
+      messages: [
+        { role: 'assistant', content: INITIAL_MESSAGE, timestamp: Date.now() }
+      ],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    });
+  };
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -89,9 +95,14 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     }
   }, [session]);
 
-  const handleAgeConfirm = () => {
-    setShowAgeGate(false);
-  };
+  const appendAssistantMessage = useCallback((content: string, baseSession: SexologySession): SexologySession => ({
+    ...baseSession,
+    messages: [
+      ...baseSession.messages,
+      { role: 'assistant' as const, content, timestamp: Date.now() }
+    ],
+    updatedAt: Date.now()
+  }), []);
 
   const handleSend = async () => {
     if (!inputText.trim() || isThinking || !session) return;
@@ -99,12 +110,17 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     const userMessage = inputText.trim();
     setInputText('');
 
+    // Crisis detection — run before anything else
+    const level = detectCrisisLevel(userMessage);
+    setCrisisLevel(level);
+    if (level === 'high') return; // block AI call on high crisis
+
     // Add user message to session
-    const updatedSession = {
+    const updatedSession: SexologySession = {
       ...session,
       messages: [
         ...session.messages,
-        { role: 'assistant' as const, content: userMessage, timestamp: Date.now() }
+        { role: 'user' as const, content: userMessage, timestamp: Date.now() }
       ],
       updatedAt: Date.now()
     };
@@ -112,7 +128,6 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     setIsThinking(true);
 
     try {
-      // Convert messages to format expected by sexologyCoachService
       const conversationMessages = updatedSession.messages.map(m => ({
         role: m.role,
         content: m.content
@@ -120,51 +135,14 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
 
       const response = await callScarlettVex(conversationMessages);
 
-      if (response.success) {
-        const newSession = {
-          ...updatedSession,
-          messages: [
-            ...updatedSession.messages,
-            {
-              role: 'assistant' as const,
-              content: response.text,
-              timestamp: Date.now()
-            }
-          ],
-          updatedAt: Date.now()
-        };
-        setSession(newSession);
-      } else {
-        // Add error message
-        const newSession = {
-          ...updatedSession,
-          messages: [
-            ...updatedSession.messages,
-            {
-              role: 'assistant' as const,
-              content: "I had trouble processing that. Could you try again?",
-              timestamp: Date.now()
-            }
-          ],
-          updatedAt: Date.now()
-        };
-        setSession(newSession);
-      }
+      const replyText = response.success
+        ? response.text
+        : "I had trouble with that. Try again?";
+
+      setSession(appendAssistantMessage(replyText, updatedSession));
     } catch (error) {
       console.error('Error in handleSend:', error);
-      const newSession = {
-        ...updatedSession,
-        messages: [
-          ...updatedSession.messages,
-          {
-            role: 'assistant' as const,
-            content: "Something went wrong. Let's try that again.",
-            timestamp: Date.now()
-          }
-        ],
-        updatedAt: Date.now()
-      };
-      setSession(newSession);
+      setSession(appendAssistantMessage("Something went wrong. Let's try again.", updatedSession));
     } finally {
       setIsThinking(false);
     }
@@ -175,6 +153,62 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
       e.preventDefault();
       handleSend();
     }
+  };
+
+  const handleSelectProtocol = (protocol: SexologyProtocol) => {
+    setActiveProtocol(protocol);
+    setOverlayView('protocol');
+  };
+
+  const handleProtocolComplete = async (debriefContext: string) => {
+    if (!session || !activeProtocol) return;
+
+    setOverlayView('none');
+    setActiveProtocol(null);
+
+    // Inject a debrief message into the chat from Scarlett
+    const debriefSetup = debriefContext
+      ? `[User just completed the ${activeProtocol.name} protocol. Their reflections: ${debriefContext}] ${activeProtocol.debriefPrompt}`
+      : `[User just completed the ${activeProtocol.name} protocol with no written reflections.] ${activeProtocol.debriefPrompt}`;
+
+    // Add a completion marker in the visible chat
+    const markerSession: SexologySession = {
+      ...session,
+      messages: [
+        ...session.messages,
+        {
+          role: 'assistant' as const,
+          content: `— ${activeProtocol.name} protocol complete —`,
+          timestamp: Date.now()
+        }
+      ],
+      updatedAt: Date.now()
+    };
+    setSession(markerSession);
+    setIsThinking(true);
+
+    try {
+      const conversationMessages = [
+        ...markerSession.messages.filter(m => !m.content.startsWith('—')).map(m => ({
+          role: m.role,
+          content: m.content
+        })),
+        { role: 'user' as const, content: debriefSetup }
+      ];
+
+      const response = await callScarlettVex(conversationMessages);
+      const replyText = response.success ? response.text : activeProtocol.debriefPrompt;
+      setSession(appendAssistantMessage(replyText, markerSession));
+    } catch {
+      setSession(appendAssistantMessage(activeProtocol.debriefPrompt, markerSession));
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const handleProtocolDismiss = () => {
+    setOverlayView('none');
+    setActiveProtocol(null);
   };
 
   // Premium gate
@@ -225,7 +259,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
             </p>
           </div>
           <button
-            onClick={handleAgeConfirm}
+            onClick={() => setShowAgeGate(false)}
             className="w-full bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-lg font-semibold transition"
           >
             I Understand & Continue
@@ -244,57 +278,102 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   // Main chat interface
   return (
     <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
-      <div className="bg-stone-950 border border-rose-500/30 rounded-xl w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl">
+      <div className="bg-stone-950 border border-rose-500/30 rounded-xl w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl relative overflow-hidden">
+
+        {/* Protocol overlays — rendered above chat */}
+        {overlayView === 'drawer' && (
+          <ProtocolDrawer
+            onSelectProtocol={handleSelectProtocol}
+            onClose={() => setOverlayView('none')}
+          />
+        )}
+        {overlayView === 'protocol' && activeProtocol && (
+          <ProtocolPanel
+            protocol={activeProtocol}
+            onComplete={handleProtocolComplete}
+            onDismiss={handleProtocolDismiss}
+          />
+        )}
+
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-rose-500/20">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-rose-500/20 flex-shrink-0">
           <div className="flex items-center gap-3">
             {SCARLETT_VEX_AVATAR}
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-100">Scarlett Vex</h1>
-              <p className="text-xs sm:text-sm text-slate-400">Sexology Coach • Private Session</p>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-100">Scarlett Vex</h1>
+              <p className="text-xs text-slate-500">Sexology Coach · Private Session</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {React.createElement(getIconComponent('ResonanceField') || 'div', { size: 24, className: 'text-rose-300' })}
+          <div className="flex items-center gap-1">
+            {React.createElement(getIconComponent('ResonanceField') || 'div', { size: 20, className: 'text-rose-400' })}
+            <button
+              onClick={() => setOverlayView('drawer')}
+              className="p-2 hover:bg-rose-500/10 rounded-lg transition ml-1"
+              title="Protocols"
+            >
+              <FlaskConical size={20} className="text-slate-400 hover:text-rose-300 transition" />
+            </button>
             <button
               onClick={onClose}
               className="p-2 hover:bg-rose-500/10 rounded-lg transition"
               title="Close"
             >
-              <X size={24} className="text-slate-400" />
+              <X size={20} className="text-slate-400" />
             </button>
           </div>
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-          {session?.messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+          {crisisLevel !== 'none' && (
+            <SafetyBanner crisisLevel={crisisLevel} />
+          )}
+
+          {session?.messages.map((msg, idx) => {
+            const isMarker = msg.content.startsWith('—') && msg.content.endsWith('—');
+            if (isMarker) {
+              return (
+                <div key={idx} className="flex items-center gap-3 py-1">
+                  <div className="flex-1 h-px bg-rose-500/15" />
+                  <span className="text-xs text-rose-500/60 font-mono whitespace-nowrap">{msg.content}</span>
+                  <div className="flex-1 h-px bg-rose-500/15" />
+                </div>
+              );
+            }
+            return (
               <div
-                className={`max-w-[70%] rounded-lg p-4 ${msg.role === 'user'
-                  ? 'bg-rose-500/20 border border-rose-500/30 text-slate-100'
-                  : 'bg-stone-900/60 border border-rose-500/20 text-slate-300'
-                }`}
+                key={idx}
+                className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'}`}
               >
-                <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                  {msg.content}
-                </p>
-                <p className="text-xs text-slate-500 mt-2">
-                  {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </p>
+                {msg.role === 'assistant' && (
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 mt-0.5">
+                    SV
+                  </div>
+                )}
+                <div
+                  className={`max-w-[75%] rounded-xl px-4 py-3 ${msg.role === 'user'
+                    ? 'bg-rose-500/20 border border-rose-500/25 text-slate-100'
+                    : 'bg-stone-900/70 border border-rose-500/15 text-slate-300'
+                  }`}
+                >
+                  <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                  <p className="text-xs text-slate-600 mt-1.5">
+                    {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {isThinking && (
-            <div className="flex justify-start">
-              <div className="bg-stone-900/60 border border-rose-500/20 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                SV
+              </div>
+              <div className="bg-stone-900/70 border border-rose-500/15 rounded-xl px-4 py-3">
                 <div className="flex items-center gap-2 text-rose-400">
-                  <Sparkles size={16} className="animate-pulse" />
-                  <span className="text-sm">Thinking...</span>
+                  <Sparkles size={14} className="animate-pulse" />
+                  <span className="text-xs">thinking</span>
                 </div>
               </div>
             </div>
@@ -304,7 +383,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
         </div>
 
         {/* Input */}
-        <div className="border-t border-rose-500/20 p-4 sm:p-6">
+        <div className="border-t border-rose-500/15 p-3 sm:p-4 flex-shrink-0">
           <div className="flex gap-2">
             <input
               type="text"
@@ -312,20 +391,27 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               onChange={(e) => setInputText(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Ask anything about sexual health & desire..."
-              className="flex-1 bg-stone-900 border border-rose-500/30 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+              className="flex-1 bg-stone-900 border border-rose-500/25 rounded-lg px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-rose-500/40 text-sm"
               disabled={isThinking}
             />
             <button
               onClick={handleSend}
               disabled={!inputText.trim() || isThinking}
-              className="bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-lg font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Send"
             >
-              <Send size={20} />
+              <Send size={18} />
             </button>
           </div>
-          <p className="text-xs text-slate-500 mt-2">
-            Press Enter to send • Shift+Enter for new line • This conversation is private
-          </p>
+          <div className="flex items-center justify-between mt-1.5">
+            <p className="text-xs text-slate-600">Enter to send · private</p>
+            <button
+              onClick={() => setOverlayView('drawer')}
+              className="text-xs text-rose-500/60 hover:text-rose-400 transition flex items-center gap-1"
+            >
+              <FlaskConical size={11} /> Try a protocol
+            </button>
+          </div>
         </div>
       </div>
     </div>
