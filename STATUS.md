@@ -1,3 +1,15 @@
+## 2026-02-28 — DBT Coach: SOS Mode, Diary Card, Dependency Chains, Urge Surf, Wallet
+
+### Added
+- **`components/wizards/DBTCoachWizard.tsx`** — SOS phase (TIPP steps one-at-a-time, no typing required, crisis line always visible), full Diary Card (6-step: emotions/urges/skills/effectiveness/notes/review), Urge Surfing mode, Coping Wallet (save coach messages, view/remove), adversarial roleplay offer after DEAR MAN, plain-language mode-select, persistent SOS button overlay.
+- **`services/dbtService.ts`** — `autoPopulateDiary()` (creates diary entry from completed session skills), `addToWallet()`/`removeFromWallet()`, `getSUDSStats()` (avg distress reduction across ≥3 cope_now/sos sessions), `'sos'` and `'urge_surf'` MODE_EXTENSIONS, dependency chain rules injected into BASE_SYSTEM_PROMPT, prerequisites/contraindications/commonMistakes/dependencyNote added to `DBT_SKILLS_METADATA` for opposite_action, cope_ahead, dearman.
+
+### Changed
+- **`types.ts`** — `DBTCoachMode` union now includes `'sos' | 'urge_surf'`; `DBTSession` gets `sudsEntry?: { before, after, timestamp }`; `DBTCoachState` gets `wallet: CopingWalletItem[]`; `DBTDiaryEntry` restructured (effectiveness, skillsUsed as `DBTSkill[]`, autoPopulatedFromSession); new `CopingWalletItem` interface.
+- **`services/dbtService.ts`** — `streamCoachResponse` accepts optional `systemOverride` param for roleplay; BASE_SYSTEM_PROMPT updated with Radical Genuineness rules (no apologetic openers, 1-sentence validation → immediate action); `getDefaultState` includes `wallet: []`.
+
+---
+
 ## 2026-02-28 — Moral Reasoning Wizard: 9-Step Multi-Dilemma + Multi-POV
 
 ### Changed
