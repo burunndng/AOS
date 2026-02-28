@@ -210,28 +210,28 @@ export const wizardInsightSchema = z.object({
 
 export const axisSynthesisSchema = z.object({
   userPatterns: z.object({
-    coreDynamic: z.string().max(300),
-    typicalDefenses: z.string().max(300),
-    blindSpots: z.string().max(300),
-    triggers: z.string().max(300),
+    coreDynamic: z.string().max(800),
+    typicalDefenses: z.string().max(800),
+    blindSpots: z.string().max(800),
+    triggers: z.string().max(800),
   }),
   sessionFindings: z.object({
-    presentingToRoot: z.string().max(400),
-    keyInsight: z.string().max(400),
-    shift: z.string().max(300),
-    successCriteriaMet: z.string().max(200),
+    presentingToRoot: z.string().max(1000),
+    keyInsight: z.string().max(1000),
+    shift: z.string().max(800),
+    successCriteriaMet: z.string().max(400),
   }),
   analystNotes: z.object({
-    effective: z.string().max(300),
-    avoid: z.string().max(300),
+    effective: z.string().max(600),
+    avoid: z.string().max(600),
   }),
-  openThreads: z.array(z.string()).max(4),
+  openThreads: z.array(z.string().max(500)).max(4),
   nextSession: z.object({
-    entryPoint: z.string().max(300),
-    hypothesisToTest: z.string().max(300),
+    entryPoint: z.string().max(800),
+    hypothesisToTest: z.string().max(800),
   }),
-  cumulativeContext: z.string().max(400),
-  persistentCoreTruths: z.array(z.string()).max(8),
+  cumulativeContext: z.string().max(1500),
+  persistentCoreTruths: z.array(z.string().max(400)).max(8),
 });
 export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
 
