@@ -1,3 +1,13 @@
+## [DBT streamCoachResponse — systemOverride pattern] — 2026-02-28
+What: To switch the AI persona mid-session (e.g. adversarial roleplay), pass a `systemOverride` string as the 6th arg to `streamCoachResponse`. Detect it by checking if it starts with "You are now roleplaying" to avoid ambiguity with `diaryContext`.
+Where: `services/dbtService.ts:streamCoachResponse`, `components/wizards/DBTCoachWizard.tsx:handleSendMessage`
+Reuse when: Any wizard needs a mid-session AI persona shift without changing the mode permanently.
+
+## [DBTDiaryEntry type broke existing storage] — 2026-02-28
+What: Restructuring `DBTDiaryEntry` (changing `urges` shape, adding `effectiveness`) is a breaking change to localStorage-stored data. Existing entries from prior sessions will fail shape checks. Add a migration or use optional fields when changing stored types.
+Where: `types.ts:DBTDiaryEntry`, `services/dbtService.ts:getDiaryEntries`
+Reuse when: Changing any type that maps directly to a localStorage-persisted structure.
+
 ## [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback] — 2026-02-28
 What: When adding fields to a local Zod schema in a wizard, you must also add them to the JSON template in the prompt (with concrete example values, not type annotations) AND the fallback object. Missing any one breaks silently.
 Where: `components/wizards/MoralReasoningWizard.tsx` — `moralAnalysisSchema`, `analyzeMoralReasoning` prompt
