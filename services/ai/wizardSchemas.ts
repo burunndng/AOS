@@ -363,3 +363,33 @@ export const keganScoringSchema = z.object({
 });
 
 export type KeganScoringResult = z.infer<typeof keganScoringSchema>;
+
+// ============================================================================
+// Tree of Life Insight Schema
+// ============================================================================
+
+export const treeOfLifeInsightSchema = z.object({
+  mindToolReport: z.string().describe('Full paragraph summarising the Tree of Life practice session.'),
+  mindToolShortSummary: z.string().describe('One sentence (max 120 chars) capturing the essence of the session.'),
+  detectedPattern: z.string().describe('The core developmental or spiritual pattern surfaced.'),
+  sephiraicLesson: z.string().describe("The specific teaching of the chosen Sephira as it manifested today."),
+  qliphothicInsight: z.string().describe('What shadow material was identified and how it relates to the pattern.'),
+  suggestedShadowWork: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+    })
+  ),
+  suggestedNextSteps: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+    })
+  ),
+  integrationTheme: z.string().describe('Core integration theme in 3-5 words.'),
+  confidenceScore: z.number().min(0).max(1),
+});
+
+export type TreeOfLifeInsight = z.infer<typeof treeOfLifeInsightSchema>;
