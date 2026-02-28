@@ -13,6 +13,8 @@ import { useWizardSync } from './wizards/useWizardSync';
 import { useWizardHandlers } from './wizards/useWizardHandlers';
 import { useToast } from '../components/shared/ToastContext';
 
+import { useIntelligenceRefresh } from './useIntelligenceRefresh';
+
 export function useWizardSessions(
   userId: string,
   practiceStack: coreTypes.AllPractice[],
@@ -29,30 +31,26 @@ export function useWizardSessions(
   const [isPending, startTransition] = useTransition();
   const { addToast } = useToast();
 
-  // --- Helper: Insight Refresh ---
+  // Debounced Intelligence Hub refresh
+  const triggerIntelligenceRefresh = useIntelligenceRefresh(
+    userId,
+    userProfile,
+    practiceStack,
+    practiceNotes,
+    integratedInsights,
+    completedToday,
+    setIntelligentGuidance
+  );
+
+  // Helper: Generate insight and trigger debounced refresh
   const generateInsightAndRefreshGuidance = useCallback(async (
     input: Parameters<typeof generateInsightFromSession>[0]
   ): Promise<coreTypes.IntegratedInsight | null> => {
     try {
       const insight = await generateInsightFromSession(input);
 
-      // Refresh guidance in a transition to avoid blocking UI
-      startTransition(() => {
-        (async () => {
-          try {
-            const context = aggregateUserContext(
-              practiceStack,
-              practiceNotes,
-              [...integratedInsights, insight],
-              completedToday
-            );
-            const guidance = await getIntelligentGuidance(userId, context, userProfile);
-            setIntelligentGuidance(guidance);
-          } catch (err) {
-            console.warn('[Wizard Integration] Failed to refresh Intelligence Hub:', err);
-          }
-        })();
-      });
+      // Trigger debounced refresh (won't fire immediately)
+      triggerIntelligenceRefresh();
 
       return insight;
     } catch (err: any) {
@@ -65,7 +63,7 @@ export function useWizardSessions(
       addToast('AI Generation failed. The network might be busy.', 'error');
       throw err;
     }
-  }, [practiceStack, practiceNotes, integratedInsights, completedToday, userProfile, setIntelligentGuidance, addToast]);
+  }, [triggerIntelligenceRefresh, addToast]);
 
 
   const { drafts, history, setters } = useWizardState();

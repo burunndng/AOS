@@ -1,3 +1,21 @@
+## 2026-02-28 — ThreeTwoOne 3-2-1 Shadow Process: Methodological Elevation
+
+### Added
+- **`services/aiService.original.ts:431–461`** — New `generateDialogueOpeners(trigger)` function. Generates 3 trigger-specific dialogue questions via AI. Falls back gracefully to hardcoded defaults on failure. Exported via `aiService.ts`.
+
+### Changed
+- **`components/wizards/ThreeTwoOneWizard.tsx`** — Three surgical elevations to deepen shadow work methodology:
+  1. **Trigger-adaptive dialogue openers** — `dialogueOpeners` state initialized with defaults, replaced by AI call on TALK_TO_IT entry. Suggested opening buttons now context-specific to the shadow quality instead of static.
+  2. **BE IT scaffold** (lines 854–887) — Three structured fields precede "I am..." textarea: "What I need from you is...", "What you've been denying me is...", "The gift I'm trying to give you is...". Methodologically grounded in Wilber's actual shadow work process. Fields stored in local state as `qualityNeed`, `qualityDenial`, `qualityGift`.
+  3. **INTEGRATE bridge** (lines 963–982) — Gift named in BE IT is surfaced (quoted). Focused question "What have you been denying yourself that this quality was trying to give you?" precedes re-owning statement. Grounds integration in insight, not instruction.
+
+**Impact:** All three changes address gaps in the existing wizard's depth. BE IT scaffold ensures the quality articulates its needs before the full embodiment statement. INTEGRATE bridge makes the hardest cognitive move (accepting the shadow's gift) actionable.
+
+**Build:** ✓ (25.35s, no errors)
+**Commit:** `80fca311` — Pushed to `feat/integral-practice-designer-redesign`
+
+---
+
 ## 2026-02-28 — Life Architecture Wizard Bug Fix + Integral Practice Designer Verification
 
 ### Fixed
