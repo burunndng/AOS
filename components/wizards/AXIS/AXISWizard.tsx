@@ -19,13 +19,12 @@ import AXISClosure from './views/AXISClosure';
 import AXISHistory from './views/AXISHistory';
 import AXISRPLBanner from './components/AXISRPLBanner';
 import AXISModePicker from './views/AXISModePicker';
-import AXISPreparation from './views/AXISPreparation';
 import AXISLiveSession from './views/AXISLiveSession';
 import AXISSynthesis from './views/AXISSynthesis';
 import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'preparation' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
+type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
 
 interface AXISWizardProps {
   userId: string;
@@ -144,19 +143,14 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       setCurrentStep('anchor-create');
       return;
     }
-    // Returning users (have prior synthesis + at least 1 session): skip standalone Preparation step.
-    // The LLM will open with a bridge reference derived from the prior brief's entryPoint.
-    if (previousSynthesis && sessions.length > 0) {
-      // Use the session's intention as-is (no preparation refinement needed)
-      if (currentSession) {
-        setCurrentSession({ ...currentSession, refinedIntention: currentSession.intention });
-      }
-      setRefinedIntention(currentSession?.intention ?? '');
-      setCurrentStep('live-session');
-      return;
+    // We used to route first-time users to 'preparation' here, 
+    // but the framing screen now collects enough context.
+    // Go straight to live session.
+    if (currentSession) {
+      setCurrentSession({ ...currentSession, refinedIntention: currentSession.intention });
     }
-    // First-time users: go through Preparation
-    setCurrentStep('preparation');
+    setRefinedIntention(currentSession?.intention ?? '');
+    setCurrentStep('live-session');
   };
 
   const handlePreparationComplete = (intention: string, history: AXISConversationMessage[]) => {
@@ -276,18 +270,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             />
           )}
 
-          {currentStep === 'preparation' && currentSession && anchor && (
-            <AXISPreparation
-              anchor={anchor}
-              activityType={currentSession.activityType}
-              framingIntention={currentSession.intention}
-              previousSynthesis={previousSynthesis}
-              contextData={contextData}
-              onComplete={handlePreparationComplete}
-              onBack={() => setCurrentStep('mode-picker')}
-            />
-          )}
-
           {currentStep === 'live-session' && currentSession && anchor && (
             <AXISLiveSession
               anchor={anchor}
@@ -301,7 +283,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               lastSessionDate={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).sort((a, b) => new Date(b.closedAt ?? b.createdAt).getTime() - new Date(a.closedAt ?? a.createdAt).getTime())[0]?.closedAt}
               isOffAxis={currentSession?.isOffAxis}
               onSessionEnd={handleSessionEnd}
-              onBack={() => setCurrentStep('preparation')}
+              onBack={() => setCurrentStep('mode-picker')}
             />
           )}
 
