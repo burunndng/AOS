@@ -9,9 +9,11 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { probeUltimateConcern, analyzeUltimateConcern } from '../../services/aiService';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { IntegratedInsight, ConcernDomain, UltimateConcernDraft } from '../../types';
+import { IntegratedInsight, ConcernDomain, UltimateConcernDraft, CrisisLevel } from '../../types';
 import { wizardInsightSchema } from '../../services/ai/wizardSchemas';
 import { callGrokThenAIJson } from '../../services/aiService';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { AscensionFlameIcon } from '../visualizations/SacredGeometryIcons';
 import { StorageManager } from '../../.claude/lib/storageManager';
 
@@ -390,6 +392,7 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
   const [step, setStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   const TOTAL_STEPS = 5;
 
@@ -406,6 +409,8 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
     if (!draft.concern.trim()) return;
     setIsLoading(true);
     setError(null);
+    const crisisCheck = detectCrisisLevel(draft.concern);
+    setCrisisLevel(crisisCheck);
     try {
       const result = await probeUltimateConcern(draft.concern);
       updateDraft({
@@ -461,13 +466,21 @@ export default function UltimateConcernWizard({ onClose }: UltimateConcernWizard
   const handleComplete = useCallback(async () => {
     setIsLoading(true);
     setError(null);
+    const crisisCheck = detectCrisisLevel(draft.stretchResponse);
+    setCrisisLevel(crisisCheck);
     setStep(5);
+
+    const probeAnswersText = draft.probingQuestions
+      .map((q, i) => `Q: ${q}\nA: ${draft.probeAnswers[i] || '(no answer)'}`)
+      .join('\n\n');
 
     const sessionSummary = `Ultimate concern: "${draft.concern}"
 Domain: ${draft.domain}
 Meaning-making structure: ${draft.meaningMakingStructure}
 Action/value gap: ${draft.actionValueGap}
 Stretch response: ${draft.stretchResponse}
+${draft.analysisResponse ? `Response to analysis: ${draft.analysisResponse}` : ''}
+${probeAnswersText ? `Probe answers:\n${probeAnswersText}` : ''}
 ${previousConcern ? `Previous concern: "${previousConcern}"` : ''}`;
 
     try {
@@ -519,7 +532,7 @@ ${sessionSummary}`;
   const canProceed = (() => {
     switch (step) {
       case 1: return draft.concern.trim().length > 20;
-      case 2: return draft.probeAnswers.some((a) => a.trim().length > 10);
+      case 2: return draft.probeAnswers.filter((a) => a.trim().length > 20).length >= Math.ceil(draft.probingQuestions.length * 0.66);
       case 3: return true;
       case 4: return true;
       default: return false;
@@ -569,11 +582,14 @@ ${sessionSummary}`;
         );
       case 1:
         return (
-          <StepConcernArticulation
-            value={draft.concern}
-            onChange={(v) => updateDraft({ concern: v })}
-            previousConcern={previousConcern}
-          />
+          <div className="space-y-4">
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+            <StepConcernArticulation
+              value={draft.concern}
+              onChange={(v) => updateDraft({ concern: v })}
+              previousConcern={previousConcern}
+            />
+          </div>
         );
       case 2:
         return (
@@ -590,20 +606,40 @@ ${sessionSummary}`;
         );
       case 3:
         return (
-          <StepAnalysis
-            domain={draft.domain}
-            holdingDescription={draft.holdingDescription}
-            meaningMakingStructure={draft.meaningMakingStructure}
-            actionValueGap={draft.actionValueGap}
-          />
+          <div className="space-y-4">
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+            <div className="space-y-5">
+              <StepAnalysis
+                domain={draft.domain}
+                holdingDescription={draft.holdingDescription}
+                meaningMakingStructure={draft.meaningMakingStructure}
+                actionValueGap={draft.actionValueGap}
+              />
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Your Response (optional)
+                </label>
+                <textarea
+                  value={draft.analysisResponse || ''}
+                  onChange={(e) => updateDraft({ analysisResponse: e.target.value })}
+                  placeholder="Does this analysis resonate? Where does it miss or surprise you?"
+                  rows={3}
+                  className="w-full bg-slate-900/60 border border-teal-800/40 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-600/60 resize-none leading-relaxed"
+                />
+              </div>
+            </div>
+          </div>
         );
       case 4:
         return (
-          <StepStretch
-            stretchExercise={draft.stretchExercise}
-            stretchResponse={draft.stretchResponse}
-            onResponseChange={(v) => updateDraft({ stretchResponse: v })}
-          />
+          <div className="space-y-4">
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+            <StepStretch
+              stretchExercise={draft.stretchExercise}
+              stretchResponse={draft.stretchResponse}
+              onResponseChange={(v) => updateDraft({ stretchResponse: v })}
+            />
+          </div>
         );
       case 5:
         return (
@@ -617,8 +653,6 @@ ${sessionSummary}`;
         return null;
     }
   };
-
-  const stepLabels = ['Intro', 'Concern', 'Probing', 'Analysis', 'Stretch', 'Complete'];
 
   return (
     <WizardFrame

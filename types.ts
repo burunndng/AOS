@@ -656,6 +656,28 @@ export interface TreeOfLifeChatMessage {
 }
 
 /**
+ * Structured practice session for the redesigned 8-step Tree of Life wizard
+ */
+export interface TreeOfLifePracticeSession {
+  id: string;
+  date: string;
+  sephiraId: string;
+  sephiraName: string;
+  // Step inputs
+  challengeText: string;
+  groundingResponses: string[];     // User's responses to AI-generated grounding questions
+  qliphothReflection: string;       // Shadow inquiry reflection
+  pathworkingReport: string;        // What emerged during visualization
+  emergenceExchanges: TreeOfLifeChatMessage[]; // Step 6 guided conversation
+  integrationCommitment: string;    // Concrete commitment for step 7
+  // AI-generated content
+  generatedQuestions: string[];     // 3 questions from step 3
+  pathworkingVisualization: string; // The visualization text (from template)
+  // Synthesis
+  linkedInsightId?: string;
+}
+
+/**
  * Summary of prior insights organized by modality
  * Used to provide AI context about cross-modal patterns
  */
@@ -3508,4 +3530,24 @@ export interface CulturalShadowSession {
   lineageAnalysis?: CulturalLineageAnalysis;
   shadowAnalysis?: CulturalShadowAnalysis;
   linkedInsightId?: string;
+}
+
+// ============================================================================
+// UltimateConcern Wizard Types
+// ============================================================================
+
+export type ConcernDomain = 'survival' | 'belonging' | 'meaning' | 'legacy' | 'truth' | 'love' | 'freedom';
+
+export interface UltimateConcernDraft {
+  concern: string;
+  domain: ConcernDomain | null;
+  probingQuestions: string[];
+  probeAnswers: string[];
+  holdingDescription: string;
+  meaningMakingStructure: string;
+  actionValueGap: string;
+  stretchExercise: string;
+  stretchResponse: string;
+  analysisResponse?: string;
+  completedAt?: string;
 }
