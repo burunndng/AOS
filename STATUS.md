@@ -1,3 +1,16 @@
+## 2026-02-28 — Kegan Assessment: Hybrid Forced-Choice + Dilemma + Stress-Test Rewrite
+
+### Added
+- **`services/keganService.ts`** — Three new AI functions: `generateKeganDilemmaOptions` (3 Stage 3/4/5 options from user dilemma), `generateKeganStressTest` (personalized pressure probe based on chosen option), `analyzeKeganSession` (full scoring: center of gravity label, subject/object map, domain split, growth edge). Uses Qwen 3 30B for analysis.
+- **`services/ai/wizardSchemas.ts`** — Added `keganScoringSchema` Zod schema matching the new scoring output shape.
+
+### Changed
+- **`components/wizards/KeganAssessmentWizard.tsx`** — Full rewrite (~500 lines, down from 1200+). New flow: INTRODUCTION → FORCED_CHOICE (4 Tinder-style A/B cards, no back nav) → MAGIC_SETUP (dilemma input + 3 AI-generated option cards) → STRESS_TEST (LLM follow-up question + textarea) → ANALYSIS (spinner) → RESULTS (3 cards: subject/object map, domain split, growth edge) → POST_DIALOGUE (existing probe unchanged). No stage numbers exposed anywhere. Cross-wizard profile written to `aura-kegan-profile` localStorage after results.
+- **`types.ts`** — `KeganStage` relabeled to "The X Mind" / "Transitioning: X to Y". New interfaces: `KeganForcedChoiceAnswer`, `KeganDilemmaSetup`, `KeganStressTestResult`, `KeganInterpretation`. `KeganAssessmentSession` updated for hybrid flow with backward-compatible legacy fields for probe functions. `KeganAssessmentStep` enum updated to new flow.
+- **`services/aiService.original.ts`** — Updated hardcoded `KeganStage` string literals and Zod enum to match new label names (type safety fix).
+
+---
+
 ## 2026-02-28 — DBT Coach: SOS Mode, Diary Card, Dependency Chains, Urge Surf, Wallet
 
 ### Added
