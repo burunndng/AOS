@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Sparkles, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
@@ -120,6 +120,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
   const [hasStartedSession, setHasStartedSession] = useState(!!draft); // Show intro unless loading draft
+  const [introOpeningInput, setIntroOpeningInput] = useState(''); // Optional opening message from intro screen
   const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
 
@@ -288,11 +289,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         /want to deepen|explore more deeply/i,
         /dive deeper|let'?s go deeper/i,
       ],
-      'UNBURDEN': [
-        /let'?s work with|explore what.*afraid|work with (?:the )?fear/i,
-        /what would help.*feel safer/i,
-        /ready to address|explore what.*protect/i,
-      ],
+      'UNBURDEN': [],
       'INTEGRATE': [
         /let'?s integrate|integration now/i,
         /what did you learn|what'?s the shift|synthesiz/i,
@@ -470,7 +467,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       // Task 1.1: Announce findings in chat
       updateTranscript(
         'bot',
-        `Thank you. I'm sensing this part has a role of a **${info.role}**, is concerned about **${info.fears}**, and has a positive intention to **${info.positiveIntent}**. Let's hold that with compassion as we continue.`,
+        `Thank you. I'm sensing this part has a role of a **${info.role}**, is concerned about **${info.fears}**, and has a positive intention to **${info.positiveIntent}**. Has a name or image come to you for this part — even a metaphor? (The worried one, the fighter, the little child...) Or we can continue without one.`,
         currentPhase
       );
     } catch (e) {
@@ -543,7 +540,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {session && currentPhase !== 'CLOSING' && (session.partName || session.partRole || isAnalyzingPartProfile) && (
             <div className="bg-neutral-700/50 p-2.5 rounded-md text-xs text-slate-300">
               <p className="font-semibold mb-1.5 flex items-center gap-2">
-                <Sparkles size={14} className="text-purple-400" />
+                <MerkabaIcon size={14} className="text-purple-400" />
                 Part Profile
                 {isAnalyzingPartProfile && (
                   <span className="ml-auto text-[10px] text-purple-400 flex items-center gap-1">
@@ -621,9 +618,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         {session?.transcript.length === 0 && (
           <p className="text-slate-400 text-sm text-center mt-4">
             {insightContext ? (
-              `Aura: Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Let's begin.`
+              `Aura: Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Before we find the part, notice how you feel right now — are you curious, open, and relatively settled? That Self-energy is what we'll use to meet the part. Ready when you are.`
             ) : (
-              `Aura: Welcome to your IFS session. What's alive in you today?`
+              `Aura: Welcome to your IFS session. Before we find the part — take a breath and notice: are you feeling curious and open right now, or reactive and pulled? Either is fine to start with. What's alive in you today?`
             )}
           </p>
         )}
@@ -713,9 +710,28 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
         </div>
 
+        {/* Opening question — seeds first message, making intro interactive */}
+        <div>
+          <label className="block text-sm font-semibold text-slate-300 mb-2">
+            What's alive in you right now? <span className="text-slate-500 font-normal">(optional — skip to begin)</span>
+          </label>
+          <textarea
+            value={introOpeningInput}
+            onChange={(e) => setIntroOpeningInput(e.target.value)}
+            placeholder="A feeling, a tension, a part that keeps showing up..."
+            rows={3}
+            className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none text-sm"
+          />
+        </div>
+
         {/* CTA Button */}
         <button
-          onClick={() => setHasStartedSession(true)}
+          onClick={() => {
+            setHasStartedSession(true);
+            if (introOpeningInput.trim()) {
+              setUserInput(introOpeningInput.trim());
+            }
+          }}
           className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
         >
           Begin Session
@@ -745,11 +761,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         </div>
       </div>
     );
-  }
-
-  // Early return if wizard is not open
-  if (!isOpen) {
-    return null;
   }
 
   // Main session view
@@ -802,7 +813,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {session && currentPhase !== 'CLOSING' && (
               <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
                 <p className="font-semibold mb-2 flex items-center gap-2">
-                  <Sparkles size={16} className="text-purple-400" />
+                  <MerkabaIcon size={16} className="text-purple-400" />
                   Part Profile
                   {isAnalyzingPartProfile && (
                     <span className="ml-auto text-xs text-purple-400 flex items-center gap-1">
@@ -898,7 +909,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           <div className="flex gap-3">
             {currentPhase === 'CLOSING' && !summaryData && (
               <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || isClosing}>
-                <Sparkles size={16} /> Generate Summary
+                <MerkabaIcon size={16} /> Generate Summary
               </button>
             )}
             {currentPhase === 'CLOSING' && (

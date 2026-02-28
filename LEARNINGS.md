@@ -1,3 +1,38 @@
+## [useState inside JSX IIFE violates Rules of Hooks] — 2026-02-28
+What: Using `(() => { const [x, setX] = useState(''); return <div>...</div>; })()` inside JSX to create "step-local" state crashes React — hooks called inside a non-component function on every render. Move all useState to the top of the component; reset with useEffect on step change.
+Where: `components/wizards/TreeOfLifeWizard.tsx` — initial draft used this pattern for steps 4, 5, 7.
+Reuse when: Any multi-step wizard with step-specific input state — always lift useState to component top, use useEffect to reset inputs on step change.
+
+## [Pre-written templates beat AI generation for consistency-critical prose] — 2026-02-28
+What: For guided visualization / pathworking content where length, tone, and quality must be controlled, pre-written `{placeholder}` templates are more reliable than per-call AI generation. AI is non-deterministic and may vary wildly in length or register.
+Where: `constants/treeOfLifePrompts.ts:PATHWORKING_TEMPLATES`, `services/treeOfLifeCoachingService.ts:getPathworkingVisualization()`
+Reuse when: Any wizard step requiring consistent, high-quality prose (guided meditation scripts, visualization text, ritual instructions). Use AI only for personalized/analytical output.
+
+## [Spirit wizards require crisis detection on all user text inputs] — 2026-02-28
+What: ContemplativeInquiry and UltimateConcern handle deep inner disclosure (existential meaning, phenomenological reports) but had no crisis detection wired. Must call `detectCrisisLevel()` on: initial concern entry + each round's emotion/thought + stretch responses. Render `<SafetyBanner>` conditionally when crisisLevel !== 'none'.
+Where: `components/wizards/ContemplativeInquiryWizard.tsx:handleConcernNext + handleRoundSubmit`, `components/wizards/UltimateConcernWizard.tsx:handleProbe + handleComplete`
+Reuse when: Any wizard that processes raw user emotion/existential content — always wire crisis detection as a P0 blocker.
+
+## [JSON schema template keys must match Zod schema exactly] — 2026-02-28
+What: UltimateConcern prompts used `actionValueAlignmentGap` in the JSON example but the Zod schema expected `actionValueGap` — silent validation failures with undefined values returned. Always grep the Zod schema file to find exact field names before writing prompt templates.
+Where: `services/ai/wizardPrompts.ts:241`, `services/ai/wizardSchemas.ts` (Zod source)
+Reuse when: Writing any new AI prompt with JSON output — verify field names against the schema first, then use concrete example values in template (not type descriptions).
+
+## [Probe/question validation thresholds should require meaningful engagement] — 2026-02-28
+What: UltimateConcern validated probing questions with `.some(a => a.trim().length > 10)` — allowing users to proceed with 1 of 3 probes answered superficially. Changed to require 2/3 of probes with 20+ char responses: `filter(a => a.trim().length > 20).length >= Math.ceil(probingQuestions.length * 0.66)`. Ensures users engage deeply with structural probing.
+Where: `components/wizards/UltimateConcernWizard.tsx:canProceed`
+Reuse when: Multi-question wizards with meaningful threshold effects — require majority of Qs answered at meaningful length, not just presence of any answer.
+
+## [AI prompt over-elevation — user language vs. clinical translation] — 2026-02-28
+What: Without explicit instruction, LLMs translate casual user language ("deal with my dad stuff") into clinical or spiritual vocabulary ("explore intergenerational paternal attachment patterns"). Must explicitly say "use the user's OWN language — do not translate" and "shorter and clearer, not longer."
+Where: `services/aiService.original.ts:reflectAndRefineIntention`
+Reuse when: Any wizard where the AI reflects or refines user-provided text back to them — always constrain vocabulary to their register, not the model's preferred register.
+
+## [AI theme extraction — descriptive vs. interpretive drift] — 2026-02-28
+What: Without constraints, LLMs label themes with archetypal/psychological framework vocabulary ("Hero's Journey", "Shadow Integration") instead of the user's actual words. Require DESCRIPTIVE labels, cite the user's own words/images, and explicitly ban archetypal/mythological/framework language.
+Where: `services/aiService.original.ts:analyzeNarrative`
+Reuse when: Any wizard that extracts themes or patterns from user-written narrative content.
+
 ## [Renaming a TS union type breaks legacy string literals across the codebase] — 2026-02-28
 What: When renaming a string union type (like `KeganStage`), all hardcoded string literals in fallback objects, Zod enums, and AI prompts that use the old values produce type errors. Grep for the old literal values, not just the type name.
 Where: `services/aiService.original.ts:1662-1670` — Zod enum and fallback object still used old stage names after `KeganStage` was updated in `types.ts`.
