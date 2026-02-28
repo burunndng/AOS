@@ -332,68 +332,79 @@ export default function IntegralBodyArchitectWizard({
           />
         );
       case 'BLUEPRINT_YANG':
-        return <BlueprintStep
-          goalStatement={goalStatement}
-          onGoalChange={(v) => updateDraft({ goalStatement: v })}
-          // PHASE 1: Core Biometrics
-          age={age}
-          onAgeChange={(v) => updateDraft({ age: v })}
-          sex={sex}
-          onSexChange={(v) => updateDraft({ sex: v })}
-          height={height}
-          onHeightChange={(v) => updateDraft({ height: v })}
-          bodyweight={bodyweight}
-          onBodyweightChange={(v) => updateDraft({ bodyweight: v })}
-          activityLevel={activityLevel}
-          onActivityLevelChange={(v) => updateDraft({ activityLevel: v })}
-          // PHASE 1: Training Background
-          strengthTrainingExperience={strengthTrainingExperience}
-          onStrengthTrainingExperienceChange={(v) => updateDraft({ strengthTrainingExperience: v })}
-          primaryGoal={primaryGoal}
-          onPrimaryGoalChange={(v) => updateDraft({ primaryGoal: v })}
-          // PHASE 1: Session Constraints
-          maxWorkoutDuration={maxWorkoutDuration}
-          onMaxWorkoutDurationChange={(v) => updateDraft({ maxWorkoutDuration: v })}
-          preferredWorkoutTimes={preferredWorkoutTimes}
-          onTogglePreferredWorkoutTime={togglePreferredWorkoutTime}
-          sleepHours={sleepHours}
-          onSleepHoursChange={(v) => updateDraft({ sleepHours: v })}
-          equipment={equipment}
-          onToggleEquipment={toggleEquipment}
-          unavailableDays={unavailableDays}
-          onToggleDay={toggleUnavailableDay}
-          // Nutrition Details
-          targetCalories={targetCalories}
-          onTargetCaloriesChange={(v) => updateDraft({ targetCalories: v })}
-          proteinGramsPerKg={proteinGramsPerKg}
-          onProteinGramsPerKgChange={(v) => updateDraft({ proteinGramsPerKg: v })}
-          dietaryRestrictions={dietaryRestrictions}
-          onToggleDietaryRestriction={toggleDietaryRestriction}
-          mealsPerDay={mealsPerDay}
-          onMealsPerDayChange={(v) => updateDraft({ mealsPerDay: v })}
-          cookingSkill={cookingSkill}
-          onCookingSkillChange={(v) => updateDraft({ cookingSkill: v })}
-          // Existing fields
-          nutritionFocus={nutritionFocus}
-          onNutritionFocusChange={(v) => updateDraft({ nutritionFocus: v })}
-          additionalConstraints={additionalConstraints}
-          onAdditionalConstraintsChange={(v) => updateDraft({ additionalConstraints: v })}
-          yinGoal={yinGoal}
-          onYinGoalChange={(v) => updateDraft({ yinGoal: v })}
-          yinExperience={yinExperience}
-          onYinExperienceChange={(v) => updateDraft({ yinExperience: v })}
-          yinIntentions={yinIntentions}
-          onYinIntentionsChange={(v) => updateDraft({ yinIntentions: v })}
-          yinNotes={yinNotes}
-          onYinNotesChange={(v) => updateDraft({ yinNotes: v })}
-          stressLevel={stressLevel}
-          onStressLevelChange={(v) => updateDraft({ stressLevel: v })}
-          injuryRestrictions={injuryRestrictions}
-          onInjuryRestrictionsChange={setInjuryRestrictions}
-          availableTimeWindows={availableTimeWindows}
-          onAvailableTimeWindowsChange={setAvailableTimeWindows}
-          error={error}
-        />;
+        return (
+          <BlueprintYangStep
+            goalStatement={goalStatement}
+            onGoalChange={(v) => updateDraft({ goalStatement: v })}
+            // Core Biometrics
+            age={age}
+            onAgeChange={(v) => updateDraft({ age: v })}
+            sex={sex}
+            onSexChange={(v) => updateDraft({ sex: v })}
+            height={height}
+            onHeightChange={(v) => updateDraft({ height: v })}
+            bodyweight={bodyweight}
+            onBodyweightChange={(v) => updateDraft({ bodyweight: v })}
+            activityLevel={activityLevel}
+            onActivityLevelChange={(v) => updateDraft({ activityLevel: v })}
+            // Training Background
+            strengthTrainingExperience={strengthTrainingExperience}
+            onStrengthTrainingExperienceChange={(v) => updateDraft({ strengthTrainingExperience: v })}
+            primaryGoal={primaryGoal}
+            onPrimaryGoalChange={(v) => updateDraft({ primaryGoal: v })}
+            // Session Constraints
+            maxWorkoutDuration={maxWorkoutDuration}
+            onMaxWorkoutDurationChange={(v) => updateDraft({ maxWorkoutDuration: v })}
+            preferredWorkoutTimes={preferredWorkoutTimes}
+            onTogglePreferredWorkoutTime={togglePreferredWorkoutTime}
+            sleepHours={sleepHours}
+            onSleepHoursChange={(v) => updateDraft({ sleepHours: v })}
+            equipment={equipment}
+            onToggleEquipment={toggleEquipment}
+            unavailableDays={unavailableDays}
+            onToggleDay={toggleUnavailableDay}
+            // Nutrition Details
+            targetCalories={targetCalories}
+            onTargetCaloriesChange={(v) => updateDraft({ targetCalories: v })}
+            proteinGramsPerKg={proteinGramsPerKg}
+            onProteinGramsPerKgChange={(v) => updateDraft({ proteinGramsPerKg: v })}
+            dietaryRestrictions={dietaryRestrictions}
+            onToggleDietaryRestriction={toggleDietaryRestriction}
+            mealsPerDay={mealsPerDay}
+            onMealsPerDayChange={(v) => updateDraft({ mealsPerDay: v })}
+            cookingSkill={cookingSkill}
+            onCookingSkillChange={(v) => updateDraft({ cookingSkill: v })}
+            // Yang Constraints
+            nutritionFocus={nutritionFocus}
+            onNutritionFocusChange={(v) => updateDraft({ nutritionFocus: v })}
+            additionalConstraints={additionalConstraints}
+            onAdditionalConstraintsChange={(v) => updateDraft({ additionalConstraints: v })}
+            // Recovery
+            injuryRestrictions={injuryRestrictions}
+            onInjuryRestrictionsChange={setInjuryRestrictions}
+            stressLevel={stressLevel}
+            onStressLevelChange={(v) => updateDraft({ stressLevel: v })}
+            error={error}
+          />
+        );
+      case 'BLUEPRINT_YIN':
+        return (
+          <BlueprintYinStep
+            yinGoal={yinGoal}
+            onYinGoalChange={(v) => updateDraft({ yinGoal: v })}
+            yinExperience={yinExperience}
+            onYinExperienceChange={(v) => updateDraft({ yinExperience: v })}
+            yinIntentions={yinIntentions}
+            onYinIntentionsChange={(v) => updateDraft({ yinIntentions: v })}
+            yinNotes={yinNotes}
+            onYinNotesChange={(v) => updateDraft({ yinNotes: v })}
+            stressLevel={stressLevel}
+            onStressLevelChange={(v) => updateDraft({ stressLevel: v })}
+            availableTimeWindows={availableTimeWindows}
+            onAvailableTimeWindowsChange={setAvailableTimeWindows}
+            error={error}
+          />
+        );
       case 'SYNTHESIS':
         return (
           <div className="text-center py-12">
@@ -503,6 +514,24 @@ export default function IntegralBodyArchitectWizard({
                 Cancel
               </button>
               <button
+                onClick={() => setStep('BLUEPRINT_YIN')}
+                disabled={!goalStatement.trim() || !age || !height || !bodyweight}
+                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next: Yin Preferences <ArrowRight size={20} />
+              </button>
+            </div>
+          )}
+
+          {step === 'BLUEPRINT_YIN' && (
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+              <button
+                onClick={() => setStep('BLUEPRINT_YANG')}
+                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
+              >
+                Back
+              </button>
+              <button
                 onClick={handleGenerate}
                 disabled={isLoading}
                 className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
@@ -573,11 +602,10 @@ export default function IntegralBodyArchitectWizard({
   );
 }
 
-interface BlueprintStepProps {
+interface BlueprintYangStepProps {
   goalStatement: string;
   onGoalChange: (value: string) => void;
-
-  // PHASE 1: Core Biometrics
+  // Core Biometrics
   age: string;
   onAgeChange: (value: string) => void;
   sex: 'male' | 'female' | 'other';
@@ -588,14 +616,12 @@ interface BlueprintStepProps {
   onBodyweightChange: (value: string) => void;
   activityLevel: 'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete';
   onActivityLevelChange: (value: 'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete') => void;
-
-  // PHASE 1: Training Background
+  // Training Background
   strengthTrainingExperience: 'never' | 'beginner' | 'intermediate' | 'advanced';
   onStrengthTrainingExperienceChange: (value: 'never' | 'beginner' | 'intermediate' | 'advanced') => void;
   primaryGoal: 'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health';
   onPrimaryGoalChange: (value: 'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health') => void;
-
-  // PHASE 1: Session Constraints
+  // Session Constraints
   maxWorkoutDuration: string;
   onMaxWorkoutDurationChange: (value: string) => void;
   preferredWorkoutTimes: ('morning' | 'afternoon' | 'evening')[];
@@ -606,7 +632,6 @@ interface BlueprintStepProps {
   onToggleEquipment: (value: string) => void;
   unavailableDays: string[];
   onToggleDay: (value: string) => void;
-
   // Nutrition Details
   targetCalories: string;
   onTargetCaloriesChange: (value: string) => void;
@@ -618,34 +643,23 @@ interface BlueprintStepProps {
   onMealsPerDayChange: (value: string) => void;
   cookingSkill: 'minimal' | 'basic' | 'intermediate' | 'advanced';
   onCookingSkillChange: (value: 'minimal' | 'basic' | 'intermediate' | 'advanced') => void;
-
-  // Existing fields
+  // Yang Constraints
   nutritionFocus: string;
   onNutritionFocusChange: (value: string) => void;
   additionalConstraints: string;
   onAdditionalConstraintsChange: (value: string) => void;
-  yinGoal: YinPracticeGoal;
-  onYinGoalChange: (value: YinPracticeGoal) => void;
-  yinExperience: 'Beginner' | 'Intermediate';
-  onYinExperienceChange: (value: 'Beginner' | 'Intermediate') => void;
-  yinIntentions: string;
-  onYinIntentionsChange: (value: string) => void;
-  yinNotes: string;
-  onYinNotesChange: (value: string) => void;
-  stressLevel: number;
-  onStressLevelChange: (value: number) => void;
+  // Recovery
   injuryRestrictions: InjuryRestriction[];
   onInjuryRestrictionsChange: (value: InjuryRestriction[]) => void;
-  availableTimeWindows: TimeWindow[];
-  onAvailableTimeWindowsChange: (value: TimeWindow[]) => void;
+  stressLevel: number;
+  onStressLevelChange: (value: number) => void;
   error: string;
 }
 
-function BlueprintStep(props: BlueprintStepProps) {
+function BlueprintYangStep(props: BlueprintYangStepProps) {
   const {
     goalStatement,
     onGoalChange,
-    // PHASE 1: Core Biometrics
     age,
     onAgeChange,
     sex,
@@ -656,12 +670,10 @@ function BlueprintStep(props: BlueprintStepProps) {
     onBodyweightChange,
     activityLevel,
     onActivityLevelChange,
-    // PHASE 1: Training Background
     strengthTrainingExperience,
     onStrengthTrainingExperienceChange,
     primaryGoal,
     onPrimaryGoalChange,
-    // PHASE 1: Session Constraints
     maxWorkoutDuration,
     onMaxWorkoutDurationChange,
     preferredWorkoutTimes,
@@ -672,7 +684,6 @@ function BlueprintStep(props: BlueprintStepProps) {
     onToggleEquipment,
     unavailableDays,
     onToggleDay,
-    // Nutrition Details
     targetCalories,
     onTargetCaloriesChange,
     proteinGramsPerKg,
@@ -683,25 +694,14 @@ function BlueprintStep(props: BlueprintStepProps) {
     onMealsPerDayChange,
     cookingSkill,
     onCookingSkillChange,
-    // Existing fields
     nutritionFocus,
     onNutritionFocusChange,
     additionalConstraints,
     onAdditionalConstraintsChange,
-    yinGoal,
-    onYinGoalChange,
-    yinExperience,
-    onYinExperienceChange,
-    yinIntentions,
-    onYinIntentionsChange,
-    yinNotes,
-    onYinNotesChange,
-    stressLevel,
-    onStressLevelChange,
     injuryRestrictions,
     onInjuryRestrictionsChange,
-    availableTimeWindows,
-    onAvailableTimeWindowsChange,
+    stressLevel,
+    onStressLevelChange,
     error
   } = props;
 
@@ -711,7 +711,6 @@ function BlueprintStep(props: BlueprintStepProps) {
     trainingGoals: true,
     nutritionPreferences: true,
     yangConstraints: true,
-    yinStates: true,
     recoveryLifestyle: true,
   });
 
@@ -722,8 +721,8 @@ function BlueprintStep(props: BlueprintStepProps) {
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
       <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300">
-        <p className="font-semibold mb-2">Welcome to The Integral Body Architect</p>
-        <p>This master planner synthesizes a 7-day schedule that balances Yang (training, sleep, nutrition) and Yin (subtle energy, breath, Qigong) for coherent progress.</p>
+        <p className="font-semibold mb-2">Step 1: Yang Configuration (Training & Nutrition)</p>
+        <p>Set up your physical training goals, biometrics, and nutrition preferences. These form the foundation of your weekly plan.</p>
       </div>
 
       {/* Goals Section */}
@@ -748,7 +747,7 @@ function BlueprintStep(props: BlueprintStepProps) {
               placeholder="e.g., 'Build strength while keeping stress regulated during a product launch week'"
               className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-accent text-slate-100 text-sm"
             />
-            <p className="text-xs text-slate-500 mt-1">💡 Be specific about what success looks like for you this week</p>
+            <p className="text-xs text-slate-500 mt-1">Be specific about what success looks like for you this week</p>
           </div>
         </div>
       </CollapsibleSection>
@@ -1171,6 +1170,107 @@ function BlueprintStep(props: BlueprintStepProps) {
         </div>
       </CollapsibleSection>
 
+      {/* Recovery & Lifestyle Section */}
+      <CollapsibleSection
+        title="Recovery & Lifestyle"
+        icon={<AlertCircle size={18} className="text-orange-400" />}
+        isExpanded={expandedSections.recoveryLifestyle}
+        onToggle={() => toggleSection('recoveryLifestyle')}
+      >
+        <div className="space-y-4">
+          {/* Stress Level */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Current Stress Level</label>
+            <div className="flex items-center gap-4">
+              <input
+                type="range"
+                min="0"
+                max="10"
+                value={stressLevel}
+                onChange={e => onStressLevelChange(parseInt(e.target.value))}
+                className="flex-1 h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent"
+                title="Stress level"
+              />
+              <div className={`text-2xl font-bold w-12 text-center ${
+                stressLevel <= 3 ? 'text-green-400' :
+                stressLevel <= 6 ? 'text-yellow-400' :
+                stressLevel <= 8 ? 'text-orange-400' :
+                'text-red-400'
+              }`}>
+                {stressLevel}
+              </div>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">0 = Calm & centered | 10 = Overwhelmed & frazzled</p>
+          </div>
+
+          {/* Injury Restrictions */}
+          <InjuryRestrictionsEditor
+            restrictions={injuryRestrictions}
+            onChange={onInjuryRestrictionsChange}
+          />
+        </div>
+      </CollapsibleSection>
+
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-sm text-red-200 flex items-start gap-2">
+          <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface BlueprintYinStepProps {
+  yinGoal: YinPracticeGoal;
+  onYinGoalChange: (value: YinPracticeGoal) => void;
+  yinExperience: 'Beginner' | 'Intermediate';
+  onYinExperienceChange: (value: 'Beginner' | 'Intermediate') => void;
+  yinIntentions: string;
+  onYinIntentionsChange: (value: string) => void;
+  yinNotes: string;
+  onYinNotesChange: (value: string) => void;
+  stressLevel: number;
+  onStressLevelChange: (value: number) => void;
+  availableTimeWindows: TimeWindow[];
+  onAvailableTimeWindowsChange: (value: TimeWindow[]) => void;
+  error: string;
+}
+
+function BlueprintYinStep(props: BlueprintYinStepProps) {
+  const {
+    yinGoal,
+    onYinGoalChange,
+    yinExperience,
+    onYinExperienceChange,
+    yinIntentions,
+    onYinIntentionsChange,
+    yinNotes,
+    onYinNotesChange,
+    stressLevel,
+    onStressLevelChange,
+    availableTimeWindows,
+    onAvailableTimeWindowsChange,
+    error
+  } = props;
+
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    yinStates: true,
+    recoveryLifestyle: true,
+  });
+
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  return (
+    <div className="space-y-4 max-w-4xl mx-auto">
+      <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300">
+        <p className="font-semibold mb-2">Step 2: Yin Preferences (Contemplative & Recovery Practices)</p>
+        <p>Define your Yin practice intentions, experience level, and available time windows for restorative and contemplative work.</p>
+      </div>
+
       {/* Yin States Section */}
       <CollapsibleSection
         title="Yin States (Practice Preferences)"
@@ -1282,12 +1382,6 @@ function BlueprintStep(props: BlueprintStepProps) {
             </div>
             <p className="text-xs text-slate-500 mt-2">0 = Calm & centered | 10 = Overwhelmed & frazzled</p>
           </div>
-
-          {/* Injury Restrictions */}
-          <InjuryRestrictionsEditor
-            restrictions={injuryRestrictions}
-            onChange={onInjuryRestrictionsChange}
-          />
 
           {/* Available Time Windows */}
           <TimeWindowsEditor
