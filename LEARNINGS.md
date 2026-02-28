@@ -1,3 +1,13 @@
+## [Renaming a TS union type breaks legacy string literals across the codebase] — 2026-02-28
+What: When renaming a string union type (like `KeganStage`), all hardcoded string literals in fallback objects, Zod enums, and AI prompts that use the old values produce type errors. Grep for the old literal values, not just the type name.
+Where: `services/aiService.original.ts:1662-1670` — Zod enum and fallback object still used old stage names after `KeganStage` was updated in `types.ts`.
+Reuse when: Renaming any string union type that has AI prompt templates or Zod enums downstream — search for literal string values, not just type references.
+
+## [Backward-compatible session type evolution — optional legacy fields] — 2026-02-28
+What: When replacing a wizard's session data shape, keep old fields as optional rather than deleting them. The existing `KeganPostDialogueProbe` component reads `overallInterpretation.centerOfGravity` and `responses[]` from the session — removing those would break the probe without touching it.
+Where: `types.ts:KeganAssessmentSession` — legacy fields `centerOfGravity`, `developmentalEdge`, `recommendations`, `responses` kept as optional alongside new hybrid fields.
+Reuse when: Replacing a wizard's assessment flow while keeping existing downstream components (probes, insight generators) that read the old session shape.
+
 ## [DBT streamCoachResponse — systemOverride pattern] — 2026-02-28
 What: To switch the AI persona mid-session (e.g. adversarial roleplay), pass a `systemOverride` string as the 6th arg to `streamCoachResponse`. Detect it by checking if it starts with "You are now roleplaying" to avoid ambiguity with `diaryContext`.
 Where: `services/dbtService.ts:streamCoachResponse`, `components/wizards/DBTCoachWizard.tsx:handleSendMessage`
