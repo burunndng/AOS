@@ -601,6 +601,64 @@ export const IntegratedInsightSchema = z.object({
 
 export const IntegratedInsightsArraySchema = z.array(IntegratedInsightSchema);
 
+// ===== Practice Designer Session Schemas =====
+
+// Module balance from AI analysis
+export const PracticeDesignerModuleBalanceSchema = z.object({
+  bodyScore: z.number().min(0).max(1),
+  mindScore: z.number().min(0).max(1),
+  shadowScore: z.number().min(0).max(1),
+  spiritScore: z.number().min(0).max(1),
+  weakestModule: z.enum(['body', 'mind', 'shadow', 'spirit']).optional(),
+  strongestModule: z.enum(['body', 'mind', 'shadow', 'spirit']).optional(),
+  avoidancePattern: z.string().optional(),
+});
+
+// Daily practice in the design
+export const PracticeDesignerDailyPracticeSchema = z.object({
+  wizardType: z.string(),
+  duration: z.number().min(1).max(120),
+  module: z.enum(['body', 'mind', 'shadow', 'spirit']),
+});
+
+// Full practice design plan
+export const PracticeDesignSchema = z.object({
+  weeklyPlan: z.array(
+    z.object({
+      day: z.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
+      practices: z.array(PracticeDesignerDailyPracticeSchema),
+    })
+  ).length(7),
+  totalWeeklyMinutes: z.number(),
+  challengeToUser: z.string().optional(),
+  adherenceStrategy: z.string().min(100).max(300),
+});
+
+// Full practice designer session
+export const PracticeDesignerSessionSchema = z.object({
+  id: z.string(),
+  date: z.string(),
+  // Step 1: Assessment
+  mode: z.enum(['prescription', 'collaborative', 'self-directed']),
+  bodyScore: z.number().min(1).max(5).optional(),
+  mindScore: z.number().min(1).max(5).optional(),
+  shadowScore: z.number().min(1).max(5).optional(),
+  spiritScore: z.number().min(1).max(5).optional(),
+  weeklyMinutes: z.number(),
+  moduleBalance: PracticeDesignerModuleBalanceSchema.optional(),
+  // Step 2: Plan Generation
+  generatedPlan: PracticeDesignSchema.optional(),
+  customizedPlan: PracticeDesignSchema.optional(),
+  // Step 3: Commitment
+  commitmentNotes: z.string(),
+  practicesToggled: z.record(z.boolean()),
+  // Step 4: Completion
+  insight: IntegratedInsightSchema.optional(),
+  linkedInsightId: z.string().optional(),
+});
+
+export const PracticeDesignerSessionArraySchema = z.array(PracticeDesignerSessionSchema);
+
 // ===== Storage Key Registry =====
 // Single source of truth for all localStorage keys
 
@@ -672,6 +730,10 @@ export const STORAGE_KEYS = {
 
   // Integrated Insights (generated from wizard sessions)
   INTEGRATED_INSIGHTS: 'integratedInsights',
+
+  // Practice Designer
+  PRACTICE_DESIGNER_HISTORY: 'aura-practiceDesignerHistory',
+  PRACTICE_DESIGNER_ACTIVE_PLAN: 'aura-currentPracticeDesign',
 
   // Intelligence Hub Cache
   INTELLIGENCE_HUB_CACHE: 'intelligenceHubCache',
@@ -749,6 +811,10 @@ export const STORAGE_SCHEMAS = {
   // Integrated Insights
   [STORAGE_KEYS.INTEGRATED_INSIGHTS]: IntegratedInsightsArraySchema,
 
+  // Practice Designer
+  [STORAGE_KEYS.PRACTICE_DESIGNER_HISTORY]: PracticeDesignerSessionArraySchema,
+  [STORAGE_KEYS.PRACTICE_DESIGNER_ACTIVE_PLAN]: PracticeDesignerSessionSchema.nullable(),
+
   // Intelligence Hub Cache
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: z.any(), // Complex nested structure
 } as const;
@@ -815,6 +881,9 @@ export const STORAGE_VERSIONS = {
   [STORAGE_KEYS.PLAN_PROGRESS_BY_DAY]: 1,
 
   [STORAGE_KEYS.INTEGRATED_INSIGHTS]: 1,
+
+  [STORAGE_KEYS.PRACTICE_DESIGNER_HISTORY]: 1,
+  [STORAGE_KEYS.PRACTICE_DESIGNER_ACTIVE_PLAN]: 1,
 
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: 1,
 } as const;
