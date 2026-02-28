@@ -312,15 +312,14 @@ Generated Plan Summary:
 - Stress level reported: ${stressLevel}/10
       `.trim();
 
-      const sessionSummary = `User completed Integral Body Architect wizard with goal: "${goalStatement}". Generated personalized weekly plan integrating Yang (fitness/nutrition) and Yin (contemplative) practices. User reflection: "${reflectionText || 'not provided'}"`;
+      const sessionSummary = `User completed Integral Body Architect wizard with goal: ${goalStatement || 'unspecified'}. Generated personalized weekly plan integrating Yang (fitness/nutrition) and Yin (contemplative) practices. User reflection: ${reflectionText || 'not provided'}`;
 
       // Build available practices list from all categories
-      const availablePractices = [
-        ...(practices.body || []),
-        ...(practices.mind || []),
-        ...(practices.shadow || []),
-        ...(practices.spirit || []),
-      ].map(p => ({ id: p.id, name: p.name }));
+      const availablePractices: Array<{ id: string; name: string }> = [];
+      if (practices.body) availablePractices.push(...practices.body.map(p => ({ id: p.id, name: p.name })));
+      if (practices.mind) availablePractices.push(...practices.mind.map(p => ({ id: p.id, name: p.name })));
+      if (practices.shadow) availablePractices.push(...practices.shadow.map(p => ({ id: p.id, name: p.name })));
+      if (practices.spirit) availablePractices.push(...practices.spirit.map(p => ({ id: p.id, name: p.name })));
 
       // Fetch actual user session history for context
       let totalSessions = 1; // default: this session
