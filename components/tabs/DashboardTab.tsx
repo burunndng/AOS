@@ -53,10 +53,6 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
       {/* Subtle background effect - background icon */}
       <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none" style={{ transform: 'scale(2.5)' }} />
 
-      {/* Refined ambient glow - single, subtle layer */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-gradient-to-r from-amber-500/8 via-emerald-500/8 to-purple-500/8 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '8s' }}></div>
-      </div>
 
       {/* Content container */}
       <div className="relative z-10 max-w-4xl px-6">
@@ -70,7 +66,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </div>
 
           {/* Main heading - refined, readable, elegant */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-serif text-amber-300 tracking-wide mb-4 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light font-serif text-amber-300 tracking-wide mb-4 leading-tight">
             Aura Operating System
           </h1>
 
