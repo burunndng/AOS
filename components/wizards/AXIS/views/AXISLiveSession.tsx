@@ -165,12 +165,16 @@ ${anchor.content}
 
 **Topic:** ${contextData?.topic || cleanIntention}
 **My Intention:** ${cleanIntention}
-${successCriteria ? `**Success Criteria:** ${successCriteria}` : ''}
-${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}` : ''}
-${helpType ? `**What I need:** ${helpType}` : ''}
-${challengeLevel ? `**Challenge level:** ${challengeLevel}` : ''}
-${urgency ? `**Urgency:** ${urgency}` : ''}
-${broaderContext ? `**Broader context:** ${broaderContext}${broaderDetails ? ` — ${broaderDetails}` : ''}` : ''}
+${successCriteria ? `**Success Criteria:** ${successCriteria}\n` : ''}
+${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}\n` : ''}
+
+### My Instructions for You
+These constraints must dictate how you respond to me today:
+${helpType ? `- **What I need:** ${helpType}` : ''}
+${challengeLevel ? `- **Challenge level:** ${challengeLevel}` : ''}
+${urgency ? `- **Urgency / Timeline:** ${urgency}` : ''}
+
+${broaderContext ? `### Broader Context\n${broaderContext}${broaderDetails ? `\n*Details:* ${broaderDetails}` : ''}` : ''}
 
 ---
 
