@@ -26,7 +26,7 @@ const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: Rea
     </div>
     <div className="relative z-10 flex flex-col h-full">
       <div className="flex items-start justify-between mb-4">
-        <div className="bg-teal-500/10 p-3 rounded-xl border border-teal-500/20 text-teal-400 group-hover:text-teal-300 group-hover:scale-110 transition-all duration-300">
+        <div className="bg-teal-500/10 p-3 rounded-xl border border-teal-500/20 text-teal-400 group-hover:text-teal-300 transition-colors duration-200">
           {icon}
         </div>
       </div>
@@ -41,7 +41,7 @@ const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: Rea
         </div>
         <button
           onClick={onStart}
-          className="w-full bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-teal-900/20"
+          className="w-full bg-teal-900/40 hover:bg-teal-700 border border-teal-700/50 text-teal-200 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors duration-200"
         >
           <span>Start Assessment</span>
           <ArrowRight size={16} />
@@ -69,10 +69,10 @@ const ToolCard = ({ icon, title, description, onStart, color = "teal" }: { icon:
   return (
     <button
       onClick={onStart}
-      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-all duration-300 hover:bg-slate-800 hover:shadow-lg hover:scale-105 cursor-pointer ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
+      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-colors duration-200 hover:bg-slate-800 hover:shadow-md cursor-pointer ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
     >
       <div className="flex items-start gap-4">
-        <div className={`p-3 rounded-lg ${colors[color]} group-hover:scale-110 transition-transform duration-300`}>
+        <div className={`p-3 rounded-lg ${colors[color]} transition-colors duration-200`}>
           {icon}
         </div>
         <div>
@@ -113,7 +113,7 @@ export default function MindToolsTab({
           <div className="p-2 bg-teal-500/10 rounded-lg border border-teal-500/20 text-teal-400">
             {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 24 })}
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-100 tracking-tight">Mind Lab</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-slate-100 tracking-tight">Mind Lab</h1>
         </div>
         <p className="text-slate-300 max-w-2xl text-lg leading-relaxed">
           Advanced protocols to map your psyche, reveal blind spots, and accelerate cognitive development.
@@ -325,7 +325,7 @@ export default function MindToolsTab({
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
           >
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-lg bg-red-500/10 text-red-400 group-hover:scale-110 transition-transform">
+              <div className="p-3 rounded-lg bg-red-500/10 text-red-400 transition-colors">
                 {React.createElement(getIconComponent('Aegis') || 'div', { size: 20 })}
               </div>
               <div>
