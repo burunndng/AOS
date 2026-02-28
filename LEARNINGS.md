@@ -1,3 +1,166 @@
+# LEARNINGS.md Index
+
+## By Category
+
+### React Patterns
+- [useState inside JSX IIFE violates Rules of Hooks](#usestate-inside-jsx-iife-violates-rules-of-hooks--2026-02-28) — Never use hooks inside IIFE in JSX; lift to component top
+- [Collapsible Nav — inert + ResizeObserver](#collapsible-nav--inert--resizeobserver--2026-02-25) — Use `inert` attribute for collapsed focusable elements
+- [Collapsible Nav — height animation](#collapsible-nav--height-animation--2026-02-25) — ResizeObserver for `height: auto` transitions
+- [Prop Drilling → Context Migration Pattern](#prop-drilling--context-migration-pattern--2026-02-23) — When to migrate 70+ props to Context hooks
+- [Context Interface Must Match Usage](#context-interface-must-match-usage--2026-02-23) — 4-step checklist for adding Context methods
+
+### AI Prompts & LLM Integration
+- [JSON schema template keys must match Zod schema exactly](#json-schema-template-keys-must-match-zod-schema-exactly--2026-02-28) — Field name mismatches cause silent failures
+- [AI prompt over-elevation — user language vs. clinical translation](#ai-prompt-over-elevation--user-language-vs-clinical-translation--2026-02-28) — Constrain LLM to user's vocabulary
+- [AI theme extraction — descriptive vs. interpretive drift](#ai-theme-extraction--descriptive-vs-interpretive-drift--2026-02-28) — Ban archetypal/framework labels
+- [Pre-written templates beat AI generation for consistency-critical prose](#pre-written-templates-beat-ai-generation-for-consistency-critical-prose--2026-02-28) — When to use `{placeholder}` templates vs. AI generation
+
+### Wizard Implementation
+- [Post-plan reflection captures user relationship changes](#post-plan-reflection-captures-user-relationship-changes--2026-02-28) — REFLECTION step after plan delivery is what makes practice wizards pass "what changes?" quality test
+- [7-Step Practice Wizard Structure](#7-step-practice-wizard-structure--2026-02-28) — INTAKE → PLAN (Yang/Yin split) → SYNTHESIS → DELIVERY → REFLECTION → HANDOFF is reusable for body/embodiment practices
+- [Insight generation graceful degradation](#insight-generation-graceful-degradation--2026-02-28) — Never block completion on AI failures; continue to HANDOFF on insight generation timeout
+- [Wizard policy registration must match type union in function signatures](#wizard-policy-registration-must-match-type-union-in-function-signatures--2026-02-28) — Update BOTH policy array AND InsightGenerationInput type
+- [Spirit wizards require crisis detection on all user text inputs](#spirit-wizards-require-crisis-detection-on-all-user-text-inputs--2026-02-28) — P0 safety requirement for Spirit/Shadow wizards
+- [Probe/question validation thresholds should require meaningful engagement](#probequestion-validation-thresholds-should-require-meaningful-engagement--2026-02-28) — 2/3 probes at 20+ chars, not just any answer
+- [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback](#wizard-multi-step-ai-schemas--add-fields-to-both-schema--fallback--2026-02-28) — Three places to update for new fields
+- [Wizard Local Schemas vs wizardSchemas.ts](#wizard-local-schemas-vs-wizardschemasts--2026-02-28) — Check wizard file before editing shared schemas
+- [DBT streamCoachResponse — systemOverride pattern](#dbt-streamcoachresponse--systemoverride-pattern--2026-02-28) — Mid-session AI persona switching
+- [DBTDiaryEntry type broke existing storage](#dbtdiaryentry-type-broke-existing-storage--2026-02-28) — Breaking changes to localStorage-persisted types
+- [External Ideation Specs](#external-ideation-specs--2026-02-20) — Verify assumed DB fields from external specs
+
+### TypeScript & Type System
+- [Renaming a TS union type breaks legacy string literals across the codebase](#renaming-a-ts-union-type-breaks-legacy-string-literals-across-the-codebase--2026-02-28) — Grep for literal values, not just type names
+- [Backward-compatible session type evolution — optional legacy fields](#backward-compatible-session-type-evolution--optional-legacy-fields--2026-02-28) — Keep old fields optional when replacing session shapes
+- [Types.ts Drift Prevention](#typests-drift-prevention--2026-02-23) — Never use `.orig` files as safety net
+
+### Safety & Crisis Detection
+- [Crisis Detection — Consistent Safety Pattern](#crisis-detection--consistent-safety-pattern--2026-02-23) — Shared pattern for IFS, MemoryRecon, ThreeTwoOne
+
+### Supabase & Database
+- [user_profiles has no email column](#user_profiles-has-no-email-column--2026-02-25) — Email lives in auth.users; JOIN required
+- [forumService named exports pattern](#forumservice-named-exports-pattern--2026-02-25) — Use `mod.getThreads()` not `mod.forumService.fetchThreads()`
+- [Admin panel activation](#admin-panel-activation--2026-02-25) — Manual is_admin flag + sign out/in required
+
+### Git & Deployment
+- [Large Binary Files in Git](#large-binary-files-in-git--2026-02-23) — 100MB GitHub limit; add to .gitignore
+
+### Navigation & UI
+- [navItems exported](#navitems-exported--2026-02-25) — Export for CommandPalette access
+
+------
+
+## Chronological (Most Recent First)
+
+### 2026-02-28
+1. [Wizard policy registration must match type union in function signatures](#wizard-policy-registration-must-match-type-union-in-function-signatures--2026-02-28)
+2. [useState inside JSX IIFE violates Rules of Hooks](#usestate-inside-jsx-iife-violates-rules-of-hooks--2026-02-28)
+3. [Pre-written templates beat AI generation for consistency-critical prose](#pre-written-templates-beat-ai-generation-for-consistency-critical-prose--2026-02-28)
+4. [Spirit wizards require crisis detection on all user text inputs](#spirit-wizards-require-crisis-detection-on-all-user-text-inputs--2026-02-28)
+5. [JSON schema template keys must match Zod schema exactly](#json-schema-template-keys-must-match-zod-schema-exactly--2026-02-28)
+6. [Probe/question validation thresholds should require meaningful engagement](#probequestion-validation-thresholds-should-require-meaningful-engagement--2026-02-28)
+7. [AI prompt over-elevation — user language vs. clinical translation](#ai-prompt-over-elevation--user-language-vs-clinical-translation--2026-02-28)
+8. [AI theme extraction — descriptive vs. interpretive drift](#ai-theme-extraction--descriptive-vs-interpretive-drift--2026-02-28)
+9. [Renaming a TS union type breaks legacy string literals across the codebase](#renaming-a-ts-union-type-breaks-legacy-string-literals-across-the-codebase--2026-02-28)
+10. [Backward-compatible session type evolution — optional legacy fields](#backward-compatible-session-type-evolution--optional-legacy-fields--2026-02-28)
+11. [DBT streamCoachResponse — systemOverride pattern](#dbt-streamcoachresponse--systemoverride-pattern--2026-02-28)
+12. [DBTDiaryEntry type broke existing storage](#dbtdiaryentry-type-broke-existing-storage--2026-02-28)
+13. [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback](#wizard-multi-step-ai-schemas--add-fields-to-both-schema--fallback--2026-02-28)
+14. [Wizard Local Schemas vs wizardSchemas.ts](#wizard-local-schemas-vs-wizardschemasts--2026-02-28)
+
+### 2026-02-25
+15. [Collapsible Nav — inert + ResizeObserver](#collapsible-nav--inert--resizeobserver--2026-02-25)
+16. [Collapsible Nav — height animation](#collapsible-nav--height-animation--2026-02-25)
+17. [navItems exported](#navitems-exported--2026-02-25)
+18. [user_profiles has no email column](#user_profiles-has-no-email-column--2026-02-25)
+19. [forumService named exports pattern](#forumservice-named-exports-pattern--2026-02-25)
+20. [Admin panel activation](#admin-panel-activation--2026-02-25)
+
+### 2026-02-23
+21. [Prop Drilling → Context Migration Pattern](#prop-drilling--context-migration-pattern--2026-02-23)
+22. [Context Interface Must Match Usage](#context-interface-must-match-usage--2026-02-23)
+23. [Types.ts Drift Prevention](#typests-drift-prevention--2026-02-23)
+24. [Large Binary Files in Git](#large-binary-files-in-git--2026-02-23)
+25. [Crisis Detection — Consistent Safety Pattern](#crisis-detection--consistent-safety-pattern--2026-02-23)
+
+### 2026-02-20
+26. [External Ideation Specs](#external-ideation-specs--2026-02-20)
+
+---
+
+## By Risk Level
+
+### P0 — Can Cause Runtime Crashes
+- [Wizard policy registration must match type union in function signatures](#wizard-policy-registration-must-match-type-union-in-function-signatures--2026-02-28)
+- [useState inside JSX IIFE violates Rules of Hooks](#usestate-inside-jsx-iife-violates-rules-of-hooks--2026-02-28)
+- [JSON schema template keys must match Zod schema exactly](#json-schema-template-keys-must-match-zod-schema-exactly--2026-02-28)
+- [Renaming a TS union type breaks legacy string literals across the codebase](#renaming-a-ts-union-type-breaks-legacy-string-literals-across-the-codebase--2026-02-28)
+- [DBTDiaryEntry type broke existing storage](#dbtdiaryentry-type-broke-existing-storage--2026-02-28)
+- [Context Interface Must Match Usage](#context-interface-must-match-usage--2026-02-23)
+
+### P0 — Safety-Critical
+- [Spirit wizards require crisis detection on all user text inputs](#spirit-wizards-require-crisis-detection-on-all-user-text-inputs--2026-02-28)
+- [Crisis Detection — Consistent Safety Pattern](#crisis-detection--consistent-safety-pattern--2026-02-23)
+
+### P1 — Causes Silent Failures / Bad UX
+- [AI prompt over-elevation — user language vs. clinical translation](#ai-prompt-over-elevation--user-language-vs-clinical-translation--2026-02-28)
+- [AI theme extraction — descriptive vs. interpretive drift](#ai-theme-extraction--descriptive-vs-interpretive-drift--2026-02-28)
+- [Probe/question validation thresholds should require meaningful engagement](#probequestion-validation-thresholds-should-require-meaningful-engagement--2026-02-28)
+- [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback](#wizard-multi-step-ai-schemas--add-fields-to-both-schema--fallback--2026-02-28)
+- [Wizard Local Schemas vs wizardSchemas.ts](#wizard-local-schemas-vs-wizardschemasts--2026-02-28)
+- [External Ideation Specs](#external-ideation-specs--2026-02-20)
+
+### P2 — Architecture / Best Practices
+- [Pre-written templates beat AI generation for consistency-critical prose](#pre-written-templates-beat-ai-generation-for-consistency-critical-prose--2026-02-28)
+- [Backward-compatible session type evolution — optional legacy fields](#backward-compatible-session-type-evolution--optional-legacy-fields--2026-02-28)
+- [DBT streamCoachResponse — systemOverride pattern](#dbt-streamcoachresponse--systemoverride-pattern--2026-02-28)
+- [Prop Drilling → Context Migration Pattern](#prop-drilling--context-migration-pattern--2026-02-23)
+- [Types.ts Drift Prevention](#typests-drift-prevention--2026-02-23)
+- [Collapsible Nav — inert + ResizeObserver](#collapsible-nav--inert--resizeobserver--2026-02-25)
+- [Collapsible Nav — height animation](#collapsible-nav--height-animation--2026-02-25)
+
+### P3 — Reference / Nice to Know
+- [navItems exported](#navitems-exported--2026-02-25)
+- [user_profiles has no email column](#user_profiles-has-no-email-column--2026-02-25)
+- [forumService named exports pattern](#forumservice-named-exports-pattern--2026-02-25)
+- [Admin panel activation](#admin-panel-activation--2026-02-25)
+- [Large Binary Files in Git](#large-binary-files-in-git--2026-02-23)
+
+---
+
+## Quick Reference: Common Tasks
+
+### Adding a New Wizard
+1. Check: [Wizard policy registration must match type union](#wizard-policy-registration-must-match-type-union-in-function-signatures--2026-02-28)
+2. Check: [Spirit wizards require crisis detection](#spirit-wizards-require-crisis-detection-on-all-user-text-inputs--2026-02-28)
+3. Check: [Wizard Local Schemas vs wizardSchemas.ts](#wizard-local-schemas-vs-wizardschemasts--2026-02-28)
+
+### Adding AI-Generated Fields
+1. Check: [JSON schema template keys must match Zod schema exactly](#json-schema-template-keys-must-match-zod-schema-exactly--2026-02-28)
+2. Check: [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback](#wizard-multi-step-ai-schemas--add-fields-to-both-schema--fallback--2026-02-28)
+
+### Writing AI Prompts
+1. Check: [AI prompt over-elevation](#ai-prompt-over-elevation--user-language-vs-clinical-translation--2026-02-28)
+2. Check: [AI theme extraction — descriptive vs. interpretive drift](#ai-theme-extraction--descriptive-vs-interpretive-drift--2026-02-28)
+3. Check: [Pre-written templates beat AI generation](#pre-written-templates-beat-ai-generation-for-consistency-critical-prose--2026-02-28)
+
+### Modifying Types
+1. Check: [Renaming a TS union type breaks legacy string literals](#renaming-a-ts-union-type-breaks-legacy-string-literals-across-the-codebase--2026-02-28)
+2. Check: [Backward-compatible session type evolution](#backward-compatible-session-type-evolution--optional-legacy-fields--2026-02-28)
+3. Check: [DBTDiaryEntry type broke existing storage](#dbtdiaryentry-type-broke-existing-storage--2026-02-28)
+4. Check: [Types.ts Drift Prevention](#typests-drift-prevention--2026-02-23)
+
+### Adding React State
+1. Check: [useState inside JSX IIFE violates Rules of Hooks](#usestate-inside-jsx-iife-violates-rules-of-hooks--2026-02-28)
+2. Check: [Context Interface Must Match Usage](#context-interface-must-match-usage--2026-02-23)
+
+### Refactoring Props to Context
+1. Check: [Prop Drilling → Context Migration Pattern](#prop-drilling--context-migration-pattern--2026-02-23)
+2. Check: [Context Interface Must Match Usage](#context-interface-must-match-usage--2026-02-23)
+
+
+
+
+
 ## [Wizard policy registration must match type union in function signatures] — 2026-02-28
 What: New wizards registered in `WIZARD_INSIGHT_POLICY.interactive` (allows insight generation) but NOT added to the `wizardType` union in `InsightGenerationInput` interface cause runtime errors like "x is not a function" when the wizard completes. Type mismatch leads to undefined behavior downstream as the function tries to process an unregistered type.
 Where: `constants.ts:WIZARD_INSIGHT_POLICY.interactive`, `services/insightGenerator.ts:InsightGenerationInput.wizardType`
@@ -159,3 +322,33 @@ Reuse when: dynamic import of forumService — use `mod.getThreads()` not `mod.f
 What: is_admin flag must be set manually in Supabase after signup. Gear icon (bottom-left) only appears when is_admin=true. Sign out + back in required after SQL update.
 Where: contexts/AuthContext.tsx, components/admin/AdminPanel.tsx
 Reuse when: debugging why admin panel isn't showing
+
+---
+
+## Post-plan Reflection Captures User Relationship Changes — 2026-02-28
+
+**What:** A REFLECTION step AFTER plan delivery (not before) is what makes planning wizards pass the "what changes in user's relationship to body/practice?" quality test. Users need to see the plan first, then reflect on how it feels. This captures emotional resonance (excitement vs. dread, feasibility vs. overwhelm), which is the data point that tracks whether the wizard achieved its goal of changing the user's embodied understanding.
+
+**Where:** `components/wizards/IntegralBodyArchitectWizard.tsx` lines 494–502 (REFLECTION step), 293–332 (handleReflectionComplete with generateInsightFromSession)
+
+**Reuse when:** Building any body/embodiment/practice-design wizard. Structure: INTAKE (somatic check-in) → PLAN (generation/delivery) → REFLECTION (post-delivery feelings) → HANDOFF. The REFLECTION captures user's honest take on the plan, which is sent to Intelligence Hub as context for future guidance.
+
+---
+
+## 7-Step Practice Wizard Structure — 2026-02-28
+
+**What:** The pattern INTAKE → BLUEPRINT_YANG/YIN → SYNTHESIS → DELIVERY → REFLECTION → HANDOFF provides a reusable architecture for body/embodiment wizards. INTAKE grounds the user in their current state. BLUEPRINT splits the design into Yang (physical/action) and Yin (contemplative/receptive). SYNTHESIS is a loading state. DELIVERY shows the personalized plan. REFLECTION captures the user's feeling about it. HANDOFF enables next actions (export, calendar sync, specialist launch).
+
+**Where:** `components/wizards/IntegralBodyArchitectWizard.tsx` lines 50 (WizardStep type), 2083 (ProgressHeader steps array), 390–530 (renderContent cases)
+
+**Reuse when:** Designing a new practice wizard that needs to: (1) ground in somatic state, (2) generate a personalized plan, (3) capture how that plan lands for the user. This structure ensures the wizard passes the quality test by capturing what changes in the user's embodied understanding.
+
+---
+
+## Insight Generation Graceful Degradation — 2026-02-28
+
+**What:** When `generateInsightFromSession()` is called after wizard completion, always continue to the next step (HANDOFF) even if insight generation fails. Do not block user progression on AI failures. Use try-catch to gracefully log the error, then proceed. This prevents timeout or API issues from trapping users in a state.
+
+**Where:** `components/wizards/IntegralBodyArchitectWizard.tsx` lines 293–332 (handleReflectionComplete)
+
+**Reuse when:** Any wizard that generates IntegratedInsights after completion. Pattern: `try { await generateInsightFromSession(...); } catch(e) { console.error(...); } finally { setStep('NEXT_STEP'); }`  This is parallel to AI prompt fallback patterns — expect failures and degrade gracefully.
