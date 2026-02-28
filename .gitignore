@@ -12,6 +12,7 @@ dist
 dist-ssr
 dev-dist
 *.local
+.worktrees
 
 # Environment variables (never commit - use Vercel secrets for production)
 .env
