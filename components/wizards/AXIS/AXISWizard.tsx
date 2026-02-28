@@ -262,7 +262,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
           {currentStep === 'synthesis' && currentSession && anchor && (
             <AXISSynthesis
-              session={{ ...currentSession, preparationHistory, mode: 'native' }}
+              session={{ ...currentSession, preparationHistory }}
               anchor={anchor}
               conversationHistory={conversationHistory}
               userId={authUserId || userId}

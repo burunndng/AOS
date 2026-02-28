@@ -129,9 +129,61 @@ export type AXISActivityType =
   | 'meditation'
   | 'other';
 
+export type AXISAnchorMode =
+  | 'emotional-pattern'
+  | 'behavioral-change'
+  | 'identity-transition'
+  | 'relational';
+
+export interface AXISConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+}
+
+export interface AXISSynthesisBrief {
+  userPatterns: {
+    coreDynamic: string;
+    typicalDefenses: string;
+    blindSpots: string;
+    triggers: string;
+  };
+  sessionFindings: {
+    presentingToRoot: string;
+    keyInsight: string;
+    shift: string;
+    successCriteriaMet: string;
+  };
+  analystNotes: {
+    effective: string;
+    avoid: string;
+  };
+  openThreads: string[];
+  nextSession: {
+    entryPoint: string;
+    hypothesisToTest: string;
+  };
+  cumulativeContext: string;
+  persistentCoreTruths: string[];  // Append-only across sessions, always loaded into bridge context
+  userAnnotation?: string;          // Free-text correction/addition by user
+  generatedAt: string;
+}
+
+export interface AXISMetaSynthesis {
+  emergingPatterns: string;
+  stuckPoints: string;
+  languageShift: string;
+  outgrownBeliefs: string;
+  trajectoryReport: string;
+  anchorReviewPrompt: string;
+  generatedAt: string;
+  sessionIds: string[];  // IDs of sessions that contributed
+}
+
 export interface AXISAnchor {
   content: string;
   updatedAt: string;  // ISO timestamp
+  mode?: AXISAnchorMode;
 }
 
 export interface AXISSession {
@@ -143,7 +195,17 @@ export interface AXISSession {
   status: 'active' | 'reflecting' | 'closed';
   createdAt: string;
   closedAt?: string;
-  insightId?: string;  // Links to IntegratedInsight after reflection saved
+  insightId?: string;             // Links to IntegratedInsight after reflection saved
+  // Extended fields (optional — not all sessions have all fields)
+  refinedIntention?: string;
+  preparationHistory?: AXISConversationMessage[];
+  conversationHistory?: AXISConversationMessage[];
+  synthesisBrief?: AXISSynthesisBrief;
+  contextData?: Record<string, unknown>;
+  mode?: AXISAnchorMode;
+  isOffAxis?: boolean;             // True for side-quest sessions not tied to main anchor
+  sessionType?: 'standard' | 'meta';  // 'meta' for Meta-Mirror sessions
+  metaSynthesis?: AXISMetaSynthesis;  // Only set for meta sessions
 }
 
 export interface AXISReflection {

@@ -230,6 +230,7 @@ export const axisSynthesisSchema = z.object({
     hypothesisToTest: z.string().max(300),
   }),
   cumulativeContext: z.string().max(400),
+  persistentCoreTruths: z.array(z.string()).max(8),
 });
 export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
 
