@@ -1,3 +1,13 @@
+## [Wizard Multi-Step AI Schemas — Add Fields to Both Schema + Fallback] — 2026-02-28
+What: When adding fields to a local Zod schema in a wizard, you must also add them to the JSON template in the prompt (with concrete example values, not type annotations) AND the fallback object. Missing any one breaks silently.
+Where: `components/wizards/MoralReasoningWizard.tsx` — `moralAnalysisSchema`, `analyzeMoralReasoning` prompt
+Reuse when: Adding any field to a wizard's AI response schema.
+
+## [Wizard Local Schemas vs wizardSchemas.ts] — 2026-02-28
+What: Some wizards (MoralReasoning) define their own local Zod schemas instead of using the exports from `services/ai/wizardSchemas.ts`. The exported schemas in that file may have drifted from what the wizard actually uses. Always check the wizard file itself.
+Where: `components/wizards/MoralReasoningWizard.tsx` lines 55-71
+Reuse when: Modifying any wizard AI schema — check local vs shared schema before editing wizardSchemas.ts.
+
 ## [Collapsible Nav — inert + ResizeObserver] — 2026-02-25
 What: `aria-hidden` alone doesn't prevent keyboard focus on collapsed items. Use `inert` attribute instead.
 Where: `components/shared/NavSidebar.tsx` NavGroup
