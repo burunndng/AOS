@@ -7,6 +7,8 @@ import {
   KeganStressTestResult,
   KeganInterpretation,
   IntegratedInsight,
+  KeganResponse,
+  KeganDomain,
 } from '../../types.ts';
 import { X, ArrowRight, Loader2, ChevronRight } from 'lucide-react';
 import { generateKeganDilemmaOptions, generateKeganStressTest, analyzeKeganSession } from '../../services/keganService';
@@ -74,25 +76,55 @@ export default function KeganAssessmentWizard({
   insightContext,
   markInsightAsAddressed,
 }: KeganAssessmentWizardProps) {
-  const [step, setStep] = useState<KeganAssessmentStep>('INTRODUCTION');
-  const [forcedChoiceIndex, setForcedChoiceIndex] = useState(0);
-  const [forcedChoiceAnswers, setForcedChoiceAnswers] = useState<KeganForcedChoiceAnswer[]>([]);
+  // ── Draft restoration: Initialize from session prop if available ──
+  const [step, setStep] = useState<KeganAssessmentStep>(() => {
+    return session?.overallInterpretation ? 'RESULTS' : 'INTRODUCTION';
+  });
+  const [forcedChoiceIndex, setForcedChoiceIndex] = useState(() => {
+    return session?.forcedChoiceAnswers?.length ?? 0;
+  });
+  const [forcedChoiceAnswers, setForcedChoiceAnswers] = useState<KeganForcedChoiceAnswer[]>(() => {
+    return session?.forcedChoiceAnswers ?? [];
+  });
 
-  const [dilemmaInput, setDilemmaInput] = useState('');
-  const [generatedOptions, setGeneratedOptions] = useState<string[]>([]);
-  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
+  const [dilemmaInput, setDilemmaInput] = useState(() => {
+    return session?.dilemmaSetup?.userDilemma ?? '';
+  });
+  const [generatedOptions, setGeneratedOptions] = useState<string[]>(() => {
+    return session?.dilemmaSetup?.generatedOptions ?? [];
+  });
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(() => {
+    return session?.dilemmaSetup?.selectedOptionIndex ?? null;
+  });
   const [loadingOptions, setLoadingOptions] = useState(false);
 
-  const [stressTestQuestion, setStressTestQuestion] = useState('');
-  const [stressTestResponse, setStressTestResponse] = useState('');
+  const [stressTestQuestion, setStressTestQuestion] = useState(() => {
+    return session?.stressTest?.question ?? '';
+  });
+  const [stressTestResponse, setStressTestResponse] = useState(() => {
+    return session?.stressTest?.userResponse ?? '';
+  });
   const [loadingStressTest, setLoadingStressTest] = useState(false);
 
-  const [interpretation, setInterpretation] = useState<KeganInterpretation | null>(null);
+  const [interpretation, setInterpretation] = useState<KeganInterpretation | null>(() => {
+    if (!session?.overallInterpretation) return null;
+    return {
+      centerOfGravityLabel: (session.overallInterpretation.centerOfGravityLabel ?? 'The Socialized Mind') as KeganInterpretation['centerOfGravityLabel'],
+      numericScore: session.overallInterpretation.numericScore ?? 3.0,
+      subjectObjectMap: session.overallInterpretation.subjectObjectMap ?? { subjectTo: '', objectTo: '' },
+      domainSplit: session.overallInterpretation.domainSplit ?? '',
+      growthEdge: session.overallInterpretation.growthEdge ?? '',
+    };
+  });
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
 
-  const [selfReflection, setSelfReflection] = useState('');
+  const [selfReflection, setSelfReflection] = useState(() => {
+    return session?.selfReflection ?? '';
+  });
   const [showProbe, setShowProbe] = useState(false);
-  const [finalSession, setFinalSession] = useState<KeganAssessmentSession | null>(null);
+  const [finalSession, setFinalSession] = useState<KeganAssessmentSession | null>(() => {
+    return session ?? null;
+  });
 
   // ── Forced choice ──────────────────────────────────────────────────────────
 
@@ -142,13 +174,18 @@ export default function KeganAssessmentWizard({
 
   const handleStressTestSubmit = useCallback(async () => {
     if (!stressTestResponse.trim()) return;
+    // Validate that an option was actually selected
+    if (selectedOptionIndex === null) {
+      console.error('Bug: selectedOptionIndex is null — user did not select an option');
+      return;
+    }
     setStep('ANALYSIS');
     setLoadingAnalysis(true);
     try {
       const dilemmaSetup: KeganDilemmaSetup = {
         userDilemma: dilemmaInput.trim(),
         generatedOptions,
-        selectedOptionIndex: selectedOptionIndex ?? 0,
+        selectedOptionIndex,
       };
       const result = await analyzeKeganSession(forcedChoiceAnswers, dilemmaSetup, stressTestResponse.trim());
       setInterpretation(result);
@@ -158,6 +195,44 @@ export default function KeganAssessmentWizard({
         numericScore: result.numericScore,
         centerOfGravityLabel: result.centerOfGravityLabel,
       }));
+
+      // ── Map new hybrid data to legacy responses[] format for KeganPostDialogueProbe ──
+      // Probe functions expect assessmentSession.responses[] with domain + response
+      const mapDomain = (shortDomain: string): KeganDomain => {
+        switch (shortDomain) {
+          case 'Work': return 'Work & Purpose';
+          case 'Identity': return 'Identity & Self';
+          case 'Values': return 'Values & Beliefs';
+          case 'Relationships': return 'Relationships';
+          default: return 'Values & Beliefs'; // Fallback
+        }
+      };
+
+      const legacyResponses: KeganResponse[] = [
+        // Map forced-choice answers to responses (use the chosen option as the response)
+        ...forcedChoiceAnswers.map((answer, idx): KeganResponse => {
+          // Find the original question to get the full option text
+          const q = FORCED_CHOICE_QUESTIONS[idx];
+          const optionText = answer.chosenOption === 'A' ? q?.optionA : q?.optionB;
+          return {
+            promptId: `forced-choice-${idx}`,
+            domain: mapDomain(answer.questionDomain),
+            response: optionText || answer.chosenOption,
+          };
+        }),
+        // Map dilemma setup
+        {
+          promptId: 'dilemma-setup',
+          domain: 'Values & Beliefs',
+          response: dilemmaInput.trim(),
+        },
+        // Map stress test response
+        {
+          promptId: 'stress-test',
+          domain: 'Identity & Self',
+          response: stressTestResponse.trim(),
+        },
+      ];
 
       // Build session draft
       const sess: KeganAssessmentSession = {
@@ -177,7 +252,7 @@ export default function KeganAssessmentWizard({
           developmentalEdge: result.growthEdge,
           recommendations: [],
         },
-        responses: [],
+        responses: legacyResponses,
       };
       setFinalSession(sess);
       setDraft(sess);
@@ -394,8 +469,9 @@ export default function KeganAssessmentWizard({
 
               <button
                 onClick={handleStressTestSubmit}
-                disabled={!stressTestResponse.trim()}
+                disabled={!stressTestResponse.trim() || selectedOptionIndex === null}
                 className="w-full bg-amber-700/80 hover:bg-amber-600/80 disabled:opacity-40 disabled:cursor-not-allowed text-amber-100 font-medium py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
+                title={selectedOptionIndex === null ? 'Select an option above first' : ''}
               >
                 Complete assessment <ArrowRight className="w-4 h-4" />
               </button>
