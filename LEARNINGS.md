@@ -1,3 +1,18 @@
+## [Spirit wizards require crisis detection on all user text inputs] — 2026-02-28
+What: ContemplativeInquiry and UltimateConcern handle deep inner disclosure (existential meaning, phenomenological reports) but had no crisis detection wired. Must call `detectCrisisLevel()` on: initial concern entry + each round's emotion/thought + stretch responses. Render `<SafetyBanner>` conditionally when crisisLevel !== 'none'.
+Where: `components/wizards/ContemplativeInquiryWizard.tsx:handleConcernNext + handleRoundSubmit`, `components/wizards/UltimateConcernWizard.tsx:handleProbe + handleComplete`
+Reuse when: Any wizard that processes raw user emotion/existential content — always wire crisis detection as a P0 blocker.
+
+## [JSON schema template keys must match Zod schema exactly] — 2026-02-28
+What: UltimateConcern prompts used `actionValueAlignmentGap` in the JSON example but the Zod schema expected `actionValueGap` — silent validation failures with undefined values returned. Always grep the Zod schema file to find exact field names before writing prompt templates.
+Where: `services/ai/wizardPrompts.ts:241`, `services/ai/wizardSchemas.ts` (Zod source)
+Reuse when: Writing any new AI prompt with JSON output — verify field names against the schema first, then use concrete example values in template (not type descriptions).
+
+## [Probe/question validation thresholds should require meaningful engagement] — 2026-02-28
+What: UltimateConcern validated probing questions with `.some(a => a.trim().length > 10)` — allowing users to proceed with 1 of 3 probes answered superficially. Changed to require 2/3 of probes with 20+ char responses: `filter(a => a.trim().length > 20).length >= Math.ceil(probingQuestions.length * 0.66)`. Ensures users engage deeply with structural probing.
+Where: `components/wizards/UltimateConcernWizard.tsx:canProceed`
+Reuse when: Multi-question wizards with meaningful threshold effects — require majority of Qs answered at meaningful length, not just presence of any answer.
+
 ## [AI prompt over-elevation — user language vs. clinical translation] — 2026-02-28
 What: Without explicit instruction, LLMs translate casual user language ("deal with my dad stuff") into clinical or spiritual vocabulary ("explore intergenerational paternal attachment patterns"). Must explicitly say "use the user's OWN language — do not translate" and "shorter and clearer, not longer."
 Where: `services/aiService.original.ts:reflectAndRefineIntention`
