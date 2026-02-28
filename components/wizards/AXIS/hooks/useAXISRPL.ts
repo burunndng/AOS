@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import type { AXISSession } from '../../../../types';
-import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
+import { readRPLCooldowns, writeRPLCooldowns } from '../../../../services/AXISStorage';
 
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'is', 'are', 'was', 'i', 'me', 'my', 'to', 'of', 'and',
@@ -41,23 +41,15 @@ interface RPLCooldown {
   expiresAt: string;
 }
 
-const STORAGE_KEY = 'aura-AXIS-rpl-cooldowns';
-
 function getCooldowns(): RPLCooldown[] {
-  const raw = StorageManager.getUntyped(STORAGE_KEY);
-  if (!raw) return [];
-  try {
-    return raw as RPLCooldown[];
-  } catch (e) {
-    return [];
-  }
+  return readRPLCooldowns();
 }
 
 function setCooldown(patternType: string, hours: number = 48) {
   const cooldowns = getCooldowns().filter(c => c.patternType !== patternType);
   const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
   cooldowns.push({ patternType, expiresAt });
-  StorageManager.setUntyped(STORAGE_KEY, cooldowns);
+  writeRPLCooldowns(cooldowns);
 }
 
 export function useAXISRPL(

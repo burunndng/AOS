@@ -3,10 +3,12 @@
  * Intention & Reflection Practice for Any Experience
  */
 
-import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor } from '../types';
+import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis } from '../types';
 import { callGrokThenAIJson } from './ai/aiCore';
 import { axisSynthesisSchema } from './ai/wizardSchemas';
 import { wizardSessionService } from './wizardSessionService';
+import { z } from 'zod';
+import { readLatestSynthesis, writeLatestSynthesis } from './AXISStorage';
 
 export const AXIS_LATEST_SYNTHESIS_KEY = 'aura-axis-synthesis-latest';
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -82,6 +84,11 @@ export async function generateSynthesisBrief(
     ? `Prior brief exists. Trajectory note: ${previousBrief.cumulativeContext || 'No prior cumulative context.'}`
     : 'First session — no prior context.';
 
+  // Load prior persistentCoreTruths to carry forward (LLM must include all prior truths + optionally add new ones, never remove)
+  const priorCoreTruths = previousBrief?.persistentCoreTruths?.length
+    ? `Prior Persistent Core Truths (MUST carry all forward — only add, never remove):\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+    : 'No prior core truths yet (first session or none established).';
+
   const prompt = `You are generating a Continuity Brief for an AI-guided session. This will be stored and fed as context to a future session. Optimize for: density (token-efficient, no filler), parseability (structured data), actionable intelligence (what the next session needs to continue effectively).
 
 Identity Anchor: ${anchor.content}
@@ -89,35 +96,39 @@ Session Intention: ${intention}
 Success Criteria: ${successCriteria || 'None specified'}
 Activity Type: ${activityType || 'reflection'}
 Prior Context: ${cumulativePrior}
+${priorCoreTruths}
 
 Session Transcript:
 ${transcript}
 
-Generate the following JSON (max 300 words total, surgical and LLM-parseable):
+Generate the following JSON (max 350 words total, surgical and LLM-parseable):
 {
   "userPatterns": {
-    "coreDynamic": "Primary psychological/behavioral pattern driving this topic",
-    "typicalDefenses": "How user avoids, deflects, or rationalizes",
-    "blindSpots": "What user consistently fails to see",
-    "triggers": "Topics or framings that provoke resistance"
+    "coreDynamic": "Avoidance through intellectualization when emotional stakes rise",
+    "typicalDefenses": "Reframes personal failure as systemic problem",
+    "blindSpots": "Does not see how self-sabotage serves identity protection",
+    "triggers": "Direct questions about motivation and fear"
   },
   "sessionFindings": {
-    "presentingToRoot": "What they said → what it actually was (one line)",
-    "keyInsight": "Single most important realization this session",
-    "shift": "Yes: what changed — OR — No",
-    "successCriteriaMet": "Met / Partial / Unmet — one line why"
+    "presentingToRoot": "Career frustration → fear of being seen as mediocre",
+    "keyInsight": "The standard they hold others to is the one they secretly apply to themselves",
+    "shift": "Yes: acknowledged the double standard for the first time",
+    "successCriteriaMet": "Partial — named the pattern but did not explore origin"
   },
   "analystNotes": {
-    "effective": "Approaches or framings that landed well",
-    "avoid": "What didn't work or triggered shutdown"
+    "effective": "Concrete hypotheticals and asking what they would tell a friend",
+    "avoid": "Abstract framings and asking 'why' directly"
   },
-  "openThreads": ["Unresolved tension or question 1", "Unresolved tension 2 if applicable"],
+  "openThreads": ["Where the standard originated", "Whether they have ever felt good enough"],
   "nextSession": {
-    "entryPoint": "Specific question or angle to open with next time",
-    "hypothesisToTest": "Pattern or assumption worth probing further"
+    "entryPoint": "Last time you said the standard came from outside you. Where exactly?",
+    "hypothesisToTest": "The standard is a borrowed identity, not a chosen one"
   },
-  "cumulativeContext": "If prior briefs exist: note trajectory, escalating/resolving patterns. If first session: 'Baseline session — no prior context.'"
+  "cumulativeContext": "Baseline session — no prior context.",
+  "persistentCoreTruths": ["Identity is protected through performance standards", "Emotional stakes trigger intellectualization as defense"]
 }
+
+Note: persistentCoreTruths — include ALL truths from prior sessions plus any new ones established this session. Never remove a prior truth. Maximum 8 total.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
@@ -135,6 +146,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     openThreads: result.openThreads,
     nextSession: result.nextSession,
     cumulativeContext: result.cumulativeContext,
+    persistentCoreTruths: result.persistentCoreTruths ?? [],
     generatedAt: new Date().toISOString(),
   };
 }
@@ -158,11 +170,7 @@ export async function loadPreviousSynthesis(
   userId: string
 ): Promise<AXISSynthesisBrief | null> {
   if (!UUID_RE.test(userId)) {
-    try {
-      const raw = localStorage.getItem(AXIS_LATEST_SYNTHESIS_KEY);
-      if (raw) return JSON.parse(raw) as AXISSynthesisBrief;
-    } catch { /* parse error — ignore */ }
-    return null;
+    return readLatestSynthesis();
   }
   const sessions = await wizardSessionService.getSessionsByType(userId, 'axis');
   const last = [...sessions]
@@ -171,4 +179,67 @@ export async function loadPreviousSynthesis(
     )
     .find((s: AXISSession) => s.synthesisBrief);
   return last?.synthesisBrief ?? null;
+}
+
+/**
+ * Generate a Meta-Mirror macro-synthesis from the last 5 closed session briefs.
+ * Auto-triggered after every 5th closed session on an anchor.
+ */
+export async function generateMetaSynthesis(
+  recentBriefs: AXISSynthesisBrief[],
+  anchor: AXISAnchor
+): Promise<AXISMetaSynthesis> {
+  const briefSummaries = recentBriefs.map((b, i) => `
+Session ${i + 1}:
+- Core Dynamic: ${b.userPatterns.coreDynamic}
+- Key Insight: ${b.sessionFindings.keyInsight}
+- Shift: ${b.sessionFindings.shift}
+- Open Threads: ${b.openThreads.join('; ') || 'None'}
+- Persistent Core Truths: ${b.persistentCoreTruths?.join('; ') || 'None'}
+- Cumulative Context: ${b.cumulativeContext}
+`).join('\n---\n');
+
+  const prompt = `You are generating a Meta-Mirror trajectory report from ${recentBriefs.length} completed sessions. This is a macro-level synthesis — step back and identify what emerges over time.
+
+Identity Anchor: ${anchor.content}
+
+Session Summaries:
+${briefSummaries}
+
+Generate this JSON:
+{
+  "emergingPatterns": "Patterns that have strengthened or crystallized across these sessions",
+  "stuckPoints": "What has not moved despite repeated attention",
+  "languageShift": "How the user's framing or vocabulary has evolved (or stayed static)",
+  "outgrownBeliefs": "Assumptions or framings that no longer fit based on session progression",
+  "trajectoryReport": "Overall arc: where they started, where they are now, what direction they are heading",
+  "anchorReviewPrompt": "A focused question to help the user evaluate whether their anchor still accurately captures their work"
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
+
+  const result = await callGrokThenAIJson(
+    'AXIS-meta-synthesis',
+    prompt,
+    'qwen/qwen3-30b-a3b-instruct-2507',
+    z.object({
+      emergingPatterns: z.string().max(500),
+      stuckPoints: z.string().max(400),
+      languageShift: z.string().max(400),
+      outgrownBeliefs: z.string().max(400),
+      trajectoryReport: z.string().max(600),
+      anchorReviewPrompt: z.string().max(300),
+    })
+  );
+
+  return {
+    emergingPatterns: result.emergingPatterns,
+    stuckPoints: result.stuckPoints,
+    languageShift: result.languageShift,
+    outgrownBeliefs: result.outgrownBeliefs,
+    trajectoryReport: result.trajectoryReport,
+    anchorReviewPrompt: result.anchorReviewPrompt,
+    generatedAt: new Date().toISOString(),
+    sessionIds: [],
+  };
 }
