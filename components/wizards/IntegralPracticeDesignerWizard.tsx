@@ -197,20 +197,22 @@ Design a 7-day plan where each day has practices from different modules. Distrib
 For each practice, wizardType MUST be an exact ID from the list above (e.g. shadow-journaling, not "Shadow Journaling").
 Include a challenge to the user if they seem to be avoiding shadow or difficult work.
 
+For specificFocus: use the user's OWN language and phrases from their insight history — never translate to clinical or spiritual vocabulary. Each specificFocus must be 1-2 sentences that reference something concrete from their history. If there is no insight history, write a general but evocative focus prompt appropriate to the practice type.
+
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
   "weeklyPlan": [
-    { "day": "monday", "practices": [{ "wizardType": "shadow-journaling", "duration": 30, "module": "shadow" }] },
-    { "day": "tuesday", "practices": [{ "wizardType": "somatic-awareness", "duration": 20, "module": "body" }] },
+    { "day": "monday", "practices": [{ "wizardType": "shadow-journaling", "duration": 30, "module": "shadow", "specificFocus": "Explore the anger you described as 'the cold wall' — what part of you is maintaining it?" }] },
+    { "day": "tuesday", "practices": [{ "wizardType": "somatic-awareness", "duration": 20, "module": "body", "specificFocus": "Notice where you hold the 'tightness' you mentioned — chest or jaw. Stay with it for 5 minutes without trying to change it." }] },
     { "day": "wednesday", "practices": [] },
-    { "day": "thursday", "practices": [{ "wizardType": "meditation", "duration": 25, "module": "spirit" }] },
-    { "day": "friday", "practices": [{ "wizardType": "polarity-mapper", "duration": 20, "module": "mind" }] },
+    { "day": "thursday", "practices": [{ "wizardType": "meditation", "duration": 25, "module": "spirit", "specificFocus": "Sit with the 'groundlessness' you described. Let it be the practice rather than something to fix." }] },
+    { "day": "friday", "practices": [{ "wizardType": "polarity-mapper", "duration": 20, "module": "mind", "specificFocus": "Map the polarity between your 'need for control' and 'fear of stagnation' you named last week." }] },
     { "day": "saturday", "practices": [] },
-    { "day": "sunday", "practices": [{ "wizardType": "shadow-journaling", "duration": 20, "module": "shadow" }] }
+    { "day": "sunday", "practices": [{ "wizardType": "shadow-journaling", "duration": 20, "module": "shadow", "specificFocus": "Revisit Monday's journal. What did you notice in your body as you wrote?" }] }
   ],
   "totalWeeklyMinutes": 115,
   "challengeToUser": "You have avoided shadow work for 3 weeks. What are you protecting yourself from seeing?",
-  "adherenceStrategy": "1-3 sentences on how to stay consistent with this plan"
+  "adherenceStrategy": "Stack your Monday shadow-journaling directly after your morning coffee before checking email — anchor it to an existing habit."
 }
 Note: omit challengeToUser if the user is not avoiding difficult work.`;
 
