@@ -1192,14 +1192,14 @@ export async function analyzeKeganStage(responses: KeganResponse[], priorContext
     recommendations: string[];
     fullAnalysis: string;
   } = {
-    centerOfGravity: 'Self-Authoring Mind',
+    centerOfGravity: 'The Self-Authored Mind',
     confidence: 'Low',
     domainVariation: {
-      'Relationships': 'Self-Authoring Mind',
-      'Work & Purpose': 'Self-Authoring Mind',
-      'Values & Beliefs': 'Self-Authoring Mind',
-      'Conflict & Feedback': 'Self-Authoring Mind',
-      'Identity & Self': 'Self-Authoring Mind'
+      'Relationships': 'The Self-Authored Mind',
+      'Work & Purpose': 'The Self-Authored Mind',
+      'Values & Beliefs': 'The Self-Authored Mind',
+      'Conflict & Feedback': 'The Self-Authored Mind',
+      'Identity & Self': 'The Self-Authored Mind'
     },
     fullAnalysis: 'Analysis could not be completed. Please try again.',
     developmentalEdge: 'Unable to determine at this time.',
@@ -1659,15 +1659,15 @@ Be specific and reference actual content from their responses. The probes should
 
         confirmedStage: z.enum([
 
-          "Socialized Mind",
+          "The Socialized Mind",
 
-          "Socialized/Self-Authoring Transition",
+          "Transitioning: Socialized to Self-Authored",
 
-          "Self-Authoring Mind",
+          "The Self-Authored Mind",
 
-          "Self-Authoring/Self-Transforming Transition",
+          "Transitioning: Self-Authored to Self-Transforming",
 
-          "Self-Transforming Mind"
+          "The Self-Transforming Mind"
 
         ]),
 
@@ -1700,7 +1700,7 @@ Be specific and reference actual content from their responses. The probes should
   } catch (error) {
     console.error('Error generating integrated insights:', error);
     return {
-      confirmedStage: assessmentSession.overallInterpretation?.centerOfGravity || 'Self-Authoring Mind',
+      confirmedStage: assessmentSession.overallInterpretation?.centerOfGravity || 'The Self-Authored Mind',
       refinedAnalysis: 'The interactive probes provided additional context for understanding your developmental structure.',
       edgeOfDevelopment: assessmentSession.overallInterpretation?.developmentalEdge || 'Continue exploring the boundaries of your current meaning-making system.',
       bigAssumptions: ['Unable to determine at this time'],

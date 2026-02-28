@@ -800,18 +800,24 @@ export interface SomaticPreset {
 }
 
 // Kegan Developmental Stage Assessment Types
-export type KeganStage = 'Socialized Mind' | 'Socialized/Self-Authoring Transition' | 'Self-Authoring Mind' | 'Self-Authoring/Self-Transforming Transition' | 'Self-Transforming Mind';
+export type KeganStage =
+  | 'The Socialized Mind'
+  | 'Transitioning: Socialized to Self-Authored'
+  | 'The Self-Authored Mind'
+  | 'Transitioning: Self-Authored to Self-Transforming'
+  | 'The Self-Transforming Mind';
 
 export type KeganDomain = 'Relationships' | 'Work & Purpose' | 'Values & Beliefs' | 'Conflict & Feedback' | 'Identity & Self';
 
+// Legacy interfaces kept for backward compatibility with probe functions
 export interface KeganPrompt {
   id: string;
   domain: KeganDomain;
   prompt: string;
   instruction: string;
-  stage3Indicator: string; // What Socialized Mind would say/do
-  stage4Indicator: string; // What Self-Authoring Mind would say/do
-  stage5Indicator: string; // What Self-Transforming Mind would say/do
+  stage3Indicator: string;
+  stage4Indicator: string;
+  stage5Indicator: string;
 }
 
 export interface KeganResponse {
@@ -821,34 +827,69 @@ export interface KeganResponse {
   aiAnalysis?: {
     likelyStage: KeganStage;
     reasoning: string;
-    subjectObjectStructure: string; // What is subject vs object for this person
+    subjectObjectStructure: string;
   };
+}
+
+// New hybrid assessment interfaces
+export interface KeganForcedChoiceAnswer {
+  questionId: string;
+  chosenOption: 'A' | 'B';
+  questionDomain: string;
+}
+
+export interface KeganDilemmaSetup {
+  userDilemma: string;
+  generatedOptions: string[];
+  selectedOptionIndex: number;
+}
+
+export interface KeganStressTestResult {
+  question: string;
+  userResponse: string;
+}
+
+export interface KeganInterpretation {
+  centerOfGravityLabel: KeganStage;
+  numericScore: number; // 2.0–5.0, internal only
+  subjectObjectMap: { subjectTo: string; objectTo: string };
+  domainSplit: string;
+  growthEdge: string;
 }
 
 export interface KeganAssessmentSession {
   id: string;
   date: string;
-  responses: KeganResponse[];
+  // New hybrid flow fields
+  forcedChoiceAnswers?: KeganForcedChoiceAnswer[];
+  dilemmaSetup?: KeganDilemmaSetup;
+  stressTest?: KeganStressTestResult;
   overallInterpretation?: {
-    centerOfGravity: KeganStage;
-    confidence: 'Low' | 'Medium' | 'High';
-    domainVariation: Record<KeganDomain, KeganStage>; // Different stages in different domains
-    developmentalEdge: string; // Where they're growing
-    recommendations: string[];
-    fullAnalysis: string;
+    centerOfGravityLabel?: KeganStage;
+    numericScore?: number;
+    subjectObjectMap?: { subjectTo: string; objectTo: string };
+    domainSplit?: string;
+    growthEdge?: string;
+    // Legacy fields for probe compatibility
+    centerOfGravity?: KeganStage;
+    confidence?: 'Low' | 'Medium' | 'High';
+    domainVariation?: Record<KeganDomain, KeganStage>;
+    developmentalEdge?: string;
+    recommendations?: string[];
+    fullAnalysis?: string;
   };
-  selfReflection?: string; // After seeing results, what does the user think?
+  selfReflection?: string;
   notes?: string;
-  linkedInsightId?: string; // Intelligence Hub integration
+  linkedInsightId?: string;
+  // Legacy field for probe compatibility
+  responses?: KeganResponse[];
 }
 
 export type KeganAssessmentStep =
   | 'INTRODUCTION'
-  | 'RELATIONSHIPS'
-  | 'WORK_PURPOSE'
-  | 'VALUES_BELIEFS'
-  | 'CONFLICT_FEEDBACK'
-  | 'IDENTITY_SELF'
+  | 'FORCED_CHOICE'
+  | 'MAGIC_SETUP'
+  | 'STRESS_TEST'
   | 'ANALYSIS'
   | 'RESULTS'
   | 'REFLECTION'
