@@ -1,11 +1,10 @@
-import test, { mock } from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   getShadowReflection,
   SHADOW_JOURNALING_MODEL,
   SHADOW_JOURNALING_TEMPERATURE,
-} from '../shadowGuideService.ts';
-import * as openRouterService from '../openRouterService.ts';
+} from '../shadowGuideService';
+import * as openRouterService from '../openRouterService';
 
 const MOCK_REFLECTION = `---
 
@@ -23,31 +22,31 @@ I hear the tension you're naming.
 Trust what you notice as you stay with this.
 `;
 
-test('Shadow journaling pins Grok 4.1 @ temperature 0.5', async () => {
-  const generateSpy = mock.method(
-    openRouterService,
-    'generateOpenRouterResponse',
-    async () => ({
-      success: true,
-      text: MOCK_REFLECTION,
-    })
-  );
-
-  const response = await getShadowReflection({
-    exerciseId: 'projection-inventory',
-    exerciseName: 'Projection Inventory',
-    exercisePhase: 'discovery',
-    instructions: 'Test instructions',
-    userEntry: 'Test entry',
+describe('shadowGuideService', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  assert.equal(response.success, true);
-  assert.equal(generateSpy.mock.calls.length, 1);
+  it('Shadow journaling pins Grok 4.1 @ temperature 0.5', async () => {
+    const generateSpy = vi.spyOn(openRouterService, 'generateOpenRouterResponse').mockResolvedValue({
+      success: true,
+      text: MOCK_REFLECTION,
+    });
 
-  const [, , options] = generateSpy.mock.calls[0].arguments;
-  assert.ok(options, 'Expected OpenRouter options to be provided');
-  assert.equal(options?.model, SHADOW_JOURNALING_MODEL);
-  assert.equal(options?.temperature, SHADOW_JOURNALING_TEMPERATURE);
+    const response = await getShadowReflection({
+      exerciseId: 'projection-inventory',
+      exerciseName: 'Projection Inventory',
+      exercisePhase: 'discovery',
+      instructions: 'Test instructions',
+      userEntry: 'Test entry',
+    });
 
-  generateSpy.mock.restore();
+    expect(response.success).toBe(true);
+    expect(generateSpy).toHaveBeenCalledTimes(1);
+
+    const [, , options] = generateSpy.mock.calls[0];
+    expect(options).toBeDefined();
+    expect(options?.model).toBe(SHADOW_JOURNALING_MODEL);
+    expect(options?.temperature).toBe(SHADOW_JOURNALING_TEMPERATURE);
+  });
 });

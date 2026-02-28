@@ -26,6 +26,7 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { practices } from '../../constants';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import type { IntegratedInsight, CrisisLevel } from '../../types';
 import { AlgorithmIcon } from '../visualizations/SacredGeometryIcons';
@@ -538,13 +539,15 @@ export default function MoralReasoningWizard({
       const summary = `Explored two ${DOMAIN_OPTIONS.find(d => d.value === domain)?.label || domain} dilemmas with stakeholder perspective exercises. Reasoning structure: ${analysis?.dominantStage || 'unknown'}. Key blind spots: ${analysis?.blindSpots.slice(0, 2).join(', ') || 'none identified'}.`;
 
       const insight = await generateInsightFromSession({
-        wizardType: 'Moral Reasoning' as any,
+        wizardType: 'Moral Reasoning',
         sessionId,
         sessionName: 'Moral Reasoning Session',
         sessionReport: report,
         sessionSummary: summary,
         userId,
-        availablePractices: [],
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+        ),
       });
 
       if (draft.linkedInsightId && markInsightAsAddressed) {

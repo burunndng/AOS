@@ -157,11 +157,11 @@ describe('Intelligence Cache Service', () => {
       // Wait a bit to ensure timestamp difference
       await new Promise(resolve => setTimeout(resolve, 10));
 
-      // Invalidate a section
+      // Invalidate a section — sets cachedAt to 0 to mark it stale
       invalidateSection(testContext, 'synthesis');
 
       const newMetadata = getCacheMetadata();
-      expect(newMetadata?.synthesis.cachedAt).toBeGreaterThan(originalSynthesisTime);
+      expect(newMetadata?.synthesis.cachedAt).toBe(0);
       
       // Other sections should remain unchanged
       expect(newMetadata?.wizard_recommendations.cachedAt).toEqual(originalMetadata!.wizard_recommendations.cachedAt);
