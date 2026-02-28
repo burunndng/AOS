@@ -1,3 +1,8 @@
+## [Wizard policy registration must match type union in function signatures] — 2026-02-28
+What: New wizards registered in `WIZARD_INSIGHT_POLICY.interactive` (allows insight generation) but NOT added to the `wizardType` union in `InsightGenerationInput` interface cause runtime errors like "x is not a function" when the wizard completes. Type mismatch leads to undefined behavior downstream as the function tries to process an unregistered type.
+Where: `constants.ts:WIZARD_INSIGHT_POLICY.interactive`, `services/insightGenerator.ts:InsightGenerationInput.wizardType`
+Reuse when: Adding a new wizard that should generate insights — update BOTH the policy array AND the InsightGenerationInput type union, otherwise completion will fail at runtime.
+
 ## [useState inside JSX IIFE violates Rules of Hooks] — 2026-02-28
 What: Using `(() => { const [x, setX] = useState(''); return <div>...</div>; })()` inside JSX to create "step-local" state crashes React — hooks called inside a non-component function on every render. Move all useState to the top of the component; reset with useEffect on step change.
 Where: `components/wizards/TreeOfLifeWizard.tsx` — initial draft used this pattern for steps 4, 5, 7.
