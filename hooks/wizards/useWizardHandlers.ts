@@ -14,6 +14,17 @@ export function useWizardHandlers(
   setters: any,
   integratedInsights: coreTypes.IntegratedInsight[] = []
 ) {
+  /**
+   * PERFORMANCE NOTE:
+   * All dependencies in handlers' useCallback deps array are stable references:
+   * - userId, userProfile: from parent context (stable)
+   * - generateInsightAndRefreshGuidance: wrapped in useCallback in useWizardSessions
+   * - navigateBack, setActiveTab: from NavigationContext (stable)
+   * - setIntegratedInsights: from InsightsContext (stable)
+   * - All history setters: from useLocalStorage (stable)
+   *
+   * This prevents unnecessary handler recreation on parent re-renders.
+   */
   const { psychedelicJourneyHistory = [] } = history;
 
   const {
