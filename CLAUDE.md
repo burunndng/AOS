@@ -140,6 +140,10 @@ Wizard completes → `insightGenerator.ts` → Grok 4.1 Fast → `IntegratedInsi
 
 Not all wizards generate insights — only those where pattern detection adds value (shadow work, mind tools, body assessments). Utility wizards (e.g. workout generator) skip this.
 
+**Adding insight-generating wizards requires TWO steps — missing either causes runtime crashes:**
+1. Add to `WIZARD_INSIGHT_POLICY.interactive` in `constants.ts`
+2. Add to the `wizardType` union in `InsightGenerationInput` in `services/insightGenerator.ts`
+
 ### Cross-Wizard Synthesis
 ```
 All IntegratedInsights
@@ -176,6 +180,10 @@ All AI functions use `callGrokThenAIJson()` with Zod schemas.
 
 6. **Every JSON-expecting prompt must end with:** `CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`
 
+7. **Prevent AI language elevation** — when reflecting user text back, explicitly say "use the user's OWN words and register — do not translate to clinical or spiritual vocabulary." Without this, LLMs convert "deal with my dad stuff" → "explore intergenerational paternal attachment patterns."
+
+8. **Prevent AI interpretive drift in theme extraction** — require "DESCRIPTIVE labels only — use the user's own words, ban archetypal/mythological/framework labels." Without this, LLMs label themes as "Hero's Journey" or "Shadow Integration" instead of the user's actual language.
+
 ### Zod Schema Rules
 
 - Schemas live in `services/ai/wizardSchemas.ts` — import, don't redefine locally.
@@ -193,6 +201,13 @@ All AI functions use `callGrokThenAIJson()` with Zod schemas.
 **Spirit:** RoleAlignment, ContextAIRootCause, StatesTraining, ContemplativeInquiry, UltimateConcern, TreeOfLife, IntegralPracticeDesigner, SexologyCoach, TherapyStyle
 
 **Utility/sub:** ExportData, ForumThread, BioenergeneticsSubWizard
+
+**Crisis detection (P0 — non-negotiable):**
+- Every Shadow wizard and every Spirit wizard that handles raw emotional/existential content must call `detectCrisisLevel()` on all user text inputs
+- Import: `import { detectCrisisLevel } from '../../utils/crisisDetection'` + `import SafetyBanner from '../shared/SafetyBanner'`
+- Render `<SafetyBanner crisisLevel={crisisLevel} />` when `crisisLevel !== 'none'`
+- HIGH crisis blocks progression; CONCERN shows banner but allows continuation
+- Do not implement custom crisis logic per-wizard — always use the shared pattern
 
 **Shared patterns:**
 - `WizardFrame` for consistent header/footer/progress
