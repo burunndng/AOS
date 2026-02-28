@@ -122,7 +122,7 @@ interface BigMindResponseResult {
  * @param options.activeVoice - Name of the currently speaking voice
  * @param options.voices - All identified voices in the session
  * @param options.onStreamChunk - Callback for streaming chunks
- * @param options.provider - AI provider to use ('google' or 'groq')
+ * @param options.provider - AI provider to use ('google' or 'openrouter')
  */
 export async function generateBigMindResponse(options: {
   conversation: BigMindMessage[];
@@ -524,7 +524,7 @@ export function getAvailableProviders(): { provider: BigMindProvider; available:
 }
 
 /**
- * Get the best available provider (prefers Groq for speed)
+ * Get the best available provider
  */
 export function getBestProvider(): BigMindProvider {
   const providers = getAvailableProviders();

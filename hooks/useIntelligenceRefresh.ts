@@ -20,27 +20,25 @@ export function useIntelligenceRefresh(
 ) {
   const debouncedRefreshRef = useRef<ReturnType<typeof createDebounce> | null>(null);
 
-  // Initialize debounced refresh function
+  // Recreate debounced refresh function whenever dependencies change to capture current state
   useEffect(() => {
-    if (!debouncedRefreshRef.current) {
-      debouncedRefreshRef.current = createDebounce(async () => {
-        startMark('intelligence-refresh');
-        try {
-          const context = aggregateUserContext(
-            practiceStack,
-            practiceNotes,
-            integratedInsights,
-            completedToday
-          );
-          const guidance = await getIntelligentGuidance(userId, context, userProfile);
-          setIntelligentGuidance(guidance);
-        } catch (err) {
-          console.warn('[useIntelligenceRefresh] Failed to refresh guidance:', err);
-        } finally {
-          endMark('intelligence-refresh');
-        }
-      }, 3000); // 3 second debounce
-    }
+    debouncedRefreshRef.current = createDebounce(async () => {
+      startMark('intelligence-refresh');
+      try {
+        const context = aggregateUserContext(
+          practiceStack,
+          practiceNotes,
+          integratedInsights,
+          completedToday
+        );
+        const guidance = await getIntelligentGuidance(userId, context, userProfile);
+        setIntelligentGuidance(guidance);
+      } catch (err) {
+        console.warn('[useIntelligenceRefresh] Failed to refresh guidance:', err);
+      } finally {
+        endMark('intelligence-refresh');
+      }
+    }, 3000); // 3 second debounce
 
     return () => {
       debouncedRefreshRef.current?.cancel();
