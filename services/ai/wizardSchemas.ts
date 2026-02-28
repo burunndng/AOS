@@ -165,6 +165,7 @@ export const dailyPracticeSchema = z.object({
   wizardType: z.string(),
   duration: z.number().min(1).max(120),
   module: z.enum(['body', 'mind', 'shadow', 'spirit']),
+  specificFocus: z.string().optional(),
 });
 
 export const practiceDesignSchema = z.object({
