@@ -4,23 +4,58 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import type { AXISSession, AXISReflection } from '../../../../types';
+import type { AXISSession, AXISReflection, AXISAnchorMode } from '../../../../types';
 import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
 
 const MAX_REFLECTION_LENGTH = 2000;
 const DRAFT_STORAGE_PREFIX = 'aura-AXIS-reflection-draft-';
 
+const MODE_PROMPTS: Record<AXISAnchorMode | 'default', { salience: string; delta: string; residue: string }> = {
+  'emotional-pattern': {
+    salience: 'What felt most true in what came up today?',
+    delta: 'Did anything shift in how you understand a recurring feeling or pattern?',
+    residue: 'What emotional thread is still alive and unresolved?',
+  },
+  'behavioral-change': {
+    salience: "What's one concrete thing you noticed or decided?",
+    delta: "What shifted in how you think about a behavior you're working on?",
+    residue: 'What will you try or observe before next session?',
+  },
+  'identity-transition': {
+    salience: "How does what we explored today sit with the version of yourself you're moving toward?",
+    delta: "Did your sense of who you are or who you're becoming shift at all?",
+    residue: 'What questions about your identity or direction remain open?',
+  },
+  'relational': {
+    salience: 'What did you notice about your own patterns in what we discussed?',
+    delta: 'Did anything shift in how you see a relationship or relational dynamic?',
+    residue: 'What relational thread feels unresolved or still needs attention?',
+  },
+  'general': {
+    salience: "What's the one thing that landed for you today?",
+    delta: 'How has your understanding or perspective shifted?',
+    residue: 'What questions or threads are still alive?',
+  },
+  default: {
+    salience: 'What stood out? What surprised you or felt important?',
+    delta: 'How has your understanding or perspective shifted?',
+    residue: 'What questions or threads are still alive?',
+  },
+};
+
 interface AXISReflectionProps {
   session: AXISSession;
+  anchorMode?: AXISAnchorMode;
   onComplete: (reflection: AXISReflection) => void;
   onBack: () => void;
 }
 
-export default function AXISReflection({ session, onComplete, onBack }: AXISReflectionProps) {
+export default function AXISReflection({ session, anchorMode, onComplete, onBack }: AXISReflectionProps) {
   const [salience, setSalience] = useState('');
   const [delta, setDelta] = useState('');
   const [residue, setResidue] = useState('');
   const draftKey = `${DRAFT_STORAGE_PREFIX}${session.id}`;
+  const prompts = MODE_PROMPTS[anchorMode ?? 'default'];
 
   // Load draft on mount
   useEffect(() => {
@@ -73,14 +108,14 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            What stood out? *
+            Reflection *
           </label>
           <span className="text-xs text-slate-500">{salience.length} / {MAX_REFLECTION_LENGTH}</span>
         </div>
         <textarea
           value={salience}
           onChange={(e) => setSalience(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder="What surprised you? What felt important or true?"
+          placeholder={prompts.salience}
           rows={4}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
         />
@@ -97,7 +132,7 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
         <textarea
           value={delta}
           onChange={(e) => setDelta(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder="How has your understanding or perspective shifted?"
+          placeholder={prompts.delta}
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
         />
@@ -114,7 +149,7 @@ export default function AXISReflection({ session, onComplete, onBack }: AXISRefl
         <textarea
           value={residue}
           onChange={(e) => setResidue(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder="What questions or threads are still alive? What might you explore further?"
+          placeholder={prompts.residue}
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
         />
