@@ -1,3 +1,24 @@
+## 2026-02-28 — Kegan Assessment: Code Review Fixes (Draft Restoration + Data Mapping + Null Safety)
+
+### Fixed
+- **`components/wizards/KeganAssessmentWizard.tsx`** — Three critical bugs from code review (@gemini-code-assist):
+  1. **Draft restoration (HIGH)** — All `useState` initializers now use function form to restore from `session` prop. Users can close/reopen assessment at same step with full state intact.
+  2. **Data mapping for KeganPostDialogueProbe (HIGH)** — Map new hybrid flow data (forced-choice answers, dilemma, stress-test) to legacy `responses[]` format. Probe functions now receive actual user data and generate personalized questions instead of fallback generics. Maps domain strings ('Work' → 'Work & Purpose', etc.) and option text (full text instead of 'A'/'B').
+  3. **Silent fallback on null selection (MEDIUM)** — Remove `selectedOptionIndex ?? 0` fallback. Add explicit null check with error logging. Disable submit button when `selectedOptionIndex === null`. User gets helpful tooltip.
+- **`tests/components/KeganAssessmentWizard.fixes.test.tsx`** — Added 7 test cases covering draft restoration, data mapping, and null state handling.
+- **`CODE_REVIEW_FIXES.md`** — Comprehensive documentation of root causes, fixes, and test coverage.
+
+**Build:** ✓ (24.98s, no new errors, bundle unchanged)
+
+---
+
+## 2026-02-28 — PsychedelicJourney: AI Context Injection + Prompt Refinement
+
+### Changed
+- **`services/aiService.original.ts`** — Added three private helpers: `serializeSessionContext()` (serializes all session fields into natural language for prompt injection), `getSubstanceGuidance()` (substance-specific blocks for 8 substances + fallback, with MDMA serotonin syndrome and ayahuasca MAOI safety flags), `getTimingGuidance()` (5-window timing-adaptive integration framing). Revised `reflectAndRefineIntention` prompt: enforces user's own language, shorter/clearer output, no clinical translation. Revised `analyzeNarrative` prompt: descriptive-only theme extraction using the user's words. Revised `synthesizeIntegration` prompt: full context + substance + timing guidance injected.
+
+---
+
 ## 2026-02-28 — Kegan Assessment: Hybrid Forced-Choice + Dilemma + Stress-Test Rewrite
 
 ### Added
