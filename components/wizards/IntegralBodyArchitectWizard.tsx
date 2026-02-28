@@ -44,9 +44,12 @@ interface IntegralBodyArchitectWizardProps {
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
+type WizardStep = 'INTAKE' | 'BLUEPRINT_YANG' | 'BLUEPRINT_YIN' | 'SYNTHESIS' | 'DELIVERY' | 'REFLECTION' | 'HANDOFF';
 
 interface IBADraft {
+  intakeEnergyLevel: number;
+  intakeSorenessLevel: number;
+  intakeBodyReflection: string;
   goalStatement: string;
   age: string;
   sex: 'male' | 'female' | 'other';
@@ -75,6 +78,9 @@ interface IBADraft {
 }
 
 const IBA_DRAFT_INITIAL: IBADraft = {
+  intakeEnergyLevel: 5,
+  intakeSorenessLevel: 0,
+  intakeBodyReflection: '',
   goalStatement: '',
   age: '',
   sex: 'male',
@@ -151,7 +157,7 @@ export default function IntegralBodyArchitectWizard({
   insightContext,
   markInsightAsAddressed
 }: IntegralBodyArchitectWizardProps) {
-  const [step, setStep] = useState<WizardStep>('BLUEPRINT');
+  const [step, setStep] = useState<WizardStep>('INTAKE');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -161,6 +167,7 @@ export default function IntegralBodyArchitectWizard({
   );
 
   const {
+    intakeEnergyLevel, intakeSorenessLevel, intakeBodyReflection,
     goalStatement, age, sex, height, bodyweight, activityLevel,
     strengthTrainingExperience, primaryGoal, maxWorkoutDuration,
     preferredWorkoutTimes, sleepHours, equipment, unavailableDays,
@@ -312,7 +319,19 @@ export default function IntegralBodyArchitectWizard({
 
   const renderContent = () => {
     switch (step) {
-      case 'BLUEPRINT':
+      case 'INTAKE':
+        return (
+          <IntakeStep
+            energyLevel={intakeEnergyLevel}
+            onEnergyChange={v => updateDraft({ intakeEnergyLevel: v })}
+            sorenessLevel={intakeSorenessLevel}
+            onSorenessChange={v => updateDraft({ intakeSorenessLevel: v })}
+            bodyReflection={intakeBodyReflection}
+            onBodyReflectionChange={v => updateDraft({ intakeBodyReflection: v })}
+            insightContext={insightContext}
+          />
+        );
+      case 'BLUEPRINT_YANG':
         return <BlueprintStep
           goalStatement={goalStatement}
           onGoalChange={(v) => updateDraft({ goalStatement: v })}
@@ -425,14 +444,20 @@ export default function IntegralBodyArchitectWizard({
 
   const completedSteps = useMemo(() => {
     switch (step) {
-      case 'BLUEPRINT':
+      case 'INTAKE':
         return 0;
-      case 'SYNTHESIS':
+      case 'BLUEPRINT_YANG':
         return 1;
-      case 'DELIVERY':
+      case 'BLUEPRINT_YIN':
         return 2;
-      case 'HANDOFF':
+      case 'SYNTHESIS':
         return 3;
+      case 'DELIVERY':
+        return 4;
+      case 'REFLECTION':
+        return 5;
+      case 'HANDOFF':
+        return 6;
       default:
         return 0;
     }
@@ -455,7 +480,21 @@ export default function IntegralBodyArchitectWizard({
           <ProgressHeader currentStep={step} completedSteps={completedSteps} />
           {renderContent()}
 
-          {step === 'BLUEPRINT' && (
+          {step === 'INTAKE' && (
+            <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
+              <button onClick={onClose} className="px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition">
+                Cancel
+              </button>
+              <button
+                onClick={() => setStep('BLUEPRINT_YANG')}
+                className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
+              >
+                Set Up My Week <ArrowRight size={20} />
+              </button>
+            </div>
+          )}
+
+          {step === 'BLUEPRINT_YANG' && (
             <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
                 onClick={onClose}
@@ -476,7 +515,7 @@ export default function IntegralBodyArchitectWizard({
           {step === 'DELIVERY' && (
             <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
               <button
-                onClick={() => setStep('BLUEPRINT')}
+                onClick={() => setStep('BLUEPRINT_YANG')}
                 className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
               >
                 Regenerate
@@ -1719,8 +1758,87 @@ function StatCard({ label, value, accent }: { label: string; value: string; acce
   );
 }
 
+interface IntakeStepProps {
+  energyLevel: number;
+  onEnergyChange: (v: number) => void;
+  sorenessLevel: number;
+  onSorenessChange: (v: number) => void;
+  bodyReflection: string;
+  onBodyReflectionChange: (v: string) => void;
+  insightContext?: IntegratedInsight | null;
+}
+
+function IntakeStep({
+  energyLevel, onEnergyChange,
+  sorenessLevel, onSorenessChange,
+  bodyReflection, onBodyReflectionChange,
+  insightContext,
+}: IntakeStepProps) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-lg font-semibold text-slate-100 mb-1">Before we build your week —</h3>
+        <p className="text-sm text-slate-400">Check in with your body right now. This shapes the plan.</p>
+      </div>
+
+      {insightContext && (
+        <div className="bg-emerald-900/20 border border-emerald-600/30 rounded-lg p-4 text-sm">
+          <p className="text-emerald-400 font-semibold mb-1 text-xs uppercase tracking-wide">From your recent session</p>
+          <p className="text-slate-300">{insightContext.detectedPattern}</p>
+          {insightContext.suggestedNextSteps?.[0] && (
+            <p className="text-slate-400 mt-1 text-xs">{insightContext.suggestedNextSteps[0]}</p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm text-slate-300 mb-3">
+            Energy right now <span className="text-emerald-400 font-mono">{energyLevel}/10</span>
+          </label>
+          <input
+            type="range" min={1} max={10} value={energyLevel}
+            onChange={e => onEnergyChange(Number(e.target.value))}
+            className="w-full accent-emerald-500"
+          />
+          <div className="flex justify-between text-xs text-slate-500 mt-1">
+            <span>Depleted</span><span>Fully charged</span>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm text-slate-300 mb-3">
+            Soreness / tightness <span className="text-emerald-400 font-mono">{sorenessLevel}/10</span>
+          </label>
+          <input
+            type="range" min={0} max={10} value={sorenessLevel}
+            onChange={e => onSorenessChange(Number(e.target.value))}
+            className="w-full accent-emerald-500"
+          />
+          <div className="flex justify-between text-xs text-slate-500 mt-1">
+            <span>None</span><span>Significant</span>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm text-slate-300 mb-2">
+            What does your body actually need this week?
+          </label>
+          <textarea
+            value={bodyReflection}
+            onChange={e => onBodyReflectionChange(e.target.value)}
+            placeholder="Rest, intensity, movement variety, recovery... be honest."
+            rows={3}
+            className="w-full bg-neutral-700/50 border border-neutral-600 rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 resize-none text-sm"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProgressHeader({ currentStep, completedSteps }: { currentStep: WizardStep; completedSteps: number; }) {
-  const steps: WizardStep[] = ['BLUEPRINT', 'SYNTHESIS', 'DELIVERY', 'HANDOFF'];
+  const steps: WizardStep[] = ['INTAKE', 'BLUEPRINT_YANG', 'BLUEPRINT_YIN', 'SYNTHESIS', 'DELIVERY', 'REFLECTION', 'HANDOFF'];
   return (
     <div className="flex items-center justify-between mb-6">
       {steps.map((step, idx) => (
