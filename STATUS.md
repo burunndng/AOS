@@ -1,3 +1,15 @@
+## 2026-02-28 — Life Architecture Wizard Bug Fix + Integral Practice Designer Verification
+
+### Fixed
+- **`services/insightGenerator.ts`** — Added missing wizard types `'Life Architecture Wizard'` and `'Cultural Shadow Excavator'` to `InsightGenerationInput` union. These wizards were registered in `WIZARD_INSIGHT_POLICY.interactive` (allowed to generate insights) but missing from the type definition, causing runtime error "x is not a function" when completing the wizard. Root cause: type mismatch between policy and function signature.
+
+### Verified
+- **Integral Practice Designer redesign complete** — All 6 implementation tasks shipped: `specificFocus` schema addition, AI prompt enrichment, BalanceRadar SVG component, live slider preview, rich plan cards with module colors, and activation summary grid. Build passes, all commits pushed to `feat/integral-practice-designer-redesign`.
+
+**Build:** ✓ (22.45s, no errors)
+
+---
+
 ## 2026-02-28 — TreeOfLife: Full Redesign from Chatbot to 8-Step Kabbalistic Practice
 
 ### Added
