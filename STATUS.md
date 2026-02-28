@@ -1,3 +1,10 @@
+## 2026-02-28 — Moral Reasoning Wizard: 9-Step Multi-Dilemma + Multi-POV
+
+### Changed
+- **`components/wizards/MoralReasoningWizard.tsx`** — Expanded from 5 to 9 steps. Now collects 4 reasoning responses before analysis: user's own POV on two contrasting dilemmas, plus stakeholder perspective-taking for each. Local schemas updated (`keyStakeholder` on dilemma, `crossSituationalPattern` / `perspectiveTakingScore` / `perspectiveTakingNotes` on analysis). AI now synthesizes cross-situational patterns and perspective-taking ability alongside existing justice-care balance. New `renderDilemmaCard` helper extracts shared dilemma display. Analysis step shows new fields.
+
+---
+
 ## 2026-02-25 — Nav UX Overhaul + Cmd+K Command Palette
 
 ### Added

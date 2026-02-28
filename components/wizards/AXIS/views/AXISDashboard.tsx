@@ -9,6 +9,7 @@ import type { AXISAnchor, AXISActivityType, AXISSynthesisBrief } from '../../../
 import AXISAnchorEditor from '../components/AXISAnchorEditor';
 import AXISActivityPicker from '../components/AXISActivityPicker';
 import { exportAllData, importAllData, downloadExportJSON, type AXISExportData } from '../../../../services/AXISStorage';
+import type { AXISAnchorMode } from '../../../../types';
 
 interface AXISDashboardProps {
   anchor: AXISAnchor | null;
@@ -18,9 +19,10 @@ interface AXISDashboardProps {
   previousSynthesis?: AXISSynthesisBrief | null;
   onStartFraming: () => void;
   onStartNative?: () => void;
+  onStartOffAxis?: () => void;
   onViewHistory: () => void;
-  onCreateAnchor: (content: string) => void;
-  onEditAnchor: (content: string) => void;
+  onCreateAnchor: (content: string, mode?: AXISAnchorMode) => void;
+  onEditAnchor: (content: string, mode?: AXISAnchorMode) => void;
   onDataImported?: () => void;
 }
 
@@ -32,6 +34,7 @@ export default function AXISDashboard({
   previousSynthesis,
   onStartFraming,
   onStartNative,
+  onStartOffAxis,
   onViewHistory,
   onCreateAnchor,
   onEditAnchor,
@@ -71,8 +74,8 @@ export default function AXISDashboard({
   if (isEditingAnchor && !hasAnchor) {
     return (
       <AXISAnchorEditor
-        onSave={(content) => {
-          onCreateAnchor(content);
+        onSave={(content, mode) => {
+          onCreateAnchor(content, mode);
           setIsEditingAnchor(false);
         }}
         isCreating={true}
@@ -99,8 +102,9 @@ export default function AXISDashboard({
         {isEditingAnchor ? (
           <AXISAnchorEditor
             initialValue={anchor?.content}
-            onSave={(content) => {
-              onEditAnchor(content);
+            initialMode={anchor?.mode}
+            onSave={(content, mode) => {
+              onEditAnchor(content, mode);
               setIsEditingAnchor(false);
             }}
             isCreating={false}
@@ -116,6 +120,15 @@ export default function AXISDashboard({
           </div>
         )}
       </div>
+
+      {/* Action Edge Check-in — surfaces prior hypothesis before new session */}
+      {previousSynthesis?.nextSession?.hypothesisToTest && (
+        <div className="rounded-lg border border-amber-700/40 bg-amber-950/20 px-4 py-3">
+          <p className="text-xs uppercase tracking-widest text-amber-500 mb-1">From last session</p>
+          <p className="text-amber-200/90 text-sm italic">"{previousSynthesis.nextSession.hypothesisToTest}"</p>
+          <p className="text-amber-400/60 text-xs mt-1.5">Did you get a chance to explore this?</p>
+        </div>
+      )}
 
       {/* Divider */}
       <div className="border-t border-slate-700" />
@@ -135,6 +148,22 @@ export default function AXISDashboard({
           Frame your session, do your thing, and return to harvest what mattered.
         </p>
       </div>
+
+      {/* Off-Axis (Side Quest) */}
+      {onStartOffAxis && hasAnchor && (
+        <div className="rounded-lg border border-slate-700/50 bg-slate-900/30 px-4 py-3">
+          <p className="text-xs text-slate-500 mb-2 uppercase tracking-wider">Side Quest</p>
+          <p className="text-xs text-slate-400 mb-3 leading-relaxed">
+            Need to work through something unrelated to your anchor? Start an off-axis session — it won't affect your main synthesis chain.
+          </p>
+          <button
+            onClick={onStartOffAxis}
+            className="px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded border border-slate-700 hover:border-slate-600 transition-colors"
+          >
+            Start Off-Axis Session
+          </button>
+        </div>
+      )}
 
       {/* History Section */}
       {sessionCount > 0 && (
