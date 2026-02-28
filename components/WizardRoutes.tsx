@@ -548,7 +548,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <RelationalFieldMapper
                   isOpen={true}
                   onClose={() => navigateBack()}
-                  onSaveSession={handlers.handleSaveSession}
+                  onSaveSession={handlers.handleSaveRelationalFieldSession}
                   draft={drafts.draftRelationalField}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
@@ -560,7 +560,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <LifeArchitectureWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
-                  onSaveSession={handlers.handleSaveSession}
+                  onSaveSession={handlers.handleSaveLifeArchSession}
                   draft={drafts.draftLifeArch}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
@@ -572,7 +572,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <CulturalShadowExcavator
                   isOpen={true}
                   onClose={() => navigateBack()}
-                  onSaveSession={handlers.handleSaveSession}
+                  onSaveSession={handlers.handleSaveCulturalShadowSession}
                   draft={drafts.draftCulturalShadow}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}

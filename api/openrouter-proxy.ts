@@ -44,6 +44,22 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+// Allowed model whitelist — prevent clients from routing to expensive or unauthorized models
+const ALLOWED_MODELS = new Set([
+  'grok/grok-4.1-fast',
+  'deepseek/deepseek-v3.2-exp',
+  'qwen/qwen3-30b-a3b-instruct-2507',
+  'deepseek/deepseek-v3.2',
+  'minimax/minimax-m2.5',
+  'openai/gpt-oss-120b',
+  // Legacy / preset variants
+  'openai/gpt-oss-120b:exacto',
+  'openai/gpt-oss-120b:nitro',
+  'grok-4.1-fast-non-reasoning',
+  'deepseek-v3.2@preset/32exp',
+  'x-ai/grok-4.1-fast',
+]);
+
 // Request validation schema
 const OpenRouterRequestSchema = z.object({
   model: z.string().min(1, 'Model is required'),
@@ -66,6 +82,10 @@ const OpenRouterRequestSchema = z.object({
   provider: z.object({
     quantizations: z.array(z.string()).optional(),
     sort: z.string().optional(),
+  }).optional(),
+  reasoning: z.object({
+    enabled: z.boolean().optional(),
+    effort: z.string().optional(),
   }).optional(),
 });
 
@@ -123,6 +143,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    // Model whitelist check
+    if (!ALLOWED_MODELS.has(parsed.model)) {
+      return res.status(400).json({ error: 'Model not allowed', details: `Model '${parsed.model}' is not in the allowed list` });
+    }
+
+    // Prompt length guard (~8000 tokens)
+    const totalChars = parsed.messages.reduce((sum, m) => sum + m.content.length, 0);
+    if (totalChars > 32_000) {
+      return res.status(400).json({ error: 'Prompt too long' });
+    }
+
     // Read server-side API key
     const openRouterApiKey = process.env.OPENROUTER_API_KEY;
     if (!openRouterApiKey) {
@@ -142,17 +173,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.reasoning && { reasoning: parsed.reasoning }),
       ...(parsed.response_format && { response_format: parsed.response_format }),
       ...(parsed.provider && { provider: parsed.provider }),
+      ...(parsed.reasoning && { reasoning: parsed.reasoning }),
     };
 
+    // 20-second timeout on upstream fetch
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+
     // Call OpenRouter API
-    const response = await fetch(openRouterUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openRouterApiKey}`,
-      },
-      body: JSON.stringify(requestBody),
-    });
+    let response: Response;
+    try {
+      response = await fetch(openRouterUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${openRouterApiKey}`,
+        },
+        body: JSON.stringify(requestBody),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     // Handle non-OK responses
     if (!response.ok) {
@@ -172,6 +214,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const data = await response.json();
     return res.status(200).json(data);
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return res.status(504).json({ error: 'Gateway Timeout', details: 'Upstream AI service took too long' });
+    }
     console.error('[openrouter-proxy] Unexpected error:', err);
     return res.status(500).json({
       error: 'Internal Server Error',

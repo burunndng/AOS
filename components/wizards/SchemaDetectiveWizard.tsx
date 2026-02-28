@@ -31,6 +31,7 @@ import {
   synthesizeSchemaProfile
 } from '../../services/schemaTherapyService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { practices } from '../../constants';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import {
@@ -487,7 +488,9 @@ function SchemaDetectiveWizard({
         sessionReport: report,
         sessionSummary: `Schema therapy assessment with ${completedTests.length} test(s) completed`,
         userId: userId || 'anonymous',
-        availablePractices: [],
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+        ),
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
