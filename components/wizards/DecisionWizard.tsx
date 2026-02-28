@@ -297,7 +297,7 @@ ${completedSession.analysis.integralFraming}
       `.trim();
 
       const insight = await generateInsightFromSession({
-        wizardType: 'Decision Wizard' as any, // Will add to type enum
+        wizardType: 'Decision Wizard',
         sessionId: completedSession.id,
         sessionName: `Decision: ${completedSession.topic.slice(0, 50)}...`,
         sessionReport,

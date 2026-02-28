@@ -15,6 +15,7 @@ import PhenomenologicalReportInput, {
 import { useWizardDraft } from '../../hooks/useWizardDraft.ts';
 import { useInsightsContext } from '../../contexts/InsightsContext.tsx';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
+import { practices } from '../../constants.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import AscensionFlameIcon from '../visualizations/SacredGeometryIcons/AscensionFlameIcon.tsx';
 
@@ -423,13 +424,15 @@ export default function StatesTrainingWizard({
 
       // Generate integrated insight
       const insight = await generateInsightFromSession({
-        wizardType: 'States Training' as any, // Will be registered in insightGenerator
+        wizardType: 'States Training',
         sessionId: draft.sessionId,
         sessionName: `States Training — ${TRACK_META[draft.selectedTrack!]?.label ?? draft.selectedTrack}`,
         sessionReport: reportText,
         sessionSummary: draft.analysis?.developmentalEdge ?? 'States training session completed.',
         userId,
-        availablePractices: [],
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+        ),
       });
 
       // Persist insight to context
