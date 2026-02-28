@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AXISSession, AXISAnchor, AXISConversationMessage, AXISSynthesisBrief } from '../../../../types';
-import { generateSynthesisBrief, saveSessionToSupabase, UUID_RE, AXIS_LATEST_SYNTHESIS_KEY } from '../../../../services/AXISService';
+import { generateSynthesisBrief, saveSessionToSupabase, UUID_RE } from '../../../../services/AXISService';
+import { writeLatestSynthesis } from '../../../../services/AXISStorage';
 
 const EMPTY_BRIEF: AXISSynthesisBrief = {
   userPatterns: { coreDynamic: '', typicalDefenses: '', blindSpots: '', triggers: '' },
@@ -9,6 +10,7 @@ const EMPTY_BRIEF: AXISSynthesisBrief = {
   openThreads: [],
   nextSession: { entryPoint: '', hypothesisToTest: '' },
   cumulativeContext: '',
+  persistentCoreTruths: [],
   generatedAt: new Date().toISOString(),
 };
 
@@ -34,6 +36,7 @@ export default function AXISSynthesis({
   const [error, setError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | null>(null);
+  const [userAnnotation, setUserAnnotation] = useState('');
 
   const handleRetry = () => {
     setError(false);
@@ -69,11 +72,9 @@ export default function AXISSynthesis({
           if (cancelled) return;
           setSaveStatus(saved ? 'saved' : 'failed');
         } else {
-          // Anon user — persist to localStorage so loadPreviousSynthesis can find it
-          try {
-            localStorage.setItem(AXIS_LATEST_SYNTHESIS_KEY, JSON.stringify(generated));
-            setSaveStatus('saved');
-          } catch { /* storage quota — silently skip */ }
+          // Anon user — persist to IndexedDB so loadPreviousSynthesis can find it
+          await writeLatestSynthesis(generated);
+          setSaveStatus('saved');
         }
 
         setBrief(generated);
@@ -197,6 +198,18 @@ export default function AXISSynthesis({
         </div>
       )}
 
+      {/* Persistent Core Truths */}
+      {brief.persistentCoreTruths?.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Established Truths</h3>
+          <ul className="flex flex-col gap-1 list-disc list-inside">
+            {brief.persistentCoreTruths.map((t, i) => (
+              <li key={i} className="text-purple-200/80 text-sm">{t}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Analyst Notes */}
       {(an?.effective || an?.avoid) && (
         <div className="grid grid-cols-2 gap-3 text-xs">
@@ -215,6 +228,18 @@ export default function AXISSynthesis({
         </div>
       )}
 
+      {/* User Annotation */}
+      <div className="flex flex-col gap-1.5">
+        <h3 className="text-xs uppercase tracking-widest text-slate-500">Your Note (optional)</h3>
+        <textarea
+          value={userAnnotation}
+          onChange={e => setUserAnnotation(e.target.value)}
+          placeholder="Add a correction, context, or note about this brief…"
+          rows={2}
+          className="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-sm placeholder:text-slate-600 focus:outline-none focus:border-purple-600 resize-none"
+        />
+      </div>
+
       <div className="pt-2 flex flex-col items-center gap-2">
         {saveStatus === 'saved' && (
           <p className="text-xs text-emerald-400">✓ Session saved to your history</p>
@@ -223,7 +248,7 @@ export default function AXISSynthesis({
           <p className="text-xs text-amber-400">⚠ Couldn't save — copy your brief before closing</p>
         )}
         <button
-          onClick={() => onComplete(brief)}
+          onClick={() => onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined })}
           className="px-8 py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors"
         >
           Complete Session

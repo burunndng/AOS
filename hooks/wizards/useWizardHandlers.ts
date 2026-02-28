@@ -38,13 +38,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'bias_detective',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'bias_detective',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Bias Detective] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Bias Detective: ${session.decisionText}\n- Diagnosis: ${session.diagnosis}\n- Takeaway: ${session.oneThingToRemember}`;
@@ -72,13 +77,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'bias_finder',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'bias_finder',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Bias Finder] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const biasesSummary = session.hypotheses.filter(h => h.confidence).map(h => `${h.biasName} (${h.confidence}%)`).join(', ');
@@ -107,13 +117,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'subject_object_explorer',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'subject_object_explorer',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Subject-Object Explorer] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# S-O Explorer: ${session.pattern}\n- Subject to: ${session.subjectToStatement}\n- Insight: ${session.integrationShift}`;
@@ -141,13 +156,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'perspective_shifter',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'perspective_shifter',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Perspective-Shifter] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# P-S Shifter: ${session.stuckSituation}\n- Synthesis: ${session.synthesis}\n- Action Plan: ${session.realityCheckRefinement}`;
@@ -175,13 +195,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: map.id,
-        type: 'polarity_mapper',
-        content: map,
-        created_at: map.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: map.id,
+          type: 'polarity_mapper',
+          content: map,
+          created_at: map.date
+        });
+      } catch (error) {
+        console.error('[Polarity Mapper] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Polarity Map: ${map.dilemma}\n- Pole A: ${map.poleA_name}\n- Pole B: ${map.poleB_name}`;
@@ -209,13 +234,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'kegan_assessment',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'kegan_assessment',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Kegan Assessment] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Kegan Assessment\n- Stage: ${session.overallInterpretation?.centerOfGravity || 'Pending'}\n- Key Insights: ${JSON.stringify(session.responses).substring(0, 200)}`;
@@ -243,13 +273,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'attachment_assessment',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'attachment_assessment',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Attachment Assessment] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Attachment Assessment\n- Style: ${session.style}\n- Anxiety Score: ${session.scores.anxiety}\n- Avoidance Score: ${session.scores.avoidance}\n- Assessment Notes: ${session.notes || session.description}`;
@@ -277,13 +312,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'relational_pattern',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'relational_pattern',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Relational Pattern] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Relational Pattern\n- Context: ${session.conversation.slice(-3).map(m => m.text).join(' ')}`;
@@ -311,13 +351,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'role_alignment',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'role_alignment',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Role Alignment] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const avgScore = session.roles.filter(r => r.name.trim()).reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, session.roles.filter(r => r.name.trim()).length);
@@ -345,13 +390,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'jhana_tracker',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'jhana_tracker',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Jhana Tracker] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Jhana Guide: ${session.practice}\n- Jhana Level: ${session.jhanaLevel}`;
@@ -379,13 +429,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'three_two_one',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'three_two_one',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[3-2-1 Reflection] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# 3-2-1 Reflection: ${session.trigger}`;
@@ -413,13 +468,18 @@ export function useWizardHandlers(
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'ifs_session',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'ifs_session',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[IFS Session] Failed to save session:', error);
+        throw error;
+      }
     }
 
     if (session.partId && session.partName) {
@@ -473,13 +533,18 @@ ${session.integrationNote || 'No integration note recorded'}`;
     setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'somatic_practice',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'somatic_practice',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Somatic Generator] Failed to save session:', error);
+        throw error;
+      }
     }
 
     // Enhanced report with somatic findings (cross-modal validation)
@@ -540,13 +605,18 @@ ${session.focusArea || 'Not specified'}`;
     setIntegralBodyPlans(prev => [...prev.filter(p => p.id !== plan.id), plan]);
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: plan.id,
-        type: 'integral_body_plan',
-        content: plan,
-        created_at: plan.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: plan.id,
+          type: 'integral_body_plan',
+          content: plan,
+          created_at: plan.date
+        });
+      } catch (error) {
+        console.error('[Integral Body Architect] Failed to save session:', error);
+        throw error;
+      }
     }
 
     setIntegralBodyPlanHistory(prev => {
@@ -900,13 +970,18 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'decision_wizard',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'decision_wizard',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Decision Wizard] Failed to save session:', error);
+        throw error;
+      }
     }
 
     // Build report from session
@@ -965,13 +1040,18 @@ ${session.analysis.closing}
     }
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'examining_core_belief',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'examining_core_belief',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Examining Core Belief] Failed to save session:', error);
+        throw error;
+      }
     }
   }, [userId, navigateBack, setExaminingCoreBeliefHistory, setDraftExaminingCoreBelief, setIntegratedInsights]);
 
@@ -1044,13 +1124,18 @@ ${session.analysis.closing}
     navigateBack();
 
     if (userId) {
-      wizardSessionService.saveSession({
-        user_id: userId,
-        session_id: session.id,
-        type: 'Coherence Audit',
-        content: session,
-        created_at: session.date
-      });
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'Coherence Audit',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Coherence Audit] Failed to save session:', error);
+        throw error;
+      }
     }
 
     const report = `# Coherence Audit\n## Espoused Values\n${session.espousedValues.map(v => `- ${v}`).join('\n')}\n## Operative Values\n${session.behavioralFindings.map(f => `- ${f}`).join('\n')}${session.coherenceAnalysis ? `\n## Analysis\n${session.coherenceAnalysis.loyaltyReframe}` : ''}`;

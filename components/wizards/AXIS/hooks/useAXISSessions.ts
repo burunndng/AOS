@@ -1,13 +1,11 @@
 /**
  * useAXISSessions Hook
- * Manages AXIS session lifecycle in localStorage
+ * Manages AXIS session lifecycle — backed by IndexedDB via AXISStorage.
  */
 
 import { useState, useEffect, useCallback } from 'react';
 import type { AXISSession, AXISActivityType } from '../../../../types';
-import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
-
-const STORAGE_KEY = 'aura-AXIS-sessions';
+import { readSessions, writeSessions } from '../../../../services/AXISStorage';
 
 // Helper for generating IDs without external dependencies
 const generateId = () =>
@@ -19,36 +17,22 @@ export function useAXISSessions() {
   const [sessions, setSessions] = useState<AXISSession[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load from localStorage
+  // Load from IndexedDB on mount
   useEffect(() => {
-    const raw = StorageManager.getUntyped(STORAGE_KEY);
-    if (raw) {
-      try {
-        const data = raw as AXISSession[];
-        setSessions(data);
-      } catch (e) {
-        console.error('[AXIS] Failed to parse sessions:', e);
-      }
-    }
-    setLoading(false);
+    readSessions().then(data => {
+      setSessions(data);
+      setLoading(false);
+    }).catch(e => {
+      console.error('[AXIS] Failed to load sessions:', e);
+      setLoading(false);
+    });
   }, []);
 
-  // Persist to localStorage with quota protection:
-  // Strip conversation history from sessions older than the 5 most recent to avoid 5MB quota
+  // Persist to IndexedDB (no strip limit — IndexedDB handles large data)
   const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
-    const MAX_FULL_SESSIONS = 5;
-    const toSave = updatedSessions.map((session, idx) => {
-      const isRecent = idx >= updatedSessions.length - MAX_FULL_SESSIONS;
-      if (isRecent) return session;
-      // Strip heavy arrays for older sessions, keep metadata + synthesis brief
-      const { conversationHistory: _c, preparationHistory: _p, ...rest } = session;
-      return rest;
-    });
-    try {
-      StorageManager.setUntyped(STORAGE_KEY, toSave);
-    } catch (e) {
-      console.error('[AXIS] Failed to save sessions:', e);
-    }
+    writeSessions(updatedSessions).catch(e =>
+      console.error('[AXIS] Failed to save sessions:', e)
+    );
   }, []);
 
   // Create new session
@@ -117,9 +101,9 @@ export function useAXISSessions() {
     [persistSessions]
   );
 
-  // Update session data (conversationHistory, preparationHistory, synthesisBrief)
+  // Update session data (conversationHistory, preparationHistory, synthesisBrief, refinedIntention, contextData)
   const updateSessionData = useCallback(
-    (sessionId: string, data: Partial<Pick<AXISSession, 'conversationHistory' | 'preparationHistory' | 'synthesisBrief'>>) => {
+    (sessionId: string, data: Partial<Pick<AXISSession, 'conversationHistory' | 'preparationHistory' | 'synthesisBrief' | 'refinedIntention' | 'contextData'>>) => {
       setSessions(prev => {
         const updated = prev.map(s => s.id === sessionId ? { ...s, ...data } : s);
         persistSessions(updated);
