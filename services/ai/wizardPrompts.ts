@@ -238,9 +238,9 @@ Identify:
 3. **Action/value alignment gap** (100-400 chars) — where daily behavior contradicts stated concern
 
 Respond ONLY with valid JSON matching this exact shape (no markdown, no commentary):
-{"holdingDescription":"text","meaningMakingStructure":"text","actionValueAlignmentGap":"text"}
+{"holdingDescription":"text","meaningMakingStructure":"text","actionValueGap":"text","stretchExercise":"text"}
 
-Stretch exercise: a thought experiment from ONE structural level UP (do not name the level).
+Note: Only include "stretchExercise" as a thought experiment from ONE structural level UP (do not name the level).
 
 Be confronting when appropriate — the gap between stated values and actual behavior IS the developmental edge.`;
 

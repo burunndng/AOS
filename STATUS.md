@@ -1,3 +1,52 @@
+## 2026-02-28 — TreeOfLife: Full Redesign from Chatbot to 8-Step Kabbalistic Practice
+
+### Added
+- **`constants/treeOfLifePrompts.ts`** — Qliphoth shadow data for all 11 sephirot (name, theme, 3 manifestations each), pathworking visualization templates (~200 words each, second-person present tense, `{challenge}` placeholder), and two prompt builders: `buildGroundingQuestionsPrompt()` and `buildEmergenceReflectionPrompt()`.
+- **`services/ai/wizardSchemas.ts`** — `treeOfLifeInsightSchema` / `TreeOfLifeInsight` type for Intelligence Hub integration.
+- **`types.ts`** — `TreeOfLifePracticeSession` interface for the structured 8-step session data shape.
+
+### Changed
+- **`components/wizards/TreeOfLifeWizard.tsx`** — Complete rewrite. Was: open-ended chatbot with sephira selector. Now: 8-step guided practice (Challenge → Sephira → Grounding Questions → Shadow Inquiry → Pathworking → Emergence → Integration → Synthesis). Uses WizardFrame, useWizardDraft, crisisDetection on all text inputs.
+- **`services/treeOfLifeCoachingService.ts`** — Added `generateSephiraQuestions()`, `getPathworkingVisualization()`, `generateEmergenceResponse()`, `generateTreeOfLifeInsight()`. Original `callTreeOfLifeCoach()` retained for step 6 conversation.
+
+**Build:** ✓ (26.51s, 3424 modules, 0 errors)
+
+---
+
+## 2026-02-28 — Audit Fixes: Spirit Wizards Crisis Detection + Schema Corrections
+
+### Fixed
+- **`components/wizards/ContemplativeInquiryWizard.tsx`** — Wired crisis detection on concern entry (`handleConcernNext`) and round submission (`handleRoundSubmit`). SafetyBanner renders in both reflection and input views. Added `integrationReflection?: string` to draft type for user synthesis feedback. Full round context now passed to insight generation (body sensation, location, emotion, imagery). Removed dead `void summaryReached` declaration.
+- **`components/wizards/UltimateConcernWizard.tsx`** — Wired crisis detection on concern probe (`handleProbe`) and stretch response (`handleComplete`). SafetyBanner renders in steps 1, 3, 4. Fixed probe validation threshold: requires 2/3 of probes answered with 20+ chars (was any probe > 10 chars). Added interactive step 3 with user feedback textarea (`analysisResponse`). Session summary now includes probe Q&A pairs and user analysis response. Removed dead `stepLabels` array.
+- **`services/ai/wizardPrompts.ts`** (line 241) — Fixed schema key mismatch: `actionValueAlignmentGap` → `actionValueGap` to match Zod schema. Added missing `stretchExercise` field to JSON template.
+- **`types.ts`** — Added `ConcernDomain` type (7 domains: survival, belonging, meaning, legacy, truth, love, freedom). Added complete `UltimateConcernDraft` interface with all step fields plus `analysisResponse?: string` and `completedAt?: string`.
+
+**Build:** ✓ (23.09s, no new errors)
+**Verification:** Crisis detection calls verified (3x each wizard), SafetyBanner renders confirmed, schema keys fixed, types exported
+
+---
+
+## 2026-02-28 — Kegan Assessment: Code Review Fixes (Draft Restoration + Data Mapping + Null Safety)
+
+### Fixed
+- **`components/wizards/KeganAssessmentWizard.tsx`** — Three critical bugs from code review (@gemini-code-assist):
+  1. **Draft restoration (HIGH)** — All `useState` initializers now use function form to restore from `session` prop. Users can close/reopen assessment at same step with full state intact.
+  2. **Data mapping for KeganPostDialogueProbe (HIGH)** — Map new hybrid flow data (forced-choice answers, dilemma, stress-test) to legacy `responses[]` format. Probe functions now receive actual user data and generate personalized questions instead of fallback generics. Maps domain strings ('Work' → 'Work & Purpose', etc.) and option text (full text instead of 'A'/'B').
+  3. **Silent fallback on null selection (MEDIUM)** — Remove `selectedOptionIndex ?? 0` fallback. Add explicit null check with error logging. Disable submit button when `selectedOptionIndex === null`. User gets helpful tooltip.
+- **`tests/components/KeganAssessmentWizard.fixes.test.tsx`** — Added 7 test cases covering draft restoration, data mapping, and null state handling.
+- **`CODE_REVIEW_FIXES.md`** — Comprehensive documentation of root causes, fixes, and test coverage.
+
+**Build:** ✓ (24.98s, no new errors, bundle unchanged)
+
+---
+
+## 2026-02-28 — PsychedelicJourney: AI Context Injection + Prompt Refinement
+
+### Changed
+- **`services/aiService.original.ts`** — Added three private helpers: `serializeSessionContext()` (serializes all session fields into natural language for prompt injection), `getSubstanceGuidance()` (substance-specific blocks for 8 substances + fallback, with MDMA serotonin syndrome and ayahuasca MAOI safety flags), `getTimingGuidance()` (5-window timing-adaptive integration framing). Revised `reflectAndRefineIntention` prompt: enforces user's own language, shorter/clearer output, no clinical translation. Revised `analyzeNarrative` prompt: descriptive-only theme extraction using the user's words. Revised `synthesizeIntegration` prompt: full context + substance + timing guidance injected.
+
+---
+
 ## 2026-02-28 — Kegan Assessment: Hybrid Forced-Choice + Dilemma + Stress-Test Rewrite
 
 ### Added

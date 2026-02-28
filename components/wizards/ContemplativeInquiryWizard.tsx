@@ -12,7 +12,9 @@ import PhenomenologicalReportInput, {
 import { callGrokThenAIJson } from '../../services/aiService';
 import { inquiryReflectionSchema, InquiryReflection } from '../../services/ai/wizardSchemas';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { IntegratedInsight } from '../../types';
+import { IntegratedInsight, CrisisLevel } from '../../types';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
 
 // ---------------------------------------------------------------------------
@@ -109,6 +111,7 @@ interface ContemplativeInquiryDraft {
   rounds: InquiryRound[];
   summaryInsight?: InsightResult;
   linkedInsightId?: string;
+  integrationReflection?: string;
 }
 
 const INITIAL_DRAFT: ContemplativeInquiryDraft = {
@@ -205,9 +208,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   "layerType": "defense",
   "layerSummary": "One-line summary of what was discovered this round (max 80 chars)",
   "shouldDeepen": true,
-  "essentialQuality": "optional — only include when layerType is essential-quality (e.g. love, peace, clarity)"
+  "essentialQuality": "spaciousness"
 }
-Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or closure is natural.`;
+Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or closure is natural. Only include "essentialQuality" when layerType is "essential-quality". Omit the field entirely otherwise.`;
 
   const fallback: InquiryReflection = {
     reflection:
@@ -234,11 +237,12 @@ Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essent
 async function generateInsightFromSession(
   concern: string,
   rounds: InquiryRound[],
+  integrationReflection?: string,
 ): Promise<InsightResult> {
   const roundsSummary = rounds
     .map(
       (r) =>
-        `Round ${r.roundNumber} [${r.reflection.layerType}]: ${r.reflection.layerSummary}`,
+        `Round ${r.roundNumber} [${r.reflection.layerType}]: ${r.reflection.layerSummary} | Body: ${r.report.bodySensation} (${r.report.bodyLocation}) | Emotion: ${r.report.emotion} | Imagery: ${r.report.imagery}`,
     )
     .join('\n');
 
@@ -256,6 +260,8 @@ Inquiry arc (${rounds.length} rounds):
 ${roundsSummary}
 
 Essential quality reached: ${essentialHint}
+
+${integrationReflection ? `User's integration reflection:\n"${integrationReflection}"\n` : ''}
 
 Generate a complete IntegratedInsight JSON. Provide:
 - mindToolReport: A full paragraph capturing the session's phenomenological journey, the layers encountered, and the insight reached.
@@ -436,6 +442,7 @@ function ContemplativeInquiryWizardInner({
   const [concern, setConcern] = useState(draft.concern || '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   const [activePrompt, setActivePrompt] = useState<string>(
     'Notice what is present in your body and mind right now. What do you sense?',
@@ -469,6 +476,8 @@ function ContemplativeInquiryWizardInner({
       return;
     }
     setError('');
+    const crisisCheck = detectCrisisLevel(trimmed);
+    setCrisisLevel(crisisCheck);
     updateDraft({ concern: trimmed });
     setCurrentStep(1);
     setActivePrompt(
@@ -482,6 +491,8 @@ function ContemplativeInquiryWizardInner({
     async (report: PhenomenologicalReport) => {
       setIsLoading(true);
       setError('');
+      const crisisCheck = detectCrisisLevel(report.emotion + ' ' + report.thought);
+      setCrisisLevel(crisisCheck);
       try {
         const reflection = await generateInquiryReflection(
           draft.concern || concern,
@@ -548,6 +559,7 @@ function ContemplativeInquiryWizardInner({
       const insightResult = await generateInsightFromSession(
         draft.concern || concern,
         rounds,
+        draft.integrationReflection,
       );
       updateDraft({ summaryInsight: insightResult });
 
@@ -684,6 +696,7 @@ function ContemplativeInquiryWizardInner({
     if (showingReflection && pendingReflection) {
       return (
         <div className="space-y-4 sm:space-y-6">
+          {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
           <div>
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-base sm:text-xl font-serif font-bold text-teal-300">
@@ -756,6 +769,7 @@ function ContemplativeInquiryWizardInner({
 
     return (
       <div className="space-y-4 sm:space-y-6">
+        {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
         <div>
           <div className="flex items-center justify-between mb-1">
             <h2 className="text-base sm:text-xl font-serif font-bold text-teal-300">
@@ -886,6 +900,19 @@ function ContemplativeInquiryWizardInner({
               Ready to generate an integrated insight from your session?
             </p>
 
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Integration Reflection (optional)
+              </label>
+              <textarea
+                value={draft.integrationReflection || ''}
+                onChange={(e) => updateDraft({ integrationReflection: e.target.value })}
+                placeholder="What did you discover? What shifted in you through this inquiry?"
+                rows={4}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-colors resize-none"
+              />
+            </div>
+
             {error && (
               <p className="text-rose-400 text-xs sm:text-sm bg-rose-900/20 border border-rose-700/40 rounded-lg p-2">
                 {error}
@@ -920,9 +947,6 @@ function ContemplativeInquiryWizardInner({
 
   // Round steps: PhenomenologicalReportInput owns submission; WizardFrame next button is hidden
   const showFrameNextButton = currentStep === 0 || isSummaryStep;
-
-  // summaryReached is used to inform step count; suppress unused-var warning
-  void summaryReached;
 
   return (
     <WizardFrame
