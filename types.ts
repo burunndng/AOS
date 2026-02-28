@@ -3227,7 +3227,7 @@ export type DBTSkill =
 
 export type DBTRiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRISIS';
 
-export type DBTCoachMode = 'learn' | 'cope_now' | 'diary' | 'chain_analysis';
+export type DBTCoachMode = 'learn' | 'cope_now' | 'diary' | 'chain_analysis' | 'sos' | 'urge_surf';
 
 export interface DBTUserProfile {
   primaryConcerns: string[];
@@ -3252,10 +3252,20 @@ export interface DBTMessage {
 export interface DBTDiaryEntry {
   id: string;
   date: string;
-  emotions: Array<{ name: string; intensity: number; trigger?: string }>;
-  urges: Array<{ type: string; intensity: number; actedOn: boolean }>;
-  skillsUsed: Array<{ skill: DBTSkill; module: DBTModule; effectiveness: number }>;
+  emotions: Array<{ name: string; intensity: 1 | 2 | 3 | 4 | 5 }>;
+  urges: Array<{ description: string; acted: boolean }>;
+  skillsUsed: DBTSkill[];
+  effectiveness: 1 | 2 | 3 | 4 | 5;
   notes?: string;
+  autoPopulatedFromSession?: string;
+}
+
+export interface CopingWalletItem {
+  id: string;
+  content: string;
+  savedAt: string;
+  sourceMode: DBTCoachMode;
+  label?: string;
 }
 
 export interface DBTChainAnalysis {
@@ -3278,6 +3288,7 @@ export interface DBTSession {
   skillsIntroduced: DBTSkill[];
   skillsPracticed: DBTSkill[];
   riskEscalations: number;
+  sudsEntry?: { before: number; after: number; timestamp: string };
   userFeedback?: { helpfulness: 1 | 2 | 3 | 4 | 5; skillConfidence: 1 | 2 | 3 | 4 | 5; comments?: string };
 }
 
@@ -3289,6 +3300,7 @@ export interface DBTCoachState {
   diaryEntries: DBTDiaryEntry[];
   chainAnalyses: DBTChainAnalysis[];
   sessionHistory: DBTSession[];
+  wallet: CopingWalletItem[];
 }
 
 export interface DBTRiskAssessment {

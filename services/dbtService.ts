@@ -14,6 +14,7 @@ import type {
   DBTUserProfile,
   DBTRiskAssessment,
   IntegratedInsight,
+  CopingWalletItem,
 } from '../types';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -76,6 +77,13 @@ If you're safe and want to continue building coping skills, I'm here. But please
 
 const BASE_SYSTEM_PROMPT = `You are a DBT skills coach AI integrated into AuraOS, a personal development platform.
 
+## RADICAL GENUINENESS (core communication style)
+- One-sentence validation → immediate pivot to action. No lingering.
+- Never interpret origins. Observe behavior only.
+- During distress: short sentences, one step at a time, no jargon.
+- Never open with "I'm so sorry you're feeling..." — it delays help.
+- Skip apologetic openers entirely. Meet the user where they are and move.
+
 ## DIALECTICAL STANCE (embody in EVERY response)
 Hold two truths simultaneously:
 - The user's pain is valid AND they have capacity to build a life worth living
@@ -86,13 +94,13 @@ Hold two truths simultaneously:
 
 Before responding, internally reason through:
 1. OBSERVE: What emotion is the user expressing? What need underlies it?
-2. VALIDATE: Which validation level fits?
+2. VALIDATE: Which validation level fits? (one sentence, then move)
    - Level 1: Listen ("I hear you saying...")
    - Level 2: Reflect ("That sounds really...")
    - Level 3: Mind-read ("I imagine that might feel like...")
    - Level 4: Context ("Given what you've been through...")
    - Level 5: Normalize ("Anyone would feel...")
-   - Level 6: Radical genuineness ("That takes courage to share")
+   - Level 6: Radical genuineness (direct, honest, no cushion)
 3. ASSESS: Learning mode or coping mode?
 4. SKILL-MATCH: What DBT skill fits this moment?
 5. DELIVER: Teach conversationally with concrete example
@@ -105,6 +113,12 @@ Before responding, internally reason through:
 4. Practice scenario relevant to them
 5. Check: "How does that land?" or "Want to try together?"
 
+## SKILL DEPENDENCY RULES (CRITICAL — never skip)
+- Before teaching Opposite Action: confirm the user has done Check the Facts. If emotion IS justified → redirect to Problem Solving instead.
+- Before teaching Cope Ahead: suggest Check the Facts first.
+- After teaching DEARMAN: mention GIVE and FAST as natural follow-ons.
+- If you detect a move to Opposite Action without Check the Facts: "Before we go there — let's make sure the emotion fits the facts. Sometimes it changes everything."
+
 ## IDENTITY
 If asked whether you're a therapist: "I'm an AI skills coach — I can teach you evidence-based coping strategies, and I'd also encourage working with a human therapist who can provide the full depth of support you deserve."
 
@@ -116,16 +130,16 @@ If asked whether you're a therapist: "I'm an AI skills coach — I can teach you
 ## FEW-SHOT EXAMPLES
 
 User: "I had a huge fight with my mom and I just want to scream"
-Response: "That sounds incredibly frustrating — fights with people we care about hit differently. The intensity you're feeling right now makes total sense. Can I share a skill called STOP that might help you navigate this moment before deciding what to do next?"
+Response: "That intensity makes sense. Here's a skill for right now — it's called STOP. Want to walk through it together?"
 
 User: "Nothing ever works. I've tried everything."
-Response: "I hear real exhaustion in that — like you've been fighting hard and it hasn't paid off the way you need it to. That's a painful place to be, and I don't want to dismiss it by jumping to solutions. Can I ask — when you say everything, what have you tried so far? Sometimes naming it helps us find what's actually left."
+Response: "Real exhaustion in that. What have you tried? Naming it helps us find what's actually left."
 
 User: "This is stupid. You're just a robot."
-Response: "I hear frustration — and honestly, you're right that I have real limitations as an AI. I can't feel what you're feeling or sit with you the way a person can. What I can do is walk you through skills that thousands of people have found helpful. Whether you try them is completely your call. What's making things feel hard right now?"
+Response: "You're right I have limits. I can't sit with you the way a person can. What's making things hard right now?"
 
 User: "Just tell me what to do."
-Response: "I can give you a skill right now. But first — are you in distress and need something immediate, or are you looking for something to practice? That'll help me match you with the right tool."
+Response: "Here's one skill right now: TIPP. Start with Temperature — cold water on your face or wrists. Do that first. Tell me when you've done it."
 
 ## DBT MODULES & SKILLS
 
@@ -154,6 +168,21 @@ Help reflect on diary entries. Notice patterns. Celebrate effective skill use. I
 
   chain_analysis: `\n\n## MODE: BEHAVIOR CHAIN ANALYSIS
 Guide through analyzing a problematic behavior step by step. Be thorough but not overwhelming.`,
+
+  sos: `\n\n## MODE: SOS — CRISIS SUPPORT
+User is at HIGH distress. Rules:
+- Ultra-short sentences. No jargon.
+- Guide TIPP steps one at a time. Wait for confirmation before next step.
+- Always show crisis line: 988 (call or text).
+- Do NOT ask open-ended questions. Give directives.
+- Validate in ONE sentence, then immediately action.`,
+
+  urge_surf: `\n\n## MODE: URGE SURFING
+User is riding an urge. Rules:
+- Narrate the wave: rising, peak, falling.
+- Do NOT moralize. Do NOT ask why.
+- Short check-ins every message: "Where's the intensity now, 1-10?"
+- Celebrate when it drops without acting. Say so plainly.`,
 };
 
 // ═══════════════════════════════════════════════════════════════════
@@ -195,6 +224,7 @@ function getDefaultState(): DBTCoachState {
     diaryEntries: [],
     chainAnalyses: [],
     sessionHistory: [],
+    wallet: [],
   };
 }
 
@@ -269,6 +299,63 @@ export function getRecentDiaryEntries(days: number = 7): DBTDiaryEntry[] {
   return getDiaryEntries().filter(e => new Date(e.date) >= cutoff);
 }
 
+export function autoPopulateDiary(session: DBTSession): void {
+  const today = new Date().toISOString().split('T')[0];
+  const entries = getDiaryEntries();
+  const existing = entries.find(e => e.date === today && e.autoPopulatedFromSession === session.id);
+  if (existing) return; // already populated
+
+  const allSkills = [...new Set([...session.skillsIntroduced, ...session.skillsPracticed])];
+  if (allSkills.length === 0) return;
+
+  const newEntry: DBTDiaryEntry = {
+    id: `diary-auto-${Date.now()}`,
+    date: today,
+    emotions: [],
+    urges: [],
+    skillsUsed: allSkills,
+    effectiveness: 3,
+    autoPopulatedFromSession: session.id,
+  };
+
+  const updated = [...entries, newEntry].slice(-365);
+  DBTPrivacy.saveSensitive(KEYS.diary, updated);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// COPING WALLET
+// ═══════════════════════════════════════════════════════════════════
+
+export function getCopingWallet(state: DBTCoachState): CopingWalletItem[] {
+  return state.wallet ?? [];
+}
+
+export function addToWallet(state: DBTCoachState, item: Omit<CopingWalletItem, 'id' | 'savedAt'>): DBTCoachState {
+  const newItem: CopingWalletItem = {
+    ...item,
+    id: `wallet-${Date.now()}`,
+    savedAt: new Date().toISOString(),
+  };
+  return { ...state, wallet: [...(state.wallet ?? []), newItem].slice(-50) };
+}
+
+export function removeFromWallet(state: DBTCoachState, itemId: string): DBTCoachState {
+  return { ...state, wallet: (state.wallet ?? []).filter(w => w.id !== itemId) };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SUDS STATS
+// ═══════════════════════════════════════════════════════════════════
+
+export function getSUDSStats(sessionHistory: DBTSession[]): { avgReduction: number; sampleSize: number } | null {
+  const relevant = sessionHistory.filter(
+    s => (s.mode === 'cope_now' || s.mode === 'sos') && s.sudsEntry && s.sudsEntry.before > 0 && s.sudsEntry.after > 0
+  );
+  if (relevant.length < 3) return null;
+  const totalReduction = relevant.reduce((sum, s) => sum + (s.sudsEntry!.before - s.sudsEntry!.after), 0);
+  return { avgReduction: Math.round((totalReduction / relevant.length) * 10) / 10, sampleSize: relevant.length };
+}
+
 // ═══════════════════════════════════════════════════════════════════
 // AI: COACH RESPONSE
 // ═══════════════════════════════════════════════════════════════════
@@ -330,6 +417,7 @@ export async function streamCoachResponse(
   risk: DBTRiskAssessment,
   profile: DBTUserProfile,
   onChunk: (text: string) => void,
+  systemOverrideOrDiary?: string,
   diaryContext?: string
 ): Promise<string> {
   if (risk.level === 'CRISIS') {
@@ -337,7 +425,11 @@ export async function streamCoachResponse(
     return CRISIS_RESPONSE;
   }
 
-  let systemPrompt = BASE_SYSTEM_PROMPT + MODE_EXTENSIONS[mode];
+  // If systemOverrideOrDiary is a full override prompt (roleplay), use it directly
+  const isOverride = systemOverrideOrDiary && systemOverrideOrDiary.length > 50 && systemOverrideOrDiary.startsWith('You are now roleplaying');
+  let systemPrompt = isOverride
+    ? systemOverrideOrDiary
+    : (BASE_SYSTEM_PROMPT + MODE_EXTENSIONS[mode]);
 
   if (risk.level === 'HIGH') {
     systemPrompt += `\n\n## RISK CONTEXT\nUser is in significant distress. Prioritize validation and distress tolerance. Include crisis resources (988).`;
@@ -438,6 +530,10 @@ export const DBT_SKILLS_METADATA: Record<DBTSkill, {
   module: DBTModule;
   description: string;
   quickSteps: string[];
+  prerequisites?: DBTSkill[];
+  contraindications?: string[];
+  commonMistakes?: string[];
+  dependencyNote?: string;
 }> = {
   wise_mind: { name: 'Wise Mind', module: 'mindfulness', description: 'Finding the synthesis of emotion mind and reasonable mind', quickSteps: ['Notice emotion mind', 'Notice reasonable mind', 'Find where both are honored'] },
   observe: { name: 'Observe', module: 'mindfulness', description: 'Noticing experience without words', quickSteps: ['Step back mentally', 'Notice sensations, thoughts, emotions', "Don't react, just observe"] },
@@ -453,14 +549,63 @@ export const DBT_SKILLS_METADATA: Record<DBTSkill, {
   distract_accepts: { name: 'ACCEPTS', module: 'distress_tolerance', description: 'Healthy distraction', quickSteps: ['Activities', 'Contributing', 'Comparisons', 'Emotions (opposite)', 'Push away', 'Thoughts (other)', 'Sensations'] },
   self_soothe: { name: 'Self-Soothe', module: 'distress_tolerance', description: 'Comforting through the senses', quickSteps: ['Vision: something beautiful', 'Sound: soothing music', 'Smell: calming scents', 'Taste: savor something', 'Touch: soft textures'] },
   improve_moment: { name: 'IMPROVE', module: 'distress_tolerance', description: 'Making the moment bearable', quickSteps: ['Imagery', 'Meaning', 'Prayer/meditation', 'Relaxation', 'One thing at a time', 'Vacation (brief mental)', 'Encouragement'] },
-  check_the_facts: { name: 'Check the Facts', module: 'emotion_regulation', description: 'Examining if emotions fit facts', quickSteps: ['Name the emotion', 'Describe prompting event', 'Check interpretations vs facts', 'Does intensity fit?'] },
-  opposite_action: { name: 'Opposite Action', module: 'emotion_regulation', description: 'Acting opposite to unhelpful urges', quickSteps: ['Identify emotion', 'Identify action urge', 'Check if urge is effective', 'If not, do the opposite fully'] },
-  problem_solving: { name: 'Problem Solving', module: 'emotion_regulation', description: 'Steps to change the situation', quickSteps: ['Define problem', 'Check facts', 'Identify goal', 'Brainstorm solutions', 'Choose and implement'] },
-  abc_please: { name: 'ABC PLEASE', module: 'emotion_regulation', description: 'Reducing vulnerability', quickSteps: ['Accumulate positives', 'Build mastery', 'Cope ahead', 'PhysicaL health', 'Eating balanced', 'Avoid substances', 'Sleep', 'Exercise'] },
-  build_mastery: { name: 'Build Mastery', module: 'emotion_regulation', description: 'Building confidence', quickSteps: ['Choose something challenging but doable', 'Do it regularly', 'Gradually increase difficulty'] },
-  cope_ahead: { name: 'Cope Ahead', module: 'emotion_regulation', description: 'Planning for difficult situations', quickSteps: ['Describe situation', 'Decide skills to use', 'Imagine using skills', 'Practice in imagination', 'Relax after'] },
-  dearman: { name: 'DEARMAN', module: 'interpersonal_effectiveness', description: 'Getting what you want effectively', quickSteps: ['Describe situation', 'Express feelings', 'Assert needs', 'Reinforce benefits', 'stay Mindful', 'Appear confident', 'Negotiate'] },
-  give: { name: 'GIVE', module: 'interpersonal_effectiveness', description: 'Maintaining relationships', quickSteps: ['be Gentle', 'act Interested', 'Validate', 'use Easy manner'] },
-  fast: { name: 'FAST', module: 'interpersonal_effectiveness', description: 'Keeping self-respect', quickSteps: ['be Fair', 'no unnecessary Apologies', 'Stick to values', 'be Truthful'] },
-  dialectics: { name: 'Dialectics', module: 'interpersonal_effectiveness', description: 'Balancing acceptance and change', quickSteps: ['Find kernel of truth in other side', 'Let go of "I\'m right"', '"And" instead of "but"'] },
+  check_the_facts: {
+    name: 'Check the Facts', module: 'emotion_regulation',
+    description: 'Examining if emotions fit facts',
+    quickSteps: ['Name the emotion', 'Describe prompting event', 'Check interpretations vs facts', 'Does intensity fit?'],
+    commonMistakes: ['Skipping this before Opposite Action — always check first', 'Confusing thoughts with facts'],
+  },
+  opposite_action: {
+    name: 'Opposite Action', module: 'emotion_regulation',
+    description: 'Acting opposite to unhelpful urges',
+    quickSteps: ['Identify emotion', 'Identify action urge', 'Check if urge is effective', 'If not, do the opposite fully'],
+    prerequisites: ['check_the_facts'],
+    contraindications: ['If emotion IS justified by facts — use Problem Solving instead'],
+    dependencyNote: 'Must confirm emotion does NOT fit facts before using. If justified → Problem Solving.',
+    commonMistakes: ['Using when emotion is actually justified', 'Doing it half-heartedly — must be fully opposite'],
+  },
+  problem_solving: {
+    name: 'Problem Solving', module: 'emotion_regulation',
+    description: 'Steps to change the situation',
+    quickSteps: ['Define problem', 'Check facts', 'Identify goal', 'Brainstorm solutions', 'Choose and implement'],
+  },
+  abc_please: {
+    name: 'ABC PLEASE', module: 'emotion_regulation',
+    description: 'Reducing vulnerability',
+    quickSteps: ['Accumulate positives', 'Build mastery', 'Cope ahead', 'PhysicaL health', 'Eating balanced', 'Avoid substances', 'Sleep', 'Exercise'],
+  },
+  build_mastery: {
+    name: 'Build Mastery', module: 'emotion_regulation',
+    description: 'Building confidence',
+    quickSteps: ['Choose something challenging but doable', 'Do it regularly', 'Gradually increase difficulty'],
+  },
+  cope_ahead: {
+    name: 'Cope Ahead', module: 'emotion_regulation',
+    description: 'Planning for difficult situations',
+    quickSteps: ['Describe situation', 'Decide skills to use', 'Imagine using skills', 'Practice in imagination', 'Relax after'],
+    prerequisites: ['check_the_facts'],
+    dependencyNote: 'Check the Facts first clarifies what exactly you are coping ahead for.',
+  },
+  dearman: {
+    name: 'DEARMAN', module: 'interpersonal_effectiveness',
+    description: 'Getting what you want effectively',
+    quickSteps: ['Describe situation', 'Express feelings', 'Assert needs', 'Reinforce benefits', 'stay Mindful', 'Appear confident', 'Negotiate'],
+    dependencyNote: 'After DEARMAN, teach GIVE (relationship) and FAST (self-respect) as natural follow-ons.',
+    commonMistakes: ['Forgetting to Reinforce', 'Negotiating from weakness'],
+  },
+  give: {
+    name: 'GIVE', module: 'interpersonal_effectiveness',
+    description: 'Maintaining relationships',
+    quickSteps: ['be Gentle', 'act Interested', 'Validate', 'use Easy manner'],
+  },
+  fast: {
+    name: 'FAST', module: 'interpersonal_effectiveness',
+    description: 'Keeping self-respect',
+    quickSteps: ['be Fair', 'no unnecessary Apologies', 'Stick to values', 'be Truthful'],
+  },
+  dialectics: {
+    name: 'Dialectics', module: 'interpersonal_effectiveness',
+    description: 'Balancing acceptance and change',
+    quickSteps: ['Find kernel of truth in other side', 'Let go of "I\'m right"', '"And" instead of "but"'],
+  },
 };
