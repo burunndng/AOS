@@ -50,7 +50,9 @@ interface InsightGenerationInput {
     | 'Decision Wizard'
     | 'Psychedelic Journey'
     | 'States Training'
-    | 'Coherence Audit';
+    | 'Coherence Audit'
+    | 'Life Architecture Wizard'
+    | 'Cultural Shadow Excavator';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
