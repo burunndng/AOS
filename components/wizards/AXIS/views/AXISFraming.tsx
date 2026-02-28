@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronDown } from 'lucide-react';
 import SacredHexagon from '../../../icons/SacredHexagon';
 import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
+import type { AXISSynthesisBrief } from '../../../../types';
 
 const MAX_TOPIC_LENGTH = 100;
 const MAX_PROMPT_LENGTH = 800;
@@ -18,9 +19,10 @@ const DRAFT_STORAGE_KEY = 'aura-AXIS-prompt-draft';
 interface AXISFramingProps {
   onComplete: (title: string, intention: string, successCriteria?: string, activityType?: string, contextData?: any) => void;
   onBack: () => void;
+  previousSynthesis?: AXISSynthesisBrief | null;
 }
 
-export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
+export default function AXISFraming({ onComplete, onBack, previousSynthesis }: AXISFramingProps) {
   const [topic, setTopic] = useState('');
   const [prompt, setPrompt] = useState('');
   const [context, setContext] = useState('');
@@ -35,6 +37,22 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
 
   // Load draft on mount
   useEffect(() => {
+    let initialPriorBrief = '';
+
+    if (previousSynthesis) {
+      const { sessionFindings, userPatterns, nextSession } = previousSynthesis;
+      initialPriorBrief = `Previous Session Key Insight:
+${sessionFindings?.keyInsight || 'N/A'}
+
+Patterns Identified:
+- Core Dynamic: ${userPatterns?.coreDynamic || 'N/A'}
+- Typical Defenses: ${userPatterns?.typicalDefenses || 'N/A'}
+
+Next Session Focus:
+${nextSession?.entryPoint ? `Entry: ${nextSession.entryPoint}` : ''}
+${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` : ''}`.trim();
+    }
+
     const raw = StorageManager.getUntyped(DRAFT_STORAGE_KEY);
     if (raw) {
       try {
@@ -42,7 +60,7 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         setTopic(draft.topic || '');
         setPrompt(draft.prompt || '');
         setContext(draft.context || '');
-        setPriorBrief(draft.priorBrief || '');
+        setPriorBrief(draft.priorBrief || initialPriorBrief);
         setHelpType(draft.helpType || '');
         setChallengeLevel(draft.challengeLevel || '');
         setUrgency(draft.urgency || '');
@@ -50,9 +68,12 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
         setBroaderDetails(draft.broaderDetails || '');
       } catch (e) {
         console.error('[AXIS] Failed to load prompt draft:', e);
+        if (initialPriorBrief) setPriorBrief(initialPriorBrief);
       }
+    } else if (initialPriorBrief) {
+      setPriorBrief(initialPriorBrief);
     }
-  }, []);
+  }, [previousSynthesis]);
 
   // Save draft on change
   useEffect(() => {
@@ -72,6 +93,9 @@ export default function AXISFraming({ onComplete, onBack }: AXISFramingProps) {
     if (canContinue) {
       StorageManager.delete(DRAFT_STORAGE_KEY);
       const contextData = {
+        topic: topic.trim(),
+        prompt: prompt.trim(),
+        context: context.trim() || undefined,
         helpType,
         challengeLevel,
         urgency,

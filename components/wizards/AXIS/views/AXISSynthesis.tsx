@@ -124,6 +124,58 @@ export default function AXISSynthesis({
     );
   }
 
+  const downloadBriefAsMarkdown = () => {
+    if (!brief) return;
+
+    const content = `# AXIS Session Brief: ${session.title || 'Untitled Session'}
+Date: ${new Date(brief.generatedAt || Date.now()).toLocaleDateString()}
+
+## Key Insight
+${brief.sessionFindings?.keyInsight || 'N/A'}
+
+## Presenting → Root
+${brief.sessionFindings?.presentingToRoot || 'N/A'}
+
+## Shift
+${brief.sessionFindings?.shift || 'N/A'}
+
+## Success Criteria Met
+${brief.sessionFindings?.successCriteriaMet || 'N/A'}
+
+## Open Threads
+${brief.openThreads?.map(t => `- ${t}`).join('\n') || 'None'}
+
+## Next Session
+Entry Point: ${brief.nextSession?.entryPoint || 'N/A'}
+Hypothesis: ${brief.nextSession?.hypothesisToTest || 'N/A'}
+
+## User Patterns
+Core Dynamic: ${brief.userPatterns?.coreDynamic || 'N/A'}
+Blind Spots: ${brief.userPatterns?.blindSpots || 'N/A'}
+Typical Defenses: ${brief.userPatterns?.typicalDefenses || 'N/A'}
+Triggers: ${brief.userPatterns?.triggers || 'N/A'}
+
+## Established Truths
+${brief.persistentCoreTruths?.map(t => `- ${t}`).join('\n') || 'None'}
+
+## Analyst Notes
+What Worked: ${brief.analystNotes?.effective || 'N/A'}
+What to Avoid: ${brief.analystNotes?.avoid || 'N/A'}
+
+${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
+`;
+
+    const blob = new Blob([content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `axis-brief-${new Date().toISOString().split('T')[0]}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const sf = brief.sessionFindings;
   const up = brief.userPatterns;
   const ns = brief.nextSession;
@@ -247,12 +299,20 @@ export default function AXISSynthesis({
         {saveStatus === 'failed' && (
           <p className="text-xs text-amber-400">⚠ Couldn't save — copy your brief before closing</p>
         )}
-        <button
-          onClick={() => onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined })}
-          className="px-8 py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors"
-        >
-          Complete Session
-        </button>
+        <div className="flex gap-3 w-full max-w-sm">
+          <button
+            onClick={downloadBriefAsMarkdown}
+            className="flex-1 px-4 py-2.5 rounded-lg border border-purple-500/30 hover:bg-purple-900/30 text-purple-200 text-sm font-medium transition-colors"
+          >
+            Download .md
+          </button>
+          <button
+            onClick={() => onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined })}
+            className="flex-1 px-4 py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors"
+          >
+            Complete Session
+          </button>
+        </div>
       </div>
     </div>
   );
