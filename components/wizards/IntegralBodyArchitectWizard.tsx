@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { X, ArrowRight, Heart, Dumbbell, Wind, CheckCircle, Download, Play, ChevronDown, ChevronUp, Share2, AlertCircle, Plus, Trash2, Clock, FileText, User, Target, Utensils } from 'lucide-react';
 import {
   IntegralBodyPlan,
@@ -44,6 +45,62 @@ interface IntegralBodyArchitectWizardProps {
 }
 
 type WizardStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
+
+interface IBADraft {
+  goalStatement: string;
+  age: string;
+  sex: 'male' | 'female' | 'other';
+  height: string;
+  bodyweight: string;
+  activityLevel: 'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete';
+  strengthTrainingExperience: 'never' | 'beginner' | 'intermediate' | 'advanced';
+  primaryGoal: 'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health';
+  maxWorkoutDuration: string;
+  preferredWorkoutTimes: ('morning' | 'afternoon' | 'evening')[];
+  sleepHours: string;
+  equipment: string[];
+  unavailableDays: string[];
+  targetCalories: string;
+  proteinGramsPerKg: string;
+  dietaryRestrictions: string[];
+  mealsPerDay: string;
+  cookingSkill: 'minimal' | 'basic' | 'intermediate' | 'advanced';
+  nutritionFocus: string;
+  additionalConstraints: string;
+  yinGoal: YinPracticeGoal;
+  yinExperience: 'Beginner' | 'Intermediate';
+  yinIntentions: string;
+  yinNotes: string;
+  stressLevel: number;
+}
+
+const IBA_DRAFT_INITIAL: IBADraft = {
+  goalStatement: '',
+  age: '',
+  sex: 'male',
+  height: '',
+  bodyweight: '',
+  activityLevel: 'lightly-active',
+  strengthTrainingExperience: 'beginner',
+  primaryGoal: 'general-health',
+  maxWorkoutDuration: '60',
+  preferredWorkoutTimes: [],
+  sleepHours: '8',
+  equipment: ['bodyweight'],
+  unavailableDays: [],
+  targetCalories: '',
+  proteinGramsPerKg: '',
+  dietaryRestrictions: [],
+  mealsPerDay: '3',
+  cookingSkill: 'basic',
+  nutritionFocus: '',
+  additionalConstraints: '',
+  yinGoal: 'reduce-stress',
+  yinExperience: 'Beginner',
+  yinIntentions: '',
+  yinNotes: '',
+  stressLevel: 5,
+};
 
 type TimeSlotKey = 'morning' | 'midmorning' | 'midday' | 'afternoon' | 'evening' | 'winddown' | 'bedtime';
 
@@ -98,44 +155,21 @@ export default function IntegralBodyArchitectWizard({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [goalStatement, setGoalStatement] = useState('');
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<IBADraft>(
+    'aura-iba-draft',
+    IBA_DRAFT_INITIAL
+  );
 
-  // PHASE 1: Core Biometrics
-  const [age, setAge] = useState('');
-  const [sex, setSex] = useState<'male' | 'female' | 'other'>('male');
-  const [height, setHeight] = useState('');
-  const [bodyweight, setBodyweight] = useState('');
-  const [activityLevel, setActivityLevel] = useState<'sedentary' | 'lightly-active' | 'moderately-active' | 'very-active' | 'athlete'>('lightly-active');
+  const {
+    goalStatement, age, sex, height, bodyweight, activityLevel,
+    strengthTrainingExperience, primaryGoal, maxWorkoutDuration,
+    preferredWorkoutTimes, sleepHours, equipment, unavailableDays,
+    targetCalories, proteinGramsPerKg, dietaryRestrictions, mealsPerDay,
+    cookingSkill, nutritionFocus, additionalConstraints,
+    yinGoal, yinExperience, yinIntentions, yinNotes, stressLevel,
+  } = draft;
 
-  // PHASE 1: Training Background
-  const [strengthTrainingExperience, setStrengthTrainingExperience] = useState<'never' | 'beginner' | 'intermediate' | 'advanced'>('beginner');
-  const [primaryGoal, setPrimaryGoal] = useState<'lose-fat' | 'gain-muscle' | 'recomp' | 'maintain' | 'performance' | 'general-health'>('general-health');
-
-  // PHASE 1: Session Constraints
-  const [maxWorkoutDuration, setMaxWorkoutDuration] = useState('60');
-  const [preferredWorkoutTimes, setPreferredWorkoutTimes] = useState<('morning' | 'afternoon' | 'evening')[]>([]);
-  const [sleepHours, setSleepHours] = useState('8');
-  const [equipment, setEquipment] = useState<string[]>(['bodyweight']);
-  const [unavailableDays, setUnavailableDays] = useState<string[]>([]);
-
-  // Nutrition Details
-  const [targetCalories, setTargetCalories] = useState('');
-  const [proteinGramsPerKg, setProteinGramsPerKg] = useState('');
-  const [dietaryRestrictions, setDietaryRestrictions] = useState<string[]>([]);
-  const [mealsPerDay, setMealsPerDay] = useState('3');
-  const [cookingSkill, setCookingSkill] = useState<'minimal' | 'basic' | 'intermediate' | 'advanced'>('basic');
-
-  // Existing fields
-  const [nutritionFocus, setNutritionFocus] = useState('');
-  const [additionalConstraints, setAdditionalConstraints] = useState('');
-
-  const [yinGoal, setYinGoal] = useState<YinPracticeGoal>('reduce-stress');
-  const [yinExperience, setYinExperience] = useState<'Beginner' | 'Intermediate'>('Beginner');
-  const [yinIntentions, setYinIntentions] = useState('');
-  const [yinNotes, setYinNotes] = useState('');
-
-  // Advanced fields
-  const [stressLevel, setStressLevel] = useState<number>(5);
+  // Advanced fields kept as local state (complex objects not suitable for simple draft)
   const [injuryRestrictions, setInjuryRestrictions] = useState<InjuryRestriction[]>([]);
   const [availableTimeWindows, setAvailableTimeWindows] = useState<TimeWindow[]>([]);
 
@@ -143,19 +177,19 @@ export default function IntegralBodyArchitectWizard({
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
 
   const toggleEquipment = (item: string) => {
-    setEquipment(prev => (prev.includes(item) ? prev.filter(i => i !== item) : [...prev, item]));
+    updateDraft({ equipment: equipment.includes(item) ? equipment.filter(i => i !== item) : [...equipment, item] });
   };
 
   const toggleUnavailableDay = (day: string) => {
-    setUnavailableDays(prev => (prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]));
+    updateDraft({ unavailableDays: unavailableDays.includes(day) ? unavailableDays.filter(d => d !== day) : [...unavailableDays, day] });
   };
 
   const togglePreferredWorkoutTime = (time: 'morning' | 'afternoon' | 'evening') => {
-    setPreferredWorkoutTimes(prev => (prev.includes(time) ? prev.filter(t => t !== time) : [...prev, time]));
+    updateDraft({ preferredWorkoutTimes: preferredWorkoutTimes.includes(time) ? preferredWorkoutTimes.filter(t => t !== time) : [...preferredWorkoutTimes, time] });
   };
 
   const toggleDietaryRestriction = (restriction: string) => {
-    setDietaryRestrictions(prev => (prev.includes(restriction) ? prev.filter(r => r !== restriction) : [...prev, restriction]));
+    updateDraft({ dietaryRestrictions: dietaryRestrictions.includes(restriction) ? dietaryRestrictions.filter(r => r !== restriction) : [...dietaryRestrictions, restriction] });
   };
 
   const handleGenerate = async () => {
@@ -226,6 +260,7 @@ export default function IntegralBodyArchitectWizard({
 
       setGeneratedPlan(plan);
       setStep('DELIVERY');
+      clearDraft();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to generate plan. Please try again.');
       setStep('BLUEPRINT');
@@ -280,60 +315,60 @@ export default function IntegralBodyArchitectWizard({
       case 'BLUEPRINT':
         return <BlueprintStep
           goalStatement={goalStatement}
-          onGoalChange={setGoalStatement}
+          onGoalChange={(v) => updateDraft({ goalStatement: v })}
           // PHASE 1: Core Biometrics
           age={age}
-          onAgeChange={setAge}
+          onAgeChange={(v) => updateDraft({ age: v })}
           sex={sex}
-          onSexChange={setSex}
+          onSexChange={(v) => updateDraft({ sex: v })}
           height={height}
-          onHeightChange={setHeight}
+          onHeightChange={(v) => updateDraft({ height: v })}
           bodyweight={bodyweight}
-          onBodyweightChange={setBodyweight}
+          onBodyweightChange={(v) => updateDraft({ bodyweight: v })}
           activityLevel={activityLevel}
-          onActivityLevelChange={setActivityLevel}
+          onActivityLevelChange={(v) => updateDraft({ activityLevel: v })}
           // PHASE 1: Training Background
           strengthTrainingExperience={strengthTrainingExperience}
-          onStrengthTrainingExperienceChange={setStrengthTrainingExperience}
+          onStrengthTrainingExperienceChange={(v) => updateDraft({ strengthTrainingExperience: v })}
           primaryGoal={primaryGoal}
-          onPrimaryGoalChange={setPrimaryGoal}
+          onPrimaryGoalChange={(v) => updateDraft({ primaryGoal: v })}
           // PHASE 1: Session Constraints
           maxWorkoutDuration={maxWorkoutDuration}
-          onMaxWorkoutDurationChange={setMaxWorkoutDuration}
+          onMaxWorkoutDurationChange={(v) => updateDraft({ maxWorkoutDuration: v })}
           preferredWorkoutTimes={preferredWorkoutTimes}
           onTogglePreferredWorkoutTime={togglePreferredWorkoutTime}
           sleepHours={sleepHours}
-          onSleepHoursChange={setSleepHours}
+          onSleepHoursChange={(v) => updateDraft({ sleepHours: v })}
           equipment={equipment}
           onToggleEquipment={toggleEquipment}
           unavailableDays={unavailableDays}
           onToggleDay={toggleUnavailableDay}
           // Nutrition Details
           targetCalories={targetCalories}
-          onTargetCaloriesChange={setTargetCalories}
+          onTargetCaloriesChange={(v) => updateDraft({ targetCalories: v })}
           proteinGramsPerKg={proteinGramsPerKg}
-          onProteinGramsPerKgChange={setProteinGramsPerKg}
+          onProteinGramsPerKgChange={(v) => updateDraft({ proteinGramsPerKg: v })}
           dietaryRestrictions={dietaryRestrictions}
           onToggleDietaryRestriction={toggleDietaryRestriction}
           mealsPerDay={mealsPerDay}
-          onMealsPerDayChange={setMealsPerDay}
+          onMealsPerDayChange={(v) => updateDraft({ mealsPerDay: v })}
           cookingSkill={cookingSkill}
-          onCookingSkillChange={setCookingSkill}
+          onCookingSkillChange={(v) => updateDraft({ cookingSkill: v })}
           // Existing fields
           nutritionFocus={nutritionFocus}
-          onNutritionFocusChange={setNutritionFocus}
+          onNutritionFocusChange={(v) => updateDraft({ nutritionFocus: v })}
           additionalConstraints={additionalConstraints}
-          onAdditionalConstraintsChange={setAdditionalConstraints}
+          onAdditionalConstraintsChange={(v) => updateDraft({ additionalConstraints: v })}
           yinGoal={yinGoal}
-          onYinGoalChange={setYinGoal}
+          onYinGoalChange={(v) => updateDraft({ yinGoal: v })}
           yinExperience={yinExperience}
-          onYinExperienceChange={setYinExperience}
+          onYinExperienceChange={(v) => updateDraft({ yinExperience: v })}
           yinIntentions={yinIntentions}
-          onYinIntentionsChange={setYinIntentions}
+          onYinIntentionsChange={(v) => updateDraft({ yinIntentions: v })}
           yinNotes={yinNotes}
-          onYinNotesChange={setYinNotes}
+          onYinNotesChange={(v) => updateDraft({ yinNotes: v })}
           stressLevel={stressLevel}
-          onStressLevelChange={setStressLevel}
+          onStressLevelChange={(v) => updateDraft({ stressLevel: v })}
           injuryRestrictions={injuryRestrictions}
           onInjuryRestrictionsChange={setInjuryRestrictions}
           availableTimeWindows={availableTimeWindows}
