@@ -855,8 +855,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <label className="block text-xs text-slate-400 mb-1">What I need from you is...</label>
                 <input
                   type="text"
-                  value={(embodimentAnalysis as any).qualityNeed || ''}
-                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityNeed: e.target.value } as any))}
+                  value={embodimentAnalysis.qualityNeed || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityNeed: e.target.value }))}
                   placeholder="recognition, space to exist, to stop being hidden..."
                   className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
                 />
@@ -865,8 +865,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <label className="block text-xs text-slate-400 mb-1">What you've been denying me is...</label>
                 <input
                   type="text"
-                  value={(embodimentAnalysis as any).qualityDenial || ''}
-                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityDenial: e.target.value } as any))}
+                  value={embodimentAnalysis.qualityDenial || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityDenial: e.target.value }))}
                   placeholder="your anger, your ambition, your tenderness..."
                   className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
                 />
@@ -875,8 +875,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
                 <label className="block text-xs text-slate-400 mb-1">The gift I'm trying to give you is...</label>
                 <input
                   type="text"
-                  value={(embodimentAnalysis as any).qualityGift || ''}
-                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityGift: e.target.value } as any))}
+                  value={embodimentAnalysis.qualityGift || ''}
+                  onChange={(e) => setEmbodimentAnalysis(prev => ({ ...prev, qualityGift: e.target.value }))}
                   placeholder="strength, protection, clarity, aliveness..."
                   className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-2.5 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/30 font-serif italic"
                 />
@@ -958,11 +958,11 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               </div>
             )}
             {/* Gift-claimed bridge — surface what was named in BE IT before asking for re-owning */}
-            {((embodimentAnalysis as any).qualityGift || embodimentAnalysis.coreMessage) && (
+            {(embodimentAnalysis.qualityGift || embodimentAnalysis.coreMessage) && (
               <div className="bg-purple-900/20 border border-purple-700/40 rounded-lg p-4">
                 <p className="text-xs text-purple-400 uppercase tracking-widest mb-2">The gift named</p>
                 <p className="text-sm text-purple-200 italic leading-relaxed">
-                  "{(embodimentAnalysis as any).qualityGift || embodimentAnalysis.coreMessage}"
+                  "{embodimentAnalysis.qualityGift || embodimentAnalysis.coreMessage}"
                 </p>
               </div>
             )}
@@ -970,8 +970,8 @@ export default function ThreeTwoOneWizard({ onClose, onSave, session: initialSes
               <label className="block text-sm font-semibold text-slate-300 mb-1">What have you been denying yourself that this quality was trying to give you?</label>
               <p className="text-xs text-slate-500 mb-2">Name it plainly — one sentence.</p>
               <textarea
-                value={(integrationPlan as any).giftClaimed || ''}
-                onChange={(e) => setIntegrationPlan(prev => ({ ...prev, giftClaimed: e.target.value } as any))}
+                value={integrationPlan.giftClaimed || ''}
+                onChange={(e) => setIntegrationPlan(prev => ({ ...prev, giftClaimed: e.target.value }))}
                 placeholder="I've been denying myself..."
                 rows={2}
                 className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"

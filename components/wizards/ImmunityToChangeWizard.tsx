@@ -20,7 +20,7 @@ interface ImmunityToChangeWizardProps {
   onSave?: (session: ImmunityToChangeSession) => void;
 }
 
-type WizardStep = 'INTRODUCTION' | 'GOAL_CATEGORY' | 'GOAL_DETAILS' | 'BEHAVIOR_FREQUENCY' | 'BEHAVIOR_PATTERNS' | 'REVELATION' | 'COMPLETE';
+type WizardStep = 'INTRODUCTION' | 'GOAL_CATEGORY' | 'GOAL_DETAILS' | 'BEHAVIORS' | 'REVELATION' | 'ASSUMPTION_TEST' | 'COMPLETE';
 
 // Zod schema for AI response validation
 const AIRevealedDataSchema = z.object({
@@ -144,9 +144,9 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
     { label: 'Intro', value: 'INTRODUCTION' },
     { label: 'Domain', value: 'GOAL_CATEGORY' },
     { label: 'Goal', value: 'GOAL_DETAILS' },
-    { label: 'Behaviors', value: 'BEHAVIOR_FREQUENCY' },
-    { label: 'Patterns', value: 'BEHAVIOR_PATTERNS' },
+    { label: 'Behaviors', value: 'BEHAVIORS' },
     { label: 'Reveal', value: 'REVELATION' },
+    { label: 'Experiment', value: 'ASSUMPTION_TEST' },
     { label: 'Complete', value: 'COMPLETE' },
   ];
 
@@ -196,6 +196,10 @@ export default function ImmunityToChangeWizard({
   const [behaviorFrequencies, setBehaviorFrequencies] = useState<Record<string, number>>({});
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>([]);
   const [customBehavior, setCustomBehavior] = useState('');
+  const [behaviorReflection, setBehaviorReflection] = useState('');
+  const [assumptionTestText, setAssumptionTestText] = useState('');
+  const [expectedSurprise, setExpectedSurprise] = useState('');
+  const [experimentDate, setExperimentDate] = useState('');
   const [hiddenCommitments, setHiddenCommitments] = useState<string[]>([]);
   const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -235,15 +239,10 @@ export default function ImmunityToChangeWizard({
   const getBehaviorDescriptions = () => {
     const behaviors: string[] = [];
 
-    // Add frequency-based behaviors
-    Object.entries(behaviorFrequencies).forEach(([behaviorId, frequency]) => {
-      if (frequency > 2) {
-        const question = BEHAVIOR_FREQUENCY_QUESTIONS.find(q => q.id === behaviorId);
-        if (question) {
-          behaviors.push(`${question.descriptor} (intensity: ${frequency}/5)`);
-        }
-      }
-    });
+    // Free-text reflection is the primary input
+    if (behaviorReflection.trim()) {
+      behaviors.push(behaviorReflection.trim());
+    }
 
     // Add pattern-based behaviors
     selectedPatterns.forEach(patternId => {
@@ -304,13 +303,13 @@ Big assumptions should:
 - Start with "If..." or "I can't..." or similar framing
 - Challenge fundamental beliefs about self, others, or the world
 
-Return JSON:
-{
-  "hiddenCommitments": ["commitment 1", "commitment 2", ...],
-  "bigAssumptions": ["assumption 1", "assumption 2", ...]
-}
+Be specific, insightful, and compassionate. The goal is breakthrough awareness, not judgment.
 
-Be specific, insightful, and compassionate. The goal is breakthrough awareness, not judgment.`;
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "hiddenCommitments": ["I am committed to maintaining control to ensure quality", "I am committed to being seen as capable without needing help"],
+  "bigAssumptions": ["If I delegate, the work will fall below my standards and I'll be responsible for failure", "If I ask for support, others will conclude I'm not competent enough for this role"]
+}`;
 
       const result = await callGrokThenAIJson<AIRevealedData>(
         'ImmunityToChangeWizard',
@@ -342,6 +341,9 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       behaviorPatterns: selectedPatterns,
       hiddenCommitments,
       bigAssumptions,
+      assumptionTest: assumptionTestText || undefined,
+      expectedSurprise: expectedSurprise || undefined,
+      experimentDate: experimentDate || undefined,
       linkedInsightId
     };
 
@@ -364,7 +366,7 @@ Be specific, insightful, and compassionate. The goal is breakthrough awareness, 
       wizardType: 'Immunity to Change',
       sessionId: session.id,
       sessionName: `Immunity Map: ${session.improvementGoal.slice(0, 50)}`,
-      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}`,
+      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}${session.assumptionTest ? `\nAssumption Test: ${session.assumptionTest}` : ''}`,
       sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
       userId: userId || 'anonymous',
       availablePractices: [
@@ -398,6 +400,11 @@ ${hiddenCommitments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
 
 ## Column 4: Underlying Big Assumptions
 ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+
+## Column 5: Assumption Test Experiment
+${assumptionTestText ? `**Experiment:** ${assumptionTestText}` : '*(not yet designed)*'}
+${expectedSurprise ? `**Expected surprise:** ${expectedSurprise}` : ''}
+${experimentDate ? `**When:** ${experimentDate}` : ''}
 
 ---
 
@@ -439,21 +446,12 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           setError('Please articulate your improvement goal.');
           return;
         }
-        setCurrentStep('BEHAVIOR_FREQUENCY');
+        setCurrentStep('BEHAVIORS');
         break;
 
-      case 'BEHAVIOR_FREQUENCY':
-        const hasSignificantFrequencies = Object.values(behaviorFrequencies).some(f => f > 2);
-        if (!hasSignificantFrequencies) {
-          setError('Please rate at least one behavioral pattern with intensity of 3 or higher.');
-          return;
-        }
-        setCurrentStep('BEHAVIOR_PATTERNS');
-        break;
-
-      case 'BEHAVIOR_PATTERNS':
-        if (selectedPatterns.length === 0 && !customBehavior.trim()) {
-          setError('Please identify at least one behavioral pattern or specify your own.');
+      case 'BEHAVIORS':
+        if (!behaviorReflection.trim() && selectedPatterns.length === 0 && !customBehavior.trim()) {
+          setError('Please describe a situation or select at least one behavioral pattern.');
           return;
         }
         await revealHiddenCommitmentsAndAssumptions();
@@ -461,6 +459,14 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         break;
 
       case 'REVELATION':
+        setCurrentStep('ASSUMPTION_TEST');
+        break;
+
+      case 'ASSUMPTION_TEST':
+        if (!assumptionTestText.trim()) {
+          setError('Please describe an experiment you will try this week.');
+          return;
+        }
         saveSession();
         setCurrentStep('COMPLETE');
         break;
@@ -480,17 +486,17 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
       case 'GOAL_DETAILS':
         setCurrentStep('GOAL_CATEGORY');
         break;
-      case 'BEHAVIOR_FREQUENCY':
+      case 'BEHAVIORS':
         setCurrentStep('GOAL_DETAILS');
         break;
-      case 'BEHAVIOR_PATTERNS':
-        setCurrentStep('BEHAVIOR_FREQUENCY');
-        break;
       case 'REVELATION':
-        setCurrentStep('BEHAVIOR_PATTERNS');
+        setCurrentStep('BEHAVIORS');
+        break;
+      case 'ASSUMPTION_TEST':
+        setCurrentStep('REVELATION');
         break;
       case 'COMPLETE':
-        setCurrentStep('REVELATION');
+        setCurrentStep('ASSUMPTION_TEST');
         break;
     }
   };
@@ -707,8 +713,8 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             </div>
           )}
 
-          {/* Step 3: Behavior Frequency Rating */}
-          {currentStep === 'BEHAVIOR_FREQUENCY' && (
+          {/* Step 3: Behaviors — free-text reflection + optional pattern checkboxes */}
+          {currentStep === 'BEHAVIORS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
               <div className="bg-gradient-to-br from-orange-900/20 to-orange-800/10 border-2 border-orange-500/40 rounded-xl p-4 sm:p-8">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
@@ -716,112 +722,74 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-orange-300 font-bold text-sm">2</span>
                   </div>
                   <h2 className="text-lg sm:text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Behavioral Frequency Assessment
+                    Behavioral Patterns & Contradictions
                   </h2>
                 </div>
 
                 <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  For each dimension below, rate the frequency/intensity on a 0-5 scale, where 0 = never/not present and 5 = constantly/pervasive.
+                  Column II of the ITC map: what you do (or don't do) instead of acting on your goal.
                 </p>
 
-                <div className="space-y-4 sm:space-y-6">
-                  {BEHAVIOR_FREQUENCY_QUESTIONS.map((question, index) => (
-                    <div key={index} className="bg-neutral-900/60 rounded-lg p-3 sm:p-4 border border-slate-800">
-                      <label className="block text-slate-200 text-xs sm:text-sm mb-2 sm:mb-3 font-medium leading-snug">
-                        {question.question}
-                      </label>
-                      <div className="flex items-center gap-2 sm:gap-4">
-                        <span className="text-slate-500 text-xs whitespace-nowrap">0: Not present</span>
-                        <div className="flex-1 flex gap-1 sm:gap-2">
-                          {[0, 1, 2, 3, 4, 5].map(value => (
-                            <button
-                              key={value}
-                              onClick={() => setBehaviorFrequencies(prev => ({
-                                ...prev,
-                                [question.id]: value
-                              }))}
-                              className={`flex-1 h-8 sm:h-10 rounded-lg border-2 transition-all text-xs sm:text-sm font-bold ${
-                                behaviorFrequencies[question.id] === value
-                                  ? 'bg-orange-500 border-orange-400 text-white scale-110'
-                                  : 'bg-neutral-800 border-slate-700 text-slate-400 hover:border-orange-500/50'
-                              }`}
-                            >
-                              {value}
-                            </button>
-                          ))}
+                {/* Primary: free-text reflection */}
+                <div className="mb-5 sm:mb-6">
+                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                    Describe a recent specific situation where you tried to act on this goal but didn't. What did you do instead?
+                  </label>
+                  <textarea
+                    value={behaviorReflection}
+                    onChange={(e) => {
+                      setBehaviorReflection(e.target.value);
+                      setCrisisLevel(detectCrisisLevel(e.target.value));
+                    }}
+                    placeholder="e.g., Last Monday my manager asked for volunteers to lead the project. I stayed silent and then spent the afternoon reorganizing my task list, telling myself I wasn't ready yet..."
+                    rows={5}
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500 resize-none"
+                  />
+                </div>
+
+                {/* Secondary: pattern checkboxes */}
+                <div className="mb-4">
+                  <p className="text-slate-400 text-xs sm:text-sm mb-3">
+                    Do any of these patterns also apply? <span className="text-slate-500">(optional)</span>
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4">
+                    {BEHAVIOR_PATTERNS.map(pattern => (
+                      <button
+                        key={pattern.id}
+                        onClick={() => togglePattern(pattern.id)}
+                        className={`text-left p-3 rounded-lg border-2 transition-all ${
+                          selectedPatterns.includes(pattern.id)
+                            ? 'bg-orange-500/20 border-orange-400 shadow-lg'
+                            : 'bg-neutral-900/40 border-slate-700 hover:border-orange-500/50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <div className="w-6 h-6 text-orange-400/70 flex-shrink-0">
+                            {React.createElement(getIconComponent(pattern.iconName) || 'div', { size: 20 })}
+                          </div>
+                          <span className={`text-xs sm:text-sm ${
+                            selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
+                          }`}>
+                            {pattern.label}
+                          </span>
+                          {selectedPatterns.includes(pattern.id) && (
+                            <Check size={14} className="text-orange-400 ml-auto flex-shrink-0" />
+                          )}
                         </div>
-                        <span className="text-slate-500 text-xs whitespace-nowrap">5: Pervasive</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3 sm:p-4 mt-4 sm:mt-6">
-                  <div className="flex items-start gap-2 sm:gap-3">
-                    <AlertCircle size={16} className="text-orange-400 flex-shrink-0 mt-1" />
-                    <p className="text-xs sm:text-sm text-slate-300">
-                      Precise honesty in this assessment enables more penetrating revelation of your system's underlying logic and commitments.
-                    </p>
+                      </button>
+                    ))}
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Behavior Patterns */}
-          {currentStep === 'BEHAVIOR_PATTERNS' && (
-            <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-              <div className="bg-gradient-to-br from-orange-900/20 to-orange-800/10 border-2 border-orange-500/40 rounded-xl p-4 sm:p-8">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-orange-300 font-bold text-sm">2</span>
-                  </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Behavioral Pattern Identification
-                  </h2>
-                </div>
-
-                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
-                  Select all patterns that characterize your defensive engagement with this change process:
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
-                  {BEHAVIOR_PATTERNS.map(pattern => (
-                    <button
-                      key={pattern.id}
-                      onClick={() => togglePattern(pattern.id)}
-                      className={`text-left p-3 sm:p-4 rounded-lg border-2 transition-all ${
-                        selectedPatterns.includes(pattern.id)
-                          ? 'bg-orange-500/20 border-orange-400 shadow-lg'
-                          : 'bg-neutral-900/40 border-slate-700 hover:border-orange-500/50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 text-orange-400/70 flex-shrink-0">
-                          {React.createElement(getIconComponent(pattern.iconName) || 'div', { size: 24 })}
-                        </div>
-                        <span className={`text-xs sm:text-sm ${
-                          selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
-                        }`}>
-                          {pattern.label}
-                        </span>
-                        {selectedPatterns.includes(pattern.id) && (
-                          <Check size={16} className="text-orange-400 ml-auto" />
-                        )}
-                      </div>
-                    </button>
-                  ))}
                 </div>
 
                 <div className="bg-neutral-900/60 rounded-lg p-3 sm:p-4 border border-slate-800">
                   <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
-                    Additional patterns you observe (optional):
+                    Anything else you notice? <span className="text-slate-500">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={customBehavior}
                     onChange={(e) => setCustomBehavior(e.target.value)}
-                    placeholder="e.g., Strategic reframing of threats to maintain psychological safety"
+                    placeholder="e.g., I start strong but find reasons to stop after a few days"
                     className="w-full px-3 sm:px-4 py-2 bg-neutral-800 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
                     maxLength={120}
                   />
@@ -942,6 +910,89 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             </div>
           )}
 
+          {/* Assumption Test */}
+          {currentStep === 'ASSUMPTION_TEST' && (
+            <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
+              <div className="bg-gradient-to-br from-teal-900/20 to-teal-800/10 border-2 border-teal-500/40 rounded-xl p-4 sm:p-8">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
+                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-teal-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span className="text-teal-300 font-bold text-sm">V</span>
+                  </div>
+                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                    Designing Your Assumption Test
+                  </h2>
+                </div>
+
+                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+                  Big assumptions feel like facts. The way to loosen their grip is to treat them as hypotheses and design small, safe experiments.
+                </p>
+
+                {/* Show the first big assumption */}
+                {bigAssumptions.length > 0 && (
+                  <div className="bg-pink-900/20 border border-pink-500/30 rounded-lg p-3 sm:p-4 mb-5 sm:mb-6">
+                    <p className="text-xs text-pink-400 font-medium mb-1">Your first big assumption:</p>
+                    <p className="text-slate-200 text-xs sm:text-sm italic">"{bigAssumptions[0]}"</p>
+                  </div>
+                )}
+
+                {/* Experiment action */}
+                <div className="mb-4 sm:mb-5">
+                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                    What is one small action you could take <strong>this week</strong> that would give you real data about whether this assumption is actually true?
+                    <span className="text-rose-400 ml-1">*</span>
+                  </label>
+                  <textarea
+                    value={assumptionTestText}
+                    onChange={(e) => {
+                      setAssumptionTestText(e.target.value);
+                      setCrisisLevel(detectCrisisLevel(e.target.value));
+                    }}
+                    placeholder="e.g., Ask one colleague to take ownership of the client summary draft — without revising it afterward — and observe what actually happens to the quality."
+                    rows={4}
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500 resize-none"
+                  />
+                </div>
+
+                {/* Expected surprise */}
+                <div className="mb-4 sm:mb-5">
+                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                    What outcome would surprise you most?
+                  </label>
+                  <input
+                    type="text"
+                    value={expectedSurprise}
+                    onChange={(e) => setExpectedSurprise(e.target.value)}
+                    placeholder="e.g., That the work comes back better than I would have done it"
+                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                  />
+                </div>
+
+                {/* Experiment timing */}
+                <div>
+                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                    When will you try this? <span className="text-slate-500">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={experimentDate}
+                    onChange={(e) => setExperimentDate(e.target.value)}
+                    placeholder="e.g., Tuesday morning, this weekend, next team meeting"
+                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                  />
+                </div>
+
+                <div className="bg-teal-500/10 border border-teal-500/30 rounded-lg p-3 sm:p-4 mt-4 sm:mt-5">
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <Lightbulb size={16} className="text-teal-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-slate-300">
+                      <strong className="text-teal-300">Key principle:</strong> The experiment doesn't need to prove the assumption wrong. It simply needs to generate real data — information you currently don't have because the assumption has prevented you from looking.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Complete */}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
@@ -964,7 +1015,7 @@ ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
           {/* Safety Banner */}
           {crisisLevel !== 'none' && (
-            <SafetyBanner level={crisisLevel} />
+            <SafetyBanner crisisLevel={crisisLevel} />
           )}
 
           {/* Error Display */}

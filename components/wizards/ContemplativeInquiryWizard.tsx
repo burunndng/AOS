@@ -207,8 +207,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   "nextPrompt": "A single open inquiry question to deepen contact. One sentence maximum.",
   "layerType": "defense",
   "layerSummary": "One-line summary of what was discovered this round (max 80 chars)",
-  "shouldDeepen": true,
-  "essentialQuality": "spaciousness"
+  "shouldDeepen": true
 }
 Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essential-quality. Set shouldDeepen to false when essential quality is reached or closure is natural. Only include "essentialQuality" when layerType is "essential-quality". Omit the field entirely otherwise.`;
 
