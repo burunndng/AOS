@@ -2,10 +2,9 @@
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindInsightSummary, IntegratedInsight, ModuleKey } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, DEEPSEEK_MODEL } from './openRouterService';
-import { getGroqClient } from './apiClientFactory';
 
 // Provider types
-export type BigMindProvider = 'google' | 'groq' | 'openrouter';
+export type BigMindProvider = 'google' | 'openrouter';
 
 // Provider configuration
 interface ProviderConfig {
@@ -20,12 +19,6 @@ const PROVIDER_CONFIGS: Record<BigMindProvider, ProviderConfig> = {
   google: {
     provider: 'openrouter',
     model: 'x-ai/grok-4.1-fast',
-    maxTokens: 1000,
-    temperature: 0.7
-  },
-  groq: {
-    provider: 'groq',
-    model: 'openai/gpt-oss-120b',
     maxTokens: 1000,
     temperature: 0.7
   },
@@ -192,9 +185,7 @@ Respond as the Guide. Keep your response to 1-3 sentences, focused on the curren
     const config = PROVIDER_CONFIGS[provider];
 
     // Use the selected provider
-    if (provider === 'groq') {
-      return await generateGroqResponse(userPrompt, onStreamChunk);
-    } else if (provider === 'openrouter') {
+    if (provider === 'openrouter') {
       return await generateOpenRouterBigMindResponse(userPrompt, onStreamChunk);
     } else {
       return await generateGoogleResponse(userPrompt, onStreamChunk);
@@ -274,67 +265,6 @@ async function generateGoogleResponse(
       success: false,
       text: '',
       error: `OpenRouter fallback failed: ${errorMessage}`
-    };
-  }
-}
-
-/**
- * Generate response using Groq API (OpenAI-compatible)
- */
-async function generateGroqResponse(
-  userPrompt: string,
-  onStreamChunk?: (chunk: string) => void
-): Promise<BigMindResponseResult> {
-  try {
-    // Prepare messages for OpenAI format
-    const messages = [
-      {
-        role: 'system' as const,
-        content: BIG_MIND_SYSTEM_PROMPT
-      },
-      {
-        role: 'user' as const,
-        content: userPrompt
-      }
-    ];
-
-    // Use streaming if callback provided
-    if (onStreamChunk) {
-      const stream = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages,
-        max_tokens: 1000,
-        temperature: 0.7,
-        stream: true,
-      });
-
-      let fullText = '';
-      for await (const chunk of stream) {
-        const text = chunk.choices[0]?.delta?.content || '';
-        fullText += text;
-        if (text) {
-          onStreamChunk(text);
-        }
-      }
-      return { success: true, text: fullText };
-    } else {
-      // Fallback to non-streaming if no callback
-      const response = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages,
-        max_tokens: 1000,
-        temperature: 0.7,
-      });
-
-      const text = response.choices[0]?.message?.content || '';
-      return { success: true, text };
-    }
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return {
-      success: false,
-      text: '',
-      error: `Groq API error: ${errorMessage}`
     };
   }
 }
@@ -454,70 +384,50 @@ Return ONLY valid JSON.`;
 
     let responseText: string;
 
-    if (provider === 'groq') {
-      // Use Groq for summarization
-      const groqResponse = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.'
-          },
-          {
-            role: 'user',
-            content: summarizationPrompt
-          }
-        ],
-        max_tokens: 1500,
-        temperature: 0.3,
-      });
-      responseText = groqResponse.choices[0]?.message?.content || '{}';
-    } else {
-      // Try Grok 4.1 via OpenRouter first
-      try {
-        const messages = buildMessagesWithSystem(
-          'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.',
-          [{ role: 'user' as const, content: summarizationPrompt }]
-        );
+    // Try Grok 4.1 via OpenRouter first
+    try {
+      const messages = buildMessagesWithSystem(
+        'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.',
+        [{ role: 'user' as const, content: summarizationPrompt }]
+      );
 
-        const grokResponse = await generateOpenRouterResponse(
-          messages,
-          undefined,
-          {
-            model: 'x-ai/grok-4.1-fast',
-            maxTokens: 1500,
-            temperature: 0.3
-          }
-        );
-
-        if (grokResponse.success) {
-          responseText = grokResponse.text;
-        } else {
-          throw new Error(grokResponse.error);
+      const grokResponse = await generateOpenRouterResponse(
+        messages,
+        undefined,
+        {
+          model: 'x-ai/grok-4.1-fast',
+          maxTokens: 1500,
+          temperature: 0.3
         }
-      } catch (grokError) {
-        // Fallback to Qwen via OpenRouter if Grok fails
-        console.warn('Grok via OpenRouter failed for summarization, falling back to Qwen via OpenRouter:', grokError);
-        const messages = buildMessagesWithSystem(
-          'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights. Return ONLY valid JSON.',
-          [{ role: 'user' as const, content: summarizationPrompt }]
-        );
+      );
 
-        const response = await generateOpenRouterResponse(
-          messages,
-          undefined,
-          {
-            model: 'qwen/qwen3-30b-a3b-instruct-2507',
-            maxTokens: 1500,
-            temperature: 0.3
-          }
-        );
+      if (grokResponse.success) {
+        responseText = grokResponse.text;
+      } else {
+        throw new Error(grokResponse.error);
+      }
+    } catch (grokError) {
+      // Fallback to Qwen via OpenRouter if Grok fails
+      console.warn('Grok via OpenRouter failed for summarization, falling back to Qwen via OpenRouter:', grokError);
+      const messages = buildMessagesWithSystem(
+        'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights. Return ONLY valid JSON.',
+        [{ role: 'user' as const, content: summarizationPrompt }]
+      );
 
-        if (response.success) {
-          responseText = response.text;
-        } else {
-          throw new Error(response.error);
+      const response = await generateOpenRouterResponse(
+        messages,
+        undefined,
+        {
+          model: 'qwen/qwen3-30b-a3b-instruct-2507',
+          maxTokens: 1500,
+          temperature: 0.3
         }
+      );
+
+      if (response.success) {
+        responseText = response.text;
+      } else {
+        throw new Error(response.error);
       }
     }
 
@@ -610,13 +520,6 @@ export function getAvailableProviders(): { provider: BigMindProvider; available:
     providers.push({ provider: 'google', available: false, error: 'API_KEY environment variable not set' });
   }
 
-  // Check Groq provider
-  if (process.env.GROQ_API_KEY) {
-    providers.push({ provider: 'groq', available: true });
-  } else {
-    providers.push({ provider: 'groq', available: false, error: 'GROQ_API_KEY environment variable not set' });
-  }
-
   return providers;
 }
 
@@ -627,10 +530,8 @@ export function getBestProvider(): BigMindProvider {
   const providers = getAvailableProviders();
   const available = providers.filter(p => p.available);
 
-  // Prefer Groq if available (faster), otherwise use Google
-  if (available.some(p => p.provider === 'groq')) {
-    return 'groq';
-  } else if (available.some(p => p.provider === 'google')) {
+  // Prefer Google if available, otherwise fall through to default
+  if (available.some(p => p.provider === 'google')) {
     return 'google';
   }
 

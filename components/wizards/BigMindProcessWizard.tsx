@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Zap, Brain, Ghost, Compass, UserCircle, Save } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Brain, Ghost, Compass, UserCircle, Save } from 'lucide-react';
 import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../../services/bigMindService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -431,8 +431,7 @@ export default function BigMindProcessWizard({
               {/* Provider indicator */}
               <div className="flex justify-center mb-4">
                 <div className="bg-stone-900/80 backdrop-blur-sm border border-stone-800 rounded-full px-4 py-1 text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold flex items-center gap-2">
-                  <Zap size={10} className={selectedProvider === 'groq' ? 'text-amber-500' : 'text-stone-600'} />
-                  {selectedProvider === 'groq' ? 'Grok Hyper-Stream' : 'Standard Field'}
+                  {'Standard Field'}
                 </div>
               </div>
 
@@ -702,8 +701,7 @@ export default function BigMindProcessWizard({
                         }`}
                     >
                       <span className="flex items-center gap-2">
-                        {provider === 'groq' && <Zap size={12} />}
-                        {provider === 'groq' ? 'Grok 4.1 Fast' : 'Standard Field'}
+                        {'Standard Field'}
                         {!available && ' (Offline)'}
                       </span>
                     </button>

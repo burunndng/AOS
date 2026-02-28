@@ -1,3 +1,13 @@
+## [AI prompt over-elevation — user language vs. clinical translation] — 2026-02-28
+What: Without explicit instruction, LLMs translate casual user language ("deal with my dad stuff") into clinical or spiritual vocabulary ("explore intergenerational paternal attachment patterns"). Must explicitly say "use the user's OWN language — do not translate" and "shorter and clearer, not longer."
+Where: `services/aiService.original.ts:reflectAndRefineIntention`
+Reuse when: Any wizard where the AI reflects or refines user-provided text back to them — always constrain vocabulary to their register, not the model's preferred register.
+
+## [AI theme extraction — descriptive vs. interpretive drift] — 2026-02-28
+What: Without constraints, LLMs label themes with archetypal/psychological framework vocabulary ("Hero's Journey", "Shadow Integration") instead of the user's actual words. Require DESCRIPTIVE labels, cite the user's own words/images, and explicitly ban archetypal/mythological/framework language.
+Where: `services/aiService.original.ts:analyzeNarrative`
+Reuse when: Any wizard that extracts themes or patterns from user-written narrative content.
+
 ## [Renaming a TS union type breaks legacy string literals across the codebase] — 2026-02-28
 What: When renaming a string union type (like `KeganStage`), all hardcoded string literals in fallback objects, Zod enums, and AI prompts that use the old values produce type errors. Grep for the old literal values, not just the type name.
 Where: `services/aiService.original.ts:1662-1670` — Zod enum and fallback object still used old stage names after `KeganStage` was updated in `types.ts`.
