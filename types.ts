@@ -282,12 +282,18 @@ export interface EmbodimentAnalysis {
   coreMessage: string; // What is the core message of this quality?
   intensityRating?: number; // 1-10 how it feels to BE this quality
   shiftNoticed?: string; // What do you notice shifting after embodiment?
+  // BE IT scaffold fields
+  qualityNeed?: string; // What this quality needs from you
+  qualityDenial?: string; // What you've been denying this quality
+  qualityGift?: string; // The gift this quality is trying to give you
 }
 
 export interface IntegrationPlan {
   reowningStatement: string; // How can you re-own this quality?
   actionableStep: string; // Specific action to integrate this insight
   relatedPracticeId?: string; // Link to practice for integration
+  // INTEGRATE bridge field
+  giftClaimed?: string; // Reflection on claiming the quality's gift
 }
 
 export type CrisisLevel = 'none' | 'concern' | 'high';
@@ -2803,6 +2809,9 @@ export interface ImmunityToChangeSession {
   behaviorPatterns: string[];
   hiddenCommitments: string[];
   bigAssumptions: string[];
+  assumptionTest?: string;
+  expectedSurprise?: string;
+  experimentDate?: string;
   linkedInsightId?: string;
 }
 
