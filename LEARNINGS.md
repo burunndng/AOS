@@ -1,3 +1,13 @@
+## [useState inside JSX IIFE violates Rules of Hooks] — 2026-02-28
+What: Using `(() => { const [x, setX] = useState(''); return <div>...</div>; })()` inside JSX to create "step-local" state crashes React — hooks called inside a non-component function on every render. Move all useState to the top of the component; reset with useEffect on step change.
+Where: `components/wizards/TreeOfLifeWizard.tsx` — initial draft used this pattern for steps 4, 5, 7.
+Reuse when: Any multi-step wizard with step-specific input state — always lift useState to component top, use useEffect to reset inputs on step change.
+
+## [Pre-written templates beat AI generation for consistency-critical prose] — 2026-02-28
+What: For guided visualization / pathworking content where length, tone, and quality must be controlled, pre-written `{placeholder}` templates are more reliable than per-call AI generation. AI is non-deterministic and may vary wildly in length or register.
+Where: `constants/treeOfLifePrompts.ts:PATHWORKING_TEMPLATES`, `services/treeOfLifeCoachingService.ts:getPathworkingVisualization()`
+Reuse when: Any wizard step requiring consistent, high-quality prose (guided meditation scripts, visualization text, ritual instructions). Use AI only for personalized/analytical output.
+
 ## [Spirit wizards require crisis detection on all user text inputs] — 2026-02-28
 What: ContemplativeInquiry and UltimateConcern handle deep inner disclosure (existential meaning, phenomenological reports) but had no crisis detection wired. Must call `detectCrisisLevel()` on: initial concern entry + each round's emotion/thought + stretch responses. Render `<SafetyBanner>` conditionally when crisisLevel !== 'none'.
 Where: `components/wizards/ContemplativeInquiryWizard.tsx:handleConcernNext + handleRoundSubmit`, `components/wizards/UltimateConcernWizard.tsx:handleProbe + handleComplete`
