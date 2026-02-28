@@ -2622,37 +2622,130 @@ Return JSON:
 // Psychedelic Journey AI Functions
 // ============================================================================
 
+function serializeSessionContext(session: Partial<import('../types.ts').PsychedelicJourneySession>): string {
+  const lines: string[] = [];
+
+  const substance = session.substance === 'other' ? (session.substanceOther || 'other') : session.substance;
+  if (substance) lines.push(`Substance: ${substance}`);
+  if (session.dosageDescription) lines.push(`Dose: ${session.dosageDescription}`);
+  if (session.previousExperience) lines.push(`Previous experience: ${session.previousExperience}`);
+  if (session.currentEmotions?.length) lines.push(`Current emotions: ${session.currentEmotions.join(', ')}`);
+  if (session.bodyState) lines.push(`Body state: ${session.bodyState}`);
+  if (session.mindState) lines.push(`Mind state: ${session.mindState}`);
+  if (session.concerns) lines.push(`Concerns: ${session.concerns}`);
+  if (session.environment) lines.push(`Environment: ${session.environment}`);
+  if (session.companions) {
+    lines.push(`Companions: ${session.companions}${session.companionDetails ? ` — ${session.companionDetails}` : ''}`);
+  }
+  if (session.rawIntention) lines.push(`Raw intention: ${session.rawIntention}`);
+  if (session.refinedIntention) lines.push(`Refined intention: ${session.refinedIntention}`);
+  if (session.daysSinceSession !== undefined) lines.push(`Days since session: ${session.daysSinceSession}`);
+  if (session.overallTone) lines.push(`Overall tone: ${session.overallTone}`);
+  if (session.aiThemes?.length) lines.push(`Identified themes: ${session.aiThemes.join(', ')}`);
+  if (session.quadrantMapping) {
+    const qm = session.quadrantMapping;
+    if (qm.body) lines.push(`Quadrant — Body: ${qm.body}`);
+    if (qm.mind) lines.push(`Quadrant — Mind: ${qm.mind}`);
+    if (qm.spirit) lines.push(`Quadrant — Spirit: ${qm.spirit}`);
+    if (qm.shadow) lines.push(`Quadrant — Shadow: ${qm.shadow}`);
+  }
+  if (session.userInsights) lines.push(`User insights: ${session.userInsights}`);
+
+  return lines.join('\n');
+}
+
+function getSubstanceGuidance(substance: string | undefined): string {
+  const s = substance?.toLowerCase() || '';
+
+  if (s === 'psilocybin' || s === 'psilocybin mushrooms' || s === 'mushrooms') {
+    return `SUBSTANCE CONTEXT — Psilocybin:
+Duration: 4-6 hours. Character: emotionally amplifying, visually rich, deeply introspective. Integration focus: emotion processing, meaning-making, relationship patterns. Common challenges: ego dissolution anxiety, emotional intensity, difficult memories surfacing. Harm reduction: ensure safe set and setting, trusted guide if needed, no mixing with SSRIs (serotonin risk), avoid if personal/family history of psychosis.`;
+  }
+
+  if (s === 'mdma') {
+    return `SUBSTANCE CONTEXT — MDMA:
+Duration: 3-5 hours. Character: empathogenic, heart-opening, reduced fear response, enhanced communication. Integration focus: emotional processing, relational healing, self-compassion. Common challenges: comedown (days 2-5), depleted serotonin, emotional rawness. Harm reduction: hydration (not over-hydration), temperature regulation, rest after.
+SAFETY FLAG: If the user mentions SSRIs, SNRIs, or MAOIs, address serotonin syndrome risk BEFORE any other content — this is a medical safety issue.`;
+  }
+
+  if (s === 'ketamine') {
+    return `SUBSTANCE CONTEXT — Ketamine:
+Duration: 45-90 minutes (IM/IV), 1-2 hours (oral/nasal). Character: dissociative, ego-dissolving, can produce k-hole experiences, non-linear time perception. Integration focus: depression relief consolidation, perspective shifts on self-concept, somatic releasing. Common challenges: difficulty remembering content, disorientation, integration without clear narrative. Harm reduction: frequency limits (addiction risk), avoid with alcohol, ensure trusted support.`;
+  }
+
+  if (s === 'ayahuasca' || s === 'dmt' || s === 'n,n-dmt') {
+    const isAyahuasca = s === 'ayahuasca';
+    return `SUBSTANCE CONTEXT — ${isAyahuasca ? 'Ayahuasca' : 'DMT'}:
+Duration: ${isAyahuasca ? '4-8 hours' : '15-30 minutes (smoked/vaporized)'}. Character: ${isAyahuasca ? 'purging, ceremonial, profound visionary, entity contact common' : 'intense rapid onset, entity contact, geometric visuals, ego dissolution'}. Integration focus: shadow confrontation, ancestral/relational healing, fundamental worldview shifts. Common challenges: ${isAyahuasca ? 'purging process, multi-night ceremonies, difficult reliving' : 'shock of intensity, ineffability, difficulty grounding afterward'}.
+SAFETY FLAG: Ayahuasca contains MAOIs. Any psychiatric medication (SSRIs, SNRIs, antipsychotics, stimulants, lithium) is a serious drug interaction risk — address this BEFORE any other content if medications are mentioned.`;
+  }
+
+  if (s === 'lsd' || s === 'acid') {
+    return `SUBSTANCE CONTEXT — LSD:
+Duration: 8-12 hours. Character: cognitively expansive, pattern-recognition amplified, time distortion, sustained introspection. Integration focus: belief system examination, creative and intellectual insights, long-arc meaning making. Common challenges: length of experience, cognitive loops, delayed integration (insights surface days-weeks later). Harm reduction: plan for full-day container, safe environment, trusted companions.`;
+  }
+
+  if (s === 'mescaline' || s === 'peyote' || s === 'san pedro') {
+    return `SUBSTANCE CONTEXT — Mescaline:
+Duration: 8-12 hours. Character: heart-centered, nature-connective, gentle compared to other classical psychedelics, sustained warmth. Integration focus: reconnection with nature, somatic presence, gratitude and love. Common challenges: nausea, long duration, cultural context (particularly for peyote/indigenous ceremony). Harm reduction: if peyote, respect indigenous ceremonial context.`;
+  }
+
+  if (s === 'cannabis') {
+    return `SUBSTANCE CONTEXT — Cannabis:
+Duration: 2-4 hours. Character: highly variable by strain and dose, anxiety amplifying at high doses, introspective, sensory enhancement. Integration focus: somatic awareness, present-moment access, creative insight. Common challenges: anxiety spirals, paranoia at high doses, difficult to direct intentionally. Harm reduction: lower doses more predictable, CBD ratio matters, avoid if anxiety-prone.`;
+  }
+
+  if (s === 'breathwork' || s === 'holotropic' || s === 'holotropic breathwork') {
+    return `SUBSTANCE CONTEXT — Breathwork/Holotropic:
+Duration: 2-3 hours. Character: endogenous, no pharmacological risk, can produce intense visionary and emotional states comparable to psychedelics. Integration focus: trauma release, somatic healing, non-ordinary states without substance risk. Common challenges: hyperventilation effects, emotional intensity, body activation (tingling, tetany). Harm reduction: avoid with cardiovascular conditions, pregnancy, history of psychosis; facilitator support recommended.`;
+  }
+
+  return `SUBSTANCE CONTEXT:
+Approach this experience with respect for its character and duration. Focus on set (inner state), setting (environment), and intention. Integration is as important as the experience itself — what you do in the days and weeks after determines lasting benefit.`;
+}
+
+function getTimingGuidance(days: number | undefined): string {
+  if (days === undefined || days <= 0) {
+    return 'Same-day: Gentle grounding is the priority. Avoid rushing toward meaning or conclusions — let the experience settle. Hydration, rest, and being in a safe environment matter most right now.';
+  }
+  if (days <= 2) {
+    return '1-2 days post-session: Still in the immediate aftermath. Be gentle — rest, nourishment, and light movement support integration. Avoid over-analyzing. Journaling is fine; interpretation can wait.';
+  }
+  if (days <= 7) {
+    return '3-7 days post-session: Peak integration window. This is when deeper patterns are most accessible. Go into the challenging material now — journaling, therapy, somatic work, and meaningful conversation all have heightened value in this window.';
+  }
+  if (days <= 21) {
+    return '8-21 days post-session: Focus on what is recurring or stuck — what has not yet resolved, what insight has not yet landed in the body. This is a good time for shadow work and embodied practices.';
+  }
+  return 'More than 3 weeks post-session: Shift from processing toward embodiment. The question now is not "what did I learn?" but "what has actually changed in how I live, relate, and act?"';
+}
+
 export async function reflectAndRefineIntention(
   session: Partial<import('../types.ts').PsychedelicJourneySession>
 ): Promise<{ reflection: string; refinedIntention: string }> {
-  const prompt = `You are a compassionate psychedelic preparation guide trained in harm reduction and set/setting optimization.
+  const prompt = `You are a psychedelic preparation coach specializing in harm reduction and intention-setting.
 
-# User's Current State
-- Substance: ${session.substance}
-- Previous experience: ${session.previousExperience || 'Not specified'}
-- Current emotions: ${session.currentEmotions?.join(', ')}
-- Mind state: ${session.mindState}
-- Body state: ${session.bodyState || 'Not specified'}
-- Concerns: ${session.concerns}
-- Environment: ${session.environment}
-- Companions: ${session.companions}
+THE USER'S FULL CONTEXT:
+${serializeSessionContext(session)}
 
-# User's Raw Intention
-${session.rawIntention}
+${getSubstanceGuidance(session.substance)}
 
-# Your Task
-1. Reflect back their inner landscape with warmth and validation (2-3 sentences)
-2. Acknowledge concerns without dismissal - normalize nervousness
-3. Refine their intention into a clearer, more process-focused form
-   - Keep it open-ended (not outcome-focused)
-   - Make it grounded and accessible during the experience
-   - Honor their original meaning
+Your task: Reflect back their stated intention warmly and offer a refined version.
+
+CRITICAL RULES:
+- Use the user's OWN language — do not translate into clinical or spiritual vocabulary
+- Clarify and focus; do not elaborate or elevate
+- Refined intention should be SHORTER and CLEARER than the original, not longer
+- If the original is already clear, return it nearly unchanged
+- Do not add psychological frameworks, archetypal language, or therapeutic concepts
 
 Return JSON:
 {
-  "reflection": "Warm reflection on their current state (2-3 sentences)",
-  "refinedIntention": "Refined version of their intention"
-}`;
+  "reflection": "2-3 sentence warm grounded response validating their state",
+  "refinedIntention": "Their intention in their own words, more focused if needed"
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   const schema = z.object({
     reflection: z.string(),
@@ -2682,48 +2775,40 @@ export async function analyzeNarrative(
   };
   connectionToIntention: string;
 }> {
-  const prompt = `You are an integration specialist trained in psychedelic therapy and developmental psychology.
+  const prompt = `You are a psychedelic integration specialist.
 
-# Original Intention
-${session.useRefinedIntention ? session.refinedIntention : session.rawIntention}
+THE USER'S FULL CONTEXT (including preparation data):
+${serializeSessionContext(session)}
 
-# Experience Narrative
-${session.narrative}
+${getSubstanceGuidance(session.substance)}
 
-# Key Moments
-${session.keyMoments?.map(m => `- ${m}`).join('\n') || 'None specified'}
+Their experience narrative:
+"${session.narrative}"
 
-# Peak Experience
-${session.peakDescription || 'Not described'}
+Key moments:
+${session.keyMoments?.filter(Boolean).join('\n') || 'None specified'}
 
-# Challenging Moments
-${session.challengingMoments || 'None noted'}
-
-# Emotions During Session
-${session.emotionsExperienced?.join(', ') || 'Not specified'}
-
-# Your Task
-1. Identify 3-5 major themes that emerged (be specific, not generic)
-2. Map insights to AQAL quadrants:
-   - Body: Somatic/physical insights, energy shifts, embodied knowing
-   - Mind: Cognitive insights, perspective shifts, belief changes
-   - Spirit: Transcendent experiences, connection to larger whole, meaning
-   - Shadow: Hidden material revealed, suppressed emotions, wounds surfaced
-3. Analyze how the experience connected to their original intention
-
-Be exploratory, not definitive. Honor their experience without over-interpreting.
+THEME EXTRACTION RULES (critical):
+- Use DESCRIPTIVE labels only — what the user actually said or experienced
+- Use the user's own words and images, not your interpretations
+- Do NOT add mythological, archetypal, or spiritual interpretations
+- Do NOT use psychological framework labels
+- "An encounter with a serpent" stays "an encounter with a serpent"
+- Themes: 3-7 words max, grounded in the actual narrative
 
 Return JSON:
 {
-  "themes": ["theme 1", "theme 2", ...],
+  "themes": ["theme1", "theme2"],
   "quadrantMapping": {
-    "body": "Somatic insights (if present)",
-    "mind": "Cognitive insights (if present)",
-    "spirit": "Spiritual insights (if present)",
-    "shadow": "Shadow material (if present)"
+    "body": "body-level experience in user's language",
+    "mind": "cognitive/perceptual in user's language",
+    "spirit": "peak/transcendent moments if present, else omit",
+    "shadow": "challenging or shadow material if present, else omit"
   },
-  "connectionToIntention": "Analysis of intention-experience connection (2-3 sentences)"
-}`;
+  "connectionToIntention": "1-2 sentences on how experience related to stated intention"
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   const schema = z.object({
     themes: z.array(z.string()),
@@ -2755,41 +2840,26 @@ export async function synthesizeIntegration(
   practices: string[];
   suggestedWizards: string[];
 }> {
-  const prompt = `You are an integration specialist creating a synthesis for ongoing psychedelic integration.
+  const prompt = `You are a psychedelic integration specialist.
 
-# Journey Overview
-- Substance: ${session.substance}
-- Original intention: ${session.useRefinedIntention ? session.refinedIntention : session.rawIntention}
-- Days since session: ${session.daysSinceSession || 'Not specified'}
-- Overall tone: ${session.overallTone || 'Not specified'}
+THE USER'S FULL CONTEXT:
+${serializeSessionContext(session)}
 
-# Themes Identified
-${session.aiThemes?.map(t => `- ${t}`).join('\n')}
+${getSubstanceGuidance(session.substance)}
 
-# Quadrant Insights
-- Body: ${session.quadrantMapping?.body || 'None noted'}
-- Mind: ${session.quadrantMapping?.mind || 'None noted'}
-- Spirit: ${session.quadrantMapping?.spirit || 'None noted'}
-- Shadow: ${session.quadrantMapping?.shadow || 'None noted'}
+TIMING GUIDANCE:
+${getTimingGuidance(session.daysSinceSession)}
 
-# User's Own Insights
-${session.userInsights}
-
-# Your Task
-1. Write a 3-4 sentence synthesis that weaves themes together
-2. Suggest 3-5 integration practices from: Journaling, Meditation, Body work, Nature time, Creative expression, Movement, Therapy, Group integration
-3. Suggest 1-3 follow-up AOS wizards based on what emerged:
-   - If shadow material: 'ifs' (IFS), 'shadow-journaling', '321' (3-2-1), 'memory-reconsolidation'
-   - If body insights: 'bioenergetics', 'somatic-generator', 'meditation'
-   - If spiritual opening: 'meditation', 'role-alignment'
-   - If cognitive shifts: 'subject-object', 'kegan-assessment'
+Synthesize a personalized integration response weaving together the themes, intention, and insights above.
 
 Return JSON:
 {
-  "synthesis": "Integration synthesis (3-4 sentences)",
-  "practices": ["practice 1", "practice 2", ...],
-  "suggestedWizards": ["wizard-id-1", "wizard-id-2", ...]
-}`;
+  "synthesis": "3-4 sentences weaving themes, intention, and insights",
+  "practices": ["practice1", "practice2", "practice3"],
+  "suggestedWizards": ["wizard-id1", "wizard-id2"]
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   const schema = z.object({
     synthesis: z.string(),
