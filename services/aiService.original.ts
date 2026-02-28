@@ -428,6 +428,38 @@ Return ONLY the warning.`;
 }
 
 /**
+ * Generate 3 trigger-specific dialogue opener questions for the TALK_TO_IT step.
+ * Returns exactly 3 short questions tailored to the specific shadow quality.
+ * Fallback: caller uses hardcoded defaults.
+ */
+export async function generateDialogueOpeners(trigger: string): Promise<string[]> {
+  const prompt = `A person is about to dialogue with their shadow quality: "${trigger}"
+
+Generate exactly 3 short, powerful questions they can ask this quality to open the dialogue.
+Requirements:
+- Each question max 8 words
+- Questions should fit the SPECIFIC nature of "${trigger}" (not generic)
+- Questions should invite the quality to speak about what it wants, why it's here, what it's protecting or offering
+- Tone: curious, non-judgmental, genuinely open
+
+Return ONLY a JSON array of 3 strings. No other text. Example:
+["What drives you to act this way?", "What are you protecting me from?", "What do you need from me?"]`;
+
+  try {
+    const raw = await generateText(prompt);
+    const match = raw.match(/\[[\s\S]*?\]/);
+    if (!match) throw new Error('No array found');
+    const parsed = JSON.parse(match[0]);
+    if (Array.isArray(parsed) && parsed.length === 3 && parsed.every((s: unknown) => typeof s === 'string')) {
+      return parsed as string[];
+    }
+    throw new Error('Invalid format');
+  } catch {
+    return ['What do you want for me?', 'Why are you here?', 'What are you protecting?'];
+  }
+}
+
+/**
  * Enhanced Socratic probe with dialogue phase awareness
  * Phases: opening (explore), exploring (probe intention), approaching (name gift), gift (confirm integration)
  */
