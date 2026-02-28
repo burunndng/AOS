@@ -256,6 +256,67 @@ ${session.generatedPlan?.challengeToUser ? `- Challenge: ${session.generatedPlan
 }
 
 // ============================================================================
+// Balance Radar (inline SVG, no D3)
+// ============================================================================
+interface BalanceRadarProps {
+  bodyScore: number;
+  mindScore: number;
+  shadowScore: number;
+  spiritScore: number;
+  size?: number;
+}
+
+function BalanceRadar({ bodyScore, mindScore, shadowScore, spiritScore, size = 180 }: BalanceRadarProps) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = (size / 2) * 0.8;
+
+  const axes = [
+    { label: 'Spirit', score: spiritScore, angle: -90, color: '#2dd4bf' },
+    { label: 'Mind',   score: mindScore,   angle: 0,   color: '#f59e0b' },
+    { label: 'Body',   score: bodyScore,   angle: 90,  color: '#10b981' },
+    { label: 'Shadow', score: shadowScore, angle: 180, color: '#a855f7' },
+  ];
+
+  function toXY(angle: number, dist: number) {
+    const rad = (angle * Math.PI) / 180;
+    return { x: cx + dist * Math.cos(rad), y: cy + dist * Math.sin(rad) };
+  }
+
+  const rings = [0.25, 0.5, 0.75, 1.0];
+
+  function ringPoints(ratio: number) {
+    return axes.map(a => { const pt = toXY(a.angle, r * ratio); return `${pt.x},${pt.y}`; }).join(' ');
+  }
+
+  const scorePoints = axes.map(a => { const pt = toXY(a.angle, r * Math.max(0.05, a.score)); return `${pt.x},${pt.y}`; }).join(' ');
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
+      {rings.map(ratio => (
+        <polygon key={ratio} points={ringPoints(ratio)} fill="none" stroke="rgb(71 85 105 / 0.5)" strokeWidth={0.5} />
+      ))}
+      {axes.map(a => {
+        const end = toXY(a.angle, r);
+        return <line key={a.label} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="rgb(71 85 105 / 0.7)" strokeWidth={0.5} />;
+      })}
+      <polygon points={scorePoints} fill="rgb(45 212 191 / 0.15)" stroke="rgb(45 212 191 / 0.6)" strokeWidth={1.5} />
+      {axes.map(a => {
+        const dot = toXY(a.angle, r * Math.max(0.05, a.score));
+        const labelPt = toXY(a.angle, r * 1.22);
+        return (
+          <g key={a.label}>
+            <circle cx={dot.x} cy={dot.y} r={3} fill={a.color} />
+            <text x={labelPt.x} y={labelPt.y} textAnchor="middle" dominantBaseline="middle" fontSize={9} fill={a.color} fontFamily="sans-serif">{a.label}</text>
+            <text x={labelPt.x} y={labelPt.y + 11} textAnchor="middle" dominantBaseline="middle" fontSize={8} fill="rgb(148 163 184)" fontFamily="sans-serif">{Math.round(a.score * 100)}%</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// ============================================================================
 // Component
 // ============================================================================
 
@@ -419,93 +480,77 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   }, [draft, updateDraft, setIntegratedInsights, clearDraft, onClose]);
 
   // Render Step 1: Assessment
-  const renderAssessment = () => (
-    <div className="space-y-6">
-      <div className="flex justify-center mb-4">
-        <WorldEngineIcon className="w-16 h-16 text-teal-400" />
-      </div>
-      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-        <h3 className="font-bold text-slate-200 mb-2">Design Mode: {draft.mode}</h3>
-        <p className="text-sm text-slate-400">
-          {draft.mode === 'prescription' && 'Cold start mode. Use sliders to set your focus areas.'}
-          {draft.mode === 'collaborative' && 'AI will analyze your insights to suggest balance.'}
-          {draft.mode === 'self-directed' && 'You have rich insight history. Design with AI as a challenger.'}
-        </p>
-      </div>
+  const renderAssessment = () => {
+    const liveBody = draft.mode === 'prescription' ? (draft.bodyScore || 3) / 5 : draft.moduleBalance?.bodyScore ?? 0.5;
+    const liveMind = draft.mode === 'prescription' ? (draft.mindScore || 3) / 5 : draft.moduleBalance?.mindScore ?? 0.5;
+    const liveShadow = draft.mode === 'prescription' ? (draft.shadowScore || 3) / 5 : draft.moduleBalance?.shadowScore ?? 0.5;
+    const liveSpirit = draft.mode === 'prescription' ? (draft.spiritScore || 3) / 5 : draft.moduleBalance?.spiritScore ?? 0.5;
 
-      {draft.mode === 'prescription' && (
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm text-slate-300 mb-2">
-              Body Practice: {draft.bodyScore || 3}/5
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={draft.bodyScore || 3}
-              onChange={e => updateDraft({ bodyScore: parseInt(e.target.value) })}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-slate-300 mb-2">
-              Mind Practice: {draft.mindScore || 3}/5
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={draft.mindScore || 3}
-              onChange={e => updateDraft({ mindScore: parseInt(e.target.value) })}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-slate-300 mb-2">
-              Shadow Practice: {draft.shadowScore || 3}/5
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={draft.shadowScore || 3}
-              onChange={e => updateDraft({ shadowScore: parseInt(e.target.value) })}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-slate-300 mb-2">
-              Spirit Practice: {draft.spiritScore || 3}/5
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={draft.spiritScore || 3}
-              onChange={e => updateDraft({ spiritScore: parseInt(e.target.value) })}
-              className="w-full"
-            />
-          </div>
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-center mb-2">
+          <BalanceRadar
+            bodyScore={liveBody}
+            mindScore={liveMind}
+            shadowScore={liveShadow}
+            spiritScore={liveSpirit}
+            size={160}
+          />
         </div>
-      )}
 
-      <div>
-        <label className="block text-sm text-slate-300 mb-2">Weekly Time Commitment</label>
-        <select
-          value={draft.weeklyMinutes}
-          onChange={e => updateDraft({ weeklyMinutes: parseInt(e.target.value) })}
-          className="w-full px-3 py-2 bg-slate-700 text-slate-100 rounded-lg border border-slate-600"
-        >
-          <option value="15">15 minutes</option>
-          <option value="30">30 minutes</option>
-          <option value="60">60 minutes (1 hour)</option>
-          <option value="120">120 minutes (2 hours)</option>
-          <option value="180">180+ minutes (3+ hours)</option>
-        </select>
+        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+          <h3 className="font-bold text-slate-200 mb-1 text-sm">Design Mode: <span className="capitalize text-teal-400">{draft.mode}</span></h3>
+          <p className="text-xs text-slate-400">
+            {draft.mode === 'prescription' && 'Adjust sliders to reflect where you want to focus. The radar updates live.'}
+            {draft.mode === 'collaborative' && 'AI will analyze your insight history to map your current balance.'}
+            {draft.mode === 'self-directed' && 'You have rich insight history. Design your own balance; AI will challenge it.'}
+          </p>
+        </div>
+
+        {draft.mode === 'prescription' && (
+          <div className="space-y-3">
+            {(
+              [
+                { key: 'bodyScore' as const, label: 'Body', color: 'text-emerald-400' },
+                { key: 'mindScore' as const, label: 'Mind', color: 'text-amber-400' },
+                { key: 'shadowScore' as const, label: 'Shadow', color: 'text-purple-400' },
+                { key: 'spiritScore' as const, label: 'Spirit', color: 'text-teal-400' },
+              ]
+            ).map(({ key, label, color }) => (
+              <div key={key}>
+                <label className={`block text-xs font-medium mb-1 ${color}`}>
+                  {label}: {draft[key] || 3}/5
+                </label>
+                <input
+                  type="range"
+                  min="1"
+                  max="5"
+                  value={draft[key] || 3}
+                  onChange={e => updateDraft({ [key]: parseInt(e.target.value) } as Partial<PracticeDesignerSession>)}
+                  className="w-full accent-teal-400"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div>
+          <label className="block text-xs text-slate-300 mb-1 font-medium">Weekly Time Commitment</label>
+          <select
+            value={draft.weeklyMinutes}
+            onChange={e => updateDraft({ weeklyMinutes: parseInt(e.target.value) })}
+            className="w-full px-3 py-2 bg-slate-700 text-slate-100 rounded-lg border border-slate-600 text-sm"
+          >
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">60 minutes (1 hour)</option>
+            <option value="120">120 minutes (2 hours)</option>
+            <option value="180">180+ minutes (3+ hours)</option>
+          </select>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   // Render Step 2: Plan Generation
   const renderPlanGeneration = () => (
