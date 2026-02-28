@@ -1,3 +1,33 @@
+## 2026-02-28 — Integral Body Architect: 7-Step Redesign from Generator to Practice
+
+### Added
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:2003–2045`** — `ReflectionStep` sub-component for post-plan reflection. Captures user's honest take on the generated plan (optional, sent to Intelligence Hub for context). Shows intake body reflection for continuity.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:185–187`** — Reflection state: `reflectionText`, `isGeneratingInsight`, `reflectionError` for managing post-plan reflection and insight generation flow.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:293–332`** — `handleReflectionComplete()` function. Generates `IntegratedInsight` via `generateInsightFromSession()` after user reflects on plan. Flattens practices from constants and builds comprehensive session report. Gracefully continues to HANDOFF even if insight generation fails.
+
+### Changed
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:47`** — Expanded `WizardStep` type from 4 steps to 7: `'INTAKE' | 'BLUEPRINT_YANG' | 'BLUEPRINT_YIN' | 'SYNTHESIS' | 'DELIVERY' | 'REFLECTION' | 'HANDOFF'`. Represents new somatic check-in → Yang/Yin split → plan generation → reflection → Intelligence Hub integration flow.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:286–291`** — Modified `handleSavePlan()` to redirect to REFLECTION step (instead of HANDOFF), enabling post-plan reflection before saving.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:476–483`** — Added SYNTHESIS step rendering. Shows "Synthesizing Your Integral Week..." with Heart icon during plan generation.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:638–659`** — Added REFLECTION footer navigation with Back button and Complete button (shows spinner during insight generation).
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:280`** — Fixed error recovery in `handleGenerate()` to return to `'BLUEPRINT_YANG'` instead of invalid `'BLUEPRINT'` reference.
+
+### Completed Tasks
+1. **Task 1: Draft Persistence** (commit c32217b7) — useWizardDraft hook with IBADraft interface, all field updates via updateDraft
+2. **Task 2: INTAKE Step** (commit bb3a00a7) — Somatic check-in with 0-10 energy/soreness sliders, body reflection textarea
+3. **Task 3: Split BLUEPRINT** (commit d17a1b98) — Separated BlueprintYangStep (biometrics/training/nutrition) and BlueprintYinStep (contemplative practices/time windows)
+4. **Task 4: REFLECTION + Insight** (commit f92e5bd7) — Post-plan reflection with IntegratedInsight generation for Intelligence Hub
+5. **Task 5: Final Wiring** (commit 2ba011e8) — Complete 7-step flow with ProgressHeader, completedSteps mapping, all footer navigation
+
+**Flow:** INTAKE (energy/soreness) → BLUEPRINT_YANG (biometrics) → BLUEPRINT_YIN (yin preferences) → SYNTHESIS (loading) → DELIVERY (plan view) → REFLECTION (post-plan reflection) → HANDOFF (completion)
+
+**Impact:** Transforms Integral Body Architect from plan generator into developmental practice. Somatic grounding (INTAKE) + Yang/Yin split → addresses "what changes in user's relationship to body?" quality test. REFLECTION step captures how user feels about plan, enabling Intelligence Hub to track plan adoption and body ecology shift.
+
+**Build:** ✓ (42.21s, no errors)
+**Commits:** 5 commits pushed to `feat/integral-practice-designer-redesign`
+
+---
+
 ## 2026-02-28 — ThreeTwoOne 3-2-1 Shadow Process: Methodological Elevation
 
 ### Added
