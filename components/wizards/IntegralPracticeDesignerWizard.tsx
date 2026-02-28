@@ -552,45 +552,97 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
     );
   };
 
+  // Helper: Get practice name from ID
+  function getPracticeName(wizardType: string): string {
+    const all = [
+      ...(practices.body ?? []),
+      ...(practices.mind ?? []),
+      ...(practices.shadow ?? []),
+      ...(practices.spirit ?? []),
+    ];
+    return all.find(p => p.id === wizardType)?.name ?? wizardType;
+  }
+
   // Render Step 2: Plan Generation
-  const renderPlanGeneration = () => (
-    <div className="space-y-4">
-      {draft.generatedPlan ? (
-        <div className="space-y-4">
-          <h3 className="font-bold text-slate-200">Your 7-Day Plan</h3>
-          {draft.generatedPlan.weeklyPlan.map((day, idx) => (
-            <div key={idx} className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
-              <h4 className="font-semibold text-slate-300 capitalize mb-2">{day.day}</h4>
-              <ul className="space-y-1 text-sm text-slate-400">
-                {day.practices.map((p, pidx) => (
-                  <li key={pidx}>
-                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold mr-2 ${
-                      p.module === 'body' ? 'bg-emerald-700 text-emerald-100' :
-                      p.module === 'mind' ? 'bg-amber-700 text-amber-100' :
-                      p.module === 'shadow' ? 'bg-purple-700 text-purple-100' :
-                      'bg-teal-700 text-teal-100'
-                    }`}>
-                      {p.module}
-                    </span>
-                    {p.wizardType} ({p.duration}min)
-                  </li>
-                ))}
-              </ul>
+  const renderPlanGeneration = () => {
+    const moduleColors: Record<string, { bg: string; border: string; badge: string; text: string }> = {
+      body:   { bg: 'bg-emerald-900/20', border: 'border-emerald-800/50', badge: 'bg-emerald-700 text-emerald-100', text: 'text-emerald-300' },
+      mind:   { bg: 'bg-amber-900/20',   border: 'border-amber-800/50',   badge: 'bg-amber-700 text-amber-100',   text: 'text-amber-300'   },
+      shadow: { bg: 'bg-purple-900/20',  border: 'border-purple-800/50',  badge: 'bg-purple-700 text-purple-100', text: 'text-purple-300'  },
+      spirit: { bg: 'bg-teal-900/20',    border: 'border-teal-800/50',    badge: 'bg-teal-700 text-teal-100',     text: 'text-teal-300'    },
+    };
+
+    if (!draft.generatedPlan) {
+      return <p className="text-slate-400 text-sm text-center py-8">Generating your plan...</p>;
+    }
+
+    const { weeklyPlan, challengeToUser, adherenceStrategy } = draft.generatedPlan;
+    const balance = draft.moduleBalance;
+
+    return (
+      <div className="space-y-4">
+        {balance && (
+          <div className="flex flex-col items-center gap-1">
+            <BalanceRadar
+              bodyScore={balance.bodyScore}
+              mindScore={balance.mindScore}
+              shadowScore={balance.shadowScore}
+              spiritScore={balance.spiritScore}
+              size={140}
+            />
+            {balance.avoidancePattern && (
+              <p className="text-xs text-slate-500 italic text-center max-w-xs">{balance.avoidancePattern}</p>
+            )}
+          </div>
+        )}
+
+        {challengeToUser && (
+          <div className="bg-rose-900/20 border border-rose-700/50 rounded-lg p-3">
+            <p className="text-xs font-semibold text-rose-400 uppercase tracking-wide mb-1">Challenge</p>
+            <p className="text-sm text-rose-200 leading-relaxed">{challengeToUser}</p>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          {weeklyPlan.map((day, idx) => (
+            <div key={idx} className="border border-slate-700/50 rounded-lg overflow-hidden">
+              <div className="bg-slate-800/60 px-3 py-2">
+                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-widest capitalize">{day.day}</h4>
+              </div>
+              {day.practices.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-slate-600 italic">Rest day</p>
+              ) : (
+                <div className="divide-y divide-slate-800/50">
+                  {day.practices.map((p, pidx) => {
+                    const colors = moduleColors[p.module] ?? moduleColors.spirit;
+                    return (
+                      <div key={pidx} className={`px-3 py-2 ${colors.bg}`}>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-xs px-2 py-0.5 rounded font-semibold ${colors.badge}`}>{p.module}</span>
+                          <span className="text-sm font-medium text-slate-200">{getPracticeName(p.wizardType)}</span>
+                          <span className="ml-auto text-xs text-slate-500">{p.duration}m</span>
+                        </div>
+                        {p.specificFocus && (
+                          <p className={`text-xs italic leading-relaxed ${colors.text}`}>{p.specificFocus}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ))}
-          {draft.generatedPlan.challengeToUser && (
-            <div className="bg-rose-900/30 border border-rose-700 rounded-lg p-3">
-              <p className="text-sm text-rose-200">
-                <strong>Challenge:</strong> {draft.generatedPlan.challengeToUser}
-              </p>
-            </div>
-          )}
         </div>
-      ) : (
-        <p className="text-slate-400">Generating your plan...</p>
-      )}
-    </div>
-  );
+
+        {adherenceStrategy && (
+          <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-3">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Adherence Strategy</p>
+            <p className="text-xs text-slate-400 leading-relaxed">{adherenceStrategy}</p>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // Render Step 3: Commitment
   const renderCommitment = () => (
@@ -617,19 +669,47 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   );
 
   // Render Step 4: Activation (commitment review before generating insight)
-  const renderCompletion = () => (
-    <div className="space-y-4 text-center">
-      <WorldEngineIcon className="w-16 h-16 mx-auto text-teal-400" />
-      <h3 className="text-xl font-bold text-slate-200">Activate Your Plan</h3>
-      <p className="text-slate-400">
-        Your {draft.weeklyMinutes}-minute weekly practice plan is ready.
-        {draft.generatedPlan?.totalWeeklyMinutes && ` Total: ${draft.generatedPlan.totalWeeklyMinutes} minutes.`}
-      </p>
-      <p className="text-sm text-slate-500">
-        Click <strong className="text-slate-300">Activate Plan</strong> to save this plan and generate an integrated insight for your Intelligence Hub.
-      </p>
-    </div>
-  );
+  const renderCompletion = () => {
+    const plan = draft.generatedPlan;
+    const balance = draft.moduleBalance;
+    const activeDays = plan?.weeklyPlan.filter(d => d.practices.length > 0).length ?? 0;
+
+    return (
+      <div className="space-y-5 text-center">
+        <WorldEngineIcon className="w-14 h-14 mx-auto text-teal-400" />
+        <h3 className="text-lg font-serif font-bold text-slate-200">Activate Your Plan</h3>
+
+        {plan && (
+          <div className="grid grid-cols-2 gap-2 text-left">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+              <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">Active Days</p>
+              <p className="text-xl font-bold text-slate-200">{activeDays}<span className="text-sm font-normal text-slate-400"> / 7</span></p>
+            </div>
+            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+              <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">Weekly Minutes</p>
+              <p className="text-xl font-bold text-slate-200">{plan.totalWeeklyMinutes}</p>
+            </div>
+            {balance && (
+              <>
+                <div className="bg-purple-900/20 border border-purple-800/40 rounded-lg p-3">
+                  <p className="text-xs text-purple-400 uppercase tracking-wide mb-1">Shadow</p>
+                  <p className="text-lg font-bold text-slate-200">{Math.round(balance.shadowScore * 100)}%</p>
+                </div>
+                <div className="bg-emerald-900/20 border border-emerald-800/40 rounded-lg p-3">
+                  <p className="text-xs text-emerald-400 uppercase tracking-wide mb-1">Body</p>
+                  <p className="text-lg font-bold text-slate-200">{Math.round(balance.bodyScore * 100)}%</p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <p className="text-xs text-slate-500 leading-relaxed">
+          Activating saves this plan to your Intelligence Hub and starts your 7-day cycle.
+        </p>
+      </div>
+    );
+  };
 
   // Completion success screen shown after insight generation
   if (isComplete) {
