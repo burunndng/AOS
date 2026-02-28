@@ -160,6 +160,7 @@ export async function generateOpenRouterResponse(
               if (!line.startsWith('data: ')) continue;
               const data = line.slice(6).trim();
               if (data === '[DONE]') break;
+              if (!data) continue; // Skip empty lines
 
               try {
                 const parsed = JSON.parse(data);
