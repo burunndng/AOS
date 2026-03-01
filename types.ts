@@ -2821,6 +2821,8 @@ export interface ImmunityToChangeSession {
   assumptionTest?: string;
   expectedSurprise?: string;
   experimentDate?: string;
+  somaticAnchor?: string;
+  experimentResult?: string;
   linkedInsightId?: string;
 }
 
