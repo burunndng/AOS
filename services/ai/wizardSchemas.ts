@@ -488,3 +488,35 @@ export const chronobiologyOutputSchema = z.object({
 });
 
 export type ChronobiologyOutput = z.infer<typeof chronobiologyOutputSchema>;
+
+// ============================================================================
+// Relational Blueprint Wizard Schemas
+// ============================================================================
+
+export const relationalPatternHypothesisSchema = z.object({
+  patternHypothesis: z.string().min(30).max(400),
+  synthesisAngle: z.enum(['roles', 'breakdown-moments']),
+});
+
+export type RelationalPatternHypothesis = z.infer<typeof relationalPatternHypothesisSchema>;
+
+export const relationalBlueprintFinalSynthesisSchema = z.object({
+  patternMechanismSummary: z.string().min(40).max(400),
+  relationalStrengthIdentified: z.string().min(20).max(200),
+});
+
+export type RelationalBlueprintFinalSynthesis = z.infer<typeof relationalBlueprintFinalSynthesisSchema>;
+
+export const blameCheckSchema = z.object({
+  hasBlamePhrasing: z.boolean(),
+  rewrite: z.string().min(10).max(600),
+  explanation: z.string().min(10).max(200),
+});
+
+export type BlameCheck = z.infer<typeof blameCheckSchema>;
+
+export const messageRewriteSchema = z.object({
+  rewrite: z.string().min(10).max(600),
+});
+
+export type MessageRewrite = z.infer<typeof messageRewriteSchema>;
