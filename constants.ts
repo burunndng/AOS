@@ -54,6 +54,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Life Architecture Wizard',
     'Cultural Shadow Excavator',
     '4-Quadrant Catalyst',
+    'Chronobiology Protocol',
   ] as const,
 
   /**
