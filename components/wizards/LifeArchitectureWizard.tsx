@@ -196,7 +196,7 @@ Output ONLY valid JSON:
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson('LifeArchitectureWizard', buildPrompt(), architectureAuditSchema);
+      const result = await callGrokThenAIJson('LifeArchitectureWizard', buildPrompt(), undefined, architectureAuditSchema);
       setSession(s => ({
         ...s,
         audit: result,
@@ -246,7 +246,7 @@ Output ONLY valid JSON:
   return (
     <WizardFrame
       title="Life Architecture Wizard"
-      steps={STEPS}
+      totalSteps={STEPS.length}
       currentStep={session.currentStep}
       onClose={onClose}
       onNext={() => {

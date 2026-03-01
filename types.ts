@@ -1184,7 +1184,7 @@ export interface ConceptProgress {
 }
 
 // Big Mind Process Types
-export type BigMindStage = 'VOICE_ID' | 'VOICE_DIALOGUE' | 'WITNESS' | 'INTEGRATION' | 'SUMMARY';
+export type BigMindStage = 'VOICE_ID' | 'VOICE_DIALOGUE' | 'WITNESS' | 'INTEGRATION' | 'REFLECTION' | 'SUMMARY';
 
 export interface BigMindVoice {
   id: string;
@@ -3555,6 +3555,69 @@ export interface CoherenceAuditSession {
   linkedInsightId?: string | null;
   coherenceAnalysis?: CoherenceAuditAnalysis;
   completedAt?: string | Date;
+}
+
+// ============================================================================
+// Relational Field Mapper — Supporting Types
+// ============================================================================
+
+export interface RelationshipEntry {
+  name: string;
+  type: 'family' | 'romantic' | 'friendship' | 'work' | 'community';
+  connectionQuality: number;
+  conflictFrequency: 'rarely' | 'monthly' | 'weekly' | 'daily';
+  feltSense: string;
+  roleYouPlay: string;
+}
+
+export interface RelationalFieldAnalysis {
+  dominantRole: string;
+  projectionTargets: string[];
+  shadowHypothesis: string;
+  attachmentPattern: 'secure' | 'anxious' | 'avoidant' | 'disorganized';
+  developmentalEdge: string;
+  recommendedWizard: 'ifs' | '321' | 'golden-shadow' | 'attachment-practice';
+  practicePerStrain: { relationship: string; practice: string }[];
+}
+
+// ============================================================================
+// Life Architecture Wizard — Supporting Types
+// ============================================================================
+
+export interface ArchitectureAudit {
+  primaryValueGaps: string[];
+  energyDrains: string[];
+  energySources: string[];
+  habitLoops: { trigger: string; behavior: string; reward: string }[];
+  redesignTargets: string[];
+  practiceStackAlignment: { practiceId: string; supported: boolean; note: string }[];
+}
+
+export interface ArchitectureRedesign {
+  structuralChange: string;
+  implementation: string;
+  timeline: string;
+  successIndicator: string;
+  connectionToValues: string;
+}
+
+// ============================================================================
+// Cultural Shadow Excavator — Supporting Types
+// ============================================================================
+
+export interface CulturalLineageAnalysis {
+  dominantNarratives: string[];
+  scapegoatPatterns: string[];
+  collectiveDefenses: string[];
+}
+
+export interface CulturalShadowAnalysis {
+  collectiveShadowThemes: string[];
+  personalAlignment: string;
+  inheritedBeliefs: string[];
+  altitudeEstimate: 'amber' | 'orange' | 'green' | 'teal' | 'turquoise';
+  liberationMoves: { pattern: string; practice: string }[];
+  recommendedWizard: '321' | 'golden-shadow' | 'kegan' | 'contemplative-inquiry';
 }
 
 // ============================================================================
