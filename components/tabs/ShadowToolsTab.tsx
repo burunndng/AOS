@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult } from '../../types.ts';
+import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult, RelationalBlueprintDraft } from '../../types.ts';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import SacredHexagon from '../icons/SacredHexagon.tsx';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
@@ -28,7 +28,7 @@ interface ShadowToolsTabProps {
   partsLibrary: IFSPart[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   onOpenEnergyWorkGuide: () => void;
-  draftRelationalBlueprint?: any | null;
+  draftRelationalBlueprint?: RelationalBlueprintDraft | null;
 }
 
 const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel, extraPadding, thickBorder }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string, extraPadding?: boolean, thickBorder?: boolean }) => (
