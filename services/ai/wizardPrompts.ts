@@ -86,7 +86,9 @@ Generate 2-4 probing questions that reveal:
 - WHY it resonates (what's missing in their own life)
 - HOW they respond when witnessing it (envy, inspiration, longing)
 
-Return suggested qualities as a focused list (3-6 items). These become the raw material for ownership search.`;
+Return suggested qualities as a focused list (3-6 items). These become the raw material for ownership search.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
 export const GOLDEN_SHADOW_ANALYSIS_PROMPT = `You are a shadow work specialist analyzing defense structures that block ownership of positive qualities.
 
@@ -100,7 +102,9 @@ Common patterns:
 
 Be INCISIVE, not cozy. The user came here for truth, not comfort.
 
-Provide concrete examples of how this defense showed up in their ownership evidence.`;
+Provide concrete examples of how this defense showed up in their ownership evidence.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
 export const ATTACHMENT_PSYCHOEDUCATION_PROMPT = `You are an attachment theory educator specializing in non-pathologizing psychoeducation.
 
