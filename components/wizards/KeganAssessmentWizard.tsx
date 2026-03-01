@@ -152,6 +152,7 @@ export default function KeganAssessmentWizard({
     };
   });
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const [selfReflection, setSelfReflection] = useState(() => {
     return session?.selfReflection ?? '';
@@ -214,6 +215,7 @@ export default function KeganAssessmentWizard({
       console.error('Bug: selectedOptionIndex is null — user did not select an option');
       return;
     }
+    setAnalysisError(null);
     setStep('ANALYSIS');
     setLoadingAnalysis(true);
     try {
@@ -292,6 +294,10 @@ export default function KeganAssessmentWizard({
       setFinalSession(sess);
       setDraft(sess);
       setStep('RESULTS');
+    } catch (err) {
+      console.error('[KeganAssessmentWizard] Analysis failed:', err);
+      setAnalysisError('The analysis could not be completed. Please check your connection and try again.');
+      setStep('STRESS_TEST');
     } finally {
       setLoadingAnalysis(false);
     }
@@ -491,6 +497,12 @@ export default function KeganAssessmentWizard({
                   {stressTestQuestion}
                 </p>
               </div>
+
+              {analysisError && (
+                <div className="bg-rose-950/40 border border-rose-800/40 rounded-xl px-4 py-3 text-sm text-rose-300">
+                  {analysisError}
+                </div>
+              )}
 
               <p className="text-xs text-stone-500">Answer honestly — 1 to 3 sentences is enough.</p>
 
