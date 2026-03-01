@@ -163,6 +163,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   const [practice, setPractice] = useState<SomaticPracticeSession | null>(null);
   const [audioBase64, setAudioBase64] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null); // NEW for validation
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
@@ -277,6 +278,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     if (!practice) return;
     setIsLoading(true);
     setError('');
+    setAudioError(null);
     try {
       const fullScriptText = practice.script.map(s => s.instruction).join('\n\n');
 
@@ -288,7 +290,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
       const base64 = arrayBufferToBase64(audioBuffer);
       setAudioBase64(base64);
     } catch(e) {
-      setError(e instanceof Error ? e.message : "Failed to generate audio. Please try again.");
+      const errorMsg = e instanceof Error ? e.message : "Failed to generate audio.";
+      setAudioError(errorMsg);
       console.error('[SomaticGenerator] Audio generation error:', e);
     } finally {
       setIsLoading(false);
@@ -646,12 +649,31 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     </div>
                 )}
                 
-                <div className="flex gap-2">
-                    <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
-                    {audioBase64 && <>
-                        <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
-                        <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
-                    </>}
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                      <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
+                      {audioBase64 && <>
+                          <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
+                          <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
+                      </>}
+                  </div>
+
+                  {audioError && (
+                    <div className="p-3 bg-amber-900/20 border border-amber-800/50 rounded-lg">
+                      <p className="text-amber-300 text-sm mb-2">
+                        Audio guidance unavailable
+                      </p>
+                      <button
+                        onClick={() => {
+                          setAudioError(null);
+                          setStep('REFLECTION');
+                        }}
+                        className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-sm font-medium transition"
+                      >
+                        Continue Without Audio
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
           );
