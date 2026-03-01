@@ -51,6 +51,8 @@ interface InteroceptionHistoryEntry {
   regionReports: RegionReport[];
   feedback: InteroceptionFeedback;
   granularityScore: number;
+  prePracticeArousal: number;
+  microHabitCommitment: string;
   linkedInsightId?: string;
 }
 
@@ -74,6 +76,8 @@ interface InteroceptionDraft {
   feedback: InteroceptionFeedback | null;
   timerRunning: boolean;
   timerElapsed: number;
+  prePracticeArousal: number;
+  microHabitCommitment: string;
   linkedInsightId?: string;
 }
 
@@ -255,7 +259,8 @@ Return ONLY valid JSON matching this exact schema (no extra keys):
 async function analyzeInteroceptionReport(
   regions: RegionReport[],
   difficulty: number,
-  sessionNumber: number
+  sessionNumber: number,
+  prePracticeArousal: number
 ): Promise<InteroceptionFeedback> {
   const regionSummary = regions
     .map(
@@ -268,12 +273,13 @@ async function analyzeInteroceptionReport(
 
 Session number: ${sessionNumber}
 Difficulty level: ${difficulty}/5
+Pre-practice arousal baseline: ${prePracticeArousal}/10 (1=deeply calm, 10=highly activated)
 Practitioner region reports:
 
 ${regionSummary}
 
 Score the practitioner's interoceptive granularity from 0.0 to 10.0 (0=no detail, 10=extremely precise and nuanced).
-Granularity is defined by: specificity of sensation language, awareness of change over time, emotional-body linkages, and region discrimination.
+Granularity is defined by: specificity of sensation language, awareness of change over time, emotional-body linkages, and region discrimination. Take their pre-practice arousal into account (high arousal often makes granularity harder).
 
 Return ONLY valid JSON matching this exact schema (no extra keys):
 {
@@ -326,7 +332,8 @@ async function generateInteroceptionInsight(
   exercise: InteroceptionExercise,
   feedback: InteroceptionFeedback,
   sessionNumber: number,
-  granularityScore: number
+  granularityScore: number,
+  microHabitCommitment: string
 ): Promise<InsightPartial> {
   const prompt = `You are synthesizing an interoception training session into an Integrated Insight for the Aura ILP platform.
 
@@ -338,6 +345,7 @@ Strength areas: ${feedback.strengthAreas.join('; ')}
 Growth areas: ${feedback.growthAreas.join('; ')}
 ${feedback.crossModalInsight ? `Cross-modal insight: ${feedback.crossModalInsight}` : ''}
 Session number: ${sessionNumber}
+User's micro-habit commitment for daily life: "${microHabitCommitment}"
 
 Return ONLY valid JSON (no extra keys):
 {
@@ -348,7 +356,7 @@ Return ONLY valid JSON (no extra keys):
     { "practiceId": "breathwork", "practiceName": "Breath Awareness Practice", "rationale": "one sentence", "microHabit": "30-second daily micro-habit" }
   ],
   "suggestedNextSteps": [
-    { "practiceId": "somatic-scan", "practiceName": "Progressive Body Scan", "rationale": "one sentence" }
+    { "practiceId": "somatic-scan", "practiceName": "Progressive Body Scan", "rationale": "one sentence incorporating their micro-habit commitment" }
   ]
 }`;
 
@@ -420,6 +428,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
     feedback: null,
     timerRunning: false,
     timerElapsed: 0,
+    prePracticeArousal: 5,
+    microHabitCommitment: '',
   };
 
   const [draft, updateDraft, , clearDraft] = useWizardDraft<InteroceptionDraft>(
@@ -509,6 +519,10 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
     }
 
     if (draft.step === 4) {
+      if (!draft.microHabitCommitment.trim()) {
+        setError('Please set an intention for your micro-habit before completing the session.');
+        return;
+      }
       await handleComplete();
       return;
     }
@@ -542,7 +556,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       const feedback = await analyzeInteroceptionReport(
         draft.regionReports,
         draft.difficulty,
-        draft.sessionNumber
+        draft.sessionNumber,
+        draft.prePracticeArousal
       );
       updateDraft({ step: 4, feedback });
     } catch (err) {
@@ -567,7 +582,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
         exercise,
         feedback,
         draft.sessionNumber,
-        feedback.granularityScore
+        feedback.granularityScore,
+        draft.microHabitCommitment
       );
 
       const insight: IntegratedInsight = {
@@ -593,6 +609,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
         regionReports: draft.regionReports,
         feedback,
         granularityScore: feedback.granularityScore,
+        prePracticeArousal: draft.prePracticeArousal,
+        microHabitCommitment: draft.microHabitCommitment,
         linkedInsightId: insight.id,
       };
 
@@ -690,6 +708,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
             timerRunning={draft.timerRunning}
             onToggleTimer={toggleTimer}
             formatTime={formatTime}
+            prePracticeArousal={draft.prePracticeArousal}
+            onUpdateArousal={(val) => updateDraft({ prePracticeArousal: val })}
           />
         );
       case 3:
@@ -706,6 +726,8 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
             feedback={feedback}
             sessionNumber={draft.sessionNumber}
             history={sessionHistory}
+            microHabitCommitment={draft.microHabitCommitment}
+            onUpdateCommitment={(val) => updateDraft({ microHabitCommitment: val })}
           />
         );
       case 5:
@@ -845,6 +867,8 @@ interface StepPracticeProps {
   timerRunning: boolean;
   onToggleTimer: () => void;
   formatTime: (s: number) => string;
+  prePracticeArousal: number;
+  onUpdateArousal: (val: number) => void;
 }
 
 const StepPractice: React.FC<StepPracticeProps> = ({
@@ -853,6 +877,8 @@ const StepPractice: React.FC<StepPracticeProps> = ({
   timerRunning,
   onToggleTimer,
   formatTime,
+  prePracticeArousal,
+  onUpdateArousal,
 }) => {
   const totalSeconds = exercise.duration * 60;
   const pct = Math.min(100, (timerElapsed / totalSeconds) * 100);
@@ -865,6 +891,28 @@ const StepPractice: React.FC<StepPracticeProps> = ({
           Follow the instructions. There is no rush.
         </p>
       </div>
+
+      {timerElapsed === 0 && !timerRunning && (
+        <div className="bg-slate-800/40 border border-slate-700 rounded-xl p-4 sm:p-5">
+          <label className="block text-xs text-emerald-400 uppercase tracking-wider mb-3">Pre-Practice Baseline</label>
+          <p className="text-sm text-slate-300 mb-4">Rate your current nervous system arousal before beginning. This provides context for your post-practice feedback.</p>
+          <div className="flex items-center gap-4">
+            <span className="text-xs text-slate-500">Deeply Calm</span>
+            <input 
+              type="range" 
+              min="1" 
+              max="10" 
+              value={prePracticeArousal} 
+              onChange={(e) => onUpdateArousal(parseInt(e.target.value))} 
+              className="flex-1 accent-emerald-500" 
+            />
+            <span className="text-xs text-slate-500">Highly Activated</span>
+          </div>
+          <div className="text-center mt-2">
+            <span className="text-sm font-medium text-emerald-300">{prePracticeArousal} / 10</span>
+          </div>
+        </div>
+      )}
 
       <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 sm:p-5">
         <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">Instructions</p>
@@ -1015,9 +1063,17 @@ interface StepFeedbackProps {
   feedback: InteroceptionFeedback;
   sessionNumber: number;
   history: InteroceptionHistoryEntry[];
+  microHabitCommitment: string;
+  onUpdateCommitment: (val: string) => void;
 }
 
-const StepFeedback: React.FC<StepFeedbackProps> = ({ feedback, sessionNumber, history }) => {
+const StepFeedback: React.FC<StepFeedbackProps> = ({ 
+  feedback, 
+  sessionNumber, 
+  history,
+  microHabitCommitment,
+  onUpdateCommitment
+}) => {
   return (
     <div className="space-y-6">
       <div className="text-center">
@@ -1068,6 +1124,22 @@ const StepFeedback: React.FC<StepFeedbackProps> = ({ feedback, sessionNumber, hi
             <p className="text-sm text-slate-200 italic">{feedback.crossModalInsight}</p>
           </div>
         )}
+      </div>
+
+      <div className="bg-slate-900/60 border border-emerald-800/40 rounded-xl p-4 sm:p-5">
+        <label className="block text-xs text-emerald-400 uppercase tracking-wider mb-2">
+          Bridge to Daily Life <span className="text-rose-400">*</span>
+        </label>
+        <p className="text-sm text-slate-300 mb-3">
+          As you conclude, think of one typical daily trigger (e.g., checking email, a difficult conversation). Set an intention to briefly check in with your body the next time that trigger occurs.
+        </p>
+        <textarea
+          value={microHabitCommitment}
+          onChange={(e) => onUpdateCommitment(e.target.value)}
+          placeholder="e.g., Next time my phone rings, I will notice the sensation in my shoulders before answering."
+          rows={2}
+          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-none"
+        />
       </div>
 
       {sessionNumber >= 3 && history.length >= 2 && (
