@@ -3,12 +3,15 @@ import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, Vali
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
-import { X, ArrowRight, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
+import { X, ArrowRight, Play, Pause, Download, ChevronDown, AlertTriangle } from 'lucide-react';
+import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
+import PulseMatrixIcon from '../visualizations/SacredGeometryIcons/PulseMatrixIcon';
+import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon';
 import { SOMATIC_PRESETS, PRACTICE_TYPES, practices } from '../../constants.ts';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext.tsx';
 
-type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'INTEGRATION' | 'HANDOFF';
+type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'REFLECTION' | 'HANDOFF';
 
 interface SomaticGeneratorWizardProps {
   onClose: () => void;
@@ -32,16 +35,14 @@ const PACING_OPTIONS: { value: SomaticPacing; label: string; }[] = [
 const SafetyRating = ({ level }: { level?: SafetyLevel }) => {
   if (!level) return null;
   const config = {
-    strong: { color: 'green', label: 'Strong Evidence', icon: CheckCircle },
-    moderate: { color: 'yellow', label: 'Moderate Evidence', icon: Lightbulb },
-    low: { color: 'red', label: 'Emerging / Low Evidence', icon: AlertTriangle }
+    strong: { colorClass: 'text-emerald-400', label: 'Strong Evidence' },
+    moderate: { colorClass: 'text-yellow-400', label: 'Moderate Evidence' },
+    low: { colorClass: 'text-rose-400', label: 'Emerging / Low Evidence' }
   };
-  
-  const { color, label, icon: Icon } = config[level];
-  
+  const { colorClass, label } = config[level];
   return (
-    <div className={`flex items-center gap-1 text-${color}-400 text-xs mt-1`}>
-      <Icon size={14} />
+    <div className={`flex items-center gap-1 ${colorClass} text-xs mt-1`} role="img" aria-label={`Evidence level: ${label}`}>
+      <AetherBreathIcon size={14} className={colorClass} />
       <span>{label}</span>
     </div>
   );
@@ -422,7 +423,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     )}
                     {selectedPreset.safetyNotes && selectedPreset.safetyNotes.length > 0 && (
                         <div>
-                            <p className="font-semibold text-yellow-300 flex items-center gap-1"><Lightbulb size={14}/> Specific Safety Notes:</p>
+                            <p className="font-semibold text-yellow-300 flex items-center gap-1"><AetherBreathIcon size={14} className="text-yellow-300" /> Specific Safety Notes:</p>
                             <ul className="list-disc list-inside ml-4">
                                 {selectedPreset.safetyNotes.map((s, i) => <li key={i}>{s}</li>)}
                             </ul>
@@ -430,7 +431,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     )}
                     {selectedPreset.citations && selectedPreset.citations.length > 0 && (
                         <div>
-                            <p className="font-semibold text-emerald-300 flex items-center gap-1"><Lightbulb size={14}/> Citations:</p>
+                            <p className="font-semibold text-emerald-300 flex items-center gap-1"><AetherBreathIcon size={14} className="text-emerald-300" /> Citations:</p>
                             <ul className="list-disc list-inside ml-4 text-xs">
                                 {selectedPreset.citations.map((s, i) => <li key={i}>{s}</li>)}
                             </ul>
@@ -446,7 +447,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
 
             {suggestedType && suggestedType !== practiceType && (
                 <div className="bg-emerald-900/30 border border-emerald-700 rounded-md p-3 flex items-start gap-2 animate-fade-in">
-                    <Lightbulb size={16} className="text-emerald-400 mt-0.5" />
+                    <AetherBreathIcon size={16} className="text-emerald-400 mt-0.5" />
                     <div className="flex-1 text-sm text-emerald-200">
                         <p>Based on your intention, <strong>{suggestedType}</strong> might work well.</p>
                         <button 
@@ -474,7 +475,16 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Pacing</label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {PACING_OPTIONS.map(opt => <button key={opt.value} onClick={() => setPacing(opt.value)} className={`p-2 rounded-md text-sm font-medium transition ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'}`}>{opt.label}</button>)}
+                    {PACING_OPTIONS.map(opt => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setPacing(opt.value)}
+                        aria-pressed={pacing === opt.value}
+                        className={`p-2 rounded-md text-sm font-medium transition min-h-[44px] ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                 </div>
             </div>
             <div>
@@ -485,17 +495,17 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
         );
       case 'GENERATING':
           return (
-              <div className="text-center py-12">
-                  <Activity size={48} className="mx-auto text-accent animate-pulse" />
-                  <h3 className="text-lg font-semibold font-mono mt-4 text-accent">Generating Your Practice...</h3>
+              <div className="text-center py-12" role="status" aria-live="polite" aria-label="Generating your somatic practice">
+                  <PulseMatrixIcon size={48} className="mx-auto text-emerald-400 animate-pulse" />
+                  <h3 className="text-lg font-semibold font-mono mt-4 text-emerald-400">Generating Your Practice...</h3>
                   <p className="text-slate-400 text-sm mt-2">Crafting precise, spatially-aware instructions.</p>
               </div>
           );
-      case 'INTEGRATION':
+      case 'REFLECTION':
         return (
           <div className="space-y-4 sm:space-y-6">
             <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
-              <h3 className="font-serif text-lg text-emerald-200 mb-2">Integration</h3>
+              <h3 className="font-serif text-lg text-emerald-200 mb-2">Reflection</h3>
               <p className="text-sm text-slate-300">
                 Take a moment to notice what has shifted. Integration is how the practice lands in your body and life.
               </p>
@@ -575,7 +585,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 </div>
 
                 {validationResult && !validationResult.isValid && (
-                    <div className="bg-red-900/30 border border-red-700 rounded-lg p-4 space-y-2 animate-fade-in">
+                    <div
+                      className="bg-red-900/30 border border-red-700 rounded-lg p-4 space-y-2 animate-fade-in"
+                      role="alert"
+                      aria-label="Content warnings detected in generated practice"
+                    >
                         <p className="font-bold text-red-300 flex items-center gap-2"><AlertTriangle size={20}/> Content Warnings Detected!</p>
                         <p className="text-sm text-red-200">Aura found some potentially unscientific or overpromising language. Please review the suggestions before proceeding or regenerating.</p>
                         <ul className="list-disc list-inside ml-4 space-y-1 text-red-100">
@@ -596,7 +610,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
 
                 {practice.safetyNotes && practice.safetyNotes.length > 0 && (
                     <div className="bg-yellow-900/30 border border-yellow-700 rounded-lg p-3 text-sm text-yellow-200 space-y-1">
-                        <p className="font-bold flex items-center gap-2"><Lightbulb size={16}/> General Safety Notes:</p>
+                        <p className="font-bold flex items-center gap-2"><AetherBreathIcon size={16} className="text-yellow-300" /> General Safety Notes:</p>
                         <ul className="list-disc list-inside ml-4">
                             {practice.safetyNotes.map((note, i) => <li key={i}>{note}</li>)}
                         </ul>
@@ -620,10 +634,10 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
         <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full h-[100dvh] sm:h-auto max-w-2xl flex flex-col sm:max-h-[90vh]">
             <header className="sticky top-0 p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800 z-10">
                 <div>
-                  <h2 className="text-lg sm:text-2xl font-bold font-serif tracking-tight text-emerald-400 flex items-center gap-2"><Activity size={20} className="sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
+                  <h2 className="text-lg sm:text-2xl font-bold font-serif tracking-tight text-emerald-400 flex items-center gap-2"><SomaticPillarIcon size={20} className="text-emerald-400 sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
                   {step !== 'GENERATING' && (
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'INTEGRATION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
+                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'REFLECTION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
                     </p>
                   )}
                 </div>
@@ -645,13 +659,13 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2">Generate Practice <ArrowRight size={16}/></button>}
                 {step === 'REVIEW' && (
                   <button
-                    onClick={() => setStep('INTEGRATION')}
+                    onClick={() => setStep('REFLECTION')}
                     className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
                   >
                     Continue to Reflection <ArrowRight size={16} />
                   </button>
                 )}
-                {step === 'INTEGRATION' && (
+                {step === 'REFLECTION' && (
                   <button
                     onClick={() => setStep('HANDOFF')}
                     className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
