@@ -143,6 +143,12 @@ export default function BodyToolsTab({
             description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
             onStart={() => setActiveWizard('interoception')}
           />
+          <BodyToolCard
+            icon={React.createElement(getIconComponent('CircadianWave') || getIconComponent('PulseMatrix') || 'div', { size: 28, className: 'text-teal-400' })}
+            title="Chronobiology Protocol"
+            description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
+            onStart={() => setActiveWizard('chronobiology')}
+          />
         </div>
 
         {/* Saved Reports Section */}
