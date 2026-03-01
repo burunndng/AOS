@@ -475,7 +475,16 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Pacing</label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {PACING_OPTIONS.map(opt => <button key={opt.value} onClick={() => setPacing(opt.value)} className={`p-2 rounded-md text-sm font-medium transition ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'}`}>{opt.label}</button>)}
+                    {PACING_OPTIONS.map(opt => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setPacing(opt.value)}
+                        aria-pressed={pacing === opt.value}
+                        className={`p-2 rounded-md text-sm font-medium transition min-h-[44px] ${pacing === opt.value ? 'bg-accent text-slate-900' : 'bg-neutral-700 text-slate-300 hover:bg-neutral-600'}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                 </div>
             </div>
             <div>
@@ -486,9 +495,9 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
         );
       case 'GENERATING':
           return (
-              <div className="text-center py-12">
+              <div className="text-center py-12" role="status" aria-live="polite" aria-label="Generating your somatic practice">
                   <PulseMatrixIcon size={48} className="mx-auto text-emerald-400 animate-pulse" />
-                  <h3 className="text-lg font-semibold font-mono mt-4 text-accent">Generating Your Practice...</h3>
+                  <h3 className="text-lg font-semibold font-mono mt-4 text-emerald-400">Generating Your Practice...</h3>
                   <p className="text-slate-400 text-sm mt-2">Crafting precise, spatially-aware instructions.</p>
               </div>
           );
@@ -576,7 +585,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 </div>
 
                 {validationResult && !validationResult.isValid && (
-                    <div className="bg-red-900/30 border border-red-700 rounded-lg p-4 space-y-2 animate-fade-in">
+                    <div
+                      className="bg-red-900/30 border border-red-700 rounded-lg p-4 space-y-2 animate-fade-in"
+                      role="alert"
+                      aria-label="Content warnings detected in generated practice"
+                    >
                         <p className="font-bold text-red-300 flex items-center gap-2"><AlertTriangle size={20}/> Content Warnings Detected!</p>
                         <p className="text-sm text-red-200">Aura found some potentially unscientific or overpromising language. Please review the suggestions before proceeding or regenerating.</p>
                         <ul className="list-disc list-inside ml-4 space-y-1 text-red-100">
