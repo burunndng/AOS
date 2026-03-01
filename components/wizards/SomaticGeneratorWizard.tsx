@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
+import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight, SomaticDraft } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
@@ -163,12 +163,12 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   const [practice, setPractice] = useState<SomaticPracticeSession | null>(null);
   const [audioBase64, setAudioBase64] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null); // NEW for validation
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
   // Draft persistence
   const DRAFT_KEY = 'aura-somatic-generator-draft';
-  type SomaticDraft = { intention: string; practiceType: SomaticPracticeType; duration: number; focusArea: string; pacing: SomaticPacing; };
   const DRAFT_INITIAL: SomaticDraft = { intention: '', practiceType: 'Gentle Movement', duration: 10, focusArea: 'Whole Body', pacing: 'slow' };
   const [draft, updateDraft, , clearDraft] = useWizardDraft<SomaticDraft>(DRAFT_KEY, DRAFT_INITIAL);
 
@@ -278,6 +278,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     if (!practice) return;
     setIsLoading(true);
     setError('');
+    setAudioError(null);
     try {
       const fullScriptText = practice.script.map(s => s.instruction).join('\n\n');
 
@@ -289,7 +290,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
       const base64 = arrayBufferToBase64(audioBuffer);
       setAudioBase64(base64);
     } catch(e) {
-      setError(e instanceof Error ? e.message : "Failed to generate audio. Please try again.");
+      const errorMsg = e instanceof Error ? e.message : "Failed to generate audio.";
+      setAudioError(errorMsg);
       console.error('[SomaticGenerator] Audio generation error:', e);
     } finally {
       setIsLoading(false);
@@ -537,26 +539,56 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
           </div>
         );
       case 'HANDOFF':
+        const getRecommendedPractices = () => {
+          const recommendations = [];
+
+          // Base recommendations for all users
+          recommendations.push(
+            { name: 'Meditation', desc: 'Settle the stillness you cultivated into mindful awareness', module: 'Body', id: 'meditation' }
+          );
+
+          // Conditional on pacing
+          if (pacing === 'slow') {
+            recommendations.push(
+              { name: 'Bioenergetics', desc: 'Release stored tension through gentle expressive movement', module: 'Body', id: 'bioenergetics' }
+            );
+          } else if (pacing === 'dynamic') {
+            recommendations.push(
+              { name: 'IFS Session', desc: 'Bring somatic awareness into parts-based inner work', module: 'Shadow', id: 'ifs' }
+            );
+          } else {
+            // Moderate or fluid pacing
+            recommendations.push(
+              { name: 'Interoception', desc: 'Deepen body-signal awareness with structured check-ins', module: 'Body', id: 'interoception' }
+            );
+          }
+
+          return recommendations;
+        };
+
+        const recommendations = getRecommendedPractices();
+
         return (
           <div className="space-y-4 sm:space-y-6">
             <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
               <h3 className="font-serif text-lg text-emerald-200 mb-2">Next Steps</h3>
               <p className="text-sm text-slate-300">
-                Somatic practice works best when integrated with complementary practices. Consider these to deepen what you've explored today.
+                Based on your <strong>{pacing}</strong> pacing, here are complementary practices to deepen what you've explored today.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { name: 'Meditation', desc: 'Settle the stillness you cultivated into mindful awareness', module: 'Body' },
-                { name: 'Bioenergetics', desc: 'Release stored tension through expressive movement', module: 'Body' },
-                { name: 'Interoception', desc: 'Deepen body-signal awareness with structured check-ins', module: 'Body' },
-                { name: 'IFS Session', desc: 'Bring somatic awareness into parts-based inner work', module: 'Shadow' },
-              ].map(p => (
-                <div key={p.name} className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-3">
+              {recommendations.map(p => (
+                <div key={p.id} className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-3">
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-sm font-medium text-slate-200">{p.name}</p>
                       <p className="text-xs text-slate-400 mt-1">{p.desc}</p>
+                      <p className="text-xs text-emerald-300 mt-2">
+                        {pacing === 'slow' && p.id === 'bioenergetics' && '→ Complements slow, grounded work'}
+                        {pacing === 'dynamic' && p.id === 'ifs' && '→ Pairs well with energizing movement'}
+                        {(pacing === 'moderate' || pacing === 'fluid') && p.id === 'interoception' && '→ Natural next step for flowing practices'}
+                        {p.id === 'meditation' && '→ Grounds any somatic work'}
+                      </p>
                     </div>
                     <span className="text-xs text-emerald-400 bg-emerald-900/40 px-2 py-0.5 rounded ml-2 whitespace-nowrap">{p.module}</span>
                   </div>
@@ -617,12 +649,31 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     </div>
                 )}
                 
-                <div className="flex gap-2">
-                    <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
-                    {audioBase64 && <>
-                        <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
-                        <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
-                    </>}
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                      <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
+                      {audioBase64 && <>
+                          <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
+                          <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
+                      </>}
+                  </div>
+
+                  {audioError && (
+                    <div className="p-3 bg-amber-900/20 border border-amber-800/50 rounded-lg">
+                      <p className="text-amber-300 text-sm mb-2">
+                        Audio guidance unavailable
+                      </p>
+                      <button
+                        onClick={() => {
+                          setAudioError(null);
+                          setStep('REFLECTION');
+                        }}
+                        className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-sm font-medium transition"
+                      >
+                        Continue Without Audio
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
           );
