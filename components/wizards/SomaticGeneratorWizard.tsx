@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
+import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight, SomaticDraft } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
@@ -168,7 +168,6 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
 
   // Draft persistence
   const DRAFT_KEY = 'aura-somatic-generator-draft';
-  type SomaticDraft = { intention: string; practiceType: SomaticPracticeType; duration: number; focusArea: string; pacing: SomaticPacing; };
   const DRAFT_INITIAL: SomaticDraft = { intention: '', practiceType: 'Gentle Movement', duration: 10, focusArea: 'Whole Body', pacing: 'slow' };
   const [draft, updateDraft, , clearDraft] = useWizardDraft<SomaticDraft>(DRAFT_KEY, DRAFT_INITIAL);
 
