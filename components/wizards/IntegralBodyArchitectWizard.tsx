@@ -321,6 +321,8 @@ Generated Plan Summary:
       if (practices.shadow) availablePractices.push(...practices.shadow.map(p => ({ id: p.id, name: p.name })));
       if (practices.spirit) availablePractices.push(...practices.spirit.map(p => ({ id: p.id, name: p.name })));
 
+      console.log('[IBA] Available practices:', availablePractices.length, availablePractices.slice(0, 3));
+
       // Fetch actual user session history for context
       let totalSessions = 1; // default: this session
       let sessionsInLastWeek = 1; // default: this session
