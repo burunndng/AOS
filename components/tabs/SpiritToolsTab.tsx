@@ -475,25 +475,25 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('AscensionFlame') || getIconComponent('AetherBreath') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSClock'), { size: 28, className: 'text-amber-400' })}
               title="States Training"
               description="Access and stabilize altered states of consciousness through structured practice sequences."
               onStart={() => setActiveWizard('states-training')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('InquiryVortex') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSBrain'), { size: 28, className: 'text-amber-400' })}
               title="Contemplative Inquiry"
               description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
               onStart={() => setActiveWizard('contemplative-inquiry')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('AstralCompass') || getIconComponent('RosaCrucis') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSConfirm'), { size: 28, className: 'text-amber-400' })}
               title="Ultimate Concern"
               description="Clarify what you're ultimately committed to and willing to sacrifice for."
               onStart={() => setActiveWizard('ultimate-concern')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('TransformativeArc') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSArrow'), { size: 28, className: 'text-amber-400' })}
               title="4-Quadrant Catalyst"
               description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
               onStart={() => setActiveWizard('4-quadrant-catalyst')}
