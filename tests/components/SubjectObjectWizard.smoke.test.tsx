@@ -42,6 +42,11 @@ vi.mock('@/services/crossModalAnalyzer', () => ({
   detectCrossModalPatternsWithAI: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared props factory
 // ---------------------------------------------------------------------------
@@ -89,10 +94,10 @@ describe('SubjectObjectWizard', () => {
     expect(screen.getByText(/being "subject to" something/i)).toBeInTheDocument();
   });
 
-  it('displays the step counter as "Step 1 of 10" on mount', () => {
+  it('displays the step counter as "Step 1 of 11" on mount', () => {
     const props = buildProps();
     render(<SubjectObjectWizard {...props} />);
-    expect(screen.getByText('Step 1 of 10')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument();
   });
 
   it('calls onClose (via Save Draft & Close) when that footer button is clicked', () => {
@@ -116,11 +121,11 @@ describe('SubjectObjectWizard', () => {
     expect(nextButton).not.toBeDisabled();
   });
 
-  it('renders a "Skip intro" link on the WELCOME step', () => {
+  it('renders a "Save Draft & Close" button on the WELCOME step', () => {
     const props = buildProps();
     render(<SubjectObjectWizard {...props} />);
 
-    expect(screen.getByRole('button', { name: /skip intro/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save draft & close/i })).toBeInTheDocument();
   });
 
   it('does NOT render the Back button on the WELCOME step', () => {

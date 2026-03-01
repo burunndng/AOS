@@ -28,6 +28,11 @@ vi.mock('@/services/planExportUtils', () => ({
   downloadAsFile: vi.fn(),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared fixtures
 // ---------------------------------------------------------------------------
@@ -67,9 +72,9 @@ describe('IntegralBodyArchitectWizard', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the welcome text on the initial blueprint step', () => {
+  it('shows the intake check-in text on the initial step', () => {
     render(<IntegralBodyArchitectWizard {...defaultProps} />);
 
-    expect(screen.getByText(/Welcome to The Integral Body Architect/i)).toBeInTheDocument();
+    expect(screen.getByText(/Before we build your week/i)).toBeInTheDocument();
   });
 });
