@@ -3102,6 +3102,72 @@ export interface FourQuadrantCatalystDraft {
   finalReflection: string;
 }
 
+// ============================================================================
+// RELATIONAL BLUEPRINT WIZARD TYPES
+// ============================================================================
+
+export interface RelationalEntry {
+  pseudonym: string;
+  relationshipType: string;
+  status: 'active' | 'past' | 'estranged';
+  significance: string;
+  duration: string;
+  selfRole: string;
+  otherRole: string;
+  breakdownMoment: string;
+  isCurrent: boolean;
+  isHistorical: boolean;
+}
+
+export interface RelationalBlueprintDraft {
+  entryContext: string;
+  relationships: RelationalEntry[];
+  confirmedPattern: string;
+  patternConfirmationMethod: 'accepted' | 'edited' | 'replaced' | 'regenerated-then-accepted' | 'regenerated-then-edited' | 'regenerated-then-replaced';
+  synthesisAngleUsed: 'roles' | 'breakdown-moments' | 'user-authored';
+  somaticCues: string[];
+  somaticFreeText?: string;
+  interruptTrigger: string;
+  originUsefulness: string;
+  originSource: string;
+  originProtection: string;
+  relationalMoveType: 'disclosure' | 'request' | 'repair' | 'agreement' | '';
+  relationalRecipient: string;
+  relationalMessage: string;
+  artifactSavedAt: string;
+  deadline: string;
+  messageSentStatus: 'unsent' | 'sent' | 'decided-not-to';
+  sentResponse?: string;
+  notSentReason?: string;
+  patternMechanismSummary: string;
+  relationalStrengthIdentified: string;
+  finalReflection?: string;
+  lastResurfacedDate?: string;
+}
+
+export interface RelationalBlueprintArtifact {
+  completionDate: string;
+  confirmedPattern: string;
+  synthesisMethod: 'roles' | 'breakdown-moments' | 'user-authored';
+  relationships: RelationalEntry[];
+  somaticSignature: string[];
+  interruptTrigger: string;
+  originNotes: { usefulness: string; source: string; protection: string };
+  relationalMove: {
+    type: 'disclosure' | 'request' | 'repair' | 'agreement';
+    recipient: string;
+    message: string;
+    savedAt: string;
+    deadline: string;
+    sentStatus: 'unsent' | 'sent' | 'decided-not-to';
+    sentResponse?: string;
+    notSentReason?: string;
+  };
+  patternMechanismSummary: string;
+  relationalStrengthIdentified: string;
+  finalReflection?: string;
+}
+
 /**
  * Library Video - Resource for the Library tab
  */

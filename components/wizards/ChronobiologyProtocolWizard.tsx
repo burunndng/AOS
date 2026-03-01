@@ -353,8 +353,8 @@ const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = 
       return;
     }
 
-    // Phase 'logging' when realtime and < 3 days: stay on step 1
-    if (draft.phase === 'logging' && draft.loggingMode === 'realtime' && draft.dailyLogs.length < 3) {
+    // Phase 'logging' when realtime and >= 3 days: proceed to analysis
+    if (draft.phase === 'logging' && draft.loggingMode === 'realtime' && draft.dailyLogs.length >= 3) {
       // User clicked "Continue Wizard →" button on daily card
       // Move to analysis phase
       updateDraft({ phase: 'analysis', step: 2 });
@@ -842,8 +842,8 @@ Return ONLY valid JSON (no markdown):
                   <input
                     type="text"
                     placeholder="Adjusted time range (e.g., 7-9am)"
-                    value={w.userAdjustedRange || ''}
-                    onChange={(e) => {
+                    defaultValue={w.userAdjustedRange || ''}
+                    onBlur={(e) => {
                       const updated = [...draft.biologicalWindows];
                       updated[idx].userAdjustedRange = e.target.value;
                       updateDraft({ biologicalWindows: updated });
