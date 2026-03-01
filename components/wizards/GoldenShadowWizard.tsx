@@ -28,7 +28,8 @@ import {
   GOLDEN_SHADOW_EXTRACTION_PROMPT,
   GOLDEN_SHADOW_ANALYSIS_PROMPT,
 } from '../../services/ai/wizardPrompts';
-import { detectCrisisLevel, CRISIS_RESOURCES } from '../../utils/crisisDetection';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { IntegratedInsight } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -67,6 +68,9 @@ interface GoldenShadowSession {
   probingAnswers: string; // user's freeform response to AI probing questions
 
   // Step 3 – Ownership Search
+  ownershipDismissed: string;    // "A time I showed [quality] but dismissed it was..."
+  ownershipStory: string;        // "The story I told myself was..."
+  ownershipImplication: string;  // "If I accepted that as genuine, it would mean..."
   ownershipEvidence: string; // concrete moments where user embodied the quality
 
   // Step 4 – Resistance Challenge (AI)
@@ -93,6 +97,9 @@ const makeInitialSession = (): GoldenShadowSession => ({
   extractedQualities: [],
   selectedQualities: [],
   probingAnswers: '',
+  ownershipDismissed: '',
+  ownershipStory: '',
+  ownershipImplication: '',
   ownershipEvidence: '',
   resistanceAnalysis: null,
   resistanceReflection: '',
@@ -172,49 +179,6 @@ const TextInput = memo(function TextInput({
     </div>
   );
 });
-
-// ---------------------------------------------------------------------------
-// Crisis banner
-// ---------------------------------------------------------------------------
-
-function CrisisBanner({ level }: { level: 'concern' | 'high' }) {
-  return (
-    <div
-      className={`rounded-lg border p-3 sm:p-4 mb-4 ${
-        level === 'high'
-          ? 'bg-rose-950/60 border-rose-600 text-rose-200'
-          : 'bg-amber-950/60 border-amber-600 text-amber-200'
-      }`}
-    >
-      <p className="font-semibold text-xs sm:text-sm mb-1">
-        {level === 'high' ? 'We noticed something important' : 'A gentle check-in'}
-      </p>
-      <p className="text-xs sm:text-sm leading-relaxed">
-        {level === 'high'
-          ? 'It sounds like you might be going through something very painful right now. Please reach out for support.'
-          : 'Some of what you wrote suggests you may be struggling. You are not alone.'}
-      </p>
-      <div className="mt-2 space-y-1 text-xs">
-        <p>
-          <span className="font-semibold">988 Suicide &amp; Crisis Lifeline:</span> Call or text{' '}
-          <strong>988</strong>
-        </p>
-        <p>
-          <span className="font-semibold">Crisis Text Line:</span> Text{' '}
-          <strong>HELLO to 741741</strong>
-        </p>
-        <a
-          href={CRISIS_RESOURCES.international.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:opacity-80"
-        >
-          International resources
-        </a>
-      </div>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Follow-up banner (prior experiment check-in)
@@ -362,6 +326,7 @@ export default function GoldenShadowWizard({ onClose }: GoldenShadowWizardProps)
     draft.resistanceAnalysis
   );
   const [experiment, setExperiment] = useState<BehavioralExperiment | null>(draft.experiment);
+  const [completionInsight, setCompletionInsight] = useState<IntegratedInsight | null>(null);
 
   // Follow-up from prior session
   const [priorExperiment, setPriorExperiment] = useState<BehavioralExperiment | null>(null);
@@ -424,6 +389,19 @@ export default function GoldenShadowWizard({ onClose }: GoldenShadowWizardProps)
     [updateDraft, checkCrisis]
   );
 
+  const setOwnershipDismissed = useCallback(
+    (v: string) => { checkCrisis(v); updateDraft({ ownershipDismissed: v }); },
+    [updateDraft, checkCrisis]
+  );
+  const setOwnershipStory = useCallback(
+    (v: string) => { checkCrisis(v); updateDraft({ ownershipStory: v }); },
+    [updateDraft, checkCrisis]
+  );
+  const setOwnershipImplication = useCallback(
+    (v: string) => { checkCrisis(v); updateDraft({ ownershipImplication: v }); },
+    [updateDraft, checkCrisis]
+  );
+
   const setResistanceReflection = useCallback(
     (v: string) => {
       checkCrisis(v);
@@ -463,10 +441,17 @@ export default function GoldenShadowWizard({ onClose }: GoldenShadowWizardProps)
 Figure being admired: ${draft.admiredFigure}
 What the user admires about them: ${draft.admiredDescription}
 
-Return JSON matching this schema:
 {
-  "probingQuestions": ["string", "string"], // 2-4 items
-  "suggestedQualities": ["string", "string", "string"] // 3-6 specific qualities
+  "probingQuestions": [
+    "When you witness this quality in them, what do you feel in your body — envy, longing, inspiration?",
+    "Can you recall a specific moment where they expressed this quality that stayed with you?"
+  ],
+  "suggestedQualities": [
+    "Decisive under pressure",
+    "Unapologetically visible",
+    "Intellectually generous",
+    "Radiates authority without seeking approval"
+  ]
 }`;
 
       const result = await callGrokThenAIJson<QualityExtraction>(
@@ -516,11 +501,13 @@ Qualities the user is working to own: ${draft.selectedQualities.join(', ')}
 Their ownership evidence (times they embodied these qualities): ${draft.ownershipEvidence}
 Probing answer context: ${draft.probingAnswers}
 
-Return JSON matching this schema:
 {
-  "defensePattern": "string (100-400 chars describing their main defense)",
-  "minimizationExamples": ["string"], // 1-3 concrete examples of minimization
-  "attributionPattern": "string (50-200 chars)"
+  "defensePattern": "A consistent pattern of attributing successes to external circumstances — luck, timing, or others' help — rather than to personal capability. When something goes well, the internal story immediately deflects credit.",
+  "minimizationExamples": [
+    "That wasn't really me — the timing was just right.",
+    "Anyone in my position would have done the same thing."
+  ],
+  "attributionPattern": "Crediting external factors for successes while internalising failures as personal deficits."
 }`;
 
       const result = await callGrokThenAIJson<GoldenShadowAnalysis>(
@@ -565,13 +552,18 @@ User's reflections on resistance: ${draft.resistanceReflection}
 
 Design ONE small, concrete behavioural experiment they can run this week.
 
-Return JSON matching this schema:
 {
-  "situation": "string (50-200 chars, specific context for the experiment)",
-  "proposedAction": "string (100-300 chars, the exact behaviour to try)",
-  "rationale": "string (100-300 chars, why this action targets their defense)",
-  "successIndicators": ["string", "string"] // 2-4 observable indicators
-}`;
+  "situation": "The next team meeting or social gathering where you have something meaningful to contribute",
+  "proposedAction": "Share your perspective clearly and completely without immediately qualifying it with 'but I could be wrong' or 'someone else probably said this better.' Speak it, then stop.",
+  "rationale": "Your defence pattern minimises contributions before others can evaluate them. This experiment interrupts that habit at the moment of expression.",
+  "successIndicators": [
+    "You completed a thought without a self-deprecating qualifier",
+    "You noticed the urge to minimise and chose differently",
+    "Someone responded to your actual idea rather than your apology for it"
+  ]
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
       const result = await callGrokThenAIJson<BehavioralExperiment>(
         'GoldenShadowWizard.generateExperiment',
@@ -614,6 +606,9 @@ Golden Shadow Work session.
 Admired figure: ${draft.admiredFigure}.
 Admired qualities: ${draft.selectedQualities.join(', ')}.
 What they admire: ${draft.admiredDescription}.
+Dismissed ownership moment: ${draft.ownershipDismissed}.
+Dismissal story: ${draft.ownershipStory}.
+Implication of acceptance: ${draft.ownershipImplication}.
 Ownership evidence: ${draft.ownershipEvidence}.
 Resistance pattern: ${resistanceAnalysis?.defensePattern ?? 'Not analysed'}.
 Experiment designed: ${experiment?.proposedAction ?? 'Not generated'}.
@@ -627,26 +622,32 @@ ${sessionSummary}
 
 Generate a structured insight for the Intelligence Hub.
 
-Return JSON matching this schema:
 {
-  "detectedPattern": "string (50-500 chars, the psychological pattern uncovered)",
+  "detectedPattern": "Consistent positive projection: qualities of decisive leadership and intellectual generosity are experienced as belonging to others rather than as owned capabilities. Ownership evidence exists but is systematically minimised.",
   "suggestedShadowWork": [
     {
       "practiceId": "shadow-journaling",
       "practiceName": "Shadow Journaling",
-      "rationale": "string",
-      "microHabit": "string (optional, <60 second daily habit)"
+      "rationale": "Continue mapping the golden qualities you find difficult to own — journaling externalises the internal critic's voice."
+    },
+    {
+      "practiceId": "three-two-one",
+      "practiceName": "3-2-1 Shadow Practice",
+      "rationale": "Use 3-2-1 to face, talk to, and become the admired quality directly."
     }
   ],
   "suggestedNextSteps": [
     {
-      "practiceId": "three-two-one",
-      "practiceName": "3-2-1 Shadow Practice",
-      "rationale": "string",
-      "microHabit": "string (optional)"
+      "practiceId": "ifs",
+      "practiceName": "IFS Parts Work",
+      "rationale": "The part that minimises successes has its own protective function — IFS helps you meet it with curiosity rather than fighting it."
     }
   ]
-}`;
+}
+
+Note: Include 1-3 items in suggestedShadowWork and suggestedNextSteps. Use practice IDs exactly as shown (shadow-journaling, three-two-one, ifs, golden-shadow, etc.).
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
       const raw = await callGrokThenAIJson(
         'GoldenShadowWizard.generateInsight',
@@ -732,7 +733,10 @@ Return JSON matching this schema:
       case 2:
         return draft.selectedQualities.length > 0;
       case 3:
-        return draft.ownershipEvidence.trim().length > 10;
+        return (
+          draft.ownershipEvidence.trim().length > 10 ||
+          draft.ownershipDismissed.trim().length > 5
+        );
       case 4:
         return resistanceAnalysis !== null && draft.resistanceReflection.trim().length > 5;
       case 5:
@@ -773,6 +777,7 @@ Return JSON matching this schema:
       setStep(6);
       const insight = await generateInsightFromSession();
       if (insight) {
+        setCompletionInsight(insight);
         setIntegratedInsights((prev) => [...prev, insight]);
         updateDraft({ linkedInsightId: insight.id, completedAt: new Date().toISOString() });
         saveToHistory({ ...draft, linkedInsightId: insight.id, completedAt: new Date().toISOString() });
@@ -842,7 +847,7 @@ Return JSON matching this schema:
         hint="Be concrete. 'They're amazing' is a starting point — 'they speak their truth without apologising for taking up space' is gold."
       />
 
-      {crisisLevel !== 'none' && <CrisisBanner level={crisisLevel} />}
+      <SafetyBanner crisisLevel={crisisLevel} />
     </div>
   );
 
@@ -880,7 +885,7 @@ Return JSON matching this schema:
 
           <div className="space-y-2">
             <p className="text-xs sm:text-sm font-medium text-slate-300">
-              Select the qualities that resonate (you can select all):
+              Deselect any that don't resonate — add your own below if needed:
             </p>
             <QualityPills
               qualities={extraction.suggestedQualities}
@@ -915,7 +920,7 @@ Return JSON matching this schema:
         </h3>
         <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
           The qualities you see in others already live in you — or you would not recognise them.
-          Your task now is to find evidence: specific moments when you embodied{' '}
+          Work through the prompts below for{' '}
           <span className="text-purple-300 font-medium">
             {draft.selectedQualities.slice(0, 2).join(', ')}
             {draft.selectedQualities.length > 2 && ` and ${draft.selectedQualities.length - 2} more`}
@@ -928,26 +933,52 @@ Return JSON matching this schema:
         <p className="text-xs sm:text-sm font-medium text-purple-300 mb-2">Your selected qualities:</p>
         <div className="flex flex-wrap gap-1.5">
           {draft.selectedQualities.map((q) => (
-            <span
-              key={q}
-              className="px-2 py-1 bg-purple-900/50 border border-purple-700 text-purple-200 rounded-full text-xs"
-            >
+            <span key={q} className="px-2 py-1 bg-purple-900/50 border border-purple-700 text-purple-200 rounded-full text-xs">
               {q}
             </span>
           ))}
         </div>
       </div>
 
+      <div className="space-y-4">
+        <p className="text-xs font-semibold text-purple-400 uppercase tracking-wide">
+          Scaffold — answer what you can
+        </p>
+        <TextArea
+          value={draft.ownershipDismissed}
+          onChange={setOwnershipDismissed}
+          placeholder={`A time I showed ${draft.selectedQualities[0] ?? 'this quality'} but immediately dismissed it was...`}
+          rows={3}
+          label="A moment you showed it — then dismissed"
+          hint="Even a small or partial example counts."
+        />
+        <TextArea
+          value={draft.ownershipStory}
+          onChange={setOwnershipStory}
+          placeholder="The story I told myself to explain it away was..."
+          rows={3}
+          label="The story you used to explain it away"
+        />
+        <TextArea
+          value={draft.ownershipImplication}
+          onChange={setOwnershipImplication}
+          placeholder="If I accepted that moment as genuine, it would mean..."
+          rows={3}
+          label="What accepting it would mean"
+          hint="This is where the real resistance lives."
+        />
+      </div>
+
       <TextArea
         value={draft.ownershipEvidence}
         onChange={setOwnershipEvidence}
         placeholder="Describe 2-3 specific times you expressed these qualities — at work, in relationships, in how you handled something difficult. Even partial examples count..."
-        rows={6}
-        label="Where have you already shown these qualities?"
+        rows={5}
+        label="Additional ownership evidence (optional)"
         hint="The defense system will want to dismiss what you write. Notice that urge and write anyway."
       />
 
-      {crisisLevel !== 'none' && <CrisisBanner level={crisisLevel} />}
+      <SafetyBanner crisisLevel={crisisLevel} />
     </div>
   );
 
@@ -1019,7 +1050,7 @@ Return JSON matching this schema:
         </p>
       )}
 
-      {crisisLevel !== 'none' && <CrisisBanner level={crisisLevel} />}
+      <SafetyBanner crisisLevel={crisisLevel} />
     </div>
   );
 
@@ -1095,7 +1126,7 @@ Return JSON matching this schema:
         </p>
       )}
 
-      {crisisLevel !== 'none' && <CrisisBanner level={crisisLevel} />}
+      <SafetyBanner crisisLevel={crisisLevel} />
     </div>
   );
 
@@ -1106,8 +1137,8 @@ Return JSON matching this schema:
       {!isLoading && (
         <>
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 mx-auto rounded-full bg-purple-900/50 border border-purple-600 flex items-center justify-center text-2xl select-none">
-              &#10022;
+            <div className="w-14 h-14 mx-auto rounded-full bg-purple-900/50 border border-purple-600 flex items-center justify-center">
+              <VoidEclipseIcon size={28} color="currentColor" className="text-purple-400" />
             </div>
             <h3 className="text-base sm:text-xl font-serif text-purple-300">
               Session complete
@@ -1117,6 +1148,17 @@ Return JSON matching this schema:
               week to report on your experiment.
             </p>
           </div>
+
+          {completionInsight?.detectedPattern && (
+            <div className="bg-purple-950/40 border border-purple-700 rounded-lg p-3 sm:p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-purple-400 uppercase tracking-wide">
+                Pattern uncovered
+              </p>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {completionInsight.detectedPattern}
+              </p>
+            </div>
+          )}
 
           <div className="bg-slate-800/60 border border-slate-700 rounded-lg p-3 sm:p-4 space-y-3">
             <p className="text-xs font-semibold text-purple-400 uppercase tracking-wide">
@@ -1145,6 +1187,24 @@ Return JSON matching this schema:
               </p>
             </div>
           </div>
+
+          {completionInsight?.suggestedNextSteps && completionInsight.suggestedNextSteps.length > 0 && (
+            <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-3 sm:p-4 space-y-2">
+              <p className="text-xs font-semibold text-purple-400 uppercase tracking-wide">
+                Suggested next practices
+              </p>
+              <ul className="space-y-2">
+                {completionInsight.suggestedNextSteps.map((s, i) => (
+                  <li key={i} className="text-xs sm:text-sm text-slate-300">
+                    <span className="text-purple-300 font-medium">{s.practiceName}</span>
+                    {s.rationale && (
+                      <span className="text-slate-400"> — {s.rationale}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="bg-purple-950/30 border border-purple-800 rounded-lg p-3 sm:p-4">
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -1188,16 +1248,13 @@ Return JSON matching this schema:
     : isLastStep ? 'Done'
     : 'Next';
 
-  // canAdvance drives disabled state — WizardFrame handles button disabled via isLoading
-  const effectiveLoading = isLoading || (step < TOTAL_STEPS && !canAdvance() && false);
-  void effectiveLoading; // suppress lint; WizardFrame disables on isLoading
-
   return (
     <WizardFrame
       title={`Golden Shadow \u2014 ${STEP_LABELS[step - 1]}`}
       currentStep={step}
       totalSteps={TOTAL_STEPS}
       isLoading={isLoading}
+      nextButtonDisabled={!canAdvance()}
       showBackButton={step > 1 && step < TOTAL_STEPS}
       nextButtonText={nextButtonLabel}
       onClose={handleClose}

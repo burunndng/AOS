@@ -21,6 +21,8 @@ interface WizardFrameProps {
   leftFooterSlot?: ReactNode;
   /** When true, blurs content and shows a Pro upgrade overlay */
   premiumGated?: boolean;
+  /** When true, disables the Next button (in addition to isLoading) */
+  nextButtonDisabled?: boolean;
 }
 
 const colorMap = {
@@ -64,6 +66,7 @@ export function WizardFrame({
   headerSlot,
   leftFooterSlot,
   premiumGated = false,
+  nextButtonDisabled = false,
 }: WizardFrameProps) {
   const { user } = useAuth();
   const [upgrading, setUpgrading] = useState(false);
@@ -167,7 +170,7 @@ export function WizardFrame({
 
           <button
             onClick={onNext}
-            disabled={isLoading}
+            disabled={isLoading || nextButtonDisabled}
             aria-label={nextButtonText}
             className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/30 ${colorMap[accentColor]}`}
           >
