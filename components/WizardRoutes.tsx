@@ -51,7 +51,7 @@ const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.t
 const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper.tsx'));
 const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
 const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcavator.tsx'));
-const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx').then(m => ({ default: m.FourQuadrantCatalystWizard })));
+const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
