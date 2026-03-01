@@ -43,6 +43,39 @@ export const statesTrainingDraftSchema = z.object({
 // Contemplative Inquiry Wizard Schemas
 // ============================================================================
 
+export const contemplativeInquiryInsightSchema = z.object({
+  mindToolReport: z
+    .string()
+    .describe('A full paragraph summarising the contemplative inquiry session.'),
+  mindToolShortSummary: z
+    .string()
+    .describe('One sentence (max 120 chars) summary of the session.'),
+  detectedPattern: z
+    .string()
+    .describe('The core psychological or spiritual pattern surfaced.'),
+  essentialQuality: z
+    .string()
+    .describe('The essential quality or ground reached (love, spaciousness, clarity, etc.).'),
+  suggestedShadowWork: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+      microHabit: z.string().optional(),
+    }),
+  ),
+  suggestedNextSteps: z.array(
+    z.object({
+      practiceId: z.string(),
+      practiceName: z.string(),
+      rationale: z.string(),
+      microHabit: z.string().optional(),
+    }),
+  ),
+});
+
+export type ContemplativeInquiryInsight = z.infer<typeof contemplativeInquiryInsightSchema>;
+
 export const inquiryReflectionSchema = z.object({
   reflection: z.string().min(100).max(400),
   nextPrompt: z.string().min(50).max(200),
