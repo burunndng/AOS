@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
@@ -108,6 +109,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [session, setSession] = useState<IFSSession | null>(null);
+  const [, setSavedDraft, , clearSavedDraft] = useWizardDraft<IFSSession | null>('aura-ifs-session-draft', null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
   const [isSaving, setIsSaving] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
@@ -126,6 +128,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
+  // Sync session to localStorage draft whenever it changes
+  useEffect(() => {
+    if (session !== null) {
+      setSavedDraft(session);
+    }
+  }, [session, setSavedDraft]);
+
   // Early return AFTER all hooks (React Rules of Hooks compliance)
   if (!isOpen) return null;
 
@@ -142,6 +151,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       await handleCompleteWithRAG(finalSession);
     } finally {
       setIsSaving(false);
+      clearSavedDraft(); // Clear localStorage draft on successful save
       onClose(null); // Clear draft after saving
     }
   };
