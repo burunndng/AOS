@@ -43,6 +43,24 @@ export const statesTrainingDraftSchema = z.object({
 // Contemplative Inquiry Wizard Schemas
 // ============================================================================
 
+// ============================================================================
+// Big Mind Process Wizard Schemas
+// ============================================================================
+
+export const bigMindSummarySchema = z.object({
+  primaryVoices: z.array(z.string()).describe('2-3 most significant voices discussed'),
+  witnessPerspective: z.string().describe('1-2 sentence insight from the witness/observer perspective'),
+  integrationCommitments: z.array(z.string()).describe('2-3 concrete insights or commitments the user expressed'),
+  recommendedPractices: z.array(z.object({
+    practiceName: z.string().describe('Name of the practice'),
+    rationale: z.string().describe('Why this practice supports integration')
+  })).describe('Shadow work practices that could support integration')
+});
+
+// ============================================================================
+// Contemplative Inquiry Wizard Schemas
+// ============================================================================
+
 export const contemplativeInquiryInsightSchema = z.object({
   mindToolReport: z
     .string()
