@@ -1,3 +1,19 @@
+## 2026-03-01 — Spirit Tools Tab: Design Cleanup (AI-Slop Removal)
+
+### Changed
+- **`components/tabs/SpiritToolsTab.tsx`** — Full design intervention (-153 lines net):
+  - Heading: `font-mono` + gradient text → `font-serif text-amber-300` (brand font)
+  - Removed duplicate `<SectionDivider />` at top (copy-paste bug)
+  - Deleted all 6 stat-chip grids (`grid-cols-2 md:grid-cols-4` with emoji chips)
+  - Removed ambient blur blob decorations (2 absolute-positioned blurs)
+  - Removed inner gradient overlays from all 6 featured cards
+  - Downgraded `border-2` → `border` on all featured cards
+  - Fixed Contemplative Practices grid: `lg:grid-cols-3` → `lg:grid-cols-2` (4-item 2×2)
+  - Removed single-item Coming Soon stub
+  - Promoted mystery catbox.moe image to intentional *Mind in Integral Theory* figure with heading, description, `<figcaption>`, and `loading="lazy"`
+
+---
+
 ## 2026-03-01 — SomaticGenerator Refinement: Design, A11y, UX, Type Safety
 
 ### Added

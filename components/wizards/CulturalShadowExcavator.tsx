@@ -152,7 +152,7 @@ Output ONLY valid JSON (2 objects):
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson('CulturalShadowExcavator', buildPrompt(), culturalShadowSchema);
+      const result = await callGrokThenAIJson('CulturalShadowExcavator', buildPrompt(), undefined, culturalShadowSchema);
       setSession(s => ({
         ...s,
         shadowAnalysis: result,
@@ -198,7 +198,7 @@ Output ONLY valid JSON (2 objects):
   return (
     <WizardFrame
       title="Cultural Shadow Excavator"
-      steps={STEPS}
+      totalSteps={STEPS.length}
       currentStep={session.currentStep}
       onClose={onClose}
       onNext={() => {
