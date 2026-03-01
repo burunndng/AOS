@@ -2,6 +2,8 @@
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindInsightSummary, IntegratedInsight, ModuleKey } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, DEEPSEEK_MODEL } from './openRouterService';
+import { callGrokThenAIJson } from './ai/aiCore';
+import { bigMindSummarySchema } from './ai/wizardSchemas';
 
 // Provider types
 export type BigMindProvider = 'google' | 'openrouter';
@@ -350,112 +352,72 @@ export async function summarizeBigMindSession(
   session: BigMindSession,
   practiceStack: string[],
   completionHistory: Record<string, string[]>,
-  provider: BigMindProvider = 'google'
+  provider: BigMindProvider = 'google',
+  userReflection?: string
 ): Promise<BigMindInsightSummary> {
-  try {
-    // Extract voice names
-    const voiceNames = session.voices.map(v => v.name);
+  // Extract voice names
+  const voiceNames = session.voices.map(v => v.name);
 
-    // Build conversation context for summarization
-    const conversationText = session.messages
-      .map(msg => {
-        if (msg.role === 'user') {
-          return `${msg.voiceName || 'User'}: ${msg.text}`;
-        } else {
-          return `Guide: ${msg.text}`;
-        }
-      })
-      .join('\n\n');
+  // Build conversation context for summarization
+  const conversationText = session.messages
+    .map(msg => {
+      if (msg.role === 'user') {
+        return `${msg.voiceName || 'User'}: ${msg.text}`;
+      } else {
+        return `Guide: ${msg.text}`;
+      }
+    })
+    .join('\n\n');
 
-    const summarizationPrompt = `Analyze this Big Mind Process session and extract key insights.
+  // Include user's reflection if provided
+  const reflectionSection = userReflection
+    ? `\n\nUser's Reflection (what shifted for them):\n"${userReflection}"\n`
+    : '';
+
+  const summarizationPrompt = `Analyze this Big Mind Process session and extract key insights. Use the user's exact words when describing integrationCommitments — do not translate to clinical or spiritual vocabulary. DESCRIPTIVE labels only.
 
 Voices discussed: ${voiceNames.join(', ')}
 
 Full conversation:
-${conversationText}
+${conversationText}${reflectionSection}
 
-Please provide a JSON response with:
-1. "primaryVoices": array of 2-3 most significant voices discussed
-2. "witnessPerspective": 1-2 sentence insight from the witness/observer perspective
-3. "integrationCommitments": array of 2-3 concrete insights or commitments the user expressed
-4. "recommendedPractices": array of objects with {practiceName: string, rationale: string} for shadow work practices that could support integration
+Provide JSON with:
+1. "primaryVoices": array of 2-3 most significant voices discussed (example: ["The Protector", "The Vulnerable Self"])
+2. "witnessPerspective": 1-2 sentence insight from observer perspective (example: "From Big Mind, all these parts have valid needs")
+3. "integrationCommitments": array of 2-3 concrete insights the user expressed (example: ["I see how the Protector keeps me safe", "The Critic has been trying to help"])
+4. "recommendedPractices": array of {practiceName: "Shadow Journaling", rationale: "explore this further"}
 
-Return ONLY valid JSON.`;
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-    let responseText: string;
+  // Safe fallback object
+  const fallbackSummary = {
+    primaryVoices: session.voices.map(v => v.name),
+    witnessPerspective: 'Integration of inner voices in progress.',
+    integrationCommitments: ['Continue observing inner voices with compassion.'],
+    recommendedPractices: []
+  };
 
-    // Try Grok 4.1 via OpenRouter first
-    try {
-      const messages = buildMessagesWithSystem(
-        'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.',
-        [{ role: 'user' as const, content: summarizationPrompt }]
-      );
+  // Use callGrokThenAIJson for validated response
+  const parsed = await callGrokThenAIJson(
+    summarizationPrompt,
+    bigMindSummarySchema,
+    fallbackSummary
+  );
 
-      const grokResponse = await generateOpenRouterResponse(
-        messages,
-        undefined,
-        {
-          model: 'x-ai/grok-4.1-fast',
-          maxTokens: 1500,
-          temperature: 0.3
-        }
-      );
+  // Map practice names to IDs and check if they're in the stack
+  const recommendedWithIds = parsed.recommendedPractices.map((rec) => ({
+    practiceId: findPracticeIdByName(rec.practiceName),
+    practiceName: rec.practiceName,
+    rationale: rec.rationale,
+    alreadyInStack: practiceStack.includes(findPracticeIdByName(rec.practiceName))
+  }));
 
-      if (grokResponse.success) {
-        responseText = grokResponse.text;
-      } else {
-        throw new Error(grokResponse.error);
-      }
-    } catch (grokError) {
-      // Fallback to Qwen via OpenRouter if Grok fails
-      console.warn('Grok via OpenRouter failed for summarization, falling back to Qwen via OpenRouter:', grokError);
-      const messages = buildMessagesWithSystem(
-        'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights. Return ONLY valid JSON.',
-        [{ role: 'user' as const, content: summarizationPrompt }]
-      );
-
-      const response = await generateOpenRouterResponse(
-        messages,
-        undefined,
-        {
-          model: 'qwen/qwen3-30b-a3b-instruct-2507',
-          maxTokens: 1500,
-          temperature: 0.3
-        }
-      );
-
-      if (response.success) {
-        responseText = response.text;
-      } else {
-        throw new Error(response.error);
-      }
-    }
-
-    const parsed = JSON.parse(responseText);
-
-    // Map practice names to IDs and check if they're in the stack
-    const recommendedWithIds = parsed.recommendedPractices.map((rec: any) => ({
-      practiceId: findPracticeIdByName(rec.practiceName),
-      practiceName: rec.practiceName,
-      rationale: rec.rationale,
-      alreadyInStack: practiceStack.includes(findPracticeIdByName(rec.practiceName))
-    }));
-
-    return {
-      primaryVoices: parsed.primaryVoices,
-      witnessPerspective: parsed.witnessPerspective,
-      integrationCommitments: parsed.integrationCommitments,
-      recommendedPractices: recommendedWithIds
-    };
-  } catch (error) {
-    // Return safe defaults if summarization fails
-    return {
-      primaryVoices: session.voices.map(v => v.name),
-      witnessPerspective: 'Integration of inner voices in progress.',
-      integrationCommitments: ['Continue observing inner voices with compassion.'],
-      recommendedPractices: []
-    };
-  }
+  return {
+    primaryVoices: parsed.primaryVoices,
+    witnessPerspective: parsed.witnessPerspective,
+    integrationCommitments: parsed.integrationCommitments,
+    recommendedPractices: recommendedWithIds
+  };
 }
 
 /**
