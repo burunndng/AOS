@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, ArrowLeft, ArrowRight, Download, Edit2, Plus, Trash2, Check } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight } from '../../types.ts';
@@ -479,7 +480,7 @@ ${recommendations}
                   className="px-4 py-2 bg-[#1A2332] text-[#FAF8F5] rounded-lg hover:bg-[#1A2332]/90 transition-colors flex items-center gap-2 font-sans"
                   style={{ fontFamily: 'Source Sans 3, sans-serif' }}
                 >
-                  <Edit2 size={16} />
+                  {React.createElement(getIconComponent('Sushumna') || 'div', { size: 16 })}
                   {editMode ? 'Done Editing' : 'Edit Causes'}
                 </button>
               </div>
@@ -506,7 +507,7 @@ ${recommendations}
                             onClick={() => addCause(quadrant)}
                             className="p-1 hover:bg-[#1A2332]/10 rounded transition-colors"
                           >
-                            <Plus size={16} className="text-[#1A2332]" />
+                            {React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 16, className: 'text-[#1A2332]' })}
                           </button>
                         )}
                       </div>
@@ -546,13 +547,13 @@ ${recommendations}
                                         }}
                                         className="p-1 hover:bg-[#1A2332]/10 rounded"
                                       >
-                                        <Edit2 size={14} className="text-[#1A2332]/60" />
+                                        {React.createElement(getIconComponent('Sushumna') || 'div', { size: 14, className: 'text-[#1A2332]/60' })}
                                       </button>
                                       <button
                                         onClick={() => deleteCause(cause.id)}
                                         className="p-1 hover:bg-red-100 rounded"
                                       >
-                                        <Trash2 size={14} className="text-red-600" />
+                                        {React.createElement(getIconComponent('Nigredo') || 'div', { size: 14, className: 'text-red-600' })}
                                       </button>
                                     </div>
                                   )}
@@ -617,7 +618,7 @@ ${recommendations}
                       className="px-4 py-2 bg-[#1A2332] text-[#FAF8F5] rounded-lg hover:bg-[#1A2332]/90 transition-colors flex items-center gap-2 font-sans"
                       style={{ fontFamily: 'Source Sans 3, sans-serif' }}
                     >
-                      <Download size={16} />
+                      {React.createElement(getIconComponent('Tesseract') || 'div', { size: 16 })}
                       Export to Markdown
                     </button>
                   </div>
