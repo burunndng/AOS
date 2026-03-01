@@ -2821,6 +2821,8 @@ export interface ImmunityToChangeSession {
   assumptionTest?: string;
   expectedSurprise?: string;
   experimentDate?: string;
+  somaticAnchor?: string;
+  experimentResult?: string;
   linkedInsightId?: string;
 }
 
@@ -3046,6 +3048,52 @@ export interface BaseWizardSession {
   linkedInsightId?: string;
   aiSummary?: string;
   [key: string]: any; // Allow wizard-specific fields
+}
+
+export interface StructuralEdit {
+  type: 'calendar' | 'environment' | 'digital' | 'friction' | 'automation';
+  what: string;
+  when: string; // ISO date
+}
+
+export interface FourQuadrantCatalystSession extends BaseWizardSession {
+  wizardType: '4-Quadrant Catalyst';
+  insightStatement: string;
+  insightCost: string;
+  somaticCues: string[];
+  somaticIntensity: number;
+  microActionContext: string;
+  microActionCategory: string;
+  microActionSpecific: string;
+  implementationIntention: string;
+  relationalMoveType: 'witness' | 'request' | 'repair' | 'boundary';
+  relationalRecipient: string;
+  relationalMessage: string;
+  structuralEdits: StructuralEdit[];
+  resistanceBlocker: string;
+  resistanceCounter: string;
+  deadline: string; // ISO date
+  finalReflection: string;
+}
+
+export interface FourQuadrantCatalystDraft {
+  selectedInsight: IntegratedInsight | null;
+  insightStatement: string;
+  insightCost: string;
+  somaticCues: string[];
+  somaticIntensity: number;
+  microActionContext: string;
+  microActionCategory: string;
+  microActionSpecific: string;
+  implementationIntention: string;
+  relationalMoveType: 'witness' | 'request' | 'repair' | 'boundary' | '';
+  relationalRecipient: string;
+  relationalMessage: string;
+  structuralEdits: StructuralEdit[];
+  resistanceBlocker: string;
+  resistanceCounter: string;
+  deadline: string; // ISO date
+  finalReflection: string;
 }
 
 /**

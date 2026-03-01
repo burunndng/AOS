@@ -383,3 +383,13 @@ Reuse when: Auditing any wizard for design compliance. Grep for `lucide-react` i
 What: HANDOFF step recommendations conditional on session data (e.g., pacing choice) feel personalized and earned, vs. static lists. Pattern: base recommendations for all users, then add conditional suggestions (slow→bioenergetics, dynamic→IFS, moderate→interoception), then include user's choice in copy ("Based on your {{pacing}} pacing").
 Where: SomaticGeneratorWizard case 'HANDOFF' (commit 765162d9)
 Reuse when: Designing any HANDOFF step that needs to acknowledge the user's journey. Conditional + personalized copy transforms HANDOFF from generic to meaningful next-steps guidance.
+
+## Reflection text fed to AI summary preserves user voice in integration commitments — 2026-03-01
+What: When a Shadow/Spirit wizard has a REFLECTION stage *before* AI summarization, feeding the user's reflection text into the summary prompt ensures final `integrationCommitments` use user's own language. Without it, AI elevates to clinical/spiritual register. Pattern: Include reflection verbatim in prompt context + add directive "use the user's OWN words — do not translate to clinical or spiritual vocabulary."
+Where: `components/wizards/BigMindProcessWizard.tsx` lines 326-340 (REFLECTION stage UI), `services/bigMindService.ts` lines 374-376 (reflection param), 377-378 (user-voice directive)
+Reuse when: Any Shadow/Spirit wizard generating AI commitments or action steps — add REFLECTION stage, feed text to synthesis prompt, include user-voice preservation directives.
+
+## Module accent colors must be replaced globally for visual consistency — 2026-03-01
+What: BigMind initially used amber (Mind module) instead of purple (Shadow module). Ensuring visual consistency requires replacing all `amber-*` with `purple-*` across the entire component — text, borders, fills, hovers, disabled states. Using `replace_all=true` in Edit catches all instances in one pass (42 usages in BigMind).
+Where: `components/wizards/BigMindProcessWizard.tsx` — 42 purple-class usages; verify module assignment against CLAUDE.md (Mind=amber, Body=emerald, Shadow=purple, Spirit=teal)
+Reuse when: Auditing any wizard for incorrect module color. Always do a global `replace_all` to ensure consistency across all component states.
