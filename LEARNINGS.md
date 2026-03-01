@@ -46,10 +46,16 @@
 
 ### Navigation & UI
 - [navItems exported](#navitems-exported--2026-02-25) — Export for CommandPalette access
+- [WizardFrame nextButtonDisabled prop](#wizardframe-nextbuttondisabled-prop--2026-03-01) — Use `nextButtonDisabled={!canAdvance()}` to gate step advancement; do not dead-code around it
+
+- [Some wizards bypass callGrokThenAIJson — raw fetch with no Zod or fallback](#some-wizards-bypass-callgrokthenaijson--raw-fetch-with-no-zod-or-fallback--2026-03-01) — Check service files for raw fetch + JSON.parse; migrate to callGrokThenAIJson + schema + fallback
 
 ------
 
 ## Chronological (Most Recent First)
+
+### 2026-03-01
+1. [Some wizards bypass callGrokThenAIJson — raw fetch with no Zod or fallback](#some-wizards-bypass-callgrokthenaijson--raw-fetch-with-no-zod-or-fallback--2026-03-01)
 
 ### 2026-02-28
 1. [Wizard policy registration must match type union in function signatures](#wizard-policy-registration-must-match-type-union-in-function-signatures--2026-02-28)
@@ -352,3 +358,28 @@ Reuse when: debugging why admin panel isn't showing
 **Where:** `components/wizards/IntegralBodyArchitectWizard.tsx` lines 293–332 (handleReflectionComplete)
 
 **Reuse when:** Any wizard that generates IntegratedInsights after completion. Pattern: `try { await generateInsightFromSession(...); } catch(e) { console.error(...); } finally { setStep('NEXT_STEP'); }`  This is parallel to AI prompt fallback patterns — expect failures and degrade gracefully.
+
+## WizardFrame nextButtonDisabled prop — 2026-03-01
+What: WizardFrame now has a `nextButtonDisabled` prop. Pass `!canAdvance()` to gate advancement without hacking `isLoading`.
+Where: `components/shared/WizardFrame.tsx:24`, used in `GoldenShadowWizard.tsx`
+Reuse when: Any wizard needs to block Next based on validation state, not just loading state. Never use dead `effectiveLoading` workarounds.
+
+## Ownership scaffold before freeform — 2026-03-01
+What: Adding 3 structured prompts (dismissed moment / dismissal story / implication) before a freeform ownership textarea significantly increases engagement depth. Pattern validated in ThreeTwoOne and Golden Shadow.
+Where: `components/wizards/GoldenShadowWizard.tsx` Step 3; same pattern as ThreeTwoOne Step 2
+Reuse when: Any shadow wizard step requiring the user to search for evidence of a quality they resist owning. Scaffold = moment → story → implication.
+
+## Some wizards bypass callGrokThenAIJson — raw fetch with no Zod or fallback — 2026-03-01
+What: `somaticPracticeService.ts` used raw `fetch('/api/openrouter-proxy')` + `JSON.parse()` with no Zod validation or fallback object. This causes crashes on malformed AI output and provides no graceful degradation.
+Where: `services/somaticPracticeService.ts` (now fixed); always grep new services for `fetch(PROXY_URL)` or `JSON.parse(responseText)` patterns.
+Reuse when: Auditing any wizard service. The correct pattern is `callGrokThenAIJson(name, prompt, 'unused', zodSchema)` wrapped in try-catch returning a static fallback object. Also check for `executeWithFallback` — it's an older pattern that predates the shared pipeline.
+
+## Sacred Geometry Icon Replacement Pattern — 2026-03-01
+What: Replace Lucide **thematic** icons (Activity, Lightbulb, Sparkles) with Sacred Geometry equivalents for Alchemical Void theme compliance: Activity→PulseMatrixIcon/SomaticPillarIcon, Lightbulb→AetherBreathIcon. **Retain** Lucide **semantic** icons (AlertTriangle for warnings/contraindications) — conventional iconography communicates urgency better than geometric substitutes.
+Where: SomaticGeneratorWizard (8 icon replacements); BigMindProcessWizard (Brain→MerkabaIcon, Ghost→ConsciousNodeIcon)
+Reuse when: Auditing any wizard for design compliance. Grep for `lucide-react` imports; replace thematic but keep semantic. Pattern verified across 2 wizard refactors this session.
+
+## Session-aware practice recommendations deepen handoff relevance — 2026-03-01
+What: HANDOFF step recommendations conditional on session data (e.g., pacing choice) feel personalized and earned, vs. static lists. Pattern: base recommendations for all users, then add conditional suggestions (slow→bioenergetics, dynamic→IFS, moderate→interoception), then include user's choice in copy ("Based on your {{pacing}} pacing").
+Where: SomaticGeneratorWizard case 'HANDOFF' (commit 765162d9)
+Reuse when: Designing any HANDOFF step that needs to acknowledge the user's journey. Conditional + personalized copy transforms HANDOFF from generic to meaningful next-steps guidance.
