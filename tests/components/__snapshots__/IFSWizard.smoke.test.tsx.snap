@@ -27,7 +27,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
           <defs>
             <filter
               height="140%"
-              id="_r_6_"
+              id="_r_c_"
               width="140%"
               x="-20%"
               y="-20%"
@@ -47,7 +47,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             </filter>
           </defs>
           <g
-            filter="url(#_r_6_)"
+            filter="url(#_r_c_)"
           >
             <polygon
               points="50,8 92,78 8,78"

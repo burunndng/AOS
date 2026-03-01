@@ -203,71 +203,55 @@ Respond as the Guide. Keep your response to 1-3 sentences, focused on the curren
 }
 
 /**
- * Generate response using Grok via OpenRouter with Gemini fallback
+ * Generate response using Grok → Minimax → Qwen fallback chain (no Gemini)
  */
 async function generateGoogleResponse(
   userPrompt: string,
   onStreamChunk?: (chunk: string) => void
 ): Promise<BigMindResponseResult> {
-  // Try Grok 4.1 via OpenRouter first
+  const buildMsgs = () => buildMessagesWithSystem(
+    BIG_MIND_SYSTEM_PROMPT,
+    [{ role: 'user' as const, content: userPrompt }]
+  );
+
+  // 1. Try Grok 4.1 Fast
   try {
-    const messages = buildMessagesWithSystem(
-      BIG_MIND_SYSTEM_PROMPT,
-      [{ role: 'user' as const, content: userPrompt }]
-    );
-
-    const response = await generateOpenRouterResponse(
-      messages,
-      onStreamChunk,
-      {
-        model: 'x-ai/grok-4.1-fast',
-        maxTokens: 1000,
-        temperature: 0.7
-      }
-    );
-
-    if (response.success) {
-      return { success: true, text: response.text };
-    }
-
-    // If Grok fails, fall through to Gemini via OpenRouter
-    console.warn('Grok via OpenRouter failed, falling back to Gemini via OpenRouter:', response.error);
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'x-ai/grok-4.1-fast',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    console.warn('[BigMind] Grok failed, trying Minimax:', response.error);
   } catch (error) {
-    console.warn('Grok via OpenRouter error, falling back to Gemini via OpenRouter:', error);
+    console.warn('[BigMind] Grok error, trying Minimax:', error);
   }
 
-      // Fallback to Qwen via OpenRouter
-      try {
-        const messages = buildMessagesWithSystem(
-          BIG_MIND_SYSTEM_PROMPT,
-          [{ role: 'user' as const, content: userPrompt }]
-        );
-  
-        const response = await generateOpenRouterResponse(
-          messages,
-          onStreamChunk,
-          {
-            model: 'qwen/qwen3-30b-a3b-instruct-2507',
-            maxTokens: 1000,
-            temperature: 0.7
-          }
-        );
-      if (response.success) {
-      return { success: true, text: response.text };
-    }
-
-    return {
-      success: false,
-      text: '',
-      error: `OpenRouter error: ${response.error}`
-    };
+  // 2. Fallback to Minimax M2.5
+  try {
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'minimax/minimax-m2.5',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    console.warn('[BigMind] Minimax failed, trying Qwen:', response.error);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return {
-      success: false,
-      text: '',
-      error: `OpenRouter fallback failed: ${errorMessage}`
-    };
+    console.warn('[BigMind] Minimax error, trying Qwen:', error);
+  }
+
+  // 3. Final fallback to Qwen
+  try {
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'qwen/qwen3-30b-a3b-instruct-2507',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    return { success: false, text: '', error: `All models failed: ${response.error}` };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    return { success: false, text: '', error: `All models failed: ${msg}` };
   }
 }
 
@@ -399,10 +383,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   // Use callGrokThenAIJson for validated response
   const parsed = await callGrokThenAIJson(
+    'BigMindProcess',
     summarizationPrompt,
-    bigMindSummarySchema,
-    fallbackSummary
-  );
+    undefined,
+    bigMindSummarySchema
+  ) ?? fallbackSummary;
 
   // Map practice names to IDs and check if they're in the stack
   const recommendedWithIds = parsed.recommendedPractices.map((rec) => ({
