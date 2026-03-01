@@ -63,7 +63,8 @@ interface InsightGenerationInput {
     | 'Practice Designer'
     | 'Relational Field Mapper'
     | 'Life Architecture Wizard'
-    | 'Cultural Shadow Excavator';
+    | 'Cultural Shadow Excavator'
+    | '4-Quadrant Catalyst';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
