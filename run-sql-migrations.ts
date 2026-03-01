@@ -50,6 +50,7 @@ async function runMigrations() {
   const migrations = [
     './supabase_schema_insights.sql',
     './supabase_schema_wizard_sessions.sql',
+    './supabase/migrations/20260301_add_session_id_unique.sql',
     './supabase_schema_guidance.sql',
     './supabase_schema_insight_tracking.sql'
   ];
