@@ -21,8 +21,10 @@ import {
   getSUDSStats,
 } from '../../services/dbtService';
 import type { DBTCoachMode, DBTCoachState, DBTMessage, DBTDiaryEntry, CopingWalletItem, DBTSkill } from '../../types';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 
-type Phase = 'consent' | 'mode-select' | 'chat' | 'sos' | 'diary' | 'urge-surf' | 'wallet' | 'complete';
+type Phase = 'consent' | 'mode-select' | 'chat' | 'sos' | 'diary' | 'urge-surf' | 'wallet' | 'integration' | 'handoff' | 'complete';
 type DiaryStep = 'emotions' | 'urges' | 'skills' | 'effectiveness' | 'notes' | 'review';
 
 const TIPP_STEPS = [
@@ -98,6 +100,12 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
   const [showWalletSave, setShowWalletSave] = useState<string | null>(null);
   const [walletLabel, setWalletLabel] = useState('');
 
+  // Crisis detection
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+
+  // Integration step
+  const [integrationNote, setIntegrationNote] = useState('');
+
   // Adversarial roleplay
   const [showRoleplayOffer, setShowRoleplayOffer] = useState(false);
   const [inRoleplay, setInRoleplay] = useState(false);
@@ -142,6 +150,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
 
   const handleModeSelect = (mode: DBTCoachMode) => {
     if (!state) return;
+    setCrisisLevel('none');
     const session = createSession(mode);
     const updated = { ...state, currentMode: mode, currentSession: session };
     setState(updated);
@@ -180,6 +189,12 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     setError(null);
     setStreamingText('');
     setShowRoleplayOffer(false);
+
+    const level = detectCrisisLevel(input);
+    setCrisisLevel(level);
+    if (level === 'high') {
+      return;
+    }
 
     let session = addMessageToSession(state.currentSession, {
       role: 'user',
@@ -242,7 +257,9 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     setState(updated);
     saveDBTState(updated);
     saveSession(session);
-    setPhase('complete');
+    setIntegrationNote('');
+    setCrisisLevel('none');
+    setPhase('integration');
     setShowSudsBefore(false);
     setShowSudsAfter(false);
     setSudsBeforeSet(false);
@@ -278,7 +295,9 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     const updated = { ...state, diaryEntries: [...state.diaryEntries, entry].slice(-365) };
     setState(updated);
     saveDBTState(updated);
-    setPhase('complete');
+    setIntegrationNote('');
+    setCrisisLevel('none');
+    setPhase('integration');
   };
 
   const sudsStats = state ? getSUDSStats(state.sessionHistory) : null;
@@ -632,6 +651,9 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         {/* ═══ CHAT ═══ */}
         {phase === 'chat' && state.currentSession && (
           <div className="flex flex-col" style={{ height: 'calc(100dvh - 120px)' }}>
+            {/* Crisis banner */}
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+
             {/* SUDs before — shown at start */}
             {showSudsBefore && !sudsBeforeSet && (
               <div className="mb-4 p-4 bg-stone-900/60 border border-stone-700/40 rounded-xl space-y-3">
@@ -971,6 +993,9 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
         {/* ═══ DIARY ═══ */}
         {phase === 'diary' && (
           <div className="space-y-5 animate-in fade-in duration-300">
+            {/* Crisis banner */}
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+
             {/* Progress */}
             <div className="flex items-center gap-2">
               {(['emotions', 'urges', 'skills', 'effectiveness', 'notes', 'review'] as DiaryStep[]).map((step, i) => (
@@ -1193,7 +1218,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                 </div>
                 <textarea
                   value={diaryNotes}
-                  onChange={e => setDiaryNotes(e.target.value)}
+                  onChange={e => { setDiaryNotes(e.target.value); setCrisisLevel(detectCrisisLevel(e.target.value)); }}
                   placeholder="Reflections, observations, intentions..."
                   rows={4}
                   className="w-full p-3.5 bg-stone-900/80 border border-stone-700/50 rounded-xl text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
@@ -1289,6 +1314,64 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ═══ INTEGRATION ═══ */}
+        {phase === 'integration' && (
+          <div className="space-y-4 p-4 animate-in fade-in duration-300">
+            <h2 className="font-serif text-xl text-purple-300">Integration</h2>
+            <p className="text-sm text-stone-400">
+              Before you go — what's one thing you're taking from this session?
+            </p>
+            <textarea
+              className="w-full bg-stone-900 border border-stone-700 rounded-lg p-3 text-sm text-stone-200 min-h-[100px] resize-none focus:outline-none focus:ring-1 focus:ring-purple-500/50"
+              placeholder="Notice what shifted, even slightly..."
+              value={integrationNote}
+              onChange={e => {
+                setIntegrationNote(e.target.value);
+                setCrisisLevel(detectCrisisLevel(e.target.value));
+              }}
+            />
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
+            <button
+              className="w-full py-3 bg-purple-900/50 hover:bg-purple-800/50 text-purple-200 rounded-lg font-serif text-sm min-h-[44px] transition-all"
+              onClick={() => setPhase('handoff')}
+            >
+              Continue
+            </button>
+          </div>
+        )}
+
+        {/* ═══ HANDOFF ═══ */}
+        {phase === 'handoff' && (
+          <div className="space-y-4 p-4 animate-in fade-in duration-300">
+            <h2 className="font-serif text-xl text-purple-300">What's Next</h2>
+            <p className="text-sm text-stone-400">Practices that deepen what you've started:</p>
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                { label: 'IFS — Explore the part that needed coping', wizard: 'ifs' },
+                { label: 'Shadow Journaling — Write what arose', wizard: 'shadow-journaling' },
+                { label: 'Somatic Generator — Ground the body', wizard: 'somatic-generator' },
+                { label: 'Interoception — Body check-in', wizard: 'interoception' },
+              ].map(({ label, wizard }) => (
+                <button
+                  key={wizard}
+                  className="text-left p-3 bg-stone-900 border border-stone-700 rounded-lg text-sm text-stone-300 hover:border-purple-700 min-h-[44px] transition-all"
+                  onClick={() => {
+                    onClose?.();
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              className="w-full py-3 mt-2 bg-stone-800 text-stone-400 rounded-lg text-sm min-h-[44px] transition-all hover:bg-stone-700"
+              onClick={() => setPhase('complete')}
+            >
+              Finish
+            </button>
           </div>
         )}
 
