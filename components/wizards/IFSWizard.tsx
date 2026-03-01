@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
+import { generateInsightFromSession } from '../../services/insightGenerator';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
+import { practices } from '../../constants';
 
 // Content type for Gemini system instruction
 interface Content {
@@ -108,6 +111,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
   const [session, setSession] = useState<IFSSession | null>(null);
+  const [, setSavedDraft, , clearSavedDraft] = useWizardDraft<IFSSession | null>('aura-ifs-session-draft', null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
   const [isSaving, setIsSaving] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
@@ -123,8 +127,19 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [introOpeningInput, setIntroOpeningInput] = useState(''); // Optional opening message from intro screen
   const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
+  const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
+  const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
+  const [unburdenElement, setUnburdenElement] = useState('light');
+  const [unburdenOffer, setUnburdenOffer] = useState('');
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  // Sync session to localStorage draft whenever it changes
+  useEffect(() => {
+    if (session !== null) {
+      setSavedDraft(session);
+    }
+  }, [session, setSavedDraft]);
 
   // Early return AFTER all hooks (React Rules of Hooks compliance)
   if (!isOpen) return null;
@@ -142,6 +157,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       await handleCompleteWithRAG(finalSession);
     } finally {
       setIsSaving(false);
+      clearSavedDraft(); // Clear localStorage draft on successful save
       onClose(null); // Clear draft after saving
     }
   };
@@ -200,6 +216,33 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         createdAt: new Date().toISOString(),
       });
 
+      // Task 3: Intelligence Hub integration
+      try {
+        const transcriptSummary = finalSession.transcript
+          .slice(-10) // last 10 messages
+          .map(e => `${e.role}: ${e.text}`)
+          .join('\n');
+
+        const practicesList = Object.entries(practices).map(([id, practice]) => ({
+          id,
+          name: typeof practice === 'object' && practice !== null && 'name' in practice ? String((practice as any).name) : id,
+          category: typeof practice === 'object' && practice !== null && 'category' in practice ? String((practice as any).category) : undefined,
+        })).slice(0, 20);
+
+        await generateInsightFromSession({
+          wizardType: 'IFS Session',
+          sessionId: finalSession.id,
+          sessionName: `IFS: ${finalSession.partName || 'Session'}`,
+          sessionReport: `Part: ${finalSession.partName || 'unnamed'}\nRole: ${finalSession.partRole || 'unknown'}\nFears: ${finalSession.partFears || 'unknown'}\nPositive intent: ${finalSession.partPositiveIntent || 'unknown'}\n\nTranscript excerpt:\n${transcriptSummary}`,
+          sessionSummary: summaryData?.summary || transcriptSummary,
+          userId: userId,
+          availablePractices: practicesList,
+        });
+        console.log('[IFSWizard] Intelligence Hub insight generated');
+      } catch (insightErr) {
+        console.warn('[IFSWizard] Insight generation failed (non-blocking):', insightErr);
+      }
+
       console.log('[IFSWizard] Session synced and indexed');
     } catch (err) {
       console.error('[IFSWizard] RAG sync error:', err);
@@ -248,6 +291,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setRagSyncing(false);
     }
   }, [draft, insightContext]);
+
+  // Reset phase guide dismissed state when phase changes
+  useEffect(() => {
+    setPhaseGuideDismissed(false);
+  }, [currentPhase]);
 
   // Scroll chat to bottom
   useEffect(() => {
@@ -349,9 +397,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     });
   };
 
-  // Send text message and get AI response
-  const sendMessage = async () => {
-    const trimmedInput = userInput.trim();
+  // Send text message and get AI response (extracted helper)
+  const sendText = async (text: string) => {
+    const trimmedInput = text.trim();
     if (!trimmedInput || isSending) return;
 
     // Crisis detection — check before sending to AI
@@ -359,7 +407,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     setCrisisLevel(detected);
     if (detected === 'high') {
       // Suppress AI response for high-crisis content; show SafetyBanner only
-      setUserInput('');
       setSession(prev => {
         if (!prev) return null;
         return { ...prev, transcript: [...prev.transcript, { role: 'user' as const, text: trimmedInput, phase: prev.currentPhase }] };
@@ -368,7 +415,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
 
     setIsSending(true);
-    setUserInput('');
     setError('');
 
     try {
@@ -440,6 +486,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
+  // Send message from textarea (uses userInput state)
+  const sendMessage = async () => {
+    const text = userInput.trim();
+    if (!text) return;
+    setUserInput('');
+    await sendText(text);
+  };
+
   const handleClose = (draftSession: IFSSession | null) => {
     onClose(draftSession);
   };
@@ -508,6 +562,165 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     } finally {
       setIsSaving(false);
     }
+  };
+
+  // Task 1: Phase-specific entry prompts
+  const renderPhaseGuide = () => {
+    if (phaseGuideDismissed || (currentPhase !== 'IDENTIFY' && currentPhase !== 'EXPLORE' && currentPhase !== 'DEEPEN' && currentPhase !== 'INTEGRATE')) {
+      return null;
+    }
+
+    const phaseContent: Record<WizardPhase, { text: string; textarea?: boolean; fives?: boolean }> = {
+      'IDENTIFY': {
+        text: 'Close your eyes. Scan your body — where do you notice *this*? A tightness, heat, weight? Let the part show itself physically before you speak to it.',
+        textarea: true,
+      },
+      'EXPLORE': {
+        text: 'Ask the part: What\'s your job? How long have you been doing this? What are you afraid would happen if you stopped?',
+      },
+      'DEEPEN': {
+        text: 'Feel toward this part with curiosity: What has it been carrying? What does it most need you to know?',
+        fives: true,
+      },
+      'UNBURDEN': { text: '' },
+      'INTEGRATE': {
+        text: 'Welcome this part back. What role does it want going forward? What\'s different now?',
+      },
+      'CLOSING': { text: '' },
+    };
+
+    const content = phaseContent[currentPhase];
+    if (!content.text) return null;
+
+    return (
+      <div className="bg-neutral-800/80 border border-purple-900/50 rounded-lg p-3 mx-2 mb-2 relative">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="text-xs sm:text-sm font-semibold text-purple-300">Phase Guide</h3>
+          <button
+            onClick={() => setPhaseGuideDismissed(true)}
+            className="text-slate-400 hover:text-white text-lg leading-none"
+            aria-label="Dismiss phase guide"
+          >
+            ×
+          </button>
+        </div>
+        <p className="text-xs sm:text-sm text-slate-300 mb-2">{content.text}</p>
+        {content.textarea && (
+          <textarea
+            placeholder="Where in your body do you feel it?"
+            rows={2}
+            className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
+          />
+        )}
+        {content.fives && (
+          <div className="flex flex-wrap gap-2 mb-2 text-xs text-slate-300">
+            <span className="px-2 py-1 rounded bg-neutral-700/50">Find</span>
+            <span className="px-2 py-1 rounded bg-neutral-700/50">Focus</span>
+            <span className="px-2 py-1 rounded bg-neutral-700/50">Flesh Out</span>
+            <span className="px-2 py-1 rounded bg-neutral-700/50">Feel Toward</span>
+            <span className="px-2 py-1 rounded bg-neutral-700/50">Befriend</span>
+          </div>
+        )}
+        {currentPhase !== 'CLOSING' && currentPhase !== 'UNBURDEN' && (
+          <div className="flex justify-end">
+            <button
+              onClick={() => {
+                const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
+                const nextIdx = phases.indexOf(currentPhase) + 1;
+                if (nextIdx < phases.length) {
+                  const nextPhase = phases[nextIdx];
+                  setCurrentPhase(nextPhase);
+                  setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
+                  setPhaseSuggestion(null);
+                  if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+                    setTimeout(() => getPartInfo(), 500);
+                  }
+                  if (nextPhase === 'CLOSING' && !summaryData) {
+                    setTimeout(() => summarizeSession(), 500);
+                  }
+                }
+              }}
+              className="text-xs text-purple-400 hover:text-purple-300 underline mt-2"
+            >
+              I'm ready to move on →
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Task 5: UNBURDEN ritual UI
+  const renderUnburdenRitual = () => {
+    if (currentPhase !== 'UNBURDEN') return null;
+
+    const isComplete = unburdenRelease.trim() && unburdenElement && unburdenOffer.trim();
+
+    const handlePerformRitual = async () => {
+      const ritualText = `[Unburdening Ritual]\nReleasing: ${unburdenRelease}\nSending it: ${unburdenElement}\nSelf offers: ${unburdenOffer}`;
+      setUnburdenRelease('');
+      setUnburdenElement('light');
+      setUnburdenOffer('');
+      await sendText(ritualText);
+    };
+
+    return (
+      <div className="bg-rose-950/40 border border-rose-800/50 rounded-lg p-3 mx-2 mb-2">
+        <h3 className="text-xs sm:text-sm font-semibold text-rose-300 mb-2">The Unburdening</h3>
+        <p className="text-xs text-rose-200/70 mb-3 italic">A ritual for release</p>
+
+        <div className="space-y-2.5">
+          {/* Field 1: What to release */}
+          <div>
+            <label className="block text-xs text-slate-300 font-medium mb-1">What does this part want to release?</label>
+            <textarea
+              value={unburdenRelease}
+              onChange={(e) => setUnburdenRelease(e.target.value)}
+              rows={2}
+              placeholder="Describe what this part has been carrying..."
+              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"
+            />
+          </div>
+
+          {/* Field 2: Element selection */}
+          <div>
+            <label className="block text-xs text-slate-300 font-medium mb-1">Where will you send it?</label>
+            <select
+              value={unburdenElement}
+              onChange={(e) => setUnburdenElement(e.target.value)}
+              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+            >
+              <option value="light">into the light</option>
+              <option value="water">into water</option>
+              <option value="fire">into fire</option>
+              <option value="earth">into earth</option>
+              <option value="wind">into the wind</option>
+            </select>
+          </div>
+
+          {/* Field 3: Self's offer */}
+          <div>
+            <label className="block text-xs text-slate-300 font-medium mb-1">What does Self offer in return?</label>
+            <textarea
+              value={unburdenOffer}
+              onChange={(e) => setUnburdenOffer(e.target.value)}
+              rows={2}
+              placeholder="What does Self want to offer this part instead..."
+              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"
+            />
+          </div>
+        </div>
+
+        {/* Perform button */}
+        <button
+          onClick={handlePerformRitual}
+          disabled={!isComplete || isSending || isSaving}
+          className="w-full mt-3 bg-rose-700 hover:bg-rose-600 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white px-4 py-2 rounded text-sm font-medium transition"
+        >
+          Perform the Unburdening
+        </button>
+      </div>
+    );
   };
 
   const renderMobileInfoPanel = () => (
@@ -643,6 +856,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
         )}
       </div>
+
+      {/* Task 1 & 5: Phase Guide or Unburdening Ritual */}
+      {renderPhaseGuide()}
+      {renderUnburdenRitual()}
 
       {/* Text Input Area */}
       <div className="border-t border-neutral-700 p-2 sm:p-3 bg-neutral-800/50">

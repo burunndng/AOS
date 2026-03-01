@@ -7,6 +7,8 @@ import {
   STATES_TRAINING_PRACTICE_PROMPT,
   STATES_TRAINING_ANALYSIS_PROMPT,
 } from '../../services/ai/wizardPrompts.ts';
+import { detectCrisisLevel } from '../../utils/crisisDetection.ts';
+import SafetyBanner from '../shared/SafetyBanner.tsx';
 import { WizardFrame } from '../shared/WizardFrame.tsx';
 import { WizardLoadingFallback } from '../shared/LoadingFallback.tsx';
 import PhenomenologicalReportInput, {
@@ -279,6 +281,8 @@ export default function StatesTrainingWizard({
   const [timerComplete, setTimerComplete] = useState(false);
   const [enableBell, setEnableBell] = useState(true);
 
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+
   const [draft, updateDraft, , clearDraft] = useWizardDraft<StatesTrainingDraft>(
     DRAFT_KEY,
     { ...INITIAL_DRAFT, sessionId: `states-${Date.now()}` }
@@ -370,6 +374,10 @@ export default function StatesTrainingWizard({
     async (report: PhenomenologicalReport) => {
       setError(null);
       updateDraft({ phenomenologicalReport: report });
+      const crisisCheck = detectCrisisLevel(
+        [report.bodySensation, report.emotion, report.thought].filter(Boolean).join(' ')
+      );
+      setCrisisLevel(crisisCheck);
       setIsLoading(true);
       try {
         const reportText = [
@@ -641,6 +649,7 @@ export default function StatesTrainingWizard({
 
   const renderStep3 = () => (
     <div className="space-y-5">
+      {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
       <div>
         <p className="text-xs text-teal-400 font-semibold uppercase tracking-widest mb-1">
           Step 3 of {TOTAL_STEPS}
@@ -681,6 +690,7 @@ export default function StatesTrainingWizard({
 
     return (
       <div className="space-y-5">
+        {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
         <div>
           <p className="text-xs text-teal-400 font-semibold uppercase tracking-widest mb-1">
             Analysis
@@ -797,19 +807,6 @@ export default function StatesTrainingWizard({
   // Step 3 uses its own submit button (inside PhenomenologicalReportInput),
   // so WizardFrame's Next button is hidden on step 3.
   const hideNextOnStep3 = step === 3;
-  // Step 5 is completion — no WizardFrame chrome needed
-  if (step === 5) {
-    return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
-        style={{ height: '100dvh' }}
-      >
-        <div className="w-full sm:max-w-2xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-y-auto">
-          <div className="flex-1 p-4 sm:p-8">{renderStep5()}</div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <WizardFrame
@@ -817,14 +814,20 @@ export default function StatesTrainingWizard({
       currentStep={step}
       totalSteps={TOTAL_STEPS}
       isLoading={isLoading}
-      showBackButton={step > 1}
-      nextButtonText={hideNextOnStep3 ? '' : nextButtonLabels[step]}
+      showBackButton={step > 1 && step < 5}
+      nextButtonText={
+        step === 5
+          ? 'Close'
+          : hideNextOnStep3
+          ? ''
+          : nextButtonLabels[step]
+      }
       onClose={() => {
         clearDraft();
         onClose();
       }}
       onBack={goBack}
-      onNext={hideNextOnStep3 ? () => { } : goNext}
+      onNext={step === 5 ? onClose : hideNextOnStep3 ? () => { } : goNext}
       accentColor="teal"
       leftFooterSlot={
         step > 1 && step < 5 ? (
@@ -847,6 +850,7 @@ export default function StatesTrainingWizard({
       {step === 2 && renderStep2()}
       {step === 3 && renderStep3()}
       {step === 4 && renderStep4()}
+      {step === 5 && renderStep5()}
     </WizardFrame>
   );
 }
