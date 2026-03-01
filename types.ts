@@ -827,6 +827,15 @@ export interface SomaticPreset {
   citations?: string[];
 }
 
+// Draft state for SomaticGeneratorWizard (localStorage persistence)
+export interface SomaticDraft {
+  intention: string;
+  practiceType: SomaticPracticeType;
+  duration: number;
+  focusArea: string;
+  pacing: SomaticPacing;
+}
+
 // Kegan Developmental Stage Assessment Types
 export type KeganStage =
   | 'The Socialized Mind'
