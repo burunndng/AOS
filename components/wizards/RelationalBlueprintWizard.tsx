@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -189,6 +189,10 @@ const IsolatedTextarea = React.memo(function IsolatedTextarea({
 }) {
   const [local, setLocal] = useState(value);
 
+  useEffect(() => {
+    setLocal(value);
+  }, [value]);
+
   const handleBlur = useCallback(() => {
     onChange(local);
   }, [local, onChange]);
@@ -215,6 +219,19 @@ const RelationshipCard = React.memo(function RelationshipCard({
   onChange: (updated: RelationalEntry) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [local, setLocal] = useState(entry);
+
+  useEffect(() => {
+    setLocal(entry);
+  }, [entry]);
+
+  const handleFieldChange = useCallback((field: keyof RelationalEntry, value: any) => {
+    setLocal((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleBlur = useCallback(() => {
+    onChange(local);
+  }, [local, onChange]);
 
   return (
     <div className="border border-purple-900/30 rounded p-3 bg-slate-900/40 space-y-2">
@@ -222,7 +239,7 @@ const RelationshipCard = React.memo(function RelationshipCard({
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between text-left font-serif text-sm text-purple-300 hover:text-purple-200"
       >
-        <span>{entry.pseudonym || `Relationship ${index + 1}`}</span>
+        <span>{local.pseudonym || `Relationship ${index + 1}`}</span>
         <span className="text-xs">{isOpen ? '−' : '+'}</span>
       </button>
 
@@ -231,22 +248,25 @@ const RelationshipCard = React.memo(function RelationshipCard({
           <input
             type="text"
             placeholder="Pseudonym (e.g., 'Alex', 'The Friend')"
-            value={entry.pseudonym}
-            onChange={(e) => onChange({ ...entry, pseudonym: e.target.value })}
+            value={local.pseudonym}
+            onChange={(e) => handleFieldChange('pseudonym', e.target.value)}
+            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <input
             type="text"
             placeholder="Relationship type (e.g., 'romantic', 'parent', 'colleague')"
-            value={entry.relationshipType}
-            onChange={(e) => onChange({ ...entry, relationshipType: e.target.value })}
+            value={local.relationshipType}
+            onChange={(e) => handleFieldChange('relationshipType', e.target.value)}
+            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <select
-            value={entry.status}
-            onChange={(e) => onChange({ ...entry, status: e.target.value as 'active' | 'past' | 'estranged' })}
+            value={local.status}
+            onChange={(e) => handleFieldChange('status', e.target.value as 'active' | 'past' | 'estranged')}
+            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           >
             <option value="active">Active</option>
@@ -257,31 +277,35 @@ const RelationshipCard = React.memo(function RelationshipCard({
           <input
             type="text"
             placeholder="Duration (e.g., '5 years', '2 months')"
-            value={entry.duration}
-            onChange={(e) => onChange({ ...entry, duration: e.target.value })}
+            value={local.duration}
+            onChange={(e) => handleFieldChange('duration', e.target.value)}
+            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <textarea
             placeholder="Your role in this relationship"
-            value={entry.selfRole}
-            onChange={(e) => onChange({ ...entry, selfRole: e.target.value })}
+            value={local.selfRole}
+            onChange={(e) => handleFieldChange('selfRole', e.target.value)}
+            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <textarea
             placeholder="Their role / how they are with you"
-            value={entry.otherRole}
-            onChange={(e) => onChange({ ...entry, otherRole: e.target.value })}
+            value={local.otherRole}
+            onChange={(e) => handleFieldChange('otherRole', e.target.value)}
+            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <textarea
             placeholder="What was the breakdown moment or key wound?"
-            value={entry.breakdownMoment}
-            onChange={(e) => onChange({ ...entry, breakdownMoment: e.target.value })}
+            value={local.breakdownMoment}
+            onChange={(e) => handleFieldChange('breakdownMoment', e.target.value)}
+            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
@@ -289,8 +313,11 @@ const RelationshipCard = React.memo(function RelationshipCard({
           <label className="flex items-center gap-2 text-xs">
             <input
               type="checkbox"
-              checked={entry.isCurrent}
-              onChange={(e) => onChange({ ...entry, isCurrent: e.target.checked })}
+              checked={local.isCurrent}
+              onChange={(e) => {
+                handleFieldChange('isCurrent', e.target.checked);
+              }}
+              onBlur={handleBlur}
               className="w-4 h-4"
             />
             <span>Currently active</span>
@@ -299,53 +326,17 @@ const RelationshipCard = React.memo(function RelationshipCard({
           <label className="flex items-center gap-2 text-xs">
             <input
               type="checkbox"
-              checked={entry.isHistorical}
-              onChange={(e) => onChange({ ...entry, isHistorical: e.target.checked })}
+              checked={local.isHistorical}
+              onChange={(e) => {
+                handleFieldChange('isHistorical', e.target.checked);
+              }}
+              onBlur={handleBlur}
               className="w-4 h-4"
             />
             <span>Past / closed</span>
           </label>
         </div>
       )}
-    </div>
-  );
-});
-
-const RoleChips = React.memo(function RoleChips({
-  label,
-  selected,
-  onChange,
-}: {
-  label: string;
-  selected: string[];
-  onChange: (roles: string[]) => void;
-}) {
-  const options = ['Pursuer', 'Withdrawer', 'Caretaker', 'Rebel', 'Mediator', 'Protector', 'Needy', 'Avoidant', 'Other'];
-
-  return (
-    <div className="space-y-2">
-      <p className="text-xs font-serif text-purple-300">{label}</p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((role) => (
-          <button
-            key={role}
-            onClick={() => {
-              if (selected.includes(role)) {
-                onChange(selected.filter((r) => r !== role));
-              } else {
-                onChange([...selected, role]);
-              }
-            }}
-            className={`px-2 py-1 text-xs rounded border transition-all ${
-              selected.includes(role)
-                ? 'bg-purple-700 border-purple-500 text-white'
-                : 'bg-transparent border-purple-900/30 text-slate-300 hover:border-purple-700'
-            }`}
-          >
-            {role}
-          </button>
-        ))}
-      </div>
     </div>
   );
 });
@@ -373,6 +364,11 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   // ============================================================================
 
   const canAdvance = useMemo(() => {
+    if (!draft) {
+      setError('Loading draft...');
+      return false;
+    }
+
     setError(null);
 
     switch (step) {
@@ -688,40 +684,40 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 <div key={idx} className="border border-purple-900/30 rounded p-3 bg-slate-900/40 space-y-3">
                   <h4 className="font-serif text-sm text-purple-300">{entry.pseudonym || `Relationship ${idx + 1}`}</h4>
 
-                  <textarea
+                  <IsolatedTextarea
                     placeholder="Your role in this relationship..."
                     value={entry.selfRole}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       const newRels = [...draft.relationships];
-                      newRels[idx].selfRole = e.target.value;
+                      newRels[idx].selfRole = val;
                       saveDraft({ ...draft, relationships: newRels });
                     }}
                     rows={2}
-                    className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
+                    className="px-2 py-1"
                   />
 
-                  <textarea
+                  <IsolatedTextarea
                     placeholder="Their role / how they are with you..."
                     value={entry.otherRole}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       const newRels = [...draft.relationships];
-                      newRels[idx].otherRole = e.target.value;
+                      newRels[idx].otherRole = val;
                       saveDraft({ ...draft, relationships: newRels });
                     }}
                     rows={2}
-                    className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
+                    className="px-2 py-1"
                   />
 
-                  <textarea
+                  <IsolatedTextarea
                     placeholder="What was the breakdown moment or key wound?"
                     value={entry.breakdownMoment}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       const newRels = [...draft.relationships];
-                      newRels[idx].breakdownMoment = e.target.value;
+                      newRels[idx].breakdownMoment = val;
                       saveDraft({ ...draft, relationships: newRels });
                     }}
                     rows={2}
-                    className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
+                    className="px-2 py-1"
                   />
                 </div>
               ))}
