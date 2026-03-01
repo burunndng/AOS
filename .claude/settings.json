@@ -2,6 +2,8 @@
   "enabledPlugins": {
     "oh-my-claudecode@omc": true,
     "github@claude-plugins-official": true,
-    "gemini-cli@claude-code-dev-workflows": false
+    "gemini-cli@claude-code-dev-workflows": false,
+    "context7@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true
   }
 }

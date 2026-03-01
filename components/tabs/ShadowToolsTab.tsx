@@ -28,6 +28,7 @@ interface ShadowToolsTabProps {
   partsLibrary: IFSPart[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   onOpenEnergyWorkGuide: () => void;
+  draftRelationalBlueprint?: any | null;
 }
 
 const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel, extraPadding, thickBorder }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string, extraPadding?: boolean, thickBorder?: boolean }) => (
@@ -271,6 +272,28 @@ export default function ShadowToolsTab({
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Field Mapper</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Map your relational web to detect projections, patterns, and growth edges across significant relationships.</p>
+              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+                Start New
+              </button>
+            </div>
+          </div>
+
+          {/* Relational Blueprint */}
+          <div
+            onClick={() => setActiveWizard('relational-blueprint')}
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
+            role="button"
+            aria-label="Open Relational Blueprint"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('relational-blueprint'); } }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-3">
+                {React.createElement(getIconComponent('TriangleInversion') || getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-purple-400' })}
+                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Blueprint</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Triangulate your relational pattern across three relationships to surface the recurring dynamic and discover your unconscious role.</p>
               <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
                 Start New
               </button>
