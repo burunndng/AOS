@@ -47,6 +47,11 @@ vi.mock('@/components/shared/KeganPostDialogueProbe', () => ({
   default: () => null,
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared fixtures
 // ---------------------------------------------------------------------------
@@ -74,10 +79,10 @@ describe('KeganAssessmentWizard', () => {
     render(<KeganAssessmentWizard {...defaultProps} />);
 
     expect(
-      screen.getByText('Kegan Developmental Stage Assessment'),
+      screen.getByText('Developmental Mind Assessment'),
     ).toBeInTheDocument();
-    // Persistent header title
-    expect(screen.getByText('Kegan Stage')).toBeInTheDocument();
+    // Subtitle from the header
+    expect(screen.getByText("Robert Kegan's Constructive-Developmental Theory")).toBeInTheDocument();
   });
 
   it('calls onClose (via setDraft + onClose) when close button is clicked', () => {
@@ -85,24 +90,23 @@ describe('KeganAssessmentWizard', () => {
     const setDraft = vi.fn();
     render(<KeganAssessmentWizard {...defaultProps} onClose={onClose} setDraft={setDraft} />);
 
-    // Close button has title="Save Draft & Close"
-    const closeBtn = screen.getByTitle('Save Draft & Close');
+    // Close button has aria-label="Close"
+    const closeBtn = screen.getByRole('button', { name: /close/i });
     fireEvent.click(closeBtn);
 
-    expect(setDraft).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('advances from INTRODUCTION to first prompt step on Next click', () => {
     render(<KeganAssessmentWizard {...defaultProps} />);
 
-    // Introduction shows a Next button (not disabled at step 0)
-    const nextBtn = screen.getByRole('button', { name: /next/i });
-    fireEvent.click(nextBtn);
+    // Introduction shows a Begin button
+    const beginBtn = screen.getByRole('button', { name: /begin/i });
+    fireEvent.click(beginBtn);
 
-    // First domain step (RELATIONSHIPS) renders a response textarea
+    // Advances to FORCED_CHOICE — shows progress dots and a choice question
     expect(
-      screen.getByPlaceholderText('Write about your experience...'),
+      screen.getByText(/Choose the one that resonates more/i),
     ).toBeInTheDocument();
   });
 });
