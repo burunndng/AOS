@@ -52,7 +52,7 @@ interface Props {
   userId?: string;
 }
 
-export function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: Props) {
+export default function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: Props) {
   const [step, setStep] = useState<WizardStep>('SELECT_THREAD');
   const [draft, updateDraft, , clearDraft] = useWizardDraft<FourQuadrantCatalystDraft>('aura-draft-4q-catalyst', {
     selectedInsight: null,
@@ -140,7 +140,7 @@ export function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: Props) {
     }
 
     if (step === 'UR_SOMATIC' && !draft.microActionContext) {
-      updateDraft({ microActionContext: `When I notice \${draft.somaticCues.join(' or ')}` });
+      updateDraft({ microActionContext: `When I notice ${draft.somaticCues.join(' or ')}` });
     }
 
     if (currentStepIndex < STAGE_ORDER.length - 1) {
@@ -182,14 +182,14 @@ export function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: Props) {
       };
 
       const promptData = `
-Pattern: \${draft.insightStatement}
-Cost: \${draft.insightCost}
-Somatic Cues: \${draft.somaticCues.join(', ')} (Intensity: \${draft.somaticIntensity})
-Micro-Action: \${draft.implementationIntention}
-Relational Move: To \${draft.relationalRecipient} (\${draft.relationalMoveType}) - "\${draft.relationalMessage}"
-Structural Edits: \${draft.structuralEdits.map(e => e.what).join(', ')}
-Resistance: If \${draft.resistanceBlocker}, then \${draft.resistanceCounter}
-Reflection: \${draft.finalReflection}
+Pattern: ${draft.insightStatement}
+Cost: ${draft.insightCost}
+Somatic Cues: ${draft.somaticCues.join(', ')} (Intensity: ${draft.somaticIntensity})
+Micro-Action: ${draft.implementationIntention}
+Relational Move: To ${draft.relationalRecipient} (${draft.relationalMoveType}) - "${draft.relationalMessage}"
+Structural Edits: ${draft.structuralEdits.map(e => e.what).join(', ')}
+Resistance: If ${draft.resistanceBlocker}, then ${draft.resistanceCounter}
+Reflection: ${draft.finalReflection}
       `;
 
       const insight = await generateInsightFromSession({
@@ -250,7 +250,7 @@ Reflection: \${draft.finalReflection}
                 <button
                   key={insight.id}
                   onClick={() => updateDraft({ selectedInsight: insight, insightStatement: insight.detectedPattern })}
-                  className={`w-full text-left p-4 min-h-[60px] rounded-xl border transition-all \${
+                  className={`w-full text-left p-4 min-h-[60px] rounded-xl border transition-all ${
                     draft.selectedInsight?.id === insight.id 
                       ? 'bg-teal-950/40 border-teal-500/50' 
                       : 'bg-stone-900/40 border-stone-800 hover:bg-stone-800/60'
@@ -341,7 +341,7 @@ Reflection: \${draft.finalReflection}
                       : [...draft.somaticCues, cue];
                     updateDraft({ somaticCues: cues });
                   }}
-                  className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors \${
+                  className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
                     draft.somaticCues.includes(cue)
                       ? 'bg-emerald-900 border border-emerald-500 text-emerald-100'
                       : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800 hover:text-stone-200'
@@ -394,7 +394,7 @@ Reflection: \${draft.finalReflection}
                     <button
                       key={cat}
                       onClick={() => updateDraft({ microActionCategory: cat })}
-                      className={`p-3 rounded-lg text-sm text-left border transition-all min-h-[44px] \${
+                      className={`p-3 rounded-lg text-sm text-left border transition-all min-h-[44px] ${
                         draft.microActionCategory === cat
                           ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100'
                           : 'bg-stone-900/40 border-stone-800 text-stone-400 hover:border-stone-700'
@@ -409,7 +409,7 @@ Reflection: \${draft.finalReflection}
               <div>
                 <label className="block text-sm text-stone-400 mb-2">Implementation Intention (If/Then)</label>
                 <textarea
-                  value={draft.implementationIntention || (draft.microActionCategory ? `If \${draft.microActionContext}, then I will \${draft.microActionCategory.toLowerCase()}.` : '')}
+                  value={draft.implementationIntention || (draft.microActionCategory ? `If ${draft.microActionContext}, then I will ${draft.microActionCategory.toLowerCase()}.` : '')}
                   onChange={e => updateDraft({ implementationIntention: e.target.value })}
                   className="w-full bg-stone-900/50 border border-stone-800 rounded-xl p-3 text-stone-200 focus:outline-none focus:border-emerald-500/50 min-h-[80px]"
                 />
@@ -491,12 +491,12 @@ Reflection: \${draft.finalReflection}
                 const editData = draft.structuralEdits.find(e => e.type === type) || { type, what: '', when: '' };
 
                 return (
-                  <div key={type} className={`border rounded-xl transition-all \${isActive ? 'bg-stone-900 border-rose-500/50 p-4' : 'bg-stone-900/30 border-stone-800 p-3 hover:border-stone-700'}`}>
+                  <div key={type} className={`border rounded-xl transition-all ${isActive ? 'bg-stone-900 border-rose-500/50 p-4' : 'bg-stone-900/30 border-stone-800 p-3 hover:border-stone-700'}`}>
                     <div className="flex items-center gap-3 cursor-pointer" onClick={() => {
                       if (isActive) updateDraft({ structuralEdits: draft.structuralEdits.filter(e => e.type !== type) });
                       else updateDraft({ structuralEdits: [...draft.structuralEdits, { type, what: '', when: '' }] });
                     }}>
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center \${isActive ? 'bg-rose-500 border-rose-500 text-stone-950' : 'border-stone-600'}`}>
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center ${isActive ? 'bg-rose-500 border-rose-500 text-stone-950' : 'border-stone-600'}`}>
                         {isActive && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
                       </div>
                       <span className="capitalize text-stone-200 font-medium">{type}</span>
@@ -544,7 +544,7 @@ Reflection: \${draft.finalReflection}
                     <button
                       key={b}
                       onClick={() => updateDraft({ resistanceBlocker: b })}
-                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors \${
+                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
                         draft.resistanceBlocker === b
                           ? 'bg-purple-900 border border-purple-500 text-purple-100'
                           : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'
@@ -563,7 +563,7 @@ Reflection: \${draft.finalReflection}
                     <button
                       key={c}
                       onClick={() => updateDraft({ resistanceCounter: c })}
-                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors \${
+                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
                         draft.resistanceCounter === c
                           ? 'bg-purple-900 border border-purple-500 text-purple-100'
                           : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'

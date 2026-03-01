@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check, AlertCircle } from 'lucide-react';
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight, ImmunityToChangeSession } from '../../types.ts';
-import { getIconComponent } from '../../.claude/lib/iconMap.ts';
+import { getIconComponent, IconName } from '../../.claude/lib/iconMap.ts';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
@@ -713,7 +713,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     >
                       <div className="flex items-center gap-3 mb-2">
                         <div className="w-8 h-8 sm:w-10 sm:h-10 text-amber-400/70">
-                          {React.createElement(getIconComponent(category.iconName as any) || 'div', { size: 32 })}
+                          {React.createElement(getIconComponent(category.iconName as IconName) || 'div', { size: 32 })}
                         </div>
                         <h3 className="font-bold text-slate-100 text-sm sm:text-base">{category.label}</h3>
                       </div>
@@ -867,7 +867,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       >
                         <div className="flex items-center gap-2 sm:gap-3">
                           <div className="w-6 h-6 text-orange-400/70 flex-shrink-0">
-                            {React.createElement(getIconComponent(pattern.iconName as any) || 'div', { size: 20 })}
+                            {React.createElement(getIconComponent(pattern.iconName as IconName) || 'div', { size: 20 })}
                           </div>
                           <span className={`text-xs sm:text-sm ${
                             selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
