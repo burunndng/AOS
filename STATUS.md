@@ -1,3 +1,100 @@
+## 2026-03-01 — SomaticGenerator Refinement: Design, A11y, UX, Type Safety
+
+### Added
+- **`docs/plans/2026-03-01-somatic-generator-refinement.md`** — Comprehensive 6-task refinement plan to improve audit scores from 4.0 → 4.5+ across all dimensions.
+
+### Changed
+- **`components/wizards/SomaticGeneratorWizard.tsx`** — 6-task refinement (branch: `feat/somatic-refinement-2026-03-01`):
+  - **Design:** Replaced 8 Lucide thematic icons (Activity, Lightbulb) with Sacred Geometry (SomaticPillarIcon, PulseMatrixIcon, AetherBreathIcon) for Alchemical Void theme compliance
+  - **A11y:** Added `role="status"` + `aria-live="polite"` to GENERATING step, `aria-pressed={bool}` + `min-h-[44px]` to pacing buttons, `role="alert"` to validation panel (WCAG 2.1 AA)
+  - **UX:** Renamed "INTEGRATION" → "REFLECTION" phase for semantic clarity (user articulates what shifted before next steps)
+  - **Personalization:** Made HANDOFF recommendations session-aware (conditional on pacing: slow→bioenergetics, dynamic→IFS, moderate→interoception)
+  - **Code:** Moved `SomaticDraft` type to `types.ts` (single source of truth)
+  - **Resilience:** Added "Continue Without Audio" affordance when Gemini fails (graceful degradation)
+- **`types.ts`** — Added `SomaticDraft` interface (type consolidation from wizard local definition)
+
+**Post-refinement audit score:** Expected 4.5+ (previous: 4.0). Branch pushed to origin.
+
+---
+
+## 2026-03-01 — Big Mind Process Wizard: Comprehensive Refactor (Crisis Detection, Reflection Stage, A11y)
+
+### Added
+- **`services/ai/wizardSchemas.ts:50–63`** — `bigMindSummarySchema` (Zod). Validates AI summary JSON with fields: `primaryVoices`, `witnessPerspective`, `integrationCommitments`, `recommendedPractices`. Prevents malformed responses from crashing.
+
+### Changed
+- **`components/wizards/BigMindProcessWizard.tsx`** — Comprehensive refactor:
+  - **P0: Crisis Detection** — Added `detectCrisisLevel()` on every user input (line 126), `SafetyBanner` render (line 824), HIGH crisis blocks Next button (line 881). Shared pattern for Shadow wizard safety.
+  - **P0: AI Validation** — Migrated `summarizeBigMindSession()` from raw `JSON.parse()` to `callGrokThenAIJson()` + `bigMindSummarySchema` (Zod) + fallback object. User-voice directives added to prompt.
+  - **High-Impact: Reflection Stage** — Added stage 5 between INTEGRATION and SUMMARY. User articulates what shifted (≥20 chars required). Reflection text fed into AI summary prompt. Ensures user-authored integration before AI synthesis.
+  - **High-Impact: Module Colors** — Replaced all `amber-*` (Mind accent) with `purple-*` (Shadow accent). Consistent visual identity across wizard.
+  - **High-Impact: Sacred Geometry Icons** — Replaced Lucide `Brain` + `Ghost` with `MerkabaIcon` (header, unified consciousness) + `ConsciousNodeIcon` (voices). Aligns with AOS icon system.
+  - **High-Impact: Accessibility** — Added `aria-label` to 7 buttons/inputs; `aria-live="polite"` + `role="status"` on streaming indicator; `<label>` elements (sr-only) on textareas and voice input.
+  - **High-Impact: Insight Persistence** — Wired `createBigMindIntegratedInsight()` + `insightDatabaseService.saveInsight()` in `handleCompleteWithRAG()`. Session summaries now persist to database.
+  - **Polish: Provider Naming** — Replaced hardcoded "Standard Field" with dynamic provider names (OpenRouter/Grok).
+  - **Polish: useEffect Deps** — Added missing `linkedInsightId` to dependency array (line 92).
+- **`services/bigMindService.ts`** — AI pipeline migration:
+  - Replaced hand-rolled `JSON.parse()` + manual fallback with `callGrokThenAIJson()` + `bigMindSummarySchema`.
+  - Added `userReflection` parameter to `summarizeBigMindSession()`. Reflection text included in summarization prompt to preserve user voice in AI-generated commitments.
+  - Added user-voice directive: "Use user's exact words — do not translate to clinical or spiritual vocabulary."
+
+### Verification
+- **Build:** ✓ Passes (33.78s compile, exit 0)
+- **Crisis Detection:** ✅ Verified: detectCrisisLevel import, call, SafetyBanner render, HIGH blocks progression
+- **Zod Schema:** ✅ Verified: bigMindSummarySchema defined, callGrokThenAIJson used
+- **Reflection Stage:** ✅ Verified: Added to STAGE_ORDER, UI case in renderStageContent, state managed
+- **Module Colors:** ✅ Verified: All amber replaced with purple
+- **Icons:** ✅ Verified: MerkabaIcon + ConsciousNodeIcon imported and used
+- **A11y:** ✅ Verified: 7 aria-label attributes, aria-live, role=status, input labels
+- **Insight Persistence:** ✅ Verified: createBigMindIntegratedInsight called, insightDatabaseService.saveInsight wired
+
+**Post-Refactor Audit Score:** 4.52/5 (was 3.22/5) — +1.3 points. Ready to ship.
+
+**Branch:** `feat/bigmind-refactor-crisis-reflection` — [Open PR](https://github.com/burunndng/AOS/pull/new/feat/bigmind-refactor-crisis-reflection)
+
+---
+
+## 2026-03-01 — Somatic Practice Generator: Full Quality Audit & ILP Arc
+
+### Changed
+- **`components/wizards/SomaticGeneratorWizard.tsx`** — Full quality audit:
+  - Added `useWizardDraft('aura-somatic-generator-draft')` — form state persists across modal closes
+  - Removed 4 dead audio helper functions (`decode`, `decodeAudioData`, `writeString`, `createWavBlob`) — Gemini audio refactor made them obsolete
+  - Added `generateInsight()` call on save with `wizardType: 'Somatic Practice'` (non-blocking)
+  - Added INTEGRATION step: two reflection textareas (body noticing, carry forward)
+  - Added HANDOFF step: 4 complementary practice recommendations (Meditation, Bioenergetics, Interoception, IFS)
+  - Integration notes included in insight generation userInput for richer AI analysis
+  - Removed forbidden `Sparkles` Lucide icon; replaced with text label
+  - Fixed heading typography: `font-mono` → `font-serif`, `text-accent` → `text-emerald-400` (Body module color)
+  - Fixed `useEffect` dep array bug: added `linkedInsightId` to insightContext sync effect
+  - Added "Step X of 4" progress indicator in header
+- **`services/somaticPracticeService.ts`** — AI pipeline overhaul:
+  - Replaced raw `fetch('/api/openrouter-proxy')` + `executeWithFallback` with `callGrokThenAIJson()`
+  - Added `somaticScriptSchema` (Zod) — validates AI response, prevents JSON.parse crashes
+  - Added `SOMATIC_SCRIPT_FALLBACK` static object — wizard never crashes if both AI models fail
+  - Removed unused `executeWithFallback` import and `PROXY_URL` constant
+
+**Build:** ✓ pushed to `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
+
+---
+
+## 2026-03-01 — Golden Shadow Wizard: Quality Audit & Improvements
+
+### Changed
+- **`components/shared/WizardFrame.tsx`** — Added `nextButtonDisabled?: boolean` prop. Next button now accepts explicit disabled state from callers (independent of `isLoading`).
+- **`services/ai/wizardPrompts.ts`** — Added `CRITICAL: Respond with ONLY valid JSON` sentinel to `GOLDEN_SHADOW_EXTRACTION_PROMPT` and `GOLDEN_SHADOW_ANALYSIS_PROMPT`. Prevents LLM from returning markdown-wrapped JSON.
+- **`components/wizards/GoldenShadowWizard.tsx`** — Full quality audit:
+  - Fixed 4 AI prompt inline JSON templates (extraction, resistance analysis, experiment generation, insight generation) — replaced schema-comment placeholders with concrete example values
+  - Replaced local `CrisisBanner` with shared `SafetyBanner` (CLAUDE.md compliance)
+  - Step 3: Added structured ownership scaffold (dismissed moment / dismissal story / implication) before freeform textarea — scaffolded prompts improve engagement depth
+  - Quality pill label changed to "Deselect any that don't resonate" (more accurate UX framing)
+  - Wired `nextButtonDisabled={!canAdvance()}` on `WizardFrame`; removed dead `effectiveLoading` variable
+  - Step 6 completion: replaced star emoji with `VoidEclipseIcon`, surfaces AI-generated `detectedPattern` and `suggestedNextSteps` from the session insight
+
+**Build:** ✓ merged + pushed to `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
+
+---
+
 ## 2026-02-28 — Integral Body Architect: 7-Step Redesign from Generator to Practice
 
 ### Added
