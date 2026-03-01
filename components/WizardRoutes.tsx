@@ -52,6 +52,7 @@ const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper
 const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
 const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcavator.tsx'));
 const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx'));
+const ChronobiologyProtocolWizard = lazy(() => import('./wizards/ChronobiologyProtocolWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -586,6 +587,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   isOpen={true}
                   onClose={() => navigateBack()}
                   userId={userId}
+                />
+              );
+            case 'chronobiology':
+              return (
+                <ChronobiologyProtocolWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
                 />
               );
             default:
