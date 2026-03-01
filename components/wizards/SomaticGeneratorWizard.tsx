@@ -537,26 +537,56 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
           </div>
         );
       case 'HANDOFF':
+        const getRecommendedPractices = () => {
+          const recommendations = [];
+
+          // Base recommendations for all users
+          recommendations.push(
+            { name: 'Meditation', desc: 'Settle the stillness you cultivated into mindful awareness', module: 'Body', id: 'meditation' }
+          );
+
+          // Conditional on pacing
+          if (pacing === 'slow') {
+            recommendations.push(
+              { name: 'Bioenergetics', desc: 'Release stored tension through gentle expressive movement', module: 'Body', id: 'bioenergetics' }
+            );
+          } else if (pacing === 'dynamic') {
+            recommendations.push(
+              { name: 'IFS Session', desc: 'Bring somatic awareness into parts-based inner work', module: 'Shadow', id: 'ifs' }
+            );
+          } else {
+            // Moderate or fluid pacing
+            recommendations.push(
+              { name: 'Interoception', desc: 'Deepen body-signal awareness with structured check-ins', module: 'Body', id: 'interoception' }
+            );
+          }
+
+          return recommendations;
+        };
+
+        const recommendations = getRecommendedPractices();
+
         return (
           <div className="space-y-4 sm:space-y-6">
             <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
               <h3 className="font-serif text-lg text-emerald-200 mb-2">Next Steps</h3>
               <p className="text-sm text-slate-300">
-                Somatic practice works best when integrated with complementary practices. Consider these to deepen what you've explored today.
+                Based on your <strong>{pacing}</strong> pacing, here are complementary practices to deepen what you've explored today.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { name: 'Meditation', desc: 'Settle the stillness you cultivated into mindful awareness', module: 'Body' },
-                { name: 'Bioenergetics', desc: 'Release stored tension through expressive movement', module: 'Body' },
-                { name: 'Interoception', desc: 'Deepen body-signal awareness with structured check-ins', module: 'Body' },
-                { name: 'IFS Session', desc: 'Bring somatic awareness into parts-based inner work', module: 'Shadow' },
-              ].map(p => (
-                <div key={p.name} className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-3">
+              {recommendations.map(p => (
+                <div key={p.id} className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-3">
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-sm font-medium text-slate-200">{p.name}</p>
                       <p className="text-xs text-slate-400 mt-1">{p.desc}</p>
+                      <p className="text-xs text-emerald-300 mt-2">
+                        {pacing === 'slow' && p.id === 'bioenergetics' && '→ Complements slow, grounded work'}
+                        {pacing === 'dynamic' && p.id === 'ifs' && '→ Pairs well with energizing movement'}
+                        {(pacing === 'moderate' || pacing === 'fluid') && p.id === 'interoception' && '→ Natural next step for flowing practices'}
+                        {p.id === 'meditation' && '→ Grounds any somatic work'}
+                      </p>
                     </div>
                     <span className="text-xs text-emerald-400 bg-emerald-900/40 px-2 py-0.5 rounded ml-2 whitespace-nowrap">{p.module}</span>
                   </div>
