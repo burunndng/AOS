@@ -622,31 +622,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             <span className="px-2 py-1 rounded bg-neutral-700/50">Befriend</span>
           </div>
         )}
-        {guidedPhases.includes(currentPhase) && (
-          <div className="flex justify-end">
-            <button
-              onClick={() => {
-                const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
-                const nextIdx = phases.indexOf(currentPhase) + 1;
-                if (nextIdx < phases.length) {
-                  const nextPhase = phases[nextIdx];
-                  setCurrentPhase(nextPhase);
-                  setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
-                  setPhaseSuggestion(null);
-                  if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                    setTimeout(() => getPartInfo(), 500);
-                  }
-                  if (nextPhase === 'CLOSING' && !summaryData) {
-                    setTimeout(() => summarizeSession(), 500);
-                  }
-                }
-              }}
-              className="text-xs text-purple-400 hover:text-purple-300 underline mt-2"
-            >
-              I'm ready to move on →
-            </button>
-          </div>
-        )}
       </div>
     );
   };
@@ -1020,6 +995,31 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             </div>
 
             <h3 className="font-mono text-lg text-slate-300 mt-4">Session Tools</h3>
+
+            {/* Phase Navigation */}
+            {guidedPhases.includes(currentPhase) && currentPhase !== 'CLOSING' && (
+              <button
+                onClick={() => {
+                  const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
+                  const nextIdx = phases.indexOf(currentPhase) + 1;
+                  if (nextIdx < phases.length) {
+                    const nextPhase = phases[nextIdx];
+                    setCurrentPhase(nextPhase);
+                    setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
+                    setPhaseSuggestion(null);
+                    if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+                      setTimeout(() => getPartInfo(), 500);
+                    }
+                    if (nextPhase === 'CLOSING' && !summaryData) {
+                      setTimeout(() => summarizeSession(), 500);
+                    }
+                  }
+                }}
+                className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-md text-sm font-medium transition"
+              >
+                I'm ready to move on →
+              </button>
+            )}
 
             {/* FIX: Use error state */}
             {error && (
