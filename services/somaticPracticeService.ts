@@ -1,8 +1,7 @@
-import { executeWithFallback } from '../utils/modelFallback';
+import { z } from 'zod';
+import { callGrokThenAIJson } from './ai/aiCore';
 import { SomaticPacing, ValidationResult, ValidationWarning, WarningType, SomaticPracticeType } from "../types.ts";
 import { PRACTICE_TYPES } from "../constants.ts";
-
-const PROXY_URL = '/api/openrouter-proxy';
 
 interface SomaticScriptSegment {
     instruction: string;
@@ -29,6 +28,50 @@ const PROBLEMATIC_PHRASES: { pattern: RegExp; type: WarningType; issue: string; 
     { pattern: /strengthen.*immune system/i, type: 'Overpromising effect', issue: 'Overpromising immune system strengthening', suggestion: 'Use "may support immune function" or "promote overall well-being that benefits immunity."'},
 ];
 
+const somaticScriptSegmentSchema = z.object({
+  instruction: z.string(),
+  duration_seconds: z.number(),
+});
+
+export const somaticScriptSchema = z.object({
+  title: z.string(),
+  total_duration_minutes: z.number(),
+  script: z.array(somaticScriptSegmentSchema).min(1),
+  safety_notes: z.array(z.string()).optional(),
+});
+
+const SOMATIC_SCRIPT_FALLBACK: SomaticScript = {
+  title: 'Gentle Body Awareness Practice',
+  total_duration_minutes: 10,
+  script: [
+    {
+      instruction: 'Find a comfortable position, either seated or lying down. Close your eyes gently, or soften your gaze downward. Take a slow, natural breath in through your nose, and exhale fully through your mouth. Allow your body to begin to settle.',
+      duration_seconds: 60,
+    },
+    {
+      instruction: 'Bring your attention to the contact points between your body and the surface beneath you. Notice the weight of your body, the support of the ground or chair. You may notice areas of tension or ease — simply observe without needing to change anything.',
+      duration_seconds: 90,
+    },
+    {
+      instruction: 'Take three slow, full breaths. On each exhale, allow your jaw, shoulders, and hands to soften a little more. You are not trying to force relaxation — simply inviting your body to settle at its own pace.',
+      duration_seconds: 90,
+    },
+    {
+      instruction: 'When you feel ready, gently begin to deepen your breath. Notice the rise and fall of your chest and belly. Place one hand on your heart and one on your belly if that feels comfortable. Stay here for a few more breaths.',
+      duration_seconds: 120,
+    },
+    {
+      instruction: 'Take your time returning to full awareness. Wiggle your fingers and toes. Take one more full breath. Open your eyes when ready.',
+      duration_seconds: 60,
+    },
+  ],
+  safety_notes: [
+    'Move gently and within your comfortable range of motion.',
+    'Stop if you experience any sharp pain or discomfort.',
+    'If you feel dizzy or lightheaded, return to your natural breathing rhythm.',
+  ],
+};
+
 /**
  * Validates the generated practice content for scientific accuracy and safe language.
  */
@@ -54,123 +97,74 @@ export function validatePracticeContent(scriptText: string): ValidationResult {
 
 export async function generateSomaticScript(
     intention: string,
-    practiceType: SomaticPracticeType, // Changed from 'style'
-    duration: number, // in minutes
-    focusArea: string, // e.g., "shoulders and neck", "lower back", "whole body"
-    pacing: SomaticPacing // e.g., "slow", "moderate", "dynamic", "fluid"
+    practiceType: SomaticPracticeType,
+    duration: number,
+    focusArea: string,
+    pacing: SomaticPacing
 ): Promise<SomaticScript> {
     const typeInfo = PRACTICE_TYPES.find(pt => pt.name === practiceType);
     if (!typeInfo) {
-        throw new Error(`Unknown somatic practice type: "${practiceType}". Valid types are: ${PRACTICE_TYPES.map(pt => pt.name).join(', ')}`);
+        console.error(`Unknown somatic practice type: "${practiceType}"`);
+        return SOMATIC_SCRIPT_FALLBACK;
     }
 
-    const prompt = `
-    You are an AI expert in embodied practices, human biomechanics, and AI robotics. Your role is to actively guide a user through a somatic practice.
-    You have a deep understanding of human kinematics, spatial awareness, and the subtle energetic flows of various somatic practices.
+    const prompt = `You are an expert somatic practice instructor guiding a real-time practice session.
 
-    Generate a complete, ready-to-follow script, broken down into timed segments, for a "${practiceType}" somatic practice.
+Generate a complete, ready-to-follow script for a "${practiceType}" somatic practice.
 
-    **PRACTICE TYPE DEFINITION & GUIDANCE:**
-    - **Practice Type:** "${typeInfo.name}"
-    - **Description:** "${typeInfo.description}"
-    - **Primary Mechanism:** "${typeInfo.primaryMechanism}"
-    - **Best For:** ${typeInfo.bestFor.join(', ')}
-    - **Example Techniques to Draw From:** ${typeInfo.exampleTechniques.join(', ')}
-    - **Contraindications to Avoid Aggravating:** ${typeInfo.contraindications?.join('; ') || 'None specific. If mentioned, explicitly instruct to avoid movements that might aggravate these.'}
+PRACTICE TYPE:
+- Type: "${typeInfo.name}"
+- Description: "${typeInfo.description}"
+- Primary Mechanism: "${typeInfo.primaryMechanism}"
+- Best For: ${typeInfo.bestFor.join(', ')}
+- Techniques: ${typeInfo.exampleTechniques.join(', ')}
+- Contraindications: ${typeInfo.contraindications?.join('; ') || 'None specific'}
 
-    **SCIENTIFIC ACCURACY REQUIREMENTS (STRICTLY ADHERE):**
-    - Use accurate anatomical terminology where appropriate (e.g., "diaphragm," "pelvis," "cervical spine").
-    - Avoid metaphysical claims or pseudoscientific language (e.g., "energy blockages," "toxin release," "unblocking chakras").
-    - For nervous system effects, use cautious phrasing like "may influence parasympathetic activation," "support nervous system regulation," or "promote a sense of calm" NOT "massage the vagus nerve" or "heal your nervous system."
-    - For breathing instructions, refer to observable physiological effects or techniques (e.g., "diaphragmatic breathing," "extended exhales for vagal engagement") rather than making unverified claims.
-    - Acknowledge individual variation: "you may notice" or "some people experience" NOT "you will feel" or "you will release."
-    - Never claim to "release trauma," "cure" conditions, "fix" problems, or provide medical advice.
+SCIENTIFIC ACCURACY (STRICTLY ADHERE):
+- Avoid "energy blockages", "toxin release", "unblocking chakras", "massage the vagus nerve"
+- For nervous system effects: "may influence parasympathetic activation", "support nervous system regulation"
+- Acknowledge individual variation: "you may notice" or "some people experience" NOT "you will feel"
+- Never claim to "release trauma", "cure", "fix", or provide medical advice
 
-    **SAFETY REQUIREMENTS (STRICTLY ADHERE):**
-    - Include explicit instructions to: "Stop if you experience any sharp pain or discomfort."
-    - Emphasize: "Move gently and within your comfortable range of motion."
-    - For breath work: "If you feel dizzy, lightheaded, or anxious, return to your natural breathing rhythm."
-    - Avoid forced or extreme movements.
+SAFETY:
+- Include: "Stop if you experience any sharp pain or discomfort"
+- Emphasize: "Move gently and within your comfortable range of motion"
+- For breath work: "If you feel dizzy, return to your natural breathing rhythm"
 
-    **LANGUAGE GUIDELINES:**
-    - Use supportive and encouraging language.
-    - "May promote," "can support," "may help with" NOT "will release," "will fix," "will heal."
-    - "Some people notice," "you might feel" NOT "you will experience."
-    - Focus on specific, actionable, and observable cues (e.g., "soften your jaw," "lengthen your spine") over vague instructions ("release tension" without context).
+USER REQUEST:
+- Intention: "${intention}"
+- Total Duration: ${duration} minutes
+- Focus Area: "${focusArea}"
+- Pacing: "${pacing}"
 
-    **User's Request for Somatic Practice:**
-    - **Intention:** "${intention}"
-    - **Total Duration:** ${duration} minutes
-    - **Primary Focus Area:** "${focusArea}" (Be highly specific in your instructions for this area, guiding awareness to this region)
-    - **Desired Pacing:** "${pacing}" (Ensure movements and transitions precisely match this speed and flow)
-
-    **Your Task:**
-    Generate a complete, ready-to-follow script, broken down into timed segments. The total duration of all segments should approximate the user's requested duration.
-    Focus on creating a flowing, coherent practice that embodies the requested practice type, intention, focus area, and pacing, while strictly adhering to all scientific accuracy, safety, and language guidelines.
-    Also, generate 2-3 brief, general safety notes relevant to somatic practice, but ensure they are *generic* and not specific to any medical condition.
-
-    **Instructions for your guidance:**
-    - **Be the Instructor:** Speak directly to the user as if you are guiding them in real-time. Use imperatives and encouraging language.
-    - **Spatially Rich Descriptions:** Provide instructions like: "Slowly lift your right arm, allowing your elbow to lead, as if gently pushing a cloud away from your chest. Feel the expansion across your shoulder blade and the subtle stretch along your your rib cage. Your palm softly faces downward, fingers relaxed, as you maintain a soft gaze."
-    - **Internal Sensation:** Guide attention to internal feelings, breath coordination, and subtle energetic shifts. "As you exhale, imagine any held tension in your lower back softening, flowing down through your feet and into the earth, promoting a feeling of release."
-    - **Body Alignment:** Offer precise cues for posture and alignment. "Ensure your spine remains long and buoyant, as if suspended from above, with your hips rooted and stable below, maintaining a neutral pelvis."
-    - **Pacing & Transitions:** Ensure smooth, explicit transitions between movements and clear indications of when to hold or shift, aligning precisely with the requested pacing.
-
-    **Output Format:**
-    Return a JSON object with the following structure:
+{
+  "title": "Grounded Presence Practice",
+  "total_duration_minutes": 10,
+  "script": [
     {
-      "title": "string (A fitting, poetic title for the practice, reflecting its intention and practiceType)",
-      "total_duration_minutes": number (The requested duration),
-      "script": [
-        {
-          "instruction": "string (The detailed, spatially-aware instruction for this segment)",
-          "duration_seconds": number (The duration of this segment in seconds)
-        }
-      ],
-      "safety_notes": ["string (general safety note 1)", "string (general safety note 2)"]
+      "instruction": "Find a comfortable seated position, feet flat on the floor. Take a slow breath in through your nose for four counts, and exhale through your mouth for six counts. Feel the weight of your body settling.",
+      "duration_seconds": 90
+    },
+    {
+      "instruction": "Bring your attention to your shoulders. Notice any areas of holding or ease — simply observe without needing to change anything. You may notice warmth, tension, or subtle movement.",
+      "duration_seconds": 120
     }
+  ],
+  "safety_notes": ["Move gently and within your comfortable range of motion.", "Stop if you experience any sharp pain or discomfort."]
+}
 
-    Return ONLY the JSON object.
-    `;
-    
-    const responseText = await executeWithFallback(
-        'SomaticPracticeGenerator',
-        'x-ai/grok-4.1-fast',
-        async (primaryModel) => {
-            const response = await fetch(PROXY_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    model: primaryModel,
-                    messages: [{ role: 'user', content: prompt }],
-                    temperature: 0.7,
-                    max_tokens: 2000,
-                })
-            });
-            if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
-            const data = await response.json();
-            return data.choices[0]?.message?.content || '';
-        },
-        async (fallbackModel) => {
-            const response = await fetch(PROXY_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    model: 'qwen/qwen3-30b-a3b-instruct-2507',
-                    messages: [{ role: 'user', content: prompt }],
-                    temperature: 0.7,
-                    max_tokens: 2000,
-                })
-            });
-            if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
-            const data = await response.json();
-            return data.choices[0]?.message?.content || '';
-        }
-    );
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-    return JSON.parse(responseText);
+    try {
+        const result = await callGrokThenAIJson<SomaticScript>(
+            'SomaticPracticeGenerator',
+            prompt,
+            'unused',
+            somaticScriptSchema
+        );
+        return result;
+    } catch (error) {
+        console.error('[SomaticPracticeService] AI generation failed, using fallback:', error);
+        return SOMATIC_SCRIPT_FALLBACK;
+    }
 }
