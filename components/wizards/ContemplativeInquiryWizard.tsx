@@ -3,19 +3,26 @@
  * Spirit module (teal accent) — multi-turn phenomenological inquiry.
  * Steps: 1 (Presenting Concern) + 3-6 Inquiry Rounds + 1 Summary = 5-8 total.
  */
-import React, { useState, useCallback, ErrorInfo } from 'react';
-import { z } from 'zod';
+import React, { useState, useCallback, ErrorInfo, memo } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import PhenomenologicalReportInput, {
   PhenomenologicalReport,
 } from '../shared/PhenomenologicalReportInput';
 import { callGrokThenAIJson } from '../../services/aiService';
-import { inquiryReflectionSchema, InquiryReflection } from '../../services/ai/wizardSchemas';
+import {
+  inquiryReflectionSchema,
+  InquiryReflection,
+  contemplativeInquiryInsightSchema,
+  ContemplativeInquiryInsight,
+} from '../../services/ai/wizardSchemas';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IntegratedInsight, CrisisLevel } from '../../types';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
+import { generateInsightFromSession as generateSharedInsight } from '../../services/insightGenerator';
+import { StorageManager } from '../../.claude/lib/storageManager';
+import { practices } from '../../constants';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -56,43 +63,6 @@ const LAYER_META: Record<
 };
 
 // ---------------------------------------------------------------------------
-// Zod schemas
-// ---------------------------------------------------------------------------
-
-const insightSchema = z.object({
-  mindToolReport: z
-    .string()
-    .describe('A full paragraph summarising the contemplative inquiry session.'),
-  mindToolShortSummary: z
-    .string()
-    .describe('One sentence (max 120 chars) summary of the session.'),
-  detectedPattern: z
-    .string()
-    .describe('The core psychological or spiritual pattern surfaced.'),
-  essentialQuality: z
-    .string()
-    .describe('The essential quality or ground reached (love, spaciousness, clarity, etc.).'),
-  suggestedShadowWork: z.array(
-    z.object({
-      practiceId: z.string(),
-      practiceName: z.string(),
-      rationale: z.string(),
-      microHabit: z.string().optional(),
-    }),
-  ),
-  suggestedNextSteps: z.array(
-    z.object({
-      practiceId: z.string(),
-      practiceName: z.string(),
-      rationale: z.string(),
-      microHabit: z.string().optional(),
-    }),
-  ),
-});
-
-type InsightResult = z.infer<typeof insightSchema>;
-
-// ---------------------------------------------------------------------------
 // Round data structure
 // ---------------------------------------------------------------------------
 interface InquiryRound {
@@ -109,7 +79,7 @@ interface ContemplativeInquiryDraft {
   sessionId: string;
   concern: string;
   rounds: InquiryRound[];
-  summaryInsight?: InsightResult;
+  summaryInsight?: ContemplativeInquiryInsight;
   linkedInsightId?: string;
   integrationReflection?: string;
 }
@@ -233,79 +203,6 @@ Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essent
   }
 }
 
-async function generateInsightFromSession(
-  concern: string,
-  rounds: InquiryRound[],
-  integrationReflection?: string,
-): Promise<InsightResult> {
-  const roundsSummary = rounds
-    .map(
-      (r) =>
-        `Round ${r.roundNumber} [${r.reflection.layerType}]: ${r.reflection.layerSummary} | Body: ${r.report.bodySensation} (${r.report.bodyLocation}) | Emotion: ${r.report.emotion} | Imagery: ${r.report.imagery}`,
-    )
-    .join('\n');
-
-  const lastRound = rounds[rounds.length - 1];
-  const essentialHint =
-    lastRound?.reflection.layerType === 'essential-quality'
-      ? lastRound.reflection.layerSummary
-      : 'not explicitly reached';
-
-  const prompt = `You are synthesising a completed contemplative inquiry session for an Integral Life Practice platform.
-
-Presenting concern: "${concern}"
-
-Inquiry arc (${rounds.length} rounds):
-${roundsSummary}
-
-Essential quality reached: ${essentialHint}
-
-${integrationReflection ? `User's integration reflection:\n"${integrationReflection}"\n` : ''}
-
-Generate a complete IntegratedInsight JSON. Provide:
-- mindToolReport: A full paragraph capturing the session's phenomenological journey, the layers encountered, and the insight reached.
-- mindToolShortSummary: One sentence summary (max 120 chars).
-- detectedPattern: The core psychological/spiritual pattern (e.g., "avoidance of grief beneath achievement drive").
-- essentialQuality: The ground nature or essential quality touched (e.g., "spaciousness", "self-compassion", "clarity"). If not reached, name the threshold met.
-- suggestedShadowWork: 1-2 practices with practiceId, practiceName, rationale, optional microHabit. Match spirit/contemplative domain.
-- suggestedNextSteps: 1-2 follow-up actions with same structure.
-
-Respond ONLY with valid JSON. No commentary outside JSON.`;
-
-  const fallback: InsightResult = {
-    mindToolReport: `The practitioner explored the concern "${concern}" across ${rounds.length} rounds of phenomenological inquiry, moving through layers of present-moment experience.`,
-    mindToolShortSummary: 'Contemplative inquiry session completed.',
-    detectedPattern: 'Pattern of conditioned contraction surfaced through body-based inquiry.',
-    essentialQuality: 'Presence',
-    suggestedShadowWork: [
-      {
-        practiceId: 'shadow-journaling',
-        practiceName: 'Shadow Journaling',
-        rationale: 'Continue exploring what was uncovered.',
-      },
-    ],
-    suggestedNextSteps: [
-      {
-        practiceId: 'meditation',
-        practiceName: 'Daily Meditation',
-        rationale: 'Stabilise the contact with essential quality.',
-      },
-    ],
-  };
-
-  try {
-    return await callGrokThenAIJson<InsightResult>(
-      'ContemplativeInquiry',
-      prompt,
-      undefined,
-      insightSchema,
-    );
-  } catch (err) {
-    console.error('[ContemplativeInquiry] generateInsightFromSession error:', err);
-    return fallback;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Layer Map Visualization
 // ---------------------------------------------------------------------------
@@ -405,6 +302,28 @@ const ConcernInput = React.memo(
 ConcernInput.displayName = 'ConcernInput';
 
 // ---------------------------------------------------------------------------
+// Memoized integration reflection textarea (prevents INP lag on summary step)
+// ---------------------------------------------------------------------------
+const IntegrationReflectionInput = memo(
+  ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+  }) => (
+    <textarea
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="What did you discover? What shifted in you through this inquiry?"
+      rows={4}
+      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-colors resize-none"
+    />
+  ),
+);
+IntegrationReflectionInput.displayName = 'IntegrationReflectionInput';
+
+// ---------------------------------------------------------------------------
 // Main wizard component
 // ---------------------------------------------------------------------------
 interface ContemplativeInquiryWizardProps {
@@ -417,7 +336,7 @@ interface ContemplativeInquiryWizardProps {
 
 function ContemplativeInquiryWizardInner({
   onClose,
-  userId: _userId,
+  userId,
   insightContext,
   markInsightAsAddressed,
   onSave,
@@ -555,36 +474,71 @@ function ContemplativeInquiryWizardInner({
     setIsLoading(true);
     setError('');
     try {
-      const insightResult = await generateInsightFromSession(
-        draft.concern || concern,
-        rounds,
-        draft.integrationReflection,
-      );
-      updateDraft({ summaryInsight: insightResult });
-
       const sessionId = draft.sessionId || `ci-${Date.now()}`;
-      const integratedInsight: IntegratedInsight = {
-        id: `insight-${sessionId}`,
-        mindToolType: 'Contemplative Inquiry',
-        mindToolSessionId: sessionId,
-        mindToolName: 'Contemplative Inquiry',
-        mindToolReport: insightResult.mindToolReport,
-        mindToolShortSummary: insightResult.mindToolShortSummary,
-        detectedPattern: insightResult.detectedPattern,
-        suggestedShadowWork: insightResult.suggestedShadowWork,
-        suggestedNextSteps: insightResult.suggestedNextSteps,
-        dateCreated: new Date().toISOString(),
-        status: 'pending',
-        generatedBy: 'grok',
-      };
+      const concernText = draft.concern || concern;
 
+      // Build session report for the shared insight pipeline
+      const roundsSummary = rounds
+        .map(
+          (r) =>
+            `Round ${r.roundNumber} [${r.reflection.layerType}]: ${r.reflection.layerSummary} | Body: ${r.report.bodySensation} (${r.report.bodyLocation}) | Emotion: ${r.report.emotion} | Imagery: ${r.report.imagery}`,
+        )
+        .join('\n');
+
+      const lastRound = rounds[rounds.length - 1];
+      const essentialHint =
+        lastRound?.reflection.layerType === 'essential-quality'
+          ? lastRound.reflection.layerSummary
+          : 'not explicitly reached';
+
+      const sessionReport = [
+        `Presenting concern: "${concernText}"`,
+        `Inquiry arc (${rounds.length} rounds):`,
+        roundsSummary,
+        `Essential quality reached: ${essentialHint}`,
+        draft.integrationReflection
+          ? `User's integration reflection: "${draft.integrationReflection}"`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const availablePractices = Object.values(practices).flatMap((category) =>
+        Array.isArray(category) ? category.map((p) => ({ id: p.id, name: p.name })) : [],
+      );
+
+      // Use shared pipeline — handles Supabase + localStorage + Intelligence Hub
+      const integratedInsight = await generateSharedInsight({
+        wizardType: 'Contemplative Inquiry',
+        sessionId,
+        sessionName: `Contemplative Inquiry — ${rounds.length} rounds`,
+        sessionReport,
+        sessionSummary: essentialHint !== 'not explicitly reached'
+          ? `Essential quality reached: ${essentialHint}`
+          : 'Contemplative inquiry session completed.',
+        userId,
+        availablePractices,
+      });
+
+      // Store a local summary insight for display (mapped from IntegratedInsight fields)
+      const displayInsight: ContemplativeInquiryInsight = {
+        mindToolReport: integratedInsight.mindToolReport,
+        mindToolShortSummary: integratedInsight.mindToolShortSummary,
+        detectedPattern: integratedInsight.detectedPattern,
+        essentialQuality: essentialHint !== 'not explicitly reached' ? essentialHint : 'Presence',
+        suggestedShadowWork: integratedInsight.suggestedShadowWork,
+        suggestedNextSteps: integratedInsight.suggestedNextSteps,
+      };
+      updateDraft({ summaryInsight: displayInsight });
+
+      // Persist history via StorageManager (untyped — key not in schema registry)
       try {
-        const existing = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+        const existing = (StorageManager.getUntyped(HISTORY_KEY) as Array<unknown>) ?? [];
         const capped = [
           { sessionId, date: integratedInsight.dateCreated, insight: integratedInsight },
           ...existing,
         ].slice(0, 75);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(capped));
+        StorageManager.setUntyped(HISTORY_KEY, capped);
       } catch {
         // storage errors are non-fatal
       }
@@ -597,7 +551,7 @@ function ContemplativeInquiryWizardInner({
         markInsightAsAddressed(insightContext.id, 'Contemplative Inquiry', sessionId);
       }
     } catch (err) {
-      console.error('[ContemplativeInquiry] generateInsightFromSession error:', err);
+      console.error('[ContemplativeInquiry] handleGenerateSummary error:', err);
       setError('Failed to generate summary. Please try again.');
     } finally {
       setIsLoading(false);
@@ -606,12 +560,19 @@ function ContemplativeInquiryWizardInner({
     rounds,
     draft.concern,
     draft.sessionId,
+    draft.integrationReflection,
     concern,
+    userId,
     updateDraft,
     onSave,
     insightContext,
     markInsightAsAddressed,
   ]);
+
+  const handleIntegrationReflectionChange = useCallback(
+    (v: string) => updateDraft({ integrationReflection: v }),
+    [updateDraft],
+  );
 
   const handleSaveDraftAndClose = useCallback(() => {
     updateDraft({ concern });
@@ -903,12 +864,9 @@ function ContemplativeInquiryWizardInner({
               <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Integration Reflection (optional)
               </label>
-              <textarea
+              <IntegrationReflectionInput
                 value={draft.integrationReflection || ''}
-                onChange={(e) => updateDraft({ integrationReflection: e.target.value })}
-                placeholder="What did you discover? What shifted in you through this inquiry?"
-                rows={4}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-colors resize-none"
+                onChange={handleIntegrationReflectionChange}
               />
             </div>
 
