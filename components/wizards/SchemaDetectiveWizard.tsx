@@ -13,6 +13,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { WizardFrame } from '../shared/WizardFrame';
 import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle, Home, Play, Pause } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import type {
@@ -132,10 +133,91 @@ function SchemaDetectiveWizard({
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+  const [showInterimModal, setShowInterimModal] = useState(false);
+  const [interimResult, setInterimResult] = useState<SchemaTestResult | null>(null);
+  const [lastInterimIndex, setLastInterimIndex] = useState(0);
+  const [testMode, setTestMode] = useState<'core' | 'full'>('full');
 
   // Refs for debouncing localStorage writes (fixes INP issue on button clicks)
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSavesRef = useRef<Partial<Record<SchemaTestId, SchemaTestResponse[]>>>({});
+
+  // ============================================================================
+  // Interim Insight Modal Component
+  // ============================================================================
+
+  const InterimInsightModal = ({ result, onClose }: { result: SchemaTestResult, onClose: () => void }) => {
+    if (!result.identifiedSchemas || result.identifiedSchemas.length === 0) {
+      return (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-teal-900/30 border border-teal-600/40 flex items-center justify-center mx-auto mb-4">
+              <Activity className="w-8 h-8 text-teal-400" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-100 mb-2">Progress Check</h3>
+            <p className="text-slate-400 mb-6">You've completed this section. No strong schemas detected yet, which is a healthy sign. Let's keep exploring.</p>
+            <button
+              onClick={onClose}
+              className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-xl transition-all"
+            >
+              Continue Assessment
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const topSchema = result.identifiedSchemas[0];
+
+    return (
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
+        <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full p-6 sm:p-8 animate-scale-in">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-amber-900/30 border border-amber-600/40 rounded-xl">
+              <Sparkles className="w-6 h-6 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-slate-100">Interim Insight</h3>
+              <p className="text-sm text-slate-400">Emerging patterns detected</p>
+            </div>
+          </div>
+
+          <div className="bg-slate-800/50 border border-slate-700 p-4 rounded-xl mb-6">
+            <h4 className="text-amber-300 font-semibold mb-2 flex items-center gap-2">
+              <Target size={16} /> Possible Activation: {topSchema.name.replace(/-/g, ' ')}
+            </h4>
+            <p className="text-sm text-slate-300 leading-relaxed italic">
+              "{topSchema.description}"
+            </p>
+          </div>
+
+          <p className="text-xs sm:text-sm text-slate-400 mb-8 leading-relaxed">
+            Note: These results are provisional based on your initial responses. Completing the full set will provide a more precise and validated profile.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              onClick={onClose}
+              className="flex-1 py-3 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-teal-900/20"
+            >
+              Continue Full Audit
+            </button>
+            {testMode === 'core' && (
+              <button
+                onClick={() => {
+                  setShowInterimModal(false);
+                  handleCompleteTest();
+                }}
+                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl border border-slate-700 transition-all"
+              >
+                Finish with Partial Profile
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   // ============================================================================
   // LocalStorage Persistence
@@ -424,13 +506,19 @@ function SchemaDetectiveWizard({
     const batchSize = currentTestItems.batchSize || 15;
     const start = currentBatchIndex * batchSize;
     const end = start + batchSize;
-    return currentTestItems.items.slice(start, end);
+    const items = activeTest === 'core-schema' && testMode === 'core' 
+      ? currentTestItems.items.slice(0, 30) 
+      : currentTestItems.items;
+    return items.slice(start, end);
   };
 
   const getTotalBatches = () => {
     if (!currentTestItems) return 0;
     const batchSize = currentTestItems.batchSize || 15;
-    return Math.ceil(currentTestItems.items.length / batchSize);
+    const totalItems = activeTest === 'core-schema' && testMode === 'core' 
+      ? 30 
+      : currentTestItems.items.length;
+    return Math.ceil(totalItems / batchSize);
   };
 
   const canGoToNextBatch = () => {
@@ -446,9 +534,25 @@ function SchemaDetectiveWizard({
 
   const handleNextBatch = () => {
     const totalBatches = getTotalBatches();
+    const responses = activeTest ? testResponses[activeTest] : [];
+
+    // Trigger interim insight if we've completed a significant chunk of core-schema
+    if (activeTest === 'core-schema' && responses.length >= lastInterimIndex + 15 && currentBatchIndex < totalBatches - 1) {
+      try {
+        const result = scoreCoreSchemaTest(responses);
+        setInterimResult(result);
+        setShowInterimModal(true);
+        setLastInterimIndex(responses.length);
+      } catch (e) {
+        console.error('Interim scoring failed', e);
+      }
+    }
+
     if (currentBatchIndex < totalBatches - 1 && canGoToNextBatch()) {
       setCurrentBatchIndex(currentBatchIndex + 1);
       setError(null);
+      // Scroll to top of question area
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (!canGoToNextBatch()) {
       setError('Please answer all questions in this section before continuing.');
     }
@@ -699,6 +803,44 @@ function SchemaDetectiveWizard({
                       <span>{getSchemaTestItems(test.id).items.length} items</span>
                       <span>~{test.estimatedDuration}</span>
                     </div>
+
+                    <div className="mt-4">
+                      {test.id === 'core-schema' && status === 'not-started' ? (
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTestMode('core');
+                              handleStartTest(test.id);
+                            }}
+                            className="flex-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-2"
+                          >
+                            <Sparkles size={14} /> Core Pulse (~30 items)
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTestMode('full');
+                              handleStartTest(test.id);
+                            }}
+                            className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-700 transition-all flex items-center justify-center gap-2"
+                          >
+                            <Brain size={14} /> Full Audit (90 items)
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartTest(test.id);
+                          }}
+                          className="w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2"
+                        >
+                          {status === 'not-started' ? 'Start Assessment' : 'Continue Assessment'}
+                        </button>
+                      )}
+                    </div>
+
                     {status === 'in-progress' && (
                       <div className="mt-2">
                         <div className="h-1 bg-neutral-700 rounded-full overflow-hidden">
@@ -1627,65 +1769,160 @@ function SchemaDetectiveWizard({
   // Render complete phase
   const renderComplete = () => (
     <div className="text-center py-12 space-y-6">
-      <div className="w-16 h-16 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center">
+      <div className="w-16 h-16 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-xl shadow-emerald-900/20">
         <Check className="w-8 h-8 text-white" />
       </div>
-      <div className="space-y-2">
+      <div className="space-y-3">
         <h2 className="text-2xl font-bold text-slate-100">Session Complete</h2>
-        <p className="text-slate-400">
-          Your schema insights have been saved{completedTests.length === 4 ? ' with comprehensive synthesis' : ''} and will inform your Intelligence Hub recommendations.
+        <p className="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
+          Your schema insights have been saved and will inform your Intelligence Hub recommendations.
         </p>
         {completedTests.length === 4 && linkedInsightId && (
-          <p className="text-emerald-400 text-sm">
-            ✓ Full battery linked to Intelligence Hub for integrated guidance
+          <p className="text-emerald-400 text-xs sm:text-sm font-medium">
+            ✓ Full battery linked for integrated guidance
           </p>
         )}
       </div>
-      <div className="flex justify-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
         <button
           onClick={handleExport}
-          className="px-4 py-2 border border-neutral-600 text-slate-300 hover:bg-neutral-700 rounded-lg flex items-center gap-2"
+          className="px-6 py-2 border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white rounded-lg flex items-center justify-center gap-2 transition-all"
         >
           <Download className="w-4 h-4" />
-          Export Results
+          Export Data
         </button>
         <button
           onClick={onClose}
-          className="btn-luminous px-6 py-2 rounded-lg font-medium"
+          className="px-8 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold transition-all shadow-lg shadow-emerald-900/20"
         >
-          Close
+          Close Wizard
         </button>
       </div>
     </div>
   );
 
+  const getWizardFrameProps = () => {
+    switch (phase) {
+      case 'welcome':
+        return {
+          title: 'Schema Detective',
+          currentStep: 1,
+          totalSteps: 4,
+          onBack: onClose,
+          onNext: () => setPhase('test-menu'),
+          nextButtonText: 'Start Exploration',
+          showBackButton: false
+        };
+      case 'test-menu':
+        return {
+          title: 'Assessment Menu',
+          currentStep: 2,
+          totalSteps: 4,
+          onBack: () => setPhase('welcome'),
+          onNext: handleComplete,
+          nextButtonText: 'Complete Session',
+          nextButtonDisabled: completedTests.length === 0,
+          showBackButton: true,
+          accentColor: 'amber' as const
+        };
+      case 'test-questions':
+        const totalBatches = getTotalBatches();
+        const canNext = canGoToNextBatch();
+        return {
+          title: currentTestItems?.label || 'Assessment',
+          currentStep: currentBatchIndex + 1,
+          totalSteps: totalBatches,
+          onBack: currentBatchIndex === 0 ? handleReturnToMenu : handlePreviousBatch,
+          onNext: isLastBatch() ? handleCompleteTest : handleNextBatch,
+          nextButtonText: isLastBatch() ? 'Analyze results' : 'Next section',
+          nextButtonDisabled: !canNext,
+          showBackButton: true,
+          isLoading: isAnalyzing,
+          accentColor: 'teal' as const
+        };
+      case 'test-results':
+        return {
+          title: 'Test Results',
+          currentStep: 3,
+          totalSteps: 4,
+          onBack: () => setPhase('test-menu'),
+          onNext: () => setPhase('test-menu'),
+          nextButtonText: 'Back to Menu',
+          showBackButton: true,
+          accentColor: 'purple' as const
+        };
+      case 'unified-profile':
+      case 'synthesis':
+        return {
+          title: 'Schema Synthesis',
+          currentStep: 4,
+          totalSteps: 4,
+          onBack: () => setPhase('test-menu'),
+          onNext: handleComplete,
+          nextButtonText: 'Finish Session',
+          showBackButton: true,
+          accentColor: 'emerald' as const
+        };
+      case 'complete':
+        return {
+          title: 'Session Saved',
+          currentStep: 4,
+          totalSteps: 4,
+          onBack: () => setPhase('test-menu'),
+          onNext: onClose,
+          nextButtonText: 'Close',
+          showBackButton: false,
+          accentColor: 'emerald' as const
+        };
+      default:
+        return {
+          title: 'Schema Detective',
+          currentStep: 1,
+          totalSteps: 1,
+          onBack: onClose,
+          onNext: onClose,
+          showBackButton: false
+        };
+    }
+  };
+
+  const frameProps = getWizardFrameProps();
+
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4 overflow-hidden">
-      <div className="w-full sm:max-w-2xl lg:max-w-4xl h-full sm:h-auto max-h-full sm:max-h-[95vh] bg-neutral-900 rounded-none sm:rounded-xl border-x sm:border border-neutral-700 shadow-2xl flex flex-col">
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          {phase === 'welcome' && renderWelcome()}
-          {phase === 'test-menu' && renderTestMenu()}
-          {phase === 'test-questions' && renderTestQuestions()}
-          {phase === 'test-results' && (
-            <>
-              {renderTestResults()}
-              {showChat && activeTest && testResults[activeTest] && (
-                <div className="mt-4 sm:mt-6 border-t border-neutral-700 pt-4 sm:pt-6">
-                  <TestResultsChat
-                    testResult={testResults[activeTest]}
-                    testLabel={SCHEMA_TESTS[activeTest].label}
-                    onClose={() => setShowChat(false)}
-                  />
-                </div>
-              )}
-            </>
-          )}
-          {phase === 'unified-profile' && renderUnifiedProfile()}
-          {phase === 'synthesis' && renderSynthesis()}
-          {phase === 'complete' && renderComplete()}
-        </div>
+    <WizardFrame
+      {...frameProps}
+      onClose={onClose}
+    >
+      <div className="max-w-4xl mx-auto">
+        {phase === 'welcome' && renderWelcome()}
+        {phase === 'test-menu' && renderTestMenu()}
+        {phase === 'test-questions' && renderTestQuestions()}
+        {phase === 'test-results' && (
+          <>
+            {renderTestResults()}
+            {showChat && activeTest && testResults[activeTest] && (
+              <div className="mt-8 pt-8 border-t border-slate-800">
+                <TestResultsChat
+                  testResult={testResults[activeTest]}
+                  testLabel={SCHEMA_TESTS[activeTest].label}
+                  onClose={() => setShowChat(false)}
+                />
+              </div>
+            )}
+          </>
+        )}
+        {phase === 'unified-profile' && renderUnifiedProfile()}
+        {phase === 'synthesis' && renderSynthesis()}
+        {phase === 'complete' && renderComplete()}
+
+        {showInterimModal && interimResult && (
+          <InterimInsightModal
+            result={interimResult}
+            onClose={() => setShowInterimModal(false)}
+          />
+        )}
       </div>
-    </div>
+    </WizardFrame>
   );
 }
 

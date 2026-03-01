@@ -698,12 +698,14 @@ export async function generateSpeechFromText(text: string, voiceName: string = '
 
 
 // Functions for SubjectObjectWizard.tsx
-export async function articulateSubjectTo(pattern: string, feelings: string): Promise<string> {
+export async function articulateSubjectTo(pattern: string, feelings: string, somaticSensation?: string): Promise<string> {
   const prompt = `A user is exploring an unconscious pattern.
     - Pattern: "${pattern}"
     - Feelings/beliefs when in it: "${feelings}"
+    ${somaticSensation ? `- Somatic Sensation: "${somaticSensation}"` : ''}
     
-    Based on this, articulate the core belief they are "subject to" in a concise "I am..." or "The world is..." statement.
+    Based on this, articulate the core belief they are "subject to" in a concise "I am..." or "The world is..." statement. 
+    ${somaticSensation ? 'Include the somatic quality if it adds depth (e.g. "I am a tight knot of needing to be perfect").' : ''}
     Return ONLY the statement as a string.`;
   return await generateText(prompt);
 }
@@ -2502,9 +2504,14 @@ Return JSON with these fields:
   "actionSteps": [
     "Concrete action to leverage ${poleA_name} upsides while avoiding downsides",
     "Concrete action to leverage ${poleB_name} upsides while avoiding downsides",
-    "Concrete action to actively oscillate between poles",
-    "Concrete action to track which pole you're currently in",
-    "Concrete action for long-term polarity management"
+    "Concrete action to actively oscillate between poles"
+  ],
+
+  "recommendedPractices": [
+    {
+      "practiceId": "MUST be one of: 'meditation', 'journaling', 'three-two-one', 'bioenergetics', 'breathwork', 'subject-object', 'focusing', 'somatic-tracking'",
+      "rationale": "1 sentence explaining why this practice helps balance this specific polarity"
+    }
   ]
 }
 
@@ -2513,6 +2520,7 @@ GUIDELINES:
 - Warning signs should be EARLY indicators (before full downside manifests)
 - Action steps must be specific and implementable this week
 - Oscillation strategy should acknowledge both poles have value
+- Recommended practices MUST map to the provided IDs for integration
 - Avoid "pick a side" language—emphasize both/and thinking`;
 
   // Append prior context if provided
@@ -2534,7 +2542,11 @@ GUIDELINES:
       oscillationStrategy: z.string(),
       warningSignsA: z.array(z.string()).length(3),
       warningSignsB: z.array(z.string()).length(3),
-      actionSteps: z.array(z.string()).length(5)
+      actionSteps: z.array(z.string()).length(3),
+      recommendedPractices: z.array(z.object({
+        practiceId: z.string(),
+        rationale: z.string()
+      }))
     });
 
     return await callGrokThenAIJson(
@@ -2561,10 +2573,12 @@ GUIDELINES:
       ],
       actionSteps: [
         `Schedule regular check-ins to assess which pole you're currently emphasizing`,
-        `Create a simple tracking system to notice oscillation patterns`,
         `Identify 2-3 practices that help you access each pole intentionally`,
-        `Share this polarity map with trusted others who can give you feedback`,
         `Review this map monthly to refine your oscillation strategy`
+      ],
+      recommendedPractices: [
+        { practiceId: 'meditation', rationale: 'Helps you observe the tension between poles without reactivity.' },
+        { practiceId: 'journaling', rationale: 'Allows you to map the oscillation between poles over time.' }
       ]
     };
   }
