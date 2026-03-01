@@ -11,7 +11,7 @@ import { SOMATIC_PRESETS, PRACTICE_TYPES, practices } from '../../constants.ts';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext.tsx';
 
-type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'INTEGRATION' | 'HANDOFF';
+type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'REFLECTION' | 'HANDOFF';
 
 interface SomaticGeneratorWizardProps {
   onClose: () => void;
@@ -501,11 +501,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                   <p className="text-slate-400 text-sm mt-2">Crafting precise, spatially-aware instructions.</p>
               </div>
           );
-      case 'INTEGRATION':
+      case 'REFLECTION':
         return (
           <div className="space-y-4 sm:space-y-6">
             <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
-              <h3 className="font-serif text-lg text-emerald-200 mb-2">Integration</h3>
+              <h3 className="font-serif text-lg text-emerald-200 mb-2">Reflection</h3>
               <p className="text-sm text-slate-300">
                 Take a moment to notice what has shifted. Integration is how the practice lands in your body and life.
               </p>
@@ -637,7 +637,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                   <h2 className="text-lg sm:text-2xl font-bold font-serif tracking-tight text-emerald-400 flex items-center gap-2"><SomaticPillarIcon size={20} className="text-emerald-400 sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
                   {step !== 'GENERATING' && (
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'INTEGRATION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
+                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'REFLECTION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
                     </p>
                   )}
                 </div>
@@ -659,13 +659,13 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                 {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2">Generate Practice <ArrowRight size={16}/></button>}
                 {step === 'REVIEW' && (
                   <button
-                    onClick={() => setStep('INTEGRATION')}
+                    onClick={() => setStep('REFLECTION')}
                     className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
                   >
                     Continue to Reflection <ArrowRight size={16} />
                   </button>
                 )}
-                {step === 'INTEGRATION' && (
+                {step === 'REFLECTION' && (
                   <button
                     onClick={() => setStep('HANDOFF')}
                     className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
