@@ -9,6 +9,12 @@ export type ToolDepth = 'Assessment' | 'Practice' | 'Deep Work';
  * IconName matches the keys in /lib/iconMap.ts
  */
 export type IconName =
+  // AOS Foundation Icons (Core utility symbols)
+  | 'AOSClock'
+  | 'AOSBrain'
+  | 'AOSArrow'
+  | 'AOSReject'
+  | 'AOSConfirm'
   // Cyber-Sigils: Universal
   | 'WorldEngine'
   | 'VectorGate'
