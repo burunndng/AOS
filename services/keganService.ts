@@ -199,15 +199,19 @@ Return this JSON exactly:
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-  try {
-    const result = await callGrokThenAIJson<KeganInterpretation>(
-      'AnalyzeKeganSession',
-      prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
-      keganScoringSchema
-    );
-    return result || fallback;
-  } catch {
+  const result = await callGrokThenAIJson<KeganInterpretation>(
+    'AnalyzeKeganSession',
+    prompt,
+    'qwen/qwen3-30b-a3b-instruct-2507',
+    keganScoringSchema
+  ).catch((err: unknown) => {
+    console.error('[KeganService] analyzeKeganSession AI failed:', err);
+    throw err;
+  });
+  // result is null only on Zod validation mismatch — use fallback (still an AI call, just malformed)
+  if (!result) {
+    console.error('[KeganService] analyzeKeganSession: AI returned invalid schema, using fallback');
     return fallback;
   }
+  return result;
 }
