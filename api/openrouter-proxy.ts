@@ -57,6 +57,7 @@ const ALLOWED_MODELS = new Set([
   'openai/gpt-oss-120b:nitro',
   'grok-4.1-fast-non-reasoning',
   'deepseek-v3.2@preset/32exp',
+  'deepseek/deepseek-v3.2@preset/32exp',
   'x-ai/grok-4.1-fast',
 ]);
 
