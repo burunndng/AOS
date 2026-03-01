@@ -445,3 +445,11 @@ export const treeOfLifeInsightSchema = z.object({
 });
 
 export type TreeOfLifeInsight = z.infer<typeof treeOfLifeInsightSchema>;
+
+// ============================================================================
+// 4-Quadrant Catalyst Schemas
+// ============================================================================
+export const textRefinementSchema = z.object({
+  result: z.string().describe('The refined text according to instructions.')
+});
+export type TextRefinementResult = z.infer<typeof textRefinementSchema>;
