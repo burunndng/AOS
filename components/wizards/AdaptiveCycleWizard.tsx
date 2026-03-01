@@ -141,23 +141,60 @@ export default function AdaptiveCycleWizard({
         );
 
       case 'CONTEXT':
+        const USE_CASES = [
+          { id: 'work', label: 'Work/Project', example: 'My new product launch', icon: '💼' },
+          { id: 'rel', label: 'Relationship', example: 'Dynamic with my partner', icon: '❤️' },
+          { id: 'life', label: 'Life Phase', example: 'Transitioning to a new career', icon: '🌱' },
+          { id: 'habit', label: 'Habit/Practice', example: 'My morning meditation routine', icon: '🧘' },
+        ];
+
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-200 mb-3">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">Choose a context:</p>
+              <div className="grid grid-cols-2 gap-3">
+                {USE_CASES.map((uc) => (
+                  <button
+                    key={uc.id}
+                    onClick={() => {
+                      setSystemToAnalyze(uc.example);
+                      updateDraftData({ systemToAnalyze: uc.example });
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      systemToAnalyze.includes(uc.example)
+                        ? 'border-emerald-500 bg-emerald-900/20'
+                        : 'border-neutral-700 bg-neutral-800 hover:border-neutral-600'
+                    }`}
+                  >
+                    <div className="text-xl mb-1">{uc.icon}</div>
+                    <p className="text-sm font-bold text-slate-100">{uc.label}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{uc.example}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-neutral-700"></div>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase tracking-widest">
+                <span className="bg-slate-900 px-2 text-slate-500">Or define your own</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-slate-200 mb-2">
                 What system would you like to analyze?
               </label>
-              <p className="text-xs text-slate-400 mb-2">
-                (Could be a project, relationship, organization, habit pattern, etc.)
-              </p>
               <textarea
                 value={systemToAnalyze}
                 onChange={(e) => {
                   setSystemToAnalyze(e.target.value);
                   updateDraftData({ systemToAnalyze: e.target.value });
                 }}
-                placeholder="E.g., My morning routine, My team's project workflow, My creative practice..."
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none h-28"
+                placeholder="Describe your system here..."
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none h-24 sm:h-28"
               />
             </div>
           </div>
