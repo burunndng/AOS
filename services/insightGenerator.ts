@@ -64,7 +64,8 @@ interface InsightGenerationInput {
     | 'Relational Field Mapper'
     | 'Life Architecture Wizard'
     | 'Cultural Shadow Excavator'
-    | '4-Quadrant Catalyst';
+    | '4-Quadrant Catalyst'
+    | 'Chronobiology Protocol';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

@@ -453,3 +453,38 @@ export const textRefinementSchema = z.object({
   result: z.string().describe('The refined text according to instructions.')
 });
 export type TextRefinementResult = z.infer<typeof textRefinementSchema>;
+
+// ============================================================================
+// Chronobiology Protocol Wizard Schemas
+// ============================================================================
+
+export const chronobiologyWindowsSchema = z.object({
+  windows: z.array(z.object({
+    windowType: z.enum(['peak-cognitive','secondary-cognitive','physical','social-relational','low-demand','creative-associative']),
+    timeRange: z.string().min(3).max(60),
+    confidenceLevel: z.enum(['high','medium','low']),
+    evidenceSummary: z.string().min(10).max(200),
+  })).length(6),
+  dataQualityWarnings: z.array(z.string()),
+});
+
+export type ChronobiologyWindows = z.infer<typeof chronobiologyWindowsSchema>;
+
+export const chronobiologyMismatchSchema = z.object({
+  findings: z.array(z.object({
+    activity: z.string(),
+    status: z.enum(['aligned','mismatched','unscheduled']),
+    explanation: z.string().min(10).max(200),
+    suggestedWindow: z.string().optional(),
+  })),
+  primaryLeveragePoint: z.string().min(20).max(300),
+});
+
+export type ChronobiologyMismatch = z.infer<typeof chronobiologyMismatchSchema>;
+
+export const chronobiologyOutputSchema = z.object({
+  chronobiologySummary: z.string().min(80).max(500),
+  architectureType: z.string().min(10).max(100),
+});
+
+export type ChronobiologyOutput = z.infer<typeof chronobiologyOutputSchema>;

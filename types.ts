@@ -3686,3 +3686,63 @@ export interface UltimateConcernDraft {
   analysisResponse?: string;
   completedAt?: string;
 }
+
+// ============================================================================
+// Chronobiology Protocol Wizard Types
+// ============================================================================
+
+export interface DailyEnergyLog {
+  day: number;           // 1–5
+  date: string;          // ISO
+  morning:   { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  midday:    { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  afternoon: { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  evening:   { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  sleepHours?: number;
+  anomalyNote?: string;
+  isEstimate?: boolean;
+}
+
+export interface BiologicalWindow {
+  windowType: 'peak-cognitive' | 'secondary-cognitive' | 'physical' | 'social-relational' | 'low-demand' | 'creative-associative';
+  timeRange: string;
+  confidenceLevel: 'high' | 'medium' | 'low';
+  evidenceSummary: string;
+  userConfirmed: boolean;
+  userAdjustedRange?: string;
+}
+
+export interface ScheduledActivity {
+  name: string;
+  requiredState: 'peak-cognitive' | 'secondary-cognitive' | 'physical' | 'social-relational' | 'low-demand' | 'creative-associative';
+  currentWindows: string[];  // day+window slots
+  isFixed: boolean;
+}
+
+export interface MismatchFinding {
+  activity: string;
+  status: 'aligned' | 'mismatched' | 'unscheduled';
+  explanation: string;
+  suggestedWindow?: string;
+}
+
+export interface ChronobiologyDraft {
+  sessionId: string;
+  phase: 'orientation' | 'logging' | 'analysis';
+  step: number;
+  loggingMode: 'realtime' | 'retrospective';
+  isDisruptedBaseline: boolean;
+  dailyLogs: DailyEnergyLog[];
+  biologicalWindows: BiologicalWindow[];
+  activities: ScheduledActivity[];
+  mismatches: MismatchFinding[];
+  primaryLeveragePoint: string;
+  peakCognitiveProtection: string;
+  peakCognitiveDerailer: string;
+  physicalWindowProtection: string;
+  physicalWindowDerailer: string;
+  redesignedScheduleNotes: string;
+  chronobiologySummary: string;
+  architectureType: string;
+  completionDate?: string;
+}
