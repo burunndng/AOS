@@ -1,3 +1,45 @@
+## 2026-03-01 — Type Errors, BigMind Model Chain, Wizard Rendering Fixes
+
+### Fixed
+- **`types.ts`** — Added 6 missing interface definitions (`RelationshipEntry`, `RelationalFieldAnalysis`, `ArchitectureAudit`, `ArchitectureRedesign`, `CulturalLineageAnalysis`, `CulturalShadowAnalysis`) that session types referenced but were never defined; added `REFLECTION` to `BigMindStage` union.
+- **`components/wizards/IntegralBodyArchitectWizard.tsx:2081`** — Rendering entire `suggestedNextSteps[0]` object as ReactNode; fixed to `.rationale` string.
+- **`components/wizards/CulturalShadowExcavator.tsx`** — Wrong `callGrokThenAIJson` arg order (schema as 3rd arg = string position); fixed to 4th arg. Also `steps={STEPS}` → `totalSteps={STEPS.length}` for WizardFrame.
+- **`components/wizards/LifeArchitectureWizard.tsx`** — Same two bugs as CulturalShadowExcavator.
+- **`services/bigMindService.ts`** — Wrong `callGrokThenAIJson` call (missing wizardName, wrong arg positions). Replaced Gemini fallback chain with Grok → Minimax M2.5 → Qwen (no Gemini ever).
+- **`components/wizards/IFSWizard.tsx`** — `guidedPhases` declared inside `renderPhaseGuide()` but used at component level; moved to component body.
+- **8 test files** — Added `vi.mock('@/contexts/AuthContext', ...)` — WizardFrame calls `useAuth()` so all wizard tests need AuthContext mocked.
+- **`tests/components/KeganAssessmentWizard.*.test.tsx`** — Stale text assertions, wrong button queries, wrong import namespace.
+- **`components/wizards/__tests__/CulturalShadowExcavator|LifeArchitectureWizard|RelationalFieldMapper.test.tsx`** — Added `import { AuthProvider }` so vi.mock export is accessible in JSX render calls.
+
+### Changed
+- **`services/bigMindService.ts`** — Model fallback chain: Grok 4.1 Fast → Minimax M2.5 → Qwen 3 30B (per user requirement: never call Gemini).
+
+---
+
+## 2026-03-01 — ILP Practice Rigor Upgrades: AdvaitaMasterCoach + CoherenceAudit
+
+### Changed
+- **`components/wizards/AdvaitaMasterCoach.tsx`** — SYSTEM_PROMPT: added lineage attribution (Shankara/Ramana/Nisargadatta + neuroscience grounding), readiness screening for newcomers, relational inquiry mode, 4-level practice progression scaffold.
+- **`components/wizards/CoherenceAuditWizard.tsx`** — INITIAL_MESSAGE: added developmental readiness framing + contraindication note.
+- **`services/aiService.original.ts`** — `getCoherenceAuditResponse`: added SAFETY OVERRIDE (stops audit on acute shame/identity collapse), SOMATIC INQUIRY, RELATIONAL INQUIRY, ANONYMOUS USER fallback. `analyzeCoherenceAudit`: scaffolded practice recommendations with concrete first-move instructions.
+
+---
+
+## 2026-03-01 — Shadow Tools Tab: Design Cleanup (AI-Slop Removal)
+
+### Changed
+- **`components/tabs/ShadowToolsTab.tsx`** — Full design intervention (-14 lines net):
+  - Heading: gradient text → `text-purple-300` solid
+  - Removed 3 invisible ambient glow blobs (`blur-3xl opacity-5`)
+  - Fixed all fake gradient buttons (`from-purple-700 to-purple-700`) → `bg-purple-700 hover:bg-purple-600`
+  - Reassigned duplicate icons: Golden Shadow→`SeedOfLife`, Relational Field→`PatternMandala`, Cultural Shadow→`VectorGate`
+  - Removed Coming Soon "Energy Work Guide" Easter Egg placeholder
+  - Fixed `role="region"` → `role="article"` on ShadowToolCard and AXIS
+  - Reduced badge spam on DBT and Therapy Style cards
+  - Restructured into 3 labeled tiers: Foundational (IFS+3-2-1 in 2-col), Core Practices (5-tool 3-col), Support Tools (full-width stack)
+
+---
+
 ## 2026-03-01 — Spirit Tools Tab: Design Cleanup (AI-Slop Removal)
 
 ### Changed
