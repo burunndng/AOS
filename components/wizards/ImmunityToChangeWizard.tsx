@@ -200,6 +200,10 @@ export default function ImmunityToChangeWizard({
   const [assumptionTestText, setAssumptionTestText] = useState('');
   const [expectedSurprise, setExpectedSurprise] = useState('');
   const [experimentDate, setExperimentDate] = useState('');
+  const [somaticAnchor, setSomaticAnchor] = useState('');
+  const [pastSessionPendingReview, setPastSessionPendingReview] = useState<ImmunityToChangeSession | null>(null);
+  const [reviewingPast, setReviewingPast] = useState(false);
+  const [pastResultText, setPastResultText] = useState('');
   const [hiddenCommitments, setHiddenCommitments] = useState<string[]>([]);
   const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -215,6 +219,22 @@ export default function ImmunityToChangeWizard({
 
   // Insights context
   const { setIntegratedInsights } = useInsightsContext();
+
+  // On mount, check if there's a past session that had an experiment but no result
+  React.useEffect(() => {
+    try {
+      const existingSessions: ImmunityToChangeSession[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (existingSessions.length > 0) {
+        // Find the most recent session with an experiment designed but no result logged
+        const pendingSession = [...existingSessions].reverse().find(s => s.assumptionTest && !s.experimentResult);
+        if (pendingSession) {
+          setPastSessionPendingReview(pendingSession);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load past sessions', e);
+    }
+  }, []);
 
   // Memoized lookups for performance optimization
   const behaviorPatternsMap = useMemo(
@@ -330,6 +350,24 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     }
   };
 
+  const savePastSessionReview = () => {
+    if (!pastSessionPendingReview || !pastResultText.trim()) return;
+    try {
+      const existingSessions: ImmunityToChangeSession[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const updatedSessions = existingSessions.map(s => 
+        s.id === pastSessionPendingReview.id 
+          ? { ...s, experimentResult: pastResultText } 
+          : s
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSessions));
+      setPastSessionPendingReview(null);
+      setReviewingPast(false);
+      setPastResultText('');
+    } catch (e) {
+      console.error('Failed to update past session', e);
+    }
+  };
+
   const saveSession = () => {
     const session: ImmunityToChangeSession = {
       id: `immunity-${Date.now()}`,
@@ -344,6 +382,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       assumptionTest: assumptionTestText || undefined,
       expectedSurprise: expectedSurprise || undefined,
       experimentDate: experimentDate || undefined,
+      somaticAnchor: somaticAnchor || undefined,
       linkedInsightId
     };
 
@@ -366,7 +405,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       wizardType: 'Immunity to Change',
       sessionId: session.id,
       sessionName: `Immunity Map: ${session.improvementGoal.slice(0, 50)}`,
-      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}${session.assumptionTest ? `\nAssumption Test: ${session.assumptionTest}` : ''}`,
+      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}\nSomatic Anchor: ${session.somaticAnchor || 'None'}${session.assumptionTest ? `\nAssumption Test: ${session.assumptionTest}` : ''}`,
       sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
       userId: userId || 'anonymous',
       availablePractices: [
@@ -463,6 +502,10 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
         break;
 
       case 'ASSUMPTION_TEST':
+        if (!somaticAnchor.trim()) {
+          setError('Please describe your physical sensation when reading the assumption.');
+          return;
+        }
         if (!assumptionTestText.trim()) {
           setError('Please describe an experiment you will try this week.');
           return;
@@ -531,6 +574,65 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Introduction */}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
+              
+              {pastSessionPendingReview && (
+                <div className="bg-gradient-to-br from-teal-900/30 to-emerald-900/20 border-2 border-teal-500/40 rounded-xl p-4 sm:p-6 mb-6">
+                  <div className="flex items-start gap-3">
+                    <Lightbulb size={24} className="text-teal-400 shrink-0 mt-1" />
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-teal-100 mb-2 font-display">Experiment Follow-up</h3>
+                      <p className="text-sm text-slate-300 mb-4">
+                        In a previous session, you designed an experiment to test this big assumption:
+                        <br/><span className="italic text-teal-200 mt-2 block">"{pastSessionPendingReview.bigAssumptions[0]}"</span>
+                      </p>
+                      
+                      {!reviewingPast ? (
+                        <div className="flex gap-3">
+                          <button 
+                            onClick={() => setReviewingPast(true)}
+                            className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-sm transition-colors"
+                          >
+                            Log Result
+                          </button>
+                          <button 
+                            onClick={() => setPastSessionPendingReview(null)}
+                            className="px-4 py-2 border border-slate-600 hover:bg-slate-800 text-slate-300 rounded-lg text-sm transition-colors"
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-3 mt-4">
+                          <label className="block text-sm text-slate-200 font-medium">What happened when you ran the experiment?</label>
+                          <textarea
+                            value={pastResultText}
+                            onChange={(e) => setPastResultText(e.target.value)}
+                            placeholder="e.g., I asked them to do it and they actually did a decent job. It didn't fall apart like I assumed."
+                            rows={3}
+                            className="w-full px-3 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg text-sm text-slate-200"
+                          />
+                          <div className="flex gap-2">
+                            <button 
+                              onClick={savePastSessionReview}
+                              disabled={!pastResultText.trim()}
+                              className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-sm disabled:opacity-50 transition-colors"
+                            >
+                              Save Result
+                            </button>
+                            <button 
+                              onClick={() => setReviewingPast(false)}
+                              className="px-4 py-2 border border-slate-600 hover:bg-slate-800 text-slate-300 rounded-lg text-sm transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-xl p-6 sm:p-8">
                 <h2 className="text-xl sm:text-2xl font-bold text-teal-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
                   The Architecture of Immunity to Change
@@ -611,7 +713,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     >
                       <div className="flex items-center gap-3 mb-2">
                         <div className="w-8 h-8 sm:w-10 sm:h-10 text-amber-400/70">
-                          {React.createElement(getIconComponent(category.iconName) || 'div', { size: 32 })}
+                          {React.createElement(getIconComponent(category.iconName as any) || 'div', { size: 32 })}
                         </div>
                         <h3 className="font-bold text-slate-100 text-sm sm:text-base">{category.label}</h3>
                       </div>
@@ -765,7 +867,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       >
                         <div className="flex items-center gap-2 sm:gap-3">
                           <div className="w-6 h-6 text-orange-400/70 flex-shrink-0">
-                            {React.createElement(getIconComponent(pattern.iconName) || 'div', { size: 20 })}
+                            {React.createElement(getIconComponent(pattern.iconName as any) || 'div', { size: 20 })}
                           </div>
                           <span className={`text-xs sm:text-sm ${
                             selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
@@ -934,6 +1036,24 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     <p className="text-slate-200 text-xs sm:text-sm italic">"{bigAssumptions[0]}"</p>
                   </div>
                 )}
+
+                {/* Somatic Anchoring */}
+                <div className="mb-5 sm:mb-6 bg-slate-900/50 p-4 rounded-lg border border-slate-700">
+                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                    Read your first Big Assumption aloud. Take a slow breath and notice what happens in your body. Name the physical sensation (e.g., tightness in chest, shallow breath) that accompanies this belief.
+                    <span className="text-rose-400 ml-1">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={somaticAnchor}
+                    onChange={(e) => {
+                      setSomaticAnchor(e.target.value);
+                      setCrisisLevel(detectCrisisLevel(e.target.value));
+                    }}
+                    placeholder="e.g., My stomach drops and my shoulders tense up"
+                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                  />
+                </div>
 
                 {/* Experiment action */}
                 <div className="mb-4 sm:mb-5">
