@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, ArrowLeft, Check, Target, TrendingUp, BookOpen, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
+import { X, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import {
   generateRoleActionSuggestion,
   generateShadowWorkInsight,
@@ -203,7 +204,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
     <div className="space-y-4 sm:space-y-6 py-4 sm:py-8">
       <div className="text-center space-y-2 sm:space-y-4">
         <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
-          <Target size={32} className="text-white sm:w-10 sm:h-10" />
+          {React.createElement(getIconComponent('ThirdEye') || 'div', { size: 32, className: 'text-white sm:w-10 sm:h-10' })}
         </div>
         <h2 className="text-xl sm:text-3xl font-bold text-slate-100">Role Alignment Wizard</h2>
         <p className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto px-2">
@@ -213,17 +214,17 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto mt-4 sm:mt-8">
         <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <Target className="text-orange-400 mb-2" size={20} />
+          {React.createElement(getIconComponent('ThirdEye') || 'div', { className: 'text-orange-400 mb-2', size: 20 })}
           <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Quick Profile</h3>
           <p className="text-xs sm:text-sm text-slate-400">List your key roles (2 min)</p>
         </div>
         <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <TrendingUp className="text-pink-400 mb-2" size={20} />
+          {React.createElement(getIconComponent('Abrahadabra') || 'div', { className: 'text-pink-400 mb-2', size: 20 })}
           <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Alignment Check</h3>
           <p className="text-xs sm:text-sm text-slate-400">Score each role (5-6 min)</p>
         </div>
         <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <BookOpen className="text-neutral-400 mb-2" size={20} />
+          {React.createElement(getIconComponent('HermeticVessel') || 'div', { className: 'text-neutral-400 mb-2', size: 20 })}
           <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Action Plan</h3>
           <p className="text-xs sm:text-sm text-slate-400">Get personalized next steps (2-3 min)</p>
         </div>
@@ -428,7 +429,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                     </>
                   ) : (
                     <>
-                      <Sparkles size={14} />
+                      {React.createElement(getIconComponent('CelestialRose') || 'div', { size: 14, className: 'inline-block' })}
                       AI Insight
                     </>
                   )}
@@ -581,7 +582,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
       {aiIntegralReflection && !isGeneratingIntegral && (
         <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="text-neutral-400" size={20} />
+            {React.createElement(getIconComponent('CelestialRose') || 'div', { className: 'text-neutral-400', size: 20 })}
             <h3 className="text-lg font-bold text-slate-100">AI Integral Analysis</h3>
           </div>
 
@@ -707,7 +708,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
         <div className="flex-shrink-0 border-b border-neutral-700 p-3 sm:p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 sm:gap-3">
-              <Target size={20} className="text-accent sm:w-7 sm:h-7" />
+              {React.createElement(getIconComponent('ThirdEye') || 'div', { size: 20, className: 'text-accent sm:w-7 sm:h-7' })}
               <h1 className="text-lg sm:text-2xl font-bold text-slate-100">
                 {step === 'welcome' && 'Role Alignment Wizard'}
                 {step === 'profile' && 'Quick Profile'}

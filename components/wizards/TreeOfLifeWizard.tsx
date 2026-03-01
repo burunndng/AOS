@@ -13,7 +13,8 @@
  *   8. Synthesis (AI insight generation)
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { TreeOfLifePracticeSession, TreeOfLifeChatMessage } from '../../types';
@@ -674,7 +675,7 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
                 disabled={isLoading || !draft.emergenceInput.trim()}
                 className="px-3 py-2 bg-teal-700/30 border border-teal-500/40 rounded-lg hover:bg-teal-700/50 disabled:opacity-40 transition"
               >
-                <Send className="w-4 h-4 text-teal-300" />
+                {React.createElement(getIconComponent('PsychopompLantern') || 'div', { className: 'w-4 h-4 text-teal-300' })}
               </button>
             </div>
 
