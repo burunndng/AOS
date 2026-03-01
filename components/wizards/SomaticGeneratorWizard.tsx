@@ -4,56 +4,7 @@ import { generateSomaticScript, validatePracticeContent } from '../../services/s
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
 import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../../constants.ts';
-
-// --- Re-using audio helpers ---
-function decode(base64: string) {
-  const binaryString = atob(base64);
-  const len = binaryString.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}
-async function decodeAudioData(data: Uint8Array, ctx: AudioContext, sampleRate: number, numChannels: number): Promise<AudioBuffer> {
-  const dataInt16 = new Int16Array(data.buffer);
-  const frameCount = dataInt16.length / numChannels;
-  const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
-  for (let channel = 0; channel < numChannels; channel++) {
-    const channelData = buffer.getChannelData(channel);
-    for (let i = 0; i < frameCount; i++) {
-      channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
-    }
-  }
-  return buffer;
-}
-function writeString(view: DataView, offset: number, string: string) {
-    for (let i = 0; i < string.length; i++) {
-        view.setUint8(offset + i, string.charCodeAt(i));
-    }
-}
-function createWavBlob(pcmData: Uint8Array, sampleRate: number, numChannels: number, bitsPerSample: number): Blob {
-    const dataSize = pcmData.length;
-    const buffer = new ArrayBuffer(44 + dataSize);
-    const view = new DataView(buffer);
-    writeString(view, 0, 'RIFF');
-    view.setUint32(4, 36 + dataSize, true);
-    writeString(view, 8, 'WAVE');
-    writeString(view, 12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, numChannels, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * numChannels * (bitsPerSample / 8), true);
-    view.setUint16(32, numChannels * (bitsPerSample / 8), true);
-    view.setUint16(34, bitsPerSample, true);
-    writeString(view, 36, 'data');
-    view.setUint32(40, dataSize, true);
-    const pcmView = new Uint8Array(buffer, 44);
-    pcmView.set(pcmData);
-    return new Blob([view], { type: 'audio/wav' });
-}
-// --- End of audio helpers ---
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 
 type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW';
 
@@ -207,6 +158,12 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null); // NEW for validation
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
+  // Draft persistence
+  const DRAFT_KEY = 'aura-somatic-generator-draft';
+  type SomaticDraft = { intention: string; practiceType: SomaticPracticeType; duration: number; focusArea: string; pacing: SomaticPacing; };
+  const DRAFT_INITIAL: SomaticDraft = { intention: '', practiceType: 'Gentle Movement', duration: 10, focusArea: 'Whole Body', pacing: 'slow' };
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<SomaticDraft>(DRAFT_KEY, DRAFT_INITIAL);
+
   // Refs for audio
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioSourceRef = useRef<AudioBufferSourceNode | null>(null);
@@ -241,6 +198,23 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     }
   }, [intention, practiceType]);
 
+  // Restore draft state on mount
+  useEffect(() => {
+    if (draft && step === 'DEFINE') {
+      if (draft.intention) setIntention(draft.intention);
+      if (draft.practiceType) setPracticeType(draft.practiceType);
+      if (draft.duration) setDuration(draft.duration);
+      if (draft.focusArea) setFocusArea(draft.focusArea);
+      if (draft.pacing) setPacing(draft.pacing);
+    }
+  }, []); // run once on mount only
+
+  // Auto-save DEFINE state
+  useEffect(() => {
+    if (step === 'DEFINE') {
+      updateDraft({ intention, practiceType, duration, focusArea, pacing });
+    }
+  }, [intention, practiceType, duration, focusArea, pacing, step]);
 
   const handlePresetSelect = (preset: SomaticPreset) => {
     setIntention(preset.intention);
@@ -544,7 +518,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             <footer className="sticky bottom-0 p-3 sm:p-4 border-t border-neutral-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-0 bg-neutral-800">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition order-2 sm:order-1">Cancel</button>
                 {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
-                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2">Save Practice</button>}
+                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } clearDraft(); onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2">Save Practice</button>}
             </footer>
         </div>
     </div>
