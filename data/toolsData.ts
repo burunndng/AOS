@@ -754,6 +754,21 @@ export const spiritTools: Tool[] = [
     wizardId: 'ultimate-concern',
     module: 'spirit',
     iconName: 'AstralCompass'
+  },
+  {
+    id: '4-quadrant-catalyst',
+    name: '4-Quadrant Catalyst',
+    description: 'Anchor existing insights into reality across all four quadrants (Body, Mind, Relationships, Environment).',
+    whenToUse: [
+      'You have an insight but aren\'t acting on it',
+      'You need a concrete 72-hour action plan',
+      'You want to stop relying on willpower'
+    ],
+    timeEstimate: '15 mins',
+    depth: 'Action',
+    wizardId: '4-quadrant-catalyst',
+    module: 'spirit',
+    iconName: 'TransformativeArc'
   }
 ];
 
