@@ -3,6 +3,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import SafetyBanner from '../shared/SafetyBanner';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import { FourQuadrantCatalystDraft, FourQuadrantCatalystSession, StructuralEdit, IntegratedInsight } from '../../types';
@@ -204,7 +205,16 @@ Reflection: ${draft.finalReflection}
 
       sessionData.linkedInsightId = insight.id;
       setIntegratedInsights(prev => [...prev, insight]);
-      history.addSession(sessionData);
+      
+      if (userId) {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: sessionData.id,
+          type: '4-Quadrant Catalyst',
+          content: sessionData,
+          created_at: sessionData.date
+        });
+      }
       
       clearDraft();
       onClose();
