@@ -53,6 +53,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Relational Field Mapper',
     'Life Architecture Wizard',
     'Cultural Shadow Excavator',
+    '4-Quadrant Catalyst',
   ] as const,
 
   /**
