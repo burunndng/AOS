@@ -10,6 +10,13 @@ import * as SacredIcons from '../../components/visualizations/SacredGeometryIcon
  * Links the 'iconName' string from toolsData.ts to the custom SVG components.
  */
 export const iconComponentMap: Record<IconName, any> = {
+  // === AOS FOUNDATION ICONS ===
+  AOSClock: SacredIcons.AOSClockIcon,
+  AOSBrain: SacredIcons.AOSBrainIcon,
+  AOSArrow: SacredIcons.AOSArrowIcon,
+  AOSReject: SacredIcons.AOSRejectIcon,
+  AOSConfirm: SacredIcons.AOSConfirmIcon,
+
   // === NEW CYBER-SIGIL ICONS (SET 3) ===
   WorldEngine: SacredIcons.WorldEngineIcon,
   VectorGate: SacredIcons.VectorGateIcon,

@@ -8,6 +8,13 @@
  * Designed to complement the Alchemical Void aesthetic.
  */
 
+// AOS FOUNDATION ICONS — Core utility symbols (Clock, Brain, Arrow, Reject, Confirm)
+export { default as AOSClockIcon } from './AOSClock';
+export { default as AOSBrainIcon } from './AOSBrain';
+export { default as AOSArrowIcon } from './AOSArrow';
+export { default as AOSRejectIcon } from './AOSReject';
+export { default as AOSConfirmIcon } from './AOSConfirm';
+
 // SET 1: Original Sacred Geometry Icons
 export { default as HermeticVesselIcon } from './HermeticVesselIcon';
 export { default as SushumnaIcon } from './SushumnaIcon';
