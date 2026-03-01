@@ -51,6 +51,7 @@ const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.t
 const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper.tsx'));
 const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
 const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcavator.tsx'));
+const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx').then(m => ({ default: m.FourQuadrantCatalystWizard })));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -576,6 +577,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   draft={drafts.draftCulturalShadow}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
+                  userId={userId}
+                />
+              );
+            case '4-quadrant-catalyst':
+              return (
+                <FourQuadrantCatalystWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
                   userId={userId}
                 />
               );
