@@ -1,3 +1,12 @@
+## 2026-03-01 — Wizard Session Database Error Fix
+
+### Fixed
+- **`services/wizardSessionService.ts`** — Changed upsert with `onConflict: 'session_id'` to plain insert. Root cause: schema had index but no UNIQUE constraint on `session_id`; Postgres rejected ON CONFLICT with error 42P10. Since session_id is unique per session, no upsert needed.
+- **`run-sql-migrations.ts`** — Added migration file reference for future UNIQUE constraint creation.
+- **`supabase/migrations/20260301_add_session_id_unique.sql`** — Created migration to add UNIQUE constraint (for reference if needed).
+
+---
+
 ## 2026-03-01 — Type Errors, BigMind Model Chain, Wizard Rendering Fixes
 
 ### Fixed
