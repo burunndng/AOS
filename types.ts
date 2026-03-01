@@ -468,7 +468,7 @@ export interface BiasDetectiveSession {
   linkedInsightId?: string; // Intelligence Hub integration
 }
 
-export type SubjectObjectStep = 'WELCOME' | 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
+export type SubjectObjectStep = 'WELCOME' | 'GROUNDING' | 'RECOGNIZE_PATTERN' | 'TRUTH_FEELINGS' | 'NAME_SUBJECT' | 'EVIDENCE_SUBJECT' | 'TRACE_ORIGIN' | 'COST' | 'FIRST_OBSERVATION' | 'SMALL_EXPERIMENT' | 'INTEGRATION_SHIFT' | 'COMPLETE';
 
 export interface SubjectObjectSession {
   id: string;
@@ -519,6 +519,10 @@ export interface PolaritySynthesis {
   warningSignsA: string[];
   warningSignsB: string[];
   actionSteps: string[];
+  recommendedPractices?: {
+    practiceId: string;
+    rationale: string;
+  }[];
 }
 
 export interface PolarityMap {
@@ -534,7 +538,9 @@ export interface PolarityMap {
   synthesis?: PolaritySynthesis;
   currentPosition?: number;
   positionDuration?: string;
-  committedActions?: string[];
+  committedActions: string[];
+  selectedPractices?: string[];
+  linkedInsightId?: string;
 }
 
 // FIX: Added PolarityMapDraft interface to include currentStep for wizard state.
