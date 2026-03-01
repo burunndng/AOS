@@ -2,11 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, ValidationWarning, ValidationResult, SomaticPracticeType, IntegratedInsight } from '../../types.ts';
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
-import { X, ArrowRight, Sparkles, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
-import { SOMATIC_PRESETS, PRACTICE_TYPES } from '../../constants.ts';
+import { generateInsightFromSession } from '../../services/insightGenerator.ts';
+import { X, ArrowRight, Activity, Play, Pause, Download, ChevronDown, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
+import { SOMATIC_PRESETS, PRACTICE_TYPES, practices } from '../../constants.ts';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { useAuth } from '../../contexts/AuthContext.tsx';
 
-type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW';
+type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'INTEGRATION' | 'HANDOFF';
 
 interface SomaticGeneratorWizardProps {
   onClose: () => void;
@@ -137,9 +139,10 @@ function suggestPracticeType(intention: string): SomaticPracticeType | null {
 }
 
 export default function SomaticGeneratorWizard({ onClose, onSave, insightContext, markInsightAsAddressed }: SomaticGeneratorWizardProps) {
+  const { user } = useAuth();
   const [step, setStep] = useState<WizardStep>('DEFINE');
   const [showPresets, setShowPresets] = useState(true);
-  
+
   // Form State
   const [intention, setIntention] = useState('');
   const [practiceType, setPracticeType] = useState<SomaticPracticeType>('Gentle Movement'); // Changed from 'style'
@@ -148,6 +151,10 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   const [pacing, setPacing] = useState<SomaticPacing>('slow');
   const [selectedPreset, setSelectedPreset] = useState<SomaticPreset | null>(null); // To display preset info
   const [suggestedType, setSuggestedType] = useState<SomaticPracticeType | null>(null);
+
+  // Integration & Handoff State
+  const [bodyNoticing, setBodyNoticing] = useState('');
+  const [willCarryForward, setWillCarryForward] = useState('');
 
   // Generation & Playback State
   const [isLoading, setIsLoading] = useState(false);
@@ -173,7 +180,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     if (insightContext && linkedInsightId !== insightContext.id) {
       setLinkedInsightId(insightContext.id);
     }
-  }, [insightContext]);
+  }, [insightContext, linkedInsightId]);
 
   useEffect(() => {
     if (!audioContextRef.current) {
@@ -325,6 +332,46 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     URL.revokeObjectURL(url);
   };
 
+  const handleSave = async () => {
+    if (!practice) return;
+
+    const session = { ...practice, linkedInsightId };
+    onSave(session);
+
+    // Generate insight asynchronously — never block save on AI failure
+    try {
+      const availablePractices = Object.values(practices).flatMap((category) =>
+        Array.isArray(category) ? category.map((p) => ({ id: p.id, name: p.name })) : [],
+      );
+
+      await generateInsightFromSession({
+        wizardType: 'Somatic Practice',
+        sessionId: practice.id,
+        sessionName: `Somatic Practice — ${practice.title}`,
+        sessionReport: [
+          `Intention: ${practice.intention}.`,
+          `Practice type: ${practice.practiceType}.`,
+          `Focus area: ${practice.focusArea}.`,
+          `Duration: ${practice.duration} minutes.`,
+          `Pacing: ${practice.pacing}.`,
+          bodyNoticing ? `Body noticing after practice: ${bodyNoticing}` : '',
+          willCarryForward ? `What user will carry forward: ${willCarryForward}` : '',
+        ].filter(Boolean).join(' '),
+        sessionSummary: willCarryForward || `Completed ${practice.duration}-minute somatic practice.`,
+        userId: user?.id || 'anonymous',
+        availablePractices,
+      });
+    } catch (err) {
+      console.warn('[SomaticGenerator] Insight generation failed (non-blocking):', err);
+    }
+
+    if (linkedInsightId) {
+      markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || '');
+    }
+    clearDraft();
+    onClose();
+  };
+
   const renderContent = () => {
     switch(step) {
       case 'DEFINE':
@@ -444,10 +491,81 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                   <p className="text-slate-400 text-sm mt-2">Crafting precise, spatially-aware instructions.</p>
               </div>
           );
+      case 'INTEGRATION':
+        return (
+          <div className="space-y-4 sm:space-y-6">
+            <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
+              <h3 className="font-serif text-lg text-emerald-200 mb-2">Integration</h3>
+              <p className="text-sm text-slate-300">
+                Take a moment to notice what has shifted. Integration is how the practice lands in your body and life.
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                What do you notice in your body right now?
+              </label>
+              <textarea
+                value={bodyNoticing}
+                onChange={e => setBodyNoticing(e.target.value)}
+                rows={3}
+                placeholder="e.g., 'My shoulders feel softer. There's a warmth in my chest I didn't notice before.'"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-100 placeholder-slate-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                What will you carry forward from this practice?
+              </label>
+              <textarea
+                value={willCarryForward}
+                onChange={e => setWillCarryForward(e.target.value)}
+                rows={3}
+                placeholder="e.g., 'The sense of ground beneath me. A reminder to breathe before reacting.'"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-100 placeholder-slate-500"
+              />
+            </div>
+          </div>
+        );
+      case 'HANDOFF':
+        return (
+          <div className="space-y-4 sm:space-y-6">
+            <div className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-4">
+              <h3 className="font-serif text-lg text-emerald-200 mb-2">Next Steps</h3>
+              <p className="text-sm text-slate-300">
+                Somatic practice works best when integrated with complementary practices. Consider these to deepen what you've explored today.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { name: 'Meditation', desc: 'Settle the stillness you cultivated into mindful awareness', module: 'Body' },
+                { name: 'Bioenergetics', desc: 'Release stored tension through expressive movement', module: 'Body' },
+                { name: 'Interoception', desc: 'Deepen body-signal awareness with structured check-ins', module: 'Body' },
+                { name: 'IFS Session', desc: 'Bring somatic awareness into parts-based inner work', module: 'Shadow' },
+              ].map(p => (
+                <div key={p.name} className="bg-neutral-800/60 border border-neutral-700 rounded-lg p-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-slate-200">{p.name}</p>
+                      <p className="text-xs text-slate-400 mt-1">{p.desc}</p>
+                    </div>
+                    <span className="text-xs text-emerald-400 bg-emerald-900/40 px-2 py-0.5 rounded ml-2 whitespace-nowrap">{p.module}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {(bodyNoticing || willCarryForward) && (
+              <div className="bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 space-y-2">
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Your Integration Notes</p>
+                {bodyNoticing && <p className="text-sm text-slate-300"><span className="text-emerald-400">Body: </span>{bodyNoticing}</p>}
+                {willCarryForward && <p className="text-sm text-slate-300"><span className="text-emerald-400">Carrying forward: </span>{willCarryForward}</p>}
+              </div>
+            )}
+          </div>
+        );
       case 'REVIEW':
           return practice && (
               <div className="space-y-3 sm:space-y-4">
-                <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-100">{practice.title}</h3>
+                <h3 className="text-lg sm:text-xl font-bold font-serif text-emerald-400">{practice.title}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm text-slate-300">
                     <div><span className="text-slate-400">Intention:</span> {practice.intention}</div>
                     <div><span className="text-slate-400">Practice Type:</span> {practice.practiceType}</div>
@@ -501,7 +619,14 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
         <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full h-[100dvh] sm:h-auto max-w-2xl flex flex-col sm:max-h-[90vh]">
             <header className="sticky top-0 p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800 z-10">
-                <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-accent flex items-center gap-2"><Activity size={20} className="sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
+                <div>
+                  <h2 className="text-lg sm:text-2xl font-bold font-serif tracking-tight text-emerald-400 flex items-center gap-2"><Activity size={20} className="sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
+                  {step !== 'GENERATING' && (
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'INTEGRATION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
+                    </p>
+                  )}
+                </div>
                 <button onClick={onClose} className="text-slate-500 hover:text-slate-300 min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close"><X size={24} /></button>
             </header>
             <main className="p-3 sm:p-6 flex-grow overflow-y-auto">
@@ -517,8 +642,31 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
             </main>
             <footer className="sticky bottom-0 p-3 sm:p-4 border-t border-neutral-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-0 bg-neutral-800">
                 <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition order-2 sm:order-1">Cancel</button>
-                {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2"><Sparkles size={16}/> Generate <ArrowRight size={16}/></button>}
-                {step === 'REVIEW' && <button onClick={() => { if (practice) { const session = { ...practice, linkedInsightId }; onSave(session); if (linkedInsightId) markInsightAsAddressed(linkedInsightId, 'Somatic Generator', practice.id || ''); } clearDraft(); onClose(); }} className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2">Save Practice</button>}
+                {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2">Generate Practice <ArrowRight size={16}/></button>}
+                {step === 'REVIEW' && (
+                  <button
+                    onClick={() => setStep('INTEGRATION')}
+                    className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
+                  >
+                    Continue to Reflection <ArrowRight size={16} />
+                  </button>
+                )}
+                {step === 'INTEGRATION' && (
+                  <button
+                    onClick={() => setStep('HANDOFF')}
+                    className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
+                  >
+                    See Next Steps <ArrowRight size={16} />
+                  </button>
+                )}
+                {step === 'HANDOFF' && (
+                  <button
+                    onClick={handleSave}
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2"
+                  >
+                    Save & Complete
+                  </button>
+                )}
             </footer>
         </div>
     </div>
