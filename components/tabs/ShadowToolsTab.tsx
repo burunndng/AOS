@@ -30,8 +30,8 @@ interface ShadowToolsTabProps {
   onOpenEnergyWorkGuide: () => void;
 }
 
-const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string }) => (
-  <div className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10" role="region" aria-label={ariaLabel}>
+const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel, extraPadding, thickBorder }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string, extraPadding?: boolean, thickBorder?: boolean }) => (
+  <div className={`group relative bg-stone-950/80 ${thickBorder ? 'border-purple-500/40' : 'border-purple-500/30'} border rounded-lg ${extraPadding ? 'p-7 sm:p-8' : 'p-6'} flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10`} role="article" aria-label={ariaLabel}>
     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
     <div className="relative z-10">
       <div className="flex items-center gap-4 mb-3">
@@ -40,7 +40,7 @@ const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft,
       </div>
       <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">{description}</p>
       <div className="flex gap-4">
-        <button onClick={() => onStart()} className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
+        <button onClick={() => onStart()} className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
           Start New
         </button>
         {hasDraft && (
@@ -154,16 +154,11 @@ export default function ShadowToolsTab({
         <SpiralWebPattern />
       </div>
 
-      {/* Ambient Glow Effects */}
-      <div className="absolute top-0 left-1/3 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
-
       {/* Content */}
       <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-purple-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif bg-gradient-to-r from-purple-400 via-purple-300 to-purple-400 bg-clip-text text-transparent tracking-tight pl-4">Shadow Tools</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-purple-300 tracking-tight pl-4">Shadow Tools</h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
         </header>
 
@@ -173,17 +168,9 @@ export default function ShadowToolsTab({
           <img src="https://files.catbox.moe/sjd9bx.gif" alt="Shadow Tools" className="w-full max-w-2xl rounded-lg border border-purple-500/20" />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
-            title="3-2-1 Process"
-            description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
-            onStart={() => onStart321()}
-            onResume={(linkedInsightId) => onResume321(linkedInsightId)}
-            hasDraft={!!draft321Session}
-            draftLinkedInsightId={draft321Session?.linkedInsightId}
-            ariaLabel="3-2-1 Shadow Process tool"
-          />
+        {/* Tier 1 — Foundational Practices */}
+        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Foundational Practices</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <ShadowToolCard
             icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 28, className: 'text-purple-400' })}
             title="Internal Family Systems"
@@ -193,7 +180,26 @@ export default function ShadowToolsTab({
             hasDraft={!!draftIFSSession}
             draftLinkedInsightId={draftIFSSession?.linkedInsightId}
             ariaLabel="Internal Family Systems (IFS) tool"
+            extraPadding
+            thickBorder
           />
+          <ShadowToolCard
+            icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
+            title="3-2-1 Process"
+            description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
+            onStart={() => onStart321()}
+            onResume={(linkedInsightId) => onResume321(linkedInsightId)}
+            hasDraft={!!draft321Session}
+            draftLinkedInsightId={draft321Session?.linkedInsightId}
+            ariaLabel="3-2-1 Shadow Process tool"
+            extraPadding
+            thickBorder
+          />
+        </div>
+
+        {/* Tier 2 — Core Practices */}
+        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Core Practices</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <ShadowToolCard
             icon={React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
             title="Memory Reconsolidation"
@@ -217,11 +223,11 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
+                {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-purple-400' })}
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Golden Shadow Reclamation</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Reclaim your projected positive qualities from admired figures.</p>
-              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
                 Start New
               </button>
             </div>
@@ -243,7 +249,7 @@ export default function ShadowToolsTab({
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Attachment Practice</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Rewire relational patterns through targeted attachment style work.</p>
-              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
                 Start New
               </button>
             </div>
@@ -261,11 +267,11 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('DyadBridge') || getIconComponent('InfiniteBridge') || 'div', { size: 28, className: 'text-purple-400' })}
+                {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 28, className: 'text-purple-400' })}
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Field Mapper</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Map your relational web to detect projections, patterns, and growth edges across significant relationships.</p>
-              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
                 Start New
               </button>
             </div>
@@ -283,20 +289,24 @@ export default function ShadowToolsTab({
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
+                {React.createElement(getIconComponent('VectorGate') || 'div', { size: 28, className: 'text-purple-400' })}
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Cultural Shadow Excavator</h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Excavate the collective conditioning your culture installed — inherited beliefs, collective shadow, and worldview.</p>
-              <button className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
+              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
                 Start New
               </button>
             </div>
           </div>
+        </div>
 
+        {/* Tier 3 — Support Tools */}
+        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Support Tools</p>
+        <div className="space-y-6">
           {/* DBT Skills Coach */}
           <div
             onClick={() => setActiveWizard('dbt-coach')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer lg:col-span-3"
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
             role="button"
             aria-label="Open DBT Skills Coach"
             tabIndex={0}
@@ -317,19 +327,13 @@ export default function ShadowToolsTab({
               <p className="text-xs sm:text-sm text-slate-300 mb-5">
                 Learn and practice Dialectical Behavior Therapy (DBT) skills for managing emotions, distress tolerance, and interpersonal effectiveness. Privacy-first: all data stays in your browser.
               </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Mindfulness</span>
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Distress Tolerance</span>
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Emotion Regulation</span>
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Interpersonal Skills</span>
-              </div>
             </div>
           </div>
 
           {/* Psychedelic Journeys - Unified Entry Point */}
           <div
             onClick={onOpenPsychedelicHub}
-            className="group relative bg-gradient-to-br from-purple-950/60 to-purple-950/60 border-2 border-purple-500/40 hover:border-purple-400/60 rounded-lg p-6 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 cursor-pointer lg:col-span-3"
+            className="group relative bg-purple-950/50 border-2 border-purple-500/40 hover:border-purple-400/60 rounded-lg p-6 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 cursor-pointer"
             role="button"
             aria-label="Open Psychedelic Journeys hub"
             tabIndex={0}
@@ -374,7 +378,7 @@ export default function ShadowToolsTab({
           {/* Psychotherapy Style Assessment */}
           <div
             onClick={() => setActiveWizard('therapy-style')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer lg:col-span-3"
+            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
             role="button"
             aria-label="Open Psychotherapy Style Assessment"
             tabIndex={0}
@@ -395,15 +399,10 @@ export default function ShadowToolsTab({
               <p className="text-xs sm:text-sm text-slate-300 mb-5">
                 Discover which psychotherapy approaches align with your situation, goals, and preferences. Personalized recommendations based on 10 modalities: CBT, DBT, ACT, Psychodynamic, EMDR, IFS, Somatic, Narrative, SFBT, and EFT.
               </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">11-Question Assessment</span>
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">AI-Personalized Narrative</span>
-                <span className="bg-purple-900/40 border border-purple-600/30 text-purple-300 px-3 py-1 rounded-full">Privacy-First</span>
-              </div>
             </div>
           </div>
 
-          <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)] lg:col-span-3" role="region" aria-label="AXIS AI Prompt Generator tool">
+          <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)]" role="article" aria-label="AXIS AI Prompt Generator tool">
             <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
@@ -420,7 +419,7 @@ export default function ShadowToolsTab({
           </div>
 
           {/* Shadow Journaling - Full Width Card */}
-          <div className="relative bg-gradient-to-br from-purple-950/40 to-purple-950/40 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3 overflow-hidden">
+          <div className="relative bg-purple-950/50 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-purple-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
@@ -434,7 +433,7 @@ export default function ShadowToolsTab({
               </p>
               <button
                 onClick={() => onStartShadowJournal()}
-                className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                className="bg-purple-700 hover:bg-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
                 aria-label="Start new Shadow Journaling session"
               >
                 Start Shadow Journaling
@@ -443,7 +442,7 @@ export default function ShadowToolsTab({
           </div>
 
           {/* Relational Pattern Tracker - Full Width Card */}
-          <div className="relative bg-gradient-to-br from-purple-950/40 to-purple-950/40 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col lg:col-span-3 overflow-hidden">
+          <div className="relative bg-purple-950/50 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-purple-500/5" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
@@ -458,7 +457,7 @@ export default function ShadowToolsTab({
               </p>
               <button
                 onClick={() => setActiveWizard('relational')}
-                className="bg-gradient-to-r from-purple-700 to-purple-700 hover:from-purple-600 hover:to-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                className="bg-purple-700 hover:bg-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
                 aria-label="Start Relational Pattern Tracker conversation"
               >
                 Start Conversation
@@ -555,19 +554,6 @@ export default function ShadowToolsTab({
             </div>
           </div>
         )}
-
-        {/* Easter Egg: Energy Work Guide */}
-        <div className="border-t border-purple-500/20 pt-6 mt-6">
-          <button
-            onClick={onOpenEnergyWorkGuide}
-            className="w-full group"
-          >
-            <div className="bg-gradient-to-br from-purple-950/30 to-purple-950/30 border border-purple-500/30 hover:border-purple-400/60 rounded-lg p-4 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/10">
-              <p className="text-purple-400 font-semibold group-hover:text-purple-300 transition text-left text-sm">Energy Work Guide</p>
-              <p className="text-slate-300 text-xs text-left">Coming soon...</p>
-            </div>
-          </button>
-        </div>
 
         <SectionDivider />
 

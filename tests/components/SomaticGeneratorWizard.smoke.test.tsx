@@ -48,6 +48,11 @@ vi.mock('@/services/geminiAudioService', () => ({
   base64ToArrayBuffer: vi.fn().mockReturnValue(new ArrayBuffer(0)),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared fixtures
 // ---------------------------------------------------------------------------

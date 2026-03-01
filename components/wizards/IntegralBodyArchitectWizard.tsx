@@ -2078,7 +2078,7 @@ function IntakeStep({
           <p className="text-emerald-400 font-semibold mb-1 text-xs uppercase tracking-wide">From your recent session</p>
           <p className="text-slate-300">{insightContext.detectedPattern}</p>
           {insightContext.suggestedNextSteps?.[0] && (
-            <p className="text-slate-400 mt-1 text-xs">{insightContext.suggestedNextSteps[0]}</p>
+            <p className="text-slate-400 mt-1 text-xs">{insightContext.suggestedNextSteps[0].rationale}</p>
           )}
         </div>
       )}
