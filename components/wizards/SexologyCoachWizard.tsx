@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Send, Sparkles, FlaskConical } from 'lucide-react';
+import { X } from 'lucide-react';
 import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
@@ -311,7 +311,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               className="p-2 hover:bg-rose-500/10 rounded-lg transition ml-1"
               title="Protocols"
             >
-              <FlaskConical size={20} className="text-slate-400 hover:text-rose-300 transition" />
+              {React.createElement(getIconComponent('Resonator') || 'div', { size: 20, className: 'text-slate-400 hover:text-rose-300 transition' })}
             </button>
             <button
               onClick={onClose}
@@ -372,7 +372,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               </div>
               <div className="bg-stone-900/70 border border-rose-500/15 rounded-xl px-4 py-3">
                 <div className="flex items-center gap-2 text-rose-400">
-                  <Sparkles size={14} className="animate-pulse" />
+                  {React.createElement(getIconComponent('CelestialRose') || 'div', { size: 14, className: 'animate-pulse' })}
                   <span className="text-xs">thinking</span>
                 </div>
               </div>
@@ -400,7 +400,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               className="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-lg font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Send"
             >
-              <Send size={18} />
+              {React.createElement(getIconComponent('ApophaticFrame') || 'div', { size: 18 })}
             </button>
           </div>
           <div className="flex items-center justify-between mt-1.5">
@@ -409,7 +409,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
               onClick={() => setOverlayView('drawer')}
               className="text-xs text-rose-500/60 hover:text-rose-400 transition flex items-center gap-1"
             >
-              <FlaskConical size={11} /> Try a protocol
+              {React.createElement(getIconComponent('Resonator') || 'div', { size: 11 })} Try a protocol
             </button>
           </div>
         </div>
