@@ -566,7 +566,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
   // Task 1: Phase-specific entry prompts
   const renderPhaseGuide = () => {
-    if (phaseGuideDismissed || (currentPhase !== 'IDENTIFY' && currentPhase !== 'EXPLORE' && currentPhase !== 'DEEPEN' && currentPhase !== 'INTEGRATE')) {
+    const guidedPhases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'INTEGRATE'];
+    if (phaseGuideDismissed || !guidedPhases.includes(currentPhase)) {
       return null;
     }
 
@@ -621,7 +622,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             <span className="px-2 py-1 rounded bg-neutral-700/50">Befriend</span>
           </div>
         )}
-        {currentPhase !== 'CLOSING' && currentPhase !== 'UNBURDEN' && (
+        {guidedPhases.includes(currentPhase) && (
           <div className="flex justify-end">
             <button
               onClick={() => {
