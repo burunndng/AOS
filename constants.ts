@@ -55,6 +55,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Cultural Shadow Excavator',
     '4-Quadrant Catalyst',
     'Chronobiology Protocol',
+    'Relational Blueprint',
   ] as const,
 
   /**
