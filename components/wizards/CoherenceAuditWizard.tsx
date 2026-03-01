@@ -19,6 +19,8 @@ const INITIAL_MESSAGE = `Hi, I'm here to help you explore the coherence in your 
 
 This isn't about judgment. Sometimes we discover we've been loyal to things we didn't consciously choose. The question is: does what you're loyal to still deserve your loyalty?
 
+One quick orientation before we start: this works best when you can look at your values as things you *hold* rather than things you simply *are* — a bit of inner distance helps. If you're in an acute mental health crisis or actively processing trauma with a therapist right now, this might not be the best moment.
+
 To start: **What do you most value in life?** What matters most to you?`;
 
 export default function CoherenceAuditWizard({
