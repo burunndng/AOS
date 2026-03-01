@@ -363,98 +363,63 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   // VALIDATION GATES
   // ============================================================================
 
-  const canAdvance = useMemo(() => {
-    if (!draft) {
-      setError('Loading draft...');
-      return false;
-    }
-
-    setError(null);
+  const getValidationError = useCallback((): string | null => {
+    if (!draft) return 'Loading draft...';
 
     switch (step) {
       case 'ENTRY':
-        if (draft.entryContext.length < 10) {
-          setError('Please share more context (at least 10 characters).');
-          return false;
-        }
-        if (crisisLevel === 'HIGH') {
-          setError('Please reach out to a crisis service. We cannot safely continue.');
-          return false;
-        }
-        return true;
+        if (draft.entryContext.length < 10) return 'Please share more context (at least 10 characters).';
+        if (crisisLevel === 'HIGH') return 'Please reach out to a crisis service. We cannot safely continue.';
+        return null;
 
       case 'WITNESSES':
         const filled = draft.relationships.filter((r) => r.pseudonym && r.relationshipType && r.duration);
-        if (filled.length < 3) {
-          setError('Please fill in all 3 relationships (at least: name, type, duration).');
-          return false;
-        }
+        if (filled.length < 3) return 'Please fill in all 3 relationships (at least: name, type, duration).';
         const allHaveStatus = draft.relationships.every((r) => r.status === 'active' || r.status === 'past' || r.status === 'estranged');
-        if (!allHaveStatus) {
-          setError('Please specify the status of each relationship.');
-          return false;
-        }
+        if (!allHaveStatus) return 'Please specify the status of each relationship.';
         const tempConstraint = draft.relationships.filter((r) => r.isCurrent || r.isHistorical).length;
-        if (tempConstraint === 0) {
-          setError('Please mark at least one relationship as current or past.');
-          return false;
-        }
-        return true;
+        if (tempConstraint === 0) return 'Please mark at least one relationship as current or past.';
+        return null;
 
       case 'CAST':
         const rolesComplete = draft.relationships.every((r) => r.selfRole && r.otherRole);
-        if (!rolesComplete) {
-          setError('Please describe your role and theirs in each relationship.');
-          return false;
-        }
+        if (!rolesComplete) return 'Please describe your role and theirs in each relationship.';
         const breakdownsCount = draft.relationships.filter((r) => r.breakdownMoment).length;
-        if (breakdownsCount < 2) {
-          setError('Please describe a breakdown moment for at least 2 relationships.');
-          return false;
-        }
-        return true;
+        if (breakdownsCount < 2) return 'Please describe a breakdown moment for at least 2 relationships.';
+        return null;
 
       case 'PATTERN':
-        if (draft.confirmedPattern.length < 30) {
-          setError('Please confirm or describe the pattern (at least 30 characters).');
-          return false;
-        }
-        return true;
+        if (draft.confirmedPattern.length < 30) return 'Please confirm or describe the pattern (at least 30 characters).';
+        return null;
 
       case 'SOMATIC':
-        if (draft.somaticCues.length === 0 && !draft.somaticFreeText) {
-          setError('Please identify at least one somatic cue or describe how this pattern feels in your body.');
-          return false;
-        }
-        if (!draft.interruptTrigger) {
-          setError('Please describe what interrupts this pattern.');
-          return false;
-        }
-        return true;
+        if (draft.somaticCues.length === 0 && !draft.somaticFreeText) return 'Please identify at least one somatic cue or describe how this pattern feels in your body.';
+        if (!draft.interruptTrigger) return 'Please describe what interrupts this pattern.';
+        return null;
 
       case 'ORIGIN':
         const originFilled = [draft.originUsefulness, draft.originSource, draft.originProtection].filter((x) => x).length;
-        if (originFilled < 2) {
-          setError('Please fill in at least 2 of the origin fields.');
-          return false;
-        }
-        if (crisisLevel === 'HIGH') {
-          setError('Please reach out to a crisis service. We cannot safely continue.');
-          return false;
-        }
-        return true;
+        if (originFilled < 2) return 'Please fill in at least 2 of the origin fields.';
+        if (crisisLevel === 'HIGH') return 'Please reach out to a crisis service. We cannot safely continue.';
+        return null;
 
       case 'MOVE':
-        // Send is optional, so just check if they've filled something
-        return true;
-
       case 'BLUEPRINT':
-        return true;
+        return null;
 
       default:
-        return true;
+        return null;
     }
   }, [step, draft, crisisLevel]);
+
+  const canAdvance = useMemo(() => {
+    return getValidationError() === null;
+  }, [getValidationError]);
+
+  // Update error display whenever validation state changes
+  useEffect(() => {
+    setError(getValidationError());
+  }, [getValidationError]);
 
   const handleNext = async () => {
     if (!canAdvance) return;
