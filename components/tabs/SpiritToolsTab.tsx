@@ -496,7 +496,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               icon={React.createElement(getIconComponent('TransformativeArc') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
               title="4-Quadrant Catalyst"
               description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
-              onStart={() => setActiveWizard('4q-catalyst')}
+              onStart={() => setActiveWizard('4-quadrant-catalyst')}
             />
           </div>
         </section>
