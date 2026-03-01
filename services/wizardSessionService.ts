@@ -31,10 +31,10 @@ export const wizardSessionService = {
         updated_at: new Date().toISOString()
       };
 
-      // Use upsert with onConflict on session_id to prevent duplicate rows on retry
+      // Use insert instead of upsert (session_id is unique per session, no retries)
       const { error } = await (supabase
         .from('wizard_sessions') as any)
-        .upsert([dbRow as any], { onConflict: 'session_id' });
+        .insert([dbRow as any]);
 
       if (error) {
         console.error('[wizardSessionService] Error saving session:', error);
