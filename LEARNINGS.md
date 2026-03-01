@@ -2,6 +2,15 @@
 
 ## By Category
 
+### Testing
+- [AuthContext mock required for all wizard tests](#authcontext-mock-required-for-all-wizard-tests--2026-03-01) — WizardFrame calls useAuth(); all wizard tests fail without vi.mock AuthContext
+- [vi.mock export must be imported to use in JSX](#vimock-export-must-be-imported-to-use-in-jsx--2026-03-01) — Mock factories define exports but JSX still needs import statement
+- [mockReset:true wipes mock implementations between tests](#mockresettrue-wipes-mock-implementations-between-tests--2026-03-01) — Use mockReturnValue in beforeEach or simplify tests that rely on specific mock values
+
+### AI Service Integration
+- [callGrokThenAIJson signature: (wizardName, prompt, geminiModel?, schema?)](#callgrokthenAIJson-signature--2026-03-01) — 3rd arg is string (geminiModel, ignored), schema is 4th arg — easy to pass schema as 3rd by mistake
+- [Types from wizardSchemas.ts must be defined in types.ts if used by session interfaces](#types-from-wizardschemasts-must-be-in-typests--2026-03-01) — types.ts has no imports; define inline interfaces there matching Zod schema shape
+
 ### React Patterns
 - [useState inside JSX IIFE violates Rules of Hooks](#usestate-inside-jsx-iife-violates-rules-of-hooks--2026-02-28) — Never use hooks inside IIFE in JSX; lift to component top
 - [Collapsible Nav — inert + ResizeObserver](#collapsible-nav--inert--resizeobserver--2026-02-25) — Use `inert` attribute for collapsed focusable elements
@@ -393,3 +402,43 @@ Reuse when: Any Shadow/Spirit wizard generating AI commitments or action steps �
 What: BigMind initially used amber (Mind module) instead of purple (Shadow module). Ensuring visual consistency requires replacing all `amber-*` with `purple-*` across the entire component — text, borders, fills, hovers, disabled states. Using `replace_all=true` in Edit catches all instances in one pass (42 usages in BigMind).
 Where: `components/wizards/BigMindProcessWizard.tsx` — 42 purple-class usages; verify module assignment against CLAUDE.md (Mind=amber, Body=emerald, Shadow=purple, Spirit=teal)
 Reuse when: Auditing any wizard for incorrect module color. Always do a global `replace_all` to ensure consistency across all component states.
+
+## Stat-chip grids are AI-slop tells — remove by default — 2026-03-01
+What: `grid grid-cols-2 md:grid-cols-4` chips showing big numbers/symbols (12 / 5min / ✓ / ∞) with tiny labels convey almost no decision-relevant info and visually signal AI-generated filler. Prose descriptions already cover the same ground. Delete the grid; adjust `mb-` on preceding element to maintain spacing.
+Where: `components/tabs/SpiritToolsTab.tsx` (6 instances removed)
+Reuse when: Reviewing any tab or wizard for design quality. Stat chips are a reliable AI-slop tell — always remove unless the stats are genuinely decision-relevant (e.g., a comparison tool).
+
+## 4-in-3-col grid always produces an orphaned item — use 2-col instead — 2026-03-01
+What: `lg:grid-cols-3` with 4 items causes an awkward 3+1 layout on desktop. For 4 equal-weight items, `lg:grid-cols-2` gives a clean 2×2. Only use 3-col if you have 3n items or a deliberate featured+supporting hierarchy.
+Where: `components/tabs/SpiritToolsTab.tsx` Contemplative Practices grid
+Reuse when: Designing any grid with N items where N mod col-count ≠ 0. Default to col counts that divide evenly into your item count.
+
+## External images need heading + figcaption to be intentional — 2026-03-01
+What: A bare `<img>` with no surrounding context signals a placeholder or copy-paste. Wrapping in `<figure>` with a section heading, a one-sentence description, and `<figcaption>` transforms it into a deliberate editorial element. Add `loading="lazy"` for images below the fold.
+Where: `components/tabs/SpiritToolsTab.tsx` Mind in Integral Theory figure (bottom of tab)
+Reuse when: Any image that lacks surrounding context — even if the image itself is final, it needs editorial framing to feel intentional.
+
+## AuthContext mock required for all wizard tests — 2026-03-01
+What: WizardFrame (used by all wizards) calls useAuth() internally. Without mocking AuthContext, every wizard test throws "useAuth must be used within an AuthProvider".
+Where: All files in `tests/components/*.smoke.test.tsx` and `components/wizards/__tests__/*.test.tsx`
+Reuse when: Writing any new wizard test — add vi.mock('@/contexts/AuthContext', ...) as standard boilerplate.
+
+## vi.mock export must be imported to use in JSX — 2026-03-01
+What: vi.mock() defines module exports, but JSX still needs an import statement to access them. `<AuthProvider>` in JSX is `ReferenceError: AuthProvider is not defined` even when the mock defines it — because no import brings it into scope.
+Where: `components/wizards/__tests__/CulturalShadowExcavator|LifeArchitectureWizard|RelationalFieldMapper.test.tsx`
+Reuse when: Any test that renders a mocked component by name in JSX — always add the corresponding import even when vi.mock() is present.
+
+## callGrokThenAIJson arg order — wizardName first, schema 4th — 2026-03-01
+What: Signature is `(wizardName: string, prompt: string, geminiModel?: string, schema?: ZodSchema)`. Passing a Zod schema as the 3rd arg causes TS2345 (not assignable to string) — easy mistake when reading old call sites that pass 3 args.
+Where: `services/bigMindService.ts`, `components/wizards/CulturalShadowExcavator.tsx`, `components/wizards/LifeArchitectureWizard.tsx`
+Reuse when: Any call to callGrokThenAIJson — always confirm arg positions. Pass `undefined` as 3rd arg if no legacy geminiModel needed.
+
+## types.ts has no imports — use inline interface definitions — 2026-03-01
+What: types.ts is a pure type file with zero imports. Session interfaces that reference AI response types (from wizardSchemas.ts Zod inferred types) must have those types defined inline in types.ts — not imported. Define matching interfaces manually; they don't need to match Zod exactly, just be structurally compatible.
+Where: `types.ts` — RelationalFieldSession, LifeArchSession, CulturalShadowSession
+Reuse when: Adding a new wizard session type in types.ts that references AI response shape types.
+
+## BigMind model chain — no Gemini, use Minimax M2.5 as fallback — 2026-03-01
+What: BigMind wizard uses Grok → Minimax M2.5 (`minimax/minimax-m2.5`) → Qwen 3 30B. Never Gemini. User requirement.
+Where: `services/bigMindService.ts` — `generateGoogleResponse()` function
+Reuse when: Any feature specifically in BigMind that needs an AI fallback chain.
