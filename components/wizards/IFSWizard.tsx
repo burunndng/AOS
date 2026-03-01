@@ -565,8 +565,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   };
 
   // Task 1: Phase-specific entry prompts
+  const guidedPhases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'INTEGRATE'];
   const renderPhaseGuide = () => {
-    const guidedPhases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'INTEGRATE'];
     if (phaseGuideDismissed || !guidedPhases.includes(currentPhase)) {
       return null;
     }
