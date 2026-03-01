@@ -84,7 +84,7 @@ const IsolatedTextarea: React.FC<IsolatedTextareaProps> = React.memo(
         onBlur={handleBlur}
         placeholder={placeholder}
         rows={rows}
-        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none transition-colors"
         style={{ minHeight: '44px' }}
       />
     );
@@ -161,7 +161,7 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
         { label: 'Afternoon', state: afternoon, setState: setAfternoon },
         { label: 'Evening', state: evening, setState: setEvening },
       ].map(({ label, state, setState }) => (
-        <div key={label} className="space-y-2 p-3 bg-slate-800 rounded-lg">
+        <div key={label} className="space-y-2 p-3 sm:p-4 bg-slate-800 rounded-lg">
           <div className="flex justify-between items-baseline">
             <span className="text-sm font-medium text-emerald-400">{label}</span>
             <span className="text-xs text-slate-500">Clarity: {state.clarity} | Energy: {state.energy}</span>
@@ -175,7 +175,7 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
                 max="5"
                 value={state.clarity}
                 onChange={(e) => setState({ ...state, clarity: parseInt(e.target.value) })}
-                className="w-full"
+                className="w-full accent-emerald-500"
               />
             </div>
             <div>
@@ -186,7 +186,7 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
                 max="5"
                 value={state.energy}
                 onChange={(e) => setState({ ...state, energy: parseInt(e.target.value) })}
-                className="w-full"
+                className="w-full accent-emerald-500"
               />
             </div>
             <input
@@ -195,14 +195,14 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
               value={state.note}
               onChange={(e) => setState({ ...state, note: e.target.value })}
               maxLength={80}
-              className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
             />
           </div>
         </div>
       ))}
 
       {/* Sleep & anomaly */}
-      <div className="space-y-3 p-3 bg-slate-800 rounded-lg">
+      <div className="space-y-3 p-3 sm:p-4 bg-slate-800 rounded-lg">
         <div>
           <label className="text-sm text-slate-300 block mb-2">Sleep hours last night</label>
           <input
@@ -212,7 +212,7 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
             step="0.5"
             value={sleepHours}
             onChange={(e) => setSleepHours(parseFloat(e.target.value))}
-            className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
           />
         </div>
         <div>
@@ -223,23 +223,23 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
             onChange={(e) => setAnomalyNote(e.target.value)}
             maxLength={150}
             rows={2}
-            className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+            className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 resize-none transition-colors"
           />
         </div>
       </div>
 
       {/* Buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button
           onClick={handleSave}
-          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-lg text-sm transition"
+          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 sm:py-2.5 rounded-lg text-sm min-h-[44px] transition"
         >
           Save Today's Log
         </button>
         {totalLogged >= 3 && (
           <button
             onClick={onContinue}
-            className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium py-2 rounded-lg text-sm transition"
+            className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium py-2 sm:py-2.5 rounded-lg text-sm min-h-[44px] transition"
           >
             Continue Wizard →
           </button>
@@ -248,7 +248,7 @@ const DailyEnergyCard: React.FC<DailyEnergyCardProps> = ({
       {totalLogged > 0 && (
         <button
           onClick={onEstimateMissedDay}
-          className="w-full text-emerald-400 hover:text-emerald-300 text-xs py-2 transition"
+          className="w-full text-emerald-400 hover:text-emerald-300 text-xs py-2 min-h-[44px] transition"
         >
           Estimate a missed day
         </button>
@@ -691,7 +691,7 @@ Return ONLY valid JSON (no markdown):
       if (estimationDay) {
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-serif text-emerald-300">Estimate Day {estimationDay}</h3>
+            <h3 className="font-serif text-lg text-emerald-300">Estimate Day {estimationDay}</h3>
             <p className="text-sm text-slate-400">Recall your energy patterns and estimate this day's logs.</p>
             <DailyEnergyCard
               dayNum={estimationDay}
@@ -713,7 +713,7 @@ Return ONLY valid JSON (no markdown):
       return (
         <div className="space-y-4">
           <div className="text-center">
-            <h3 className="text-lg font-serif text-emerald-300">Real-Time Energy Logging</h3>
+            <h3 className="font-serif text-lg text-emerald-300">Real-Time Energy Logging</h3>
             <p className="text-xs text-slate-500 mt-1">
               {showContinueBtn && draft.dailyLogs.length > 0
                 ? `${draft.dailyLogs.length} days logged. Minimum of 3 met — ready to continue.`
@@ -736,8 +736,8 @@ Return ONLY valid JSON (no markdown):
       return (
         <div className="space-y-6">
           <div>
-            <h3 className="text-lg font-serif text-emerald-300 mb-3">Chronobiology Protocol</h3>
-            <p className="text-sm text-slate-300 mb-4">
+            <h3 className="font-serif text-lg text-emerald-300 mb-3">Chronobiology Protocol</h3>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-4">
               This wizard maps your biological rhythms — your peak cognitive windows, physical energy cycles, and recovery periods — over 3–5 days. You'll then audit your current schedule against these windows and redesign it for maximum alignment with your natural energy architecture.
             </p>
           </div>
@@ -749,7 +749,7 @@ Return ONLY valid JSON (no markdown):
                 type="checkbox"
                 checked={draft.isDisruptedBaseline}
                 onChange={(e) => updateDraft({ isDisruptedBaseline: e.target.checked })}
-                className="w-4 h-4"
+                className="w-4 h-4 min-h-[44px]"
               />
               <span className="text-xs text-slate-400 ml-2">(e.g., recent time zone shift, irregular sleep)</span>
             </label>
@@ -759,7 +759,7 @@ Return ONLY valid JSON (no markdown):
             <label className="block">
               <span className="text-sm text-slate-300 mb-2 block">How will you log your energy?</span>
               <div className="space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-center gap-2 cursor-pointer min-h-[44px]">
                   <input
                     type="radio"
                     name="loggingMode"
@@ -772,7 +772,7 @@ Return ONLY valid JSON (no markdown):
                     Real-time logging (fill in each day as it happens)
                   </span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-center gap-2 cursor-pointer min-h-[44px]">
                   <input
                     type="radio"
                     name="loggingMode"
@@ -800,8 +800,8 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === 2) {
       return (
         <div className="space-y-4">
-          <h3 className="text-lg font-serif text-emerald-300">Your Biological Windows</h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <h3 className="font-serif text-lg text-emerald-300">Your Biological Windows</h3>
+          <p className="text-sm sm:text-base text-slate-400 mb-4 leading-relaxed">
             These 6 windows represent distinct energy states identified from your {draft.dailyLogs.length}-day log.
             {draft.dailyLogs.length < 5 && (
               <span className="block mt-2 text-xs text-amber-400">
@@ -810,22 +810,22 @@ Return ONLY valid JSON (no markdown):
             )}
           </p>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {draft.biologicalWindows.map((w, idx) => (
-              <div key={idx} className="p-3 bg-slate-800 rounded-lg">
+              <div key={idx} className="p-3 sm:p-4 bg-stone-950/70 border border-emerald-900/20 rounded-lg">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-medium text-emerald-300 text-sm capitalize">
+                    <p className="font-medium text-emerald-400 text-sm capitalize">
                       {w.windowType.replace('-', ' ')}
                     </p>
                     <p className="text-sm text-slate-300 mt-1">{w.timeRange}</p>
                     <p className="text-xs text-slate-500 mt-1">{w.evidenceSummary}</p>
                   </div>
-                  <span className="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300 capitalize">
+                  <span className="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300 capitalize min-h-[24px] flex items-center">
                     {w.confidenceLevel}
                   </span>
                 </div>
-                <label className="flex items-center gap-2 mt-3 cursor-pointer text-xs">
+                <label className="flex items-center gap-2 mt-3 cursor-pointer text-xs min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={w.userConfirmed}
@@ -848,7 +848,7 @@ Return ONLY valid JSON (no markdown):
                       updated[idx].userAdjustedRange = e.target.value;
                       updateDraft({ biologicalWindows: updated });
                     }}
-                    className="w-full mt-2 bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                    className="w-full mt-2 bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
                   />
                 )}
               </div>
@@ -862,25 +862,25 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === 3) {
       return (
         <div className="space-y-4">
-          <h3 className="text-lg font-serif text-emerald-300">Your Regular Activities</h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <h3 className="font-serif text-lg text-emerald-300">Your Regular Activities</h3>
+          <p className="text-sm sm:text-base text-slate-400 mb-4 leading-relaxed">
             List your regular recurring activities and the biological state they require.
           </p>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {draft.activities.map((a, idx) => (
-              <div key={idx} className="p-3 bg-slate-800 rounded-lg space-y-2">
+              <div key={idx} className="p-3 sm:p-4 bg-slate-800 rounded-lg space-y-2">
                 <input
                   type="text"
                   placeholder="Activity (e.g., Deep work, Meetings, Exercise)"
                   value={a.name}
                   onChange={(e) => handleUpdateActivity(idx, 'name', e.target.value)}
-                  className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                  className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
                 />
                 <select
                   value={a.requiredState}
                   onChange={(e) => handleUpdateActivity(idx, 'requiredState', e.target.value)}
-                  className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                  className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors min-h-[44px]"
                 >
                   <option value="peak-cognitive">Peak Cognitive</option>
                   <option value="secondary-cognitive">Secondary Cognitive</option>
@@ -889,7 +889,7 @@ Return ONLY valid JSON (no markdown):
                   <option value="low-demand">Low Demand</option>
                   <option value="creative-associative">Creative/Associative</option>
                 </select>
-                <label className="flex items-center gap-2 cursor-pointer text-xs">
+                <label className="flex items-center gap-2 cursor-pointer text-xs min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={a.isFixed}
@@ -900,7 +900,7 @@ Return ONLY valid JSON (no markdown):
                 </label>
                 <button
                   onClick={() => handleRemoveActivity(idx)}
-                  className="text-xs text-red-400 hover:text-red-300 transition"
+                  className="text-xs text-red-400 hover:text-red-300 transition min-h-[44px] flex items-center"
                 >
                   Remove
                 </button>
@@ -910,7 +910,7 @@ Return ONLY valid JSON (no markdown):
 
           <button
             onClick={handleAddActivityRow}
-            className="w-full py-2 border border-slate-700 rounded-lg text-sm text-emerald-400 hover:bg-slate-800 transition"
+            className="w-full py-2 sm:py-2.5 border border-slate-700 rounded-lg text-sm text-emerald-400 hover:bg-slate-800 transition min-h-[44px] flex items-center justify-center"
           >
             + Add Activity
           </button>
@@ -922,12 +922,12 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === 4) {
       return (
         <div className="space-y-4">
-          <h3 className="text-lg font-serif text-emerald-300">Schedule Audit Results</h3>
+          <h3 className="font-serif text-lg text-emerald-300">Schedule Audit Results</h3>
 
           {draft.mismatches.length > 0 && (
             <div className="space-y-3">
               {draft.mismatches.map((m, idx) => (
-                <div key={idx} className="p-3 bg-slate-800 rounded-lg">
+                <div key={idx} className="p-3 sm:p-4 bg-stone-950/70 border border-emerald-900/20 rounded-lg">
                   <div className="flex items-start justify-between mb-2">
                     <p className="font-medium text-slate-200 text-sm">{m.activity}</p>
                     <span
@@ -953,8 +953,8 @@ Return ONLY valid JSON (no markdown):
 
           {draft.primaryLeveragePoint && (
             <div className="p-4 bg-emerald-950 border border-emerald-700 rounded-lg">
-              <p className="text-xs font-medium text-emerald-300 mb-2 uppercase">Primary Leverage Point</p>
-              <p className="text-sm text-emerald-100">{draft.primaryLeveragePoint}</p>
+              <p className="text-xs font-medium text-emerald-400 mb-2 uppercase tracking-wide">Primary Leverage Point</p>
+              <p className="text-sm text-emerald-100 leading-relaxed">{draft.primaryLeveragePoint}</p>
             </div>
           )}
         </div>
@@ -965,8 +965,8 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === 5) {
       return (
         <div className="space-y-4">
-          <h3 className="text-lg font-serif text-emerald-300">Redesigned Weekly Schedule</h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <h3 className="font-serif text-lg text-emerald-300">Redesigned Weekly Schedule</h3>
+          <p className="text-sm sm:text-base text-slate-400 mb-4 leading-relaxed">
             Describe your new schedule architecture — which activities move to which biological windows?
           </p>
 
@@ -984,14 +984,14 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === 6) {
       return (
         <div className="space-y-4">
-          <h3 className="text-lg font-serif text-emerald-300">Environmental Protocol</h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <h3 className="font-serif text-lg text-emerald-300">Environmental Protocol</h3>
+          <p className="text-sm sm:text-base text-slate-400 mb-4 leading-relaxed">
             For your two most important windows, describe what protects them and what derails them.
           </p>
 
           {/* Peak Cognitive */}
-          <div className="p-4 bg-slate-800 rounded-lg space-y-3">
-            <p className="font-medium text-emerald-300 text-sm">Peak-Cognitive Window</p>
+          <div className="p-3 sm:p-4 bg-stone-950/70 border border-emerald-900/20 rounded-lg space-y-3">
+            <p className="font-medium text-emerald-400 text-sm">Peak-Cognitive Window</p>
             <div>
               <label className="block text-xs text-slate-400 mb-1">What protects this window?</label>
               <input
@@ -1000,7 +1000,7 @@ Return ONLY valid JSON (no markdown):
                 placeholder="E.g., No notifications, 30-min buffer before, strong coffee"
                 value={draft.peakCognitiveProtection}
                 onChange={(e) => updateDraft({ peakCognitiveProtection: e.target.value })}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
             <div>
@@ -1011,14 +1011,14 @@ Return ONLY valid JSON (no markdown):
                 placeholder="E.g., Slack messages, unexpected meetings, low sleep"
                 value={draft.peakCognitiveDerailer}
                 onChange={(e) => updateDraft({ peakCognitiveDerailer: e.target.value })}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
           </div>
 
           {/* Physical */}
-          <div className="p-4 bg-slate-800 rounded-lg space-y-3">
-            <p className="font-medium text-emerald-300 text-sm">Physical Window</p>
+          <div className="p-3 sm:p-4 bg-stone-950/70 border border-emerald-900/20 rounded-lg space-y-3">
+            <p className="font-medium text-emerald-400 text-sm">Physical Window</p>
             <div>
               <label className="block text-xs text-slate-400 mb-1">What protects this window?</label>
               <input
@@ -1027,7 +1027,7 @@ Return ONLY valid JSON (no markdown):
                 placeholder="E.g., Gym membership, accountability partner, proper nutrition"
                 value={draft.physicalWindowProtection}
                 onChange={(e) => updateDraft({ physicalWindowProtection: e.target.value })}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
             <div>
@@ -1038,7 +1038,7 @@ Return ONLY valid JSON (no markdown):
                 placeholder="E.g., Work overruns, fatigue, bad weather"
                 value={draft.physicalWindowDerailer}
                 onChange={(e) => updateDraft({ physicalWindowDerailer: e.target.value })}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
           </div>
@@ -1050,18 +1050,18 @@ Return ONLY valid JSON (no markdown):
     if (draft.step === TOTAL_STEPS - 1) {
       return (
         <div className="space-y-6">
-          <h3 className="text-lg font-serif text-emerald-300">Your Chronobiology Protocol</h3>
+          <h3 className="font-serif text-lg text-emerald-300">Your Chronobiology Protocol</h3>
 
           {draft.chronobiologySummary && (
-            <div className="p-4 bg-slate-800 rounded-lg">
-              <p className="text-sm text-slate-300">{draft.chronobiologySummary}</p>
+            <div className="p-4 bg-stone-950/70 border border-emerald-900/20 rounded-lg">
+              <p className="text-sm text-slate-300 leading-relaxed">{draft.chronobiologySummary}</p>
             </div>
           )}
 
           {draft.architectureType && (
-            <div className="text-center p-3 bg-emerald-950 border border-emerald-700 rounded-lg">
-              <p className="text-xs font-medium text-emerald-400 uppercase mb-1">Your Chronotype</p>
-              <p className="text-lg font-serif text-emerald-300">{draft.architectureType}</p>
+            <div className="text-center p-4 bg-emerald-950 border border-emerald-700 rounded-lg">
+              <p className="text-xs font-medium text-emerald-400 uppercase mb-1 tracking-wide">Your Chronotype</p>
+              <p className="font-serif text-lg text-emerald-300">{draft.architectureType}</p>
             </div>
           )}
 
@@ -1071,7 +1071,7 @@ Return ONLY valid JSON (no markdown):
               <div className="space-y-2">
                 {draft.biologicalWindows.map((w, idx) => (
                   <div key={idx} className="text-xs text-slate-400">
-                    <span className="text-emerald-300 font-medium capitalize">{w.windowType.replace('-', ' ')}</span> —{' '}
+                    <span className="text-emerald-400 font-medium capitalize">{w.windowType.replace('-', ' ')}</span> —{' '}
                     {w.userAdjustedRange || w.timeRange}
                   </div>
                 ))}
