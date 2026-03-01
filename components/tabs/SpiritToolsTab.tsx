@@ -53,19 +53,13 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         <RadialRingsPattern />
       </div>
 
-      {/* Ambient Glow Effects */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-radial from-amber-500/8 via-orange-500/4 to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
-
       {/* Content */}
       <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
         <header className="relative">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-amber-400 via-amber-300 to-orange-400 bg-clip-text text-transparent tracking-tighter pl-4">Spirit Tools</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-amber-300 tracking-tight pl-4">Spirit Tools</h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
         </header>
-
-        <SectionDivider />
 
         {/* Meditation Practice Finder */}
         <SectionDivider />
@@ -75,8 +69,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Discover Your Practice</h2>
             <p className="text-sm text-slate-300">Find the meditation practice that matches your goals and personality</p>
           </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('SenseMandala') || 'div', { size: 32, className: 'text-amber-400' })}
@@ -88,24 +81,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 personalized recommendations from 12 major meditation traditions. From Samatha to Zen, from MBSR to
                 Self-Inquiry - find your perfect match based on your goals, personality, and lifestyle.
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">12</div>
-                  <div className="text-xs text-slate-300 mt-1">Practices</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">5min</div>
-                  <div className="text-xs text-slate-300 mt-1">Assessment</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">✓</div>
-                  <div className="text-xs text-slate-300 mt-1">Research-Based</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">∞</div>
-                  <div className="text-xs text-slate-300 mt-1">Personalized</div>
-                </div>
-              </div>
               <button
                 onClick={() => setActiveWizard('meditation')}
                 className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25"
@@ -124,8 +99,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Consciousness Maps & Models</h2>
             <p className="text-sm text-slate-300">Explore frameworks for understanding states, stages, and development</p>
           </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('WorldEngine') || 'div', { size: 32, className: 'text-orange-400' })}
@@ -143,24 +117,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                   <strong>Key Insight:</strong> You can access advanced states from any stage of development - but your stage
                   determines how you interpret and integrate what you experience.
                 </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">8</div>
-                  <div className="text-xs text-slate-300 mt-1">Circuits</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">∞</div>
-                  <div className="text-xs text-slate-300 mt-1">Stages</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">✓</div>
-                  <div className="text-xs text-slate-300 mt-1">Interactive</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">⚡</div>
-                  <div className="text-xs text-slate-300 mt-1">Deep Dive</div>
-                </div>
               </div>
               <button
                 onClick={() => setActiveWizard('consciousness-graph')}
@@ -180,8 +136,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Inner Voice Work & Integration</h2>
             <p className="text-sm text-slate-300">Explore and integrate the diverse voices within your consciousness</p>
           </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('InfiniteBridge') || 'div', { size: 32, className: 'text-amber-400' })}
@@ -197,24 +152,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 <p className="text-sm text-amber-200">
                   <strong>Core Practice:</strong> Identify voices → Dialogue deeply → Witness compassionately → Integrate wisdom
                 </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">5</div>
-                  <div className="text-xs text-slate-300 mt-1">Stages</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">🎭</div>
-                  <div className="text-xs text-slate-300 mt-1">Parts Work</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">↔️</div>
-                  <div className="text-xs text-slate-300 mt-1">Dialogue</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">✨</div>
-                  <div className="text-xs text-slate-300 mt-1">Integration</div>
-                </div>
               </div>
               <button
                 onClick={() => setActiveWizard('big-mind')}
@@ -272,8 +209,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Concentration & Absorption States</h2>
             <p className="text-sm text-slate-300">Deepen your meditation practice with structured guidance on jhana states</p>
           </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 32, className: 'text-orange-400' })}
@@ -308,8 +244,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Kabbalistic Developmental Coaching</h2>
             <p className="text-sm text-slate-300">Archetypal wisdom through the 11 Sephirot of the Tree of Life</p>
           </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border-2 border-orange-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-amber-500/5" />
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('TwinPillars') || 'div', { size: 32, className: 'text-orange-400' })}
@@ -327,24 +262,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                   Chesed (Mercy), Gevurah (Severity), Tiferet (Beauty), Netzach (Victory), Hod (Splendor),
                   Yesod (Foundation), Malkuth (Kingdom), and Daat (Knowledge)
                 </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">11</div>
-                  <div className="text-xs text-slate-300 mt-1">Sephirot</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">∞</div>
-                  <div className="text-xs text-slate-300 mt-1">Perspectives</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">AI</div>
-                  <div className="text-xs text-slate-300 mt-1">Coaching</div>
-                </div>
-                <div className="bg-slate-950/50 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-400">🌳</div>
-                  <div className="text-xs text-slate-300 mt-1">Esoteric</div>
-                </div>
               </div>
               <button
                 onClick={() => setActiveWizard('tree-of-life')}
@@ -364,8 +281,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Non-Dual Philosophy & Self-Inquiry</h2>
             <p className="text-sm text-slate-300">Direct transmission of Advaita Vedanta wisdom</p>
           </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('Merkaba') || 'div', { size: 32, className: 'text-amber-400' })}
@@ -382,24 +298,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                   <strong>Core Teaching:</strong> Atman is non-dual with Brahman. There is only one consciousness. The search for truth
                   presupposes a seeker—dissolution of this assumption is the gateway.
                 </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">∞</div>
-                  <div className="text-xs text-slate-300 mt-1">Non-Dual</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">?</div>
-                  <div className="text-xs text-slate-300 mt-1">Self-Inquiry</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">→</div>
-                  <div className="text-xs text-slate-300 mt-1">Direct Pointing</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">✧</div>
-                  <div className="text-xs text-slate-300 mt-1">Recognition</div>
-                </div>
               </div>
               <button
                 onClick={() => setActiveWizard('advaita')}
@@ -419,8 +317,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Progress of Insight</h2>
             <p className="text-sm text-slate-300">Navigate the 16 stages through an interactive 3D sacred cycle</p>
           </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border-2 border-amber-500/40 rounded-lg p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-orange-500/5" />
+          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-lg p-6 overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-3">
                 {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 32, className: 'text-amber-400' })}
@@ -432,24 +329,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 shows the asymmetric narrative arc of insight meditation: the sharp descent into the Dark Night stages and the gradual
                 ascent through High Equanimity. Click any stage node to explore detailed characteristics in the info panel.
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">16</div>
-                  <div className="text-xs text-slate-300 mt-1">Ñanas</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">3D</div>
-                  <div className="text-xs text-slate-300 mt-1">Interactive</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">🐍</div>
-                  <div className="text-xs text-slate-300 mt-1">Sacred Cycle</div>
-                </div>
-                <div className="bg-slate-950/50 border border-amber-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-amber-400">✨</div>
-                  <div className="text-xs text-slate-300 mt-1">Visual Map</div>
-                </div>
-              </div>
               <p className="text-sm text-slate-300 mb-5 italic">
                 Based on Mahasi Sayadaw's Progress of Insight framework. A stunning 3D visualization with particle flow,
                 asymmetric narrative arc, and interactive node selection. Side panel displays stage details: name, phase,
@@ -473,27 +352,27 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             <h2 className="text-2xl font-bold text-slate-100 mb-1">Contemplative Practices</h2>
             <p className="text-sm text-slate-300">Guided tools for states work, inquiry, and ultimate questions</p>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('AscensionFlame') || getIconComponent('AetherBreath') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSClock'), { size: 28, className: 'text-amber-400' })}
               title="States Training"
               description="Access and stabilize altered states of consciousness through structured practice sequences."
               onStart={() => setActiveWizard('states-training')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('InquiryVortex') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSBrain'), { size: 28, className: 'text-amber-400' })}
               title="Contemplative Inquiry"
               description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
               onStart={() => setActiveWizard('contemplative-inquiry')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('AstralCompass') || getIconComponent('RosaCrucis') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSConfirm'), { size: 28, className: 'text-amber-400' })}
               title="Ultimate Concern"
               description="Clarify what you're ultimately committed to and willing to sacrifice for."
               onStart={() => setActiveWizard('ultimate-concern')}
             />
             <SpiritToolCard
-              icon={React.createElement(getIconComponent('TransformativeArc') || getIconComponent('VoidBloom') || 'div', { size: 28, className: 'text-amber-400' })}
+              icon={React.createElement(getIconComponent('AOSArrow'), { size: 28, className: 'text-amber-400' })}
               title="4-Quadrant Catalyst"
               description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
               onStart={() => setActiveWizard('4-quadrant-catalyst')}
@@ -501,33 +380,24 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </section>
 
-        {/* Coming Soon Section */}
         <SectionDivider />
 
-        <section className="space-y-4">
+        <section className="space-y-4 pb-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">Coming Soon</h2>
-            <p className="text-sm text-slate-300">Future spiritual tools in development</p>
+            <h2 className="text-2xl font-bold font-serif text-amber-300 mb-1">Mind in Integral Theory</h2>
+            <p className="text-sm text-slate-400">How the cognitive and contemplative dimensions map across the Integral framework — states, stages, lines, and types in relation to mind.</p>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 opacity-50">
-            <div className="bg-slate-900/40 border border-amber-500/20 rounded-lg p-6">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 28, className: 'text-amber-400' })}
-                <h3 className="text-xl font-bold text-slate-100">Energy Work Guide</h3>
-              </div>
-              <p className="text-slate-300 text-sm">Coming soon...</p>
-            </div>
-          </div>
-        </section>
-
-        <SectionDivider />
-
-        <section className="space-y-4 py-8">
-          <img
-            src="https://files.catbox.moe/jaue90.png"
-            alt="Spirit Integration Map"
-            className="w-full rounded-lg shadow-lg border border-amber-500/20"
-          />
+          <figure className="relative bg-slate-950/60 border border-amber-500/20 rounded-lg overflow-hidden">
+            <img
+              src="https://files.catbox.moe/jaue90.png"
+              alt="Mind in Integral Theory — a map of cognitive and contemplative dimensions across AQAL quadrants"
+              className="w-full"
+              loading="lazy"
+            />
+            <figcaption className="px-4 py-2 text-xs text-slate-500 border-t border-amber-500/10 italic">
+              Integral framework map: cognitive and contemplative dimensions across the four quadrants and developmental lines.
+            </figcaption>
+          </figure>
         </section>
       </div>
     </div>

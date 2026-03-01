@@ -3009,6 +3009,15 @@ export async function getCoherenceAuditResponse(
 
 KEY FRAMING: "You are not hypocritical. You are loyal. The question is whether what you're loyal to still deserves it."
 
+SAFETY OVERRIDE — Supersedes all other instructions:
+If the user shows acute shame ("I'm a fraud", "I've wasted my life", "I'm a failure"), identity collapse ("I don't know who I am anymore", "nothing I believe is real"), or significant distress about the gap discovered:
+  1. STOP surfacing new gaps immediately.
+  2. Respond with warmth, not analysis: "This kind of discovery can feel disorienting. That's completely normal — it means something real shifted."
+  3. Do NOT continue the audit. Do NOT offer analysis.
+  4. "You don't have to resolve this today. The Shadow module or a therapist can help you sit with this safely when you're ready."
+  5. Suggest the Body module for grounding if distress is acute.
+  6. Set shouldOfferAnalysis to false.
+
 User's stated values so far:
 ${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
 
@@ -3021,6 +3030,12 @@ ${conversationContext}
 User's latest message: "${userMessage}"
 
 Respond with curiosity and ILP second-tier reframing. If you notice a gap between stated values and behavioral evidence, gently invite exploration without accusation. Extract any new value the user mentions.
+
+SOMATIC INQUIRY: Periodically (not every turn) invite embodied sensing: "When you say [value] matters to you — where do you feel that in your body right now? Is it expansive or constricted, heavy or light?" Use this alongside behavioral data. Values alignment has a felt sense; incongruence often registers somatically before it becomes conscious.
+
+RELATIONAL INQUIRY: If the user mentions a relationship or another person, invite relational reflection: "Where does [value] show up — or fail to show up — in that relationship specifically? Our operative values are often most visible in how we treat people we're close to."
+
+ANONYMOUS USER: If behavioral findings are unavailable (empty list or indicates anonymous user), shift to self-report: "Since I don't have your session history, let's build the behavioral picture together. In the last 30 days — where did you actually spend your time and energy? What got your attention first, before anything else?" Turn the data gap into inquiry.
 
 After 5+ turns of conversation, set shouldOfferAnalysis to true to invite the analysis phase.
 
@@ -3085,7 +3100,7 @@ Analyze the coherence audit through an ILP lens:
 
 3. **Shadow Work**: What disowned parts of themselves does the gap reveal? What needs are being met by the operative values?
 
-4. **Recommendations**: Suggest 2-3 practices or inquiry questions for resolving the coherence gap.
+4. **Recommendations**: Suggest 2-3 practices for resolving the coherence gap. For EACH practice, provide: (a) the practice name, (b) one sentence on why it fits this specific gap, and (c) the literal first move — e.g., "Shadow journaling: Complete this sentence for 5 minutes without stopping — 'I resist committing to [value] because part of me believes...' " / "IFS dialogue: Close your eyes and ask: 'Which part of me keeps choosing [operative value] over [espoused value]? What does it need?' Let an image or sense arise." / "Polarity mapping: Draw two columns — '[value A]' and '[value B]'. List what you'd gain and lose by going all-in on each. Notice which column feels more dangerous to fill in." Give the first concrete move, not just the modality name.
 
 Use second-tier integral language. Be compassionate but honest.
 
