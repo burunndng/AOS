@@ -1,11 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Brain, Ghost, Compass, UserCircle, Save } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Compass, UserCircle, Save } from 'lucide-react';
+import { MerkabaIcon, ConsciousNodeIcon } from '../../components/visualizations/SacredGeometryIcons';
 import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../../services/bigMindService.ts';
 import * as ragService from '../../services/ragService.ts';
+import { insightDatabaseService } from '../../services/insightDatabaseService.ts';
 import { motion, AnimatePresence } from 'framer-motion';
 import { typography, effects, theme, buttonSystem } from '../../theme.ts';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
+import SafetyBanner from '../shared/SafetyBanner';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
 
 interface BigMindProcessWizardProps {
   onClose: (draft?: Partial<BigMindSession>) => void;
@@ -19,13 +23,14 @@ interface BigMindProcessWizardProps {
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-const STAGE_ORDER: BigMindStage[] = ['VOICE_ID', 'VOICE_DIALOGUE', 'WITNESS', 'INTEGRATION', 'SUMMARY'];
+const STAGE_ORDER: BigMindStage[] = ['VOICE_ID', 'VOICE_DIALOGUE', 'WITNESS', 'INTEGRATION', 'REFLECTION', 'SUMMARY'];
 
 const STAGE_LABELS: Record<BigMindStage, string> = {
   VOICE_ID: 'Voices',
   VOICE_DIALOGUE: 'Dialogue',
   WITNESS: 'Witness',
   INTEGRATION: 'Unity',
+  REFLECTION: 'Reflection',
   SUMMARY: 'Insight'
 };
 
@@ -34,6 +39,7 @@ const STAGE_DESCRIPTIONS: Record<BigMindStage, string> = {
   VOICE_DIALOGUE: 'Speak directly as these voices to discover their needs and fears.',
   WITNESS: 'Shift into the vast, compassion-filled awareness that observes all.',
   INTEGRATION: 'Synthesize the polarities into a single, cohesive movement.',
+  REFLECTION: 'Articulate what shifted in how you see these voices and yourself.',
   SUMMARY: 'Integrate the session into your daily practice stack.'
 };
 
@@ -74,6 +80,8 @@ export default function BigMindProcessWizard({
   const [selectedProvider, setSelectedProvider] = useState<BigMindProvider>(() => getBestProvider());
   const [showProviderSettings, setShowProviderSettings] = useState(false);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+  const [reflectionText, setReflectionText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const currentStage = STAGE_ORDER[currentStageIndex] || 'VOICE_ID';
@@ -91,7 +99,7 @@ export default function BigMindProcessWizard({
     if (insightContext && linkedInsightId !== insightContext.id) {
       setLinkedInsightId(insightContext.id);
     }
-  }, [insightContext]);
+  }, [insightContext, linkedInsightId]);
 
   const handleAddVoice = () => {
     if (!newVoiceName.trim()) return;
@@ -113,6 +121,10 @@ export default function BigMindProcessWizard({
 
   const handleSendMessage = async () => {
     if (!userInput.trim()) return;
+
+    // Check for crisis indicators in user input
+    const level = detectCrisisLevel(userInput);
+    setCrisisLevel(level);
 
     const userMessage: BigMindMessage = {
       id: `msg-${Date.now()}`,
@@ -229,14 +241,20 @@ export default function BigMindProcessWizard({
   const handleStageTransition = async (direction: 'next' | 'prev') => {
     if (direction === 'next') {
       if (currentStageIndex === STAGE_ORDER.length - 2) {
-        // Before summary, generate session summary
+        // Before summary, generate session summary (passes reflection text)
         setIsLoading(true);
         try {
+          const sessionWithReflection = {
+            ...session,
+            reflectionText
+          } as BigMindSession & { reflectionText: string };
+
           const summary = await summarizeBigMindSession(
-            session as BigMindSession,
+            sessionWithReflection,
             practiceStack,
             completionHistory,
-            selectedProvider
+            selectedProvider,
+            reflectionText
           );
 
           setSession(prev => ({
@@ -277,6 +295,13 @@ export default function BigMindProcessWizard({
   const handleCompleteWithRAG = async (finalSession: BigMindSession) => {
     setRagSyncing(true);
     try {
+      // Create and save integrated insight if summary exists
+      if (finalSession.summary) {
+        const insight = createBigMindIntegratedInsight(finalSession.id, finalSession.summary);
+        await insightDatabaseService.saveInsight(userId, insight);
+        console.log('[BigMindProcessWizard] Insight saved to database');
+      }
+
       // Generate RAG insights
       const insights = await ragService.generateSessionInsights(userId, {
         voicesExplored: finalSession.voices?.map(v => v.name) || [],
@@ -324,6 +349,9 @@ export default function BigMindProcessWizard({
     if (currentStage === 'VOICE_DIALOGUE') {
       return (session.messages?.length || 0) >= 3;
     }
+    if (currentStage === 'REFLECTION') {
+      return reflectionText.trim().length >= 20;
+    }
     return true;
   };
 
@@ -334,7 +362,7 @@ export default function BigMindProcessWizard({
           <div className="space-y-8 py-4">
             <div className="animate-fade-in">
               <div className="flex items-center gap-2 mb-6">
-                <Brain size={20} className="text-amber-500" />
+                <ConsciousNodeIcon size={20} className="text-purple-500" />
                 <h3 className={`${typography.h4} text-stone-100 font-serif italic`}>Identified Voices</h3>
               </div>
 
@@ -348,13 +376,13 @@ export default function BigMindProcessWizard({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className={`p-4 rounded-xl border cursor-pointer transition-all duration-300 ${selectedVoice === voice.name
-                      ? 'border-amber-500/50 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
+                      ? 'border-purple-500/50 bg-purple-500/10 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
                       : 'border-stone-800 bg-stone-900/40 hover:border-stone-700'
                       }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center border ${selectedVoice === voice.name ? 'border-amber-500/40 bg-amber-500/20' : 'border-stone-700 bg-stone-800'}`}>
-                        <Ghost size={14} className={selectedVoice === voice.name ? 'text-amber-400' : 'text-stone-500'} />
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center border ${selectedVoice === voice.name ? 'border-purple-500/40 bg-purple-500/20' : 'border-stone-700 bg-stone-800'}`}>
+                        <ConsciousNodeIcon size={14} className={selectedVoice === voice.name ? 'text-purple-400' : 'text-stone-500'} />
                       </div>
                       <div>
                         <div className="font-semibold text-stone-100">{voice.name}</div>
@@ -366,17 +394,22 @@ export default function BigMindProcessWizard({
               </div>
 
               <div className="flex gap-2">
+                <label htmlFor="new-voice-input" className="sr-only">
+                  Add a new voice
+                </label>
                 <input
+                  id="new-voice-input"
                   type="text"
                   value={newVoiceName}
                   onChange={(e) => setNewVoiceName(e.target.value)}
                   placeholder="Invite a new voice..."
-                  className="flex-1 bg-stone-950/50 border border-stone-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500/50 transition-all font-mono"
+                  className="flex-1 bg-stone-950/50 border border-stone-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500/50 transition-all font-mono"
                   onKeyDown={(e) => e.key === 'Enter' && handleAddVoice()}
+                  aria-label="New voice name"
                 />
                 <button
                   onClick={handleAddVoice}
-                  className="bg-amber-600 hover:bg-amber-500 text-stone-950 px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition shadow-lg shadow-amber-900/20"
+                  className="bg-purple-600 hover:bg-purple-500 text-stone-950 px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition shadow-lg shadow-purple-900/20"
                 >
                   <Plus size={18} /> <span className="hidden sm:inline">Add Voice</span>
                 </button>
@@ -399,7 +432,7 @@ export default function BigMindProcessWizard({
                       }));
                       setSelectedVoice(archetype);
                     }}
-                    className="text-[10px] uppercase tracking-wider font-bold text-amber-500/60 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full transition-colors"
+                    className="text-[10px] uppercase tracking-wider font-bold text-purple-500/60 bg-purple-500/5 hover:bg-purple-500/10 border border-purple-500/20 px-3 py-1.5 rounded-full transition-colors"
                   >
                     + {archetype}
                   </button>
@@ -407,9 +440,9 @@ export default function BigMindProcessWizard({
               </div>
             </div>
 
-            <div className={`${effects.glassDark} border border-amber-900/20 rounded-xl p-5 animate-fade-in`}>
+            <div className={`${effects.glassDark} border border-purple-900/20 rounded-xl p-5 animate-fade-in`}>
               <div className="flex items-start gap-3">
-                <Compass className="text-amber-500 mt-0.5 shrink-0" size={18} />
+                <Compass className="text-purple-500 mt-0.5 shrink-0" size={18} />
                 <p className="text-stone-400 text-sm leading-relaxed italic">
                   <strong>Orientation:</strong> Focus on what is calling for attention in your field of awareness. Is it a desire, a fear, a critical judge, or a playful explorer? Give it a name and invite it into the dialogue.
                 </p>
@@ -431,7 +464,7 @@ export default function BigMindProcessWizard({
               {/* Provider indicator */}
               <div className="flex justify-center mb-4">
                 <div className="bg-stone-900/80 backdrop-blur-sm border border-stone-800 rounded-full px-4 py-1 text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold flex items-center gap-2">
-                  {'Standard Field'}
+                  {selectedProvider === 'openrouter' ? 'OpenRouter' : 'Grok Field'}
                 </div>
               </div>
 
@@ -455,7 +488,7 @@ export default function BigMindProcessWizard({
                     <div className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} max-w-[85%] sm:max-w-[75%]`}>
                       {msg.role === 'user' && (
                         <div className="flex items-center gap-2 mb-1.5 px-1">
-                          <span className="text-[10px] uppercase tracking-widest text-amber-500/70 font-bold">{msg.voiceName}</span>
+                          <span className="text-[10px] uppercase tracking-widest text-purple-500/70 font-bold">{msg.voiceName}</span>
                           <UserCircle size={12} className="text-stone-600" />
                         </div>
                       )}
@@ -483,7 +516,7 @@ export default function BigMindProcessWizard({
                 ))
               )}
               {isStreaming && (
-                <div className="flex justify-start animate-fade-in">
+                <div className="flex justify-start animate-fade-in" role="status" aria-live="polite" aria-label="Witness is responding">
                   <div className="flex flex-col items-start max-w-[85%]">
                     <div className="flex items-center gap-2 mb-1.5 px-1">
                       <Compass size={12} className="text-emerald-500/70 animate-spin-slow" />
@@ -521,7 +554,7 @@ export default function BigMindProcessWizard({
                         key={voice.id}
                         onClick={() => setSelectedVoice(voice.name)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border ${selectedVoice === voice.name
-                            ? 'bg-amber-500/20 border-amber-500/50 text-amber-400'
+                            ? 'bg-purple-500/20 border-purple-500/50 text-purple-400'
                             : 'bg-stone-900/60 border-stone-800 text-stone-500 hover:border-stone-700'
                           }`}
                       >
@@ -532,7 +565,11 @@ export default function BigMindProcessWizard({
                 )}
 
                 <div className="flex gap-2 group">
+                  <label htmlFor="dialogue-input" className="sr-only">
+                    Speak as the voice
+                  </label>
                   <textarea
+                    id="dialogue-input"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -544,6 +581,7 @@ export default function BigMindProcessWizard({
                     placeholder="Speak your truth..."
                     rows={2}
                     className="flex-1 bg-stone-950/50 border border-stone-800 rounded-2xl px-5 py-4 text-sm text-stone-200 focus:outline-none focus:border-emerald-500/30 transition-all resize-none scrollbar-none"
+                    aria-label="Dialogue input"
                   />
                   <button
                     onClick={handleSendMessage}
@@ -558,6 +596,37 @@ export default function BigMindProcessWizard({
           </div>
         );
 
+      case 'REFLECTION':
+        return (
+          <div className="space-y-6 py-4 animate-fade-in">
+            <div className="bg-purple-900/10 border border-purple-500/20 rounded-2xl p-6">
+              <label htmlFor="reflection-input" className="block text-sm font-semibold text-stone-200 mb-4">
+                What shifted in how you see these voices and yourself?
+              </label>
+              <textarea
+                id="reflection-input"
+                value={reflectionText}
+                onChange={(e) => setReflectionText(e.target.value)}
+                placeholder="Describe the shift you noticed. What's different about your understanding now? (minimum 20 characters)"
+                rows={5}
+                className="w-full bg-stone-950/50 border border-purple-500/30 rounded-xl px-5 py-4 text-sm text-stone-200 focus:outline-none focus:border-purple-500/60 transition-all resize-none scrollbar-none"
+              />
+              <div className="mt-2 text-xs text-stone-500">
+                {reflectionText.length} / 20 characters minimum
+              </div>
+            </div>
+
+            <div className={`${effects.glassDark} border border-purple-900/20 rounded-xl p-5`}>
+              <div className="flex items-start gap-3">
+                <Compass className="text-purple-400 mt-0.5 shrink-0" size={18} />
+                <p className="text-stone-400 text-sm leading-relaxed italic">
+                  <strong>Reflection:</strong> This is the integration step—where you articulate what you've learned. The summary will use your own words to reflect back what emerged.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
       case 'SUMMARY':
         return (
           <div className="space-y-8 py-4 animate-fade-in">
@@ -569,7 +638,7 @@ export default function BigMindProcessWizard({
                       <h3 className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-stone-500 font-bold mb-3 sm:mb-4">Primary Archetypes</h3>
                       <div className="flex flex-wrap gap-2">
                         {session.summary.primaryVoices.map(voice => (
-                          <span key={voice} className="bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-serif italic">
+                          <span key={voice} className="bg-purple-500/10 border border-purple-500/30 text-purple-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-serif italic">
                             {voice}
                           </span>
                         ))}
@@ -609,19 +678,19 @@ export default function BigMindProcessWizard({
                           className="bg-stone-900/40 border border-stone-800 rounded-2xl p-3 sm:p-4 flex justify-between items-center gap-3 sm:gap-4 hover:border-stone-700 transition-colors group"
                         >
                           <div>
-                            <p className="font-semibold text-stone-200 group-hover:text-amber-400 transition-colors text-sm">{practice.practiceName}</p>
+                            <p className="font-semibold text-stone-200 group-hover:text-purple-400 transition-colors text-sm">{practice.practiceName}</p>
                             <p className="text-[11px] sm:text-xs text-stone-500 mt-1">{practice.rationale}</p>
                           </div>
                           {!practice.alreadyInStack ? (
                             <button
                               onClick={() => handleAddPracticeToStack(practice.practiceId)}
-                              className="bg-stone-800 hover:bg-stone-700 text-amber-500 border border-amber-500/20 p-2.5 rounded-xl transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
-                              title="Add to Stack"
+                              className="bg-stone-800 hover:bg-stone-700 text-purple-500 border border-purple-500/20 p-2.5 rounded-xl transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
+                              aria-label="Add practice to stack"
                             >
                               <Plus size={18} />
                             </button>
                           ) : (
-                            <div className="bg-stone-950/50 p-2.5 rounded-xl text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center" title="Already in stack">
+                            <div className="bg-stone-950/50 p-2.5 rounded-xl text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Practice already in stack">
                               <Save size={18} />
                             </div>
                           )}
@@ -647,12 +716,12 @@ export default function BigMindProcessWizard({
         <header className="p-5 border-b border-stone-800/60 flex justify-between items-center bg-stone-950/90 backdrop-blur-md">
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-stone-900 flex items-center justify-center border border-stone-800">
-              <Brain size={20} className="text-amber-500" />
+              <MerkabaIcon size={20} className="text-purple-500" />
             </div>
             <div>
               <h2 className={`${typography.h3} text-stone-100 font-serif italic text-lg sm:text-xl`}>Big Mind</h2>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500/60 animate-pulse" />
                 <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-stone-500 font-bold">Shadow Dialogue Construct</span>
               </div>
             </div>
@@ -662,7 +731,7 @@ export default function BigMindProcessWizard({
             <button
               onClick={() => setShowProviderSettings(!showProviderSettings)}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-200 transition-colors rounded-full hover:bg-stone-900"
-              title="Field Settings"
+              aria-label="Field Settings"
             >
               <Settings size={20} />
             </button>
@@ -694,14 +763,14 @@ export default function BigMindProcessWizard({
                       onClick={() => available && setSelectedProvider(provider)}
                       disabled={!available}
                       className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${selectedProvider === provider
-                        ? 'bg-amber-500 border-amber-400 text-stone-950'
+                        ? 'bg-purple-500 border-purple-400 text-stone-950'
                         : available
                           ? 'bg-stone-800 border-stone-700 text-stone-400 hover:border-stone-500'
                           : 'bg-stone-900 border-stone-800 text-stone-700 cursor-not-allowed'
                         }`}
                     >
                       <span className="flex items-center gap-2">
-                        {'Standard Field'}
+                        {provider === 'openrouter' ? 'OpenRouter' : 'Grok'}
                         {!available && ' (Offline)'}
                       </span>
                     </button>
@@ -751,12 +820,16 @@ export default function BigMindProcessWizard({
             </div>
           )}
 
+          {crisisLevel !== 'none' && (
+            <SafetyBanner crisisLevel={crisisLevel} />
+          )}
+
           {insightContext && (
-            <div className="bg-amber-900/10 border border-amber-500/20 rounded-2xl p-5 mb-4 animate-fade-in group hover:bg-amber-900/20 transition-all duration-500">
+            <div className="bg-purple-900/10 border border-purple-500/20 rounded-2xl p-5 mb-4 animate-fade-in group hover:bg-purple-900/20 transition-all duration-500">
               <div className="flex items-start gap-4">
-                <Lightbulb className="text-amber-500 shrink-0 mt-1 animate-pulse-slow" size={20} />
+                <Lightbulb className="text-purple-500 shrink-0 mt-1 animate-pulse-slow" size={20} />
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-amber-500/60 font-bold mb-1">Incoming Insight Thread</p>
+                  <p className="text-[10px] uppercase tracking-widest text-purple-500/60 font-bold mb-1">Incoming Insight Thread</p>
                   <p className={`${typography.bodySmall} text-stone-200 leading-relaxed font-serif italic`}>
                     "{insightContext.detectedPattern}"
                   </p>
@@ -771,7 +844,7 @@ export default function BigMindProcessWizard({
               <div className="relative w-12 h-12">
                 <motion.div className="absolute inset-0 border-2 border-stone-800 rounded-full" />
                 <motion.div
-                  className="absolute inset-0 border-2 border-amber-500/40 rounded-full border-t-transparent"
+                  className="absolute inset-0 border-2 border-purple-500/40 rounded-full border-t-transparent"
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                 />
@@ -805,8 +878,8 @@ export default function BigMindProcessWizard({
             {currentStageIndex < STAGE_ORDER.length - 1 && (
               <button
                 onClick={() => handleStageTransition('next')}
-                disabled={!canProceedToNextStage() || isLoading || isStreaming}
-                className="bg-amber-600 hover:bg-amber-500 disabled:bg-stone-900 disabled:text-stone-700 disabled:border-transparent text-stone-950 px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-amber-900/10 flex items-center gap-2"
+                disabled={!canProceedToNextStage() || isLoading || isStreaming || crisisLevel === 'high'}
+                className="bg-purple-600 hover:bg-purple-500 disabled:bg-stone-900 disabled:text-stone-700 disabled:border-transparent text-stone-950 px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-purple-900/10 flex items-center gap-2"
               >
                 Continue <ArrowRight size={14} />
               </button>
