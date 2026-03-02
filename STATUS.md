@@ -1,3 +1,25 @@
+## 2026-03-02 — Wizard Insight Pipeline Audit: P0 Fixes + Language Lab/AI Improvements
+
+### Fixed (P0 Issues)
+- **`components/wizards/ShadowJournalingWizard.tsx`** — CRITICAL: Wizard completed but never called `generateInsightFromSession`. Shadow journaling sessions were unreachable by Intelligence Hub synthesis. Fixed: Added import + async insight generation with graceful degradation on failure.
+- **`components/wizards/ContextAIRootCauseWizard.tsx`** — CRITICAL: `callGrokThenAIJson` called WITHOUT Zod schema (zero runtime validation, AI response shape unvalidated). Also missing insight generation despite being in `WIZARD_INSIGHT_POLICY.interactive`. Fixed: (1) Added `contextAIRootCauseSchema` validation, (2) passed schema as 4th arg, (3) added async insight generation, (4) updated `saveSession` to non-blocking try-catch pattern.
+
+### Added
+- **`services/ai/wizardSchemas.ts`** — New `contextAIRootCauseSchema` Zod schema for validating root cause AI responses (8-12 causes with individual-internal/external, collective-internal/external quadrants).
+- **`services/ai/aiCore.ts`** — New AI fallbacks: `callOpenRouterMimoFallback()` (MiMo V2 Flash Nitro), `callGPTOssExactoThenMimoJson()` (GPT OSS Exacto primary + MiMo fallback). Enables Relational Blueprint AI improvements.
+- **`types.ts`** — Language Lab feature types: `LanguageKey`, `LanguageLabResult` (romanization, native script, grammatical notes, example sentences, revival philosophy).
+
+### Changed (Defensive Improvements)
+- **`services/priorInsightContext.ts`** — All 4 modality detection functions now accept `(string | undefined | null)` instead of just `string`. Added null-checks to prevent crashes when `mindToolType` is undefined. Impacts: `isBodyModality()`, `isMindModality()`, `isSpiritModality()`, `isShadowModality()`.
+- **`config/modelConfig.ts`** — Added new model fallback configurations for MiMo V2 and GPT OSS Exacto.
+- **Multiple wizard components** — Minor updates to 13 wizard files for Language Lab integration + type imports (ActiveTab).
+
+### Verified
+- **Build status** — `npm run build` PASSED. Zero new errors in modified files. Production bundle validated.
+- **Commits pushed** — (1) `ad1b4a88` wizard audit P0 fixes, (2) `157f5369` language lab + AI fallbacks + defensive improvements.
+
+---
+
 ## 2026-03-02 — Gemini Code Review Fixes + Bundle Optimization
 
 ### Fixed
