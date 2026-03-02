@@ -591,7 +591,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     const phaseContent: Record<WizardPhase, { text: string; textarea?: boolean; fives?: boolean }> = {
       'IDENTIFY': {
         text: 'Close your eyes. Scan your body — where do you notice *this*? A tightness, heat, weight? Let the part show itself physically before you speak to it.',
-        textarea: true,
       },
       'EXPLORE': {
         text: 'Ask the part: What\'s your job? How long have you been doing this? What are you afraid would happen if you stopped?',
