@@ -111,13 +111,13 @@ interface IFSWizardProps {
 }
 
 // Phase metadata for UI display
-const PHASE_CONFIG: Record<WizardPhase, { label: string; description: string; color: string }> = {
-  'IDENTIFY': { label: '1. Identify', description: 'Find the protective part that needs your attention', color: 'from-blue-600 to-purple-500' },
-  'EXPLORE': { label: '2. Explore', description: 'Understand what this part is trying to protect you from', color: 'from-purple-600 to-pink-500' },
-  'DEEPEN': { label: '3. Deepen', description: 'Get to the vulnerable feelings beneath the protection', color: 'from-amber-600 to-orange-500' },
-  'UNBURDEN': { label: '4. Unburden', description: 'Release the extreme beliefs and burdens this part carries', color: 'from-rose-600 to-red-500' },
-  'INTEGRATE': { label: '5. Integrate', description: 'Welcome this part back as a valued team member', color: 'from-emerald-600 to-teal-500' },
-  'CLOSING': { label: '6. Closing', description: 'Reflect on the session and plan next steps', color: 'from-slate-600 to-slate-500' },
+const PHASE_CONFIG: Record<WizardPhase, { label: string; short: string; description: string; color: string; glow: string }> = {
+  'IDENTIFY': { label: '1. Identify', short: 'Identify', description: 'Find the part that\'s present in your body', color: 'from-purple-700 to-purple-500', glow: 'shadow-purple-500/30' },
+  'EXPLORE': { label: '2. Explore', short: 'Explore', description: 'Understand its role and what it fears', color: 'from-violet-700 to-purple-600', glow: 'shadow-violet-500/30' },
+  'DEEPEN': { label: '3. Deepen', short: 'Deepen', description: 'Feel the protective intent beneath it', color: 'from-fuchsia-700 to-purple-600', glow: 'shadow-fuchsia-500/30' },
+  'UNBURDEN': { label: '4. Unburden', short: 'Unburden', description: 'Release what this part has been carrying', color: 'from-rose-700 to-rose-500', glow: 'shadow-rose-500/30' },
+  'INTEGRATE': { label: '5. Integrate', short: 'Integrate', description: 'Welcome this part back with a new role', color: 'from-emerald-700 to-teal-600', glow: 'shadow-emerald-500/30' },
+  'CLOSING': { label: '6. Closing', short: 'Closing', description: 'Ground, reflect, and plan your practice', color: 'from-slate-600 to-slate-500', glow: 'shadow-slate-500/20' },
 };
 
 const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
@@ -843,24 +843,36 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   );
 
   const renderChat = () => (
-    <div className="flex-1 flex flex-col overflow-hidden bg-neutral-900/50">
-      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4 space-y-2 sm:space-y-4">
+    <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(88,28,135,0.08) 0%, transparent 60%)' }}>
+      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
         {session?.transcript.length === 0 && (
-          <p className="text-slate-400 text-sm text-center mt-4">
-            {insightContext ? (
-              `Aura: Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Before we find the part, notice how you feel right now — are you curious, open, and relatively settled? That Self-energy is what we'll use to meet the part. Ready when you are.`
-            ) : (
-              `Aura: Welcome to your IFS session. Before we find the part — take a breath and notice: are you feeling curious and open right now, or reactive and pulled? Either is fine to start with. What's alive in you today?`
-            )}
-          </p>
+          <div className="flex flex-col items-center justify-center py-12 text-center animate-in fade-in duration-700">
+            <div className="relative mb-5">
+              <div className="absolute inset-0 bg-purple-500/15 blur-3xl rounded-full animate-pulse" />
+              <MerkabaIcon size={56} className="relative text-purple-400/60" />
+            </div>
+            <p className="text-stone-400 text-sm max-w-sm leading-relaxed">
+              {insightContext ? (
+                `Welcome to your IFS session, starting from your insight about "${insightContext.detectedPattern}". Before we find the part, notice how you feel right now — are you curious, open, and relatively settled?`
+              ) : (
+                `Welcome to your IFS session. Before we find the part — take a breath and notice: are you feeling curious and open right now, or reactive and pulled? What's alive in you today?`
+              )}
+            </p>
+          </div>
         )}
         {session?.transcript.map((msg, idx) => (
-          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`inline-block px-2 sm:px-3 py-1 sm:py-2 rounded-lg max-w-[90%] sm:max-w-[85%] text-xs sm:text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-neutral-700 text-slate-200 rounded-bl-none'}`}>
+          <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} animate-in fade-in duration-300`}>
+            <span className={`text-[10px] font-medium uppercase tracking-wider mb-1 ${msg.role === 'user' ? 'text-purple-400/70' : 'text-stone-600'}`}>
+              {msg.role === 'user' ? 'You' : 'Aura'}
+            </span>
+            <div className={`px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl max-w-[88%] sm:max-w-[80%] text-sm leading-relaxed ${msg.role === 'user'
+              ? 'bg-purple-900/30 border border-purple-500/20 text-stone-100 rounded-tr-sm shadow-lg shadow-purple-900/10'
+              : 'bg-stone-900/60 border border-stone-700/40 text-stone-200 rounded-tl-sm'
+              }`}>
               {msg.role === 'bot'
                 ? msg.text.split(/\*\*(.+?)\*\*/g).map((chunk, i) =>
                   i % 2 === 1
-                    ? <strong key={i} className="font-semibold text-slate-100">{chunk}</strong>
+                    ? <strong key={i} className="font-semibold text-stone-100">{chunk}</strong>
                     : <span key={i}>{chunk}</span>
                 )
                 : msg.text
@@ -869,28 +881,25 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
         ))}
         {isSending && (
-          <div className="flex justify-start">
-            <div className="bg-neutral-700 text-slate-200 rounded-lg p-2 px-3 rounded-bl-none">
-              <div className="flex items-center space-x-1">
-                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                <span className="h-2 w-2 bg-slate-400 rounded-full animate-bounce"></span>
-              </div>
+          <div className="flex items-start">
+            <div className="flex items-center gap-1.5 px-4 py-3 bg-stone-900/60 border border-stone-700/40 rounded-2xl rounded-tl-sm">
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" />
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce [animation-delay:300ms]" />
             </div>
           </div>
         )}
       </div>
-
-      {/* Task 1 & 5: Phase Guide or Unburdening Ritual */}
+      {/* Phase Guide / Unburdening Ritual */}
       {renderPhaseGuide()}
       {renderUnburdenRitual()}
 
       {/* Text Input Area */}
-      <div className="border-t border-neutral-700 p-2 sm:p-3 bg-neutral-800/50">
+      <div className="border-t border-stone-800/60 p-3 sm:p-4 bg-stone-950/80">
         {crisisLevel !== 'none' && (
-          <SafetyBanner crisisLevel={crisisLevel} className="mb-2" />
+          <SafetyBanner crisisLevel={crisisLevel} className="mb-3" />
         )}
-        <div className="flex gap-1 sm:gap-2">
+        <div className="flex gap-2 sm:gap-3 items-end">
           <textarea
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
@@ -901,281 +910,331 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               }
             }}
             placeholder="Type..."
-            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-base resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+            className="flex-1 bg-stone-900/60 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 sm:px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 transition-all"
             rows={2}
             disabled={isSending || isSaving || isClosing}
           />
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
-            className="px-2 sm:px-4 py-1.5 sm:py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white rounded-lg text-xs sm:text-sm font-medium transition self-end touch-target shrink-0"
+            className="px-4 py-2.5 bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all shadow-lg shadow-purple-900/30 self-end min-h-[44px] shrink-0"
           >
-            <span className="hidden sm:inline">{isSending ? 'Sending...' : 'Send'}</span>
-            <span className="sm:hidden">{isSending ? '...' : '→'}</span>
+            {isSending ? '...' : '→'}
           </button>
         </div>
-        <p className="text-[10px] sm:text-xs text-slate-400 mt-1">Enter=send, Shift+Enter=line</p>
+        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line</p>
       </div>
     </div>
   );
 
   const renderIntroScreen = () => (
-    <div className="flex-1 flex flex-col justify-center items-center p-3 sm:p-8 bg-neutral-900 overflow-y-auto">
-      <div className="max-w-xl w-full space-y-4 sm:space-y-6">
-        {/* Title */}
-        <div className="text-center">
-          <h2 className="text-xl sm:text-3xl font-bold font-serif text-purple-300 mb-1">Internal Family Systems</h2>
-          <p className="text-xs sm:text-base text-slate-400">A dialogue with your inner parts</p>
-          <p className="text-[11px] sm:text-xs text-slate-500 mt-1">~15–30 minutes &middot; best without interruption</p>
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      {/* Hero */}
+      <div className="text-center">
+        <div className="relative mb-5 flex justify-center">
+          <div className="absolute inset-0 bg-purple-500/20 blur-3xl rounded-full animate-pulse" />
+          <MerkabaIcon size={72} className="relative text-purple-400 drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]" />
         </div>
-
-        {/* What to Expect */}
-        <div className="bg-neutral-800 border border-neutral-700 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4">
-          <div>
-            <h3 className="text-sm sm:text-base font-semibold text-slate-100 mb-2">What to Expect</h3>
-            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-              Through guided dialogue, you'll explore one part of yourself across 6 phases. Aura will help you understand what this part is protecting you from, what it fears, and how to integrate it with compassion.
-            </p>
-          </div>
-
-          {/* The Phases */}
-          <div>
-            <h3 className="text-sm sm:text-base font-semibold text-slate-100 mb-2 sm:mb-3">The 6 Phases</h3>
-            <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">1.</span><span className="text-slate-300"><span className="font-semibold">Identify:</span> Notice which part is present</span></div>
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">2.</span><span className="text-slate-300"><span className="font-semibold">Explore:</span> Understand its role and history</span></div>
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">3.</span><span className="text-slate-300"><span className="font-semibold">Deepen:</span> Feel the protective intent</span></div>
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">4.</span><span className="text-slate-300"><span className="font-semibold">Unburden:</span> Release extreme beliefs</span></div>
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">5.</span><span className="text-slate-300"><span className="font-semibold">Integrate:</span> Welcome this part back</span></div>
-              <div className="flex gap-2 items-start"><span className="text-purple-400 font-bold min-w-[1.5rem]">6.</span><span className="text-slate-300"><span className="font-semibold">Closing:</span> Reflect and plan next steps</span></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Safety disclaimer */}
-        <DisclaimerBanner />
-
-        {/* Opening question — seeds first message, making intro interactive */}
-        <div>
-          <label className="block text-sm font-semibold text-slate-300 mb-2">
-            What's alive in you right now? <span className="text-slate-500 font-normal">(optional — skip to begin)</span>
-          </label>
-          <textarea
-            value={introOpeningInput}
-            onChange={(e) => setIntroOpeningInput(e.target.value)}
-            placeholder="A feeling, a tension, a part that keeps showing up..."
-            rows={3}
-            className="w-full bg-neutral-900/60 border border-neutral-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none text-sm"
-          />
-        </div>
-
-        {/* CTA Button */}
-        <button
-          onClick={() => {
-            setHasStartedSession(true);
-            if (introOpeningInput.trim()) {
-              // Queue the message to send once chat mounts
-              setTimeout(() => sendText(introOpeningInput.trim()), 100);
-              setIntroOpeningInput('');
-            }
-          }}
-          className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-purple-400 hover:from-purple-500 hover:to-purple-300 text-white font-semibold rounded-lg transition"
-        >
-          Begin Session
-        </button>
+        <h2 className="font-serif text-3xl sm:text-4xl text-stone-100 mb-2 drop-shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+          Internal Family Systems
+        </h2>
+        <p className="text-sm sm:text-base text-stone-400 max-w-md mx-auto leading-relaxed">A sacred dialogue with the voices within</p>
+        <p className="text-[11px] sm:text-xs text-stone-600 mt-2">~15–30 minutes &middot; best without interruption</p>
       </div>
+
+      {/* What to Expect */}
+      <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-purple-900/30 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl shadow-purple-950/10">
+        <div>
+          <h3 className="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-2 flex items-center gap-2">
+            <span className="text-purple-500">✦</span> What to Expect
+          </h3>
+          <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
+            Through guided dialogue, you'll explore one part of yourself across 6 phases. Aura will help you understand what this part is protecting you from, what it fears, and how to integrate it with compassion.
+          </p>
+        </div>
+
+        {/* The 6 Phases */}
+        <div>
+          <h3 className="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-3 flex items-center gap-2">
+            <span className="text-purple-500">✦</span> The Journey
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {(['Identify', 'Explore', 'Deepen', 'Unburden', 'Integrate', 'Closing'] as const).map((phase, i) => (
+              <div key={phase} className="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+                style={{ animationDelay: `${i * 80}ms` }}>
+                <span className="text-purple-400 font-bold text-xs">{i + 1}</span>
+                <p className="text-xs text-stone-300 mt-0.5 font-medium">{phase}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Safety disclaimer */}
+      <DisclaimerBanner />
+
+      {/* Opening question */}
+      <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <label className="block text-sm font-serif font-semibold text-stone-300 mb-3">
+          What's alive in you right now?
+          <span className="text-stone-600 font-normal text-xs ml-2">(optional — skip to begin)</span>
+        </label>
+        <textarea
+          value={introOpeningInput}
+          onChange={(e) => setIntroOpeningInput(e.target.value)}
+          placeholder="A feeling, a tension, a part that keeps showing up..."
+          rows={3}
+          className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl p-3.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 resize-none text-sm transition-all"
+        />
+      </div>
+
+      {/* CTA Button */}
+      <button
+        onClick={() => {
+          setHasStartedSession(true);
+          if (introOpeningInput.trim()) {
+            // Queue the message to send once chat mounts
+            setTimeout(() => sendText(introOpeningInput.trim()), 100);
+            setIntroOpeningInput('');
+          }
+        }}
+        className="w-full py-3.5 bg-gradient-to-r from-purple-700 via-purple-600 to-purple-700 hover:from-purple-600 hover:via-purple-500 hover:to-purple-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-900/40 hover:shadow-xl hover:shadow-purple-800/50 min-h-[44px] text-sm sm:text-base transform hover:scale-[1.02] active:scale-[0.98]"
+      >
+        Begin Session
+      </button>
     </div>
   );
 
-  // If intro not started, show standalone intro screen
+  // If intro not started, show standalone intro screen — full-screen like DBT
   if (!hasStartedSession) {
     return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-4">
-        <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
-          <header className="p-4 border-b border-neutral-700 flex justify-between items-start sticky top-0 bg-neutral-800/95">
-            <h2 className="text-xl font-bold text-purple-300 flex items-center gap-2">
-              <MerkabaIcon size={24} className="text-purple-400" /> IFS Session
-            </h2>
-            <button
-              onClick={() => handleClose(null)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
-              aria-label="Close"
-            >
-              <X size={24} />
-            </button>
-          </header>
+      <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 overflow-y-auto" style={{ height: '100dvh' }}>
+        {/* Close */}
+        <button
+          onClick={() => handleClose(null)}
+          className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
+          aria-label="Close"
+        >
+          <X size={20} />
+        </button>
+        <div className="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           {renderIntroScreen()}
         </div>
       </div>
     );
   }
 
-  // Main session view
+  // Main session view — full-screen like DBT
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 overflow-hidden">
-      <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full sm:max-w-2xl lg:max-w-4xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
-        <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800/90 backdrop-blur-md">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg sm:text-2xl font-bold font-serif text-purple-300 flex items-center gap-2">
-              <MerkabaIcon size={24} className="text-purple-400 shrink-0" /> <span className="truncate">IFS</span>
-            </h2>
-            <p className="text-[11px] sm:text-sm text-slate-400 mt-0.5 truncate">{PHASE_CONFIG[currentPhase].label}</p>
+    <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 flex flex-col" style={{ height: '100dvh' }}>
+      {/* Sticky header */}
+      <div className="sticky top-0 z-10 bg-stone-950/90 backdrop-blur-md border-b border-purple-500/20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <MerkabaIcon size={28} className="text-purple-400" />
+            <div>
+              <h1 className="font-serif text-lg sm:text-xl font-bold text-stone-100">Internal Family Systems</h1>
+              <p className="text-[11px] text-stone-500 leading-none mt-0.5">{PHASE_CONFIG[currentPhase].label}</p>
+            </div>
           </div>
           <button
             onClick={() => handleClose(session)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
             aria-label="Close"
             disabled={isClosing}
           >
-            <X size={24} />
+            <X size={20} />
           </button>
-        </header>
-
-        <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
-          {renderChat()}
-
-          {/* Mobile Info Panel */}
-          {renderMobileInfoPanel()}
-
-          <aside className="hidden lg:flex w-full lg:w-56 flex-col bg-neutral-900/60 border-t lg:border-t-0 lg:border-l border-neutral-700 p-3 lg:p-4 flex-shrink-0 overflow-y-auto space-y-3 lg:space-y-4">
-            <div>
-              <h3 className="font-mono text-sm text-slate-300 mb-2">Current Phase</h3>
-              <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5 rounded`}>
-                <div className="bg-neutral-800 p-3 rounded">
-                  <p className="font-semibold text-slate-100 text-sm">{PHASE_CONFIG[currentPhase].label}</p>
-                  <p className="text-xs text-slate-300 mt-1">{PHASE_CONFIG[currentPhase].description}</p>
+        </div>
+      </div>
+      {/* Phase stepper */}
+      <div className="bg-stone-950/80 border-b border-stone-800/60 px-4 sm:px-6 py-2 overflow-x-auto">
+        <div className="max-w-5xl mx-auto flex items-center gap-1 min-w-max">
+          {(Object.entries(PHASE_CONFIG) as [WizardPhase, typeof PHASE_CONFIG[WizardPhase]][]).map(([phase, cfg], idx) => {
+            const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
+            const isActive = phase === currentPhase;
+            const isDone = phases.indexOf(phase) < phases.indexOf(currentPhase);
+            return (
+              <React.Fragment key={phase}>
+                <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all duration-300 ${isActive
+                  ? `bg-gradient-to-r ${cfg.color} text-white shadow-lg ${cfg.glow}`
+                  : isDone
+                    ? 'text-stone-500'
+                    : 'text-stone-700'
+                  }`}>
+                  {isDone && <span className="text-purple-500">✓</span>}
+                  {cfg.short}
                 </div>
+                {idx < 5 && <span className="text-stone-800 text-xs">·</span>}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden max-w-5xl w-full mx-auto">
+        {renderChat()}
+
+        {/* Mobile Info Panel */}
+        {renderMobileInfoPanel()}
+
+        <aside className="hidden lg:flex w-full lg:w-60 flex-col border-l border-stone-800/50 flex-shrink-0 overflow-y-auto p-4 space-y-4" style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.9) 0%, rgba(15,10,25,0.95) 100%)' }}>
+          {/* Current Phase Card */}
+          <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-px rounded-2xl shadow-lg ${PHASE_CONFIG[currentPhase].glow}`}>
+            <div className="bg-stone-950 p-3.5 rounded-2xl">
+              <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider mb-1">Current Phase</p>
+              <p className="font-serif font-semibold text-stone-100 text-sm">{PHASE_CONFIG[currentPhase].label}</p>
+              <p className="text-xs text-stone-400 mt-1 leading-relaxed">{PHASE_CONFIG[currentPhase].description}</p>
+            </div>
+          </div>
+
+          {/* Phase Navigation */}
+          {guidedPhases.includes(currentPhase) && currentPhase !== 'CLOSING' && (
+            <button
+              onClick={advanceToNextPhase}
+              className="w-full px-3 py-2.5 bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-purple-900/30"
+            >
+              Move to next phase →
+            </button>
+          )}
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/30">
+              <p className="text-xs text-rose-300 leading-relaxed">{error}</p>
+            </div>
+          )}
+
+          {session && currentPhase !== 'CLOSING' && (
+            <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-purple-900/30 rounded-2xl p-4">
+              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <MerkabaIcon size={14} className="text-purple-400" />
+                Part Profile
+                {isAnalyzingPartProfile && (
+                  <span className="ml-auto text-purple-400 flex items-center gap-1">
+                    <div className="w-3 h-3 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
+                  </span>
+                )}
+              </p>
+              <div className="space-y-2">
+                {[['Name', session.partName], ['Role', session.partRole], ['Fears', session.partFears], ['Intent', session.partPositiveIntent]].map(([label, val]) => (
+                  <div key={label}>
+                    <span className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider">{label}</span>
+                    <p className="text-xs text-stone-300 mt-0.5">{val || <span className="text-stone-700 italic">not yet identified</span>}</p>
+                  </div>
+                ))}
               </div>
             </div>
+          )}
 
-            <h3 className="font-mono text-lg text-slate-300 mt-4">Session Tools</h3>
-
-            {/* Phase Navigation */}
-            {guidedPhases.includes(currentPhase) && currentPhase !== 'CLOSING' && (
-              <button
-                onClick={advanceToNextPhase}
-                className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-md text-sm font-medium transition"
-              >
-                I'm ready to move on →
-              </button>
-            )}
-
-            {/* FIX: Use error state */}
-            {error && (
-              <div className="bg-red-900/30 border border-red-700 rounded-md p-2 text-sm text-red-400">
-                {error}
-              </div>
-            )}
-
-            {session && currentPhase !== 'CLOSING' && (
-              <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300">
-                <p className="font-semibold mb-2 flex items-center gap-2">
-                  <MerkabaIcon size={16} className="text-purple-400" />
-                  Part Profile
-                  {isAnalyzingPartProfile && (
-                    <span className="ml-auto text-xs text-purple-400 flex items-center gap-1">
-                      <div className="w-3 h-3 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
-                      Analyzing...
-                    </span>
-                  )}
+          {currentPhase === 'CLOSING' && summaryData && (
+            <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-purple-900/30 rounded-2xl p-4 space-y-3 animate-in fade-in duration-500">
+              <h4 className="font-serif text-sm font-semibold text-purple-300 flex items-center gap-2">
+                <span className="text-purple-500">✦</span> Session Summary
+              </h4>
+              <p className="text-xs text-stone-300 leading-relaxed">{summaryData.summary}</p>
+              {summaryData.aiIndications.length > 0 && (
+                <div className="pt-2 border-t border-stone-800/50">
+                  <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider mb-2">Indications</p>
+                  <ul className="space-y-1.5">
+                    {summaryData.aiIndications.map((ind, idx) => (
+                      <li key={idx} className="text-xs text-stone-400 flex items-start gap-1.5">
+                        <span className="text-purple-500 mt-0.5">·</span>{ind}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="pt-3 border-t border-stone-800/50">
+                <p className="text-xs text-stone-500 italic leading-relaxed">
+                  🌬️ Three slow breaths. Feel your feet. You are Self — not any part.
                 </p>
-                {isAnalyzingPartProfile ? (
-                  <div className="text-slate-400 text-xs italic">
-                    Analyzing the transcript to extract part information...
-                  </div>
-                ) : (
-                  <>
-                    <p className="font-semibold">Part Name: <span className="text-purple-300">{session.partName || 'N/A'}</span></p>
-                    <p>Role: {session.partRole || 'N/A'}</p>
-                    <p>Fears: {session.partFears || 'N/A'}</p>
-                    <p>Intent: {session.partPositiveIntent || 'N/A'}</p>
-                  </>
+                {session?.partName && (
+                  <p className="text-xs text-purple-400/70 mt-2 leading-relaxed">
+                    Tomorrow: close your eyes, breathe, ask <em>"{session.partName}, how are you today?"</em>
+                  </p>
                 )}
               </div>
-            )}
-
-            {currentPhase === 'CLOSING' && summaryData && (
-              <div className="bg-neutral-700/50 p-3 rounded-md text-sm text-slate-300 space-y-2 animate-fade-in">
-                <p className="font-semibold text-purple-300">Session Summary:</p>
-                <p>{summaryData.summary}</p>
-                <p className="font-semibold text-purple-300 mt-3">AI Indications:</p>
-                <ul className="list-disc list-inside ml-2">
-                  {summaryData.aiIndications.map((ind, idx) => <li key={idx}>{ind}</li>)}
-                </ul>
-                {/* Post-session grounding + micro-practice */}
-                <div className="mt-3 pt-3 border-t border-neutral-600/50">
-                  <p className="text-xs text-slate-400 italic leading-relaxed">
-                    🌬️ Before closing: take three slow breaths. Feel your feet on the floor. You are Self — not any part.
-                  </p>
-                  {session?.partName && (
-                    <p className="text-xs text-purple-400/80 mt-2 leading-relaxed">
-                      Tomorrow, take 30 seconds: close your eyes, breathe, and ask <em>"{session.partName || 'this part'}, how are you today?"</em> That\'s the whole practice.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {insightContext && (
-              <div className="mt-4 bg-neutral-900/30 border border-neutral-700 rounded-md p-3 text-sm text-neutral-200 space-y-2">
-                <p className="font-bold flex items-center gap-2"><Lightbulb size={16} /> Context from Insight:</p>
-                <p className="text-neutral-300">{insightContext.detectedPattern}</p>
-                <p className="text-xs text-neutral-400">From: {insightContext.mindToolType}</p>
-              </div>
-            )}
-          </aside>
-        </main>
-
-        <footer className="relative p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0">
-          {isClosing && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
-              <div className="bg-green-800 border border-green-600 rounded-lg shadow-lg p-3 text-center">
-                <p className="text-sm text-green-100">
-                  {ragSyncing ? 'Session saved! Storing insights...' : 'Session saved and synced ✓'}
-                </p>
-              </div>
             </div>
           )}
-          {phaseSuggestion && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-full max-w-md animate-fade-in z-10">
-              <div className="bg-purple-800 border border-purple-600 rounded-lg shadow-lg p-3 text-center">
-                <p className="text-sm text-purple-100 mb-2">Aura suggests moving to the <strong className="font-bold">{phaseSuggestion.replace('_', ' ')}</strong> phase.</p>
-                <div className="flex justify-center gap-2">
-                  <button
-                    onClick={() => {
-                      if (!phaseSuggestion) return;
-                      advanceToPhase(phaseSuggestion);
-                    }}
-                    className="px-3 py-1 bg-purple-600 hover:bg-purple-500 rounded text-white text-sm font-semibold"
-                  >
-                    Proceed
-                  </button>
-                  <button
-                    onClick={() => setPhaseSuggestion(null)}
-                    className="px-3 py-1 bg-purple-900 hover:bg-purple-800 rounded text-purple-200 text-sm"
-                  >
-                    Stay Here
-                  </button>
-                </div>
-              </div>
+
+          {insightContext && (
+            <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-4 space-y-2">
+              <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-2">
+                <Lightbulb size={12} className="text-purple-400" /> Insight Context
+              </p>
+              <p className="text-xs text-stone-300 leading-relaxed">{insightContext.detectedPattern}</p>
+              <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
             </div>
           )}
-          <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving || isClosing}>
-            Save Draft &amp; Return Later
-          </button>
-          <div className="flex gap-3">
-            {currentPhase === 'CLOSING' && !summaryData && (
-              <button onClick={summarizeSession} className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || isClosing}>
-                <MerkabaIcon size={16} /> Generate Summary
-              </button>
-            )}
-            {currentPhase === 'CLOSING' && (
-              <button onClick={() => session && handleFinish()} className="bg-green-700 hover:bg-green-600 disabled:bg-neutral-700 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData) || isClosing}>
-                <Save size={16} /> {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'Complete Session'}
-              </button>
-            )}
+        </aside>
+      </div>
+
+      {/* Footer */}
+      <div className="relative border-t border-stone-800/60 bg-stone-950/90 backdrop-blur-sm px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
+        {/* Phase suggestion toast */}
+        {phaseSuggestion && (
+          <div className="fixed inset-x-0 bottom-20 flex justify-center px-4 z-20 pointer-events-none">
+            <div className="bg-purple-900/90 backdrop-blur-md border border-purple-500/40 rounded-2xl shadow-2xl shadow-purple-900/50 p-4 flex items-center gap-4 pointer-events-auto animate-in slide-in-from-bottom-2 duration-300">
+              <div>
+                <p className="text-xs text-purple-300 font-medium">Aura suggests advancing</p>
+                <p className="text-sm text-stone-100 font-serif font-semibold">{PHASE_CONFIG[phaseSuggestion]?.label}</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { if (phaseSuggestion) advanceToPhase(phaseSuggestion); }}
+                  className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 rounded-xl text-white text-xs font-semibold transition-all min-h-[36px]"
+                >
+                  Proceed
+                </button>
+                <button
+                  onClick={() => setPhaseSuggestion(null)}
+                  className="px-3.5 py-2 bg-stone-800/80 hover:bg-stone-700 rounded-xl text-stone-400 text-xs transition-all min-h-[36px]"
+                >
+                  Stay
+                </button>
+              </div>
+            </div>
           </div>
-        </footer>
+        )}
+
+        {/* Save notification */}
+        {isClosing && (
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-10">
+            <div className="bg-emerald-900/90 border border-emerald-700/40 rounded-xl px-4 py-2.5 text-sm text-emerald-200 backdrop-blur-md">
+              {ragSyncing ? 'Saving insights...' : 'Session saved ✓'}
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={() => handleClose(session)}
+          className="text-sm text-stone-500 hover:text-stone-300 transition"
+          disabled={isSaving || isClosing}
+        >
+          Save &amp; Return Later
+        </button>
+        <div className="flex gap-3">
+          {currentPhase === 'CLOSING' && !summaryData && (
+            <button
+              onClick={summarizeSession}
+              className="px-4 py-2.5 bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 text-white rounded-xl font-medium text-sm flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 min-h-[44px]"
+              disabled={isSaving || isClosing}
+            >
+              <MerkabaIcon size={16} /> Generate Summary
+            </button>
+          )}
+          {currentPhase === 'CLOSING' && (
+            <button
+              onClick={() => session && handleFinish()}
+              className="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-wait text-white rounded-xl font-medium text-sm flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/30 min-h-[44px]"
+              disabled={isSaving || !summaryData || isClosing}
+            >
+              <Save size={16} />
+              {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'Complete Session'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
