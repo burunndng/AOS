@@ -454,10 +454,10 @@ export default function StatesTrainingWizard({
         markInsightAsAddressed(draft.linkedInsightId, 'States Training', draft.sessionId);
       }
 
-      // Save to history
+      // Save to history with schema validation
       const history: StatesTrainingDraft[] = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       const updatedHistory = [...history, draft].slice(-MAX_HISTORY);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
+      StorageManager.set(HISTORY_KEY, updatedHistory, statesTrainingDraftSchema);
 
       // External save callback
       if (onSave) onSave(draft);
