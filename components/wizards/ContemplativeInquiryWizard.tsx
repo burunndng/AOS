@@ -912,6 +912,7 @@ function ContemplativeInquiryWizardInner({
       totalSteps={totalSteps}
       isLoading={isLoading}
       accentColor="teal"
+      errorMessage={error}
       showBackButton={currentStep > 0 && !isSummaryStep}
       onClose={handleSaveDraftAndClose}
       onBack={handleBack}

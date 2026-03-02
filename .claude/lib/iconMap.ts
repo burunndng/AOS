@@ -126,6 +126,10 @@ export const iconComponentMap: Record<IconName, any> = {
   Shield: SacredIcons.AegisIcon,
   Brain: SacredIcons.SynapseNetworkIcon,
   Microscope: SacredIcons.AlgorithmIcon,
+  // Additional icon aliases (no dedicated icon, map to similar)
+  CircadianWave: SacredIcons.ChronolithIcon,
+  FlowerOfLife: SacredIcons.SeedOfLifeIcon,
+  TriangleInversion: SacredIcons.VoidEclipseIcon,
 };
 
 /**

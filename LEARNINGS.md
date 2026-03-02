@@ -55,6 +55,12 @@
 - [forumService named exports pattern](#forum-exports) — Use `mod.getThreads()` not `mod.forumService.fetchThreads()`
 - [Admin panel activation](#admin-activation) — Manual is_admin flag + sign out/in required
 
+### Intelligence Hub & Insight Quality
+- [MINIMAL handler reports produce generic AI insights](#minimal-reports) — If sessionReport is a 1-line stub, AI generates boilerplate. Always include key session fields (question, phases, user entries, beliefs).
+- [priorInsightContext missing keywords = silent synthesis blind spots](#modality-keywords) — Wizards not in the 4 `is*Modality()` keyword lists are silently excluded from cross-modal synthesis. Audit when adding new wizard types.
+- [Intelligence Hub output bloat — token cap + parser caps](#hub-caps) — LLMs fill whatever token budget they're given. Enforce caps both in the prompt instructions AND in the parser (slice arrays after parsing). Neither alone is sufficient.
+- [dataContext calibrates confidence — missing it = always 0.65](#datacontext) — Without dataContext.totalSessions, confidenceValidator defaults to 0.65 for every user. Pass history array length to enable calibrated confidence.
+
 ### Git
 - [Large Binary Files in Git](#large-binary) — 100MB GitHub limit; add *.AppImage etc to .gitignore
 
@@ -222,3 +228,9 @@ Direct `onChange` on textareas calling `saveDraft()` causes 3-5x more re-renders
 
 ### <a id="validation-separation"></a>Separate validation logic from state management — 2026-03-02
 Don't mix validation checks with error setState. Pattern: (1) `getValidationError(): string | null` — pure function returning error message or null, (2) `canAdvance useMemo` — boolean check if no error, (3) `useEffect` — sync display. Prevents undefined crashes and makes validation testable. File: RelationalBlueprintWizard.tsx.
+
+### <a id="practices-flatten-pattern"></a>Building practicesList: flatten module arrays, not iterate keys — 2026-03-02
+When you have `practices: { body: Practice[], mind: Practice[], ... }` and need a flat list:
+- ❌ `Object.entries(practices).map(([id, p]) => ...)` — iterates over keys (body, mind, etc.), not individual practices
+- ✅ `[...practices.body.map(p => ({id: p.id, name: p.name})), ...practices.mind.map(...), ...]` — flattens all modules
+This pattern appears in insight generation when passing `availablePractices` to AI. Broken version causes practice recommendations to fail silently. Files: RelationalBlueprintWizard.tsx:517-520, FourQuadrantCatalystWizard.tsx:199-204.

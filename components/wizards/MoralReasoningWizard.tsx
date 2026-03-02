@@ -309,12 +309,12 @@ function JusticeCareBar({ value }: { value: number }) {
         {clamp > 0.5
           ? 'Strong justice / rights orientation'
           : clamp > 0.2
-          ? 'Moderate justice lean'
-          : clamp < -0.5
-          ? 'Strong care / relational orientation'
-          : clamp < -0.2
-          ? 'Moderate care lean'
-          : 'Balanced justice-care orientation'}
+            ? 'Moderate justice lean'
+            : clamp < -0.5
+              ? 'Strong care / relational orientation'
+              : clamp < -0.2
+                ? 'Moderate care lean'
+                : 'Balanced justice-care orientation'}
       </p>
     </div>
   );
@@ -942,13 +942,12 @@ export default function MoralReasoningWizard({
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Perspective-Taking</p>
             <div className="flex items-center gap-3">
               <span
-                className={`inline-flex items-center justify-center w-14 h-14 rounded-full border-2 text-lg font-bold font-mono shrink-0 ${
-                  ptPct >= 70
+                className={`inline-flex items-center justify-center w-14 h-14 rounded-full border-2 text-lg font-bold font-mono shrink-0 ${ptPct >= 70
                     ? 'border-emerald-500 text-emerald-300 bg-emerald-950/40'
                     : ptPct >= 40
-                    ? 'border-amber-500 text-amber-300 bg-amber-950/40'
-                    : 'border-rose-500 text-rose-300 bg-rose-950/40'
-                }`}
+                      ? 'border-amber-500 text-amber-300 bg-amber-950/40'
+                      : 'border-rose-500 text-rose-300 bg-rose-950/40'
+                  }`}
               >
                 {ptPct}%
               </span>
@@ -1023,6 +1022,7 @@ export default function MoralReasoningWizard({
       onBack={goBack}
       onNext={handleNext}
       accentColor="amber"
+      errorMessage={error}
       nextButtonText={nextButtonText}
       leftFooterSlot={
         step > 1 && !savedInsight ? (

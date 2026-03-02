@@ -760,6 +760,7 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       onBack={handleBack}
       onNext={draft.step === 5 ? handleClose : handleNext}
       accentColor="emerald"
+      errorMessage={error}
       leftFooterSlot={
         draft.step < 5 ? (
           <button

@@ -6,10 +6,10 @@ import {
   HistoricalComplianceSummary,
   PersonalizationSummary
 } from '../types.ts';
-import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
+import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage } from './openRouterService.ts';
 
-// Using Grok 4.1 Fast via OpenRouter (Gemini removed - no client-side Gemini)
-const PRIMARY_MODEL = 'x-ai/grok-4.1-fast';
+const PRIMARY_MODEL = 'openai/gpt-oss-120b:exacto';
+const MIMO_FALLBACK_MODEL = 'xiaomi/mimo-v2-flash:nitro';
 
 interface GeneratePlanInput {
   goalStatement: string;
@@ -37,23 +37,23 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
 
     const response = await generateOpenRouterResponse(messages, undefined, {
       model: PRIMARY_MODEL,
-      maxTokens: 3900,
+      maxTokens: 5500,
       temperature: 0.7
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'Grok API call failed');
+      throw new Error(response.error || 'GPT OSS Exacto API call failed');
     }
 
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Grok response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ GPT OSS Exacto response received, length:', jsonText.length);
 
-  } catch (grokError) {
-    console.warn('[IntegralArchitect] ⚠️ Grok failed, falling back to Qwen:', grokError instanceof Error ? grokError.message : grokError);
+  } catch (primaryError) {
+    console.warn('[IntegralArchitect] ⚠️ GPT OSS Exacto failed, falling back to MiMo:', primaryError instanceof Error ? primaryError.message : primaryError);
 
-    // Fallback to Qwen via OpenRouter
+    // Fallback to MiMo V2 Flash Nitro
     try {
-      console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
+      console.log('[IntegralArchitect] Trying MiMo fallback model:', MIMO_FALLBACK_MODEL);
 
       const messages: OpenRouterMessage[] = buildMessagesWithSystem(
         'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -61,21 +61,21 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       );
 
       const response = await generateOpenRouterResponse(messages, undefined, {
-        model: QWEN_FAST_MODEL,
-        maxTokens: 3900,
+        model: MIMO_FALLBACK_MODEL,
+        maxTokens: 5500,
         temperature: 0.7
       });
 
       if (!response.success) {
-        throw new Error(response.error || 'Qwen API call failed');
+        throw new Error(response.error || 'MiMo API call failed');
       }
 
       jsonText = response.text.trim();
-      console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
+      console.log('[IntegralArchitect] ✅ MiMo fallback response received, length:', jsonText.length);
 
-    } catch (qwenError) {
-      console.error('[IntegralArchitect] ❌ Both Grok and Qwen failed');
-      throw new Error(`Failed to generate plan with both models: Grok error: ${grokError instanceof Error ? grokError.message : grokError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
+    } catch (mimoError) {
+      console.error('[IntegralArchitect] ❌ Both GPT OSS Exacto and MiMo failed');
+      throw new Error(`Failed to generate plan with both models: Primary error: ${primaryError instanceof Error ? primaryError.message : primaryError}, MiMo error: ${mimoError instanceof Error ? mimoError.message : mimoError}`);
     }
   }
 
@@ -442,7 +442,7 @@ CRITICAL REQUIREMENTS:
 - Respect max workout duration (${yangConstraints.maxWorkoutDuration || 60} minutes)
 - Account for ${yangConstraints.strengthTrainingExperience || 'beginner'} experience level in exercise selection and volume
 - Work around injuries: ${yangConstraints.injuryRestrictions?.map(i => i.bodyPart).join(', ') || 'none'}
-- KEEP RESPONSE CONCISE: Limit your total response to 3800 tokens. Prioritize core content: exercise details, nutrition macros, and sleep hygiene. Use brief, direct language.
+- KEEP RESPONSE CONCISE: Limit your total response to 5000 tokens. Prioritize core content: exercise details, nutrition macros, and sleep hygiene. Use brief, direct language.
 - Return ONLY valid JSON, no markdown or explanations`;
 }
 
