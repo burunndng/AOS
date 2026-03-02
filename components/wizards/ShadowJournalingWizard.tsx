@@ -6,7 +6,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
-import { BookOpen, Sparkles, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { BookOpen, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
+import NigredoIcon from '../visualizations/SacredGeometryIcons/NigredoIcon';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
@@ -19,7 +21,8 @@ import type {
   ShadowExerciseId,
   ShadowExerciseTemplate,
   CrisisLevel,
-  IntegratedInsight
+  IntegratedInsight,
+  ShadowJournalingDraft
 } from '../../types';
 
 interface ShadowJournalingWizardProps {
@@ -42,6 +45,15 @@ const PHASE_TO_STEP: Record<string, number> = {
 type WizardPhase = 'welcome' | 'choose-exercise' | 'exercise-form' | 'reflection' | 'closing';
 const TOTAL_STEPS = 5;
 
+const INITIAL_DRAFT: ShadowJournalingDraft = {
+  phase: 'welcome',
+  selectedExerciseId: null,
+  userEntry: {},
+  reflection: '',
+  wordToCarry: '',
+  selfCompassionStatement: '',
+};
+
 export default function ShadowJournalingWizard({
   onClose,
   onComplete,
@@ -49,18 +61,27 @@ export default function ShadowJournalingWizard({
   markInsightAsAddressed,
 }: ShadowJournalingWizardProps) {
   const { recordWizardSession } = useSubscription();
-  const [phase, setPhase] = useState<WizardPhase>('welcome');
-  const [selectedExercise, setSelectedExercise] = useState<ShadowExerciseTemplate | null>(null);
-  const [userEntry, setUserEntry] = useState<Record<string, string | number>>({});
+
+  // Draft persistence
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<ShadowJournalingDraft>(
+    'aura-draft-shadow-journaling',
+    INITIAL_DRAFT
+  );
+
+  const [phase, setPhase] = useState<WizardPhase>(draft.phase);
+  const [selectedExercise, setSelectedExercise] = useState<ShadowExerciseTemplate | null>(
+    draft.selectedExerciseId ? (SHADOW_EXERCISES[draft.selectedExerciseId as ShadowExerciseId] ?? null) : null
+  );
+  const [userEntry, setUserEntry] = useState<Record<string, string | number>>(draft.userEntry);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
   // Reflection phase state
-  const [reflection, setReflection] = useState<string>('');
+  const [reflection, setReflection] = useState<string>(draft.reflection);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
-  const [wordToCarry, setWordToCarry] = useState<string>('');
-  const [selfCompassionStatement, setSelfCompassionStatement] = useState<string>('');
+  const [wordToCarry, setWordToCarry] = useState<string>(draft.wordToCarry);
+  const [selfCompassionStatement, setSelfCompassionStatement] = useState<string>(draft.selfCompassionStatement);
 
   // Sync linkedInsightId with insightContext changes
   useEffect(() => {
@@ -75,10 +96,15 @@ export default function ShadowJournalingWizard({
     const exercise = SHADOW_EXERCISES[exerciseId];
     setSelectedExercise(exercise);
     setPhase('exercise-form');
+    updateDraft({ selectedExerciseId: exerciseId, phase: 'exercise-form' });
   };
 
   const handleFieldChange = (fieldId: string, value: string | number) => {
-    setUserEntry(prev => ({ ...prev, [fieldId]: value }));
+    setUserEntry(prev => {
+      const next = { ...prev, [fieldId]: value };
+      updateDraft({ userEntry: next });
+      return next;
+    });
   };
 
   const validateForm = (): boolean => {
@@ -127,6 +153,7 @@ export default function ShadowJournalingWizard({
 
       setReflection(response.reflection);
       setPhase('reflection');
+      updateDraft({ reflection: response.reflection, phase: 'reflection' });
     } catch (err) {
       console.error('[ShadowJournaling] Error submitting exercise:', err);
       setError(err instanceof Error ? err.message : 'Failed to generate reflection. Please try again.');
@@ -156,6 +183,7 @@ export default function ShadowJournalingWizard({
     };
 
     void recordWizardSession();
+    clearDraft();
 
     // Generate insight from session (graceful degradation if it fails)
     try {
@@ -221,17 +249,21 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
     switch (phase) {
       case 'choose-exercise':
         setPhase('welcome');
+        updateDraft({ phase: 'welcome' });
         break;
       case 'exercise-form':
         setPhase('choose-exercise');
         setSelectedExercise(null);
         setUserEntry({});
+        updateDraft({ phase: 'choose-exercise', selectedExerciseId: null, userEntry: {} });
         break;
       case 'reflection':
         setPhase('exercise-form');
+        updateDraft({ phase: 'exercise-form' });
         break;
       case 'closing':
         setPhase('reflection');
+        updateDraft({ phase: 'reflection' });
         break;
       default:
         break;
@@ -242,6 +274,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
     switch (phase) {
       case 'welcome':
         setPhase('choose-exercise');
+        updateDraft({ phase: 'choose-exercise' });
         break;
       case 'choose-exercise':
         // This phase uses cards, not the Next button
@@ -251,6 +284,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
         break;
       case 'reflection':
         setPhase('closing');
+        updateDraft({ phase: 'closing' });
         break;
       case 'closing':
         handleComplete();
@@ -292,7 +326,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
           <div className="space-y-6 max-w-2xl mx-auto">
             <div className="text-center space-y-4">
               <div className="w-20 h-20 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto">
-                <Sparkles className="text-purple-400" size={40} />
+                <NigredoIcon size={40} className="text-purple-400" />
               </div>
               <h3 className="text-2xl font-bold text-slate-100">
                 Welcome to Shadow Journaling
@@ -396,7 +430,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
 
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
               <div className="flex items-center gap-3 mb-4">
-                <Sparkles className="text-purple-400" size={24} />
+                <NigredoIcon size={24} className="text-purple-400" />
                 <h3 className="text-xl font-bold text-slate-100">Guide Reflection</h3>
               </div>
 
@@ -445,7 +479,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 <input
                   type="text"
                   value={wordToCarry}
-                  onChange={(e) => setWordToCarry(e.target.value)}
+                  onChange={(e) => { setWordToCarry(e.target.value); updateDraft({ wordToCarry: e.target.value }); }}
                   placeholder="e.g., courage, compassion, wholeness"
                   className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500"
                   maxLength={50}
@@ -461,7 +495,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 </p>
                 <textarea
                   value={selfCompassionStatement}
-                  onChange={(e) => setSelfCompassionStatement(e.target.value)}
+                  onChange={(e) => { setSelfCompassionStatement(e.target.value); updateDraft({ selfCompassionStatement: e.target.value }); }}
                   placeholder="e.g., 'I am doing my best. It's okay to be imperfect. I am allowed to take up space.'"
                   className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 h-24 resize-none"
                   maxLength={300}

@@ -229,6 +229,16 @@ Direct `onChange` on textareas calling `saveDraft()` causes 3-5x more re-renders
 ### <a id="validation-separation"></a>Separate validation logic from state management — 2026-03-02
 Don't mix validation checks with error setState. Pattern: (1) `getValidationError(): string | null` — pure function returning error message or null, (2) `canAdvance useMemo` — boolean check if no error, (3) `useEffect` — sync display. Prevents undefined crashes and makes validation testable. File: RelationalBlueprintWizard.tsx.
 
+### <a id="wizard-insight-policy-registration"></a>Wizards in WIZARD_INSIGHT_POLICY must call generateInsightFromSession — 2026-03-02
+What: Wizards registered in `WIZARD_INSIGHT_POLICY.interactive` MUST call `generateInsightFromSession()` from `insightGenerator.ts` on completion, or insights silently fail to reach Intelligence Hub.
+Where: ShadowJournalingWizard (was missing call), ContextAIRootCauseWizard (was missing call). Correct pattern: ContemplativeInquiryWizard, AttachmentPracticeWizard.
+Reuse when: Adding new insight-generating wizard or auditing existing wizard completion flow. Check: (1) wizard is in `WIZARD_INSIGHT_POLICY.interactive`, (2) wizard imports and calls `generateInsightFromSession`, (3) session data passed includes wizardType, sessionId, sessionReport, userId.
+
+### <a id="zod-schema-required-in-callgrok"></a>callGrokThenAIJson MUST include Zod schema as 4th arg — 2026-03-02
+What: Calling `callGrokThenAIJson(name, prompt)` with only 2 args leaves AI response completely unvalidated. Missing schema = zero runtime checks on response shape. ContextAIRootCauseWizard was calling with 2 args, causing ZodError on every completion.
+Where: ContextAIRootCauseWizard:159-162 (was missing schema). Correct pattern: `callGrokThenAIJson(name, prompt, undefined, zodSchema)`.
+Reuse when: Reviewing AI service calls or adding new `callGrokThenAIJson` usage. Always verify 4th arg is a valid Zod schema. See wizardSchemas.ts for shared schemas.
+
 ### <a id="practices-flatten-pattern"></a>Building practicesList: flatten module arrays, not iterate keys — 2026-03-02
 When you have `practices: { body: Practice[], mind: Practice[], ... }` and need a flat list:
 - ❌ `Object.entries(practices).map(([id, p]) => ...)` — iterates over keys (body, mind, etc.), not individual practices
