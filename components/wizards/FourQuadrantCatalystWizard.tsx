@@ -24,9 +24,10 @@ import {
   shortenBy30Percent
 } from '../../services/fourQuadrantService';
 import { useWizardContext } from '../../contexts/WizardContext';
+import { practices } from '../../constants';
 import { v4 as uuidv4 } from 'uuid';
 
-type WizardStep = 
+type WizardStep =
   | 'SELECT_THREAD'
   | 'UL_NAME_IT'
   | 'UR_SOMATIC'
@@ -104,6 +105,7 @@ export default function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: 
     }
   }, []);
 
+  // Early return AFTER all hooks (Rules of Hooks compliance)
   if (!isOpen) return null;
 
   const currentStepIndex = STAGE_ORDER.indexOf(step);
@@ -133,10 +135,10 @@ export default function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: 
 
   const handleNext = async () => {
     if (!canAdvance()) return;
-    
+
     if (step === 'SELECT_THREAD') {
       if (draft.selectedInsight && !draft.insightStatement) {
-         updateDraft({ insightStatement: draft.selectedInsight.detectedPattern });
+        updateDraft({ insightStatement: draft.selectedInsight.detectedPattern });
       }
     }
 
@@ -193,19 +195,27 @@ Resistance: If ${draft.resistanceBlocker}, then ${draft.resistanceCounter}
 Reflection: ${draft.finalReflection}
       `;
 
+      // Build practices list so the AI can generate real recommendations
+      const availablePractices = [
+        ...(Array.isArray(practices.body) ? practices.body.map((p: any) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.mind) ? practices.mind.map((p: any) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.shadow) ? practices.shadow.map((p: any) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.spirit) ? practices.spirit.map((p: any) => ({ id: p.id, name: p.name })) : []),
+      ].slice(0, 30);
+
       const insight = await generateInsightFromSession({
         wizardType: '4-Quadrant Catalyst',
         sessionId: sessionData.id,
         sessionName: '4-Quadrant Catalyst Session',
         sessionSummary: promptData,
-        sessionReport: 'User anchored an insight into the four quadrants of their life.',
+        sessionReport: `User anchored insight "${draft.insightStatement}" into four quadrants: somatic (${draft.somaticCues.join(', ')}), micro-action (${draft.implementationIntention}), relational (${draft.relationalMoveType} to ${draft.relationalRecipient}), structural (${draft.structuralEdits.map(e => e.what).join(', ')}).`,
         userId: userId || 'anonymous',
-        availablePractices: []
+        availablePractices,
       });
 
       sessionData.linkedInsightId = insight.id;
       setIntegratedInsights(prev => [...prev, insight]);
-      
+
       if (userId) {
         await wizardSessionService.saveSession({
           user_id: userId,
@@ -215,7 +225,7 @@ Reflection: ${draft.finalReflection}
           created_at: sessionData.date
         });
       }
-      
+
       clearDraft();
       onClose();
     } catch (err) {
@@ -254,17 +264,16 @@ Reflection: ${draft.finalReflection}
                 An insight that stays in the mind is a ghost. Choose one pattern you've uncovered recently. We will anchor it into the four corners of reality.
               </p>
             </div>
-            
+
             <div className="space-y-3 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
               {integratedInsights.slice(-5).map(insight => (
                 <button
                   key={insight.id}
                   onClick={() => updateDraft({ selectedInsight: insight, insightStatement: insight.detectedPattern })}
-                  className={`w-full text-left p-4 min-h-[60px] rounded-xl border transition-all ${
-                    draft.selectedInsight?.id === insight.id 
-                      ? 'bg-teal-950/40 border-teal-500/50' 
-                      : 'bg-stone-900/40 border-stone-800 hover:bg-stone-800/60'
-                  }`}
+                  className={`w-full text-left p-4 min-h-[60px] rounded-xl border transition-all ${draft.selectedInsight?.id === insight.id
+                    ? 'bg-teal-950/40 border-teal-500/50'
+                    : 'bg-stone-900/40 border-stone-800 hover:bg-stone-800/60'
+                    }`}
                 >
                   <div className="flex justify-between items-start">
                     <span className="text-stone-300 font-medium">{insight.mindToolType}</span>
@@ -307,7 +316,7 @@ Reflection: ${draft.finalReflection}
                     onChange={e => updateDraft({ insightStatement: e.target.value })}
                     className="w-full bg-stone-900/50 border border-stone-800 rounded-xl p-3 text-stone-200 focus:outline-none focus:border-amber-500/50 min-h-[100px]"
                   />
-                  <button 
+                  <button
                     onClick={handleClarify}
                     disabled={isRefining || draft.insightStatement.length < 10}
                     className="absolute bottom-2 right-2 px-3 py-2 min-h-[44px] bg-stone-800 text-xs text-stone-300 rounded-lg hover:bg-stone-700 disabled:opacity-50 transition-colors"
@@ -351,11 +360,10 @@ Reflection: ${draft.finalReflection}
                       : [...draft.somaticCues, cue];
                     updateDraft({ somaticCues: cues });
                   }}
-                  className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
-                    draft.somaticCues.includes(cue)
-                      ? 'bg-emerald-900 border border-emerald-500 text-emerald-100'
-                      : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800 hover:text-stone-200'
-                  }`}
+                  className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${draft.somaticCues.includes(cue)
+                    ? 'bg-emerald-900 border border-emerald-500 text-emerald-100'
+                    : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800 hover:text-stone-200'
+                    }`}
                 >
                   {cue}
                 </button>
@@ -364,9 +372,9 @@ Reflection: ${draft.finalReflection}
 
             <div>
               <label className="block text-sm text-emerald-200/70 mb-2">Intensity typical for this tell (0-10)</label>
-              <input 
-                type="range" 
-                min="0" max="10" 
+              <input
+                type="range"
+                min="0" max="10"
                 value={draft.somaticIntensity}
                 onChange={e => updateDraft({ somaticIntensity: parseInt(e.target.value) })}
                 className="w-full accent-emerald-500 min-h-[44px] cursor-pointer"
@@ -404,11 +412,10 @@ Reflection: ${draft.finalReflection}
                     <button
                       key={cat}
                       onClick={() => updateDraft({ microActionCategory: cat })}
-                      className={`p-3 rounded-lg text-sm text-left border transition-all min-h-[44px] ${
-                        draft.microActionCategory === cat
-                          ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100'
-                          : 'bg-stone-900/40 border-stone-800 text-stone-400 hover:border-stone-700'
-                      }`}
+                      className={`p-3 rounded-lg text-sm text-left border transition-all min-h-[44px] ${draft.microActionCategory === cat
+                        ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100'
+                        : 'bg-stone-900/40 border-stone-800 text-stone-400 hover:border-stone-700'
+                        }`}
                     >
                       {cat}
                     </button>
@@ -442,8 +449,8 @@ Reflection: ${draft.finalReflection}
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div>
                 <label className="block text-sm text-stone-400 mb-2">Move Type</label>
-                <select 
-                  value={draft.relationalMoveType} 
+                <select
+                  value={draft.relationalMoveType}
                   onChange={e => updateDraft({ relationalMoveType: e.target.value as any })}
                   className="w-full bg-stone-900 border border-stone-700 rounded p-2 text-stone-200 focus:outline-none focus:border-cyan-500 min-h-[44px]"
                 >
@@ -456,8 +463,8 @@ Reflection: ${draft.finalReflection}
               </div>
               <div>
                 <label className="block text-sm text-stone-400 mb-2">Recipient</label>
-                <select 
-                  value={draft.relationalRecipient} 
+                <select
+                  value={draft.relationalRecipient}
                   onChange={e => updateDraft({ relationalRecipient: e.target.value })}
                   className="w-full bg-stone-900 border border-stone-700 rounded p-2 text-stone-200 focus:outline-none focus:border-cyan-500 min-h-[44px]"
                 >
@@ -554,11 +561,10 @@ Reflection: ${draft.finalReflection}
                     <button
                       key={b}
                       onClick={() => updateDraft({ resistanceBlocker: b })}
-                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
-                        draft.resistanceBlocker === b
-                          ? 'bg-purple-900 border border-purple-500 text-purple-100'
-                          : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'
-                      }`}
+                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${draft.resistanceBlocker === b
+                        ? 'bg-purple-900 border border-purple-500 text-purple-100'
+                        : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'
+                        }`}
                     >
                       {b}
                     </button>
@@ -573,11 +579,10 @@ Reflection: ${draft.finalReflection}
                     <button
                       key={c}
                       onClick={() => updateDraft({ resistanceCounter: c })}
-                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${
-                        draft.resistanceCounter === c
-                          ? 'bg-purple-900 border border-purple-500 text-purple-100'
-                          : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'
-                      }`}
+                      className={`px-3 py-2 min-h-[44px] rounded-full text-sm transition-colors ${draft.resistanceCounter === c
+                        ? 'bg-purple-900 border border-purple-500 text-purple-100'
+                        : 'bg-stone-800/50 border border-stone-700 text-stone-400 hover:bg-stone-800'
+                        }`}
                     >
                       {c}
                     </button>
@@ -587,7 +592,7 @@ Reflection: ${draft.finalReflection}
 
               {(draft.resistanceBlocker && draft.resistanceCounter) && (
                 <div className="bg-purple-950/30 border border-purple-900/50 rounded-xl p-4 text-purple-200">
-                  <span className="font-semibold text-purple-400">Implementation Intention:</span><br/>
+                  <span className="font-semibold text-purple-400">Implementation Intention:</span><br />
                   If <strong>{draft.resistanceBlocker}</strong> tries to stop me, then I will <strong>{draft.resistanceCounter}</strong>.
                 </div>
               )}
@@ -612,7 +617,7 @@ Reflection: ${draft.finalReflection}
                 <div className="text-teal-200">{draft.insightStatement}</div>
                 <div className="text-rose-400/80 mt-1">Cost: {draft.insightCost}</div>
               </div>
-              
+
               <div>
                 <div className="text-stone-500 text-xs mb-1 border-b border-stone-800 pb-1">BODY SIGNAL (UR)</div>
                 <div className="text-emerald-200">Cue: {draft.somaticCues.join(', ')} (Intensity: {draft.somaticIntensity})</div>
@@ -656,7 +661,6 @@ Reflection: ${draft.finalReflection}
 
   return (
     <WizardFrame
-      isOpen={isOpen}
       onClose={onClose}
       title="4-Quadrant Catalyst"
       currentStep={currentStepIndex}
@@ -667,7 +671,7 @@ Reflection: ${draft.finalReflection}
       nextButtonText={isGenerating ? 'Generating...' : currentStepIndex === STAGE_ORDER.length - 1 ? 'Save to Insights' : 'Continue'}
     >
       <div className="max-w-2xl mx-auto py-4">
-        {crisisLevel !== 'none' && <SafetyBanner level={crisisLevel} />}
+        {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
         {renderScreen()}
       </div>
     </WizardFrame>
