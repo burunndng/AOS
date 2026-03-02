@@ -189,11 +189,12 @@ User is riding an urge. Rules:
 // ZOD SCHEMAS
 // ═══════════════════════════════════════════════════════════════════
 
+const DBT_SKILL_VALUES = ['wise_mind', 'observe', 'describe', 'participate', 'nonjudgmental', 'one_mindfully', 'effectiveness', 'tipp', 'stop', 'pros_cons', 'radical_acceptance', 'distract_accepts', 'self_soothe', 'improve_moment', 'check_the_facts', 'opposite_action', 'problem_solving', 'abc_please', 'build_mastery', 'cope_ahead', 'dearman', 'give', 'fast', 'dialectics'] as const;
 const CoachResponseSchema = z.object({
   message: z.string(),
   internalReasoning: z.string().optional(),
-  skillTaught: z.string().optional(),
-  validationLevel: z.number().min(1).max(6).optional(),
+  skillTaught: z.enum(DBT_SKILL_VALUES).optional(),
+  validationLevel: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]).optional(),
   practicePrompt: z.string().optional(),
   checkInQuestion: z.string().optional(),
 });
@@ -402,8 +403,8 @@ export async function generateCoachResponse(
   } catch {
     return {
       message: "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?",
-      validationLevel: 2,
-    };
+      validationLevel: 2 as 1 | 2 | 3 | 4 | 5 | 6,
+    } satisfies DBTCoachResponse;
   }
 }
 

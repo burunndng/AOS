@@ -2457,6 +2457,7 @@ export async function generatePolaritySynthesis(
   warningSignsA: string[];
   warningSignsB: string[];
   actionSteps: string[];
+  recommendedPractices?: { practiceId: string; rationale: string }[];
 }> {
   let prompt = `You are an expert in Polarity Management (Barry Johnson's framework). Analyze this polarity map and provide synthesis insights.
 

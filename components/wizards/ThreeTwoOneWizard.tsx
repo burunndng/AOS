@@ -1,5 +1,5 @@
 
-import { BreathingTransition } from '../shared/BreathingTransition';
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis, DialogueEntry, EmbodimentAnalysis, IntegrationPlan } from '../../types.ts';
 import { Lightbulb, MessageCircle, Heart, Zap, Loader, Eye, Ear, Hand, CheckCircle, Wind, ArrowRight } from 'lucide-react';
