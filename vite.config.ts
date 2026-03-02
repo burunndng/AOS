@@ -169,16 +169,10 @@ export default defineConfig(({ mode }) => {
               return 'types';
             }
 
-            // Extract shared services (used by multiple wizards)
-            if (id.includes('/services/intelligenceHub') || id.includes('/services/insightGenerator') ||
-                id.includes('/services/aiService') || id.includes('/services/openRouterService')) {
-              return 'services-core';
-            }
-
-            // Extract context providers
-            if (id.includes('/contexts/')) {
-              return 'contexts';
-            }
+            // NOTE: services-core and contexts chunks removed — they caused a
+            // circular initialization error at runtime (ReferenceError: Cannot access
+            // 'x' before initialization). Rollup handles module ordering correctly
+            // when these are left in the main bundle.
 
             if (id.includes('/components/ConsciousnessGraph') || id.includes('/components/ILPKnowledgeGraph') || id.includes('/components/ILPGraphQuiz')) {
               return 'viz-d3';
