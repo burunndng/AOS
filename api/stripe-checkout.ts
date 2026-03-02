@@ -1,7 +1,7 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-01-27.acacia' });
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-01-28.clover' });
 
 const PRO_PRICE_ID = process.env.STRIPE_PRO_PRICE_ID!;
 const APP_URL = process.env.VITE_APP_URL || 'https://auraos.space';

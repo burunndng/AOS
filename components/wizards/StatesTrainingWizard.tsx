@@ -295,7 +295,7 @@ export default function StatesTrainingWizard({
 
   useEffect(() => {
     try {
-      const history: StatesTrainingDraft[] = StorageManager.get(HISTORY_KEY) || [];
+      const history: StatesTrainingDraft[] = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       if (history.length > 0) {
         const last = history[history.length - 1];
         if (last?.analysis?.suggestedAdjustment) {
@@ -455,9 +455,9 @@ export default function StatesTrainingWizard({
       }
 
       // Save to history
-      const history: StatesTrainingDraft[] = StorageManager.get(HISTORY_KEY) || [];
+      const history: StatesTrainingDraft[] = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       const updatedHistory = [...history, draft].slice(-MAX_HISTORY);
-      StorageManager.set(HISTORY_KEY, updatedHistory, statesTrainingDraftSchema);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
 
       // External save callback
       if (onSave) onSave(draft);
@@ -526,8 +526,8 @@ export default function StatesTrainingWizard({
               key={track}
               onClick={() => updateDraft({ selectedTrack: track })}
               className={`relative text-left p-4 rounded-xl border transition-all ${isSelected
-                  ? 'border-teal-500 bg-teal-950/50 ring-1 ring-teal-500/40'
-                  : 'border-slate-700 bg-slate-800/50 hover:border-slate-600 hover:bg-slate-800'
+                ? 'border-teal-500 bg-teal-950/50 ring-1 ring-teal-500/40'
+                : 'border-slate-700 bg-slate-800/50 hover:border-slate-600 hover:bg-slate-800'
                 }`}
             >
               {isSuggested && (
@@ -819,8 +819,8 @@ export default function StatesTrainingWizard({
         step === 5
           ? 'Close'
           : hideNextOnStep3
-          ? ''
-          : nextButtonLabels[step]
+            ? ''
+            : nextButtonLabels[step]
       }
       onClose={() => {
         clearDraft();
@@ -829,6 +829,7 @@ export default function StatesTrainingWizard({
       onBack={goBack}
       onNext={step === 5 ? onClose : hideNextOnStep3 ? () => { } : goNext}
       accentColor="teal"
+      errorMessage={error}
       leftFooterSlot={
         step > 1 && step < 5 ? (
           <button

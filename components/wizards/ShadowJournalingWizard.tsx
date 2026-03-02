@@ -9,6 +9,7 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { BookOpen, Sparkles, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
@@ -134,7 +135,7 @@ export default function ShadowJournalingWizard({
     }
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (!selectedExercise) return;
 
     const normalizedEntry = normalizeUserEntry(selectedExercise.id, userEntry);
@@ -155,6 +156,23 @@ export default function ShadowJournalingWizard({
     };
 
     void recordWizardSession();
+
+    // Generate insight from session (graceful degradation if it fails)
+    try {
+      await generateInsightFromSession({
+        wizardType: 'Shadow Journaling',
+        sessionId: session.id,
+        sessionName: `${selectedExercise.name} (${selectedExercise.phase})`,
+        sessionReport: `Exercise: ${selectedExercise.name}\n\nUser Entry:\n${normalizedEntry}\n\nGuide Reflection:\n${reflection}`,
+        sessionSummary: `Shadow journaling session: ${selectedExercise.name} phase`,
+        userId: '', // Anonymous users supported
+        availablePractices: [],
+      });
+    } catch (err) {
+      console.error('[ShadowJournalingWizard] Insight generation failed:', err);
+      // Continue regardless — insight generation is non-blocking
+    }
+
     onComplete(session);
 
     // Mark Intelligence Hub insight as addressed
@@ -471,6 +489,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
       onNext={handleNext}
       accentColor="purple"
       headerSlot={headerSlot}
+      errorMessage={error}
     >
       {renderContent()}
     </WizardFrame>

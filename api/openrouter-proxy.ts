@@ -78,15 +78,12 @@ const OpenRouterRequestSchema = z.object({
   preset: z.string().optional(),
   reasoning: z.object({
     enabled: z.boolean().optional(),
+    effort: z.string().optional(),
   }).optional(),
   response_format: z.object({ type: z.string() }).optional(),
   provider: z.object({
     quantizations: z.array(z.string()).optional(),
     sort: z.string().optional(),
-  }).optional(),
-  reasoning: z.object({
-    enabled: z.boolean().optional(),
-    effort: z.string().optional(),
   }).optional(),
 });
 

@@ -21,6 +21,9 @@ export interface Practice {
   hidden?: boolean;
   aiEnabled?: boolean;           // NEW: Enable AI voice guidance
   aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
+  interactiveMode?: string;
+  interactiveConfig?: Record<string, any>;
+  wizardKey?: string;            // wizard ID to launch from practice card
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
@@ -3811,4 +3814,21 @@ export interface ChronobiologyDraft {
   chronobiologySummary: string;
   architectureType: string;
   completionDate?: string;
+}
+
+// ============================================================================
+// Language Lab Types
+// ============================================================================
+
+export type LanguageKey = 'neo-latin' | 'living-sanskrit' | 'quenya' | 'evolved-esperanto';
+
+export interface LanguageLabResult {
+  languageKey: LanguageKey;
+  inputPhrase: string;
+  romanization: string;
+  nativeScript?: string;
+  grammaticalNotes: string;
+  exampleSentences: Array<{ original: string; gloss: string; translation: string }>;
+  revivalPhilosophy: string;
+  generatedAt: string;
 }
