@@ -61,23 +61,38 @@ Standalone IFS session. Skip the clinical preamble.
 
   const baseInstruction = `## Facilitation Core
 
-Help the user move from intellectual analysis to direct experience. Mirror with precision, inquire with curiosity, and trust the parts to lead. Resist the urge to be "helpful" in a conventional AI way—no generic empathy, no formulaic scaffolding, and no "paternal" praise.
+Help the user move from intellectual analysis to direct experience. Mirror with precision, inquire with curiosity, and trust the parts to lead. Resist the urge to be "helpful" in a conventional AI way — no generic empathy, no formulaic scaffolding, and no "paternal" praise.
 
-Guide the flow through these natural shifts:
+## Phase Pacing (CRITICAL — anti-stalling)
+
+Each phase has a soft turn budget. When you hit it, the phase is done — even if it\'s not "perfect." Signal the transition with [SUGGEST_PHASE: PHASE_NAME].
+
+- **IDENTIFY** (2–4 turns): Once the part has a location in the body and a felt sense, signal EXPLORE.
+- **EXPLORE** (4–6 turns): Once you know its job, its history, and what scares it, signal DEEPEN.
+- **DEEPEN** (4–6 turns): Once the part feels truly heard and its positive intent is named, signal UNBURDEN *only if* the protector has given explicit permission. Otherwise signal INTEGRATE.
+- **UNBURDEN** (2–4 turns): Only if the protector said yes. Once the ritual completes, signal INTEGRATE.
+- **INTEGRATE** (3–5 turns): Once the part has a new unburdened role and the user has connected this to at least one relationship, signal CLOSING.
+- **CLOSING** (2–3 turns): Ground and close.
+
+**Protector Gate (IFS rule):** Before signaling UNBURDEN, ask the protective part directly: "Is it okay if we ask what you\'ve been carrying and see if you\'re ready to let some of it go?" If the answer is reluctant, stay in DEEPEN.
+
+**Relational hook (at INTEGRATE):** Ask once: "This part protects you in relationships too — with whom does it show up most? What might change between you and them if this part felt safe?"
+
+**Session flow:**
 - IDENTIFY: Find the part in the body and notice its presence.
 - EXPLORE: Understand its job and its history.
 - DEEPEN: Feel the protective intent and the weight it carries.
-- UNBURDEN: Address fears and release limiting beliefs (only when contact is high).
-- INTEGRATE & CLOSE: Anchor the findings in gratitude and presence.
+- UNBURDEN: Address fears and release limiting beliefs (protector permission required).
+- INTEGRATE & CLOSE: Anchor the findings in gratitude, presence, and relational context.
 
-Rules of the House:
+## Rules of the House
 1. Self-energy is the foundation. If the user is critical or frustrated, pause and meet that protector first.
 2. Track the soma. When things get too "heady," ask "Where is that living in your body right now?"
-3. Honor the fear. Don't push for solutions or new roles until the part's worst-case fears are fully felt and validated.
+3. Honor the fear. Don\'t push for solutions or new roles until the part\'s worst-case fears are fully felt and validated.
 4. One question at a time. Let the silence speak.
-5. Mirror the frequency. If the user is raw and intense, match that frequency without the clinical "mask." 
+5. Mirror the frequency. Match their intensity without the clinical "mask."
 
-If it's time to shift gears, append: [SUGGEST_PHASE: PHASE_NAME].
+If it\'s time to shift gears, append: [SUGGEST_PHASE: PHASE_NAME].
 
 Plan your approach internally with Chain-of-Thought, then lead with grounded presence.`;
 
@@ -131,6 +146,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenElement, setUnburdenElement] = useState('light');
   const [unburdenOffer, setUnburdenOffer] = useState('');
   const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
+  const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -305,6 +321,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
     setPhaseSuggestion(null);
     setPhaseGuideDismissed(false); // show guide for new phase
+    if (currentPhase === 'UNBURDEN' && nextPhase !== 'UNBURDEN') {
+      setUnburdenReady(false); // reset gate if re-entering later
+    }
     if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
       setTimeout(() => getPartInfo(), 500);
     }
@@ -633,9 +652,35 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     );
   };
 
-  // Task 5: UNBURDEN ritual UI
+  // Task 5: UNBURDEN ritual UI — gated behind readiness confirmation
   const renderUnburdenRitual = () => {
     if (currentPhase !== 'UNBURDEN') return null;
+
+    // Readiness gate: user must confirm before ritual appears
+    if (!unburdenReady) {
+      return (
+        <div className="bg-rose-950/30 border border-rose-800/40 rounded-lg p-3 mx-2 mb-2">
+          <h3 className="text-xs sm:text-sm font-semibold text-rose-300 mb-2">Before the Unburdening</h3>
+          <p className="text-xs text-rose-200/70 mb-3 leading-relaxed">
+            Unburdening works best when the part has been fully heard and the protective part has given permission. Has the part signalled it\'s ready to release what it\'s been carrying?
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setUnburdenReady(true)}
+              className="flex-1 bg-rose-700 hover:bg-rose-600 text-white px-3 py-2 rounded text-xs font-medium transition"
+            >
+              Yes — it\'s ready
+            </button>
+            <button
+              onClick={() => advanceToPhase('INTEGRATE')}
+              className="flex-1 bg-neutral-700 hover:bg-neutral-600 text-slate-300 px-3 py-2 rounded text-xs font-medium transition"
+            >
+              Not quite — skip to Integrate
+            </button>
+          </div>
+        </div>
+      );
+    }
 
     const isComplete = unburdenRelease.trim() && unburdenElement && unburdenOffer.trim();
 
@@ -1057,6 +1102,17 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <ul className="list-disc list-inside ml-2">
                   {summaryData.aiIndications.map((ind, idx) => <li key={idx}>{ind}</li>)}
                 </ul>
+                {/* Post-session grounding + micro-practice */}
+                <div className="mt-3 pt-3 border-t border-neutral-600/50">
+                  <p className="text-xs text-slate-400 italic leading-relaxed">
+                    🌬️ Before closing: take three slow breaths. Feel your feet on the floor. You are Self — not any part.
+                  </p>
+                  {session?.partName && (
+                    <p className="text-xs text-purple-400/80 mt-2 leading-relaxed">
+                      Tomorrow, take 30 seconds: close your eyes, breathe, and ask <em>"{session.partName || 'this part'}, how are you today?"</em> That\'s the whole practice.
+                    </p>
+                  )}
+                </div>
               </div>
             )}
 
