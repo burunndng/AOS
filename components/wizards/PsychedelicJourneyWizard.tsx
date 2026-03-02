@@ -423,7 +423,7 @@ export default function PsychedelicJourneyWizard({
       // Integration mode - run synthesis then save
       setIsLoading(true);
       try {
-        const result = await synthesizeIntegration(session);
+        const result = await synthesizeIntegration(session) as Awaited<ReturnType<typeof synthesizeIntegration>> & { themes?: string[]; quadrantMapping?: Record<string, string>; connectionToIntention?: string; concreteSteps?: string[] };
         const completedSession: PsychedelicJourneySession = {
           id: session.id || `psychedelic-${Date.now()}`,
           date: session.date || new Date().toISOString(),
@@ -731,7 +731,7 @@ export default function PsychedelicJourneyWizard({
               />
             </div>
 
-            {crisisLevel !== 'none' && <SafetyBanner level={crisisLevel} />}
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
           </div>
         );
 
@@ -838,7 +838,7 @@ export default function PsychedelicJourneyWizard({
               )}
             </div>
 
-            {crisisLevel !== 'none' && <SafetyBanner level={crisisLevel} />}
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
           </div>
         );
 
@@ -1089,7 +1089,7 @@ export default function PsychedelicJourneyWizard({
               </div>
             </div>
 
-            {crisisLevel !== 'none' && <SafetyBanner level={crisisLevel} />}
+            {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
           </div>
         );
 
