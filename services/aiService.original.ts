@@ -2886,6 +2886,10 @@ export async function synthesizeIntegration(
   synthesis: string;
   practices: string[];
   suggestedWizards: string[];
+  themes?: string[];
+  quadrantMapping?: Record<string, string>;
+  connectionToIntention?: string;
+  concreteSteps?: string[];
 }> {
   const prompt = `You are a psychedelic integration specialist.
 
