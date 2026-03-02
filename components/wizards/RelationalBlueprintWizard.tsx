@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { WizardFrame } from '../shared/WizardFrame';
 import SafetyBanner from '../shared/SafetyBanner';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { callGPTOssExactoThenMimoJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { practices } from '../../constants';
 import {
@@ -77,6 +77,10 @@ Example good hypothesis: "You tend to position yourself as the resolver or media
 Respond with minimal explanation—just the pattern hypothesis and which synthesis angle felt most revealing.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "patternHypothesis": "You tend to position yourself as the resolver or mediator, taking responsibility for others' emotional safety.",
+  "synthesisAngle": "roles"
+}
 `;
 
 const RELATIONAL_SYNTHESIS_BREAKDOWN_PROMPT = (breakdowns: string) => `
@@ -94,6 +98,10 @@ Example good hypothesis: "When your partner/friend needs emotional containment w
 Respond with minimal explanation—just the pattern hypothesis and which synthesis angle felt most revealing.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "patternHypothesis": "When your partner needs emotional containment you can't provide, you withdraw, creating the abandonment you feared.",
+  "synthesisAngle": "breakdown-moments"
+}
 `;
 
 const RELATIONAL_MESSAGE_CLARIFY_PROMPT = (message: string) => `
@@ -112,6 +120,9 @@ Example bad version with protection: "I know you probably think I'm overreacting
 Example clean version: "When you didn't call, I felt abandoned."
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "rewrite": "When you didn't call, I felt abandoned."
+}
 `;
 
 const RELATIONAL_MESSAGE_SHORTEN_PROMPT = (message: string) => `
@@ -128,6 +139,9 @@ Example long version: "I've been thinking about what happened last week, and I r
 Example condensed: "What you said last week hurt. It echoed an old pattern, and I need you to know that."
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "rewrite": "What you said last week hurt. It echoed an old pattern, and I need you to know that."
+}
 `;
 
 const RELATIONAL_BLAME_CHECK_PROMPT = (message: string) => `
@@ -143,6 +157,11 @@ Example with blame: "You're so selfish. You only think about yourself and you al
 Example without blame: "When you're not available, I feel abandoned. I need to know I matter to you."
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "hasBlamePhrasing": true,
+  "rewrite": "When you're not available, I feel abandoned. I need to know I matter to you.",
+  "explanation": "Removed character judgment; kept impact statement."
+}
 `;
 
 const RELATIONAL_FINAL_SYNTHESIS_PROMPT = (patternHypothesis: string, somaticSig: string, originNotes: string) => `
@@ -169,6 +188,10 @@ ${originNotes}
 Synthesize both insights—pattern mechanism (what's happening) and relational strength (what's working, even if unconsciously). Keep each to 1-2 sentences.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "patternMechanismSummary": "You unconsciously expect rejection when you can't fix others' pain, so you withdraw before they can leave — recreating the abandonment you fear.",
+  "relationalStrengthIdentified": "You show up with deep care and attunement; your commitment to others' emotional reality is genuine and consistent."
+}
 `;
 
 // ============================================================================
@@ -450,7 +473,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
             .join('\n');
 
           const prompt = RELATIONAL_SYNTHESIS_ROLES_PROMPT(rolesText, breakdownsText);
-          const result = await callGrokThenAIJson('RelationalPatternHypothesis', prompt, undefined, relationalPatternHypothesisSchema);
+          const result = await callGPTOssExactoThenMimoJson('RelationalPatternHypothesis', prompt, relationalPatternHypothesisSchema);
 
           saveDraft({
             ...draft,
@@ -483,7 +506,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       const originNotes = [draft.originUsefulness, draft.originSource, draft.originProtection].filter(Boolean).join(' | ');
 
       const prompt = RELATIONAL_FINAL_SYNTHESIS_PROMPT(draft.confirmedPattern, somaticSig, originNotes);
-      const synthesis = await callGrokThenAIJson('RelationalFinalSynthesis', prompt, undefined, relationalBlueprintFinalSynthesisSchema);
+      const synthesis = await callGPTOssExactoThenMimoJson('RelationalFinalSynthesis', prompt, relationalBlueprintFinalSynthesisSchema);
 
       const artifact: RelationalBlueprintArtifact = {
         completionDate: new Date().toISOString(),
@@ -514,10 +537,12 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       // Save insight (non-blocking — never crashes completion)
       if (user?.id) {
         try {
-          const practicesList = Object.entries(practices).map(([id, p]) => ({
-            id,
-            name: typeof p === 'object' && p !== null && 'name' in p ? String((p as any).name) : id,
-          })).slice(0, 20);
+          const practicesList = [
+            ...(Array.isArray(practices.body) ? practices.body.map((p) => ({ id: p.id, name: p.name })) : []),
+            ...(Array.isArray(practices.mind) ? practices.mind.map((p) => ({ id: p.id, name: p.name })) : []),
+            ...(Array.isArray(practices.shadow) ? practices.shadow.map((p) => ({ id: p.id, name: p.name })) : []),
+            ...(Array.isArray(practices.spirit) ? practices.spirit.map((p) => ({ id: p.id, name: p.name })) : []),
+          ].slice(0, 30);
           await generateInsightFromSession({
             wizardType: 'Relational Blueprint',
             sessionId: `relational-blueprint-${Date.now()}`,
@@ -552,7 +577,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     setIsLoading(true);
     try {
       const prompt = RELATIONAL_MESSAGE_CLARIFY_PROMPT(draft.relationalMessage);
-      const result = await callGrokThenAIJson('RelationalMessageClarify', prompt, undefined, messageRewriteSchema);
+      const result = await callGPTOssExactoThenMimoJson('RelationalMessageClarify', prompt, messageRewriteSchema);
       saveDraft({ ...draft, relationalMessage: result.rewrite });
     } catch (err) {
       console.error('Message clarify failed:', err);
@@ -567,7 +592,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     setIsLoading(true);
     try {
       const prompt = RELATIONAL_MESSAGE_SHORTEN_PROMPT(draft.relationalMessage);
-      const result = await callGrokThenAIJson('RelationalMessageShorten', prompt, undefined, messageRewriteSchema);
+      const result = await callGPTOssExactoThenMimoJson('RelationalMessageShorten', prompt, messageRewriteSchema);
       saveDraft({ ...draft, relationalMessage: result.rewrite });
     } catch (err) {
       console.error('Message shorten failed:', err);
@@ -582,7 +607,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     setIsLoading(true);
     try {
       const prompt = RELATIONAL_BLAME_CHECK_PROMPT(draft.relationalMessage);
-      const result = await callGrokThenAIJson('RelationalBlameCheck', prompt, undefined, blameCheckSchema);
+      const result = await callGPTOssExactoThenMimoJson('RelationalBlameCheck', prompt, blameCheckSchema);
       if (result.hasBlamePhrasing) {
         setError(`Blame detected. Suggestion: ${result.rewrite}`);
       } else {

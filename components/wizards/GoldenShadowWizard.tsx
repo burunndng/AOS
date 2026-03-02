@@ -275,11 +275,10 @@ function QualityPills({
           <button
             key={q}
             onClick={() => onToggle(q)}
-            className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition min-h-[44px] border ${
-              isSelected
+            className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition min-h-[44px] border ${isSelected
                 ? 'bg-purple-600 border-purple-500 text-white'
                 : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-purple-500 hover:text-purple-300'
-            }`}
+              }`}
           >
             {q}
           </button>
@@ -1242,11 +1241,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const isLastStep = step === TOTAL_STEPS;
   const nextButtonLabel =
     step === 1 ? 'Extract qualities'
-    : step === 3 ? 'Analyse resistance'
-    : step === 4 ? 'Design experiment'
-    : step === 5 ? 'Generate insight'
-    : isLastStep ? 'Done'
-    : 'Next';
+      : step === 3 ? 'Analyse resistance'
+        : step === 4 ? 'Design experiment'
+          : step === 5 ? 'Generate insight'
+            : isLastStep ? 'Done'
+              : 'Next';
 
   return (
     <WizardFrame
@@ -1261,6 +1260,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       onBack={handleBack}
       onNext={isLastStep ? handleFinish : handleNext}
       accentColor="purple"
+      errorMessage={error}
       leftFooterSlot={
         step < TOTAL_STEPS ? (
           <button

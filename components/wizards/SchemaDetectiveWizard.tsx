@@ -42,6 +42,7 @@ import {
 } from '../../data/schemaItems';
 import {
   scoreSchemaTest,
+  scoreCoreSchemaTest,
   calculateTestProgress,
   getTestStatus
 } from '../../services/schemaScoring';
@@ -1069,7 +1070,7 @@ function SchemaDetectiveWizard({
       <div className="space-y-6">
         {/* Safety Banner */}
         {crisisLevel !== 'none' && (
-          <SafetyBanner level={crisisLevel} />
+          <SafetyBanner crisisLevel={crisisLevel} />
         )}
 
         {/* Header */}

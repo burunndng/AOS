@@ -260,6 +260,87 @@ export async function callGeminiFallback(
 }
 
 /**
+ * Helper function to call MiMo V2 Flash Nitro as fallback
+ * Used for Relational Blueprint wizard
+ */
+export async function callOpenRouterMimoFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+      })
+    });
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter MiMo fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * JSON schema calls with GPT OSS 120B Exacto primary, MiMo V2 Flash Nitro fallback
+ * Used exclusively for Relational Blueprint wizard
+ */
+export async function callGPTOssExactoThenMimoJson<T>(
+  wizardName: string,
+  prompt: string,
+  responseSchema?: z.ZodSchema<T>
+): Promise<T> {
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
+    return parsed as T;
+  };
+
+  try {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: 2000,
+      })
+    });
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return parseAndValidate(data.choices[0]?.message?.content || '', 'GPTOssExacto');
+  } catch (primaryError) {
+    console.warn(`[AI] GPT OSS Exacto failed for ${wizardName}, falling back to MiMo:`, primaryError);
+    try {
+      const mimoResponse = await callOpenRouterMimoFallback(prompt);
+      return parseAndValidate(mimoResponse, 'MiMo');
+    } catch (mimoError) {
+      throw new Error(
+        `Both GPT OSS Exacto and MiMo failed for ${wizardName}. ` +
+        `Final error: ${String(mimoError).substring(0, 100)}`
+      );
+    }
+  }
+}
+
+/**
  * Helper function for JSON schema calls with Grok primary, Qwen fallback
  * Tries Grok 4.1 first, falls back to Qwen for JSON parsing
  * (Gemini deprecated in favor of Qwen for better reliability)

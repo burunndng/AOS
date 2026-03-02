@@ -1194,7 +1194,7 @@ export default function AttachmentPracticeWizard({
       <div className="space-y-4">
         {/* Crisis banner */}
         {crisisLevel !== 'none' && (
-          <SafetyBanner level={crisisLevel} />
+          <SafetyBanner crisisLevel={crisisLevel} />
         )}
 
         {/* Error */}

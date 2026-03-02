@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
+import { X, ArrowRight, ArrowLeft, Loader2, AlertCircle, Check } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import {
   generateRoleActionSuggestion,
