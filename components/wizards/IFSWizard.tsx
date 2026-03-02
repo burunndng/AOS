@@ -130,6 +130,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
   const [unburdenElement, setUnburdenElement] = useState('light');
   const [unburdenOffer, setUnburdenOffer] = useState('');
+  const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -287,14 +288,36 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       return () => clearTimeout(timer);
     }
 
-    // Timeout after 10s if RAG takes too long
+    // Timeout if RAG takes >12s — show error instead of silently killing wizard
     if (isClosing && ragSyncing) {
       const timeoutTimer = setTimeout(() => {
-        onClose(null);
-      }, 10000);
+        setRagSyncing(false);
+        setError('Sync timed out — session was saved locally. You can safely close.');
+        setIsClosing(false);
+      }, 12000);
       return () => clearTimeout(timeoutTimer);
     }
   }, [isClosing, ragSyncing, onClose]);
+
+  // Shared phase advancement — deduplicates sidebar, mobile panel, and phaseSuggestion logic
+  const advanceToPhase = (nextPhase: WizardPhase) => {
+    setCurrentPhase(nextPhase);
+    setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
+    setPhaseSuggestion(null);
+    setPhaseGuideDismissed(false); // show guide for new phase
+    if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+      setTimeout(() => getPartInfo(), 500);
+    }
+    if (nextPhase === 'CLOSING' && !summaryData) {
+      setTimeout(() => summarizeSession(), 500);
+    }
+  };
+
+  const advanceToNextPhase = () => {
+    const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
+    const nextIdx = phases.indexOf(currentPhase) + 1;
+    if (nextIdx < phases.length) advanceToPhase(phases[nextIdx]);
+  };
 
   const detectAndProgressPhase = (botText: string, currentPhase: WizardPhase): WizardPhase => {
     const lowerText = botText.toLowerCase();
@@ -558,11 +581,15 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         text: 'Feel toward this part with curiosity: What has it been carrying? What does it most need you to know?',
         fives: true,
       },
-      'UNBURDEN': { text: '' },
+      'UNBURDEN': {
+        text: 'If your part is ready: ask what it most wants to release. Has it had enough time to be fully heard? Only proceed when there is genuine openness.',
+      },
       'INTEGRATE': {
         text: 'Welcome this part back. What role does it want going forward? What\'s different now?',
       },
-      'CLOSING': { text: '' },
+      'CLOSING': {
+        text: 'Take three slow breaths. Feel your feet on the floor. You are Self — not any part. What do you want to carry forward from today?',
+      },
     };
 
     const content = phaseContent[currentPhase];
@@ -583,6 +610,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <p className="text-xs sm:text-sm text-slate-300 mb-2">{content.text}</p>
         {content.textarea && (
           <textarea
+            value={somaticNote}
+            onChange={(e) => {
+              setSomaticNote(e.target.value);
+              setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+            }}
             placeholder="Where in your body do you feel it?"
             rows={2}
             className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
@@ -745,18 +777,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 <button
                   onClick={() => {
                     if (!phaseSuggestion) return;
-                    const nextPhase = phaseSuggestion;
-                    setCurrentPhase(nextPhase);
-                    setPhaseSuggestion(null);
-                    setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
-
-                    if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                      setTimeout(() => getPartInfo(), 500);
-                    }
-
-                    if (nextPhase === 'CLOSING' && !summaryData) {
-                      setTimeout(() => summarizeSession(), 500);
-                    }
+                    advanceToPhase(phaseSuggestion);
                   }}
                   className="flex-1 px-2.5 py-1.5 bg-purple-600 hover:bg-purple-500 rounded text-white text-xs font-semibold"
                 >
@@ -977,22 +998,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {/* Phase Navigation */}
             {guidedPhases.includes(currentPhase) && currentPhase !== 'CLOSING' && (
               <button
-                onClick={() => {
-                  const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
-                  const nextIdx = phases.indexOf(currentPhase) + 1;
-                  if (nextIdx < phases.length) {
-                    const nextPhase = phases[nextIdx];
-                    setCurrentPhase(nextPhase);
-                    setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
-                    setPhaseSuggestion(null);
-                    if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                      setTimeout(() => getPartInfo(), 500);
-                    }
-                    if (nextPhase === 'CLOSING' && !summaryData) {
-                      setTimeout(() => summarizeSession(), 500);
-                    }
-                  }
-                }}
+                onClick={advanceToNextPhase}
                 className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-md text-sm font-medium transition"
               >
                 I'm ready to move on →
@@ -1072,18 +1078,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                   <button
                     onClick={() => {
                       if (!phaseSuggestion) return;
-                      const nextPhase = phaseSuggestion;
-                      setCurrentPhase(nextPhase);
-                      setPhaseSuggestion(null);
-                      setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
-
-                      if ((nextPhase === 'DEEPEN' || nextPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-                        setTimeout(() => getPartInfo(), 500);
-                      }
-
-                      if (nextPhase === 'CLOSING' && !summaryData) {
-                        setTimeout(() => summarizeSession(), 500);
-                      }
+                      advanceToPhase(phaseSuggestion);
                     }}
                     className="px-3 py-1 bg-purple-600 hover:bg-purple-500 rounded text-white text-sm font-semibold"
                   >

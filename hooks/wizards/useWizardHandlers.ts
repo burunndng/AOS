@@ -29,6 +29,7 @@ export function useWizardHandlers(
     psychedelicJourneyHistory = [],
     historyJhana = [],
     history321 = [],
+    historyIFS = [],
     eightZonesHistory = [],
     adaptiveCycleHistory = [],
     memoryReconHistory = [],
@@ -569,13 +570,20 @@ ${session.integrationNote || 'No integration note recorded'}`;
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyIFS.length,
+          sessionsInLastWeek: historyIFS.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[IFS Session] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights, historyIFS, integratedInsights]);
 
   const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
     setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
