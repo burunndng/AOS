@@ -11,7 +11,7 @@ import {
   KeganDomain,
 } from '../../types.ts';
 import { X, ArrowRight, Loader2, ChevronRight } from 'lucide-react';
-import { generateKeganDilemmaOptions, generateKeganStressTest, analyzeKeganSession } from '../../services/keganService';
+import { generateKeganDilemmaOptions, generateKeganStressTest, analyzeKeganSession, KEGAN_FORCED_CHOICE_QUESTIONS } from '../../services/keganService';
 import KeganPostDialogueProbe from '../shared/KeganPostDialogueProbe.tsx';
 
 interface KeganAssessmentWizardProps {
@@ -24,81 +24,6 @@ interface KeganAssessmentWizardProps {
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-// ─── Forced-choice question data ─────────────────────────────────────────────
-
-interface ForcedChoiceQuestion {
-  id: string;
-  domain: string;
-  question: string;
-  optionA: string;
-  optionB: string;
-}
-
-const FORCED_CHOICE_QUESTIONS: ForcedChoiceQuestion[] = [
-  {
-    id: 'work-1',
-    domain: 'Work',
-    question: 'A leadership decision you made upsets people you care about. Which outcome feels worse?',
-    optionA: 'The people I care about feel betrayed and begin to pull away.',
-    optionB: 'I compromised my core integrity to keep the peace.',
-  },
-  {
-    id: 'identity-1',
-    domain: 'Identity',
-    question: 'You receive harsh criticism from someone whose opinion matters to you.',
-    optionA: 'I feel deep shame — I worry I\'m fundamentally flawed.',
-    optionB: 'I feel angry that their standards are being imposed on my work.',
-  },
-  {
-    id: 'values-1',
-    domain: 'Values',
-    question: 'You must choose between two deeply held values that genuinely conflict.',
-    optionA: 'I feel frozen — I need others to help me decide which matters more.',
-    optionB: 'I feel torn but trust myself to decide based on what I\'ve worked out.',
-  },
-  {
-    id: 'relationships-1',
-    domain: 'Relationships',
-    question: 'A close relationship requires you to change something core about yourself.',
-    optionA: 'I feel I should change — this relationship helps define who I am.',
-    optionB: 'I resist — losing that part of me would mean losing myself.',
-  },
-  {
-    id: 'conflict-1',
-    domain: 'Conflict',
-    question: 'You are in a serious disagreement with someone you respect. What feels most important?',
-    optionA: 'Finding a resolution that preserves the relationship and restores harmony.',
-    optionB: 'Being fully honest about my position, even if the conflict deepens.',
-  },
-  {
-    id: 'authority-1',
-    domain: 'Authority',
-    question: 'An expert or authority figure gives you guidance that contradicts your own judgment.',
-    optionA: 'I defer to their expertise — they probably know something I don\'t.',
-    optionB: 'I weigh their view seriously but ultimately trust my own assessment.',
-  },
-  {
-    id: 'failure-1',
-    domain: 'Failure',
-    question: 'You fail at something meaningful and others are aware of it. What dominates your inner experience?',
-    optionA: 'Worry about how others now see me — whether I\'ve lost their respect.',
-    optionB: 'Disappointment in myself measured against my own standards for the work.',
-  },
-  {
-    id: 'identity-2',
-    domain: 'Identity',
-    question: 'You are asked to take on a role that fits you perfectly — but it conflicts with your group\'s expectations.',
-    optionA: 'I hesitate — stepping outside the group\'s image of me feels disloyal.',
-    optionB: 'I pursue it — others\' expectations don\'t define what I\'m capable of becoming.',
-  },
-  {
-    id: 'values-2',
-    domain: 'Values',
-    question: 'Your closest community holds a belief you\'ve come to quietly disagree with.',
-    optionA: 'I keep my view private — risking the relationship isn\'t worth it.',
-    optionB: 'I find a way to speak it — holding a private truth I can\'t voice costs too much.',
-  },
-];
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -165,7 +90,7 @@ export default function KeganAssessmentWizard({
   // ── Forced choice ──────────────────────────────────────────────────────────
 
   const handleForcedChoice = useCallback((option: 'A' | 'B') => {
-    const q = FORCED_CHOICE_QUESTIONS[forcedChoiceIndex];
+    const q = KEGAN_FORCED_CHOICE_QUESTIONS[forcedChoiceIndex];
     const answer: KeganForcedChoiceAnswer = {
       questionId: q.id,
       chosenOption: option,
@@ -174,7 +99,7 @@ export default function KeganAssessmentWizard({
     const updated = [...forcedChoiceAnswers, answer];
     setForcedChoiceAnswers(updated);
 
-    if (forcedChoiceIndex < FORCED_CHOICE_QUESTIONS.length - 1) {
+    if (forcedChoiceIndex < KEGAN_FORCED_CHOICE_QUESTIONS.length - 1) {
       setForcedChoiceIndex(forcedChoiceIndex + 1);
     } else {
       setStep('MAGIC_SETUP');
@@ -249,7 +174,7 @@ export default function KeganAssessmentWizard({
         // Map forced-choice answers to responses (use the chosen option as the response)
         ...forcedChoiceAnswers.map((answer, idx): KeganResponse => {
           // Find the original question to get the full option text
-          const q = FORCED_CHOICE_QUESTIONS[idx];
+          const q = KEGAN_FORCED_CHOICE_QUESTIONS[idx];
           const optionText = answer.chosenOption === 'A' ? q?.optionA : q?.optionB;
           return {
             promptId: `forced-choice-${idx}`,
@@ -323,7 +248,7 @@ export default function KeganAssessmentWizard({
 
   // ── Rendering helpers ──────────────────────────────────────────────────────
 
-  const currentQ = FORCED_CHOICE_QUESTIONS[forcedChoiceIndex];
+  const currentQ = KEGAN_FORCED_CHOICE_QUESTIONS[forcedChoiceIndex];
 
   // ── Post-dialogue probe ────────────────────────────────────────────────────
 
@@ -388,7 +313,7 @@ export default function KeganAssessmentWizard({
             <div className="space-y-6">
               {/* Progress dots */}
               <div className="flex items-center justify-center gap-2">
-                {FORCED_CHOICE_QUESTIONS.map((_, i) => (
+                {KEGAN_FORCED_CHOICE_QUESTIONS.map((_, i) => (
                   <div
                     key={i}
                     className={`w-2 h-2 rounded-full transition-colors ${
@@ -404,7 +329,7 @@ export default function KeganAssessmentWizard({
 
               <div className="text-center space-y-1">
                 <p className="text-xs text-stone-500 uppercase tracking-widest">{currentQ.domain}</p>
-                <p className="text-sm text-stone-500">{forcedChoiceIndex + 1} of {FORCED_CHOICE_QUESTIONS.length}</p>
+                <p className="text-sm text-stone-500">{forcedChoiceIndex + 1} of {KEGAN_FORCED_CHOICE_QUESTIONS.length}</p>
               </div>
 
               <p className="font-serif text-base text-stone-200 text-center leading-relaxed">
