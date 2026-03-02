@@ -69,66 +69,124 @@ const FREE_DEFAULT: SubscriptionStatus = {
 /**
  * Get current subscription status for a user.
  * Reads from Supabase user_subscriptions table (client-safe read).
- * Defaults to free tier if no row found.
+ * Defaults to free tier if no row found or table doesn't exist yet.
+ *
+ * TODO(Phase 2): Create user_subscriptions table in Supabase and run:
+ * - See STRIPE_SETUP.md for SQL schema
  */
 export async function getSubscriptionStatus(userId: string): Promise<SubscriptionStatus> {
-  const { data, error } = await supabase
-    .from('user_subscriptions')
-    .select('tier, status, current_period_end, stripe_customer_id')
-    .eq('user_id', userId)
-    .maybeSingle();
+  try {
+    const { data, error } = await supabase
+      .from('user_subscriptions' as any)
+      .select('tier, status, current_period_end, stripe_customer_id')
+      .eq('user_id', userId)
+      .maybeSingle();
 
-  if (error) {
-    console.error('[stripeService] getSubscriptionStatus error:', error.message);
+    if (error) {
+      console.error('[stripeService] getSubscriptionStatus error:', error.message);
+      // Table may not exist yet (Phase 2 setup)
+      return FREE_DEFAULT;
+    }
+
+    if (!data) {
+      return FREE_DEFAULT;
+    }
+
+    return {
+      tier: (data.tier as 'free' | 'premium') ?? 'free',
+      status: (data.status as SubscriptionStatus['status']) ?? 'none',
+      currentPeriodEnd: (data.current_period_end as string | null) ?? null,
+      stripeCustomerId: (data.stripe_customer_id as string | null) ?? null,
+    };
+  } catch (err) {
+    console.error('[stripeService] getSubscriptionStatus exception:', err);
     return FREE_DEFAULT;
   }
-
-  if (!data) {
-    return FREE_DEFAULT;
-  }
-
-  return {
-    tier: (data.tier as 'free' | 'premium') ?? 'free',
-    status: (data.status as SubscriptionStatus['status']) ?? 'none',
-    currentPeriodEnd: (data.current_period_end as string | null) ?? null,
-    stripeCustomerId: (data.stripe_customer_id as string | null) ?? null,
-  };
 }
 
 /**
  * Create a Stripe checkout session for upgrading to premium.
- * Calls Edge Function: /functions/v1/stripe-create-checkout
+ * Calls Vercel Function: /api/stripe-checkout
  * Returns the checkout URL to redirect to.
- *
- * TODO(Phase 2): invoke supabase.functions.invoke('stripe-create-checkout', { body: { userId, priceId } })
- * and return data.checkoutUrl from the response.
  */
 export async function createCheckoutSession(
-  _userId: string,
-  _priceId: string,
+  userId: string,
+  userEmail?: string,
 ): Promise<string> {
-  throw new Error('Edge Function not yet deployed. Complete Phase 2 first.');
+  try {
+    const response = await fetch('/api/stripe-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, userEmail }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create checkout session');
+    }
+
+    const data = await response.json();
+    if (!data.url) {
+      throw new Error('No checkout URL in response');
+    }
+
+    return data.url;
+  } catch (err) {
+    console.error('[stripeService] createCheckoutSession error:', err);
+    throw err;
+  }
 }
 
 /**
  * Open Stripe customer portal for managing subscription.
- * Calls Edge Function: /functions/v1/stripe-customer-portal
+ * Calls Vercel Function: /api/stripe-portal (TODO: implement)
  * Returns the portal URL to redirect to.
- *
- * TODO(Phase 2): invoke supabase.functions.invoke('stripe-customer-portal', { body: { userId } })
- * and return data.portalUrl from the response.
  */
-export async function createPortalSession(_userId: string): Promise<string> {
-  throw new Error('Edge Function not yet deployed. Complete Phase 2 first.');
+export async function createPortalSession(userId: string): Promise<string> {
+  try {
+    const response = await fetch('/api/stripe-portal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create portal session');
+    }
+
+    const data = await response.json();
+    if (!data.url) {
+      throw new Error('No portal URL in response');
+    }
+
+    return data.url;
+  } catch (err) {
+    console.error('[stripeService] createPortalSession error:', err);
+    throw err;
+  }
 }
 
 /**
  * Cancel subscription at period end.
- * Calls Edge Function: /functions/v1/stripe-cancel-subscription
- *
- * TODO(Phase 2): invoke supabase.functions.invoke('stripe-cancel-subscription', { body: { userId } })
- * and confirm data.success === true before returning.
+ * Calls Vercel Function: /api/stripe-cancel (TODO: implement)
  */
-export async function cancelSubscription(_userId: string): Promise<void> {
-  throw new Error('Edge Function not yet deployed. Complete Phase 2 first.');
+export async function cancelSubscription(userId: string): Promise<void> {
+  try {
+    const response = await fetch('/api/stripe-cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to cancel subscription');
+    }
+
+    console.log(`[stripeService] Subscription cancelled for user ${userId}`);
+  } catch (err) {
+    console.error('[stripeService] cancelSubscription error:', err);
+    throw err;
+  }
 }

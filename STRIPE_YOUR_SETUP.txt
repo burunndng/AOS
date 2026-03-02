@@ -1,0 +1,59 @@
+================================================================================
+YOUR STRIPE SETUP — Saved for Reference
+================================================================================
+
+API KEYS (Test Mode)
+==================
+Publishable Key: pk_test_51T6aKQFr6PAk6hKR2GY6elSMHf40MqtZggaP76Mb65gu1eCU82W8woHKRElMDSPXbF23oF5ThQtz3uOVxDpwiQab00XOl38Axv
+Secret Key:      sk_test_51T6aKQFr6PAk6hKRcR3BNEiSFnUijWViR8eaeSpWLgqFVfKmadRKr8ym4fF6wbdbXUu3mlIhVblWXekrAX2Q9vim001OqjbO2r
+
+WEBHOOK CONFIGURATION
+====================
+Endpoint URL:    https://auraos.space/api/stripe-webhook
+Signing Secret:  whsec_vJuevj1sEwXCaouNoZYZDYNh3GC4jfWg
+Destination ID:  we_1T6asKFshO2zPRQ2Uuf4CfOI
+Name:            vibrant-legacy
+API Version:     2026-02-25.clover
+Listening to:    checkout.session.completed
+
+PRICING
+=======
+Subscription Price: €6.00/month
+Plan Name: Aura Premium
+TODO: Get your PRICE_ID from Stripe dashboard (Products → your price)
+
+ENVIRONMENT VARIABLES TO ADD
+============================
+Add to .env.local:
+
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_51T6aKQFr6PAk6hKR2GY6elSMHf40MqtZggaP76Mb65gu1eCU82W8woHKRElMDSPXbF23oF5ThQtz3uOVxDpwiQab00XOl38Axv
+STRIPE_SECRET_KEY=sk_test_51T6aKQFr6PAk6hKRcR3BNEiSFnUijWViR8eaeSpWLgqFVfKmadRKr8ym4fF6wbdbXUu3mlIhVblWXekrAX2Q9vim001OqjbO2r
+STRIPE_PRO_PRICE_ID=price_[REPLACE_WITH_YOUR_6EUR_PRICE_ID]
+STRIPE_WEBHOOK_SECRET=whsec_vJuevj1sEwXCaouNoZYZDYNh3GC4jfWg
+VITE_APP_URL=http://localhost:3000
+
+Add to Vercel (Settings → Environment Variables) for production:
+
+VITE_STRIPE_PUBLISHABLE_KEY = pk_live_[YOUR_LIVE_KEY]
+STRIPE_SECRET_KEY = sk_live_[YOUR_LIVE_KEY]
+STRIPE_PRO_PRICE_ID = price_[YOUR_LIVE_PRICE_ID]
+STRIPE_WEBHOOK_SECRET = whsec_[YOUR_LIVE_WEBHOOK_SECRET]
+VITE_APP_URL = https://auraos.space
+
+NEXT STEPS
+==========
+1. ✅ Webhook configured (done!)
+2. ⏳ Get your €6 price ID from Stripe dashboard
+3. ⏳ Create user_subscriptions table in Supabase (SQL in STRIPE_SETUP.md)
+4. ⏳ Update .env.local with STRIPE_PRO_PRICE_ID
+5. ⏳ Test checkout with card: 4242 4242 4242 4242
+
+RESOURCES
+=========
+Stripe Dashboard: https://dashboard.stripe.com
+API Keys: https://dashboard.stripe.com/apikeys
+Webhooks: https://dashboard.stripe.com/webhooks
+Products: https://dashboard.stripe.com/products
+Documentation: STRIPE_QUICK_START.md, STRIPE_SETUP.md
+
+================================================================================
