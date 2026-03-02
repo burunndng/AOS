@@ -615,18 +615,18 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (!content.text) return null;
 
     return (
-      <div className="bg-neutral-800/80 border border-purple-900/50 rounded-lg p-3 mx-2 mb-2 relative">
+      <div className="bg-stone-900/80 border border-purple-900/30 rounded-2xl p-4 mx-3 mb-3 relative backdrop-blur-sm">
         <div className="flex justify-between items-start mb-2">
-          <h3 className="text-xs sm:text-sm font-semibold text-purple-300">Phase Guide</h3>
+          <h3 className="text-xs sm:text-sm font-serif font-semibold text-purple-300 flex items-center gap-1.5"><span className="text-purple-500">✦</span> Phase Guide</h3>
           <button
             onClick={() => setPhaseGuideDismissed(true)}
-            className="text-slate-400 hover:text-white text-lg leading-none"
+            className="text-stone-600 hover:text-stone-300 text-lg leading-none transition-colors"
             aria-label="Dismiss phase guide"
           >
             ×
           </button>
         </div>
-        <p className="text-xs sm:text-sm text-slate-300 mb-2">{content.text}</p>
+        <p className="text-xs sm:text-sm text-stone-300 mb-3 leading-relaxed">{content.text}</p>
         {content.textarea && (
           <textarea
             value={somaticNote}
@@ -636,16 +636,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             }}
             placeholder="Where in your body do you feel it?"
             rows={2}
-            className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none"
+            className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/40 resize-none transition-all"
           />
         )}
         {content.fives && (
-          <div className="flex flex-wrap gap-2 mb-2 text-xs text-slate-300">
-            <span className="px-2 py-1 rounded bg-neutral-700/50">Find</span>
-            <span className="px-2 py-1 rounded bg-neutral-700/50">Focus</span>
-            <span className="px-2 py-1 rounded bg-neutral-700/50">Flesh Out</span>
-            <span className="px-2 py-1 rounded bg-neutral-700/50">Feel Toward</span>
-            <span className="px-2 py-1 rounded bg-neutral-700/50">Befriend</span>
+          <div className="flex flex-wrap gap-2 mb-2 text-xs text-stone-300">
+            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Find</span>
+            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Focus</span>
+            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Flesh Out</span>
+            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Feel Toward</span>
+            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Befriend</span>
           </div>
         )}
       </div>
@@ -659,21 +659,21 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     // Readiness gate: user must confirm before ritual appears
     if (!unburdenReady) {
       return (
-        <div className="bg-rose-950/30 border border-rose-800/40 rounded-lg p-3 mx-2 mb-2">
-          <h3 className="text-xs sm:text-sm font-semibold text-rose-300 mb-2">Before the Unburdening</h3>
-          <p className="text-xs text-rose-200/70 mb-3 leading-relaxed">
+        <div className="bg-rose-950/20 border border-rose-800/30 rounded-2xl p-4 mx-3 mb-3">
+          <h3 className="text-xs sm:text-sm font-serif font-semibold text-rose-300 mb-2">✦ Before the Unburdening</h3>
+          <p className="text-xs text-rose-200/60 mb-3 leading-relaxed">
             Unburdening works best when the part has been fully heard and the protective part has given permission. Has the part signalled it\'s ready to release what it\'s been carrying?
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setUnburdenReady(true)}
-              className="flex-1 bg-rose-700 hover:bg-rose-600 text-white px-3 py-2 rounded text-xs font-medium transition"
+              className="flex-1 bg-gradient-to-r from-rose-700 to-rose-600 hover:from-rose-600 hover:to-rose-500 text-white px-3 py-2.5 rounded-xl text-xs font-medium transition-all shadow-lg shadow-rose-900/30"
             >
               Yes — it\'s ready
             </button>
             <button
               onClick={() => advanceToPhase('INTEGRATE')}
-              className="flex-1 bg-neutral-700 hover:bg-neutral-600 text-slate-300 px-3 py-2 rounded text-xs font-medium transition"
+              className="flex-1 bg-stone-800/60 hover:bg-stone-700 text-stone-300 px-3 py-2.5 rounded-xl text-xs font-medium transition-all"
             >
               Not quite — skip to Integrate
             </button>
@@ -693,30 +693,30 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     };
 
     return (
-      <div className="bg-rose-950/40 border border-rose-800/50 rounded-lg p-3 mx-2 mb-2">
-        <h3 className="text-xs sm:text-sm font-semibold text-rose-300 mb-2">The Unburdening</h3>
-        <p className="text-xs text-rose-200/70 mb-3 italic">A ritual for release</p>
+      <div className="bg-rose-950/20 border border-rose-800/30 rounded-2xl p-4 mx-3 mb-3">
+        <h3 className="text-xs sm:text-sm font-serif font-semibold text-rose-300 mb-1">✦ The Unburdening</h3>
+        <p className="text-xs text-rose-200/50 mb-4 italic">A ritual for release</p>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {/* Field 1: What to release */}
           <div>
-            <label className="block text-xs text-slate-300 font-medium mb-1">What does this part want to release?</label>
+            <label className="block text-xs text-stone-400 font-medium mb-1.5">What does this part want to release?</label>
             <textarea
               value={unburdenRelease}
               onChange={(e) => setUnburdenRelease(e.target.value)}
               rows={2}
               placeholder="Describe what this part has been carrying..."
-              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40 resize-none transition-all"
             />
           </div>
 
           {/* Field 2: Element selection */}
           <div>
-            <label className="block text-xs text-slate-300 font-medium mb-1">Where will you send it?</label>
+            <label className="block text-xs text-stone-400 font-medium mb-1.5">Where will you send it?</label>
             <select
               value={unburdenElement}
               onChange={(e) => setUnburdenElement(e.target.value)}
-              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40 transition-all"
             >
               <option value="light">into the light</option>
               <option value="water">into water</option>
@@ -728,13 +728,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
           {/* Field 3: Self's offer */}
           <div>
-            <label className="block text-xs text-slate-300 font-medium mb-1">What does Self offer in return?</label>
+            <label className="block text-xs text-stone-400 font-medium mb-1.5">What does Self offer in return?</label>
             <textarea
               value={unburdenOffer}
               onChange={(e) => setUnburdenOffer(e.target.value)}
               rows={2}
               placeholder="What does Self want to offer this part instead..."
-              className="w-full bg-neutral-700 text-slate-100 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40 resize-none transition-all"
             />
           </div>
         </div>
@@ -743,7 +743,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <button
           onClick={handlePerformRitual}
           disabled={!isComplete || isSending || isSaving}
-          className="w-full mt-3 bg-rose-700 hover:bg-rose-600 disabled:bg-neutral-600 disabled:cursor-not-allowed text-white px-4 py-2 rounded text-sm font-medium transition"
+          className="w-full mt-4 bg-gradient-to-r from-rose-700 to-rose-600 hover:from-rose-600 hover:to-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-all shadow-lg shadow-rose-900/30"
         >
           Perform the Unburdening
         </button>
@@ -752,87 +752,79 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   };
 
   const renderMobileInfoPanel = () => (
-    <div className="lg:hidden border-t border-neutral-700 bg-neutral-900/80">
+    <div className="lg:hidden border-t border-stone-800/50">
       {/* Toggle Bar */}
       <button
         onClick={() => setShowMobilePanel(!showMobilePanel)}
-        className="w-full px-3 py-2 flex items-center justify-between text-sm bg-neutral-800/60 hover:bg-neutral-800 transition"
+        className="w-full px-4 py-2.5 flex items-center justify-between text-sm bg-stone-900/60 hover:bg-stone-900 transition-colors"
       >
-        <span className="text-slate-300 font-medium">
+        <span className="text-stone-300 font-medium text-xs">
           {PHASE_CONFIG[currentPhase].label}
         </span>
-        {showMobilePanel ? <ChevronDown size={18} className="text-slate-400" /> : <ChevronUp size={18} className="text-slate-400" />}
+        {showMobilePanel ? <ChevronDown size={16} className="text-stone-500" /> : <ChevronUp size={16} className="text-stone-500" />}
       </button>
 
       {/* Collapsible Content */}
       {showMobilePanel && (
-        <div className="p-3 space-y-3 max-h-[40vh] overflow-y-auto animate-fade-in">
+        <div className="p-3 space-y-3 max-h-[40vh] overflow-y-auto animate-in fade-in duration-200" style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.9) 0%, rgba(15,10,25,0.95) 100%)' }}>
           {/* Current Phase */}
-          <div>
-            <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-0.5 rounded`}>
-              <div className="bg-neutral-800 p-2.5 rounded">
-                <p className="font-semibold text-slate-100 text-xs">{PHASE_CONFIG[currentPhase].label}</p>
-                <p className="text-[11px] text-slate-300 mt-1">{PHASE_CONFIG[currentPhase].description}</p>
-              </div>
+          <div className={`bg-gradient-to-r ${PHASE_CONFIG[currentPhase].color} p-px rounded-xl shadow-md ${PHASE_CONFIG[currentPhase].glow}`}>
+            <div className="bg-stone-950 p-2.5 rounded-xl">
+              <p className="font-serif font-semibold text-stone-100 text-xs">{PHASE_CONFIG[currentPhase].label}</p>
+              <p className="text-[11px] text-stone-400 mt-1">{PHASE_CONFIG[currentPhase].description}</p>
             </div>
           </div>
 
           {/* Part Profile (if available) */}
           {session && currentPhase !== 'CLOSING' && (session.partName || session.partRole || isAnalyzingPartProfile) && (
-            <div className="bg-neutral-700/50 p-2.5 rounded-md text-xs text-slate-300">
-              <p className="font-semibold mb-1.5 flex items-center gap-2">
-                <MerkabaIcon size={14} className="text-purple-400" />
+            <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-purple-900/30 rounded-xl p-3">
+              <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <MerkabaIcon size={12} className="text-purple-400" />
                 Part Profile
                 {isAnalyzingPartProfile && (
-                  <span className="ml-auto text-[10px] text-purple-400 flex items-center gap-1">
-                    <div className="w-2.5 h-2.5 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
-                    Analyzing...
+                  <span className="ml-auto text-purple-400 flex items-center gap-1">
+                    <div className="w-2.5 h-2.5 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
                   </span>
                 )}
               </p>
-              {isAnalyzingPartProfile ? (
-                <div className="text-slate-400 text-[11px] italic">
-                  Analyzing the transcript...
-                </div>
-              ) : (
-                <>
-                  <p className="text-[11px]"><span className="font-semibold">Name:</span> <span className="text-purple-300">{session.partName || 'N/A'}</span></p>
-                  <p className="text-[11px]"><span className="font-semibold">Role:</span> {session.partRole || 'N/A'}</p>
-                  <p className="text-[11px]"><span className="font-semibold">Fears:</span> {session.partFears || 'N/A'}</p>
-                  <p className="text-[11px]"><span className="font-semibold">Intent:</span> {session.partPositiveIntent || 'N/A'}</p>
-                </>
-              )}
+              <div className="space-y-1.5">
+                {[['Name', session.partName], ['Role', session.partRole], ['Fears', session.partFears], ['Intent', session.partPositiveIntent]].map(([label, val]) => (
+                  <div key={label}>
+                    <span className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider">{label}</span>
+                    <p className="text-[11px] text-stone-300">{val || <span className="text-stone-700 italic">not yet identified</span>}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Insight Context */}
           {insightContext && (
-            <div className="bg-neutral-900/30 border border-neutral-700 rounded-md p-2.5 text-xs text-neutral-200 space-y-1.5">
-              <p className="font-bold flex items-center gap-1.5"><Lightbulb size={14} /> Context from Insight:</p>
-              <p className="text-neutral-300 text-[11px]">{insightContext.detectedPattern}</p>
-              <p className="text-[10px] text-neutral-400">From: {insightContext.mindToolType}</p>
+            <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-xl p-3 space-y-1.5">
+              <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
+                <Lightbulb size={12} className="text-purple-400" /> Insight Context
+              </p>
+              <p className="text-[11px] text-stone-300">{insightContext.detectedPattern}</p>
+              <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
             </div>
           )}
 
           {/* Phase Suggestion (if any) */}
           {phaseSuggestion && (
-            <div className="bg-purple-800 border border-purple-600 rounded-lg p-2.5">
-              <p className="text-xs text-purple-100 mb-2">Aura suggests moving to <strong>{phaseSuggestion.replace('_', ' ')}</strong></p>
+            <div className="bg-purple-900/60 border border-purple-500/30 rounded-xl p-3">
+              <p className="text-xs text-purple-200 mb-2">Aura suggests: <strong className="text-stone-100">{phaseSuggestion.replace('_', ' ')}</strong></p>
               <div className="flex gap-2">
                 <button
-                  onClick={() => {
-                    if (!phaseSuggestion) return;
-                    advanceToPhase(phaseSuggestion);
-                  }}
-                  className="flex-1 px-2.5 py-1.5 bg-purple-600 hover:bg-purple-500 rounded text-white text-xs font-semibold"
+                  onClick={() => { if (!phaseSuggestion) return; advanceToPhase(phaseSuggestion); }}
+                  className="flex-1 px-2.5 py-2 bg-purple-600 hover:bg-purple-500 rounded-xl text-white text-xs font-semibold transition-all"
                 >
                   Proceed
                 </button>
                 <button
                   onClick={() => setPhaseSuggestion(null)}
-                  className="flex-1 px-2.5 py-1.5 bg-purple-900 hover:bg-purple-800 rounded text-purple-200 text-xs"
+                  className="flex-1 px-2.5 py-2 bg-stone-800/60 hover:bg-stone-700 rounded-xl text-stone-400 text-xs transition-all"
                 >
-                  Stay Here
+                  Stay
                 </button>
               </div>
             </div>
