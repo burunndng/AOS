@@ -16,6 +16,7 @@ const CustomPracticeModal = lazy(() => import('./modals/CustomPracticeModal.tsx'
 const GuidedPracticeGenerator = lazy(() => import('./modals/GuidedPracticeGenerator.tsx'));
 const EnergyWorkGuideModal = lazy(() => import('./modals/EnergyWorkGuideModal.tsx'));
 const AuthModal = lazy(() => import('./modals/AuthModal.tsx'));
+const UpgradeModal = lazy(() => import('./shared/UpgradeModal.tsx'));
 const MigrationPrompt = lazy(() => import('./shared/MigrationPrompt.tsx'));
 const ExportDataWizard = lazy(() => import('./wizards/ExportDataWizard.tsx'));
 
@@ -205,6 +206,11 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
       {/* Auth Modal - Sign In/Register (Supabase Auth) */}
       <Suspense fallback={null}>
         <AuthModal />
+      </Suspense>
+
+      {/* Upgrade Modal - Premium subscription */}
+      <Suspense fallback={null}>
+        <UpgradeModal />
       </Suspense>
 
       {/* Migration Prompt - Data migration from localStorage to Supabase */}
