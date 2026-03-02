@@ -811,9 +811,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         )}
         {session?.transcript.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <p className={`inline-block px-2 sm:px-3 py-1 sm:py-2 rounded-lg max-w-[90%] sm:max-w-[85%] text-xs sm:text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-neutral-700 text-slate-200 rounded-bl-none'}`}>
-              {msg.text}
-            </p>
+            <div className={`inline-block px-2 sm:px-3 py-1 sm:py-2 rounded-lg max-w-[90%] sm:max-w-[85%] text-xs sm:text-sm shadow ${msg.role === 'user' ? 'bg-neutral-600 text-neutral-100 rounded-br-none' : 'bg-neutral-700 text-slate-200 rounded-bl-none'}`}>
+              {msg.role === 'bot'
+                ? msg.text.split(/\*\*(.+?)\*\*/g).map((chunk, i) =>
+                  i % 2 === 1
+                    ? <strong key={i} className="font-semibold text-slate-100">{chunk}</strong>
+                    : <span key={i}>{chunk}</span>
+                )
+                : msg.text
+              }
+            </div>
           </div>
         ))}
         {isSending && (
@@ -874,6 +881,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <div className="text-center">
           <h2 className="text-xl sm:text-3xl font-bold font-serif text-purple-300 mb-1">Internal Family Systems</h2>
           <p className="text-xs sm:text-base text-slate-400">A dialogue with your inner parts</p>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-1">~15–30 minutes &middot; best without interruption</p>
         </div>
 
         {/* What to Expect */}
@@ -921,7 +929,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           onClick={() => {
             setHasStartedSession(true);
             if (introOpeningInput.trim()) {
-              setUserInput(introOpeningInput.trim());
+              // Queue the message to send once chat mounts
+              setTimeout(() => sendText(introOpeningInput.trim()), 100);
+              setIntroOpeningInput('');
             }
           }}
           className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-purple-400 hover:from-purple-500 hover:to-purple-300 text-white font-semibold rounded-lg transition"
@@ -1095,17 +1105,17 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             </div>
           )}
           <button onClick={() => handleClose(session)} className="text-sm text-slate-400 hover:text-white transition" disabled={isSaving || isClosing}>
-            Save Draft & Exit
+            Save Draft &amp; Return Later
           </button>
           <div className="flex gap-3">
             {currentPhase === 'CLOSING' && !summaryData && (
-              <button onClick={summarizeSession} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || isClosing}>
+              <button onClick={summarizeSession} className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || isClosing}>
                 <MerkabaIcon size={16} /> Generate Summary
               </button>
             )}
             {currentPhase === 'CLOSING' && (
-              <button onClick={() => session && handleFinish()} className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData) || isClosing}>
-                <Save size={16} /> {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'FINISH'}
+              <button onClick={() => session && handleFinish()} className="bg-green-700 hover:bg-green-600 disabled:bg-neutral-700 disabled:cursor-wait text-white px-4 py-3 rounded-md font-medium flex items-center gap-2 transition touch-target" disabled={isSaving || (!summaryData) || isClosing}>
+                <Save size={16} /> {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'Complete Session'}
               </button>
             )}
           </div>
