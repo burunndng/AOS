@@ -210,3 +210,15 @@ ILP ideation AI assumes DB fields and service patterns that may not match real c
 
 ### <a id="supabase-upsert"></a>Supabase upsert requires UNIQUE constraint — 2026-03-01
 `.upsert(..., { onConflict: 'column_name' })` fails with `42P10` if column lacks UNIQUE constraint — only indexed columns won't work. Must have `ALTER TABLE ... ADD CONSTRAINT ... UNIQUE (column_name)` for conflict target. File: services/wizardSessionService.ts:37.
+
+### <a id="setstate-in-usememo"></a>setState in useMemo is an anti-pattern — 2026-03-02
+Calling `setError()` inside `useMemo(() => { setError(...) })` breaks React's memoization contract and causes stale closure bugs. Solution: Extract pure validation logic into `getValidationError()` callback returning error/null, use memo only for boolean check, sync display with useEffect. File: RelationalBlueprintWizard.tsx:367-426.
+
+### <a id="isolated-textarea-sync"></a>IsolatedTextarea must sync value prop changes — 2026-03-02
+`useState(value)` only initializes on first render. If parent updates value prop, textarea shows stale data. Fix: Add `useEffect(() => setLocal(value), [value])` to sync. File: RelationalBlueprintWizard.tsx:191-197.
+
+### <a id="textarea-batching"></a>Textarea batching pattern — onBlur over onChange — 2026-03-02
+Direct `onChange` on textareas calling `saveDraft()` causes 3-5x more re-renders per keystroke. Better pattern: local state + `onBlur` callback to commit changes. Applies to RelationshipCard inputs and CAST screen textareas. File: RelationalBlueprintWizard.tsx:233-330 (RelationshipCard), 691-723 (CAST screen using IsolatedTextarea).
+
+### <a id="validation-separation"></a>Separate validation logic from state management — 2026-03-02
+Don't mix validation checks with error setState. Pattern: (1) `getValidationError(): string | null` — pure function returning error message or null, (2) `canAdvance useMemo` — boolean check if no error, (3) `useEffect` — sync display. Prevents undefined crashes and makes validation testable. File: RelationalBlueprintWizard.tsx.
