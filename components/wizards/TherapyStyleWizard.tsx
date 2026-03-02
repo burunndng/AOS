@@ -578,7 +578,7 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
           answers,
           scoringResult.topRecommendations,
           scoringResult.flags,
-          import.meta.env.VITE_OPENROUTER_API_KEY || ''
+          ''
         );
       } catch (e) {
         console.error('Narrative generation failed:', e);

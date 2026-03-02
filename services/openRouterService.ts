@@ -11,7 +11,11 @@ export const QWEN_FAST_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
 // Default DeepSeek model (kept for backward compatibility)
 export const DEEPSEEK_MODEL = 'deepseek/deepseek-v3.2-exp';
 
-const PROXY_URL = '/api/openrouter-proxy';
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const OPENROUTER_HEADERS = () => ({
+  'Content-Type': 'application/json',
+  'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+});
 
 export interface OpenRouterMessage {
   role: 'system' | 'user' | 'assistant';
@@ -48,11 +52,9 @@ async function callQwenFallback(
   temperature: number = 0.7
 ): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
+    const response = await fetch(OPENROUTER_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: OPENROUTER_HEADERS(),
       body: JSON.stringify({
         model: QWEN_FAST_MODEL,
         messages,
@@ -118,11 +120,9 @@ export async function generateOpenRouterResponse(
           console.log('[OpenRouter] Using streaming mode');
           console.log('[OpenRouter] Creating stream...');
 
-          const response = await fetch(PROXY_URL, {
+          const response = await fetch(OPENROUTER_URL, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
+            headers: OPENROUTER_HEADERS(),
             body: JSON.stringify({
               model: primaryModel,
               messages,
@@ -183,11 +183,9 @@ export async function generateOpenRouterResponse(
           console.log('[OpenRouter] Using non-streaming mode');
           console.log('[OpenRouter] Making proxy call...');
 
-          const response = await fetch(PROXY_URL, {
+          const response = await fetch(OPENROUTER_URL, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
+            headers: OPENROUTER_HEADERS(),
             body: JSON.stringify({
               model: primaryModel,
               messages,
