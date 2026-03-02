@@ -104,7 +104,7 @@ Output ONLY valid JSON matching this structure:
     setIsLoading(true);
     setError(null);
     try {
-      const result = await callGrokThenAIJson('RelationalFieldMapper', buildPrompt(), relationalFieldSchema);
+      const result = await callGrokThenAIJson('RelationalFieldMapper', buildPrompt(), undefined, relationalFieldSchema);
       setSession(s => ({
         ...s,
         analysis: result,
@@ -154,7 +154,7 @@ Output ONLY valid JSON matching this structure:
   return (
     <WizardFrame
       title="Relational Field Mapper"
-      steps={STEPS}
+      totalSteps={STEPS.length}
       currentStep={session.currentStep}
       onClose={onClose}
       onNext={() => {
