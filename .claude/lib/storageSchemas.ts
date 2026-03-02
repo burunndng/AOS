@@ -320,7 +320,7 @@ export const PsychedelicJourneySessionSchema = z.object({
   environment: z.string(),
   companions: z.enum(['alone', 'sitter', 'guide', 'group', 'therapist', 'other']),
   companionDetails: z.string().optional(),
-  safetyChecklist: z.record(z.boolean()),
+  safetyChecklist: z.record(z.string(), z.boolean()),
   rawIntention: z.string(),
   refinedIntention: z.string().optional(),
   useRefinedIntention: z.boolean().optional(),
@@ -651,7 +651,7 @@ export const PracticeDesignerSessionSchema = z.object({
   customizedPlan: PracticeDesignSchema.optional(),
   // Step 3: Commitment
   commitmentNotes: z.string(),
-  practicesToggled: z.record(z.boolean()),
+  practicesToggled: z.record(z.string(), z.boolean()),
   // Step 4: Completion
   insight: IntegratedInsightSchema.optional(),
   linkedInsightId: z.string().optional(),

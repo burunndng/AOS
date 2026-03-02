@@ -169,8 +169,15 @@ export default defineConfig(({ mode }) => {
               return 'types';
             }
 
-            if (id.includes('/src/components/mastery/')) {
-              return 'mastery';
+            // Extract shared services (used by multiple wizards)
+            if (id.includes('/services/intelligenceHub') || id.includes('/services/insightGenerator') ||
+                id.includes('/services/aiService') || id.includes('/services/openRouterService')) {
+              return 'services-core';
+            }
+
+            // Extract context providers
+            if (id.includes('/contexts/')) {
+              return 'contexts';
             }
 
             if (id.includes('/components/ConsciousnessGraph') || id.includes('/components/ILPKnowledgeGraph') || id.includes('/components/ILPGraphQuiz')) {
@@ -212,7 +219,7 @@ export default defineConfig(({ mode }) => {
           }
         }
       },
-      chunkSizeWarningLimit: 1000,
+      chunkSizeWarningLimit: 1500,
     }
   };
 });

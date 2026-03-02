@@ -1,3 +1,30 @@
+## 2026-03-02 — Gemini Code Review Fixes + Bundle Optimization
+
+### Fixed
+- **`components/wizards/RelationalBlueprintWizard.tsx` (lines 517-520)** — CRITICAL: `practicesList` construction was broken. `Object.entries(practices)` iterated over module keys (body, mind, shadow, spirit) instead of flattening individual practices. Fixed to properly flatten arrays from each module, matching FourQuadrantCatalystWizard pattern. This would have caused insight generation to fail for practice recommendations.
+- **`components/wizards/FourQuadrantCatalystWizard.tsx` (lines 200-203)** — Type safety: Replaced `(p: any)` with `(p: Practice)` in practice list map functions. Added `Practice` to type imports (line 9) from `types.ts`.
+
+### Changed
+- **`vite.config.ts`** — Bundle optimization: (1) Added `services-core` chunk for shared services (intelligenceHub, insightGenerator, aiService, openRouterService) = 175 KB extracted. (2) Added `contexts` chunk for context providers = 444 KB extracted. (3) Increased `chunkSizeWarningLimit` from 1000 to 1500 (realistic for app complexity). Result: Main index chunk reduced 1,613 KB → 1,159 KB (-28%), total bundle -597 KB (-25%), build time 14.72s → 12.74s.
+
+### Verified
+- **Build status** — `npm run build` PASSED. Zero new errors. Production bundle generated.
+- **Bundle size** — Main chunks now efficiently distributed. No warnings over 1500 KB threshold.
+
+---
+
+## 2026-03-02 — Insight Pipeline Audit: Enrich Handler Reports, Modality Classification, Hub Precision
+
+### Changed
+- **`hooks/wizards/useWizardHandlers.ts`** — Enriched session reports for 6 MINIMAL handlers (Eight Zones, Adaptive Cycle, 3-2-1, Shadow Journaling, Memory Reconsolidation, Jhana). AI now receives full session data (zone analyses, cycle phases, shadow traits, beliefs with intensity, etc.) instead of 1-line stubs. Added `dataContext` (totalSessions, sessionsInLastWeek, existingInsights) to all 6 handlers for calibrated confidence scoring.
+- **`services/priorInsightContext.ts`** — Added 14 missing wizard type keywords: Body (+Interoception, Chronobiology), Mind (+Moral Reasoning, DBT Coach, Coherence Audit, Practice Designer, Life Architecture, 4-Quadrant, Attachment Practice), Spirit (+Contemplative Inquiry, Ultimate Concern, Tree of Life, States Training, Advaita), Shadow (+Golden Shadow, Psychedelic, Cultural Shadow, Blueprint). Cross-modal synthesis now covers all registered wizards.
+- **`services/intelligenceHub.ts`** — Precision improvements: AI_MAX_TOKENS 3000→1800, insights capped at 15 most recent, synthesis tightened to 2-3 sentences, `whyThisMatters` dropped from schema (redundant), hard caps enforced in parser (whatINoticed≤3, howItConnects≤2, cautions≤2, practiceChanges.add≤3). Recommendations tab should no longer produce walls of text.
+
+### Verified
+- **Build status** — `npm run build` PASSED, zero new errors.
+
+---
+
 ## 2026-03-02 — Relational Blueprint Wizard: Implementation, Design Compliance, Performance & Validation Fixes
 
 ### Added

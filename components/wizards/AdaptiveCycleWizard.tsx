@@ -47,6 +47,7 @@ export default function AdaptiveCycleWizard({
   );
   const [cycleMap, setCycleMap] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const updateDraftData = (updates: any) => {
     updateDraft({
@@ -73,9 +74,11 @@ export default function AdaptiveCycleWizard({
             skipSelfAssessment ? undefined : userHint
           );
           setCycleMap(landscape);
+          setError(null);
           setStep('LANDSCAPE');
-        } catch (error) {
-          console.error('Error generating landscape:', error);
+        } catch (err) {
+          console.error('Error generating landscape:', err);
+          setError('Failed to generate landscape analysis. Please try again.');
         } finally {
           setIsLoading(false);
         }
@@ -160,11 +163,10 @@ export default function AdaptiveCycleWizard({
                       setSystemToAnalyze(uc.example);
                       updateDraftData({ systemToAnalyze: uc.example });
                     }}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      systemToAnalyze.includes(uc.example)
+                    className={`p-3 rounded-xl border text-left transition-all ${systemToAnalyze.includes(uc.example)
                         ? 'border-emerald-500 bg-emerald-900/20'
                         : 'border-neutral-700 bg-neutral-800 hover:border-neutral-600'
-                    }`}
+                      }`}
                   >
                     <div className="text-xl mb-1">{uc.icon}</div>
                     <p className="text-sm font-bold text-slate-100">{uc.label}</p>
@@ -376,6 +378,7 @@ export default function AdaptiveCycleWizard({
       onBack={handleBack}
       onNext={handleNext}
       accentColor="emerald"
+      errorMessage={error}
       children={renderContent()}
     />
   );

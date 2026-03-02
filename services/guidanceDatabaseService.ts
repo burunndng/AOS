@@ -66,11 +66,12 @@ export const guidanceDatabaseService = {
     const raw = (data as any);
     const guidance = raw.guidance as IntelligentGuidance;
     // Coerce date strings to Date objects if needed
-    if (guidance && typeof guidance.analysisDate === 'string') {
-      (guidance as any).analysisDate = new Date(guidance.analysisDate);
+    const guidanceAny = guidance as any;
+    if (guidanceAny && typeof guidanceAny.analysisDate === 'string') {
+      guidanceAny.analysisDate = new Date(guidanceAny.analysisDate);
     }
-    if (guidance && typeof guidance.expiresAt === 'string') {
-      (guidance as any).expiresAt = new Date(guidance.expiresAt);
+    if (guidanceAny && typeof guidanceAny.expiresAt === 'string') {
+      guidanceAny.expiresAt = new Date(guidanceAny.expiresAt);
     }
     return {
       guidance,
