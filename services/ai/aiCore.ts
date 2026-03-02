@@ -8,10 +8,10 @@ import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
 import { PRIMARY_MODELS, FALLBACK_MODELS } from '../../config/modelConfig';
 
-const PROXY_URL = '/api/openrouter-proxy';
-const AI_TIMEOUT_MS = 15_000;
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const AI_TIMEOUT_MS = 30_000;
 
-/** fetch with 15s timeout — prevents hung AI requests */
+/** fetch with 30s timeout — prevents hung AI requests */
 async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
@@ -32,10 +32,11 @@ async function fetchWithTimeout(url: string, options: RequestInit): Promise<Resp
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(PROXY_URL, {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
@@ -67,10 +68,11 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
  */
 export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(PROXY_URL, {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GPT_OSS_120B_NITRO,
@@ -143,10 +145,11 @@ export async function callGPTOssNitroJson<T>(
  */
 export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(PROXY_URL, {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GROK_4_1_FAST,
@@ -178,10 +181,11 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
  */
 export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(PROXY_URL, {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: FALLBACK_MODELS.QWEN_3_30B,
@@ -213,10 +217,11 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
  */
 export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(PROXY_URL, {
+    const response = await fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         model: 'deepseek/deepseek-v3.2',
