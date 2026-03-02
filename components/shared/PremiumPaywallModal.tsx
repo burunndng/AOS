@@ -11,6 +11,9 @@ interface PremiumPaywallModalProps {
 
 export default function PremiumPaywallModal({ isOpen, onClose, featureName = 'This feature' }: PremiumPaywallModalProps) {
     const { tier, isProOrAbove: isPremiumActive } = useSubscription();
+    // TODO Phase 4: Once Stripe checkout is implemented, update this to use actual loading state
+    // from useSubscription or from a Stripe session state hook. For now, hardcoded to false
+    // since no async operation is being performed (upgrade button shows alert only).
     const isLoading = false;
 
     if (!isOpen) return null;
