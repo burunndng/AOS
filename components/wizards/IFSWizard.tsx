@@ -6,7 +6,6 @@ import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../se
 import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
-import { generateInsightFromSession } from '../../services/insightGenerator';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
@@ -216,32 +215,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         createdAt: new Date().toISOString(),
       });
 
-      // Task 3: Intelligence Hub integration
-      try {
-        const transcriptSummary = finalSession.transcript
-          .slice(-10) // last 10 messages
-          .map(e => `${e.role}: ${e.text}`)
-          .join('\n');
-
-        const practicesList = Object.entries(practices).map(([id, practice]) => ({
-          id,
-          name: typeof practice === 'object' && practice !== null && 'name' in practice ? String((practice as any).name) : id,
-          category: typeof practice === 'object' && practice !== null && 'category' in practice ? String((practice as any).category) : undefined,
-        })).slice(0, 20);
-
-        await generateInsightFromSession({
-          wizardType: 'IFS Session',
-          sessionId: finalSession.id,
-          sessionName: `IFS: ${finalSession.partName || 'Session'}`,
-          sessionReport: `Part: ${finalSession.partName || 'unnamed'}\nRole: ${finalSession.partRole || 'unknown'}\nFears: ${finalSession.partFears || 'unknown'}\nPositive intent: ${finalSession.partPositiveIntent || 'unknown'}\n\nTranscript excerpt:\n${transcriptSummary}`,
-          sessionSummary: summaryData?.summary || transcriptSummary,
-          userId: userId,
-          availablePractices: practicesList,
-        });
-        console.log('[IFSWizard] Intelligence Hub insight generated');
-      } catch (insightErr) {
-        console.warn('[IFSWizard] Insight generation failed (non-blocking):', insightErr);
-      }
+      // Note: Insight generation handled by useWizardHandlers.handleSaveIFSSession
+      // which produces a richer report with part profile, summary, and indications.
 
       console.log('[IFSWizard] Session synced and indexed');
     } catch (err) {
@@ -441,7 +416,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       const botResponse = await getCoachResponse(
         systemInstruction,
         conversationHistory,
-        session?.currentPhase || 'CONNECT'
+        session?.currentPhase || 'IDENTIFY'
       );
 
       // Parse phase suggestion
@@ -853,7 +828,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               }
             }}
             placeholder="Type..."
-            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-base resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            className="flex-1 bg-neutral-700 text-slate-100 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-base resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/50"
             rows={2}
             disabled={isSending || isSaving || isClosing}
           />
@@ -876,7 +851,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       <div className="max-w-xl w-full space-y-4 sm:space-y-6">
         {/* Title */}
         <div className="text-center">
-          <h2 className="text-xl sm:text-3xl font-bold text-purple-300 mb-1">Internal Family Systems</h2>
+          <h2 className="text-xl sm:text-3xl font-bold font-serif text-purple-300 mb-1">Internal Family Systems</h2>
           <p className="text-xs sm:text-base text-slate-400">A dialogue with your inner parts</p>
         </div>
 
@@ -903,6 +878,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
         </div>
 
+        {/* Safety disclaimer */}
+        <DisclaimerBanner />
+
         {/* Opening question — seeds first message, making intro interactive */}
         <div>
           <label className="block text-sm font-semibold text-slate-300 mb-2">
@@ -925,7 +903,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               setUserInput(introOpeningInput.trim());
             }
           }}
-          className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold rounded-lg transition"
+          className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-purple-400 hover:from-purple-500 hover:to-purple-300 text-white font-semibold rounded-lg transition"
         >
           Begin Session
         </button>
@@ -962,7 +940,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       <div className="bg-neutral-800 border-x border-neutral-700 sm:border rounded-none sm:rounded-lg shadow-2xl w-full sm:max-w-2xl lg:max-w-4xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]">
         <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800/90 backdrop-blur-md">
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg sm:text-2xl font-bold font-mono tracking-tight text-purple-300 flex items-center gap-2">
+            <h2 className="text-lg sm:text-2xl font-bold font-serif text-purple-300 flex items-center gap-2">
               <MerkabaIcon size={24} className="text-purple-400 shrink-0" /> <span className="truncate">IFS</span>
             </h2>
             <p className="text-[11px] sm:text-sm text-slate-400 mt-0.5 truncate">{PHASE_CONFIG[currentPhase].label}</p>
