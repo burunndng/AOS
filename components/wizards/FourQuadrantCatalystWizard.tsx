@@ -6,7 +6,7 @@ import { generateInsightFromSession } from '../../services/insightGenerator';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import SafetyBanner from '../shared/SafetyBanner';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
-import { FourQuadrantCatalystDraft, FourQuadrantCatalystSession, StructuralEdit, IntegratedInsight } from '../../types';
+import { FourQuadrantCatalystDraft, FourQuadrantCatalystSession, StructuralEdit, IntegratedInsight, Practice } from '../../types';
 import {
   TransformativeArcIcon,
   FocusApertureIcon,
@@ -197,10 +197,10 @@ Reflection: ${draft.finalReflection}
 
       // Build practices list so the AI can generate real recommendations
       const availablePractices = [
-        ...(Array.isArray(practices.body) ? practices.body.map((p: any) => ({ id: p.id, name: p.name })) : []),
-        ...(Array.isArray(practices.mind) ? practices.mind.map((p: any) => ({ id: p.id, name: p.name })) : []),
-        ...(Array.isArray(practices.shadow) ? practices.shadow.map((p: any) => ({ id: p.id, name: p.name })) : []),
-        ...(Array.isArray(practices.spirit) ? practices.spirit.map((p: any) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.body) ? practices.body.map((p: Practice) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.mind) ? practices.mind.map((p: Practice) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.shadow) ? practices.shadow.map((p: Practice) => ({ id: p.id, name: p.name })) : []),
+        ...(Array.isArray(practices.spirit) ? practices.spirit.map((p: Practice) => ({ id: p.id, name: p.name })) : []),
       ].slice(0, 30);
 
       const insight = await generateInsightFromSession({

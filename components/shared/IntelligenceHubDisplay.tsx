@@ -117,6 +117,7 @@ export function IntelligenceHubDisplay({
           mind: sessions.filter((s) => 'bias' in s || 'implicitBeliefs' in s).map((s) => (s as any).notes || '').join(' '),
           spirit: sessions.filter((s) => 'jhanaLevel' in s || 'factors' in s).map((s) => (s as any).notes || '').join(' '),
           shadow: sessions.filter((s) => 'trigger' in s || 'partName' in s).map((s) => (s as any).notes || '').join(' '),
+          crossModalPatterns: '',
         });
 
         // Use AI result if available, otherwise fall back to keyword-based detection

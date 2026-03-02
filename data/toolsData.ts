@@ -80,6 +80,24 @@ export type IconName =
   // AETHON Icons (Gateway, Bloom)
   | 'AethonGateway'
   | 'AethonBloom'
+  // Values & Coherence Icons (Set 17)
+  | 'CelticContinuum'
+  | 'DharmaLotus'
+  // Spirit Module Additions
+  | 'Abrahadabra'
+  | 'ApophaticFrame'
+  | 'CelestialRose'
+  | 'HermeticVessel'
+  | 'PsychopompLantern'
+  | 'Tesseract'
+  | 'ThirdEye'
+  | 'Sushumna'
+  | 'Nigredo'
+  | 'Resonator'
+  // Additional Sacred Icons
+  | 'CircadianWave'
+  | 'FlowerOfLife'
+  | 'TriangleInversion'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'

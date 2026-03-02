@@ -337,11 +337,11 @@ export const updateProfile = async (
     const userId = userData.user.id;
 
     // Update auth.users metadata (for display_name, avatar_url)
-    if (updates.displayName || updates.avatarUrl) {
+    if (updates.display_name || updates.avatar_url) {
       const { error: metadataError } = await supabase.auth.updateUser({
         data: {
-          display_name: updates.displayName,
-          avatar_url: updates.avatarUrl,
+          display_name: updates.display_name,
+          avatar_url: updates.avatar_url,
         },
       });
 
@@ -356,9 +356,9 @@ export const updateProfile = async (
 
     // Update user_profiles table
     const profileUpdates: any = {};
-    if (updates.displayName !== undefined) profileUpdates.display_name = updates.displayName;
-    if (updates.avatarUrl !== undefined) profileUpdates.avatar_url = updates.avatarUrl;
-    if (updates.bio !== undefined) profileUpdates.bio = updates.bio;
+    if (updates.display_name !== undefined) profileUpdates.display_name = updates.display_name;
+    if (updates.avatar_url !== undefined) profileUpdates.avatar_url = updates.avatar_url;
+    if ((updates as any).bio !== undefined) profileUpdates.bio = (updates as any).bio;
 
     if (Object.keys(profileUpdates).length > 0) {
       const { error: profileError } = await (supabase as any)
