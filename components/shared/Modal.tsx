@@ -167,7 +167,7 @@ export default function Modal({
             <div className="flex items-start justify-between p-4 sm:p-6 border-b border-slate-700/50">
               <h2
                 id="modal-title"
-                className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-slate-50 flex-1 min-w-0 break-words"
+                className="text-xl sm:text-2xl font-bold font-serif tracking-tight text-slate-50 flex-1 min-w-0 break-words"
               >
                 {title}
               </h2>

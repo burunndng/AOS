@@ -1,7 +1,8 @@
-import React, { ReactNode, useState } from 'react';
-import { X, ArrowLeft, ArrowRight, Loader } from 'lucide-react';
+import React, { ReactNode, useState, useEffect } from 'react';
+import { X, ArrowLeft, ArrowRight, Loader, AlertCircle } from 'lucide-react';
 import { SacredLockIcon } from './SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from './ToastContext';
 
 interface WizardFrameProps {
   title: string;
@@ -23,6 +24,8 @@ interface WizardFrameProps {
   premiumGated?: boolean;
   /** When true, disables the Next button (in addition to isLoading) */
   nextButtonDisabled?: boolean;
+  /** Optional error message to display as an inline banner AND a toast notification */
+  errorMessage?: string | null;
 }
 
 const colorMap = {
@@ -67,11 +70,24 @@ export function WizardFrame({
   leftFooterSlot,
   premiumGated = false,
   nextButtonDisabled = false,
+  errorMessage,
 }: WizardFrameProps) {
   const { user } = useAuth();
+  const { addToast } = useToast();
   const [upgrading, setUpgrading] = useState(false);
   const [gateDismissed, setGateDismissed] = useState(false);
+  const [lastToastedError, setLastToastedError] = useState<string | null>(null);
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
+
+  // Fire a toast when errorMessage changes (deduplicated)
+  useEffect(() => {
+    if (errorMessage && errorMessage !== lastToastedError) {
+      addToast(errorMessage, 'error', 5000);
+      setLastToastedError(errorMessage);
+    } else if (!errorMessage) {
+      setLastToastedError(null);
+    }
+  }, [errorMessage, lastToastedError, addToast]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
@@ -109,6 +125,14 @@ export function WizardFrame({
           </div>
         )}
 
+
+        {/* Inline error banner */}
+        {errorMessage && (
+          <div className="mx-3 sm:mx-6 mt-3 flex items-start gap-2 p-3 rounded-lg bg-red-900/30 border border-red-700/50 text-red-200 text-sm">
+            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-400" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
 
         {/* Main Content - Improved scrolling for iOS */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative" style={{ WebkitOverflowScrolling: 'touch' }}>

@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { Activity } from 'lucide-react';
 import { PolarityMap, PolarityMapperStep, PolarityMapDraft, IntegratedInsight, PolaritySynthesis } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, GitCompareArrows, Check, Sparkles, Loader, AlertTriangle } from 'lucide-react';
 import * as ragService from '../../services/ragService.ts';

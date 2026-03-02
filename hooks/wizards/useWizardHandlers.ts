@@ -25,7 +25,15 @@ export function useWizardHandlers(
    *
    * This prevents unnecessary handler recreation on parent re-renders.
    */
-  const { psychedelicJourneyHistory = [] } = history;
+  const {
+    psychedelicJourneyHistory = [],
+    historyJhana = [],
+    history321 = [],
+    eightZonesHistory = [],
+    adaptiveCycleHistory = [],
+    memoryReconHistory = [],
+    shadowSessionHistory = [],
+  } = history;
 
   const {
     setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -777,10 +785,10 @@ ${session.synthesisReport || ''}`.trim();
     navigateBack();
     const report = session.fullReport ||
       `# Adaptive Cycle Map: ${session.systemToAnalyze}
-- Conservation (K): ${session.cycleMap?.K?.currentState || ''}
-- Release (Ω): ${session.cycleMap?.Ω?.currentState || ''}
-- Reorganization (α): ${session.cycleMap?.α?.currentState || ''}
-- Growth (r): ${session.cycleMap?.r?.currentState || ''}`.trim();
+- Conservation (K): ${session.cycleMap?.K?.points?.[0] || ''}
+- Release (Ω): ${session.cycleMap?.Ω?.points?.[0] || ''}
+- Reorganization (α): ${session.cycleMap?.α?.points?.[0] || ''}
+- Growth (r): ${session.cycleMap?.r?.points?.[0] || ''}`.trim();
     const summary = `Mapped adaptive cycle for: ${session.systemToAnalyze}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
@@ -833,11 +841,11 @@ ${session.synthesisReport || ''}`.trim();
     setMemoryReconHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftMemoryRecon(null);
     navigateBack();
-    const beliefs = session.implicitBeliefs?.map(b => `- "${b.belief}" (intensity: ${b.intensity})`).join('\n') || '';
+    const beliefs = session.implicitBeliefs?.map(b => `- "${b.belief}" (intensity: ${b.emotionalCharge})`).join('\n') || '';
     const report = `# Memory Reconsolidation Session
 Implicit beliefs worked on:
 ${beliefs}
-${session.contradictionInsights?.length ? `Contradictions discovered: ${session.contradictionInsights.map((c: { insight: string }) => c.insight).join('; ')}` : ''}
+${session.contradictionInsights?.length ? `Contradictions discovered: ${session.contradictionInsights.map(c => c.anchors.join(', ')).join('; ')}` : ''}
 ${session.completionSummary ? `Summary: ${JSON.stringify(session.completionSummary)}` : ''}
 ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
     const summary = `Memory reconsolidation: ${session.implicitBeliefs?.[0]?.belief || 'core belief'}`;
