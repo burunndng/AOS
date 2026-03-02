@@ -1,3 +1,60 @@
+## 2026-03-02 — Stripe Freemium Billing Integration (Complete)
+
+### Added
+- **`components/shared/PricingCard.tsx`** — Reusable pricing tier display component. Shows tier name, price, feature list, CTA button. Highlights current tier with amber accent. Used in UpgradeModal.
+- **`components/shared/UpgradeModal.tsx`** — Modal showing Free vs Premium pricing side-by-side. Integrates with SubscriptionContext state (isUpgradeModalOpen, hideUpgradeModal). Handles checkout initiation with loading states + error handling. No props needed — reads all state from context.
+- **`components/CheckoutReturn.tsx`** — Post-checkout status page. Handles success/cancelled/error states. Waits 2s for subscription data sync before showing status. Graceful redirect flow.
+- **`hooks/useUpgradeFlow.ts`** — Premium feature protection hook. `requirePremium(featureName)` blocks free users, shows appropriate modal/toast. Returns `{ requirePremium, isPremium, isAuthenticated }`.
+- **`api/stripe-portal.ts`** — Vercel Function. Creates Stripe customer portal session. Requires `userId`, looks up `stripe_customer_id` from Supabase, returns portal URL.
+- **`api/stripe-cancel.ts`** — Vercel Function. Cancels subscription at period end. Requires `userId`, looks up `stripe_subscription_id`, calls Stripe SDK, updates Supabase status.
+- **`STRIPE_SETUP.md`** — Complete 20-section setup guide. Covers Stripe dashboard configuration, environment variables, Supabase schema (SQL provided), webhook setup, testing with test cards, troubleshooting.
+- **`STRIPE_IMPLEMENTATION_SUMMARY.md`** — Architecture overview, detailed checklist, feature protection example, next steps (trials, invoices, dunning).
+- **`STRIPE_QUICK_START.md`** — 30-minute fast-track guide. 6 steps: get keys → create product → setup webhook → create table → add env vars → test.
+
+### Changed
+- **`.env.example`** — Added Stripe section with documentation: `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`. Notes on test vs. live keys.
+- **`services/stripeService.ts`** — Completed Phase 1 implementation. (1) `getSubscriptionStatus()` now reads from Supabase with graceful degradation on table-not-exist. (2) `createCheckoutSession()` POSTs to `/api/stripe-checkout`, returns URL. (3) `createPortalSession()` POSTs to `/api/stripe-portal`, returns portal URL. (4) `cancelSubscription()` POSTs to `/api/stripe-cancel`. All wrapped in try-catch with console logging.
+- **`contexts/SubscriptionContext.tsx`** — Wired to real subscription data. (1) Added `useEffect` that loads subscription on user change. (2) Calls `getSubscriptionStatus(user.id)` from stripeService. (3) Sets `tier`, `isPremium`, `currentPeriodEnd` from response. (4) Added `isLoading` state. (5) Graceful error handling falls back to free tier. (6) Dynamic remaining sessions: `isPremium ? Infinity : 10`.
+- **`components/ModalRoutes.tsx`** — Added UpgradeModal lazy import and rendering. Placed after AuthModal, before MigrationPrompt.
+
+### Verified
+- All new components follow AOS design patterns (dark theme, amber/module accents, serif headings, Lucide icons)
+- Stripe API version pinned consistently (`'2026-01-28.clover'`) across all endpoints
+- Services gracefully handle missing `user_subscriptions` table (Phase 2 setup)
+- UpgradeModal uses SubscriptionContext state, not props (matches App.tsx pattern)
+- Documentation covers test mode (pk_test_, sk_test_) and production (pk_live_, sk_live_)
+
+### Next Session (Phase 2)
+1. Create `user_subscriptions` table in Supabase (SQL in STRIPE_SETUP.md)
+2. Update Vercel environment variables with real Stripe keys
+3. Test checkout flow with test card `4242 4242 4242 4242`
+4. Verify webhook updates Supabase on checkout.session.completed
+5. Implement trial period + usage limits per wizard
+
+---
+
+## 2026-03-02 — Wizard Insight Pipeline Audit: P0 Fixes + Language Lab/AI Improvements
+
+### Fixed (P0 Issues)
+- **`components/wizards/ShadowJournalingWizard.tsx`** — CRITICAL: Wizard completed but never called `generateInsightFromSession`. Shadow journaling sessions were unreachable by Intelligence Hub synthesis. Fixed: Added import + async insight generation with graceful degradation on failure.
+- **`components/wizards/ContextAIRootCauseWizard.tsx`** — CRITICAL: `callGrokThenAIJson` called WITHOUT Zod schema (zero runtime validation, AI response shape unvalidated). Also missing insight generation despite being in `WIZARD_INSIGHT_POLICY.interactive`. Fixed: (1) Added `contextAIRootCauseSchema` validation, (2) passed schema as 4th arg, (3) added async insight generation, (4) updated `saveSession` to non-blocking try-catch pattern.
+
+### Added
+- **`services/ai/wizardSchemas.ts`** — New `contextAIRootCauseSchema` Zod schema for validating root cause AI responses (8-12 causes with individual-internal/external, collective-internal/external quadrants).
+- **`services/ai/aiCore.ts`** — New AI fallbacks: `callOpenRouterMimoFallback()` (MiMo V2 Flash Nitro), `callGPTOssExactoThenMimoJson()` (GPT OSS Exacto primary + MiMo fallback). Enables Relational Blueprint AI improvements.
+- **`types.ts`** — Language Lab feature types: `LanguageKey`, `LanguageLabResult` (romanization, native script, grammatical notes, example sentences, revival philosophy).
+
+### Changed (Defensive Improvements)
+- **`services/priorInsightContext.ts`** — All 4 modality detection functions now accept `(string | undefined | null)` instead of just `string`. Added null-checks to prevent crashes when `mindToolType` is undefined. Impacts: `isBodyModality()`, `isMindModality()`, `isSpiritModality()`, `isShadowModality()`.
+- **`config/modelConfig.ts`** — Added new model fallback configurations for MiMo V2 and GPT OSS Exacto.
+- **Multiple wizard components** — Minor updates to 13 wizard files for Language Lab integration + type imports (ActiveTab).
+
+### Verified
+- **Build status** — `npm run build` PASSED. Zero new errors in modified files. Production bundle validated.
+- **Commits pushed** — (1) `ad1b4a88` wizard audit P0 fixes, (2) `157f5369` language lab + AI fallbacks + defensive improvements.
+
+---
+
 ## 2026-03-02 — Gemini Code Review Fixes + Bundle Optimization
 
 ### Fixed

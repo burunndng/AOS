@@ -3199,6 +3199,7 @@ export interface UserProfile {
   email: string;
   display_name: string | null;
   avatar_url: string | null;
+  bio: string | null;
   preferences: UserPreferences;
   created_at: string;
   updated_at: string;
@@ -3793,6 +3794,15 @@ export interface MismatchFinding {
   status: 'aligned' | 'mismatched' | 'unscheduled';
   explanation: string;
   suggestedWindow?: string;
+}
+
+export interface ShadowJournalingDraft {
+  phase: 'welcome' | 'choose-exercise' | 'exercise-form' | 'reflection' | 'closing';
+  selectedExerciseId: string | null;
+  userEntry: Record<string, string | number>;
+  reflection: string;
+  wordToCarry: string;
+  selfCompassionStatement: string;
 }
 
 export interface ChronobiologyDraft {
