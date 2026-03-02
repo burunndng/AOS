@@ -20,6 +20,8 @@ import { useInsightsContext } from '../../contexts/InsightsContext';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import type { IntegratedInsight, CrisisLevel } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -145,7 +147,9 @@ Return JSON:
   "activationCues": ["3-4 specific triggers that activate this style"],
   "healingEdge": "what growth looks like for this person (1-2 sentences)",
   "microPractice": "one concrete 60-second somatic practice for right now"
-}`;
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callGrokThenAIJson<AttachmentPsychoeducation>(
     'AttachmentPsychoeducation',
@@ -172,7 +176,9 @@ Analyse this moment through an attachment lens and return JSON:
   "internalNarrative": "the internal story or belief that arose (one sentence)",
   "attachmentBid": "what the person was really seeking from the other (one sentence)",
   "protectiveStrategy": "the defensive behaviour used to manage the threat (one sentence)"
-}`;
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callGrokThenAIJson<RelationalMomentAnalysis>(
     'AttachmentRelationalMoment',
@@ -205,7 +211,9 @@ Design a small behavioural experiment for the coming week:
   "safetyBehaviourToSuspend": "one protective strategy to deliberately pause during the experiment",
   "reflection": "a reflection question to journal about after the experiment",
   "anchorPhrase": "a short self-compassionate phrase to use when activated (max 10 words)"
-}`;
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callGrokThenAIJson<BehavioralExperiment>(
     'AttachmentExperiment',
@@ -213,46 +221,6 @@ Design a small behavioural experiment for the coming week:
     'qwen-fallback-default',
     BehavioralExperimentSchema
   );
-}
-
-async function generateInsightFromSession(context: {
-  profile: AttachmentProfile;
-  moment: string;
-  analysis: RelationalMomentAnalysis;
-  experiment: BehavioralExperiment;
-  sessionId: string;
-}): Promise<IntegratedInsight> {
-  const detectedPattern = `${context.profile.primaryStyle} attachment: ${context.analysis.trigger}`;
-  const now = new Date().toISOString();
-
-  return {
-    id: context.sessionId,
-    mindToolType: 'Attachment Practice',
-    mindToolSessionId: context.sessionId,
-    mindToolName: 'Attachment Practice Wizard',
-    mindToolReport: `Moment: ${context.moment}\n\nTrigger: ${context.analysis.trigger}\nNarrative: ${context.analysis.internalNarrative}\nBid: ${context.analysis.attachmentBid}\nStrategy: ${context.analysis.protectiveStrategy}\n\nExperiment: ${context.experiment.experiment}`,
-    mindToolShortSummary: `${context.profile.primaryStyle} attachment pattern explored. Experiment: ${context.experiment.experiment.slice(0, 80)}...`,
-    detectedPattern,
-    suggestedShadowWork: [
-      {
-        practiceId: 'attachment-somatic-anchor',
-        practiceName: 'Somatic Anchor Practice',
-        rationale: 'Ground the nervous system during attachment activation.',
-        microHabit: context.experiment.anchorPhrase,
-      },
-    ],
-    suggestedNextSteps: [
-      {
-        practiceId: 'attachment-experiment',
-        practiceName: 'Weekly Attachment Experiment',
-        rationale: context.experiment.hypothesis,
-        microHabit: context.experiment.experiment,
-      },
-    ],
-    dateCreated: now,
-    status: 'pending',
-    shadowWorkSessionsAddressed: [],
-  };
 }
 
 // ---------------------------------------------------------------------------
@@ -730,20 +698,15 @@ export default function AttachmentPracticeWizard({
   const { setIntegratedInsights } = useInsightsContext();
 
   // ---- Draft persistence ----
+  const [, updateDraft] = useWizardDraft(DRAFT_KEY, {
+    step: 1,
+    ecrResponses: {} as Record<number, number>,
+    relationalMoment: '',
+  });
+
   useEffect(() => {
-    const draft = {
-      step,
-      isFirstSession,
-      ecrResponses,
-      relationalMoment,
-      sessionId,
-    };
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [step, isFirstSession, ecrResponses, relationalMoment, sessionId]);
+    updateDraft({ step, ecrResponses, relationalMoment });
+  }, [step, ecrResponses, relationalMoment, updateDraft]);
 
   // ---- Crisis detection on relational moment ----
   useEffect(() => {
@@ -859,11 +822,13 @@ export default function AttachmentPracticeWizard({
           setExperiment(exp);
 
           const insight = await generateInsightFromSession({
-            profile: attachmentProfile,
-            moment: relationalMoment,
-            analysis: momentAnalysis,
-            experiment: exp,
+            wizardType: 'Attachment Practice',
             sessionId,
+            sessionName: `Attachment Practice — ${attachmentProfile.primaryStyle}`,
+            sessionReport: `Attachment style: ${attachmentProfile.primaryStyle} (anxiety: ${(attachmentProfile.anxietyScore * 100).toFixed(0)}%, avoidance: ${(attachmentProfile.avoidanceScore * 100).toFixed(0)}%)\n\nRelational moment: ${relationalMoment}\n\nTrigger: ${momentAnalysis.trigger}\nInternal narrative: ${momentAnalysis.internalNarrative}\nAttachment bid: ${momentAnalysis.attachmentBid}\nProtective strategy: ${momentAnalysis.protectiveStrategy}\n\nExperiment: ${exp.experiment}\nAnchor phrase: ${exp.anchorPhrase}`,
+            sessionSummary: `${attachmentProfile.primaryStyle} attachment pattern explored. Experiment: ${exp.experiment.slice(0, 100)}`,
+            userId: '',
+            availablePractices: [],
           });
           setFinalInsight(insight);
 
@@ -946,11 +911,13 @@ export default function AttachmentPracticeWizard({
         setExperiment(exp);
 
         const insight = await generateInsightFromSession({
-          profile: attachmentProfile,
-          moment: relationalMoment,
-          analysis: momentAnalysis,
-          experiment: exp,
+          wizardType: 'Attachment Practice',
           sessionId,
+          sessionName: `Attachment Practice — ${attachmentProfile.primaryStyle}`,
+          sessionReport: `Attachment style: ${attachmentProfile.primaryStyle} (anxiety: ${(attachmentProfile.anxietyScore * 100).toFixed(0)}%, avoidance: ${(attachmentProfile.avoidanceScore * 100).toFixed(0)}%)\n\nRelational moment: ${relationalMoment}\n\nTrigger: ${momentAnalysis.trigger}\nInternal narrative: ${momentAnalysis.internalNarrative}\nAttachment bid: ${momentAnalysis.attachmentBid}\nProtective strategy: ${momentAnalysis.protectiveStrategy}\n\nExperiment: ${exp.experiment}\nAnchor phrase: ${exp.anchorPhrase}`,
+          sessionSummary: `${attachmentProfile.primaryStyle} attachment pattern explored. Experiment: ${exp.experiment.slice(0, 100)}`,
+          userId: '',
+          availablePractices: [],
         });
         setFinalInsight(insight);
 

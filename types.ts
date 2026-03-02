@@ -3795,6 +3795,15 @@ export interface MismatchFinding {
   suggestedWindow?: string;
 }
 
+export interface ShadowJournalingDraft {
+  phase: 'welcome' | 'choose-exercise' | 'exercise-form' | 'reflection' | 'closing';
+  selectedExerciseId: string | null;
+  userEntry: Record<string, string | number>;
+  reflection: string;
+  wordToCarry: string;
+  selfCompassionStatement: string;
+}
+
 export interface ChronobiologyDraft {
   sessionId: string;
   phase: 'orientation' | 'logging' | 'analysis';

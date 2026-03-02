@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
 import { SubjectObjectSession, SubjectObjectStep, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, Download, RefreshCw } from 'lucide-react';
+import { Lightbulb, Download, RefreshCw } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
 import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
 import type { PriorInsightSummary } from '../../types';
+import { WizardFrame } from '../shared/WizardFrame';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 
 interface SubjectObjectWizardProps {
   onClose: () => void;
@@ -24,24 +26,30 @@ const STEPS: SubjectObjectStep[] = [
 ];
 const TOTAL_STEPS = STEPS.length;
 
+const initialSession = (insightContext?: IntegratedInsight | null): SubjectObjectSession => ({
+  id: `so-${Date.now()}`, date: new Date().toISOString(), currentStep: 'WELCOME',
+  pattern: '', truthFeelings: '', subjectToStatement: '', evidenceChecks: {}, origin: '',
+  cost: '', firstObservation: '', dailyTracking: {}, reviewInsights: '', integrationShift: '',
+  ongoingPracticePlan: [],
+  linkedInsightId: insightContext?.id
+});
 
-export default function SubjectObjectWizard({ onClose, onSave, session: draft, setDraft, userId, insightContext, markInsightAsAddressed }: SubjectObjectWizardProps) {
+export default function SubjectObjectWizard({ onClose, onSave, session: propDraft, setDraft: propSetDraft, userId, insightContext, markInsightAsAddressed }: SubjectObjectWizardProps) {
   const { recordWizardSession } = useSubscription();
-  // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
-  const [session, setSession] = useState<SubjectObjectSession>(draft || {
-      id: `so-${Date.now()}`, date: new Date().toISOString(), currentStep: 'WELCOME',
-      pattern: '', truthFeelings: '', subjectToStatement: '', evidenceChecks: {}, origin: '',
-      cost: '', firstObservation: '', dailyTracking: {}, reviewInsights: '', integrationShift: '',
-      ongoingPracticePlan: [],
-      linkedInsightId: insightContext?.id
-  });
+  const [draft, updateDraft] = useWizardDraft<SubjectObjectSession>(
+    'aura-draft-subject-object',
+    propDraft || initialSession(insightContext)
+  );
+
+  const [session, setSession] = useState<SubjectObjectSession>(propDraft || draft || initialSession(insightContext));
   const [somaticSensation, setSomaticSensation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [ragSyncing, setRagSyncing] = useState(false);
 
-  useEffect(() => { if (draft) setSession(draft); }, [draft]);
+  // Sync from prop draft on mount if provided
+  useEffect(() => { if (propDraft) setSession(propDraft); }, [propDraft]);
 
   // Sync linkedInsightId with insightContext changes
   useEffect(() => {
@@ -50,13 +58,20 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
     }
   }, [insightContext]);
 
-  const handleSaveDraftAndClose = () => { setDraft(session); onClose(); };
+  // Persist session to draft hook whenever session changes
+  useEffect(() => {
+    updateDraft(session);
+  }, [session]);
+
+  const handleSaveDraftAndClose = () => {
+    propSetDraft(session);
+    onClose();
+  };
 
   const handleCompleteWithRAG = async (completedSession: SubjectObjectSession) => {
     setRagSyncing(true);
     try {
-      // Generate RAG insights
-      const insights = await ragService.generateSessionInsights(userId, {
+      const ragInsights = await ragService.generateSessionInsights(userId, {
         pattern: completedSession.pattern,
         truthFeelings: completedSession.truthFeelings,
         subjectStatement: completedSession.subjectToStatement,
@@ -66,7 +81,6 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
         integrationShift: completedSession.integrationShift,
       }, 'subject_object');
 
-      // Sync the completed session to backend
       await ragService.syncUserSession(userId, {
         sessionId: session.id,
         userId: userId,
@@ -76,11 +90,10 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
           subjectToStatement: session.subjectToStatement,
           integrationShift: session.integrationShift,
         },
-        insights: insights.metadata?.insights || [],
+        insights: ragInsights.metadata?.insights || [],
         createdAt: new Date().toISOString(),
       });
 
-      // Mark Intelligence Hub insight as addressed
       if (completedSession.linkedInsightId) {
         markInsightAsAddressed(completedSession.linkedInsightId, 'Subject-Object Explorer', completedSession.id);
       }
@@ -88,7 +101,6 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
       console.log('[SubjectObjectWizard] Session synced and indexed');
     } catch (err) {
       console.error('[SubjectObjectWizard] RAG sync error:', err);
-      // Don't block completion if RAG fails
     } finally {
       setRagSyncing(false);
     }
@@ -97,7 +109,7 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
   const updateField = (field: keyof SubjectObjectSession, value: any) => {
     setSession(prev => ({ ...prev, [field]: value }));
   };
-  
+
   const canProceedToNext = () => {
     if (isLoading) return false;
     switch (session.currentStep) {
@@ -126,7 +138,6 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
             updateField('subjectToStatement', subjectStatement);
             nextStep = 'NAME_SUBJECT';
         } else if (session.currentStep === 'COST') {
-            // Build prior context from insights
             const priorContext = buildPriorContext(insights || []);
             if (priorContext.body || priorContext.mind || priorContext.spirit || priorContext.shadow) {
               priorContext.crossModalPatterns = await detectCrossModalPatternsWithAI(priorContext);
@@ -140,14 +151,13 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
             onSave(completedSession);
             void recordWizardSession();
             handleCompleteWithRAG(completedSession);
-            return; // Exit before setting state
+            return;
         }
-        
+
         updateField('currentStep', nextStep);
 
     } catch (error) {
         console.error("AI service error", error);
-        // Fallback to next step even if AI fails
         const currentIndex = STEPS.indexOf(session.currentStep);
         if (currentIndex < STEPS.length - 1) {
             updateField('currentStep', STEPS[currentIndex + 1]);
@@ -156,7 +166,7 @@ export default function SubjectObjectWizard({ onClose, onSave, session: draft, s
         setIsLoading(false);
     }
   };
-  
+
   const handleBack = () => {
     const currentIndex = STEPS.indexOf(session.currentStep);
     if (currentIndex > 0) {
@@ -212,7 +222,11 @@ Generated by Aura ILP
     a.click();
     URL.revokeObjectURL(url);
   };
-  
+
+  const currentStepIndex = STEPS.indexOf(session.currentStep);
+  const isFirstStep = session.currentStep === 'WELCOME';
+  const nextButtonText = session.currentStep === 'INTEGRATION_SHIFT' ? 'Finish & Save' : 'Next';
+
   const renderStep = () => {
     switch (session.currentStep) {
       case 'WELCOME':
@@ -220,7 +234,7 @@ Generated by Aura ILP
           <>
             <h3 className="text-base sm:text-lg font-semibold font-mono text-slate-100">Welcome to Subject-Object Explorer</h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-3">In Kegan's developmental framework, being "subject to" something means you're so embedded in it that you can't see it — it's the water you swim in. Making something "object" means you can step back and observe it.</p>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
               <div className="p-3 bg-neutral-900/60 border border-neutral-700 rounded-lg">
                 <p className="text-red-300 font-semibold text-xs mb-1 uppercase tracking-wider">Subject to (Embedded)</p>
@@ -258,9 +272,9 @@ Generated by Aura ILP
             <p className="text-xs sm:text-sm text-slate-400">Before we dive into the cognitive pattern, let's find where it lives in your body. Close your eyes for a moment and recall a recent time you felt "caught" in a recurring reaction.</p>
             <div className="mt-4 p-4 bg-teal-900/20 border border-teal-700/50 rounded-lg">
               <p className="text-teal-200 text-xs sm:text-sm italic mb-3">"Scan your body from head to toe. Where do you feel a tightening, a pressure, or a specific sensation when you think of this pattern?"</p>
-              <textarea 
-                value={somaticSensation} 
-                onChange={e => setSomaticSensation(e.target.value)} 
+              <textarea
+                value={somaticSensation}
+                onChange={e => setSomaticSensation(e.target.value)}
                 placeholder="E.g., 'A tight knot in my solar plexus', 'Pressure behind my eyes', 'Shallowness in my breath'..."
                 className="w-full bg-neutral-900/50 border-neutral-700 rounded-md p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-accent text-xs sm:text-sm"
                 rows={3}
@@ -386,71 +400,65 @@ Generated by Aura ILP
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-2 sm:p-4 animate-fade-in">
-        <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col max-h-[95vh] sm:max-h-[90vh]">
-            <header className="p-3 sm:p-4 border-b border-neutral-700 flex-shrink-0">
-                <div className="flex justify-between items-center mb-2 sm:mb-3">
-                    <h2 className="text-base sm:text-2xl font-bold font-mono tracking-tight text-neutral-300">Subject-Object Explorer</h2>
-                    <span className="text-xs sm:text-sm text-slate-400 font-mono">Step {STEPS.indexOf(session.currentStep) + 1} of {TOTAL_STEPS}</span>
-                </div>
-                <div className="w-full bg-neutral-700 h-0.5 sm:h-1 rounded-full overflow-hidden">
-                    <div
-                        className="bg-neutral-500 h-full transition-all duration-300"
-                        style={{ width: `${((STEPS.indexOf(session.currentStep) + 1) / TOTAL_STEPS) * 100}%` }}
-                    />
-                </div>
-            </header>
-            {insightContext && (
-              <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 sm:p-4 mx-3 sm:mx-4 mt-3 sm:mt-4">
-                <p className="text-xs sm:text-sm text-teal-200 break-words">
-                  <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
-                </p>
-              </div>
-            )}
-            <main className="p-3 sm:p-6 flex-grow overflow-y-auto">
-                 <div className="flex flex-col md:flex-row gap-4 sm:gap-6">
-                    <div className="flex-1 space-y-3 sm:space-y-4">
-                        {isLoading && <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Aura is thinking...</p>}
-                        {renderStep()}
-                    </div>
-                    <aside className="w-full md:w-56 bg-neutral-900/50 p-3 sm:p-4 rounded-lg border border-neutral-700 max-h-48 md:max-h-[60vh] overflow-y-auto">
-                        <h4 className="font-mono text-slate-400 mb-2 sm:mb-3 text-xs sm:text-sm">Session Context</h4>
-                        {session.pattern && (
-                            <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
-                                <p className="text-slate-500 font-semibold">Pattern:</p>
-                                <p className="text-slate-300 break-words">{session.pattern.substring(0, 100)}...</p>
-                            </div>
-                        )}
-                        {session.truthFeelings && (
-                            <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
-                                <p className="text-slate-500 font-semibold">Core Feelings:</p>
-                                <p className="text-slate-300 break-words">{session.truthFeelings.substring(0, 80)}...</p>
-                            </div>
-                        )}
-                        {session.subjectToStatement && (
-                            <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
-                                <p className="text-slate-500 font-semibold">Subject To:</p>
-                                <p className="text-slate-300 break-words">{session.subjectToStatement}</p>
-                            </div>
-                        )}
-                    </aside>
-                </div>
-            </main>
-            <footer className="p-4 border-t border-neutral-700 flex justify-between items-center flex-shrink-0">
-                <button onClick={handleSaveDraftAndClose} className="text-sm text-slate-400 hover:text-white transition">Save Draft & Close</button>
-                <div className="flex gap-4">
-                    {session.currentStep !== 'WELCOME' && <button onClick={handleBack} disabled={isLoading} className="bg-neutral-600 hover:bg-neutral-700 text-white px-4 py-3 rounded-md font-medium touch-target"><ArrowLeft size={16}/></button>}
-                    <button
-                        onClick={handleNext}
-                        disabled={!canProceedToNext()}
-                        className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target"
-                    >
-                         {session.currentStep === 'INTEGRATION_SHIFT' ? 'Finish & Save' : 'Next'} <ArrowRight size={16}/>
-                    </button>
-                </div>
-            </footer>
-        </div>
+  const insightBanner = insightContext ? (
+    <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 sm:p-4">
+      <p className="text-xs sm:text-sm text-teal-200 break-words">
+        <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+      </p>
     </div>
+  ) : undefined;
+
+  const sessionSidebar = (
+    <aside className="w-full md:w-56 bg-neutral-900/50 p-3 sm:p-4 rounded-lg border border-neutral-700 max-h-48 md:max-h-[60vh] overflow-y-auto">
+      <h4 className="font-mono text-slate-400 mb-2 sm:mb-3 text-xs sm:text-sm">Session Context</h4>
+      {session.pattern && (
+        <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
+          <p className="text-slate-500 font-semibold">Pattern:</p>
+          <p className="text-slate-300 break-words">{session.pattern.substring(0, 100)}...</p>
+        </div>
+      )}
+      {session.truthFeelings && (
+        <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
+          <p className="text-slate-500 font-semibold">Core Feelings:</p>
+          <p className="text-slate-300 break-words">{session.truthFeelings.substring(0, 80)}...</p>
+        </div>
+      )}
+      {session.subjectToStatement && (
+        <div className="mb-2 sm:mb-3 text-[10px] sm:text-xs">
+          <p className="text-slate-500 font-semibold">Subject To:</p>
+          <p className="text-slate-300 break-words">{session.subjectToStatement}</p>
+        </div>
+      )}
+    </aside>
+  );
+
+  return (
+    <WizardFrame
+      title="Subject-Object Explorer"
+      currentStep={currentStepIndex + 1}
+      totalSteps={TOTAL_STEPS}
+      isLoading={isLoading}
+      showBackButton={!isFirstStep}
+      nextButtonText={nextButtonText}
+      nextButtonDisabled={!canProceedToNext()}
+      onClose={onClose}
+      onBack={handleBack}
+      onNext={handleNext}
+      accentColor="amber"
+      headerSlot={insightBanner}
+      leftFooterSlot={
+        <button onClick={handleSaveDraftAndClose} className="text-sm text-slate-400 hover:text-white transition">
+          Save Draft & Close
+        </button>
+      }
+    >
+      <div className="flex flex-col md:flex-row gap-4 sm:gap-6">
+        <div className="flex-1 space-y-3 sm:space-y-4">
+          {isLoading && <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Aura is thinking...</p>}
+          {renderStep()}
+        </div>
+        {sessionSidebar}
+      </div>
+    </WizardFrame>
   );
 }
