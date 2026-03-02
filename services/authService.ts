@@ -358,7 +358,7 @@ export const updateProfile = async (
     const profileUpdates: any = {};
     if (updates.display_name !== undefined) profileUpdates.display_name = updates.display_name;
     if (updates.avatar_url !== undefined) profileUpdates.avatar_url = updates.avatar_url;
-    if ((updates as any).bio !== undefined) profileUpdates.bio = (updates as any).bio;
+    if (updates.bio !== undefined) profileUpdates.bio = updates.bio;
 
     if (Object.keys(profileUpdates).length > 0) {
       const { error: profileError } = await (supabase as any)
