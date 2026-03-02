@@ -3199,6 +3199,7 @@ export interface UserProfile {
   email: string;
   display_name: string | null;
   avatar_url: string | null;
+  bio: string | null;
   preferences: UserPreferences;
   created_at: string;
   updated_at: string;
