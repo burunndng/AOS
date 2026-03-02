@@ -59,7 +59,7 @@ const CONFIG = {
   CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
   AI_MODEL: 'x-ai/grok-4.1-fast',
-  AI_MAX_TOKENS: 3000,
+  AI_MAX_TOKENS: 1800,
   AI_TEMPERATURE: 0.5,
   INCREMENTAL_UPDATE_THRESHOLD: 3, // Skip AI if < 3 new insights
   INCREMENTAL_MAX_UPDATES: 5       // Force full reanalysis after 5 updates
@@ -403,9 +403,11 @@ ${toneInstructions}
 - **Low Confidence (<20 sessions):** Humble observations with gentle invitations
 
 ## OUTPUT REQUIREMENTS
-- **Synthesis:** 2-3 paragraphs maximum, actionable insights only
+- **Synthesis:** 2-3 sentences maximum — the single clearest thing you see
 - **Recommendations:** Specific, sequenced, with clear rationale
-- **Avoid:** Generic advice, vague patterns, ungrounded speculation
+- **Reasoning:** Max 3 items in whatINoticed, max 2 in howItConnects — quality over quantity
+- **Cautions:** Max 2 items — only meaningful limitations
+- **Avoid:** Generic advice, vague patterns, ungrounded speculation, padding
 
 ## DEEP SYNTHESIS PROTOCOL ("The Golden Thread")
 Do not just list disconnected patterns. You must find the single narrative thread that ties Body, Mind, and Shadow data together.
@@ -449,8 +451,8 @@ You MUST respond with ONLY a valid JSON object. No markdown, no preamble, no exp
 
 The JSON structure must include these exact fields (output as pure JSON without markdown code fences):
 {
-  "synthesis": "A coherent 2-3 sentence narrative reflecting the 'Golden Thread' pattern. Cite wizard types and sessions (e.g., 'your IFS work' or 'in your recent Body Scan'). Focus on what you SEE in the data, not what they should do. Use 'you' language.",
-  "primaryFocus": "1-2 sentences identifying the DOMINANT PATTERN that keeps surfacing. Cite evidence and confidence level. Reflective, not directive.",
+  "synthesis": "2-3 sentences MAX. The single clearest pattern you see across all data. Cite wizard types. Focus on what you SEE, not prescriptions. Use 'you' language.",
+  "primaryFocus": "1 sentence. The dominant pattern. Evidence citation. Reflective, not directive.",
   "recommendations": {
     "nextWizard": {
       "type": "wizard_type_from_guide",
@@ -492,25 +494,17 @@ The JSON structure must include these exact fields (output as pure JSON without 
   },
   "reasoning": {
     "whatINoticed": [
-      "First pattern observation citing wizard types and sessions (e.g., 'from your IFS session') (one sentence)",
-      "Second pattern observation citing evidence (one sentence)",
-      "Third pattern observation with confidence level (one sentence)"
-    ],
-    "whyThisMatters": [
-      "Why the first pattern is developmentally significant",
-      "Why recurring themes matter (cite cross-validation across wizard types)",
-      "Why tensions indicate sophisticated holding"
+      "Pattern observation 1 — cite wizard type + session (one sentence)",
+      "Pattern observation 2 — cite evidence (one sentence)",
+      "Pattern observation 3 — confidence level (one sentence, omit if low-data)"
     ],
     "howItConnects": [
-      "How your IFS work relates to your Somatic Practice - show thematic link (one sentence)",
-      "How patterns across wizard types reinforce each other",
-      "What deeper structure these patterns suggest"
+      "Cross-practice link 1 — how two wizard types reinforce each other (one sentence)",
+      "Cross-practice link 2 — what deeper structure this suggests (one sentence, omit if insufficient data)"
     ]
   },
   "cautions": [
-    "Data limitations: Based on X insights from Y wizard types",
-    "Confidence caveat: Pattern seen in [specific contexts]",
-    "What's still unknown: Need more data on Z"
+    "Data limitation or confidence caveat (one sentence — omit second item if not meaningful)"
   ]
 }
 
@@ -529,7 +523,8 @@ The JSON structure must include these exact fields (output as pure JSON without 
 ✓ "cautions" must include data limitations and confidence caveats
 ✓ Fill all four stack areas (Body/Mind/Spirit/Shadow) unless explicitly contra-indicated
 ✓ Sequence practices over 1-8 weeks, not all at once
-✓ All array fields must have at least 1 item (except remove/modify which can be empty)
+✓ reasoning.whatINoticed: 2-3 items max. reasoning.howItConnects: 1-2 items max. cautions: 1-2 items max
+✓ practiceChanges.add: 2-3 practices max — do not pad with low-value additions
 
 ## WIZARD CHOICE GUIDE
 
@@ -637,12 +632,15 @@ function buildUserPrompt(
   parts.push(`Dormant: ${patternEvolution.dormant.join(', ') || 'none'}`);
   parts.push('');
 
-  // Integrated insights with full detail
-  parts.push('## Integrated Insights (All Data)');
-  if (context.integratedInsights.length === 0) {
+  // Integrated insights — cap at 15 most recent to prevent unbounded prompt growth
+  const insightsToSend = [...context.integratedInsights]
+    .sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())
+    .slice(0, 15);
+  parts.push(`## Integrated Insights (${insightsToSend.length} most recent${context.integratedInsights.length > 15 ? ` of ${context.integratedInsights.length} total` : ''})`);
+  if (insightsToSend.length === 0) {
     parts.push('No insights available.');
   } else {
-    for (const insight of context.integratedInsights) {
+    for (const insight of insightsToSend) {
       parts.push(`- **${insight.mindToolType}** [${insight.id}]`);
       parts.push(`  Pattern: ${insight.detectedPattern}`);
       parts.push(`  Summary: ${insight.mindToolShortSummary}`);
@@ -811,7 +809,7 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
     };
 
     // Use memoized practice map for O(1) lookup instead of O(n) find
-    practiceChanges.add = practiceChanges.add.map((rec: any) => {
+    practiceChanges.add = practiceChanges.add.slice(0, 3).map((rec: any) => {
       const practice = practiceMap.get(rec.practiceId) || practiceMap.get(rec.practiceName);
       return {
         practice: practice || { id: rec.practiceId || 'unknown', name: rec.practiceName || 'Unknown Practice' },
@@ -879,15 +877,19 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       wizard.timing = wizard.timing || 'this_week';
     }
 
-    // Ensure reasoning fields are arrays
+    // Ensure reasoning fields are arrays (whyThisMatters kept for cached-response compatibility)
     const reasoning = {
       whatINoticed: Array.isArray(parsed.reasoning.whatINoticed) ? parsed.reasoning.whatINoticed : [],
       whyThisMatters: Array.isArray(parsed.reasoning.whyThisMatters) ? parsed.reasoning.whyThisMatters : [],
       howItConnects: Array.isArray(parsed.reasoning.howItConnects) ? parsed.reasoning.howItConnects : [],
     };
 
-    // Ensure cautions is an array
-    const cautions = Array.isArray(parsed.cautions) ? parsed.cautions : [];
+    // Enforce output caps — trim arrays to prevent overbloat regardless of what AI returned
+    reasoning.whatINoticed = reasoning.whatINoticed.slice(0, 3);
+    reasoning.howItConnects = reasoning.howItConnects.slice(0, 2);
+
+    // Ensure cautions is an array, capped at 2
+    const cautions = (Array.isArray(parsed.cautions) ? parsed.cautions : []).slice(0, 2);
 
     // Convert the JSON back to markdown for rawMarkdown field (for backward compatibility)
     const rawMarkdown = generateMarkdownFromJson(parsed);

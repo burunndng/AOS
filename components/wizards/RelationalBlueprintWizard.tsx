@@ -1,11 +1,12 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { useInsightsContext } from '../../contexts/InsightsContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { detectCrisisLevel } from '../../utils/crisisDetection';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { WizardFrame } from '../shared/WizardFrame';
 import SafetyBanner from '../shared/SafetyBanner';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { practices } from '../../constants';
 import {
   relationalPatternHypothesisSchema,
   relationalBlueprintFinalSynthesisSchema,
@@ -347,20 +348,17 @@ const RelationshipCard = React.memo(function RelationshipCard({
 
 export default function RelationalBlueprintWizard({ isOpen, onClose }: RelationalBlueprintWizardProps) {
   const [step, setStep] = useState<Step>('ENTRY');
-  const { draft, saveDraft, clearDraft } = useWizardDraft<RelationalBlueprintDraft>('aura-draft-relational-blueprint', initialDraft);
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<RelationalBlueprintDraft>('aura-draft-relational-blueprint', initialDraft);
   const { user } = useAuth();
-  const { generateInsight } = useInsightsContext();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [crisisLevel, setCrisisLevel] = useState<'none' | 'CONCERN' | 'HIGH'>('none');
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [error, setError] = useState<string | null>(null);
 
   const currentStepIndex = STEPS.indexOf(step);
 
-  if (!isOpen) return null;
-
   // ============================================================================
-  // VALIDATION GATES
+  // VALIDATION GATES — all hooks MUST be called before any early return
   // ============================================================================
 
   const getValidationError = useCallback((): string | null => {
@@ -369,10 +367,10 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     switch (step) {
       case 'ENTRY':
         if (draft.entryContext.length < 10) return 'Please share more context (at least 10 characters).';
-        if (crisisLevel === 'HIGH') return 'Please reach out to a crisis service. We cannot safely continue.';
+        if (crisisLevel === 'high') return 'Please reach out to a crisis service. We cannot safely continue.';
         return null;
 
-      case 'WITNESSES':
+      case 'WITNESSES': {
         const filled = draft.relationships.filter((r) => r.pseudonym && r.relationshipType && r.duration);
         if (filled.length < 3) return 'Please fill in all 3 relationships (at least: name, type, duration).';
         const allHaveStatus = draft.relationships.every((r) => r.status === 'active' || r.status === 'past' || r.status === 'estranged');
@@ -380,13 +378,15 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         const tempConstraint = draft.relationships.filter((r) => r.isCurrent || r.isHistorical).length;
         if (tempConstraint === 0) return 'Please mark at least one relationship as current or past.';
         return null;
+      }
 
-      case 'CAST':
+      case 'CAST': {
         const rolesComplete = draft.relationships.every((r) => r.selfRole && r.otherRole);
         if (!rolesComplete) return 'Please describe your role and theirs in each relationship.';
         const breakdownsCount = draft.relationships.filter((r) => r.breakdownMoment).length;
         if (breakdownsCount < 2) return 'Please describe a breakdown moment for at least 2 relationships.';
         return null;
+      }
 
       case 'PATTERN':
         if (draft.confirmedPattern.length < 30) return 'Please confirm or describe the pattern (at least 30 characters).';
@@ -397,11 +397,12 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         if (!draft.interruptTrigger) return 'Please describe what interrupts this pattern.';
         return null;
 
-      case 'ORIGIN':
+      case 'ORIGIN': {
         const originFilled = [draft.originUsefulness, draft.originSource, draft.originProtection].filter((x) => x).length;
         if (originFilled < 2) return 'Please fill in at least 2 of the origin fields.';
-        if (crisisLevel === 'HIGH') return 'Please reach out to a crisis service. We cannot safely continue.';
+        if (crisisLevel === 'high') return 'Please reach out to a crisis service. We cannot safely continue.';
         return null;
+      }
 
       case 'MOVE':
       case 'BLUEPRINT':
@@ -420,6 +421,13 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   useEffect(() => {
     setError(getValidationError());
   }, [getValidationError]);
+
+  // Early returns AFTER all hooks
+  if (!isOpen) return null;
+  if (!draft) return null;
+
+  // Convenience alias for saving full draft state (updateDraft merges partial)
+  const saveDraft = (newDraft: RelationalBlueprintDraft) => updateDraft(newDraft);
 
   const handleNext = async () => {
     if (!canAdvance) return;
@@ -503,16 +511,25 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
       };
 
-      // Save insight
+      // Save insight (non-blocking — never crashes completion)
       if (user?.id) {
-        await generateInsight({
-          wizardType: 'Relational Blueprint',
-          sessionId: `relational-blueprint-${Date.now()}`,
-          sessionName: 'Relational Blueprint Session',
-          sessionReport: JSON.stringify(artifact),
-          sessionSummary: draft.confirmedPattern,
-          userId: user.id,
-        });
+        try {
+          const practicesList = Object.entries(practices).map(([id, p]) => ({
+            id,
+            name: typeof p === 'object' && p !== null && 'name' in p ? String((p as any).name) : id,
+          })).slice(0, 20);
+          await generateInsightFromSession({
+            wizardType: 'Relational Blueprint',
+            sessionId: `relational-blueprint-${Date.now()}`,
+            sessionName: 'Relational Blueprint Session',
+            sessionReport: JSON.stringify(artifact),
+            sessionSummary: draft.confirmedPattern,
+            userId: user.id,
+            availablePractices: practicesList,
+          });
+        } catch (insightErr) {
+          console.warn('[RelationalBlueprintWizard] Insight generation failed (non-blocking):', insightErr);
+        }
       }
 
       saveDraft({
@@ -601,8 +618,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 value={draft.entryContext}
                 onChange={(val) => {
                   saveDraft({ ...draft, entryContext: val });
-                  const level = detectCrisisLevel(val);
-                  setCrisisLevel(level);
+                  setCrisisLevel(detectCrisisLevel(val));
                 }}
                 placeholder="A recent relationship wound, a repeating dynamic, a moment of clarity about your own role..."
                 rows={5}
@@ -772,8 +788,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
               value={draft.originUsefulness}
               onChange={(val) => {
                 saveDraft({ ...draft, originUsefulness: val });
-                const level = detectCrisisLevel(val);
-                setCrisisLevel(level);
+                setCrisisLevel(detectCrisisLevel(val));
               }}
               placeholder="How has this pattern been useful or protective? What does it allow or help you do?"
               rows={3}
@@ -783,8 +798,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
               value={draft.originSource}
               onChange={(val) => {
                 saveDraft({ ...draft, originSource: val });
-                const level = detectCrisisLevel(val);
-                setCrisisLevel(level);
+                setCrisisLevel(detectCrisisLevel(val));
               }}
               placeholder="Where did you learn this? What relationship or experience taught you this pattern?"
               rows={3}
@@ -794,8 +808,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
               value={draft.originProtection}
               onChange={(val) => {
                 saveDraft({ ...draft, originProtection: val });
-                const level = detectCrisisLevel(val);
-                setCrisisLevel(level);
+                setCrisisLevel(detectCrisisLevel(val));
               }}
               placeholder="What would happen if you didn't enact this pattern? What are you protecting against?"
               rows={3}
@@ -946,13 +959,35 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     }
   };
 
+  const isBlueprintStep = step === 'BLUEPRINT';
+  const nextButtonLabel = isBlueprintStep
+    ? 'Done'
+    : currentStepIndex === TOTAL_STEPS - 2
+      ? 'Synthesize'
+      : 'Next';
+
+  const handleFrameNext = () => {
+    if (isBlueprintStep) {
+      clearDraft();
+      onClose();
+    } else {
+      handleNext();
+    }
+  };
+
   return (
     <WizardFrame
       title="Relational Blueprint"
       currentStep={currentStepIndex + 1}
       totalSteps={TOTAL_STEPS}
-      module="shadow"
+      accentColor="purple"
       onClose={onClose}
+      onBack={handlePrev}
+      onNext={handleFrameNext}
+      isLoading={isLoading}
+      nextButtonDisabled={!canAdvance || crisisLevel === 'high'}
+      nextButtonText={nextButtonLabel}
+      showBackButton={currentStepIndex > 0}
     >
       <div className="space-y-4">
         {error && (
@@ -962,36 +997,6 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         )}
 
         {renderStep()}
-
-        <div className="flex gap-2 pt-4">
-          <button
-            onClick={handlePrev}
-            disabled={currentStepIndex === 0}
-            className="flex-1 px-3 py-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 text-slate-200 rounded text-sm"
-          >
-            Back
-          </button>
-
-          {step !== 'BLUEPRINT' ? (
-            <button
-              onClick={handleNext}
-              disabled={!canAdvance || isLoading || crisisLevel === 'HIGH'}
-              className="flex-1 px-3 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded text-sm font-serif"
-            >
-              {isLoading ? 'Processing...' : currentStepIndex === TOTAL_STEPS - 2 ? 'Synthesize' : 'Next'}
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                clearDraft();
-                onClose();
-              }}
-              className="flex-1 px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded text-sm font-serif"
-            >
-              Done
-            </button>
-          )}
-        </div>
       </div>
     </WizardFrame>
   );
