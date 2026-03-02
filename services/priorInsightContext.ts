@@ -62,6 +62,8 @@ function isBodyModality(mindToolType: string): boolean {
     'Meditation',
     'Jhana',
     'Integral Body',
+    'Interoception',
+    'Chronobiology',
   ];
   return bodyKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -84,6 +86,13 @@ function isMindModality(mindToolType: string): boolean {
     'Consciousness Graph',
     'Attachment Assessment',
     'AXIS',
+    'Moral Reasoning',
+    'DBT Coach',
+    'Coherence Audit',
+    'Practice Designer',
+    'Life Architecture',
+    '4-Quadrant',
+    'Attachment Practice',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -92,7 +101,15 @@ function isMindModality(mindToolType: string): boolean {
  * Checks if a mindToolType belongs to Spirit modality
  */
 function isSpiritModality(mindToolType: string): boolean {
-  const spiritKeywords = ['Role Alignment', 'Context AI'];
+  const spiritKeywords = [
+    'Role Alignment',
+    'Context AI',
+    'Contemplative Inquiry',
+    'Ultimate Concern',
+    'Tree of Life',
+    'States Training',
+    'Advaita',
+  ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }
 
@@ -107,6 +124,10 @@ function isShadowModality(mindToolType: string): boolean {
     '3-2-1',
     'Memory',
     'Relational',
+    'Golden Shadow',
+    'Psychedelic',
+    'Cultural Shadow',
+    'Blueprint',
   ];
   return shadowKeywords.some(keyword => mindToolType.includes(keyword));
 }
