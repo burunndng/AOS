@@ -29,7 +29,7 @@ import ModalRoutes from './components/ModalRoutes.tsx';
 
 // Types & Constants
 import { practices as corePractices, modules } from './constants.ts';
-import { CustomPractice, ModuleKey } from './types.ts';
+import { ActiveTab, CustomPractice, ModuleKey } from './types.ts';
 
 // Services
 import * as aiService from './services/aiService.ts';

@@ -54,7 +54,8 @@ export function summarizeInsightsByModality(
 /**
  * Checks if a mindToolType belongs to Body modality
  */
-function isBodyModality(mindToolType: string): boolean {
+function isBodyModality(mindToolType: string | undefined | null): boolean {
+  if (!mindToolType) return false;
   const bodyKeywords = [
     'Bioenergetics',
     'Somatic',
@@ -71,7 +72,8 @@ function isBodyModality(mindToolType: string): boolean {
 /**
  * Checks if a mindToolType belongs to Mind modality
  */
-function isMindModality(mindToolType: string): boolean {
+function isMindModality(mindToolType: string | undefined | null): boolean {
+  if (!mindToolType) return false;
   const mindKeywords = [
     'Subject-Object',
     'Polarity',
@@ -100,7 +102,8 @@ function isMindModality(mindToolType: string): boolean {
 /**
  * Checks if a mindToolType belongs to Spirit modality
  */
-function isSpiritModality(mindToolType: string): boolean {
+function isSpiritModality(mindToolType: string | undefined | null): boolean {
+  if (!mindToolType) return false;
   const spiritKeywords = [
     'Role Alignment',
     'Context AI',
@@ -116,7 +119,8 @@ function isSpiritModality(mindToolType: string): boolean {
 /**
  * Checks if a mindToolType belongs to Shadow modality
  */
-function isShadowModality(mindToolType: string): boolean {
+function isShadowModality(mindToolType: string | undefined | null): boolean {
+  if (!mindToolType) return false;
   const shadowKeywords = [
     'IFS',
     'Big Mind',
