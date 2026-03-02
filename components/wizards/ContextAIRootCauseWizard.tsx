@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callGrokThenAIJson } from '../../services/aiService.ts';
+import { generateInsightFromSession } from '../../services/insightGenerator.ts';
+import { contextAIRootCauseSchema } from '../../services/ai/wizardSchemas.ts';
 import { IntegratedInsight } from '../../types.ts';
 import { StorageManager } from '../../.claude/lib/storageManager.ts';
 
@@ -158,7 +160,9 @@ Make the causes specific, actionable, and insightful. Ensure each quadrant has 2
 
       const result = await callGrokThenAIJson<AIGeneratedCauses>(
         'ContextAIRootCauseWizard',
-        prompt
+        prompt,
+        undefined,
+        contextAIRootCauseSchema
       );
 
       if (result && result.causes && Array.isArray(result.causes)) {
@@ -242,7 +246,7 @@ Return JSON:
     }
   };
 
-  const saveSession = () => {
+  const saveSession = async () => {
     const session: ContextAISession = {
       id: `context-ai-${Date.now()}`,
       date: new Date().toISOString(),
@@ -252,6 +256,23 @@ Return JSON:
       recommendations,
       linkedInsightId
     };
+
+    // Generate insight from session (graceful degradation if it fails)
+    try {
+      const causesText = causes.map(c => `[${getQuadrantLabel(c.quadrant)}] ${c.text}`).join('\n');
+      await generateInsightFromSession({
+        wizardType: 'Context AI Root Cause',
+        sessionId: session.id,
+        sessionName: 'Context AI Root Cause Analysis',
+        sessionReport: `Problem: ${problemStatement}\n\nRoot Causes:\n${causesText}\n\nKey Insights:\n${keyInsights}\n\nRecommendations:\n${recommendations}`,
+        sessionSummary: `Context AI root cause analysis for: ${problemStatement}`,
+        userId: '', // Anonymous users supported
+        availablePractices: [],
+      });
+    } catch (err) {
+      console.error('[ContextAIRootCauseWizard] Insight generation failed:', err);
+      // Continue regardless — insight generation is non-blocking
+    }
 
     // Use the onSave callback if provided (from useWizardSessions hook)
     if (onSave) {
@@ -263,7 +284,7 @@ Return JSON:
       StorageManager.setUntyped(STORAGE_KEY, existingSessions);
 
       if (linkedInsightId && markInsightAsAddressed) {
-        markInsightAsAddressed(linkedInsightId, 'context-ai', session.id);
+        markInsightAsAddressed(linkedInsightId, 'Context AI Root Cause', session.id);
       }
     }
 
