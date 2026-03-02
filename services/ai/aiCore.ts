@@ -47,7 +47,8 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
           }
         ],
         temperature: 0.7,
-        max_tokens: maxTokens
+        max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
 
@@ -83,7 +84,8 @@ export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: numbe
           }
         ],
         temperature: 0.7,
-        max_tokens: maxTokens
+        max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
 
@@ -123,12 +125,12 @@ export async function callGPTOssNitroJson<T>(
   };
 
   try {
-    const nitroResponse = await callOpenRouterGPTOssNitro(prompt);
+    const nitroResponse = await callProxyWithProviderConfig(PRIMARY_MODELS.GPT_OSS_120B_NITRO, prompt, 2000, !!responseSchema);
     return parseAndValidate(nitroResponse, 'GPTOssNitro');
   } catch (nitroError) {
     console.warn(`[AI] GPT OSS Nitro failed for ${wizardName}, falling back to Qwen:`, nitroError);
     try {
-      const qwenResponse = await callOpenRouterQwenFallback(prompt);
+      const qwenResponse = await callProxyWithProviderConfig(FALLBACK_MODELS.QWEN_3_30B, prompt, 2000, !!responseSchema);
       return parseAndValidate(qwenResponse, 'Qwen');
     } catch (qwenError) {
       throw new Error(
@@ -137,6 +139,45 @@ export async function callGPTOssNitroJson<T>(
       );
     }
   }
+}
+
+/**
+ * Enhanced fetch to support OpenRouter specific options
+ */
+async function callProxyWithProviderConfig(
+  model: string,
+  prompt: string,
+  maxTokens: number = 2000,
+  requireJson: boolean = false,
+  temperature: number = 0.7
+): Promise<string> {
+  const payload: any = {
+    model,
+    messages: [{ role: 'user', content: prompt }],
+    temperature,
+    max_tokens: maxTokens,
+    provider: { sort: "throughput" }
+  };
+
+  if (requireJson) {
+    payload.response_format = { type: 'json_object' };
+  }
+
+  const response = await fetchWithTimeout(OPENROUTER_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Proxy error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.choices[0]?.message?.content || '';
 }
 
 /**
@@ -161,6 +202,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
         ],
         temperature: 0.7,
         max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
 
@@ -197,6 +239,7 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
         ],
         temperature: 0.7,
         max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
 
@@ -233,6 +276,7 @@ export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number =
         ],
         temperature: 0.8,
         max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
 
@@ -276,6 +320,7 @@ export async function callOpenRouterMimoFallback(prompt: string, maxTokens: numb
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
+        provider: { sort: "throughput" }
       })
     });
     if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
@@ -310,26 +355,22 @@ export async function callGPTOssExactoThenMimoJson<T>(
   };
 
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: 2000,
-      })
-    });
-    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
-    const data = await response.json();
-    return parseAndValidate(data.choices[0]?.message?.content || '', 'GPTOssExacto');
+    const responseText = await callProxyWithProviderConfig(
+      PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
+      prompt,
+      2000,
+      !!responseSchema
+    );
+    return parseAndValidate(responseText || '', 'GPTOssExacto');
   } catch (primaryError) {
     console.warn(`[AI] GPT OSS Exacto failed for ${wizardName}, falling back to MiMo:`, primaryError);
     try {
-      const mimoResponse = await callOpenRouterMimoFallback(prompt);
+      const mimoResponse = await callProxyWithProviderConfig(
+        FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
+        prompt,
+        2000,
+        !!responseSchema
+      );
       return parseAndValidate(mimoResponse, 'MiMo');
     } catch (mimoError) {
       throw new Error(
@@ -369,13 +410,23 @@ export async function callGrokThenAIJson<T>(
 
   try {
     // Try Grok first
-    const grokResponse = await callOpenRouterGrokPrimary(prompt);
+    const grokResponse = await callProxyWithProviderConfig(
+      PRIMARY_MODELS.GROK_4_1_FAST,
+      prompt,
+      2000,
+      !!responseSchema
+    );
     return parseAndValidate(grokResponse, 'Grok');
   } catch (grokError) {
     console.warn(`[AI] Grok failed for ${wizardName}, falling back to Qwen:`, grokError);
     // Fallback to Qwen (more reliable than Gemini)
     try {
-      const qwenResponse = await callOpenRouterQwenFallback(prompt);
+      const qwenResponse = await callProxyWithProviderConfig(
+        FALLBACK_MODELS.QWEN_3_30B,
+        prompt,
+        2000,
+        !!responseSchema
+      );
       return parseAndValidate(qwenResponse, 'Qwen');
     } catch (qwenError) {
       throw new Error(
