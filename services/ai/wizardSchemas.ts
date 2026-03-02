@@ -164,6 +164,21 @@ export const moralAnalysisSchema = z.object({
 });
 
 // ============================================================================
+// Context AI Root Cause Wizard Schemas
+// ============================================================================
+
+export const contextAIRootCauseSchema = z.object({
+  causes: z.array(
+    z.object({
+      text: z.string().min(20).max(300),
+      quadrant: z.enum(['individual-internal', 'individual-external', 'collective-internal', 'collective-external']),
+    })
+  ).min(2).max(8),
+});
+
+export type ContextAIRootCause = z.infer<typeof contextAIRootCauseSchema>;
+
+// ============================================================================
 // Interoception Wizard Schemas
 // ============================================================================
 
