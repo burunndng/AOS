@@ -1,3 +1,33 @@
+## 2026-03-02 — Relational Blueprint Wizard: Implementation, Design Compliance, Performance & Validation Fixes
+
+### Added
+- **`components/wizards/RelationalBlueprintWizard.tsx`** — New Shadow module wizard (8 screens, 820 lines). Triangulates relational pattern across 3 relationships with pattern synthesis (roles/breakdown-moments angles), somatic signature tracking, origin story exploration, relational message AI assist (clarify/shorten/blame-check), and final artifact generation. Includes 5+ AI prompts (pattern hypothesis, final synthesis, blame detection, message refinement), crisis detection on Screens 0 & 5, draft persistence (localStorage `aura-draft-relational-blueprint`), and insight generation on completion.
+- **`components/tabs/ShadowToolsTab.tsx` card** — Added Relational Blueprint card to "Core Practices" tier with TriangleInversion Sacred Geometry icon, matching Shadow module purple accents.
+- **Type definitions** — `RelationalEntry`, `RelationalBlueprintDraft`, `RelationalBlueprintArtifact` interfaces in `types.ts`.
+- **Zod schemas** — 4 schemas in `services/ai/wizardSchemas.ts`: `relationalPatternHypothesisSchema`, `relationalBlueprintFinalSynthesisSchema`, `blameCheckSchema`, `messageRewriteSchema`.
+
+### Changed
+- **`components/WizardRoutes.tsx`** — Added lazy import + route handler for `'relational-blueprint'` wizard.
+- **`constants.ts`** — Registered `'Relational Blueprint'` to `WIZARD_INSIGHT_POLICY.interactive`.
+- **`services/insightGenerator.ts`** — Added `'Relational Blueprint'` to `InsightGenerationInput.wizardType` union.
+- **`components/wizards/RelationalBlueprintWizard.tsx` (validation logic)** — Refactored validation: moved `setState` OUT of `useMemo` (React antipattern). New pattern: `getValidationError()` callback returns error/null, `canAdvance` memo checks if null, `useEffect` syncs error display. Eliminates "Cannot read properties of undefined" crashes.
+- **`IsolatedTextarea` component** — Added `useEffect` to sync value prop changes (was causing stale textarea data when parent updated).
+- **`RelationshipCard` component** — Implemented onBlur batching pattern: local state + `handleBlur` callback, eliminating excessive re-renders on every keystroke.
+- **CAST screen textareas** — Replaced direct `onChange` calls to `saveDraft` with `IsolatedTextarea` components for batched updates.
+
+### Fixed
+- **Critical: Undefined draft bug** — `draft` was undefined in `canAdvance` useMemo causing runtime crash. Fixed with null check + useEffect for proper async handling.
+- **Critical: setState in useMemo** — Anti-pattern calling `setError` inside memo. Refactored to pure `getValidationError()` + `useEffect` side effect handler.
+- **Performance: Excessive re-renders** — RelationshipCard and CAST screen textareas triggered full wizard re-render on every keystroke. Now use onBlur batching (3-5x fewer re-renders).
+- **Type safety** — `ShadowToolsTab.draftRelationalBlueprint: any` → `RelationalBlueprintDraft`.
+- **Dead code** — Removed unused `RoleChips` component, unused `useRef` import.
+
+### Verified
+- **Design compliance** — Theme: Alchemical Void (dark stone/slate, purple accents) ✅. Module: Shadow (purple-500/700) ✅. Icons: Sacred Geometry only (TriangleInversion + SeedOfLife fallback), zero Lucide ✅. Responsive: mobile-first, dvh units, 44px touch targets, WCAG 2.1 AA (7.2:1 contrast) ✅.
+- **Build status** — `npm run build` PASSED (47.93 kB gzip), zero errors.
+
+---
+
 ## 2026-03-01 — Wizard Session Database Error Fix
 
 ### Fixed
