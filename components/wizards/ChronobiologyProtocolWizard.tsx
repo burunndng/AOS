@@ -11,7 +11,7 @@ import { ChronobiologyDraft, DailyEnergyLog, BiologicalWindow, ScheduledActivity
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { callGPTOssNitroJson } from '../../services/ai/aiCore';
 import {
   chronobiologyWindowsSchema,
   chronobiologyMismatchSchema,
@@ -453,10 +453,9 @@ Return ONLY valid JSON (no markdown, no explanation):
 }`;
 
     try {
-      const result = await callGrokThenAIJson(
+      const result = await callGPTOssNitroJson(
         'chronobiology-windows',
         prompt,
-        undefined,
         chronobiologyWindowsSchema
       );
 
@@ -513,10 +512,9 @@ Return ONLY valid JSON (no markdown):
 }`;
 
     try {
-      const result = await callGrokThenAIJson(
+      const result = await callGPTOssNitroJson(
         'chronobiology-mismatch',
         prompt,
-        undefined,
         chronobiologyMismatchSchema
       );
 
@@ -571,10 +569,9 @@ Return ONLY valid JSON (no markdown):
 }`;
 
     try {
-      const result = await callGrokThenAIJson(
+      const result = await callGPTOssNitroJson(
         'chronobiology-output',
         prompt,
-        undefined,
         chronobiologyOutputSchema
       );
 
@@ -700,7 +697,7 @@ Return ONLY valid JSON (no markdown):
                 handleSaveDay(log);
                 setEstimationDay(null);
               }}
-              onContinue={() => {}} // Not used in estimation mode
+              onContinue={() => { }} // Not used in estimation mode
               onEstimateMissedDay={() => {
                 const nextEst = estimationDay + 1;
                 if (nextEst <= 5) setEstimationDay(nextEst);
@@ -931,13 +928,12 @@ Return ONLY valid JSON (no markdown):
                   <div className="flex items-start justify-between mb-2">
                     <p className="font-medium text-slate-200 text-sm">{m.activity}</p>
                     <span
-                      className={`text-xs px-2 py-1 rounded capitalize ${
-                        m.status === 'aligned'
+                      className={`text-xs px-2 py-1 rounded capitalize ${m.status === 'aligned'
                           ? 'bg-emerald-900 text-emerald-200'
                           : m.status === 'mismatched'
                             ? 'bg-red-900 text-red-200'
                             : 'bg-amber-900 text-amber-200'
-                      }`}
+                        }`}
                     >
                       {m.status}
                     </span>

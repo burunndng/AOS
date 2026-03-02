@@ -415,8 +415,17 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# Jhana Guide: ${session.practice}\n- Jhana Level: ${session.jhanaLevel}`;
-    const summary = `Meditated on ${session.practice}, reached ${session.jhanaLevel} jhana`;
+    const hindranceStr = session.hindrances?.join(', ') || 'none noted';
+    const report = `# Jhana Session: ${session.practice}
+- Jhana Level: ${session.jhanaLevel}
+- Duration: ${session.duration}min (${session.timeInState}min in state)
+- Body: ${session.bodyExperience}
+- Mind quality: ${session.mindQuality}
+- Hindrances: ${hindranceStr}
+${session.nimittaPresent ? `- Nimitta: ${session.nimittaType || 'present'}` : ''}
+${session.insights ? `- Insights: ${session.insights}` : ''}
+${session.comparison ? `- Compared to previous: ${session.comparison}` : ''}`.trim();
+    const summary = `Jhana session: ${session.practice}, reached ${session.jhanaLevel}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Jhana Guide',
@@ -426,7 +435,14 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyJhana.length,
+          sessionsInLastWeek: historyJhana.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -454,8 +470,14 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# 3-2-1 Reflection: ${session.trigger}`;
-    const summary = `Reflected on trigger: ${session.trigger}`;
+    const report = `# 3-2-1 Shadow Reflection: ${session.trigger}
+${session.triggerSituation ? `Situation: ${session.triggerSituation}` : ''}
+${session.triggerReminder ? `Reminds me of: ${session.triggerReminder}` : ''}
+${session.faceItAnalysis ? `Shadow traits faced: ${JSON.stringify(session.faceItAnalysis)}` : ''}
+${session.shadowGift ? `Shadow gift: ${session.shadowGift}` : ''}
+${session.integrationPlan ? `Integration: ${JSON.stringify(session.integrationPlan)}` : ''}
+${session.aiSummary || ''}`.trim();
+    const summary = `3-2-1 shadow work on: ${session.trigger}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: '3-2-1 Reflection',
@@ -465,7 +487,14 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: history321.length,
+          sessionsInLastWeek: history321.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -708,8 +737,16 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
     setEightZonesHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftEightZones(null);
     navigateBack();
-    const report = `# Eight Zones Analysis`;
-    const summary = `Analyzed 8 zones of consciousness`;
+    const zonesSummary = Object.entries(session.zoneAnalyses || {})
+      .map(([z, a]) => `- Zone ${z}: ${(a as { summary?: string; observation?: string }).summary || (a as { summary?: string; observation?: string }).observation || ''}`)
+      .filter(line => line.length > 10)
+      .join('\n');
+    const report = `# Eight Zones Analysis: ${session.focalQuestion}
+${session.focalQuestionContext ? `Context: ${session.focalQuestionContext}` : ''}
+${zonesSummary}
+${session.blindSpots?.length ? `Blind spots: ${session.blindSpots.join(', ')}` : ''}
+${session.synthesisReport || ''}`.trim();
+    const summary = `Analyzed 8 zones of consciousness around: ${session.focalQuestion}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Eight Zones',
@@ -719,7 +756,14 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: eightZonesHistory.length,
+          sessionsInLastWeek: eightZonesHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -731,8 +775,13 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
     setAdaptiveCycleHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftAdaptiveCycle(null);
     navigateBack();
-    const report = `# Adaptive Cycle Map`;
-    const summary = `Mapped system to adaptive cycle`;
+    const report = session.fullReport ||
+      `# Adaptive Cycle Map: ${session.systemToAnalyze}
+- Conservation (K): ${session.cycleMap?.K?.currentState || ''}
+- Release (Ω): ${session.cycleMap?.Ω?.currentState || ''}
+- Reorganization (α): ${session.cycleMap?.α?.currentState || ''}
+- Growth (r): ${session.cycleMap?.r?.currentState || ''}`.trim();
+    const summary = `Mapped adaptive cycle for: ${session.systemToAnalyze}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Adaptive Cycle Lens',
@@ -742,7 +791,14 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: adaptiveCycleHistory.length,
+          sessionsInLastWeek: adaptiveCycleHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -777,8 +833,14 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
     setMemoryReconHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftMemoryRecon(null);
     navigateBack();
-    const report = `# Memory Reconsolidation`;
-    const summary = `Reconsolidated belief`;
+    const beliefs = session.implicitBeliefs?.map(b => `- "${b.belief}" (intensity: ${b.intensity})`).join('\n') || '';
+    const report = `# Memory Reconsolidation Session
+Implicit beliefs worked on:
+${beliefs}
+${session.contradictionInsights?.length ? `Contradictions discovered: ${session.contradictionInsights.map((c: { insight: string }) => c.insight).join('; ')}` : ''}
+${session.completionSummary ? `Summary: ${JSON.stringify(session.completionSummary)}` : ''}
+${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
+    const summary = `Memory reconsolidation: ${session.implicitBeliefs?.[0]?.belief || 'core belief'}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Memory Reconsolidation',
@@ -788,7 +850,14 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: memoryReconHistory.length,
+          sessionsInLastWeek: memoryReconHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -800,8 +869,13 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
   const handleSaveShadowSession = useCallback(async (session: coreTypes.ShadowSessionResult) => {
     setShadowSessionHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     navigateBack();
-    const report = `# Shadow Journaling: ${session.exerciseName}`;
-    const summary = `Completed ${session.exerciseName}`;
+    const report = `# Shadow Journaling: ${session.exerciseName}
+Phase: ${session.exercisePhase}
+User entry: ${session.normalizedEntry}
+${session.guideReflection ? `Guide reflection: ${session.guideReflection}` : ''}
+${session.wordToCarry ? `Word to carry: ${session.wordToCarry}` : ''}
+${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionStatement}` : ''}`.trim();
+    const summary = `Shadow journaling on ${session.exerciseName} (phase: ${session.exercisePhase})`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Shadow Journaling',
@@ -811,7 +885,14 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: shadowSessionHistory.length,
+          sessionsInLastWeek: shadowSessionHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
