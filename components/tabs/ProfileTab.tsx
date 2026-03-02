@@ -91,9 +91,9 @@ export default function ProfileTab() {
       const profile = await authService.getUserProfile();
       if (profile) {
         setBio((profile as any).bio || '');
-        if (profile.createdAt) {
+        if (profile.created_at) {
           setMemberSince(
-            new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+            new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
           );
         }
       }
@@ -121,7 +121,7 @@ export default function ProfileTab() {
   const handleSaveName = async () => {
     setError(null); setSuccess(null); setIsLoading(true);
     try {
-      const result = await authService.updateProfile({ displayName: displayName || null });
+      const result = await authService.updateProfile({ display_name: displayName || null });
       if (result.success) { setSuccess('Name updated'); setEditingName(false); setTimeout(() => setSuccess(null), 3000); }
       else setError(result.error || 'Failed to update name');
     } catch (err: any) { setError(err.message || 'Error'); }

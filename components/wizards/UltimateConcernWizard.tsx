@@ -671,6 +671,7 @@ ${sessionSummary}`;
       }
       isLoading={isLoading && step > 0}
       accentColor="teal"
+      errorMessage={error}
     >
       {error && (
         <div className="mb-4 bg-rose-900/20 border border-rose-700/40 rounded-lg px-3 py-2 text-xs text-rose-300">

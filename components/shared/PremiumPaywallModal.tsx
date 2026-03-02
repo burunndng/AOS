@@ -10,7 +10,8 @@ interface PremiumPaywallModalProps {
 }
 
 export default function PremiumPaywallModal({ isOpen, onClose, featureName = 'This feature' }: PremiumPaywallModalProps) {
-    const { tier, isLoading, isPremiumActive } = useSubscription();
+    const { tier, isProOrAbove: isPremiumActive } = useSubscription();
+    const isLoading = false;
 
     if (!isOpen) return null;
 
