@@ -38,7 +38,7 @@ The user is working with a high-intensity Firefighter part.
 4. **OPENING**: "I'm with you on this fire around '${context?.detectedPattern}'. Let's cut the talk. Which part of you is holding those impulses? Speak TO me as that part now."
 ---
     `;
-  } else if (context) {
+  } else if (context?.detectedPattern) {
     contextText = `
 ---
 ## SESSION CONTEXT
