@@ -330,6 +330,7 @@ Generated Plan Summary:
 
       try {
         // Get total IBA sessions for this user
+        // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
         const { data: allSessions, error: sessionsError } = await supabase
           .from('wizard_sessions')
           .select('created_at', { count: 'exact' })
