@@ -92,11 +92,12 @@ export async function getSubscriptionStatus(userId: string): Promise<Subscriptio
       return FREE_DEFAULT;
     }
 
+    const row = data as any;
     return {
-      tier: (data.tier as 'free' | 'premium') ?? 'free',
-      status: (data.status as SubscriptionStatus['status']) ?? 'none',
-      currentPeriodEnd: (data.current_period_end as string | null) ?? null,
-      stripeCustomerId: (data.stripe_customer_id as string | null) ?? null,
+      tier: (row.tier as 'free' | 'premium') ?? 'free',
+      status: (row.status as SubscriptionStatus['status']) ?? 'none',
+      currentPeriodEnd: (row.current_period_end as string | null) ?? null,
+      stripeCustomerId: (row.stripe_customer_id as string | null) ?? null,
     };
   } catch (err) {
     console.error('[stripeService] getSubscriptionStatus exception:', err);
