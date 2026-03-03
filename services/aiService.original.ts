@@ -7,7 +7,7 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 import { ErrorHandler } from '../.claude/lib/errorHandler';
 import { safeJsonParse } from '../.claude/lib/safeJson';
-import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, RelationshipType, IntelligenceContext, PriorInsightSummary } from '../types.ts';
+import { Practice, IdentifiedBias, Perspective, AqalReportData, ThreeTwoOneSession, CustomPractice, ModuleKey, IntegratedInsight, KeganResponse, KeganStage, KeganDomain, KeganAssessmentSession, KeganProbeExchange, RelationshipContext, IntelligenceContext, PriorInsightSummary } from '../types.ts';
 import { practices as corePractaces } from '../constants.ts';
 import { AttachmentStyle, getRecommendedPracticesBySystem } from '../data/attachmentMappings.ts';
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';

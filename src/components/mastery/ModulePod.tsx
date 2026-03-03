@@ -75,7 +75,7 @@ export const ModulePod: React.FC<ModulePodProps> = ({
                 background: `${color.primary}15`,
               }}
             >
-              <Icon size={20} style={{ color: color.primary }} strokeWidth={1.5} />
+              <Icon size={20} style={{ color: color.primary }} />
             </div>
 
             {/* Mastery Ring Component Integrated Directly */}

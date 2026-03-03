@@ -20,7 +20,7 @@ export async function migrateGuestDataToAccount(userId: string): Promise<void> {
           });
           if (guestInsights.length > 0) {
             await supabase.from('integrated_insights')
-              .insert(guestInsights.map((i: Record<string, unknown>) => ({ ...i, user_id: userId })));
+              .insert(guestInsights.map((i: Record<string, unknown>) => ({ ...i, user_id: userId })) as any);
           }
         }
       } catch { /* corrupted — skip */ }
