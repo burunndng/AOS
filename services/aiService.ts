@@ -15,7 +15,6 @@ export {
   callGrokThenAIJson,
   callGPTOssNitroJson,
   generateText,
-  getOpenRouterClient,
   callOpenRouterFallback,
   callOpenRouterGrokPrimary,
   callOpenRouterQwenFallback,
