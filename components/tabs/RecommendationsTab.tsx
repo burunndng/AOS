@@ -29,6 +29,7 @@ interface RecommendationsTabProps {
   addToStack: (practice: AllPractice) => void;
   personalizationSummary?: PersonalizationSummary | null;
   setActiveTab?: (tab: ActiveTab) => void;
+  onLaunchWizard?: (wizardKey: string, insightId?: string) => void;
 }
 
 export default function RecommendationsTab({
@@ -45,7 +46,8 @@ export default function RecommendationsTab({
   allPractices,
   addToStack,
   personalizationSummary,
-  setActiveTab
+  setActiveTab,
+  onLaunchWizard
 }: RecommendationsTabProps) {
   const { addToast } = useToast();
   /**
@@ -96,6 +98,22 @@ export default function RecommendationsTab({
     addToast(`${practice.name} added to your stack`, 'success');
     if (setActiveTab) {
       setActiveTab('browse');
+    }
+  };
+
+  const handlePracticeClick = (practiceId: string, insightId?: string) => {
+    // Find the practice by ID
+    const practice = allPractices.find(p => p.id === practiceId);
+
+    // If it has a wizardKey and we have a launcher, open the wizard
+    if (practice?.wizardKey && onLaunchWizard) {
+      onLaunchWizard(practice.wizardKey, insightId);
+      return;
+    }
+
+    // Fallback: add to stack + navigate to Browse
+    if (practice) {
+      handleAddPracticeToStack(practice);
     }
   };
 
@@ -217,7 +235,7 @@ export default function RecommendationsTab({
                       {intelligentGuidance.recommendations.practiceChanges.add.map((rec, idx) => (
                         <button
                           key={idx}
-                          onClick={() => rec.practice && handleAddPracticeToStack(rec.practice)}
+                          onClick={() => rec.practice && handlePracticeClick(rec.practice.id)}
                           className="w-full text-left bg-slate-700/50 hover:bg-slate-700 border border-slate-600/50 hover:border-purple-500/50 rounded-lg p-4 transition group"
                         >
                           {/* Header with sequence and priority */}
@@ -480,7 +498,7 @@ export default function RecommendationsTab({
                           return practice ? (
                             <button
                               key={sw.practiceId}
-                              onClick={() => handleAddPracticeToStack(practice)}
+                              onClick={() => handlePracticeClick(sw.practiceId, insight.id)}
                               className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-teal-500/50 transition group"
                             >
                               <div className="flex items-start justify-between gap-2">
@@ -515,7 +533,7 @@ export default function RecommendationsTab({
                           return practice ? (
                             <button
                               key={ns.practiceId}
-                              onClick={() => handleAddPracticeToStack(practice)}
+                              onClick={() => handlePracticeClick(ns.practiceId, insight.id)}
                               className="w-full text-left p-3 bg-slate-700/50 hover:bg-slate-700 rounded border border-slate-600/50 hover:border-green-500/50 transition group"
                             >
                               <div className="flex items-start justify-between gap-2">
@@ -557,7 +575,7 @@ export default function RecommendationsTab({
             {highImpactPractices.map((practice) => (
               <button
                 key={practice.id}
-                onClick={() => handleAddPracticeToStack(practice)}
+                onClick={() => handlePracticeClick(practice.id)}
                 className="text-left p-4 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600/50 hover:border-accent/50 transition group"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
