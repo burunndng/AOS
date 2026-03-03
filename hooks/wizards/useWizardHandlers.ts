@@ -1611,6 +1611,26 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     // Insight generation and navigation handled by the wizard component itself
   }, [userId]);
 
+  const handleSaveStatesTrainingSession = useCallback(async (session: any) => {
+    if (userId && session?.sessionId) {
+      wizardSessionService.saveSession({
+        user_id: userId,
+        session_id: session.sessionId,
+        type: 'States Training',
+        content: session,
+        created_at: new Date().toISOString()
+      });
+    }
+  }, [userId]);
+
+  const handleLaunchYangPractice = useCallback((_payload: any) => {
+    navigateBack();
+  }, [navigateBack]);
+
+  const handleLaunchYinPractice = useCallback((_payload: any) => {
+    navigateBack();
+  }, [navigateBack]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment,
@@ -1619,6 +1639,7 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveAdaptiveCycleSession, handleSaveWorkoutProgram, handleSaveMemoryReconSession, handleSaveShadowSession,
     handleSaveSchemaSession, handleSaveBioenergetics, handleSaveMeditationWizard, handleSaveImmunityToChange,
     handleSaveContextAIRootCause, handleSaveDecisionSession, handleSaveExaminingCoreBelief, handleSavePsychedelicJourneySession,
-    handleSaveCoherenceAuditSession, handleSaveLifeArchSession, handleSaveRelationalFieldSession, handleSaveCulturalShadowSession
+    handleSaveCoherenceAuditSession, handleSaveLifeArchSession, handleSaveRelationalFieldSession, handleSaveCulturalShadowSession,
+    handleSaveStatesTrainingSession, handleLaunchYangPractice, handleLaunchYinPractice
   };
 }

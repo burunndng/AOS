@@ -463,7 +463,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
         date: new Date().toISOString(),
         id: draft.id,
       };
-      StorageManager.set(ACTIVE_PLAN_KEY, activePlan as any);
+      StorageManager.setUntyped(ACTIVE_PLAN_KEY, activePlan);
 
       // Save to history (capped)
       const history = StorageManager.get(HISTORY_KEY) || [];
