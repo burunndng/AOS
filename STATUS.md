@@ -1,3 +1,21 @@
+## 2026-03-03 — Launch Wizards Directly from Recommendations
+
+### Changed
+- **`components/tabs/RecommendationsTab.tsx`** — Added `onLaunchWizard` prop. Created `handlePracticeClick()` handler that checks if a recommended practice has a `wizardKey`; if so, launches the wizard directly with the insight ID linked for context. Falls back to stack-and-browse for practices without wizards. Updated 4 click handlers: Intelligence Hub practice recommendations, Pattern-Based shadow work, Pattern-Based next steps, and High-Impact practices.
+- **`components/TabRoutes.tsx`** — Passed `onLaunchWizard={setActiveWizardAndLink}` to RecommendationsTab, leveraging existing navigation infrastructure to link insights to wizard launches.
+
+### How It Works
+When user completes a wizard (e.g., IFS) and views recommendations: if a recommended practice has `wizardKey` (e.g., "3-2-1", "shadow-journaling"), clicking it now **launches the wizard directly** with the insight linked, instead of adding to stack + browsing. Practices without wizards still use original stack-and-browse flow.
+
+---
+
+## 2026-03-03 — Red-Team Audit: IFSWizard + AI Prompt Fixes
+
+### Changed
+- **`components/wizards/IFSWizard.tsx`** — Removed Firefighter mode switch (content-matched string heuristic was fragile + invisible to users). Now single prompt path for all sessions. High-crisis path now injects bot message with 988 lifeline instead of going silent. Separated `isSummarizing` flag from `isSaving` to fix race condition between auto-summary and user-initiated close. Disabled dead `ragService` stub calls on save. Added R7 voice-preservation rule to system prompt.
+- **`services/aiService.original.ts`** — Fixed shadow work integration prompt: added voice-preservation rules (R7), replaced type-description placeholder values with concrete JSON examples (R2), added proper CRITICAL JSON terminator (R6).
+- **`services/ai/aiCore.ts`** — `callGrokThenAIJson` now chains Grok → MiMo → Qwen (was Grok → Qwen only).
+
 ## 2026-03-02 — Stripe Freemium Billing Integration (Complete)
 
 ### Added
