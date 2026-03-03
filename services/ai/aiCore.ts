@@ -418,21 +418,31 @@ export async function callGrokThenAIJson<T>(
     );
     return parseAndValidate(grokResponse, 'Grok');
   } catch (grokError) {
-    console.warn(`[AI] Grok failed for ${wizardName}, falling back to Qwen:`, grokError);
-    // Fallback to Qwen (more reliable than Gemini)
+    console.warn(`[AI] Grok failed for ${wizardName}, falling back to MiMo:`, grokError);
     try {
-      const qwenResponse = await callProxyWithProviderConfig(
-        FALLBACK_MODELS.QWEN_3_30B,
+      const mimoResponse = await callProxyWithProviderConfig(
+        FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
         prompt,
         2000,
         !!responseSchema
       );
-      return parseAndValidate(qwenResponse, 'Qwen');
-    } catch (qwenError) {
-      throw new Error(
-        `Both Grok and Qwen failed for ${wizardName}. ` +
-        `Final error: ${String(qwenError).substring(0, 100)}`
-      );
+      return parseAndValidate(mimoResponse, 'MiMo');
+    } catch (mimoError) {
+      console.warn(`[AI] MiMo failed for ${wizardName}, falling back to Qwen:`, mimoError);
+      try {
+        const qwenResponse = await callProxyWithProviderConfig(
+          FALLBACK_MODELS.QWEN_3_30B,
+          prompt,
+          2000,
+          !!responseSchema
+        );
+        return parseAndValidate(qwenResponse, 'Qwen');
+      } catch (qwenError) {
+        throw new Error(
+          `Grok, MiMo, and Qwen all failed for ${wizardName}. ` +
+          `Final error: ${String(qwenError).substring(0, 100)}`
+        );
+      }
     }
   }
 }
