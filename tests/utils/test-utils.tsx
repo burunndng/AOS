@@ -5,11 +5,7 @@
 
 import { render, RenderOptions } from '@testing-library/react';
 import { ReactElement } from 'react';
-
-// Add any providers your app uses here (e.g., Router, Theme, etc.)
-// Example:
-// import { ThemeProvider } from '../theme';
-// import { BrowserRouter } from 'react-router-dom';
+import { ToastProvider } from '../../components/shared/ToastContext';
 
 interface AllTheProvidersProps {
   children: React.ReactNode;
@@ -17,12 +13,9 @@ interface AllTheProvidersProps {
 
 const AllTheProviders = ({ children }: AllTheProvidersProps) => {
   return (
-    <>
-      {/* Add your providers here */}
-      {/* <ThemeProvider theme={defaultTheme}> */}
+    <ToastProvider>
       {children}
-      {/* </ThemeProvider> */}
-    </>
+    </ToastProvider>
   );
 };
 
