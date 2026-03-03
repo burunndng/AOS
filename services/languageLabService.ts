@@ -88,8 +88,7 @@ Rules:
       'language-composition',
       prompt,
       'grok-4.1-fast',
-      CompositionSchema,
-      { temperature: 0.4, reasoning: false }
+      CompositionSchema
     );
 
     return {

@@ -4,7 +4,7 @@ import type { AdminUserRow } from '../types';
 export async function fetchAllUsers(): Promise<AdminUserRow[]> {
   const { data, error } = await supabase
     .from('user_profiles')
-    .select('id, email, display_name, preferences, is_admin, created_at')
+    .select('id, display_name, preferences, is_admin, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -12,7 +12,7 @@ export async function fetchAllUsers(): Promise<AdminUserRow[]> {
     return [];
   }
 
-  return (data || []) as AdminUserRow[];
+  return (data || []) as unknown as AdminUserRow[];
 }
 
 export async function updateUserSubscription(
@@ -25,7 +25,7 @@ export async function updateUserSubscription(
     .eq('id', userId)
     .single();
 
-  const updatedPrefs = { ...(existing?.preferences || {}), subscription_tier: tier };
+  const updatedPrefs = { ...(existing?.preferences as Record<string, unknown> || {}), subscription_tier: tier };
 
   const { error } = await supabase
     .from('user_profiles')

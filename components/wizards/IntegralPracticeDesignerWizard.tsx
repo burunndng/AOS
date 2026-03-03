@@ -458,11 +458,12 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
 
       // Save active plan (separate, not capped)
       const activePlan = {
+        ...draft,
         ...draft.generatedPlan,
         date: new Date().toISOString(),
         id: draft.id,
       };
-      StorageManager.set(ACTIVE_PLAN_KEY, activePlan);
+      StorageManager.set(ACTIVE_PLAN_KEY, activePlan as any);
 
       // Save to history (capped)
       const history = StorageManager.get(HISTORY_KEY) || [];
