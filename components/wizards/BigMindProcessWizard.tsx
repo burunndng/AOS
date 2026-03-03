@@ -3,7 +3,6 @@ import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedI
 import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Compass, UserCircle, Save } from 'lucide-react';
 import { MerkabaIcon, ConsciousNodeIcon } from '../../components/visualizations/SacredGeometryIcons';
 import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../../services/bigMindService.ts';
-import * as ragService from '../../services/ragService.ts';
 import { insightDatabaseService } from '../../services/insightDatabaseService.ts';
 import { motion, AnimatePresence } from 'framer-motion';
 import { typography, effects, theme, buttonSystem } from '../../theme.ts';
@@ -74,7 +73,6 @@ export default function BigMindProcessWizard({
   const [selectedVoice, setSelectedVoice] = useState<string | undefined>(session.voices?.[0]?.name);
   const [newVoiceName, setNewVoiceName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [ragSyncing, setRagSyncing] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<BigMindProvider>(() => getBestProvider());
@@ -289,11 +287,10 @@ export default function BigMindProcessWizard({
     };
 
     onSave(finalSession);
-    handleCompleteWithRAG(finalSession);
+    handleComplete(finalSession);
   };
 
-  const handleCompleteWithRAG = async (finalSession: BigMindSession) => {
-    setRagSyncing(true);
+  const handleComplete = async (finalSession: BigMindSession) => {
     try {
       // Create and save integrated insight if summary exists
       if (finalSession.summary) {
@@ -302,37 +299,12 @@ export default function BigMindProcessWizard({
         console.log('[BigMindProcessWizard] Insight saved to database');
       }
 
-      // Generate RAG insights
-      const insights = await ragService.generateSessionInsights(userId, {
-        voicesExplored: finalSession.voices?.map(v => v.name) || [],
-        messageCount: finalSession.messages?.length || 0,
-        summary: finalSession.summary,
-      }, 'big_mind');
-
-      // Sync the completed session to backend
-      await ragService.syncUserSession(userId, {
-        sessionId: finalSession.id,
-        userId: userId,
-        type: 'big_mind',
-        content: {
-          voicesIdentified: finalSession.voices.map(v => v.name),
-          witnessInsights: finalSession.summary?.witnessPerspective || '',
-        },
-        insights: insights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
       // Mark Intelligence Hub insight as addressed
       if (linkedInsightId) {
         markInsightAsAddressed(linkedInsightId, 'Big Mind Process', finalSession.id || '');
       }
-
-      console.log('[BigMindProcessWizard] Session synced and indexed');
     } catch (err) {
-      console.error('[BigMindProcessWizard] RAG sync error:', err);
-      // Don't block completion if RAG fails
-    } finally {
-      setRagSyncing(false);
+      console.error('[BigMindProcessWizard] Completion error:', err);
     }
   };
 

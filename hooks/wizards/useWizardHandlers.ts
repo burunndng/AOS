@@ -34,18 +34,36 @@ export function useWizardHandlers(
     adaptiveCycleHistory = [],
     memoryReconHistory = [],
     shadowSessionHistory = [],
+    historyBias = [],
+    historyBiasFinder = [],
+    historySO = [],
+    historyPS = [],
+    historyPM = [],
+    historyKegan = [],
+    historyAttachment = [],
+    historyRoleAlignment = [],
+    somaticPracticeHistory = [],
+    integralBodyPlanHistory = [],
+    historyBigMind = [],
+    workoutPrograms = [],
+    schemaDetectiveSessions = [],
+    bioenergeneticsHistory = [],
+    meditationWizardHistory = [],
+    immunityToChangeHistory = [],
+    contextAIHistory = [],
+    decisionWizardHistory = [],
   } = history;
 
   const {
     setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
-    setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRelational, setHistoryRoleAlignment,
+    setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRoleAlignment,
     setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
     setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
     setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
     setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory,
     setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
     setContextAIHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
-    setDraftPM, setDraftKegan, setDraftRelational, setDraftAttachment, setDraftRoleAlignment,
+    setDraftPM, setDraftKegan, setDraftAttachment, setDraftRoleAlignment,
     setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
     setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon,
     setLifeArchHistory, setDraftLifeArch
@@ -72,8 +90,22 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# Bias Detective: ${session.decisionText}\n- Diagnosis: ${session.diagnosis}\n- Takeaway: ${session.oneThingToRemember}`;
-    const summary = `Identified bias in decision: ${session.decisionText}`;
+    const biasNames = session.identifiedBiases.map(b => b.name).join(', ') || 'None identified';
+    const scenarios = session.scenarios?.map(s => `  - ${s.biasName}: ${s.howItInfluenced}`).join('\n') || 'None recorded';
+    const report = `# Bias Detective: ${session.decisionText}
+- Reasoning captured: ${session.reasoning || 'Not provided'}
+- Alternatives considered: ${session.discoveryAnswers.alternativesConsidered}
+- Information sources: ${session.discoveryAnswers.informationSources}
+- Time pressure: ${session.discoveryAnswers.timePressure}
+- Emotional state: ${session.discoveryAnswers.emotionalState}
+- Influencers: ${session.discoveryAnswers.influencers}
+- Biases identified: ${biasNames}
+- Alternative framings: ${session.alternativeFramings.join('; ') || 'None'}
+${session.scenarios?.length ? `- How biases influenced decision:\n${scenarios}` : ''}
+- Diagnosis: ${session.diagnosis || 'Not completed'}
+- Next-time action: ${session.nextTimeAction || 'Not recorded'}
+- Key takeaway: ${session.oneThingToRemember}`;
+    const summary = `Identified bias in decision: ${session.decisionText} — biases: ${biasNames}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Bias Detective',
@@ -83,13 +115,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyBias.length,
+          sessionsInLastWeek: historyBias.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Bias Detective] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBias, setDraftBias, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBias, setDraftBias, setIntegratedInsights, historyBias, integratedInsights]);
 
   const handleSaveBiasFinderSession = useCallback(async (session: coreTypes.BiasFinderSession) => {
     setHistoryBiasFinder(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -111,9 +150,22 @@ export function useWizardHandlers(
       }
     }
 
-    const biasesSummary = session.hypotheses.filter(h => h.confidence).map(h => `${h.biasName} (${h.confidence}%)`).join(', ');
-    const report = `# Bias Finder: ${session.targetDecision}\n- Biases Identified: ${biasesSummary}\n- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'N/A'}`;
-    const summary = `Found ${session.hypotheses.filter(h => h.confidence).length} biases in decision`;
+    const confirmedHypotheses = session.hypotheses.filter(h => h.confidence);
+    const biasesSummary = confirmedHypotheses.map(h => `${h.biasName} (${h.confidence}%)`).join(', ') || 'None confirmed';
+    const biasDetails = confirmedHypotheses.map(h =>
+      `  - ${h.biasName} (${h.confidence}%): ${h.evidence?.join('; ') || 'No evidence recorded'}`
+    ).join('\n');
+    const report = `# Bias Finder: ${session.targetDecision}
+- Stakes: ${session.parameters?.stakes || 'Not specified'}
+- Time pressure: ${session.parameters?.timePressure || 'Not specified'}
+- Emotional state: ${session.parameters?.emotionalState || 'Not specified'}
+- Decision type: ${session.parameters?.decisionType || 'Not specified'}
+- Context: ${session.parameters?.context || 'Not specified'}
+- Biases confirmed (${confirmedHypotheses.length}): ${biasesSummary}
+${biasDetails ? `- Evidence per bias:\n${biasDetails}` : ''}
+- Recommendations: ${session.diagnosticReport?.recommendations.join('; ') || 'None generated'}
+- Next-time checklist: ${session.diagnosticReport?.nextTimeChecklist?.join('; ') || 'None'}`;
+    const summary = `Found ${confirmedHypotheses.length} biases in decision: ${session.targetDecision.substring(0, 60)}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Bias Finder',
@@ -123,13 +175,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyBiasFinder.length,
+          sessionsInLastWeek: historyBiasFinder.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Bias Finder] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBiasFinder, setDraftBiasFinder, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBiasFinder, setDraftBiasFinder, setIntegratedInsights, historyBiasFinder, integratedInsights]);
 
   const handleSaveSOSession = useCallback(async (session: coreTypes.SubjectObjectSession) => {
     setHistorySO(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -151,8 +210,18 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# S-O Explorer: ${session.pattern}\n- Subject to: ${session.subjectToStatement}\n- Insight: ${session.integrationShift}`;
-    const summary = `Pattern identified: ${session.pattern}`;
+    const report = `# Subject-Object Explorer: ${session.pattern}
+- Truth/feelings about pattern: ${session.truthFeelings || 'Not recorded'}
+- Currently subject to: ${session.subjectToStatement}
+- Evidence (supporting): ${session.evidenceChecks?.pro || 'None noted'}
+- Evidence (against): ${session.evidenceChecks?.con || 'None noted'}
+- Origin of pattern: ${session.origin || 'Not explored'}
+- Cost of remaining subject: ${session.cost || 'Not assessed'}
+- First observation experiment: ${session.firstObservation || 'Not chosen'}
+${session.smallExperimentChosen ? `- Small experiment chosen: ${session.smallExperimentChosen}` : ''}
+- Integration shift: ${session.integrationShift}
+- Ongoing practice: ${session.ongoingPracticePlan?.join('; ') || 'None recorded'}`;
+    const summary = `Subject-Object shift on: ${session.pattern} — integration: ${session.integrationShift?.substring(0, 80)}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Subject-Object Explorer',
@@ -162,13 +231,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historySO.length,
+          sessionsInLastWeek: historySO.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Subject-Object Explorer] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistorySO, setDraftSO, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistorySO, setDraftSO, setIntegratedInsights, historySO, integratedInsights]);
 
   const handleSavePSSession = useCallback(async (session: coreTypes.PerspectiveShifterSession) => {
     setHistoryPS(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -190,8 +266,15 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# P-S Shifter: ${session.stuckSituation}\n- Synthesis: ${session.synthesis}\n- Action Plan: ${session.realityCheckRefinement}`;
-    const summary = `Shifted perspective on: ${session.stuckSituation}`;
+    const perspectiveLines = session.perspectives.map(p =>
+      `  - ${p.type}: ${p.description}${p.reflection ? ` | Reflection: ${p.reflection}` : ''}`
+    ).join('\n');
+    const report = `# Perspective-Shifter: ${session.stuckSituation}
+- Perspectives explored (${session.perspectives.length}):
+${perspectiveLines || '  None recorded'}
+- Synthesis: ${session.synthesis || 'Not completed'}
+- Reality-check refinement / action plan: ${session.realityCheckRefinement || 'Not recorded'}`;
+    const summary = `Shifted perspective on: ${session.stuckSituation} — synthesis: ${session.synthesis?.substring(0, 80)}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Perspective-Shifter',
@@ -201,13 +284,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyPS.length,
+          sessionsInLastWeek: historyPS.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Perspective-Shifter] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPS, setDraftPS, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPS, setDraftPS, setIntegratedInsights, historyPS, integratedInsights]);
 
   const handleSavePMSession = useCallback(async (map: coreTypes.PolarityMap) => {
     setHistoryPM(prev => [...prev.filter(m => m.id !== map.id), map]);
@@ -229,8 +319,14 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# Polarity Map: ${map.dilemma}\n- Pole A: ${map.poleA_name}\n- Pole B: ${map.poleB_name}`;
-    const summary = `Mapped dilemma: ${map.dilemma}`;
+    const report = `# Polarity Map: ${map.dilemma}
+- Pole A (${map.poleA_name}): Upside — ${map.poleA_upside} | Downside — ${map.poleA_downside}
+- Pole B (${map.poleB_name}): Upside — ${map.poleB_upside} | Downside — ${map.poleB_downside}
+${map.currentPosition !== undefined ? `- Current position on spectrum: ${map.currentPosition}/10 toward ${map.poleA_name}` : ''}
+${map.positionDuration ? `- Time in current position: ${map.positionDuration}` : ''}
+${map.synthesis ? `- Key tension: ${map.synthesis.keyTension}\n- Oscillation strategy: ${map.synthesis.oscillationStrategy}\n- Warning signs A: ${map.synthesis.warningSignsA?.join(', ') || 'None'}\n- Warning signs B: ${map.synthesis.warningSignsB?.join(', ') || 'None'}` : ''}
+- Committed actions: ${map.committedActions?.join('; ') || 'None recorded'}`;
+    const summary = `Polarity map: ${map.dilemma} — ${map.poleA_name} vs ${map.poleB_name}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Polarity Mapper',
@@ -240,13 +336,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyPM.length,
+          sessionsInLastWeek: historyPM.filter(m =>
+            Date.now() - new Date(m.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Polarity Mapper] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPM, setDraftPM, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryPM, setDraftPM, setIntegratedInsights, historyPM, integratedInsights]);
 
   const handleSaveKeganSession = useCallback(async (session: coreTypes.KeganAssessmentSession) => {
     setHistoryKegan(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -268,8 +371,22 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# Kegan Assessment\n- Stage: ${session.overallInterpretation?.centerOfGravity || 'Pending'}\n- Key Insights: ${JSON.stringify(session.responses).substring(0, 200)}`;
-    const summary = `Development stage assessed: ${session.overallInterpretation?.centerOfGravity || 'Assessment completed'}`;
+    const interp = session.overallInterpretation;
+    const stage = interp?.centerOfGravityLabel || interp?.centerOfGravity || 'Pending';
+    const recommendations = interp?.recommendations?.map(r => `  - ${r}`).join('\n') || '  None recorded';
+    const report = `# Kegan Assessment
+- Center of gravity: ${stage}
+${interp?.numericScore ? `- Numeric score: ${interp.numericScore}` : ''}
+- Subject-to (currently embedded in): ${interp?.subjectObjectMap?.subjectTo || 'Not assessed'}
+- Object-to (can reflect on): ${interp?.subjectObjectMap?.objectTo || 'Not assessed'}
+- Domain split: ${interp?.domainSplit || 'Not analyzed'}
+- Growth / developmental edge: ${interp?.growthEdge || interp?.developmentalEdge || 'Not identified'}
+- Confidence: ${interp?.confidence || 'Not specified'}
+- Recommendations:
+${recommendations}
+${session.selfReflection ? `- Self-reflection: ${session.selfReflection}` : ''}
+${session.stressTest ? `- Stress test response: ${session.stressTest.userResponse}` : ''}`;
+    const summary = `Kegan stage assessed: ${stage}${interp?.growthEdge ? ` — edge: ${interp.growthEdge.substring(0, 60)}` : ''}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Kegan Assessment',
@@ -279,13 +396,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyKegan.length,
+          sessionsInLastWeek: historyKegan.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Kegan Assessment] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryKegan, setDraftKegan, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryKegan, setDraftKegan, setIntegratedInsights, historyKegan, integratedInsights]);
 
   const handleSaveAttachmentAssessment = useCallback(async (session: coreTypes.AttachmentAssessmentSession) => {
     setHistoryAttachment(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -307,8 +431,13 @@ export function useWizardHandlers(
       }
     }
 
-    const report = `# Attachment Assessment\n- Style: ${session.style}\n- Anxiety Score: ${session.scores.anxiety}\n- Avoidance Score: ${session.scores.avoidance}\n- Assessment Notes: ${session.notes || session.description}`;
-    const summary = `Attachment style assessed: ${session.style} (anxiety: ${session.scores.anxiety}, avoidance: ${session.scores.avoidance})`;
+    const report = `# Attachment Assessment
+- Attachment style: ${session.style}
+- Anxiety score: ${session.scores.anxiety}/7
+- Avoidance score: ${session.scores.avoidance}/7
+- Style description: ${session.description}
+${session.notes ? `- Notes: ${session.notes}` : ''}`;
+    const summary = `Attachment style: ${session.style} (anxiety: ${session.scores.anxiety}, avoidance: ${session.scores.avoidance})`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Attachment Assessment',
@@ -318,52 +447,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyAttachment.length,
+          sessionsInLastWeek: historyAttachment.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Attachment Assessment] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryAttachment, setDraftAttachment, setIntegratedInsights]);
-
-  const handleSaveRelationalSession = useCallback(async (session: coreTypes.RelationalPatternSession) => {
-    setHistoryRelational(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftRelational(null);
-    navigateBack();
-
-    if (userId) {
-      try {
-        await wizardSessionService.saveSession({
-          user_id: userId,
-          session_id: session.id,
-          type: 'relational_pattern',
-          content: session,
-          created_at: session.date
-        });
-      } catch (error) {
-        console.error('[Relational Pattern] Failed to save session:', error);
-        throw error;
-      }
-    }
-
-    const report = `# Relational Pattern\n- Context: ${session.conversation.slice(-3).map(m => m.text).join(' ')}`;
-    const summary = `Relational pattern explored through dialogue`;
-    try {
-      const insight = await generateInsightAndRefreshGuidance({
-        wizardType: 'Relational Pattern',
-        sessionId: session.id,
-        sessionName: 'Relational Pattern Session',
-        sessionReport: report,
-        sessionSummary: summary,
-        userId,
-        availablePractices: Object.values(corePractices).flat(),
-        userProfile
-      });
-      setIntegratedInsights(prev => [...prev, insight]);
-    } catch (err) {
-      console.error('[Relational Pattern] Failed to generate insight:', err);
-    }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryRelational, setDraftRelational, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryAttachment, setDraftAttachment, setIntegratedInsights, historyAttachment, integratedInsights]);
 
   const handleSaveRoleAlignmentSession = useCallback(async (session: coreTypes.RoleAlignmentSession) => {
     setHistoryRoleAlignment(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -385,9 +482,20 @@ export function useWizardHandlers(
       }
     }
 
-    const avgScore = session.roles.filter(r => r.name.trim()).reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, session.roles.filter(r => r.name.trim()).length);
-    const report = `# Role Alignment\n- Roles: ${session.roles.length}\n- Avg Score: ${avgScore.toFixed(1)}`;
-    const summary = `Assessed role alignment across ${session.roles.filter(r => r.name.trim()).length} life roles`;
+    const activeRoles = session.roles.filter(r => r.name.trim());
+    const avgScore = activeRoles.reduce((sum, r) => sum + r.valueScore, 0) / Math.max(1, activeRoles.length);
+    const roleLines = activeRoles.map(r =>
+      `  - ${r.name} (score ${r.valueScore}/10): goal="${r.goal}"${r.action ? `, action="${r.action}"` : ''}${r.shadowNudge ? `, shadow="${r.shadowNudge}"` : ''}`
+    ).join('\n');
+    const lowestRole = activeRoles.sort((a, b) => a.valueScore - b.valueScore)[0];
+    const report = `# Role Alignment
+- Roles assessed (${activeRoles.length}):
+${roleLines || '  None recorded'}
+- Average alignment score: ${avgScore.toFixed(1)}/10
+- Lowest-alignment role: ${lowestRole ? `${lowestRole.name} (${lowestRole.valueScore}/10)` : 'N/A'}
+${session.integralNote ? `- Integral note: ${session.integralNote}` : ''}
+${session.aiIntegralReflection ? `- Integral insight: ${session.aiIntegralReflection.integralInsight}\n- Quadrant connections: ${session.aiIntegralReflection.quadrantConnections}\n- Recommendations: ${session.aiIntegralReflection.recommendations.join('; ')}` : ''}`;
+    const summary = `Role alignment across ${activeRoles.length} roles — avg ${avgScore.toFixed(1)}/10, lowest: ${lowestRole?.name || 'N/A'}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Role Alignment',
@@ -397,13 +505,20 @@ export function useWizardHandlers(
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyRoleAlignment.length,
+          sessionsInLastWeek: historyRoleAlignment.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Role Alignment] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryRoleAlignment, setDraftRoleAlignment, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryRoleAlignment, setDraftRoleAlignment, setIntegratedInsights, historyRoleAlignment, integratedInsights]);
 
   const handleSaveJhanaSession = useCallback(async (session: coreTypes.JhanaSession) => {
     setHistoryJhana(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -482,9 +597,9 @@ ${session.comparison ? `- Compared to previous: ${session.comparison}` : ''}`.tr
     const report = `# 3-2-1 Shadow Reflection: ${session.trigger}
 ${session.triggerSituation ? `Situation: ${session.triggerSituation}` : ''}
 ${session.triggerReminder ? `Reminds me of: ${session.triggerReminder}` : ''}
-${session.faceItAnalysis ? `Shadow traits faced: ${JSON.stringify(session.faceItAnalysis)}` : ''}
+${session.faceItAnalysis ? `Shadow traits faced: ${Array.isArray(session.faceItAnalysis) ? session.faceItAnalysis.join(', ') : (session.faceItAnalysis.traits?.join(', ') || String(session.faceItAnalysis))}` : ''}
 ${session.shadowGift ? `Shadow gift: ${session.shadowGift}` : ''}
-${session.integrationPlan ? `Integration: ${JSON.stringify(session.integrationPlan)}` : ''}
+${session.integrationPlan ? `Integration: ${typeof session.integrationPlan === 'string' ? session.integrationPlan : (session.integrationPlan.steps?.join('; ') || session.integrationPlan.summary || 'See plan')}` : ''}
 ${session.aiSummary || ''}`.trim();
     const summary = `3-2-1 shadow work on: ${session.trigger}`;
     try {
@@ -647,7 +762,14 @@ ${session.focusArea || 'Not specified'}`;
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: somaticPracticeHistory.length,
+          sessionsInLastWeek: somaticPracticeHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
@@ -655,7 +777,7 @@ ${session.focusArea || 'Not specified'}`;
     }
     alert(`Practice "${session.title}" saved!`);
     setActiveTab('library');
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, setActiveTab, setSomaticPracticeHistory, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, setActiveTab, setSomaticPracticeHistory, setIntegratedInsights, somaticPracticeHistory, integratedInsights]);
 
   const handleSaveIntegralBodyPlan = useCallback(async (plan: coreTypes.IntegralBodyPlan) => {
     setIntegralBodyPlans(prev => [...prev.filter(p => p.id !== plan.id), plan]);
@@ -681,8 +803,16 @@ ${session.focusArea || 'Not specified'}`;
       return [...prev, { planId: plan.id, planDate: plan.date, weekStartDate: plan.weekStartDate, goalStatement: plan.goalStatement, startedAt: new Date().toISOString(), status: 'active', dailyFeedback: [] }];
     });
     setPlanProgressByDay(prev => ({ ...prev, [plan.id]: prev[plan.id] || {} }));
-    const report = `# Integral Body Plan: ${plan.goalStatement}`;
-    const summary = `Created embodied development plan`;
+    const yangInfo = plan.yangConstraints;
+    const yinInfo = plan.yinPreferences;
+    const report = `# Integral Body Plan: ${plan.goalStatement}
+- Week starting: ${plan.weekStartDate}
+- Weekly targets: protein ${plan.dailyTargets.proteinGrams}g/day, sleep ${plan.dailyTargets.sleepHours}h/night, workouts ${plan.dailyTargets.workoutDays}x/week, yin ${plan.dailyTargets.yinPracticeMinutes}min/week
+${yangInfo ? `- Training experience: ${yangInfo.strengthTrainingExperience || 'Not specified'}, primary goal: ${yangInfo.primaryGoal || 'Not specified'}, equipment: ${yangInfo.equipment?.join(', ') || 'Not specified'}` : ''}
+${yinInfo ? `- Yin goal: ${yinInfo.goal || 'Not specified'}, experience: ${yinInfo.experienceLevel || 'Not specified'}${yinInfo.intentions?.length ? `, intentions: ${yinInfo.intentions.join(', ')}` : ''}` : ''}
+- Week summary: ${plan.weekSummary}
+${plan.synthesisMetadata ? `- Plan confidence: ${plan.synthesisMetadata.llmConfidenceScore}/100\n- Yang/Yin balance score: ${plan.synthesisMetadata.synergyScoring?.yangYinPairingScore}/100` : ''}`;
+    const summary = `Created integral body plan: ${plan.goalStatement.substring(0, 80)}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Integral Body Plan',
@@ -692,14 +822,21 @@ ${session.focusArea || 'Not specified'}`;
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: integralBodyPlanHistory.length,
+          sessionsInLastWeek: integralBodyPlanHistory.filter(s =>
+            Date.now() - new Date(s.weekStartDate || s.planDate).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Integral Body Architect] Failed to generate insight:', err);
     }
     alert(`Your Integral Week has been saved!`);
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, setIntegralBodyPlans, setIntegralBodyPlanHistory, setPlanProgressByDay, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, setIntegralBodyPlans, setIntegralBodyPlanHistory, setPlanProgressByDay, setIntegratedInsights, integralBodyPlanHistory, integratedInsights]);
 
   const handleSaveBigMindSession = useCallback(async (session: coreTypes.BigMindSession) => {
     setHistoryBigMind(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -741,13 +878,20 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: historyBigMind.length,
+          sessionsInLastWeek: historyBigMind.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Big Mind Process] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBigMind, setDraftBigMind, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryBigMind, setDraftBigMind, setIntegratedInsights, historyBigMind, integratedInsights]);
 
   const handleSaveEightZonesSession = useCallback(async (session: coreTypes.EightZonesSession) => {
     setEightZonesHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -825,8 +969,17 @@ ${session.synthesisReport || ''}`.trim();
   const handleSaveWorkoutProgram = useCallback(async (program: coreTypes.WorkoutProgram) => {
     setWorkoutPrograms(prev => [...prev.filter(p => p.id !== program.id), program]);
     navigateBack();
-    const report = `# Workout Program: ${program.title}`;
-    const summary = `Created personalized workout program`;
+    const workoutLines = program.workouts.map(w =>
+      `  - ${w.name} (${w.intensity}, ${w.duration}min, ${w.difficulty}): ${w.muscleGroupsFocused?.join(', ') || 'N/A'}`
+    ).join('\n');
+    const report = `# Workout Program: ${program.title}
+- Summary: ${program.summary}
+- Total workouts: ${program.workouts.length}
+- Workouts:
+${workoutLines || '  None recorded'}
+${program.personalizationNotes ? `- Personalization notes: ${program.personalizationNotes}` : ''}
+${program.progressionRecommendations?.length ? `- Progression: ${program.progressionRecommendations.join('; ')}` : ''}`;
+    const summary = `Created workout program: ${program.title} — ${program.workouts.length} workouts`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Workout Program',
@@ -836,14 +989,21 @@ ${session.synthesisReport || ''}`.trim();
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: workoutPrograms.length,
+          sessionsInLastWeek: workoutPrograms.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Dynamic Workout Architect] Failed to generate insight:', err);
     }
     alert(`Your personalized workout program has been saved!`);
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setWorkoutPrograms, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setWorkoutPrograms, setIntegratedInsights, workoutPrograms, integratedInsights]);
 
   const handleSaveMemoryReconSession = useCallback(async (session: coreTypes.MemoryReconsolidationSession) => {
     setMemoryReconHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -854,7 +1014,7 @@ ${session.synthesisReport || ''}`.trim();
 Implicit beliefs worked on:
 ${beliefs}
 ${session.contradictionInsights?.length ? `Contradictions discovered: ${session.contradictionInsights.map(c => c.anchors.join(', ')).join('; ')}` : ''}
-${session.completionSummary ? `Summary: ${JSON.stringify(session.completionSummary)}` : ''}
+${session.completionSummary ? `Summary: ${typeof session.completionSummary === 'string' ? session.completionSummary : (session.completionSummary.insight || session.completionSummary.text || session.completionSummary.summary || 'Session complete')}` : ''}
 ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
     const summary = `Memory reconsolidation: ${session.implicitBeliefs?.[0]?.belief || 'core belief'}`;
     try {
@@ -920,8 +1080,22 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
     setSchemaDetectiveSessions(prev => [...prev.filter(s => s.sessionId !== session.sessionId), session]);
     setDraftSchemaSession(null);
     navigateBack();
-    const report = `# Schema Detective Session`;
-    const summary = `Completed schema tests`;
+    const completedTests = session.completedTests ?? [];
+    const profile = session.unifiedProfile;
+    const topSchemas = profile?.topSchemas?.slice(0, 3).map(s => `${s.schema} (score: ${s.rawScore})`).join(', ') || 'None identified';
+    const dominantModes = profile?.dominantModes?.slice(0, 2).map(m => `${m.mode} (${m.category})`).join(', ') || 'None identified';
+    const copingStyle = profile?.dominantCopingStyle || 'Not assessed';
+    const report = [
+      `# Schema Detective Session`,
+      `## Tests Completed: ${completedTests.join(', ') || 'None'}`,
+      `## Top Early Maladaptive Schemas: ${topSchemas}`,
+      `## Dominant Schema Modes: ${dominantModes}`,
+      `## Primary Coping Style: ${copingStyle}`,
+      `## Coping Flexibility Score: ${profile?.copingFlexibilityScore ?? 'N/A'}/100`,
+      profile?.synthesisNarrative ? `## Synthesis\n${profile.synthesisNarrative}` : '',
+      session.userNotes ? `## User Notes\n${session.userNotes}` : '',
+    ].filter(Boolean).join('\n');
+    const summary = `Schema Detective: ${completedTests.length} test(s) completed. Top schemas: ${topSchemas}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Schema Detective',
@@ -931,13 +1105,20 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: schemaDetectiveSessions.length,
+          sessionsInLastWeek: schemaDetectiveSessions.filter(s =>
+            Date.now() - new Date(s.createdAt).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Schema Detective] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setSchemaDetectiveSessions, setDraftSchemaSession, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setSchemaDetectiveSessions, setDraftSchemaSession, setIntegratedInsights, schemaDetectiveSessions, integratedInsights]);
 
   const handleSaveBioenergetics = useCallback(async (session: coreTypes.BioenergeneticsSession) => {
     setBioenergeneticsHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -955,21 +1136,39 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: bioenergeneticsHistory.length,
+          sessionsInLastWeek: bioenergeneticsHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Bioenergetics] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setBioenergeneticsHistory, setDraftBioenergetics, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setBioenergeneticsHistory, setDraftBioenergetics, setIntegratedInsights, bioenergeneticsHistory, integratedInsights]);
 
   const handleSaveMeditationWizard = useCallback(async (session: any) => {
     setMeditationWizardHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftMeditation(null);
     navigateBack();
     const meditationType = session.selectedMeditation?.name || 'Meditation Practice';
-    const report = `# Meditation Practice Assessment\n- Selected Practice: ${meditationType}\n- Assessment Completed: ${session.date}`;
-    const summary = `Selected meditation practice: ${meditationType}`;
+    const report = [
+      `# Meditation Finder Assessment`,
+      `- Selected practice: ${meditationType}`,
+      `- Tradition: ${session.selectedMeditation?.tradition || 'Not specified'}`,
+      `- Recommended duration: ${session.selectedMeditation?.duration || 'Not specified'}`,
+      `- Experience level: ${session.experienceLevel || 'Not specified'}`,
+      `- Assessment date: ${session.date}`,
+      session.selectedMeditation?.description ? `- Description: ${session.selectedMeditation.description}` : null,
+      session.userGoals ? `- User goals: ${Array.isArray(session.userGoals) ? session.userGoals.join(', ') : session.userGoals}` : null,
+      session.obstacles ? `- Obstacles noted: ${Array.isArray(session.obstacles) ? session.obstacles.join(', ') : session.obstacles}` : null,
+      session.insights ? `- Insights: ${session.insights}` : null,
+    ].filter(Boolean).join('\n');
+    const summary = `Selected meditation practice: ${meditationType}${session.selectedMeditation?.tradition ? ` (${session.selectedMeditation.tradition})` : ''}`;
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Meditation Finder',
@@ -979,13 +1178,20 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: meditationWizardHistory.length,
+          sessionsInLastWeek: meditationWizardHistory.filter((s: any) =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Meditation Finder] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights, meditationWizardHistory, integratedInsights]);
 
   const handleSaveImmunityToChange = useCallback(async (session: any) => {
     // Store session in history
@@ -1016,13 +1222,20 @@ ${session.bigAssumptions.map((a: string, i: number) => `${i + 1}. ${a}`).join('\
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: immunityToChangeHistory.length,
+          sessionsInLastWeek: immunityToChangeHistory.filter((s: any) =>
+            Date.now() - new Date(s.date || s.id).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Immunity to Change] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights, immunityToChangeHistory, integratedInsights]);
 
   const handleSaveContextAIRootCause = useCallback(async (session: any) => {
     // Store session in history
@@ -1063,13 +1276,20 @@ ${quadrantBreakdown['collective-external'].map((c: string, i: number) => `${i + 
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: contextAIHistory.length,
+          sessionsInLastWeek: contextAIHistory.filter((s: any) =>
+            Date.now() - new Date(s.date || s.createdAt).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Context AI Root Cause] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setIntegratedInsights, contextAIHistory, integratedInsights]);
 
   const handleSaveDecisionSession = useCallback(async (session: coreTypes.DecisionSession) => {
     // Store session in history
@@ -1130,13 +1350,20 @@ ${session.analysis.closing}
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: decisionWizardHistory.length,
+          sessionsInLastWeek: decisionWizardHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Decision Wizard] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDecisionWizardHistory, setDraftDecision, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDecisionWizardHistory, setDraftDecision, setIntegratedInsights, decisionWizardHistory, integratedInsights]);
 
   const handleSaveExaminingCoreBelief = useCallback(async (session: coreTypes.ExaminingCoreBeliefSession, insight?: coreTypes.IntegratedInsight) => {
     setExaminingCoreBeliefHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -1246,8 +1473,17 @@ ${session.analysis.closing}
       }
     }
 
-    const report = `# Coherence Audit\n## Espoused Values\n${session.espousedValues.map(v => `- ${v}`).join('\n')}\n## Operative Values\n${session.behavioralFindings.map(f => `- ${f}`).join('\n')}${session.coherenceAnalysis ? `\n## Analysis\n${session.coherenceAnalysis.loyaltyReframe}` : ''}`;
-    const summary = `Values coherence audit: ${session.espousedValues.length} values explored`;
+    const gapLines = session.coherenceAnalysis?.espousedVsOperativeGaps?.map(g =>
+      `  - "${g.value}": ${g.gap} (evidence: ${g.evidence})`
+    ).join('\n') || '  None identified';
+    const report = `# Coherence Audit
+## Espoused Values (${session.espousedValues.length})
+${session.espousedValues.map(v => `- ${v}`).join('\n') || 'None recorded'}
+## Behavioral Findings / Operative Values
+${session.behavioralFindings.map(f => `- ${f}`).join('\n') || 'None recorded'}
+${session.loyaltyObjects?.length ? `## Loyalty Objects\n${session.loyaltyObjects.map(l => `- ${l}`).join('\n')}` : ''}
+${session.coherenceAnalysis ? `## Coherence Gaps\n${gapLines}\n## Loyalty Reframe\n${session.coherenceAnalysis.loyaltyReframe}\n## Shadow Work\n${session.coherenceAnalysis.shadowWork}` : ''}`;
+    const summary = `Coherence audit: ${session.espousedValues.length} values, ${session.coherenceAnalysis?.espousedVsOperativeGaps?.length || 0} gaps identified`;
 
     try {
       const insight = await generateInsightAndRefreshGuidance({
@@ -1258,13 +1494,18 @@ ${session.analysis.closing}
         sessionSummary: summary,
         userId,
         availablePractices: Object.values(corePractices).flat(),
-        userProfile
+        userProfile,
+        dataContext: {
+          totalSessions: integratedInsights.filter(i => i.mindToolType === 'Coherence Audit').length,
+          sessionsInLastWeek: integratedInsights.filter(i => i.mindToolType === 'Coherence Audit' && (Date.now() - new Date(i.dateCreated).getTime() < 7 * 24 * 60 * 60 * 1000)).length,
+          existingInsights: integratedInsights.length,
+        }
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch (err) {
       console.error('[Coherence Audit] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDraftCoherenceAudit, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDraftCoherenceAudit, setIntegratedInsights, integratedInsights]);
 
   // Helper function to build markdown report
   function buildPsychedelicJourneyReport(session: coreTypes.PsychedelicJourneySession): string {
@@ -1372,7 +1613,7 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
 
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
-    handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment, handleSaveRelationalSession,
+    handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment,
     handleSaveRoleAlignmentSession, handleSaveJhanaSession, handleSave321Session, handleSaveIFSSession,
     handleSaveSomaticPractice, handleSaveIntegralBodyPlan, handleSaveBigMindSession, handleSaveEightZonesSession,
     handleSaveAdaptiveCycleSession, handleSaveWorkoutProgram, handleSaveMemoryReconSession, handleSaveShadowSession,

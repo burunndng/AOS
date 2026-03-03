@@ -12,7 +12,6 @@ export function useWizardState() {
   const [draftPS, setDraftPS] = useLocalStorage<coreTypes.PerspectiveShifterSession | null>('draftPS', null);
   const [draftPM, setDraftPM] = useLocalStorage<coreTypes.PolarityMapDraft | null>('draftPM', null);
   const [draftKegan, setDraftKegan] = useLocalStorage<coreTypes.KeganAssessmentSession | null>('draftKegan', null);
-  const [draftRelational, setDraftRelational] = useLocalStorage<coreTypes.RelationalPatternSession | null>('draftRelational', null);
   const [draftAttachment, setDraftAttachment] = useLocalStorage<coreTypes.AttachmentAssessmentSession | null>('draftAttachment', null);
   const [draftRoleAlignment, setDraftRoleAlignment] = useLocalStorage<coreTypes.RoleAlignmentSession | null>('draftRoleAlignment', null);
   const [draftBigMind, setDraftBigMind] = useLocalStorage<Partial<coreTypes.BigMindSession> | null>('draftBigMind', null);
@@ -37,7 +36,6 @@ export function useWizardState() {
   const [historyPS, setHistoryPS] = useLocalStorage<coreTypes.PerspectiveShifterSession[]>('historyPS', []);
   const [historyPM, setHistoryPM] = useLocalStorage<coreTypes.PolarityMap[]>('historyPM', []);
   const [historyKegan, setHistoryKegan] = useLocalStorage<coreTypes.KeganAssessmentSession[]>('historyKegan', []);
-  const [historyRelational, setHistoryRelational] = useLocalStorage<coreTypes.RelationalPatternSession[]>('historyRelational', []);
   const [historyRoleAlignment, setHistoryRoleAlignment] = useLocalStorage<coreTypes.RoleAlignmentSession[]>('historyRoleAlignment', []);
   const [historyJhana, setHistoryJhana] = useLocalStorage<coreTypes.JhanaSession[]>('historyJhana', []);
   const [memoryReconHistory, setMemoryReconHistory] = useLocalStorage<coreTypes.MemoryReconsolidationSession[]>('memoryReconHistory', []);
@@ -67,7 +65,7 @@ export function useWizardState() {
     drafts: {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
       draftBiasFinder, setDraftBiasFinder, draftSO, setDraftSO, draftPS, setDraftPS,
-      draftPM, setDraftPM, draftKegan, setDraftKegan, draftRelational, setDraftRelational,
+      draftPM, setDraftPM, draftKegan, setDraftKegan,
       draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
@@ -78,7 +76,7 @@ export function useWizardState() {
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
-      historyPM, historyKegan, historyRelational, historyRoleAlignment, historyJhana,
+      historyPM, historyKegan, historyRoleAlignment, historyJhana,
       memoryReconHistory, eightZonesHistory, adaptiveCycleHistory, somaticPracticeHistory,
       historyAttachment, historyBigMind, shadowSessionHistory, integralBodyPlans,
       workoutPrograms, schemaDetectiveSessions, partsLibrary, integralBodyPlanHistory,
@@ -88,14 +86,14 @@ export function useWizardState() {
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
-      setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRelational, setHistoryRoleAlignment,
+      setHistoryPS, setHistoryPM, setHistoryKegan, setHistoryRoleAlignment,
       setHistoryJhana, setMemoryReconHistory, setEightZonesHistory, setAdaptiveCycleHistory,
       setSomaticPracticeHistory, setHistoryAttachment, setHistoryBigMind, setShadowSessionHistory,
       setIntegralBodyPlans, setWorkoutPrograms, setSchemaDetectiveSessions, setPartsLibrary,
       setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory,
       setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
       setContextAIHistory, setLifeArchHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
-      setDraftPM, setDraftKegan, setDraftRelational, setDraftAttachment, setDraftRoleAlignment,
+      setDraftPM, setDraftKegan, setDraftAttachment, setDraftRoleAlignment,
       setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
       setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftLifeArch
     }
