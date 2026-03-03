@@ -1115,36 +1115,40 @@ export async function detectPatternsAndSuggestShadowWork(
     .join('\n');
 
   const prompt = `
-    As an Integral Coach specializing in shadow work integration, analyze the following report from a user's "${mindToolType}" session.
+As an Integral Coach specializing in shadow work integration, analyze the following report from a user's "${mindToolType}" session.
 
-    **Mind Tool Session Report:**
-    "${mindToolSessionReport}"
+**Mind Tool Session Report:**
+"${mindToolSessionReport}"
 
-    **Your Task:**
-    1.  **Generate Short Summary:** Create a very concise, one-sentence summary of the session report. This should capture the essence of the user's work.
-    2.  **Identify Core Patterns:** Based on the full report, articulate 1-2 core underlying psychological patterns, beliefs, or emotional drivers that seem to be operating for the user. These should be framed in terms of potential shadow material (e.g., a disowned quality, a reactive pattern, a limiting belief).
-    3.  **Suggest Shadow Work:** From the provided list of available shadow work practices, recommend 1-3 highly relevant practices that could help the user deepen their insight and work with the detected pattern. **Crucially, for 'practiceId', you MUST use one of the exact IDs provided in the list below.**
-    4.  **Provide Rationale:** For each suggested practice, briefly explain (1-2 sentences) *why* it is relevant and *how* it would help address the detected pattern.
+**VOICE RULES (critical):**
+- Use the user's OWN words and register — do not translate into clinical, archetypal, or spiritual vocabulary
+- If they said "can't deal with my dad stuff", detectedPattern should reflect that language, not "unresolved paternal attachment dynamics"
+- Quote or closely paraphrase their actual words
 
-    **Available Shadow Work Practices (choose relevant IDs only):**
-    ${shadowPracticeList}
+**Your Task:**
+1. Generate a one-sentence summary of the session in their own register.
+2. Identify 1-2 core patterns or beliefs operating as potential shadow material. Stay in their language.
+3. Recommend 1-3 practices from the list below. Use ONLY the exact IDs provided.
+4. Give 1-2 sentences of rationale per practice.
 
-    **Output Format:**
-    Return a JSON object with the following structure. If no clear shadow-related pattern is detected, return 'null'.
+**Available Shadow Work Practices (choose relevant IDs only):**
+${shadowPracticeList}
 
+If no clear shadow-related pattern is detected, return null.
+
+{
+  "shortSummary": "User explored difficulty setting limits with family without feeling guilty",
+  "detectedPattern": "Pattern of shrinking to keep others comfortable — difficulty claiming space without feeling selfish",
+  "suggestedShadowWork": [
     {
-      "shortSummary": "string (a concise one-sentence summary of the session)",
-      "detectedPattern": "string (1-2 sentences describing the core shadow-related pattern)",
-      "suggestedShadowWork": [
-        {
-          "practiceId": "MUST be one of the IDs from the 'Available Shadow Work Practices' list (e.g., 'three-two-one' or 'parts-dialogue')",
-          "practiceName": "string (use the 'Name' from the list for the corresponding practiceId)",
-          "rationale": "string (1-2 sentences explaining relevance)"
-        }
-      ]
+      "practiceId": "three-two-one",
+      "practiceName": "3-2-1 Shadow Process",
+      "rationale": "Helps externalize and dialogue with the part that believes taking up space is wrong"
     }
-    Return ONLY the JSON object or 'null'.
-    `;
+  ]
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   try {
     const schema = z.object({
