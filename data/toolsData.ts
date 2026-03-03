@@ -789,7 +789,7 @@ export const spiritTools: Tool[] = [
       'You want to stop relying on willpower'
     ],
     timeEstimate: '15 mins',
-    depth: 'Action',
+    depth: 'Practice',
     wizardId: '4-quadrant-catalyst',
     module: 'spirit',
     iconName: 'TransformativeArc'
