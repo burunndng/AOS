@@ -3204,7 +3204,7 @@ export interface AuthUser {
 
 export interface AdminUserRow {
   id: string;
-  email: string;
+  email?: string;
   display_name: string | null;
   preferences: UserPreferences;
   is_admin: boolean;
