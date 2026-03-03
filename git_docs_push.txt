@@ -1,7 +1,0 @@
-remote: error: Trace: da48e30678d71452e488910f245acd1d63e49ca7ecdc8c049a8737e63774798e        
-remote: error: See https://gh.io/lfs for more information.        
-remote: error: File Parallel.Code-0.3.1.AppImage is 117.45 MB; this exceeds GitHub's file size limit of 100.00 MB        
-remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
-To https://github.com/burunndng/AOS.git
- ! [remote rejected] feat/spirit-tools-audit-group1 -> feat/spirit-tools-audit-group1 (pre-receive hook declined)
-error: failed to push some refs to 'https://github.com/burunndng/AOS.git'
