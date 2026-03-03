@@ -56,7 +56,6 @@ export function redactAndSummarizeData(exportedData: Record<string, any>): strin
     'historyPS',
     'historyPM',
     'historyKegan',
-    'historyRelational',
     'historyRoleAlignment',
     'historyJhana',
     'memoryReconHistory',

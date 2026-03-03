@@ -188,7 +188,7 @@ export default defineConfig(({ mode }) => {
             }
 
             if (id.includes('/components/SomaticGeneratorWizard') || id.includes('/components/MeditationWizard') || id.includes('/components/RoleAlignmentWizard') ||
-              id.includes('/components/KeganAssessmentWizard') || id.includes('/components/RelationalPatternChatbot') || id.includes('/components/JhanaTracker')) {
+              id.includes('/components/KeganAssessmentWizard') || id.includes('/components/JhanaTracker')) {
               return 'wizards-practice';
             }
 
