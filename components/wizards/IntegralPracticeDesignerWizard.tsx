@@ -76,7 +76,7 @@ export interface PracticeDesignerSession {
 // ============================================================================
 // Zod schemas
 // ============================================================================
-const dailyPracticeToggleSchema = z.record(z.boolean());
+const dailyPracticeToggleSchema = z.record(z.string(), z.boolean());
 
 interface AdherenceReview {
   lastPlanDate?: string;
