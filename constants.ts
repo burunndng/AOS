@@ -56,6 +56,7 @@ export const WIZARD_INSIGHT_POLICY = {
     '4-Quadrant Catalyst',
     'Chronobiology Protocol',
     'Relational Blueprint',
+    'Psychedelic Journey',
   ] as const,
 
   /**
