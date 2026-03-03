@@ -18,46 +18,9 @@ interface Content {
 }
 
 const getDynamicSystemInstruction = (context: IntegratedInsight | null): Content => {
-  let contextText = '';
-
-  // Detect if this is a high-intensity "Firefighter" or "Shadow" session
-  const isFirefighterSession = context?.detectedPattern?.toLowerCase().includes('firefighter') ||
-    context?.mindToolReport?.toLowerCase().includes('masturbation') ||
-    context?.mindToolReport?.toLowerCase().includes('impulse');
-
-  if (isFirefighterSession) {
-    contextText = `
----
-## DIRECT_ACTION_MODE (Shadow Energy Detected)
-
-The user is working with a high-intensity Firefighter part. 
-**OPERATIONAL DIRECTIVES:**
-1. **NO_SCAFFOLDING**: Drop the clinical tone. No "it takes courage" or "raw and real." 
-2. **DAM_PROTOCOL**: No apologies. Match their intensity.
-3. **DIRECT_FACILITATION**: Talk to them like a peers-on-the-line teammate. Use grounded language.
-4. **OPENING**: "I'm with you on this fire around '${context?.detectedPattern}'. Let's cut the talk. Which part of you is holding those impulses? Speak TO me as that part now."
----
-    `;
-  } else if (context?.detectedPattern) {
-    contextText = `
----
-## SESSION CONTEXT
-
-Focus on this pattern from the recent ${context.mindToolType} session: "${context.detectedPattern}".
-
-**Opening Move:** Acknowledge the pattern and ask which part of them holds it. "I see we're looking at '${context.detectedPattern}' today. When you tune into that, where do you feel it most, and which part is asking to be heard?"
----
-        `;
-  } else {
-    contextText = `
----
-## FRESH SESSION
-
-Standalone IFS session. Skip the clinical preamble.
-**Opening Move:** "What's alive in you today? Speak it raw."
----
-`;
-  }
+  const contextText = context?.detectedPattern
+    ? `\n---\n## SESSION CONTEXT\n\nFocus on this pattern from the recent ${context.mindToolType} session: "${context.detectedPattern}".\n\n**Opening Move:** "I see we're looking at '${context.detectedPattern}' today. When you tune into that, where do you feel it most, and which part is asking to be heard?"\n---\n`
+    : `\n---\n## FRESH SESSION\n\nStandalone IFS session. Skip the clinical preamble.\n**Opening Move:** "What's alive in you today?"\n---\n`;
 
   const baseInstruction = `## Facilitation Core
 
@@ -91,6 +54,7 @@ Each phase has a soft turn budget. When you hit it, the phase is done — even i
 3. Honor the fear. Don\'t push for solutions or new roles until the part\'s worst-case fears are fully felt and validated.
 4. One question at a time. Let the silence speak.
 5. Mirror the frequency. Match their intensity without the clinical "mask."
+6. **Use the user\'s own words and register.** If they say "that angry thing in my chest," don\'t translate it to "your inner Protector part." Quote them. Stay in their language — do not elevate to clinical, spiritual, or archetypal vocabulary unless the user uses it first.
 
 If it\'s time to shift gears, append: [SUGGEST_PHASE: PHASE_NAME].
 
@@ -128,6 +92,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [, setSavedDraft, , clearSavedDraft] = useWizardDraft<IFSSession | null>('aura-ifs-session-draft', null);
   const [currentPhase, setCurrentPhase] = useState<WizardPhase>('IDENTIFY');
   const [isSaving, setIsSaving] = useState(false);
+  const [isSummarizing, setIsSummarizing] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [userInput, setUserInput] = useState(''); // Text input for messages
   const [isSending, setIsSending] = useState(false); // Sending message state
@@ -169,8 +134,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
       }
 
-      // RAG: Generate insights and sync session (await to ensure completion)
-      await handleCompleteWithRAG(finalSession);
+      // RAG: Disabled — ragService is not yet implemented
+      // await handleCompleteWithRAG(finalSession);
     } finally {
       setIsSaving(false);
       clearSavedDraft(); // Clear localStorage draft on successful save
@@ -423,10 +388,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     const detected = detectCrisisLevel(trimmedInput);
     setCrisisLevel(detected);
     if (detected === 'high') {
-      // Suppress AI response for high-crisis content; show SafetyBanner only
+      // Suppress AI response for high-crisis content; add user message + grounding bot message
       setSession(prev => {
         if (!prev) return null;
-        return { ...prev, transcript: [...prev.transcript, { role: 'user' as const, text: trimmedInput, phase: prev.currentPhase }] };
+        const userMsg = { role: 'user' as const, text: trimmedInput, phase: prev.currentPhase };
+        const crisisMsg = {
+          role: 'bot' as const,
+          text: "I noticed something significant in what you just shared. I'm pausing our session here — not because your experience doesn't matter, but because what you're describing deserves more than this space can offer right now.\n\nIf you're in crisis, please reach out to the 988 Suicide & Crisis Lifeline (call or text 988 in the US) or a trusted person. You don't have to be alone with this.\n\nWhen you're ready, this session will be here.",
+          phase: prev.currentPhase,
+        };
+        return { ...prev, transcript: [...prev.transcript, userMsg, crisisMsg] };
       });
       return;
     }
@@ -550,9 +521,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   };
 
   const summarizeSession = async () => {
-    if (!session || isSaving) return;
-    setIsSaving(true);
-    // FIX: Use setError hook to update error state
+    if (!session || isSummarizing) return;
+    setIsSummarizing(true);
     setError('');
     try {
       // Build prior context from insights
@@ -574,10 +544,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setCurrentPhase('CLOSING');
     } catch (e) {
       console.error("Error summarizing session:", e);
-      // FIX: Use setError hook to update error state
       setError("Failed to summarize session. Please try again.");
     } finally {
-      setIsSaving(false);
+      setIsSummarizing(false);
     }
   };
 
@@ -1210,9 +1179,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             <button
               onClick={summarizeSession}
               className="px-4 py-2.5 bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 text-white rounded-xl font-medium text-sm flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 min-h-[44px]"
-              disabled={isSaving || isClosing}
+              disabled={isSummarizing || isClosing}
             >
-              <MerkabaIcon size={16} /> Generate Summary
+              <MerkabaIcon size={16} /> {isSummarizing ? 'Summarizing...' : 'Generate Summary'}
             </button>
           )}
           {currentPhase === 'CLOSING' && (
