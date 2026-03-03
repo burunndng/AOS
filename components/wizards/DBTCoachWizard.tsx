@@ -19,6 +19,8 @@ import {
   addToWallet,
   removeFromWallet,
   getSUDSStats,
+  getRecentDiaryEntries,
+  assessRisk,
 } from '../../services/dbtService';
 import type { DBTCoachMode, DBTCoachState, DBTMessage, DBTDiaryEntry, CopingWalletItem, DBTSkill } from '../../types';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
@@ -212,13 +214,18 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     }
 
     try {
+      const risk = await assessRisk(input);
+      const diaryCtx = state.currentMode === 'diary'
+        ? getRecentDiaryEntries(7).map(e => `${e.date}: emotions=${e.emotions.map(em => em.name).join(',')}, skills=${e.skillsUsed?.join(',') || 'none'}`).join('\n')
+        : undefined;
       const fullText = await streamCoachResponse(
         session.messages,
         effectiveMode,
-        { level: 'LOW', reasoning: 'Skipped for speed', suggestedApproach: 'normal_coaching' },
+        risk,
         state.profile,
         (chunk) => setStreamingText(prev => prev + chunk),
         systemOverride,
+        diaryCtx,
       );
 
       session = addMessageToSession(session, { role: 'assistant', content: fullText });

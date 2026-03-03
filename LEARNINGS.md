@@ -44,7 +44,8 @@
 - [Session-aware practice recommendations deepen handoff](#session-aware) — Conditional + personalized copy transforms HANDOFF from generic to meaningful
 - [Module accent colors must be replaced globally](#module-colors) — Use `replace_all=true`; verify amber/emerald/purple/teal per module
 - [External images need heading + figcaption](#image-context) — Wrap in `<figure>` with heading, description, figcaption, `loading="lazy"`
-- [BigMind model chain — no Gemini](#bigmind-chain) — Grok → Minimax M2.5 (`minimax/minimax-m2.5`) → Qwen 3 30B
+- [BigMind model chain — no Gemini](#bigmind-chain) — Grok → MiMo V2 Flash Nitro (`xiaomi/mimo-v2-flash:nitro`) → Minimax M2.5 (`minimax/minimax-m2.5`) → Qwen 3 30B
+- [callGrokThenAIJson fallback chain](#callgrok-fallback) — Grok → MiMo (`FALLBACK_MODELS.MIMO_V2_FLASH_NITRO`) → Qwen. MiMo already defined in FALLBACK_MODELS in `services/ai/aiCore.ts`.
 
 ### TypeScript & Type System
 - [Renaming a TS union type breaks legacy string literals](#ts-rename) — Grep for literal values, not just type names
@@ -60,6 +61,13 @@
 - [priorInsightContext missing keywords = silent synthesis blind spots](#modality-keywords) — Wizards not in the 4 `is*Modality()` keyword lists are silently excluded from cross-modal synthesis. Audit when adding new wizard types.
 - [Intelligence Hub output bloat — token cap + parser caps](#hub-caps) — LLMs fill whatever token budget they're given. Enforce caps both in the prompt instructions AND in the parser (slice arrays after parsing). Neither alone is sufficient.
 - [dataContext calibrates confidence — missing it = always 0.65](#datacontext) — Without dataContext.totalSessions, confidenceValidator defaults to 0.65 for every user. Pass history array length to enable calibrated confidence.
+
+### Red-Teaming & Safety
+- [Crisis detection gap — closing phase inputs](#crisis-closing) — `detectCrisisLevel()` called only on exercise submission in ShadowJournaling; closing phase fields (wordToCarry, selfCompassionStatement) were never scanned. Check ALL free-text inputs in Shadow/Spirit wizards, not just the primary submit.
+- [Silent crisis suppression is broken UX](#crisis-silent) — Returning early without an AI response on high crisis leaves a dead chat with only a SafetyBanner. Always inject a bot message explaining the pause + crisis resources before returning.
+- [Content-matched mode switching is fragile + invisible](#mode-switch) — Detecting session intensity from prior `mindToolReport` string content (e.g. hardcoded keywords) silently changes AI behavior without user awareness. Use one prompt path; inject context only via the `detectedPattern` field.
+- [ragService stubs called in prod save path](#rag-stubs) — `services/ragService.ts` is a stub file (console.warn + return null). IFSWizard called it on every session save. Disable stub calls in prod paths until implemented.
+- [isSaving shared across summarize + close = race condition](#issaving-race) — Auto-triggered `summarizeSession()` and user-initiated `handleSaveAndClose()` shared `isSaving` flag. Separate flags (`isSummarizing` vs `isSaving`) prevent close being blocked by in-progress summary.
 
 ### Git
 - [Large Binary Files in Git](#large-binary) — 100MB GitHub limit; add *.AppImage etc to .gitignore
