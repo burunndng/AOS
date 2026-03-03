@@ -3,7 +3,6 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
-import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
@@ -98,7 +97,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isSending, setIsSending] = useState(false); // Sending message state
   const [error, setError] = useState<string | null>(null);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none'); // Crisis detection
-  const [ragSyncing, setRagSyncing] = useState(false);
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
   const [phaseSuggestion, setPhaseSuggestion] = useState<WizardPhase | null>(null);
@@ -134,8 +132,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
       }
 
-      // RAG: Disabled — ragService is not yet implemented
-      // await handleCompleteWithRAG(finalSession);
     } finally {
       setIsSaving(false);
       clearSavedDraft(); // Clear localStorage draft on successful save
@@ -143,71 +139,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
-  const handleCompleteWithRAG = async (finalSession: IFSSession) => {
-    setRagSyncing(true);
-    try {
-      // Build identified parts from session data
-      // Combine main part with any additional identified parts
-      const identifiedPartsArray: Array<{ name: string; role?: string }> = [];
-
-      // Add the main part worked with in this session
-      if (finalSession.partName) {
-        identifiedPartsArray.push({
-          name: finalSession.partName,
-          role: finalSession.partRole,
-        });
-      }
-
-      // Add any additional identified parts from the session
-      if (finalSession.identifiedParts && finalSession.identifiedParts.length > 0) {
-        const existingNames = new Set(identifiedPartsArray.map(p => p.name));
-        finalSession.identifiedParts.forEach(part => {
-          if (!existingNames.has(part.name)) {
-            identifiedPartsArray.push(part);
-          }
-        });
-      }
-
-      const identifiedPartNames = identifiedPartsArray.map(p => p.name);
-
-      // Summarize conversations from transcript
-      const conversations: Record<string, string> = {};
-      finalSession.transcript.forEach((entry, idx) => {
-        conversations[`exchange_${idx}`] = entry.text;
-      });
-
-      // Generate RAG insights
-      const insights = await ragService.generateIFSInsights(userId, {
-        identifiedParts: identifiedPartNames,
-        conversations,
-      });
-
-      // Sync the completed session to backend
-      await ragService.syncUserSession(userId, {
-        sessionId: finalSession.id,
-        userId: userId,
-        type: 'ifs_work',
-        content: {
-          identifiedParts: identifiedPartNames,
-          voicesIdentified: identifiedPartsArray.length,
-          dialogueCount: finalSession.transcript.length,
-          summary: summaryData?.summary || '',
-        },
-        insights: insights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
-      // Note: Insight generation handled by useWizardHandlers.handleSaveIFSSession
-      // which produces a richer report with part profile, summary, and indications.
-
-      console.log('[IFSWizard] Session synced and indexed');
-    } catch (err) {
-      console.error('[IFSWizard] RAG sync error:', err);
-      // Don't block completion if RAG fails
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   // Initialize session or load draft
   useEffect(() => {
@@ -261,24 +192,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   }, [session?.transcript]);
 
-  // Auto-close wizard after RAG sync completes
+  // Auto-close wizard after save completes
   useEffect(() => {
-    if (isClosing && !ragSyncing) {
-      // RAG sync finished, schedule auto-close with brief delay for notification
+    if (isClosing) {
       const timer = setTimeout(() => onClose(null), 1500);
       return () => clearTimeout(timer);
     }
-
-    // Timeout if RAG takes >12s — show error instead of silently killing wizard
-    if (isClosing && ragSyncing) {
-      const timeoutTimer = setTimeout(() => {
-        setRagSyncing(false);
-        setError('Sync timed out — session was saved locally. You can safely close.');
-        setIsClosing(false);
-      }, 12000);
-      return () => clearTimeout(timeoutTimer);
-    }
-  }, [isClosing, ragSyncing, onClose]);
+  }, [isClosing, onClose]);
 
   // Shared phase advancement — deduplicates sidebar, mobile panel, and phaseSuggestion logic
   const advanceToPhase = (nextPhase: WizardPhase) => {
@@ -1162,7 +1082,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         {isClosing && (
           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-10">
             <div className="bg-emerald-900/90 border border-emerald-700/40 rounded-xl px-4 py-2.5 text-sm text-emerald-200 backdrop-blur-md">
-              {ragSyncing ? 'Saving insights...' : 'Session saved ✓'}
+              {'Session saved ✓'}
             </div>
           </div>
         )}
@@ -1191,7 +1111,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               disabled={isSaving || !summaryData || isClosing}
             >
               <Save size={16} />
-              {isClosing ? (ragSyncing ? 'Saving...' : 'Syncing...') : 'Complete Session'}
+              {isClosing ? 'Saving...' : 'Complete Session'}
             </button>
           )}
         </div>
