@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { BiasDetectiveSession, DiscoveryAnswers, BiasScenario, IntegratedInsight } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, BrainCircuit, Lightbulb, Check, ChevronRight, Download } from 'lucide-react';
 import { generateBiasedDecisionAnalysis, generateBiasScenarios } from '../../services/biasDetectiveService.ts';
-import * as ragService from '../../services/ragService.ts';
 
 interface BiasDetectiveWizardProps {
   onClose: () => void;
@@ -51,8 +50,6 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [ragSyncing, setRagSyncing] = useState(false);
-  const [ragInsights, setRagInsights] = useState<string[]>([]);
 
   // Hydrate from draft if it exists
   useEffect(() => {
@@ -101,62 +98,6 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
     onClose();
   };
 
-  // RAG: Generate insights and sync session
-  const handleCompleteWithRAG = async (session: BiasDetectiveSession) => {
-    // First save the session normally
-    onSave(session);
-
-    // Then generate RAG insights and sync
-    setRagSyncing(true);
-    try {
-      // Extract identified biases from diagnosis text
-      const biasPatterns = biasesIdentified.match(/\b\w+\s+bias\b/gi) || [];
-      const identifiedBiases = biasPatterns.length > 0
-        ? biasPatterns
-        : ['confirmation bias', 'availability bias', 'anchoring bias']; // Fallback
-
-      // Generate RAG insights
-      const insights = await ragService.generateBiasDetectiveInsights(userId, {
-        decision: decisionText,
-        reasoning: reasoning,
-        identifiedBiases: identifiedBiases,
-        scenarios: scenarios.reduce((acc: Record<string, string>, s, i) => {
-          acc[`scenario_${i}`] = s.scenario;
-          return acc;
-        }, {}),
-      });
-
-      setRagInsights(insights.metadata?.insights || []);
-
-      // Sync the completed session to backend
-      await ragService.syncUserSession(userId, {
-        sessionId: session.id,
-        userId: userId,
-        type: 'bias_detective',
-        content: {
-          decision: decisionText,
-          reasoning: reasoning,
-          identifiedBiases: identifiedBiases,
-          diagnosis: biasesIdentified,
-          scenarios: scenarios,
-        },
-        insights: insights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
-      // Mark Intelligence Hub insight as addressed
-      if (linkedInsightId) {
-        markInsightAsAddressed(linkedInsightId, 'Bias Detective', session.id);
-      }
-
-      console.log('[BiasDetectiveWizard] Session synced and indexed');
-    } catch (err) {
-      console.error('[BiasDetectiveWizard] RAG sync error:', err);
-      // Don't block completion if RAG fails - session is already saved locally
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   const handleNext = async () => {
     setError('');
@@ -225,8 +166,10 @@ export default function BiasDetectiveWizard({ onClose, onSave, session: draft, s
             identifiedBiases: extractedBiases,
             alternativeFramings: [],
         };
-        // Use RAG-aware completion handler
-        handleCompleteWithRAG(session);
+        onSave(session);
+        if (linkedInsightId) {
+          markInsightAsAddressed(linkedInsightId, 'Bias Detective', session.id);
+        }
     } else {
         const nextStep = STEPS[currentIdx + 1];
         if (nextStep) {
