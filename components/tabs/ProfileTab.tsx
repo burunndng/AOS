@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
-import { supabase } from '../../services/supabaseClient';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
 
@@ -97,17 +97,9 @@ export default function ProfileTab() {
           );
         }
       }
-      const { count: sessions } = await supabase
-        .from('wizard_sessions')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id);
-      setSessionCount(sessions ?? 0);
-
-      const { count: insights } = await supabase
-        .from('integrated_insights')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id);
-      setInsightCount(insights ?? 0);
+      const { sessionCount: sessions, insightCount: insights } = await wizardSessionService.getUserStats(user.id);
+      setSessionCount(sessions);
+      setInsightCount(insights);
     } catch {
       // non-critical
     }
