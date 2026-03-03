@@ -1789,7 +1789,7 @@ export const practices: PracticesData = {
         evidence: 'Integral theory (Wilber), Spiral Dynamics, depth psychology collective shadow, cultural trauma research.',
         timePerWeek: 0.4,
         roi: 'VERY HIGH',
-        difficulty: 'Hard',
+        difficulty: 'High',
         affectsSystem: ['worldview','shadow','identity','cultural-conditioning'],
         how: [
           '═══ CULTURAL LINEAGE ═══',

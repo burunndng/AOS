@@ -82,7 +82,7 @@ describe('DBTCoachWizard', () => {
     if (textarea) {
       fireEvent.change(textarea, { target: { value: 'I want to die' } });
       await waitFor(() => {
-        expect(screen.queryByTestId('safety-banner')).toBeInTheDocument();
+        expect(screen.queryByTestId('safety-banner')).not.toBeNull();
       });
     }
   });
