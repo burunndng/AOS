@@ -457,7 +457,7 @@ export default function StatesTrainingWizard({
       // Save to history with schema validation
       const history: StatesTrainingDraft[] = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       const updatedHistory = [...history, draft].slice(-MAX_HISTORY);
-      StorageManager.set(HISTORY_KEY, updatedHistory, statesTrainingDraftSchema);
+      StorageManager.setUntyped(HISTORY_KEY, updatedHistory);
 
       // External save callback
       if (onSave) onSave(draft);

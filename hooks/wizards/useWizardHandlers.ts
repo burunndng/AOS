@@ -597,9 +597,9 @@ ${session.comparison ? `- Compared to previous: ${session.comparison}` : ''}`.tr
     const report = `# 3-2-1 Shadow Reflection: ${session.trigger}
 ${session.triggerSituation ? `Situation: ${session.triggerSituation}` : ''}
 ${session.triggerReminder ? `Reminds me of: ${session.triggerReminder}` : ''}
-${session.faceItAnalysis ? `Shadow traits faced: ${Array.isArray(session.faceItAnalysis) ? session.faceItAnalysis.join(', ') : (session.faceItAnalysis.traits?.join(', ') || String(session.faceItAnalysis))}` : ''}
+${session.faceItAnalysis ? `Shadow traits faced: ${Array.isArray(session.faceItAnalysis) ? session.faceItAnalysis.join(', ') : (session.faceItAnalysis.specificActions?.join(', ') || String(session.faceItAnalysis))}` : ''}
 ${session.shadowGift ? `Shadow gift: ${session.shadowGift}` : ''}
-${session.integrationPlan ? `Integration: ${typeof session.integrationPlan === 'string' ? session.integrationPlan : (session.integrationPlan.steps?.join('; ') || session.integrationPlan.summary || 'See plan')}` : ''}
+${session.integrationPlan ? `Integration: ${typeof session.integrationPlan === 'string' ? session.integrationPlan : (session.integrationPlan.actionableStep || session.integrationPlan.reowningStatement || 'See plan')}` : ''}
 ${session.aiSummary || ''}`.trim();
     const summary = `3-2-1 shadow work on: ${session.trigger}`;
     try {
@@ -1014,7 +1014,7 @@ ${program.progressionRecommendations?.length ? `- Progression: ${program.progres
 Implicit beliefs worked on:
 ${beliefs}
 ${session.contradictionInsights?.length ? `Contradictions discovered: ${session.contradictionInsights.map(c => c.anchors.join(', ')).join('; ')}` : ''}
-${session.completionSummary ? `Summary: ${typeof session.completionSummary === 'string' ? session.completionSummary : (session.completionSummary.insight || session.completionSummary.text || session.completionSummary.summary || 'Session complete')}` : ''}
+${session.completionSummary ? `Summary: ${typeof session.completionSummary === 'string' ? session.completionSummary : (session.completionSummary.userInsights || session.completionSummary.notes || 'Session complete')}` : ''}
 ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
     const summary = `Memory reconsolidation: ${session.implicitBeliefs?.[0]?.belief || 'core belief'}`;
     try {
@@ -1082,9 +1082,9 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
     navigateBack();
     const completedTests = session.completedTests ?? [];
     const profile = session.unifiedProfile;
-    const topSchemas = profile?.topSchemas?.slice(0, 3).map(s => `${s.schema} (score: ${s.rawScore})`).join(', ') || 'None identified';
+    const topSchemas = profile?.dominantSchemas?.slice(0, 3).map(s => `${s.schema} (strength: ${s.strength})`).join(', ') || 'None identified';
     const dominantModes = profile?.dominantModes?.slice(0, 2).map(m => `${m.mode} (${m.category})`).join(', ') || 'None identified';
-    const copingStyle = profile?.dominantCopingStyle || 'Not assessed';
+    const copingStyle = profile?.primaryCopingStyles?.[0]?.style || 'Not assessed';
     const report = [
       `# Schema Detective Session`,
       `## Tests Completed: ${completedTests.join(', ') || 'None'}`,
