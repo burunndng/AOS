@@ -176,7 +176,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setPhaseSuggestion(null);
       setSummaryData(null);
       setError(null);
-      setRagSyncing(false);
+
     }
   }, [draft, insightContext]);
 
