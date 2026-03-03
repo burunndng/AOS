@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
 import { Heart } from 'lucide-react';
-import * as ragService from '../../services/ragService.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 
@@ -39,7 +38,6 @@ export default function AttachmentAssessmentWizard({
     { answers: {} }
   );
   const [answers, setAnswers] = useState<Record<string, number>>(draft?.answers || {});
-  const [ragSyncing, setRagSyncing] = useState(false);
 
   const totalQuestions = attachmentQuestions.length;
   const question = attachmentQuestions[currentQuestion];
@@ -73,7 +71,6 @@ export default function AttachmentAssessmentWizard({
     };
 
     onComplete(session);
-    handleCompleteWithRAG(session);
 
     if (session.linkedInsightId && markInsightAsAddressed) {
       markInsightAsAddressed(session.linkedInsightId, 'Attachment Assessment', session.id);
@@ -82,33 +79,6 @@ export default function AttachmentAssessmentWizard({
     setStep('results');
   };
 
-  const handleCompleteWithRAG = async (session: AttachmentAssessmentSession) => {
-    setRagSyncing(true);
-    try {
-      await ragService.generateSessionInsights(userId, {
-        attachmentStyle: session.style,
-        scores: session.scores,
-        answerCount: Object.keys(session.answers).length,
-      }, 'attachment_assessment');
-
-      await ragService.syncUserSession(userId, {
-        sessionId: session.id,
-        userId,
-        type: 'attachment_assessment',
-        content: {
-          attachmentStyle: session.style,
-          scores: session.scores,
-          description: session.description,
-        },
-        insights: [],
-        createdAt: new Date().toISOString(),
-      });
-    } catch (err) {
-      console.error('RAG sync error:', err);
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   const handleBack = () => {
     if (step === 'intro') return;
@@ -274,11 +244,6 @@ export default function AttachmentAssessmentWizard({
             </p>
           </div>
 
-          {ragSyncing && (
-            <div className="p-2 bg-purple-900/20 border border-purple-700/50 rounded-lg text-xs text-purple-300 text-center">
-              Syncing to your knowledge base...
-            </div>
-          )}
         </div>
       );
     }
@@ -294,7 +259,7 @@ export default function AttachmentAssessmentWizard({
       title="Attachment Assessment"
       currentStep={currentStepIndex + 1}
       totalSteps={STEPS.length}
-      isLoading={ragSyncing && step === 'results'}
+      isLoading={false}
       showBackButton={showBackButton}
       nextButtonText={nextButtonText}
       onClose={onClose}

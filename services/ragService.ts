@@ -1,3 +1,6 @@
+// NOT_IMPLEMENTED — all exports are stubs (console.warn + return null).
+// Do not call these from production code paths until implemented.
+
 /**
  * RAG Service - Wizard session insight generation and sync
  * Placeholder for future implementation

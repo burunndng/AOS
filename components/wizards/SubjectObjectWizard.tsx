@@ -3,7 +3,6 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { SubjectObjectSession, SubjectObjectStep, IntegratedInsight } from '../../types.ts';
 import { Lightbulb, Download, RefreshCw } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
-import * as ragService from '../../services/ragService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
 import type { PriorInsightSummary } from '../../types';
@@ -46,7 +45,6 @@ export default function SubjectObjectWizard({ onClose, onSave, session: propDraf
   const [session, setSession] = useState<SubjectObjectSession>(propDraft || draft || initialSession(insightContext));
   const [somaticSensation, setSomaticSensation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [ragSyncing, setRagSyncing] = useState(false);
 
   // Sync from prop draft on mount if provided
   useEffect(() => { if (propDraft) setSession(propDraft); }, [propDraft]);
@@ -68,43 +66,6 @@ export default function SubjectObjectWizard({ onClose, onSave, session: propDraf
     onClose();
   };
 
-  const handleCompleteWithRAG = async (completedSession: SubjectObjectSession) => {
-    setRagSyncing(true);
-    try {
-      const ragInsights = await ragService.generateSessionInsights(userId, {
-        pattern: completedSession.pattern,
-        truthFeelings: completedSession.truthFeelings,
-        subjectStatement: completedSession.subjectToStatement,
-        origin: completedSession.origin,
-        cost: completedSession.cost,
-        observations: completedSession.firstObservation,
-        integrationShift: completedSession.integrationShift,
-      }, 'subject_object');
-
-      await ragService.syncUserSession(userId, {
-        sessionId: session.id,
-        userId: userId,
-        type: 'subject_object',
-        content: {
-          pattern: session.pattern,
-          subjectToStatement: session.subjectToStatement,
-          integrationShift: session.integrationShift,
-        },
-        insights: ragInsights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
-      if (completedSession.linkedInsightId) {
-        markInsightAsAddressed(completedSession.linkedInsightId, 'Subject-Object Explorer', completedSession.id);
-      }
-
-      console.log('[SubjectObjectWizard] Session synced and indexed');
-    } catch (err) {
-      console.error('[SubjectObjectWizard] RAG sync error:', err);
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   const updateField = (field: keyof SubjectObjectSession, value: any) => {
     setSession(prev => ({ ...prev, [field]: value }));
@@ -150,7 +111,9 @@ export default function SubjectObjectWizard({ onClose, onSave, session: propDraf
             const completedSession = { ...session, currentStep: 'COMPLETE' as const };
             onSave(completedSession);
             void recordWizardSession();
-            handleCompleteWithRAG(completedSession);
+            if (completedSession.linkedInsightId) {
+              markInsightAsAddressed(completedSession.linkedInsightId, 'Subject-Object Explorer', completedSession.id);
+            }
             return;
         }
 
