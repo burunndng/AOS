@@ -1,5 +1,6 @@
 import { LucideIcon } from 'lucide-react';
-export { IconName } from '../../data/toolsData';
+import type { IconName } from '../../data/toolsData';
+export type { IconName };
 
 // Import all our custom Sacred Geometry / Cyber-Sigil icons
 // Path assumes: /src/components/visualizations/SacredGeometryIcons/index.ts
