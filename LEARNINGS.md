@@ -244,3 +244,13 @@ When you have `practices: { body: Practice[], mind: Practice[], ... }` and need 
 - ❌ `Object.entries(practices).map(([id, p]) => ...)` — iterates over keys (body, mind, etc.), not individual practices
 - ✅ `[...practices.body.map(p => ({id: p.id, name: p.name})), ...practices.mind.map(...), ...]` — flattens all modules
 This pattern appears in insight generation when passing `availablePractices` to AI. Broken version causes practice recommendations to fail silently. Files: RelationalBlueprintWizard.tsx:517-520, FourQuadrantCatalystWizard.tsx:199-204.
+
+### <a id="rag-service-stubs"></a>ragService is entirely unimplemented stubs — 2026-03-03
+What: `services/ragService.ts` exports stubs that log warnings and return null. Calling `.metadata` on the null return throws TypeError, silently caught. The REAL insight pipeline runs via `handleSaveIFSSession` → `generateInsightAndRefreshGuidance` — not through ragService.
+Where: `components/wizards/IFSWizard.tsx:handleCompleteWithRAG`, `services/ragService.ts`
+Reuse when: Debugging IFS insight failures or any wizard using ragService. Don't rely on ragService for actual functionality.
+
+### <a id="git-ls-files-glob-scope"></a>git ls-files glob matches entire repo, not just current dir — 2026-03-03
+What: `git ls-files "*.txt"` matches ALL tracked .txt files in the repo (including nested dirs like .claude/plugins). Use `git ls-files --full-name '*.txt' | grep -v '/'` to target root-only files, or specify explicit paths.
+Where: Any bulk git mv/rm operation using glob patterns.
+Reuse when: Doing bulk file operations — always scope globs explicitly to avoid touching files in subdirectories.
