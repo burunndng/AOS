@@ -39,6 +39,7 @@ export interface PracticesData {
   mind: Practice[];
   spirit: Practice[];
   shadow: Practice[];
+  meta?: Practice[];
 }
 
 export interface ModuleInfo {
@@ -3594,6 +3595,16 @@ export interface CoherenceAuditSession {
 // ============================================================================
 // Relational Field Mapper — Supporting Types
 // ============================================================================
+
+/** Legacy type used by RelationalPatternChatbot / aiService.original.ts */
+export interface RelationshipContext {
+  type: 'Romantic Partner' | 'Parent' | 'Child' | 'Sibling' | 'Friend' | 'Boss/Authority' | 'Colleague' | 'Direct Report' | 'Stranger/Public';
+  personDescription?: string;
+  triggerSituation?: string;
+  yourReaction?: string;
+  underlyingFear?: string;
+  pattern?: string;
+}
 
 export interface RelationshipEntry {
   name: string;
