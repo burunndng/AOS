@@ -11,7 +11,6 @@ const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx
 const PerspectiveShifterWizard = lazy(() => import('./wizards/PerspectiveShifterWizard.tsx'));
 const PolarityMapperWizard = lazy(() => import('./wizards/PolarityMapperWizard.tsx'));
 const KeganAssessmentWizard = lazy(() => import('./wizards/KeganAssessmentWizard.tsx'));
-const RelationalPatternChatbot = lazy(() => import('./wizards/RelationalPatternChatbot.tsx'));
 const JhanaTracker = lazy(() => import('./wizards/JhanaTracker.tsx'));
 const SomaticGeneratorWizard = lazy(() => import('./wizards/SomaticGeneratorWizard.tsx'));
 const BioenergeneticsWizard = lazy(() => import('./wizards/BioenergeneticsWizard.tsx'));
@@ -214,17 +213,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   session={drafts.draftKegan}
                   setDraft={drafts.setDraftKegan}
                   userId={userId}
-                  insightContext={insightContext}
-                  markInsightAsAddressed={markInsightAsAddressed}
-                />
-              );
-            case 'relational':
-              return (
-                <RelationalPatternChatbot
-                  onClose={() => navigateBack()}
-                  onSave={handlers.handleSaveRelationalSession}
-                  session={drafts.draftRelational}
-                  setDraft={drafts.setDraftRelational}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
                 />

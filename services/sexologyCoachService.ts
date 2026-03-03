@@ -58,23 +58,32 @@ export async function callScarlettVex(
   messages: Array<{ role: 'user' | 'assistant'; content: string }>
 ): Promise<SexologyResponse> {
   try {
+    // Fix 1: Trim to last 30 messages to prevent context window overflow
+    const recentMessages = messages.slice(-30);
+
     const openRouterMessages: OpenRouterMessage[] = [
       { role: 'system', content: SCARLETT_VEX_SYSTEM_PROMPT },
-      ...messages.map(msg => ({
+      ...recentMessages.map(msg => ({
         role: msg.role === 'user' ? 'user' as const : 'assistant' as const,
         content: msg.content
       }))
     ];
 
-    const response = await generateOpenRouterResponse(
-      openRouterMessages,
-      undefined,
-      {
-        model: 'x-ai/grok-4.1-fast',
+    // Fix 2: Model fallback — Grok first, then Qwen on failure
+    let response = await generateOpenRouterResponse(openRouterMessages, undefined, {
+      model: 'x-ai/grok-4.1-fast',
+      maxTokens: 200,
+      temperature: 0.5,
+    });
+
+    if (!response.success) {
+      // Fallback to Qwen
+      response = await generateOpenRouterResponse(openRouterMessages, undefined, {
+        model: 'qwen/qwen3-30b-a3b-instruct-2507',
         maxTokens: 200,
         temperature: 0.5,
-      }
-    );
+      });
+    }
 
     if (!response.success) {
       return {

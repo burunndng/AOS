@@ -28,7 +28,6 @@ export function extractWizardSessions(): WizardSessionSummary[] {
     'eightZonesHistory',        // EightZonesSession[]
     'adaptiveCycleHistory',     // AdaptiveCycleSession[]
     'insightPracticeMapSession',
-    'historyRelational',        // RelationalPatternSession[]
     'roleAlignmentSessions',
     'meditationWizardSessions',
     'integralBodyArchitectSessions',
@@ -85,7 +84,6 @@ function mapKeyToWizardType(key: string): string {
     'eightZonesHistory': 'eightZones',
     'adaptiveCycleHistory': 'adaptiveCycle',
     'insightPracticeMapSession': 'insightPracticeMap',
-    'historyRelational': 'relationalPattern',
     'roleAlignmentSessions': 'roleAlignment',
     'meditationWizardSessions': 'meditationWizard',
     'integralBodyArchitectSessions': 'integralBodyArchitect',

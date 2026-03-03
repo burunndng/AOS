@@ -58,7 +58,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     if (!showAgeGate) {
       const storageKey = 'aura-sexologyCoach';
       const saved = StorageManager.getUntyped(storageKey);
-      if (saved && !session) {
+      if (saved && typeof saved === 'object' && Array.isArray((saved as any).messages) && (saved as any).id) {
         try {
           setSession(saved as SexologySession);
         } catch (e) {
