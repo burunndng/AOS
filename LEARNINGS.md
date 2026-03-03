@@ -262,3 +262,18 @@ Reuse when: Debugging IFS insight failures or any wizard using ragService. Don't
 What: `git ls-files "*.txt"` matches ALL tracked .txt files in the repo (including nested dirs like .claude/plugins). Use `git ls-files --full-name '*.txt' | grep -v '/'` to target root-only files, or specify explicit paths.
 Where: Any bulk git mv/rm operation using glob patterns.
 Reuse when: Doing bulk file operations — always scope globs explicitly to avoid touching files in subdirectories.
+
+### <a id="audit-agent-false-positives"></a>QA scan agents over-report — verify before fixing — 2026-03-03
+What: Automated scan agents (Explore/general-purpose) frequently flag false positives — crisis detection "missing" when fully implemented, insight generation "missing" when wired via handlers, "undefined" exports that are optional props safely checked before use.
+Where: `.claude/.scan/` outputs from pre-launch scan. Confirmed false positives: B3 (GoldenShadow crisis), B4 (4-wizard insight gen), B5 (8 wizard handlers), M6 (100vh), M8/M9 (stripe/aws-sdk), M10 (SubjectObject crisis).
+Reuse when: Acting on any automated scan report. Always grep the actual source before fixing a "missing" pattern.
+
+### <a id="admin-user-profiles-no-email"></a>user_profiles has no email column — 2026-03-03
+What: The Supabase `user_profiles` table has no `email` column. Email lives in `auth.users`. `AdminUserRow.email` should be optional. Selecting `email` from `user_profiles` returns a Supabase error.
+Where: `services/adminService.ts`, `types.ts:AdminUserRow`.
+Reuse when: Any query against `user_profiles` — never select `email` from it.
+
+### <a id="sacred-geometry-icon-props"></a>SacredGeometryIcons only accept size/className/color — 2026-03-03
+What: Custom SacredGeometryIcon components do NOT accept `style`, `strokeWidth`, or other SVG props. Passing them causes TypeScript errors. Only `size`, `className`, and `color` are valid.
+Where: `src/components/mastery/ModulePod.tsx`, all SacredGeometryIcons usage.
+Reuse when: Rendering any icon from `components/visualizations/SacredGeometryIcons/`.
