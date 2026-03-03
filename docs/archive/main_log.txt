@@ -1,5 +1,0 @@
-b2e96df feat: Mobile-friendly UI improvements and API restructure for Vercel deployment
-5661774 docs: Add STATUS.md changelog for mobile-friendly UI and Vercel optimization
-dad4c08 docs: add Developer AI onboarding
-5fb7703 Merge pull request #513 from burunndng/copilot/fix-print-report-progress
-08b4f5a Enhance mobile-friendliness and PWA support for AOS

@@ -1350,3 +1350,18 @@ Deployed.
 ### Build
 - ✅ `npm run build` passes: ✓ built in 13.97s
 
+
+---
+
+## 2026-03-03 — Codebase Organisation
+
+### Cleaned
+- Archived 197 AI-generated work artifacts → `docs/archive/` (local only, gitignored — not pushed to GitHub)
+- Deleted scratch/temp files: `test-latency*`, `test_save*`, `.git-push-log`, `.env.temp`
+- Hardened `.gitignore`: `docs/archive/`, `*.jsonl`, `datalab-output*`, OS files, build caches
+
+### Fixed
+- **IFSWizard.tsx** — RAG null-safety: `insights?.metadata?.insights` (was crashing with TypeError on every IFS completion since ragService stubs return null)
+
+### Root now contains only
+`CLAUDE.md` `LEARNINGS.md` `STATUS.md` `AGENTS.md` `BOOTSTRAP.md` + code dirs

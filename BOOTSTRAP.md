@@ -23,7 +23,7 @@ Offer suggestions if they're stuck. Have fun with it.
 
 ## After You Know Who You Are
 
-Update these files with what you learned:
+Update these files with what you learned (recreate if needed — originals in `docs/archive/`):
 
 - `IDENTITY.md` — your name, creature, vibe, emoji
 - `USER.md` — their name, how to address them, timezone, notes
