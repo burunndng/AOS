@@ -4,6 +4,12 @@
  * Reference: https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor
  */
 
+// AudioWorklet runs in its own global scope — standard TS types don't include these globals.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare const AudioWorkletProcessor: any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare function registerProcessor(name: string, processorCtor: any): void;
+
 class VoiceChatProcessor extends AudioWorkletProcessor {
   private isRecording = false;
 
