@@ -81,6 +81,18 @@ export const wizardSessionService = {
   /**
    * Delete a session
    */
+  async getUserStats(userId: string): Promise<{ sessionCount: number; insightCount: number }> {
+    try {
+      const [{ count: sessions }, { count: insights }] = await Promise.all([
+        supabase.from('wizard_sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+        supabase.from('integrated_insights').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+      ]);
+      return { sessionCount: sessions ?? 0, insightCount: insights ?? 0 };
+    } catch {
+      return { sessionCount: 0, insightCount: 0 };
+    }
+  },
+
   async deleteSession(sessionId: string): Promise<boolean> {
     try {
       const { error } = await supabase

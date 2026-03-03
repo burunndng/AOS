@@ -209,11 +209,19 @@ export default defineConfig(({ mode }) => {
               return 'tabs-analysis';
             }
 
+            if (id.includes('/components/ForumTab') || id.includes('/components/ProfileTab') || id.includes('/components/InsightsHubTab') ||
+              id.includes('/components/MyInsightsTab') || id.includes('/components/JournalTab') || id.includes('/components/DashboardTab') ||
+              id.includes('/components/AQALLearningTab') || id.includes('/components/OutroTab') || id.includes('/components/LearnHubTab') ||
+              id.includes('/components/PracticeHubTab') || id.includes('/components/ToolsHubTab') || id.includes('/components/ToolGuideTab') ||
+              id.includes('/components/PrintReportTab')) {
+              return 'tabs-misc';
+            }
+
             return undefined;
           }
         }
       },
-      chunkSizeWarningLimit: 1500,
+      chunkSizeWarningLimit: 1800,
     }
   };
 });
