@@ -31,11 +31,7 @@ const MODE_PROMPTS: Record<AXISAnchorMode | 'default', { salience: string; delta
     delta: 'Did anything shift in how you see a relationship or relational dynamic?',
     residue: 'What relational thread feels unresolved or still needs attention?',
   },
-  'general': {
-    salience: "What's the one thing that landed for you today?",
-    delta: 'How has your understanding or perspective shifted?',
-    residue: 'What questions or threads are still alive?',
-  },
+
   default: {
     salience: 'What stood out? What surprised you or felt important?',
     delta: 'How has your understanding or perspective shifted?',
