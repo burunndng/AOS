@@ -34,3 +34,10 @@ dev-dist
 
 # oh-my-claudecode session/state files
 .omc/
+# Scratch / temp files (never commit these)
+test-latency*
+test_save*
+.env.temp
+.git-push-log
+*.jsonl
+datalab-output*
