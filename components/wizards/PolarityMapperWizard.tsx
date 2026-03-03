@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Activity } from 'lucide-react';
 import { PolarityMap, PolarityMapperStep, PolarityMapDraft, IntegratedInsight, PolaritySynthesis } from '../../types.ts';
 import { X, ArrowLeft, ArrowRight, Lightbulb, Download, GitCompareArrows, Check, Sparkles, Loader, AlertTriangle } from 'lucide-react';
-import * as ragService from '../../services/ragService.ts';
 import { generatePolaritySynthesis, validatePolarity } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
@@ -76,7 +75,6 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
   const [poleB_downside, setPoleB_downside] = useState('');
   const [synthesis, setSynthesis] = useState<PolaritySynthesis | null>(null);
   const [error, setError] = useState('');
-  const [ragSyncing, setRagSyncing] = useState(false);
   const [isGeneratingSynthesis, setIsGeneratingSynthesis] = useState(false);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
   const [polarityValidation, setPolarityValidation] = useState<{isPolarity: boolean; explanation: string; suggestion?: string} | null>(null);
@@ -207,7 +205,9 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
           selectedPractices,
         };
         onSave(finalMap);
-        handleCompleteWithRAG(finalMap);
+        if (linkedInsightId) {
+          markInsightAsAddressed(linkedInsightId, 'Polarity Mapper', finalMap.id);
+        }
         setCurrentStep('COMPLETE');
         break;
       case 'COMPLETE':
@@ -216,48 +216,6 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
     }
   };
 
-  const handleCompleteWithRAG = async (finalMap: PolarityMap) => {
-    setRagSyncing(true);
-    try {
-      const insights = await ragService.generateSessionInsights(userId, {
-        dilemma: finalMap.dilemma,
-        poleA: {
-          name: finalMap.poleA_name,
-          upside: finalMap.poleA_upside,
-          downside: finalMap.poleA_downside,
-        },
-        poleB: {
-          name: finalMap.poleB_name,
-          upside: finalMap.poleB_upside,
-          downside: finalMap.poleB_downside,
-        },
-        synthesis: finalMap.synthesis,
-      }, 'polarity_mapper');
-
-      await ragService.syncUserSession(userId, {
-        sessionId: finalMap.id,
-        userId: userId,
-        type: 'polarity_mapper',
-        content: {
-          dilemma: finalMap.dilemma,
-          poles: [finalMap.poleA_name, finalMap.poleB_name],
-          synthesis: finalMap.synthesis?.keyTension,
-        },
-        insights: insights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
-      if (linkedInsightId) {
-        markInsightAsAddressed(linkedInsightId, 'Polarity Mapper', finalMap.id);
-      }
-
-      console.log('[PolarityMapperWizard] Session synced and indexed');
-    } catch (err) {
-      console.error('[PolarityMapperWizard] RAG sync error:', err);
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   const handleBack = () => {
     setError('');

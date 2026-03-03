@@ -7,7 +7,6 @@ import {
   synthesizeAllPerspectives,
   generateActionPlanFromPerspectives
 } from '../../services/perspectiveShifterService.ts';
-import * as ragService from '../../services/ragService.ts';
 
 interface PerspectiveShifterWizardProps {
   onClose: () => void;
@@ -154,7 +153,6 @@ export default function PerspectiveShifterWizard({
   const [actionPlan, setActionPlan] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [ragSyncing, setRagSyncing] = useState(false);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
 
   useEffect(() => {
@@ -212,47 +210,6 @@ export default function PerspectiveShifterWizard({
     onClose();
   };
 
-  const handleCompleteWithRAG = async (session: PerspectiveShifterSession) => {
-    setRagSyncing(true);
-    try {
-      // Generate RAG insights
-      const insights = await ragService.generateSessionInsights(userId, {
-        stuckSituation: session.stuckSituation,
-        perspectives: Object.entries(perspectives).reduce((acc, [type, data]) => {
-          acc[type] = data.description;
-          return acc;
-        }, {} as Record<string, string>),
-        synthesis: session.synthesis,
-        actionPlan: session.realityCheckRefinement,
-      }, 'perspective_shifter');
-
-      // Sync the completed session to backend
-      await ragService.syncUserSession(userId, {
-        sessionId: session.id,
-        userId: userId,
-        type: 'perspective_shifter',
-        content: {
-          situation: session.stuckSituation,
-          perspectives: session.perspectives.map(p => p.type),
-          synthesis: session.synthesis,
-        },
-        insights: insights.metadata?.insights || [],
-        createdAt: new Date().toISOString(),
-      });
-
-      // Mark Intelligence Hub insight as addressed
-      if (session.linkedInsightId) {
-        markInsightAsAddressed(session.linkedInsightId, 'Perspective Shifter', session.id);
-      }
-
-      console.log('[PerspectiveShifterWizard] Session synced and indexed');
-    } catch (err) {
-      console.error('[PerspectiveShifterWizard] RAG sync error:', err);
-      // Don't block completion if RAG fails
-    } finally {
-      setRagSyncing(false);
-    }
-  };
 
   const currentPerspectiveType = (): Perspective['type'] | null => {
     const map: Record<SimplifiedStep, Perspective['type'] | null> = {
@@ -349,7 +306,9 @@ export default function PerspectiveShifterWizard({
           dailyTracking: {}
         };
         onSave(session);
-        handleCompleteWithRAG(session);
+        if (session.linkedInsightId) {
+          markInsightAsAddressed(session.linkedInsightId, 'Perspective Shifter', session.id);
+        }
         setStep('COMPLETE');
       } else {
         const currentIndex = STEPS.indexOf(step);

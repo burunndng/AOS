@@ -18,7 +18,6 @@ export function useWizardSync(userId: string, history: any, setters: any) {
         'perspective_shifter': [history.historyPS, setters.setHistoryPS, 'historyPS'],
         'polarity_mapper': [history.historyPM, setters.setHistoryPM, 'historyPM'],
         'kegan_assessment': [history.historyKegan, setters.setHistoryKegan, 'historyKegan'],
-        'relational_pattern': [history.historyRelational, setters.setHistoryRelational, 'historyRelational'],
         'role_alignment': [history.historyRoleAlignment, setters.setHistoryRoleAlignment, 'historyRoleAlignment'],
         'memory_reconsolidation': [history.memoryReconHistory, setters.setMemoryReconHistory, 'memoryReconHistory'],
         'eight_zones': [history.eightZonesHistory, setters.setEightZonesHistory, 'eightZonesHistory'],

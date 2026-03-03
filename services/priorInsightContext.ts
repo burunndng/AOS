@@ -65,6 +65,8 @@ function isBodyModality(mindToolType: string | undefined | null): boolean {
     'Integral Body',
     'Interoception',
     'Chronobiology',
+    'Attachment',
+    'Life Architecture',
   ];
   return bodyKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -86,15 +88,11 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'Eight Zones',
     'Adaptive Cycle',
     'Consciousness Graph',
-    'Attachment Assessment',
     'AXIS',
     'Moral Reasoning',
     'DBT Coach',
     'Coherence Audit',
-    'Practice Designer',
-    'Life Architecture',
     '4-Quadrant',
-    'Attachment Practice',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -112,6 +110,7 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'Tree of Life',
     'States Training',
     'Advaita',
+    'Practice Designer',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }
