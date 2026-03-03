@@ -1497,7 +1497,7 @@ ${session.coherenceAnalysis ? `## Coherence Gaps\n${gapLines}\n## Loyalty Refram
         userProfile,
         dataContext: {
           totalSessions: integratedInsights.filter(i => i.mindToolType === 'Coherence Audit').length,
-          sessionsInLastWeek: 0,
+          sessionsInLastWeek: integratedInsights.filter(i => i.mindToolType === 'Coherence Audit' && (Date.now() - new Date(i.dateCreated).getTime() < 7 * 24 * 60 * 60 * 1000)).length,
           existingInsights: integratedInsights.length,
         }
       });
