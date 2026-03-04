@@ -1,4 +1,31 @@
 /**
+ * ==============================================================================
+ * 🛑 DO NOT DELETE THIS FILE 🛑
+ * ==============================================================================
+ * 
+ * This file (schemaTherapyService.original.ts) contains the core scoring logic, 
+ * metadata, and analysis functions for the Schema Therapy and Mode tests. 
+ * 
+ * It is currently acting as a "shim" target for `schemaTherapyService.ts`.
+ * 
+ * 🚀 MIGRATION PATH:
+ * This 3,000+ line file is scheduled for a phased refactor into smaller, focused modules 
+ * within the `services/schema/` directory.
+ * 
+ * Phase 1 (Completed): 
+ * - Extracted base test questions to `schema/schemaTestData.ts`.
+ * 
+ * Phase 2 (Pending): 
+ * - Extract `EMSA_90_ITEMS` and remaining test data to `schema/schemaTestData.ts` or `schema/emsData.ts`.
+ * - Extract scoring logic (`calculateSchemaScore`, `scoreEMSTest`, `scoreModeTest`, etc.) to `schema/schemaScoring.ts`.
+ * 
+ * Phase 3 (Pending):
+ * - Extract synthesis and analysis logic (`analyzeSchemaTestResponses`, `generateEMSNarrative`, etc.) to `schema/schemaAnalysis.ts`.
+ * 
+ * Until Phase 2 and 3 are complete, DO NOT DELETE this file, as `schemaTherapyService.ts` 
+ * relies on it for critical application functionality.
+ * ==============================================================================
+ * 
  * Schema Therapy Service
  * 
  * Deterministic scoring system for Early Maladaptive Schemas (EMS) and Schema Modes
