@@ -4,7 +4,7 @@
  * Detects: title repetition, high frequency, open session accumulation
  */
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import type { AXISSession } from '../../../../types';
 import { readRPLCooldowns, writeRPLCooldowns } from '../../../../services/AXISStorage';
 
@@ -57,7 +57,7 @@ export function useAXISRPL(
   anchorLastUpdatedAt?: string,
   lastSessionDate?: string
 ): RPLTrigger | null {
-  return useMemo(() => {
+  const trigger = useMemo(() => {
     const now = Date.now();
     const cooldowns = getCooldowns();
 
@@ -71,11 +71,11 @@ export function useAXISRPL(
     if (!isOnCooldown('time-gap-long') && lastSessionDate) {
       const daysSince = Math.floor((now - new Date(lastSessionDate).getTime()) / (1000 * 60 * 60 * 24));
       if (daysSince >= 14) {
-        setCooldown('time-gap-long', 7 * 24); // 7-day cooldown so it doesn't fire every session
         return {
-          type: 'time-gap-long',
+          type: 'time-gap-long' as const,
           message: `It's been ${daysSince} days since your last session.`,
           question: 'A lot can shift in two weeks. Would it help to briefly revisit where you were before diving in?',
+          cooldown: { type: 'time-gap-long', hours: 7 * 24 },
         };
       }
     }
@@ -84,11 +84,11 @@ export function useAXISRPL(
     if (!isOnCooldown('time-gap-medium') && lastSessionDate) {
       const daysSince = Math.floor((now - new Date(lastSessionDate).getTime()) / (1000 * 60 * 60 * 24));
       if (daysSince >= 3 && daysSince < 14) {
-        setCooldown('time-gap-medium', 3 * 24); // 3-day cooldown
         return {
-          type: 'time-gap-medium',
+          type: 'time-gap-medium' as const,
           message: `It's been ${daysSince} days since your last session.`,
           question: 'Has anything shifted around your anchor in that time?',
+          cooldown: { type: 'time-gap-medium', hours: 3 * 24 },
         };
       }
     }
@@ -97,11 +97,11 @@ export function useAXISRPL(
     if (!isOnCooldown('anchor-review') && anchorLastUpdatedAt) {
       const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
       if (new Date(anchorLastUpdatedAt).getTime() < thirtyDaysAgo) {
-        setCooldown('anchor-review', 30 * 24); // 30-day cooldown
         return {
-          type: 'anchor-review',
+          type: 'anchor-review' as const,
           message: 'Your identity anchor hasn\'t been updated in a month.',
           question: 'Would it be useful to revisit and refine it?',
+          cooldown: { type: 'anchor-review', hours: 30 * 24 },
         };
       }
     }
@@ -118,18 +118,18 @@ export function useAXISRPL(
         const recentTitles = recentSessions.map(s => s.title);
         const latestTitle = recentTitles[recentTitles.length - 1];
 
-        // Count similar titles
+        // Count similar titles (0.5 threshold to catch paraphrased patterns like "fear of failure at work" vs "workplace failure anxiety")
         const similarCount = recentTitles.filter(t =>
-          jaccard(t, latestTitle) > 0.7 && t !== latestTitle
+          jaccard(t, latestTitle) > 0.5 && t !== latestTitle
         ).length;
 
         if (similarCount >= 2) {
           // At least 2 other sessions similar to latest
-          setCooldown('title-repetition');
           return {
-            type: 'title-repetition',
+            type: 'title-repetition' as const,
             message: `You've explored similar topics ${recentSessions.length} times in the past 2 weeks.`,
             question: 'Is today meaningfully different?',
+            cooldown: { type: 'title-repetition', hours: 48 },
           };
         }
       }
@@ -143,11 +143,11 @@ export function useAXISRPL(
       ).length;
 
       if (recentCount >= 4) {
-        setCooldown('high-frequency');
         return {
-          type: 'high-frequency',
+          type: 'high-frequency' as const,
           message: `You've started ${recentCount} sessions in the last 24 hours.`,
           question: 'Is this frequency serving you?',
+          cooldown: { type: 'high-frequency', hours: 48 },
         };
       }
     }
@@ -157,17 +157,30 @@ export function useAXISRPL(
       const openCount = sessions.filter(s => s.status !== 'closed').length;
 
       if (openCount > 7) {
-        setCooldown('open-accumulation');
         return {
-          type: 'open-accumulation',
+          type: 'open-accumulation' as const,
           message: `You have ${openCount} open sessions.`,
           question: 'Would it help to close some of these?',
+          cooldown: { type: 'open-accumulation', hours: 48 },
         };
       }
     }
 
     return null;
   }, [sessions, anchorLastUpdatedAt, lastSessionDate]);
+
+  // Apply cooldown in effect, not in memo
+  useEffect(() => {
+    if (trigger && 'cooldown' in trigger) {
+      const cooldownData = (trigger as any).cooldown;
+      setCooldown(cooldownData.type, cooldownData.hours);
+    }
+  }, [trigger]);
+
+  // Return trigger without cooldown metadata
+  if (!trigger) return null;
+  const { cooldown: _, ...triggerWithoutMeta } = trigger as any;
+  return triggerWithoutMeta;
 }
 
 export { setCooldown as setRPLCooldown };

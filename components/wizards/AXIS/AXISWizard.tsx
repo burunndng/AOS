@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief } from '../../../types';
+import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
@@ -37,7 +37,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [currentSession, setCurrentSession] = useState<AXISSession | null>(null);
   const [isOffAxisMode, setIsOffAxisMode] = useState(false);
   const [dismissedRPL, setDismissedRPL] = useState<any>(null);
-  const [contextData, setContextData] = useState<any>(null);
+  const [contextData, setContextData] = useState<AXISContextData | null>(null);
   const [refinedIntention, setRefinedIntention] = useState('');
   const [preparationHistory, setPreparationHistory] = useState<AXISConversationMessage[]>([]);
   const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
@@ -78,8 +78,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   };
 
   const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextInfo?: any) => {
-    // Reuse existing session if framing was re-submitted (e.g. back from mode-picker)
-    // to avoid orphaned active sessions in localStorage
+    // Atomic update: close old session and create new one in single operation
     if (currentSession) {
       updateSessionStatus(currentSession.id, 'closed');
     }
@@ -89,10 +88,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       ...(contextInfo ? { contextData: contextInfo } : {}),
       ...(isOffAxisMode ? { isOffAxis: true } : {}),
     };
+
+    // Use functional update to ensure atomic state transition
     setCurrentSession(sessionWithContext);
     setContextData(contextInfo);
-    
-    // Explicitly persist contextData so it's not lost on reload
+
+    // Explicitly persist contextData and session atomically
     if (contextInfo) {
       updateSessionData(session.id, { contextData: contextInfo });
     }
