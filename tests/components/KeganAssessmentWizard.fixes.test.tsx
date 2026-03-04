@@ -22,24 +22,28 @@ import type {
 // Service mocks
 // ---------------------------------------------------------------------------
 
-vi.mock('@/services/keganService', () => ({
-  generateKeganDilemmaOptions: vi
-    .fn()
-    .mockResolvedValue(['Option A', 'Option B', 'Option C']),
-  generateKeganStressTest: vi
-    .fn()
-    .mockResolvedValue('What is at stake for you in that moment?'),
-  analyzeKeganSession: vi.fn().mockResolvedValue({
-    centerOfGravityLabel: 'The Self-Authoring Mind',
-    numericScore: 4.0,
-    subjectObjectMap: {
-      subjectTo: 'External validation and others approval',
-      objectTo: 'My own values and commitments',
-    },
-    domainSplit: 'Consistent across most domains with some variance in relationships',
-    growthEdge: 'Moving toward Self-Transforming Mind',
-  }),
-}));
+vi.mock('@/services/keganService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/keganService')>();
+  return {
+    ...actual,
+    generateKeganDilemmaOptions: vi
+      .fn()
+      .mockResolvedValue(['Option A', 'Option B', 'Option C']),
+    generateKeganStressTest: vi
+      .fn()
+      .mockResolvedValue('What is at stake for you in that moment?'),
+    analyzeKeganSession: vi.fn().mockResolvedValue({
+      centerOfGravityLabel: 'The Self-Authoring Mind',
+      numericScore: 4.0,
+      subjectObjectMap: {
+        subjectTo: 'External validation and others approval',
+        objectTo: 'My own values and commitments',
+      },
+      domainSplit: 'Consistent across most domains with some variance in relationships',
+      growthEdge: 'Moving toward Self-Transforming Mind',
+    }),
+  };
+});
 
 vi.mock('@/components/shared/KeganPostDialogueProbe', () => ({
   default: ({ assessmentSession }: { assessmentSession: KeganAssessmentSession }) => (

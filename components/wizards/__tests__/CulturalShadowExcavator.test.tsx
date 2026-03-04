@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '../../../tests/utils/test-utils';
 import CulturalShadowExcavator from '../CulturalShadowExcavator';
 import { AuthProvider } from '../../../contexts/AuthContext';
 vi.mock('../../../contexts/AuthContext', () => ({
