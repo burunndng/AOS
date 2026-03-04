@@ -47,6 +47,7 @@ export function createAXISInsight(
     reflection.salience,
     reflection.delta ? `\n**What changed:**\n${reflection.delta}` : null,
     reflection.residue ? `\n**What remains open:**\n${reflection.residue}` : null,
+    reflection.selfNoticing ? `\n**Self-noticing:**\n${reflection.selfNoticing}` : null,
   ].filter(Boolean).join('\n');
 
   return {
@@ -135,8 +136,8 @@ Generate the following JSON. Write descriptive, nuanced paragraphs for each fiel
     "hypothesisToTest": "What is the next layer of the psychological or spiritual hypothesis to investigate?"
   },
   "cumulativeContext": "Synthesize the entire trajectory of their work so far, combining the Prior Context with today's breakthroughs into a cohesive narrative.",
-  "persistentCoreTruths": ["A fundamental, undeniable truth about their pattern", "Another core truth that must not be forgotten"],
-  "behavioralCommitment": "One concrete behavioral commitment or action edge they identified in this session, if any."
+  "persistentCoreTruths": ["Avoidance of vulnerability consistently triggers intellectualization", "Holding both ambition and self-doubt simultaneously is possible"],
+  "behavioralCommitment": "Practice 10 seconds of silence before responding in next conflict with partner"
 }
 
 Note: persistentCoreTruths — include ALL truths from prior sessions plus any new ones established this session. Never remove a prior truth. Maximum 8 total.
@@ -146,7 +147,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507', // Grok 4.1 Fast primary (3rd arg ignored)
+    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     axisSynthesisSchema
   );
 
@@ -233,7 +234,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-meta-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507', // Grok 4.1 Fast primary (3rd arg ignored)
+    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     z.object({
       emergingPatterns: z.string().max(500),
       stuckPoints: z.string().max(400),
