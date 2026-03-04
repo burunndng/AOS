@@ -360,10 +360,26 @@ export const relationalFieldSchema = z.object({
   shadowHypothesis: z.string(),
   attachmentPattern: z.enum(['secure','anxious','avoidant','disorganized']),
   developmentalEdge: z.string(),
-  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice']),
+  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice','relational-blueprint']),
   practicePerStrain: z.array(z.object({ relationship: z.string(), practice: z.string() })),
 });
 export type RelationalFieldAnalysis = z.infer<typeof relationalFieldSchema>;
+
+// Split prompt schemas for RelationalFieldMapper
+export const relationalFieldSynthesisSchema = z.object({
+  dominantRole: z.string(),
+  developmentalEdge: z.string(),
+});
+export type RelationalFieldSynthesis = z.infer<typeof relationalFieldSynthesisSchema>;
+
+export const relationalFieldShadowSchema = z.object({
+  projectionTargets: z.array(z.string()),
+  shadowHypothesis: z.string(),
+  attachmentPattern: z.enum(['secure','anxious','avoidant','disorganized']),
+  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice','relational-blueprint']),
+  practicePerStrain: z.array(z.object({ relationship: z.string(), practice: z.string() })),
+});
+export type RelationalFieldShadow = z.infer<typeof relationalFieldShadowSchema>;
 
 // ============================================================================
 // Life Architecture Wizard Schemas
