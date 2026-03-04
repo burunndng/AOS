@@ -68,6 +68,7 @@ export default function AXISSynthesis({
 
         if (UUID_RE.test(userId)) {
           setSaveStatus('saving');
+          // Synthesis is saved to Supabase via saveSessionToSupabase (includes synthesisBrief field)
           const saved = await saveSessionToSupabase(updatedSession, userId);
           if (cancelled) return;
           setSaveStatus(saved ? 'saved' : 'failed');
@@ -149,13 +150,16 @@ ${brief.openThreads?.map(t => `- ${t}`).join('\n') || 'None'}
 Entry Point: ${brief.nextSession?.entryPoint || 'N/A'}
 Hypothesis: ${brief.nextSession?.hypothesisToTest || 'N/A'}
 
+## Behavioral Commitment
+${brief.behavioralCommitment || 'None'}
+
 ## User Patterns
 Core Dynamic: ${brief.userPatterns?.coreDynamic || 'N/A'}
 Blind Spots: ${brief.userPatterns?.blindSpots || 'N/A'}
-Typical Defenses: ${brief.userPatterns?.typicalDefenses || 'N/A'}
+Protective Patterns: ${brief.userPatterns?.typicalDefenses || 'N/A'}
 Triggers: ${brief.userPatterns?.triggers || 'N/A'}
 
-## Established Truths
+## Patterns You've Named
 ${brief.persistentCoreTruths?.map(t => `- ${t}`).join('\n') || 'None'}
 
 ## Analyst Notes
@@ -242,6 +246,14 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
         </div>
       )}
 
+      {/* Behavioral Commitment */}
+      {brief.behavioralCommitment && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Behavioral Commitment</h3>
+          <p className="text-slate-300 text-sm">{brief.behavioralCommitment}</p>
+        </div>
+      )}
+
       {/* User Patterns (collapsed summary) */}
       {up?.coreDynamic && (
         <div className="flex flex-col gap-1.5">
@@ -253,7 +265,7 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
       {/* Persistent Core Truths */}
       {brief.persistentCoreTruths?.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-xs uppercase tracking-widest text-slate-500">Established Truths</h3>
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Patterns You've Named</h3>
           <ul className="flex flex-col gap-1 list-disc list-inside">
             {brief.persistentCoreTruths.map((t, i) => (
               <li key={i} className="text-purple-200/80 text-sm">{t}</li>
