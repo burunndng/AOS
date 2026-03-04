@@ -328,6 +328,15 @@ Acknowledge their goal in one sentence, then ask your first question.`
     setError(null);
 
     try {
+      // Smart message truncation: keep first 2 messages (anchor + opening context) + last 8
+      // This preserves session continuity while staying within token limits
+      let truncatedMessages = updatedMessages;
+      if (updatedMessages.length > 10) {
+        const first2 = updatedMessages.slice(0, 2);
+        const last8 = updatedMessages.slice(-8);
+        truncatedMessages = [...first2, ...last8];
+      }
+
       const response = await fetch(PROXY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -335,7 +344,7 @@ Acknowledge their goal in one sentence, then ask your first question.`
           model: selectedModel,
           messages: [
             { role: 'system', content: systemPrompt },
-            ...updatedMessages.slice(-10).map(m => ({ role: m.role, content: m.content })),
+            ...truncatedMessages.map(m => ({ role: m.role, content: m.content })),
           ],
           temperature: 0.7,
           max_tokens: 350,
