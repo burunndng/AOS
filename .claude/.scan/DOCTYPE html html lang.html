@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#1c1917">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>La Crisis Estructural de la Izquierda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Neutrals (Stone, Rose-800 accents, Amber-100 highlights) -->
+    <!-- Application Structure Plan: To accommodate the full academic text, the SPA uses a 5-tab structure grouping the Roman numeral sections logically: 1. Dilemas & Empaquetamiento (Intro, I, V), 2. Instituciones & Demanda (II, III), 3. Sociedad & Plataformas (IV, VI, VIII), 4. Geopolítica & Perspectivas (VII, IX, X, XI, XII), 5. Apéndices & FAQ. This preserves the interactive charts within the relevant text context while making the massive text readable. -->
+    <!-- Visualization & Content Choices: 
+         - Goal: Display long-form text cleanly -> Viz: Tailwind Typography-inspired custom classes for readability (max-w, line-height, text colors).
+         - Goal: Emphasize "info" and "warning" callouts from text -> Viz: Custom styled Tailwind Divs with left borders and background colors.
+         - Goal: Display Public Demand (Sec III) -> Viz: Doughnut Charts (Chart.js) inserted directly into the text flow.
+         - Goal: Compare Union Density vs Left Vote (Appendix A) -> Viz: Grouped Bar Chart (Chart.js) integrated before the Appendix A table.
+         - Library: Chart.js (Canvas). HTML/Tailwind for layouts. NO SVG or Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+        .tab-btn { transition: all 0.3s ease; }
+        .tab-btn.active {
+            color: #9f1239;
+            font-weight: 700;
+            border-top: 3px solid #9f1239;
+        }
+        @media (min-width: 768px) {
+            .tab-btn.active {
+                border-top: none;
+                border-bottom: 4px solid #9f1239;
+            }
+        }
+        .safe-area-pb { padding-bottom: env(safe-area-inset-bottom); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom text styles for academic readability */
+        .academic-text p { margin-bottom: 1.25rem; color: #44403c; line-height: 1.8; font-size: 1.125rem; }
+        .academic-text h2 { color: #9f1239; font-size: 2.25rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1.5rem; border-bottom: 2px solid #ffe4e6; padding-bottom: 0.5rem; }
+        .academic-text h3 { color: #1c1917; font-size: 1.5rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; }
+        .academic-text h4 { color: #292524; font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .academic-text ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1.25rem; color: #44403c; font-size: 1.125rem; line-height: 1.8; }
+        .academic-text li { margin-bottom: 0.5rem; }
+        .academic-text strong { color: #1c1917; font-weight: 700; }
+        .media-content { width: 100%; max-w-4xl: 56rem; margin: 2rem auto; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased">
+
+    <header class="bg-stone-900 text-stone-50 py-12 md:py-16 px-4 md:px-6 text-center border-b-[8px] border-rose-800">
+        <div class="max-w-4xl mx-auto mt-4 md:mt-0">
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 md:mb-4 tracking-tight leading-tight">La crisis estructural de la izquierda</h1>
+            <p class="text-lg md:text-2xl text-stone-300 font-light">Realineamiento de clase, restricción institucional y el problema de la oferta política</p>
+        </div>
+    </header>
+
+    <nav class="bg-stone-100 border-t md:border-t-0 md:border-b border-stone-300 fixed bottom-0 md:sticky md:top-0 w-full z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] md:shadow-sm safe-area-pb">
+        <div class="max-w-6xl mx-auto flex justify-between md:justify-center overflow-x-auto no-scrollbar">
+            <button class="tab-btn active flex-1 flex flex-col items-center justify-center py-3 md:py-4 px-1 md:px-6 text-stone-500 hover:text-rose-800 hover:bg-stone-200" data-target="tab1">
+                <span class="text-xl md:hidden mb-1 leading-none">📖</span>
+                <span class="text-[0.65rem] md:text-base font-semibold truncate w-full text-center">Dilemas</span>
+            </button>
+            <button class="tab-btn flex-1 flex flex-col items-center justify-center py-3 md:py-4 px-1 md:px-6 text-stone-500 hover:text-rose-800 hover:bg-stone-200" data-target="tab2">
+                <span class="text-xl md:hidden mb-1 leading-none">🏛️</span>
+                <span class="text-[0.65rem] md:text-base font-semibold truncate w-full text-center">Instituciones</span>
+            </button>
+            <button class="tab-btn flex-1 flex flex-col items-center justify-center py-3 md:py-4 px-1 md:px-6 text-stone-500 hover:text-rose-800 hover:bg-stone-200" data-target="tab3">
+                <span class="text-xl md:hidden mb-1 leading-none">👥</span>
+                <span class="text-[0.65rem] md:text-base font-semibold truncate w-full text-center">Sociedad</span>
+            </button>
+            <button class="tab-btn flex-1 flex flex-col items-center justify-center py-3 md:py-4 px-1 md:px-6 text-stone-500 hover:text-rose-800 hover:bg-stone-200" data-target="tab4">
+                <span class="text-xl md:hidden mb-1 leading-none">🌍</span>
+                <span class="text-[0.65rem] md:text-base font-semibold truncate w-full text-center">Geopolítica</span>
+            </button>
+            <button class="tab-btn flex-1 flex flex-col items-center justify-center py-3 md:py-4 px-1 md:px-6 text-stone-500 hover:text-rose-800 hover:bg-stone-200" data-target="tab5">
+                <span class="text-xl md:hidden mb-1 leading-none">📊</span>
+                <span class="text-[0.65rem] md:text-base font-semibold truncate w-full text-center">Datos/FAQ</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-5 md:p-10 pb-24 md:pb-10 min-h-[60vh] academic-text">
+        
+        <!-- TAB 1: Introducción, Sección I, Sección V -->
+        <section id="tab1" class="view-section fade-in">
+            <video controls class="media-content">
+                <source src="https://files.catbox.moe/yfm2m5.mp4" type="video/mp4">
+                Tu navegador no soporta la etiqueta de vídeo.
+            </video>
+
+            <p>La brecha entre la demanda popular de políticas económicas de izquierda y la oferta política efectiva es hoy más ancha que en cualquier momento desde principios del siglo XX. Pero esa demanda es más condicional, está peor organizada y se halla más mediada estructuralmente de lo que la izquierda suele reconocer —y la oferta está constreñida por una arquitectura institucional que fue políticamente construida para constreñirla. Este ensayo examina ambos lados de la brecha: los mecanismos estructurales que la produjeron, las condiciones institucionales que la sostienen y las tensiones analíticas que cualquier diagnóstico honesto debe confrontar en vez de resolver.</p>
+
+            <img src="https://files.catbox.moe/gooff9.png" alt="Gráfico de realineamiento" class="media-content">
+
+            <h2>I. El dilema electoral y sus condiciones históricas</h2>
+            <p>El realineamiento de clase de la izquierda europea suele narrarse como un fenómeno posterior a los años noventa. Su lógica estructural fue identificada mucho antes. Przeworski y Sprague demostraron en <em>Paper Stones</em> (1986) que los partidos socialdemócratas se enfrentaban a un dilema electoral ineludible: la clase obrera industrial nunca constituyó una mayoría numérica en ningún país europeo, de modo que los partidos de izquierda no podían ganar elecciones apelando exclusivamente a ella. Ampliar la coalición era electoralmente necesario —pero cada ampliación diluía la identidad de clase que motivaba a los trabajadores a votar a la izquierda, erosionando lentamente la base central incluso cuando el partido atraía a nuevos votantes con prioridades distintas.¹</p>
+            <p>No se trataba de un fracaso contingente, sino de una propiedad estructural del socialismo electoral en las democracias capitalistas. El dilema podía gestionarse —postergarse, mitigarse mediante densidad organizativa y trabajo ideológico—, pero no eludirse. Cada acomodación ampliaba la base electoral al precio de diluir el proyecto de clase; cada intento de mantener la pureza de clase abocaba a la marginación electoral.</p>
+            <p>Ahora bien, el dilema se desarrolló dentro de un contexto histórico específico que el encuadre puramente estructural subestima. La edad de oro del Estado del bienestar de posguerra —el periodo en que los partidos socialdemócratas lograron sus victorias institucionales más determinantes— estuvo condicionada no solo por el poder organizativo de la clase obrera (los recursos de poder de Korpi) ni por coyunturas críticas favorables (el diseño institucional de Esping-Andersen), sino por la competencia geopolítica.² La disposición del capital a hacer concesiones al trabajo fue, en parte, una función de la Guerra Fría: la existencia de una alternativa sistémica, por poco atractiva que resultara en la práctica, generaba una presión competitiva sobre el capitalismo occidental para que produjera resultados distributivos capaces de mantener su legitimidad. El Estado del bienestar fue al mismo tiempo un logro de la clase obrera y una concesión estratégica —y el peso relativo de ambos factores importa para entender lo que ocurrió después de 1989.³</p>
+            <p>El colapso de la Unión Soviética eliminó al competidor sistémico. La velocidad y profundidad de la ofensiva neoliberal posterior —privatizaciones, desregulación financiera, "flexibilidad" del mercado laboral, debilitamiento sistemático de la negociación colectiva— no se explican por completo ni por los desplazamientos ideológicos (la red de Mont Pelerin, el thatcherismo, el Consenso de Washington) ni por los cambios económicos estructurales (desindustrialización, globalización) tomados por separado. Parte de la explicación es que el capital dejó de necesitar ceder. La función disciplinaria de la competencia sistémica se había evaporado, y con ella un incentivo estructural para la conciliación que había operado —de forma invisible, porque nunca se articuló como tal— durante cuatro décadas.</p>
+
+            <h3>La dirección del realineamiento</h3>
+            <p>Kitschelt formalizó la dirección de la ampliación: los partidos de izquierda se desplazaron hacia posiciones culturalmente liberales y económicamente moderadas para atraer a la clase media con estudios superiores —la transformación <em>left-libertarian</em>.⁴ Los datos comparativos de Piketty, que abarcan más de veinte democracias, proporcionan la confirmación empírica más exhaustiva: la izquierda se ha convertido en el partido de la élite educativa ("izquierda brahmánica"), la derecha en el de la élite empresarial ("derecha mercantil"), y la clase trabajadora se desvincula de ambos.⁵ Oesch y Rennwald afinan el panorama: el voto de clase no ha desaparecido, sino que se ha reconfigurado. Los trabajadores de la producción votan cada vez más a la derecha populista; los profesionales socioculturales, a los verdes o la izquierda libertaria; los directivos y empresarios, a la derecha tradicional.⁶ La izquierda no perdió la política de clase. Perdió el segmento de clase que la construyó.</p>
+
+            <h3>Mecanismos internos</h3>
+            <p>Dos mecanismos internos a los partidos aceleraron el realineamiento.</p>
+            <p><strong>La profesionalización intelectual.</strong> <em>Leftism Reinvented</em> (2018), de Mudge, documenta cómo los partidos de izquierda se convirtieron en vehículos de <em>expertise</em> económica, elevando al "economista del partido" —la figura con credenciales técnicas que traducía la ideología en propuestas legibles para los mercados financieros, los bancos centrales y las instituciones de la UE. Esto estrechó la ventana de lo que se consideraba economía de izquierda "creíble". Posiciones que constituían política socialdemócrata estándar en los años setenta —controles de capitales, propiedad pública, fiscalidad progresiva agresiva— pasaron a codificarse como técnicamente insolventes hacia los noventa, no porque la ciencia económica las hubiera refutado de forma concluyente, sino porque las personas dentro de los partidos habían cambiado.⁷</p>
+            <p><strong>El vaciamiento organizativo.</strong> <em>Ruling the Void</em> (2013), de Mair, y la tesis del "partido cártel" de Katz y Mair identifican el mecanismo estructural: los partidos occidentales, incluidos los de izquierda, se volvieron cada vez más dependientes de la financiación estatal y del personal profesional en lugar de la militancia de masas.⁸ Esto desconectó a los partidos de sus bases antes de que el realineamiento de clase se completara. A medida que la militancia se adelgazaba, los partidos se volvían más receptivos a donantes y activistas (desproporcionadamente titulados); a medida que los programas se desplazaban, los afiliados de clase obrera encontraban menos razones para quedarse; su marcha hacía que la militancia restante fuera aún más titulada.</p>
+            <p>El resultado es una dinámica autorreforzante que opera con considerable fuerza en todas las democracias occidentales. Su consecuencia: los programas de los partidos de izquierda infrarrepresentan sistemáticamente las preferencias económicas de la clase trabajadora —no por diseño, sino por la lógica compositiva de quiénes permanecen dentro del partido para darles forma.</p>
+
+            <h2>V. La trampa del empaquetamiento</h2>
+            <p>La izquierda posterior a 1968 empaquetó dos dimensiones políticas empíricamente distintas —la redistribución económica y el progresismo cultural— en un único paquete ideológico. Ese empaquetamiento fue históricamente contingente, no lógicamente necesario. Pero se ha consolidado políticamente hasta el punto de que desempaquetarlo no es meramente difícil: puede resultar estructuralmente imposible dada la composición actual de los partidos y movimientos de izquierda.</p>
+            <p>Las dimensiones tienen perfiles electorales diferentes. Las posiciones de izquierda económica —tributación de la riqueza, protecciones laborales, servicios públicos, regulación de alquileres— obtienen apoyo mayoritario en los electorados europeos cuando se presentan con independencia de etiquetas partidistas (con las matizaciones señaladas en la Sección III). Las posiciones de izquierda cultural —apertura migratoria, identidad cosmopolita, algunas dimensiones de la política de reconocimiento— dividen marcadamente según el nivel educativo y son con frecuencia posiciones contestadas o minoritarias entre los votantes de clase trabajadora. Las encuestas recientes (2025) muestran que la preocupación migratoria iguala o supera a la ansiedad económica en las cohortes obreras de Francia, Alemania, el Reino Unido y los Países Bajos, con mayorías que ya respaldan una aplicación más estricta de las fronteras y las deportaciones.²⁵</p>
+
+            <h3>Por qué el desempaquetamiento fracasa</h3>
+            <p>Dos experimentos de desempaquetamiento han producido resultados instructivos.</p>
+            <p><strong>Dinamarca.</strong> Los socialdemócratas de Frederiksen reacoplaron la socialdemocracia económica con el conservadurismo cultural en materia migratoria. El modelo fue electoralmente exitoso para el partido en concreto: los socialdemócratas ganaron cuota de voto (27,5 %) y escaños (50) en las elecciones de 2022. La complicación es coalicional: el bloque de izquierda en sentido amplio perdió su mayoría parlamentaria, lo que obligó a Frederiksen a entrar en una gran coalición con partidos de centroderecha (Venstre, Moderaterne). El modelo demostró que los socialdemócratas podían mantener y ampliar su voto; no demostró que el conservadurismo cultural en materia migratoria se traduzca en gobernanza del bloque de izquierda.²⁶</p>
+            <p><strong>Alemania.</strong> El BSW (Bündnis Sahra Wagenknecht), escindido de Die Linke, ofreció economía redistributiva desacoplada del liberalismo cultural, combinada con escepticismo ante la OTAN y restricción migratoria. Tuvo un rendimiento fuerte en las elecciones regionales del este de Alemania en 2024. En las elecciones federales de febrero de 2025 obtuvo el 4,97 % de los votos —por debajo del umbral del 5 % para la representación proporcional por una fracción.²⁷ El resultado confirma con precisión la trampa coalicional: el paquete funciona allí donde las dinámicas posreunificación crean una circunscripción específica, pero no logra escalarse a nivel nacional, donde sus tensiones internas (izquierda económica + restricción migratoria + escepticismo ante la OTAN) carecen de una base de coalición natural.</p>
+            <p>El problema más profundo no es estratégico, sino compositivo. El análisis de la profesionalización y el vaciamiento organizativo (Sección I) implica que las personas que permanecen dentro de los partidos de izquierda —profesionales con credenciales, activistas, redes de donantes— sostienen posiciones culturalmente progresistas no como un envoltorio electoral descartable, sino como compromisos constitutivos que definen su identidad política. El análisis de Bourdieu del capital cultural sugiere por qué: esas posiciones funcionan como marcadores de distinción social, señalando la pertenencia a una clase definida precisamente por su distancia respecto a las formas culturales de los no credencializados.²⁸ Pedir a los activistas de los partidos de izquierda que abandonen el progresismo cultural por rendimiento electoral no es como pedirles que cambien una estrategia de márketing. Es pedirles que abandonen los marcadores identitarios que definen su posición social. La resistencia al desempaquetamiento no es irracional; refleja los intereses materiales —en estatus, distinción y pertenencia social— de las personas que tendrían que llevar a cabo el desempaquetamiento.</p>
+            <p>Esto produce un <strong>bloqueo estructural</strong>. Las personas dentro de los partidos de izquierda no pueden desempaquetar sin sacrificar su propia identidad cultural. Los votantes de clase obrera fuera de los partidos de izquierda no volverán sin un desempaquetamiento. El bucle de retroalimentación descrito en la Sección I —vaciamiento → composición credencializada → desplazamiento programático → mayor vaciamiento— se ve reforzado por la trampa del empaquetamiento: cada ciclo hace que la militancia restante sea más culturalmente progresista y más resistente a los ajustes estratégicos que invertirían el ciclo.</p>
+
+            <img src="https://files.catbox.moe/rnomiw.png" alt="Esquema del bloqueo estructural" class="media-content">
+
+            <h3>El dilema migratorio, enunciado directamente</h3>
+            <p>La preocupación migratoria de la clase trabajadora tiene un fundamento material (competencia en el mercado laboral en sectores específicos, presión sobre los servicios públicos en localidades concretas, cambio comunitario rápido experimentado como pérdida de legibilidad social), es culturalmente real (amenaza al estatus, disrupción identitaria, la sensación de que el modo de vida propio está siendo alterado sin consentimiento) y no puede abordarse ni con el desprecio ni con la capitulación.</p>
+            <p>Las opciones reales de la izquierda son:</p>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg mb-4 text-blue-900 shadow-sm">
+                <strong>(a)</strong> Ceder el terreno cultural y restringir la inmigración, aceptando los costes materiales para los trabajadores migrantes —que son ellos mismos parte de los segmentos más explotados de la clase obrera— y los costes morales de abandonar el internacionalismo como principio.
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg mb-4 text-blue-900 shadow-sm">
+                <strong>(b)</strong> Negarse a ceder y aceptar pérdidas electorales continuadas entre los votantes de clase obrera no migrante, con el argumento de que el internacionalismo y la oposición al racismo son principios innegociables —aceptando que esto confina a la izquierda a una base de clase profesional con alcance electoral limitado.
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg mb-6 text-blue-900 shadow-sm">
+                <strong>(c)</strong> Encontrar un registro que aborde la preocupación sin ceder el principio —alguna versión de "migración gestionada con inversión comunitaria, cumplimiento de estándares laborales que impida la competencia desleal y servicios públicos visibles que eviten la competencia de suma cero entre trabajadores nativos y migrantes".
+            </div>
+
+            <p>La opción (c) es la que dice querer todo estratega de izquierda. La evidencia de Dinamarca, el BSW y cada experimento comparable sugiere que puede no existir como posición política estable: o bien es arrastrada hacia (a) por la presión electoral, o bien hacia (b) por la presión activista, sin alcanzar un equilibrio duradero. Si esto es correcto, la elección entre (a) y (b) no es un rompecabezas estratégico que el análisis estructural pueda resolver. Es una cuestión de valores —y reconocerlo honestamente, en lugar de fingir que existe una síntesis sin costes, supondría una mejora significativa del discurso de izquierda.</p>
+        </section>
+
+        <!-- TAB 2: Secciones II, III -->
+        <section id="tab2" class="view-section hidden fade-in">
+            <h2>II. El techo institucional: la arquitectura como poder de clase</h2>
+            <p>La restricción más determinante para la izquierda europea —y la menos visible en el comentario político convencional— es arquitectónica: el diseño de la integración económica europea y, más allá de ella, el consenso institucional en torno a la despolitización de la gobernanza económica. Estas restricciones no son rasgos neutrales del entorno político. Son productos de acuerdos políticos específicos, construidos por actores identificables que representaban intereses identificables, y sus efectos son distribucionalmente asimétricos de maneras que el análisis sistemático debe poner en primer plano en vez de naturalizar.</p>
+
+            <h3>La asimetría europea</h3>
+            <p>La distinción de Fritz Scharpf entre "integración negativa" e "integración positiva" proporciona el marco esencial.⁹ La integración negativa —la eliminación de barreras a la competencia de mercado— es alcanzable mediante la acción de la Comisión y las resoluciones judiciales, sin requerir consenso por supermayoría. La integración positiva —la construcción de protecciones sociales compartidas, estándares laborales, capacidad de transferencia fiscal— exige unanimidad o cuasiunanimidad entre Estados miembros con intereses divergentes y sin incentivo estructural para facilitarla. La asimetría está inscrita en la propia arquitectura institucional. Su efecto acumulativo es convertir a la UE en un mecanismo sistemáticamente liberalizador, al tiempo que estructuralmente incapaz de socializar.</p>
+            <p>La unión monetaria profundiza esta asimetría. Los Estados miembros que adoptaron el euro cedieron su soberanía monetaria sin obtener a cambio una soberanía fiscal compensatoria a nivel europeo. Operan bajo reglas fiscales diseñadas sobre lo que Matthijs y Blyth han documentado como fundamentos intelectuales ordoliberales: basadas en normas fijas, antiinflacionarias, hostiles a la política fiscal discrecional.¹⁰ El mandato del BCE —centrado primordialmente en la estabilidad de precios— refleja la misma herencia intelectual. Streeck sitúa este proceso dentro de una trayectoria más larga en <em>Buying Time</em> (2014): el capitalismo democrático ha gestionado la tensión entre las exigencias del mercado y las exigencias democráticas comprando tiempo secuencialmente —mediante la inflación (años setenta), la deuda pública (años ochenta y noventa), la deuda privada (años 2000). Cada mecanismo acabó por agotarse. La fase actual es la austeridad impuesta a través de la arquitectura institucional —lo que Streeck denomina el "Estado de consolidación".¹¹</p>
+            <p>El gobierno de Syriza en Grecia (2015) proporcionó la prueba empírica decisiva. El relato de Tooze en <em>Crashed</em> documenta cómo la restricción de la Asistencia de Liquidez de Emergencia a los bancos griegos por parte del BCE durante las negociaciones constituyó el ejercicio de poder estructural de una institución no electa contra un gobierno electo que perseguía un programa al que los mandantes de la institución se oponían.¹² El contrafactual está genuinamente indeterminado —los relatos que subrayan la agencia en la capitulación de Tsipras tienen cierta fuerza. Pero incluso esos relatos deben confrontar la asimetría: la capacidad de presión de la que dispone un pequeño Estado deudor de la eurozona frente a instituciones acreedoras coordinadas es estructuralmente insignificante.</p>
+
+            <h3>La independencia de los bancos centrales como poder de clase despolitizado</h3>
+            <p>El argumento se generaliza más allá de la eurozona. El consenso posterior a los años noventa en torno a la independencia de los bancos centrales sustrajo la política monetaria de la contestación democrática de maneras cuyas consecuencias distributivas son sustanciales pero están sistemáticamente invisibilizadas por los propios términos de referencia del marco institucional.</p>
+            <p>El ciclo de tipos de interés de 2022–2023 ilustra el mecanismo. Los bancos centrales respondieron a una inflación en buena medida impulsada por la oferta (precios energéticos, disrupciones en la cadena de suministro, guerra) con subidas de tipos que suprimían la demanda y cuya incidencia distributiva recaía desproporcionadamente sobre hipotecados, trabajadores endeudados y el empleo en el sector de la construcción. El marco de decisión —la estabilidad de precios como mandato principal, la "independencia" como valor institucional— convertía esos efectos distributivos en algo analíticamente invisible dentro de las propias instituciones decisoras. No eran equilibrios que sopesar, sino externalidades que soportar.¹³</p>
+            <p>La defensa tecnocrática de estos acuerdos merece un abordaje directo, no un descarte. El argumento es el siguiente: los Estados del bienestar modernos necesitan acceso a los mercados de bonos; el acceso a los mercados de bonos exige compromisos creíbles con la estabilidad de precios y la sostenibilidad fiscal; los bancos centrales independientes y las reglas fiscales proporcionan esos compromisos; eliminarlos invitaría a las crisis inflacionarias y fiscales de los años setenta que, en última instancia, socavaron los propios servicios públicos que la izquierda pretende proteger. Este argumento contiene elementos genuinos. La estanflación de los setenta fue real; las crisis de deuda soberana tienen consecuencias reales para los servicios públicos; los marcos monetarios creíbles poseen valor macroeconómico.</p>
+            <p>Pero el argumento hace más trabajo del que su contenido técnico justifica. La "credibilidad fiscal" funciona no solo como una restricción económica, sino como una restricción discursiva —estrechando el rango de posiciones que pueden articularse como "serias" en los ámbitos políticos, los medios y el debate público.¹⁴ El acuerdo institucional específico —metas de inflación del 2 %, la prohibición de la financiación monetaria directa, las reglas fiscales concretas elegidas— refleja decisiones políticas entre alternativas técnicamente defendibles, no el dictamen unívoco de la ciencia económica. Marcos alternativos —objetivos de PIB nominal, mandatos más amplios que incluyan el empleo, financiación monetaria directa de la inversión pública bajo condiciones específicas— son posiciones técnicamente coherentes sostenidas por economistas plenamente acreditados, y sin embargo se tratan como fuera de los límites de toda discusión responsable. La frontera entre "restricción técnicamente necesaria" y "techo políticamente construido" es precisamente donde se dirime la política distributiva de la gobernanza monetaria —y el acuerdo vigente favorece sistemáticamente al capital sobre el trabajo, a los acreedores sobre los deudores, a los tenedores de activos sobre los asalariados.¹⁵</p>
+            <p>Los criterios de Maastricht, el mandato del BCE, el Pacto de Estabilidad y Crecimiento —todo esto fue políticamente construido por actores identificables en un contexto histórico específico: posguerra fría, fracaso de la reflación de Mitterrand, reunificación alemana, hegemonía intelectual ordoliberal. No son formaciones geológicas, sino acuerdos políticos que podrían, en principio, deshacerse políticamente. Presentarlos como "arquitectura" neutral corre el riesgo de naturalizar lo que debería entenderse como ejercicios contestables de poder de clase a través del diseño institucional. Pretender que son fácilmente modificables dada la correlación de fuerzas actual resulta igualmente engañoso. La tarea analítica consiste en sostener ambas verdades simultáneamente: estas restricciones son políticamente construidas y genuinamente vinculantes a medio plazo.</p>
+
+            <h3>Diferenciación geográfica</h3>
+            <p>Estas dinámicas presentan intensidades genuinamente distintas según la geografía:</p>
+            <ul>
+                <li>En los países que conservan soberanía monetaria e instituciones corporativistas maduras —<strong>Dinamarca, Suecia, Noruega</strong>—, la historia es fundamentalmente de realineamiento de clase, estrechamiento ideológico y profesionalización documentada por Mudge, agravada por la despolitización de la gobernanza monetaria.</li>
+                <li>En la <strong>periferia de la eurozona</strong> —Grecia, España, Portugal, Italia—, se trata en gran medida de la restricción institucional del espacio político disponible para los gobiernos electos.</li>
+                <li>En <strong>Estados Unidos y el Reino Unido</strong> —formalmente soberanos en materia de moneda—, la restricción opera a través del poder disciplinario de los mercados financieros, las agencias de calificación crediticia y el discurso de "credibilidad fiscal", que funciona como restricción estructural porque los actores lo tratan como tal.</li>
+            </ul>
+            <p>Confundir estas dinámicas distintas produce diagnósticos pobres y estrategias peores.</p>
+
+            <h2>III. El problema de la demanda</h2>
+            <p>La premisa empírica central de este ensayo —que la demanda popular de políticas económicas de izquierda supera a la oferta política— requiere más escrutinio del que el análisis de izquierda suele dedicarle. La brecha es real, pero su naturaleza resulta más compleja que un simple fallo de oferta ante una demanda robusta.</p>
+
+            <h3>La evidencia superficial</h3>
+            <p>El apoyo en las encuestas a la tributación de la riqueza, las protecciones laborales, los servicios públicos y las restricciones al poder corporativo está bien documentado en los electorados europeos. El Eurobarómetro de 2025 sobre fiscalidad constató que el 65 % de los ciudadanos de la UE respalda un impuesto mínimo sobre la riqueza del 0,001 % más rico, y el 80 % apoya una fiscalidad más exigente para las multinacionales.¹⁶ Cuando se presentan con independencia de las etiquetas partidistas y los costes de implementación, las posiciones redistributivas obtienen apoyo mayoritario. La brecha entre este apoyo y las ambiciones de los partidos nominalmente de izquierda es mensurable.</p>
+
+            <!-- Interactive charts for Section III -->
+            <div class="bg-white p-8 rounded-xl border border-stone-200 shadow-sm my-8">
+                <h4 class="text-xl font-bold mb-4 text-center">Apoyo popular a políticas redistributivas (Eurobarómetro 2025)</h4>
+                <div class="flex gap-4 h-48 md:h-64">
+                    <div class="flex-1 relative">
+                        <canvas id="chartWealthFull"></canvas>
+                    </div>
+                    <div class="flex-1 relative">
+                        <canvas id="chartCorpFull"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Cuatro complicaciones</h3>
+            <p>Pero "el apoyo en abstracto" está haciendo un trabajo analítico considerable.</p>
+            <p><strong>Las preferencias son en parte termostáticas.</strong> El modelo termostático de Wlezien y el trabajo posterior de Soroka y Wlezien demuestran que las preferencias del público son parcialmente endógenas a la política vigente: los ciudadanos quieren más gasto cuando el gasto se ha recortado, menos cuando aumenta.¹⁷ Tras una década de austeridad, la demanda elevada de servicios públicos puede reflejar el termostato —real, pero en parte función de la posición política actual más que preferencia subyacente estable por un modelo estructuralmente diferente. Los votantes quieren servicios hasta que ven la factura fiscal; quieren gasto hasta que la inflación se dispara.</p>
+            <p><strong>El apoyo abstracto no se traduce en demanda electoral</strong> cuando se empaqueta con costes, compensaciones y partidos concretos. Los votantes pueden apoyar la tributación de la riqueza y al mismo tiempo desconfiar del partido que la propone para gestionar la economía con competencia. Pueden estar a favor de las protecciones laborales y temer que el paquete específico en oferta suba los precios al consumo o reduzca la flexibilidad laboral que valoran. El problema de empaquetamiento que el ensayo identifica en el eje cultural (Sección V) opera también en el eje económico.</p>
+            <p><strong>La intensidad y organización de la oposición suelen superar a la intensidad y organización del apoyo.</strong> La lógica de la acción colectiva de Mancur Olson sigue operando: los beneficiarios de la tributación de la riqueza son difusos; los perdedores están concentrados y políticamente organizados.¹⁸ La demanda democrática no es una simple agregación de preferencias individuales, sino una función de la capacidad organizativa —y la disolución estructural de la infraestructura organizativa de la clase trabajadora (sindicatos, cooperativas, la forma-partido misma) ha degradado la capacidad de convertir preferencias latentes en demanda política efectiva.</p>
+            <p><strong>El rango de alternativas económicas "pensables" está él mismo estructuralmente estrechado</strong> —y esta es la complicación más determinante. El entorno informativo a través del cual los ciudadanos forman sus preferencias económicas no es ideológicamente neutral. El análisis institucional de los medios de Herman y Chomsky —el "modelo de propaganda"— identifica filtros estructurales (concentración de la propiedad, dependencia publicitaria, rutinas de fuentes, mecanismos disciplinarios) que estrechan sistemáticamente el rango de perspectivas representadas en el discurso mayoritario.¹⁹ No se trata de una afirmación conspirativa, sino de un análisis de estructura de mercado: las organizaciones mediáticas que operan bajo presiones comerciales, dependientes de fuentes oficiales e insertas en redes de élite, reproducen sistemáticamente un rango de posiciones económicas más estrecho que el de las alternativas técnicamente defendibles. El discurso de "credibilidad fiscal" que anatomiza Blyth opera no solo dentro de los partidos y las instituciones, sino a través de rutinas mediáticas que tratan algunas posiciones económicas como serias y otras como irresponsables —antes de cualquier evaluación de sus méritos técnicos.</p>
+            <p>Los entornos informativos mediados por plataformas agravan este estrechamiento al tiempo que añaden un mecanismo distinto: la curación algorítmica optimizada para la interacción amplifica sistemáticamente el conflicto cultural (que genera indignación y movilización identitaria) por encima del análisis económico (que requiere complejidad y no produce métricas de interacción comparables).²⁰ El estrechamiento del discurso económico y la amplificación del conflicto cultural no son fenómenos separados; interactúan para producir un entorno informativo en el que el programa económico de la izquierda es simultáneamente invisible y sus posiciones culturales, hipervisibles.</p>
+
+            <img src="https://files.catbox.moe/3msd99.png" alt="Esquema de complicaciones de demanda" class="media-content">
+
+            <h3>Qué implica todo esto</h3>
+            <p>La brecha de representación es real. Pero no es un simple fallo de oferta frente a una demanda robusta y organizada. Es una brecha en la que la demanda es genuina pero condicional, fragmentada, termostática, débilmente organizada y estructuralmente moldeada por un entorno informativo que estrecha el rango de alternativas pensables. La implicación estratégica es significativa: el remedio no es meramente programático (ofrecer mejor política y los votantes vendrán), sino organizativo e infraestructural (construir la capacidad institucional que convierta la preferencia latente en demanda efectiva, y disputar las estructuras informativas que estrechan el rango de preferencias que pueden formarse).</p>
+        </section>
+
+        <!-- TAB 3: Secciones IV, VI, VIII -->
+        <section id="tab3" class="view-section hidden fade-in">
+            <h2>IV. La derecha populista y la política del estatus</h2>
+            <p>El vacío representativo dejado por el realineamiento de clase de la izquierda fue llenado por la derecha populista —y el mecanismo que conecta las dimensiones económica y cultural es demasiado ajustado como para tratarlas como ejes separados.</p>
+            <p>La investigación de Gidron y Hall sobre la política del estatus social identifica un camino causal: los encuestados de clase trabajadora que perciben un declive de su estatus social —no solo de sus ingresos, sino de su posición, su reconocimiento, su consideración cultural— tienen una probabilidad significativamente mayor de apoyar a partidos populistas de derecha.²¹ La desindustrialización no solo redujo salarios; destruyó las identidades ocupacionales, las instituciones comunitarias y la posición social que el empleo industrial confería. <em>Forging Democracy</em> (2002), de Eley, demuestra cómo la infraestructura organizativa de la izquierda europea —sindicatos, cooperativas, educación obrera, prensa del partido— no era meramente instrumental, sino constitutiva de la identidad política de la clase trabajadora.²² Cuando esa infraestructura se disolvió, se llevó consigo no solo capacidad organizativa, sino la estructura identitaria que hacía que la política de izquierda se sintiera como la política propia.</p>
+            <p>La derecha populista se dirige directamente a esa herida de estatus —"habéis sido menospreciados por unas élites que os miran por encima del hombro"— en un registro que la izquierda contemporánea, con sus códigos culturales de clase profesional, está estructuralmente mal equipada para igualar. Le Pen hace campaña con el poder adquisitivo. La AfD cosecha el resentimiento económico posreunificación en el este de Alemania. El PiS en Polonia implementó una prestación por hijo (500+) que era redistributiva en su efecto agregado y enormemente popular, aunque empaquetada dentro de un proyecto institucional autoritario.²³</p>
+
+            <h3>Estatus frente a administración</h3>
+            <p>El argumento analítico va más allá de los mensajes electorales y alcanza el registro fundamental de la interpelación política. La derecha populista ofrece a la clase trabajadora <strong>estatus</strong> —"sois el verdadero pueblo, la columna vertebral de la nación, y vuestros valores merecen respeto". La izquierda contemporánea, filtrada a través de las sensibilidades de la clase profesional, tiende a ofrecer <strong>administración</strong> —"gestionaremos vuestra condición precaria mediante un mejor diseño de políticas". La diferencia no es meramente retórica. Refleja lo que Bourdieu analizó como la lógica de la distinción: la clase profesional que hoy puebla los partidos de izquierda posee un capital cultural que funciona como marcador de posición social precisamente por su distancia respecto a las formas culturales de la clase trabajadora.²⁴ Los códigos del progresismo credencializado —registros lingüísticos específicos, marcos morales específicos, preferencias estéticas y de consumo específicas— no son incidentales a la composición de clase de la izquierda. Son mecanismos a través de los cuales la clase profesional produce y reproduce su distinción social. Por eso los votantes de clase obrera refieren con frecuencia sentirse tratados con condescendencia por los partidos de izquierda: la condescendencia no es un fallo de comunicación, sino una propiedad estructural de la interpelación política interclasista cuando una de las clases detenta la autoridad cultural.</p>
+            <p>La derecha populista no necesita organizar a los trabajadores como clase porque se dirige a ellos como comunidad cultural. Esto es organizativamente más barato y, bajo las condiciones actuales, más eficaz. La fuerza tradicional de la izquierda era precisamente su capacidad de construir identidad de clase a través de una infraestructura organizativa —sindicatos, partidos, cooperativas, educación obrera— que hacía de la clase una experiencia vivida y no una categoría sociológica. Sin esa infraestructura, la izquierda carece de un mecanismo equivalente. Ofrece política pública donde la derecha ofrece pertenencia.</p>
+            <p>Las complicaciones del lado de la demanda identificadas en la Sección III inciden directamente aquí. La dificultad de la izquierda no consiste únicamente en que ofrezca el producto equivocado o lo presente con el envoltorio cultural equivocado. Radica en que la infraestructura organizativa que en otro tiempo convertía el interés material de la clase trabajadora en demanda política —y que simultáneamente constituía la identidad a través de la cual los trabajadores experimentaban sus intereses como colectivos— ya no existe.</p>
+
+            <h2>VI. La clase obrera que realmente existe</h2>
+            <p>Buena parte del discurso sobre "recuperar a la clase obrera" opera con un imaginario de la clase obrera históricamente específico y crecientemente inadecuado. El arquetipo es masculino, industrial, espacialmente concentrado y sindicalizado —el trabajador siderúrgico, el minero, el obrero del automóvil. La clase obrera real de la Europa posindustrial es crecientemente femenina, del sector servicios, espacialmente dispersa y sin organizar. Cualquier análisis que tome el imaginario industrial como sinónimo de la clase obrera en cuanto tal diagnosticará mal el problema organizativo y prescribirá peor la respuesta estratégica.</p>
+
+            <h3>La economía de los cuidados como caso paradigmático</h3>
+            <p>La economía de los cuidados —cuidado infantil, atención a mayores, apoyo a la discapacidad, trabajo doméstico— es uno de los segmentos de empleo de clase obrera de mayor crecimiento en las economías posindustriales. Es abrumadoramente femenina, escasamente sindicalizada y en gran medida invisible para los modelos organizativos construidos en torno a la producción industrial.²⁹ El análisis de Fraser sobre la "crisis de los cuidados" identifica aquí una contradicción estructural del capitalismo contemporáneo: el sistema depende del trabajo de cuidados para la reproducción social al mismo tiempo que lo desvaloriza sistemáticamente, generando una injusticia distributiva que es simultáneamente económica y de género.³⁰</p>
+            <p>El trabajo de cuidados plantea la versión más difícil del desafío organizativo al que se enfrenta la izquierda —y, por tanto, la más reveladora analíticamente. Las trabajadoras de cuidados están dispersas, a menudo en hogares particulares o pequeños centros. El empleador es con frecuencia el Estado (indirectamente, a través de mecanismos de financiación), pero la relación inmediata es con un cliente o una familia. El carácter relacional del trabajo de cuidados hace que la huelga sea moral y prácticamente complicada de un modo que la acción industrial no lo es: retirar los cuidados a una persona dependiente es categóricamente distinto de parar una cadena de producción. El trabajo está feminizado de maneras que interactúan con la política cultural: las demandas de mejores salarios y condiciones para las trabajadoras de cuidados son simultáneamente demandas económicas y desafíos a la desvalorización de género del trabajo reproductivo.³¹</p>
+            <p>Las formas organizativas que funcionaron para las fuerzas de trabajo industriales concentradas —el sindicato de puerta de fábrica, el sistema de delegados, los piquetes— pueden estar no meramente subdesarrolladas, sino estructuralmente inadaptadas para un trabajo de cuidados disperso, relacionalmente imbricado y feminizado. La negociación sectorial —establecer estándares a nivel del conjunto del sector en lugar de empresa por empresa— representa la innovación estructural más prometedora, porque sortea la organización a nivel de empresa que los empleadores de plataformas y del sector de cuidados pueden resistir mediante la dispersión y la subcontratación. Pero lograr la negociación sectorial requiere o bien imposición legislativa (lo que exige poder político previo) o bien una densidad organizativa suficiente para obligar a los empleadores a sentarse a la mesa (lo que exige la capacidad organizativa que la dispersión socava). Se trata de un problema de arranque circular característico, al que el ensayo vuelve en la Sección VIII.</p>
+
+            <h3>La economía de activos y la fractura generacional</h3>
+            <p>El análisis de clase que informa la mayor parte de la economía política de izquierda —organizado en torno a la ocupación, los ingresos y la relación con la producción— está cada vez más complementado, y en algunos segmentos demográficos suplantado, por una fractura organizada en torno a los activos.</p>
+            <p>Adkins, Cooper y Konings argumentan en <em>The Asset Economy</em> (2020) que el desplazamiento de los salarios a la revalorización de activos como mecanismo primario de acumulación de riqueza ha reestructurado la política de clase en torno a la propiedad más que a la ocupación.³² Para la cohorte mayor propietaria —que incluye segmentos significativos de la "clase obrera" definida ocupacionalmente—, la subida de los precios de la vivienda representa la fuente primaria de acumulación de riqueza, la seguridad para la jubilación y la transferencia intergeneracional. Para la cohorte joven sin propiedades —que incluye segmentos significativos de la "clase media" definida educativamente—, el coste de la vivienda representa la fuente primaria de inseguridad económica, que consume una proporción históricamente sin precedentes de los ingresos.</p>
+            <p>Esto atraviesa transversalmente la polarización educativa que documenta Piketty. Una persona de treinta años con título universitario que destina el cuarenta por ciento de sus ingresos al alquiler y una trabajadora de cuidados de treinta años que destina el cincuenta por ciento comparten intereses materiales —en vivienda, en tributación de activos, en transferencias intergeneracionales— que ninguna de las dos comparte con su respectivo homólogo propietario de cincuenta y cinco años del mismo grupo ocupacional. El trabajo comparativo de Fuller, Johnston y Regan confirma que el régimen de tenencia de vivienda es un predictor cada vez más potente de las preferencias políticas, que opera junto a la clase ocupacional y en ocasiones la anula.³³ Los inquilinos se inclinan más a la izquierda en lo económico; los propietarios —incluidos los propietarios de clase obrera— son más resistentes a las políticas redistributivas de vivienda que podrían reducir el valor de su propiedad.</p>
+            <p>La crisis de la vivienda tiene además dimensiones que el análisis puramente material no agota. La incapacidad de acceder a una vivienda no es meramente un problema de consumo; es una barrera para la formación de familias, la estabilidad comunitaria, la experiencia del lugar y la pertenencia que constituyen la vida social. La gente joven no está enfadada solo por los metros cuadrados; está enfadada por la clausura de una trayectoria vital —un hogar estable, una familia, una comunidad— a la que las generaciones anteriores accedieron como algo natural. La derecha populista aborda esto como una crisis de sentido y comunidad; la izquierda tiende a abordarlo como un fallo de mercado que requiere intervención política. Ambos encuadres captan algo real; ninguno es completo. Un análisis de izquierda que reduzca la vivienda a privación material no captará la dimensión cultural de la crisis que la derecha explota; un análisis de derecha que la reduzca a declive cultural no captará los mecanismos estructurales (financiarización, desregulación, inflación del precio de los activos) que la produjeron.</p>
+
+            <h3>Estratificación interna</h3>
+            <p>La clase obrera está además estratificada por raza, estatus migratorio y sector. Los trabajadores migrantes ocupan los segmentos más precarios de los mercados laborales en toda Europa —en la agricultura, la construcción, la logística, los cuidados y los servicios de plataforma. Las estrategias optimizadas para un segmento pueden perjudicar activamente a otro: una estrategia coalicional construida sobre la restricción migratoria impone costes materiales reales a trabajadores migrantes que son ellos mismos clase obrera. La infraestructura universal de cuidados —cuidado infantil y atención a mayores financiados públicamente— beneficiaría desproporcionadamente a las mujeres de clase trabajadora y abordaría simultáneamente una barrera estructural a la participación laboral, pero requiere la capacidad fiscal que las reglas de la eurozona constriñen.</p>
+            <p>Toda estrategia viable de izquierda debe confrontar el hecho de que los intereses de la clase trabajadora no cohesionan automáticamente —y que fingir que lo hacen, en cualquier dirección, produce coaliciones que se fracturan.</p>
+
+            <h2>VIII. Plataformas, información y el terreno de la organización</h2>
+            <p>La transformación más determinante para la capacidad organizativa de la izquierda opera en dos planos intersectados: la estructura cambiante de la extracción de excedente dentro del capitalismo y la transformación del entorno informativo a través del cual se forman la identidad política y la demanda política. Ambos interactúan con los desafíos organizativos de la economía de los cuidados para definir el terreno sobre el que cualquier renovación de la izquierda debe operar.</p>
+
+            <h3>Economía de plataformas</h3>
+            <p><em>Platform Capitalism</em> (2017), de Srnicek, proporciona el análisis más preciso.⁴¹ Las plataformas se posicionan como intermediarios obligatorios, extraen valor de los datos generados por las transacciones en su infraestructura y explotan los efectos de red para alcanzar posiciones monopolísticas. El mecanismo es la importancia creciente de la extracción de renta —ingresos derivados de la propiedad de infraestructuras que otros deben usar— junto a la extracción de beneficio dentro del capitalismo, no una transición a un modo poscapitalista. Lo que ha cambiado es el peso relativo de los distintos mecanismos de extracción de excedente y sus implicaciones organizativas para el trabajo.</p>
+            <p>El capitalismo industrial produjo las condiciones organizativas para su propia oposición: lugares de trabajo concentrados, empleadores visibles, agravio colectivo, la posibilidad estructural de la huelga. La extracción de renta mediada por plataformas disrumpe cada una de esas condiciones. Los trabajadores están dispersos. El empleador es un algoritmo. La clasificación legal como trabajadores autónomos elimina protecciones estatutarias. El encuadre ideológico —emprendimiento, flexibilidad, autonomía— atomiza en lugar de colectivizar.⁴²</p>
+            <p>El concepto de «precariado» de Standing —aunque discutido como categoría de clase— capta la fragmentación de la experiencia de la clase trabajadora en segmentos (empleo estable, empleo público, trabajo de servicios precario, trabajo de plataformas, trabajo de cuidados, trabajo informal) que carecen de marcos institucionales comunes, identidad laboral compartida o agravio sincronizado.⁴³ Cuidadoras, repartidores, operarios de almacén y dependientes con contratos de cero horas comparten la precariedad como experiencia, pero no comparten lugar de trabajo, empleador ni espacio evidente de acción colectiva.</p>
+
+            <h3>La infraestructura informativa como terreno político</h3>
+            <p>El entorno informativo constituye una capa distinta de restricción. El colapso de los periódicos de gran tirada —que históricamente formaban parte de la infraestructura organizativa de la izquierda— no ha dado paso a una esfera pública abierta, sino a mercados de atención curados algorítmicamente.⁴⁴ Benkler, Faris y Roberts demuestran que las propiedades estructurales del entorno informativo contemporáneo —la optimización algorítmica para la interacción, que privilegia la indignación y el conflicto identitario por encima de la complejidad política— favorecen sistemáticamente a unas formas políticas sobre otras.⁴⁵</p>
+            <p>La izquierda en otro tiempo poseía periódicos, imprentas y emisoras de radio. Ahora <strong>alquila atención</strong> en plataformas diseñadas para maximizar la interacción en beneficio de sus propietarios. Cuando la infraestructura organizativa es de propiedad privada —la transformación de Twitter/X por Musk, las decisiones de moderación de Meta, el papel de filtro de Google en la comunicación política—, la dependencia estructural no se resuelve con mejores mensajes.</p>
+            <p><em>Cloud Empires</em> (2022), de Lehdonvirta, añade una dimensión de gobernanza: las plataformas funcionan como <strong>regímenes reguladores privados</strong> —establecen reglas, dirimen disputas e imponen su cumplimiento dentro de sus dominios.⁴⁶ El poder político migra de las instituciones democráticas a estructuras de gobernanza privada de maneras funcionalmente significativas pero en gran medida invisibles para el análisis político convencional.</p>
+            <p>La interacción entre ambas capas —la economía de plataformas fragmentando a la clase trabajadora, los medios de plataformas fragmentando el entorno informativo— genera condiciones estructurales sistemáticamente hostiles a la política de solidaridad y favorables a la movilización identitaria. El desempaquetamiento que el ensayo describe como estratégicamente necesario es precisamente lo que el entorno informativo hace más difícil de ejecutar.</p>
+
+            <h3>Experimentos organizativos: parlamentarios y extraparlamentarios</h3>
+            <p>El marco analítico convencional —que este ensayo ha adoptado en gran medida— se centra en partidos, elecciones y oferta política. Este marco capta una parte significativa del problema, pero infrapondera sistemáticamente el ámbito donde se está produciendo la innovación organizativa real: los <strong>movimientos extraparlamentarios</strong> y la <strong>organización directa</strong> en el lugar de trabajo y en el tejido comunitario.</p>
+            <p>Varios experimentos organizativos merecen más atención de la que suelen recibir en los análisis centrados en partidos:</p>
+            <ul>
+                <li><strong>Negociación sectorial</strong> —el establecimiento de estándares a escala de sector—, que aborda directamente la evasión sindical de las plataformas y la dispersión del sector de cuidados. El consejo de comida rápida de California (2024) y el interés mostrado por el laborismo británico representan modelos incipientes.⁴⁷</li>
+                <li><strong>Organización de inquilinos</strong> (las batallas por los topes de alquiler en Berlín, los sindicatos de inquilinos en Barcelona, el movimiento por la vivienda en Irlanda, el London Renters Union): sigue el agravio hasta su ubicación actual. Para los menores de cuarenta años, la vivienda ha sustituido al salario como fuente primaria de inseguridad económica.</li>
+                <li><strong>Organización de trabajadores de aplicaciones</strong> (el IWGB en el Reino Unido, los movimientos de repartidores en Europa): demuestra que los trabajadores de plataformas pueden organizarse pese a los obstáculos estructurales.</li>
+                <li><strong>Organización de trabajadoras de cuidados</strong> —incluidas las campañas de cuidado domiciliario del SEIU en Estados Unidos, los movimientos emergentes de trabajadoras del hogar en el sur de Europa y los experimentos de negociación sectorial para la atención a mayores en Escandinavia—: representa la frontera donde más se necesitan nuevas formas organizativas.⁴⁸</li>
+                <li><strong>Acción directa climática</strong> —movimientos como Ende Gelände, que fusionan la política medioambiental y la de clase a través de la ocupación y la disrupción—: organización extraparlamentaria que sortea por completo el problema de la oferta electoral.</li>
+                <li><strong>Redes de ayuda mutua</strong> —que se expandieron notablemente durante la pandemia de COVID-19—: demuestran la capacidad de autoorganización comunitaria, construyendo tanto infraestructura práctica como identidad política al margen de las estructuras partidistas.</li>
+            </ul>
+            <p>Los logros históricamente más determinantes de la izquierda —la sanidad universal, las pensiones públicas, la legislación laboral, la fiscalidad progresiva— se alcanzaron mediante la <strong>interacción entre movilización extraparlamentaria y poder parlamentario</strong>, no mediante uno solo de los dos mecanismos. El NHS fue creado por un gobierno laborista sometido a la presión de un movimiento obrero de masas. La socialdemocracia sueca requirió tanto la densidad organizativa del LO como las mayorías parlamentarias del SAP. Incluso el <em>New Deal</em> precisó tanto movilización laboral masiva como la coalición legislativa de Roosevelt. Los movimientos extraparlamentarios sin traducción institucional producen disrupciones episódicas; el poder institucional sin presión desde abajo produce acomodación profesionalizada. Toda estrategia viable requiere ambos —pero la situación actual de la política de izquierda se caracteriza por la <strong>debilidad simultánea de ambos</strong>, sin un mecanismo claro para impulsar uno desde el otro.</p>
+            <p>Ninguno de estos experimentos ha alcanzado nada remotamente comparable a la escala o al peso político de los movimientos obreros de la era industrial. Las cooperativas de plataforma propiedad de sus trabajadores se enfrentan a un problema estructural: los efectos de red otorgan a las plataformas incumbentes ventajas competitivas que los entrantes cooperativistas no pueden superar sin intervención regulatoria o subsidio público sustancial —ninguno de los cuales está disponible sin poder político previo.</p>
+        </section>
+
+        <!-- TAB 4: Secciones VII, IX, X, XI, XII -->
+        <section id="tab4" class="view-section hidden fade-in">
+            <h2>VII. Rusia y China: variedades de capitalismo</h2>
+            <p>Tanto Rusia como China son Estados capitalistas. La cuestión es de qué tipo, y qué revela cada caso sobre las condiciones estructurales de la política de izquierda.</p>
+
+            <h3>Rusia: capitalismo patrimonial</h3>
+            <p>Rusia se entiende mejor como una forma de capitalismo oligárquico o patrimonial. <em>Putin's Kleptocracy</em> (2014), de Dawisha, documenta la interpenetración del capital estatal y privado —no como corrupción en tanto desviación de las normas institucionales, sino como un sistema en el que los derechos de propiedad están condicionados a la lealtad política.³⁴ <em>Weak Strongman</em> (2021), de Frye, matiza la narrativa del "autócrata omnipotente": el poder de Putin descansa sobre una coalición de élites mantenida mediante patronazgo, control de la información y represión selectiva —más frágil de lo que aparenta, lo que en parte explica su recurso al aventurismo exterior y al nacionalismo interno.³⁵</p>
+            <p>Tres dimensiones importan para el análisis de izquierda:</p>
+            <ol class="list-decimal ml-6 mb-4 text-lg text-stone-700 leading-relaxed">
+                <li>La izquierda rusa fue efectivamente destruida por la transición de los noventa —la "terapia de choque" creó el sistema oligárquico.</li>
+                <li>Las comparaciones económicas habituales ("la economía de Rusia tiene el tamaño de la de España") captan la debilidad estructural pero inducen a error sobre la capacidad estatal: en paridad de poder adquisitivo, el PIB de Rusia es significativamente mayor, y la capacidad industrial-militar confiere una influencia desproporcionada.</li>
+                <li>La confusión de la izquierda occidental sobre Rusia —posiciones reflexivamente anti-OTAN, reticencia a nombrar el imperialismo ruso junto al imperialismo occidental— proviene de categorías residuales de la Guerra Fría. El antiimperialismo como marco analítico no es erróneo; el error es aplicarlo asimétricamente. Tanto los intereses imperiales occidentales como los rusos están operando; un marco que solo ve uno de ellos es atención selectiva, no análisis de principios.</li>
+            </ol>
+
+            <h3>China: capitalismo político</h3>
+            <p>China es capitalista. El marco de Milanović proporciona la distinción más nítida: "capitalismo liberal meritocrático" (occidental) y "capitalismo político" (chino). Ambos presentan trabajo asalariado, producción de mercancías, acumulación de capital y el beneficio como señal organizadora.³⁶ Lo que distingue al capitalismo político es la estructura política que gobierna la acumulación: burocracia tecnocrática sin Estado de derecho, control del partido-Estado sobre los sectores estratégicos.</p>
+            <p>China no demuestra una alternativa al capitalismo. Demuestra una gestión política alternativa del capitalismo. Ho-fung Hung muestra que el desarrollo de China se produjo dentro del sistema capitalista global, estructuralmente vinculado al consumo estadounidense y a la hegemonía del dólar.³⁷ Weber explica por qué la transición china evitó el colapso catastrófico ruso: gradualismo y control estatal de la reforma de precios. Pero el destino fue una economía de mercado.³⁸</p>
+            <p>Los trabajadores chinos sufren explotación capitalista. Friedman documenta una conflictividad laboral generalizada canalizada hacia respuestas fragmentadas y localizadas mientras se impide la formación de sindicatos independientes.³⁹ Andreas rastrea la eliminación sistemática de los derechos laborales vigentes durante la era de Mao —un proceso de proletarización.⁴⁰</p>
+            <p>Lo que China demuestra es que el capitalismo dirigido por el Estado puede lograr una industrialización acelerada bajo condiciones específicas. Esto ha producido un crecimiento extraordinario del PIB junto a una desigualdad, explotación laboral y destrucción medioambiental igualmente extraordinarias. La incomodidad que debería producir en la izquierda es que la dirección estatal funciona para la acumulación de capital —un objetivo categóricamente diferente de la redistribución, el control obrero o la gobernanza económica democrática.</p>
+
+            <h2>IX. El déficit intelectual y sus causas estructurales</h2>
+            <p>La crisis organizativa tiene su correlato en una <strong>crisis intelectual</strong>. Posiblemente sean inseparables —pero las razones del déficit intelectual son estructurales, no meramente contingentes, y pueden señalar límites a su resolución.</p>
+
+            <h3>El viejo marco</h3>
+            <p>La izquierda del siglo XX operó con una teoría relativamente coherente del capitalismo y del cambio político: keynesiana en lo económico, socialdemócrata en su imaginario institucional, construida para una economía de empleo estable, capital nacional y negociación colectiva como mecanismo distributivo primario. La teoría de los «recursos de poder» de Korpi proporcionaba la columna vertebral analítica.⁴⁹ Esping-Andersen mostró que el diseño institucional reflejaba la correlación de fuerzas de clase en el momento de su construcción.⁵⁰ Thelen reveló que incluso la erosión institucional seguía trayectorias estructuralmente distintas.⁵¹</p>
+            <p>Ese marco <strong>no se aplica directamente</strong> a una economía de cadenas de suministro globales, intermediarios de plataformas, producción financiarizada, una clase obrera fragmentada entre cuidados, trabajo de plataformas y servicios precarios, y una arquitectura institucional diseñada para restringir precisamente las palancas políticas nacionales que el marco presuponía.</p>
+
+            <h3>Los fragmentos</h3>
+            <p>Existen fragmentos de un marco para el siglo XXI:</p>
+            <ul>
+                <li><strong>Srnicek</strong> sobre el capitalismo de plataformas</li>
+                <li><strong>Mazzucato</strong> sobre el Estado emprendedor y la captura privada sistemática del valor creado con fondos públicos⁵²</li>
+                <li><strong>Piketty</strong> sobre la concentración de la riqueza</li>
+                <li><strong>Gabor</strong> sobre el «Consenso de Wall Street» y la <em>desriesgificación</em> verde⁵³</li>
+                <li>El trabajo <strong>postkeynesiano</strong> sobre soberanía monetaria y espacio fiscal</li>
+                <li>La <strong>economía ecológica</strong> sobre los límites del crecimiento</li>
+                <li><strong>Fraser</strong> sobre la crisis de los cuidados y la reproducción social</li>
+            </ul>
+            <p>No han sido sintetizados en un programa coherente.</p>
+
+            <h3>Por qué la síntesis no se ha producido</h3>
+            <p>Caben tres hipótesis, que apuntan en direcciones distintas:</p>
+            <p><strong>1. Los fragmentos pueden ser genuinamente incompatibles.</strong> El Estado emprendedor de Mazzucato está orientado al crecimiento; la economía ecológica cuestiona el crecimiento en sí. El programa de Piketty requiere Estados nacionales fuertes con capacidad recaudatoria; la eurozona constriñe precisamente eso. La teoría monetaria postkeynesiana se aplica a Estados con soberanía monetaria, de la que carece la mitad de Europa. El análisis de la reproducción social de Fraser implica que el cuidado debe descomodificarse y financiarse públicamente a escala masiva, lo que exige una capacidad fiscal que la arquitectura del Estado de consolidación niega. No se trata solo de que no estén sintetizados; <strong>están en tensión</strong> —y esas tensiones pueden reflejar dilemas genuinos, no mera insuficiencia intelectual.</p>
+            <p><strong>2. Los incentivos académicos militan contra la síntesis.</strong> La infraestructura intelectual de la derecha —la Sociedad Mont Pelerin (1947), el IEA (1955), la Heritage Foundation (1973) y su red internacional— operaba a través de <em>think tanks</em>, institutos de políticas públicas y periodismo, no primordialmente desde la universidad. <em>Great Transformations</em> (2002), de Blyth, documenta cómo estas instituciones dedicaron aproximadamente tres décadas a producir, financiar e institucionalizar el marco intelectual que Thatcher y Reagan acabaron implementando.⁵⁴ La producción intelectual de la izquierda es abrumadoramente académica, sujeta a incentivos de especialización disciplinar que premian la profundidad sobre la amplitud, la novedad sobre la síntesis y la sofisticación teórica sobre la aplicabilidad política. La forma institucional determina la producción intelectual. La profesionalización que describe Mudge canalizó la energía intelectual de la izquierda hacia las carreras académicas y la tecnocracia de partido, no hacia la construcción de infraestructura independiente.</p>
+            <p><strong>3. El pluralismo intelectual de la izquierda puede ser un rasgo constitutivo, no una anomalía.</strong> La síntesis de la derecha fue posible en parte porque podía organizarse en torno a un principio único —la coordinación por el mercado es generalmente superior a la coordinación estatal— con variaciones. El programa de la izquierda es constitutivamente multidimensional: redistribución, democratización, descomodificación, sostenibilidad ecológica, justicia de género, infraestructura de cuidados, antirracismo, solidaridad internacional. Todo ello no se reduce a un único principio organizador. Exigir un «programa coherente comparable a la síntesis keynesiana» puede equivaler a pedir una forma de unidad intelectual que la derecha logró porque su proyecto era más simple (liberar los mercados de la restricción democrática), mientras que el de la izquierda es irreductiblemente complejo (reestructurar simultáneamente la producción, la distribución, la reproducción y la gobernanza).</p>
+            
+            <p>Cada hipótesis tiene <strong>implicaciones estratégicas distintas</strong>:</p>
+            <ul>
+                <li>La primera invita a la honestidad intelectual ante los dilemas, no a la síntesis prematura.</li>
+                <li>La segunda apunta a la innovación institucional: <em>think tanks</em> de izquierda con financiación paciente y orientación explícita hacia la aplicabilidad política.</li>
+                <li>La tercera sugiere que la izquierda puede necesitar operar con una coalición de marcos intelectuales compatibles pero no idénticos, en lugar de aspirar a una teoría unificada —lo que genera sus propias dificultades políticas, puesto que las coaliciones de ideas son más difíciles de comunicar que los principios únicos.</li>
+            </ul>
+
+            <h2>X. La transición verde como terreno en disputa</h2>
+            <p>El cambio climático exigirá la <strong>mayor movilización de inversión pública en tiempos de paz de la historia</strong>. La cuestión no es si ello abre espacio político, sino <em>en los términos de quién</em> se ocupa.</p>
+            <p>El argumento intelectual a favor de una transición verde de izquierda es sólido: la descarbonización requiere inversión pública, capacidad estatal y la superación de la preferencia del mercado por los rendimientos privados a corto plazo frente a los bienes colectivos a largo plazo. El trabajo de Meckling y Nahm identifica el requisito coalicional: la transición verde crea ganadores y perdedores, y su viabilidad política depende de que genere empleo e inversión visibles en lugares concretos.⁵⁵</p>
+            <p>La izquierda ha fracasado de manera persistente en comunicar la transición verde en estos términos. El registro dominante —valores medioambientales de clase profesional, emergencia planetaria, urgencia moral— no conecta con votantes cuya experiencia inmediata se traduce en facturas energéticas más altas y desaparición del empleo industrial. Los <em>gilets jaunes</em> fueron la expresión más nítida de esta disyunción. La dimensión de la economía de los cuidados resulta directamente relevante: una transición justa que ignore la infraestructura de cuidados —cuidado infantil y atención a mayores financiados públicamente, apoyo comunitario para los trabajadores desplazados y sus familias— no es solo políticamente incompleta, sino analíticamente incoherente. Las transiciones no desplazan únicamente a trabajadores, sino también a las estructuras de cuidados que los rodean.</p>
+            <p>La crítica de Gabor añade una dimensión estructural: el Pacto Verde de la UE y marcos comparables descansan sobre mecanismos de «desriesgificación» que canalizan fondos públicos para garantizar retornos privados sobre la inversión verde.⁵⁶ Este modelo puede generar flujos de inversión y descarbonización. Pero <strong>socializa el riesgo mientras privatiza los retornos</strong>, profundizando la financiarización. Una transición verde genuinamente de izquierda pasaría por la propiedad pública de la infraestructura verde, la inversión estatal directa y mecanismos distributivos explícitos que impidan que los costes de la transición recaigan de forma regresiva.</p>
+            <p>La Ley de Reducción de la Inflación (IRA) de la administración Biden ofrece un caso de estudio parcial. Desplegó una política industrial verde sustancial mediante subsidios en lugar de mediante la fijación de un precio al carbono —creando beneficiarios concentrados (fabricantes, trabajadores de la construcción) en vez de perdedores difusos (consumidores pagando un impuesto al carbono). Fue económicamente de izquierda en su contenido, aunque políticamente desvinculada de la señalización cultural de izquierda. La disyunción resulta instructiva: la política económica de izquierda puede resultar más viable cuando se desempaqueta de la identidad de izquierda —lo que complica la asunción de la izquierda europea de que su programa requiere su marca.⁵⁷</p>
+
+            <h2>XI. Perspectivas y los límites del voluntarismo</h2>
+            <p>El análisis precedente es rigurosamente estructural: bucles de retroalimentación autorreforzantes, arquitecturas institucionales, dinámicas compositivas, asimetrías informativas, estrechamiento discursivo. Ello genera una tensión con cualquier discusión final sobre estrategia y posibilidad que conviene confrontar directamente.</p>
+            <p>Si las restricciones estructurales son tan vinculantes como el análisis sugiere —vaciamiento organizativo, fragmentación mediada por plataformas, techos institucionales, desventaja informativa, estratificación interna, la trampa del empaquetamiento—, el espacio para la intervención voluntarista puede ser más estrecho de lo que el lenguaje de «aprovechar las oportunidades» da a entender. Las condiciones que impiden la preparación organizativa son ellas mismas estructurales. El vaciamiento que describe Mair, la profesionalización que documenta Mudge, la fragmentación mediada por plataformas: <strong>no son problemas que se resuelvan con mejor preparación</strong>. Son las condiciones bajo las cuales la preparación debe tener lugar, y degradan sistemáticamente la capacidad de llevarla a cabo.</p>
+            <p>A la inversa, si el análisis fuera verdaderamente sobredeterminista —si las restricciones estructurales no dejasen grados de libertad—, el ejercicio diagnóstico sería fútil: una autopsia, no un pronóstico.</p>
+            <p>La posición honesta se sitúa entre ambos polos, pero <strong>más cerca del extremo estructural</strong> de lo que el voluntarismo de izquierda suele reconocer. Las restricciones estructurales son reales, pero no totalizantes. Estrechan el abanico de resultados posibles sin determinar cuál de ellos se materializa. Las <strong>coyunturas críticas</strong> —choques exógenos, crisis institucionales, momentos de deslegitimación— abren ventanas en las que el equilibrio estructural puede desplazarse, y lo que ocurre durante esas ventanas depende de los recursos organizativos e intelectuales disponibles en ese momento. Los años treinta abrieron una puerta que la izquierda cruzó —no por inevitabilidad, sino porque décadas de trabajo organizativo previo habían creado la capacidad de responder. La crisis de 2008 abrió una puerta comparable. La infraestructura existía —Occupy, Podemos, Syriza, Corbyn, Sanders se apoyaron en redes reales y cuadros reales—. Pero esa infraestructura resultó insuficiente para sostener el poder más allá de un único ciclo de movilización, en parte porque su composición y sus incentivos institucionales respondían a una orientación de clase profesional. La capacidad organizativa existía, pero apuntaba hacia las bases equivocadas como consecuencia de la dinámica de profesionalización que el ensayo documenta.</p>
+
+            <h3>La pregunta que el análisis no puede eludir</h3>
+            <p>Hay una pregunta que el análisis estructural abre pero que no puede resolver en sus propios términos, y formularla con claridad es más honesto analíticamente que esquivarla:</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded-r-lg my-6 text-amber-900 shadow-sm text-lg font-bold">
+                ¿Quiere realmente la base de clase profesional que hoy controla los partidos de izquierda recuperar a la clase trabajadora?
+            </div>
+
+            <p>El escenario de «declive gestionado con insurgencias episódicas» que el análisis identifica como el más probable no es meramente el resultado predicho de la restricción estructural. Puede ser el <strong>resultado preferido</strong> de la clase profesional que hoy puebla las instituciones de izquierda —una configuración que preserva su hegemonía cultural, su autocomprensión moral y sus posiciones institucionales, aun al precio de una debilidad electoral permanente y del abandono del proyecto distributivo que históricamente justificó la existencia de la izquierda. Si la preferencia implícita de la izquierda brahmánica es una posición minoritaria moralmente satisfactoria antes que una posición mayoritaria distributivamente eficaz que exige compromisos culturales que le repugnan, entonces la «crisis» no es tal: es un equilibrio que sirve a los intereses de quienes están a cargo de diagnosticarlo.</p>
+            <p>El análisis estructural no puede determinar si este es el caso. Las dinámicas compositivas (profesionalización, vaciamiento, captura credencializada) producen resultados <em>como si</em> esta preferencia estuviera operando, con independencia de que algún actor individual la sostenga conscientemente. La equivalencia funcional entre «resultado estructural del cambio compositivo» y «preferencia revelada de la nueva base» es precisamente lo que hace la pregunta irrespondible desde dentro del marco analítico —y precisamente por lo que debe formularse en lugar de suprimirse.</p>
+
+            <h3>Cuatro escenarios</h3>
+            <p>Hechas explícitas estas tensiones, cabe distinguir cuatro posibilidades:</p>
+
+            <img src="https://files.catbox.moe/faswyl.png" alt="Escenarios de futuro" class="media-content">
+
+            <p><strong>1. Declive gestionado con insurgencias episódicas</strong> — <em>El escenario más probable</em><br>
+            Las condiciones estructurales generan movilizaciones periódicas de izquierda que logran victorias parciales antes de ser absorbidas o bloqueadas institucionalmente. La izquierda sigue siendo una fuerza minoritaria significativa capaz de influir en la agenda política —los salarios mínimos suben, se produce cierta inversión climática, la legislación laboral recibe mejoras modestas— sin alcanzar una transformación estructural. Es la metabolización de la posibilidad radical en reforma incremental: la izquierda conserva base social suficiente para generar insurgencias, pero carece de la infraestructura organizativa para sostenerlas más allá de un ciclo. Es también, como se ha señalado, potencialmente un equilibrio que sirve a los intereses de la izquierda de clase profesional, lo que plantea la incómoda pregunta de si será impugnado desde dentro.</p>
+            
+            <p><strong>2. El desplazamiento por IA fractura la coalición de clase profesional</strong> — <em>Plausible pero empíricamente indeterminado</em><br>
+            Si la automatización impulsada por la inteligencia artificial golpea con fuerza suficiente a abogados, contables, diagnosticadores, trabajadores del conocimiento de nivel <em>junior</em> y parte de la clase creativa, podría destruir la seguridad económica que sostiene las prioridades políticas posmateriales, fracturando la coalición de clase profesional que ancla los partidos de izquierda. Ello crearía las condiciones estructurales para una coalición económica de izquierda interclasista. Que semejante crisis desemboque en redistribución de izquierda o en gestión autoritaria dependerá de la infraestructura organizativa que exista de antemano. La valoración es necesariamente especulativa: el ritmo y la distribución del desplazamiento por IA siguen indeterminados. El argumento a favor de construir capacidad organizativa ahora descansa en la observación históricamente documentada de que las ventanas entre la irrupción de la crisis y su captura política son estrechas —pero construir esa capacidad en las condiciones actuales es precisamente lo que el análisis muestra como difícil.</p>
+            
+            <p><strong>3. La transición verde como vehículo de izquierda</strong> — <em>Analíticamente convincente, políticamente subdesarrollado</em><br>
+            La izquierda posee una ventaja comparativa estructural-intelectual en la lógica institucional de la descarbonización. No la ha traducido en una construcción de coaliciones electoralmente funcional. El riesgo identificado por Gabor —que la transición verde derive por defecto hacia la desriesgificación financiarizada en lugar de la inversión pública— constituye el resultado más probable mientras no exista un poder organizativo de izquierda suficiente para disputar los términos.</p>
+            
+            <p><strong>4. Un choque geopolítico fuerza un realineamiento</strong> — <em>Históricamente infravalorado como mecanismo</em><br>
+            El gasto europeo en defensa se está expandiendo de manera sustancial, reintroduciendo la política industrial a una escala no vista desde la posguerra. La capacidad de la izquierda para disputar este terreno —no en la dimensión militar, donde está dividida, sino en la distributiva (estándares laborales, adjudicación de contratos, inversión regional, infraestructura de cuidados)— determinará si la reindustrialización se produce enteramente en los términos del capital. El mecanismo por el que los choques geopolíticos producen realineamientos no es automático: las crisis deslegitiman a las coaliciones gobernantes y crean demanda de alternativas, pero cuál de ellas captura la ventana depende de la preparación organizativa previa.</p>
+
+            <h2>XII. Conclusión</h2>
+            <p>La situación de la izquierda europea es <strong>estructural</strong>.</p>
+            <ul>
+                <li>La desindustrialización disolvió su base organizativa.</li>
+                <li>El fin de la Guerra Fría eliminó la competencia sistémica que había incentivado la acomodación del capital al trabajo.</li>
+                <li>El realineamiento de clase —impulsado por el dilema electoral que Przeworski y Sprague identificaron hace cuatro décadas— reposicionó a sus partidos hacia una base con intereses materiales y compromisos culturales distintos.</li>
+                <li>La asimetría institucional de la eurozona, construida para constreñir precisamente el espacio político que la izquierda necesita, restringió su programa en la periferia.</li>
+                <li>La despolitización de la gobernanza monetaria lo constriñó en todas partes.</li>
+                <li>El vaciamiento de los partidos desconectó a sus instituciones de las bases de masas.</li>
+                <li>El empaquetamiento de la redistribución económica con el progresismo cultural generó un producto político que satisface las necesidades identitarias de la clase profesional que hoy controla los partidos de izquierda, al tiempo que repele a los votantes de clase trabajadora que más se beneficiarían de su componente económico.</li>
+                <li>El capitalismo de plataformas fragmenta a la clase obrera.</li>
+                <li>El entorno informativo amplifica el conflicto cultural y estrecha el discurso económico.</li>
+                <li>La economía de los cuidados —el segmento de empleo de clase obrera que más crece— exige formas organizativas que la izquierda apenas ha comenzado a desarrollar.</li>
+            </ul>
+            <p>La demanda de política económica de izquierda no ha desaparecido junto con la oferta. Pero esa demanda es más condicional, más fragmentada, más termostática y está más estructuralmente moldeada por un entorno informativo que estrecha el abanico de alternativas pensables de lo que el análisis de izquierda suele reconocer. La brecha entre demanda y oferta es real. Cerrarla exige no meramente mejores propuestas programáticas, sino la <strong>reconstrucción de una infraestructura organizativa</strong> adecuada a una economía posindustrial, mediada por plataformas, intensiva en cuidados y estratificada por activos, que opere dentro de un entorno informativo controlado por adversarios y de una arquitectura institucional diseñada por el capital —y exige hacerlo afrontando con honestidad la posibilidad de que quienes hoy ocupan las instituciones de izquierda no deseen la coalición que cerrar esa brecha requeriría.</p>
+            <p>Esta es una conclusión más difícil e incómoda que «las restricciones estructurales impiden el cambio» o «con mejor liderazgo se arreglaría». Las restricciones estructurales son reales y genuinamente vinculantes a medio plazo. También son políticamente construidas y, por tanto, en principio contestables. Pero contestarlas requiere recursos organizativos e intelectuales que las dinámicas estructurales documentadas en este ensayo han degradado sistemáticamente —y puede requerir una izquierda cuya composición interna, cuyos compromisos culturales y cuyos intereses de clase sean fundamentalmente distintos de los de la que existe hoy.</p>
+            <p>A la izquierda se la ha dado por muerta antes, casi siempre poco antes de que la historia abriera otra ventana. Pero la historia no abre ventanas para quienes no han construido la capacidad de reconocerlas y aprovecharlas. Las condiciones estructurales para construir esa capacidad son ahora peores que en cualquier momento desde la emergencia de la izquierda como fuerza política en el siglo XIX. <strong>Reconocerlo sin pestañear</strong> —sin refugiarse ni en el fatalismo estructural ni en la fantasía voluntarista— es la condición previa de lo que venga después.</p>
+            <p>La ventana entre el momento en que las condiciones se vuelven favorables y el momento en que otro actor captura la oportunidad nunca ha sido infinitamente ancha. Si la izquierda llegará a tiempo es una pregunta empírica que el análisis estructural no puede responder. Si lo está intentando —o si se ha instalado, consciente o inconscientemente, en una posición minoritaria que preserva su carácter de clase profesional a costa de su misión histórica— es la pregunta que debe responderse a sí misma.</p>
+
+        </section>
+
+        <!-- TAB 5: Apéndices, FAQ y Notas -->
+        <section id="tab5" class="view-section hidden fade-in">
+            <img src="https://files.catbox.moe/ixbxem.png" alt="Esquema final" class="media-content">
+
+            <h2>Apéndice A: Condiciones comparativas — Casos europeos seleccionados</h2>
+            
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-stone-200 mb-8 mt-4">
+                <h3 class="text-xl font-bold mb-2 text-center text-stone-800" style="margin-top: 0;">Densidad Sindical vs. Voto a la Izquierda (Aprox. 2021-2025)</h3>
+                <p class="text-center text-sm text-stone-500 mb-6">Comparativa de los principales partidos de izquierda y la organización de los trabajadores.</p>
+                <div class="chart-container">
+                    <canvas id="comparativeChartFull"></canvas>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto my-8">
+                <table class="w-full text-left border-collapse text-sm text-stone-700 bg-white shadow-sm border border-stone-200 rounded-xl">
+                    <thead>
+                        <tr class="bg-stone-200 text-stone-800 uppercase">
+                            <th class="p-4 border-b border-stone-300">País</th>
+                            <th class="p-4 border-b border-stone-300">Soberanía Monetaria</th>
+                            <th class="p-4 border-b border-stone-300">Densidad sindical (aprox.)</th>
+                            <th class="p-4 border-b border-stone-300">Voto izquierda (elección reciente)</th>
+                            <th class="p-4 border-b border-stone-300">Restricción principal</th>
+                            <th class="p-4 border-b border-stone-300">Patrón dominante de realineamiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Dinamarca</td>
+                            <td class="p-4 border-b border-stone-100 text-emerald-600 font-bold">Sí (DKK)</td>
+                            <td class="p-4 border-b border-stone-100">~67%</td>
+                            <td class="p-4 border-b border-stone-100">Socialdemócratas 27,5% (2022)</td>
+                            <td class="p-4 border-b border-stone-100">Coalicional (aritmética de bloques)</td>
+                            <td class="p-4 border-b border-stone-100">Intento de desagregación cultural-económica; la gran coalición diluye</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 bg-stone-50/50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Suecia</td>
+                            <td class="p-4 border-b border-stone-100 text-emerald-600 font-bold">Sí (SEK)</td>
+                            <td class="p-4 border-b border-stone-100">~65%</td>
+                            <td class="p-4 border-b border-stone-100">Socialdemócratas 30,3% (2022)</td>
+                            <td class="p-4 border-b border-stone-100">Mayoría del bloque de derecha desde 2022</td>
+                            <td class="p-4 border-b border-stone-100">Realineamiento clásico hacia la clase profesional</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Noruega</td>
+                            <td class="p-4 border-b border-stone-100 text-emerald-600 font-bold">Sí (NOK)</td>
+                            <td class="p-4 border-b border-stone-100">~50%</td>
+                            <td class="p-4 border-b border-stone-100">Laboristas 26,4% (2021)</td>
+                            <td class="p-4 border-b border-stone-100">La dependencia del petróleo complica la transición verde</td>
+                            <td class="p-4 border-b border-stone-100">La herencia institucional (corporativismo) sostiene la base</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 bg-stone-50/50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Alemania</td>
+                            <td class="p-4 border-b border-stone-100 text-rose-600 font-bold">No (EUR)</td>
+                            <td class="p-4 border-b border-stone-100">~16%</td>
+                            <td class="p-4 border-b border-stone-100">SPD 25,7% (2021); BSW 4,97%, Die Linke 8,8% (2025)</td>
+                            <td class="p-4 border-b border-stone-100">Reglas de la eurozona + conservadurismo fiscal (freno de deuda)</td>
+                            <td class="p-4 border-b border-stone-100">Severo: BSW por debajo del umbral, éxodo de la clase trabajadora hacia la AfD</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Francia</td>
+                            <td class="p-4 border-b border-stone-100 text-rose-600 font-bold">No (EUR)</td>
+                            <td class="p-4 border-b border-stone-100">~8%</td>
+                            <td class="p-4 border-b border-stone-100">Alianza NFP ~28% (legislativas 2024)</td>
+                            <td class="p-4 border-b border-stone-100">Institucional (eurozona + sistema presidencial)</td>
+                            <td class="p-4 border-b border-stone-100">Fragmentada: LFI insurgente, PS vaciado, Verdes de clase profesional</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 bg-stone-50/50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Grecia</td>
+                            <td class="p-4 border-b border-stone-100 text-rose-600 font-bold">No (EUR)</td>
+                            <td class="p-4 border-b border-stone-100">~20%</td>
+                            <td class="p-4 border-b border-stone-100">Syriza 17,8% (2023, desplomado desde el 31,5%)</td>
+                            <td class="p-4 border-b border-stone-100">Arquitectura de la eurozona (demostrado en 2015)</td>
+                            <td class="p-4 border-b border-stone-100">Insurgencia → capitulación → colapso electoral</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 border-b border-stone-100 font-bold">España</td>
+                            <td class="p-4 border-b border-stone-100 text-rose-600 font-bold">No (EUR)</td>
+                            <td class="p-4 border-b border-stone-100">~13%</td>
+                            <td class="p-4 border-b border-stone-100">PSOE 31,7% + Sumar 12,3% (2023)</td>
+                            <td class="p-4 border-b border-stone-100">Reglas de la eurozona (moderadas)</td>
+                            <td class="p-4 border-b border-stone-100">Insurgencia (Podemos) → institucionalización → moderación</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 bg-stone-50/50">
+                            <td class="p-4 border-b border-stone-100 font-bold">Reino Unido</td>
+                            <td class="p-4 border-b border-stone-100 text-emerald-600 font-bold">Sí (GBP)</td>
+                            <td class="p-4 border-b border-stone-100">~23%</td>
+                            <td class="p-4 border-b border-stone-100">Laboristas 33,7% (2024)</td>
+                            <td class="p-4 border-b border-stone-100">Disciplina interna post-Corbyn; política de credibilidad fiscal</td>
+                            <td class="p-4 border-b border-stone-100">Insurgencia de Corbyn → supresión → centrismo de Starmer</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-stone-500 mb-12"><em>Nota: Las cifras de densidad sindical son aproximadas, extraídas de datos OCDE/AIAS ICTWSS (los más recientes disponibles, generalmente 2021–2023). Los porcentajes de voto corresponden a las elecciones nacionales más recientes a mediados de 2025. Los resultados de Alemania en 2025 incluyen a la BSW con un 4,97% (por debajo del umbral del 5%) y a Die Linke con un 8,8% (por encima del umbral gracias a la exención por mandatos directos y la movilización juvenil progresista).</em></p>
+
+            <h2>Preguntas frecuentes</h2>
+            
+            <h3>General</h3>
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Cuál es la tesis central del ensayo?</h4>
+                <p class="mb-0">Que la brecha entre lo que la ciudadanía demanda en materia de política económica de izquierda y lo que los partidos de izquierda ofrecen es hoy más ancha que en cualquier momento desde principios del siglo XX —pero que <strong>ambos lados de la brecha</strong> son más complejos de lo que suele reconocerse. La oferta está constreñida por una arquitectura institucional políticamente construida para constreñirla. La demanda es real, pero condicional, fragmentada y moldeada por un entorno informativo que estrecha el abanico de alternativas pensables. Y los propios partidos de izquierda han sufrido una transformación compositiva que los hace estructuralmente incapaces —y quizá reacios— de cerrar esa brecha.</p>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Se trata de un ensayo pesimista?</h4>
+                <p class="mb-0">No exactamente. Se trata de un ensayo que intenta ser <em>honesto</em> respecto al peso de las restricciones estructurales, sin caer ni en el fatalismo («no se puede hacer nada») ni en el voluntarismo («con mejor liderazgo se arregla»). La posición del ensayo es que las restricciones son reales y vinculantes a medio plazo, pero políticamente construidas y, por tanto, en principio contestables. Lo que ocurre es que contestarlas exige recursos organizativos e intelectuales que las propias dinámicas estructurales han degradado. Es una posición incómoda, pero más útil analíticamente que las alternativas.</p>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-8 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Se aplica solo a Europa?</h4>
+                <p class="mb-0">El análisis se centra en la izquierda europea, pero muchas de sus dinámicas —el realineamiento de clase, la profesionalización de los partidos, el empaquetamiento cultural, la fragmentación mediada por plataformas— operan también en Estados Unidos, Canadá, Australia y Nueva Zelanda, con variaciones institucionales. Lo que es específicamente europeo es la restricción de la eurozona y la asimetría entre integración negativa y positiva en la UE.</p>
+            </div>
+
+            <h3>Realineamiento de clase</h3>
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Por qué la izquierda «perdió» a la clase obrera?</h4>
+                <p>No la perdió de golpe ni por un error puntual. Perdió al segmento de clase que la construyó a través de un proceso estructural que llevó décadas:</p>
+                <ul class="mb-0">
+                    <li><strong>El dilema electoral</strong> (Przeworski y Sprague): la clase obrera industrial nunca fue mayoría numérica, así que los partidos de izquierda tenían que ampliar su base, pero cada ampliación diluía la identidad de clase.</li>
+                    <li><strong>La profesionalización</strong> (Mudge): los partidos se llenaron de técnicos y economistas que estrecharon la ventana de lo que se consideraba «creíble» en política económica.</li>
+                    <li><strong>El vaciamiento organizativo</strong> (Mair): los partidos dejaron de depender de la militancia de masas y pasaron a depender de financiación estatal y personal profesional, desconectándose de sus bases.</li>
+                    <li><strong>El fin de la Guerra Fría</strong>: eliminó la competencia sistémica que incentivaba al capital a hacer concesiones al trabajo.</li>
+                </ul>
+                <p class="mb-0 mt-4">El resultado es que los partidos de izquierda se convirtieron en partidos de la clase profesional con estudios superiores —la «izquierda brahmánica» de Piketty— y la clase obrera se desvinculó.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Significa esto que el «voto de clase» ha desaparecido?</h4>
+                <p class="mb-0">No. Se ha <em>reconfigurado</em>. Oesch y Rennwald muestran que los trabajadores de la producción votan cada vez más a la derecha populista, los profesionales socioculturales a los verdes o a la izquierda libertaria, y los directivos y empresarios a la derecha tradicional. La clase sigue determinando el voto; lo que ha cambiado es <em>a quién</em> vota cada segmento.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-8 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Fue la desindustrialización la causa principal?</h4>
+                <p class="mb-0">Fue una condición necesaria pero no suficiente. La desindustrialización destruyó los lugares de trabajo concentrados que hacían posible la organización sindical y la identidad obrera colectiva. Pero el realineamiento fue acelerado por decisiones internas a los partidos (profesionalización, vaciamiento) y por cambios geopolíticos (fin de la Guerra Fría). Países que se desindustrializaron a ritmos similares tuvieron trayectorias de realineamiento distintas según su estructura institucional.</p>
+            </div>
+
+            <h3>La trampa del empaquetamiento y la cuestión cultural</h3>
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Qué es la «trampa del empaquetamiento»?</h4>
+                <p class="mb-0">Desde finales de los años sesenta, la izquierda empaquetó en un único bloque ideológico dos dimensiones empíricamente distintas: la <strong>redistribución económica</strong> (tributación de la riqueza, servicios públicos, protecciones laborales) y el <strong>progresismo cultural</strong> (apertura migratoria, cosmopolitismo, política de reconocimiento). Este empaquetamiento fue históricamente contingente —no hay ninguna razón lógica por la que apoyar la sanidad pública obligue a sostener una posición determinada sobre política migratoria—, pero se ha consolidado hasta el punto de resultar prácticamente irreversible dada la composición actual de los partidos.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Por qué no se pueden separar las dos dimensiones?</h4>
+                <p class="mb-0">Porque las personas que hoy controlan los partidos de izquierda —profesionales con credenciales, activistas, redes de donantes— sostienen las posiciones culturalmente progresistas no como un envoltorio electoral descartable, sino como <strong>compromisos constitutivos de su identidad</strong>. Pedirles que abandonen el progresismo cultural en aras del rendimiento electoral no es como pedirles que cambien una estrategia de <em>marketing</em>: es pedirles que renuncien a los marcadores identitarios que definen su posición social. La resistencia al desempaquetamiento no es irracional; refleja los intereses materiales —en estatus, distinción y pertenencia— de quienes tendrían que llevarlo a cabo.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-4 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿Rechaza la clase obrera el progresismo cultural por «falta de educación»?</h4>
+                <p>Esta es probablemente la peor explicación posible, y además forma parte del problema que diagnostica el ensayo. El marco de la «falta de educación» hace exactamente lo que Bourdieu describe: trata las posiciones culturales de la clase profesional como <em>conocimiento</em> (algo que se adquiere mediante formación) en lugar de como <em>preferencias</em> (algo moldeado por la posición social). Lo que realmente opera son varios mecanismos simultáneos:</p>
+                <ul class="mb-0">
+                    <li><strong>Experiencia material divergente.</strong> La inmigración se vive de manera distinta en un barrio obrero con servicios públicos saturados que en un barrio profesional donde se traduce en diversidad gastronómica y mano de obra doméstica barata. Ninguna de las dos perspectivas es «más informada»; ambas son parciales y están condicionadas por la posición.</li>
+                    <li><strong>Distinción de clase.</strong> Las posiciones culturales progresistas funcionan como marcadores de pertenencia a la clase profesional. Desde la perspectiva obrera, esto no se experimenta como «esa gente sabe más que yo», sino como «esa gente usa sus códigos culturales para señalar su superioridad sobre mí». Y tienen razón: eso es literalmente lo que está ocurriendo, lo pretendan o no los individuos concretos.</li>
+                    <li><strong>Estructuras morales distintas.</strong> No se trata de que unos tengan «más» moral que otros. Las comunidades con alta interdependencia mutua (porque no puedes comprar tu salida de los problemas) valoran más la lealtad, la reciprocidad y la estabilidad. Las personas económicamente autónomas pueden permitirse una ética universalista porque no dependen de vínculos concretos.</li>
+                    <li><strong>El precio de admisión.</strong> Aceptar la oferta económica de la izquierda exige entrar en un espacio donde todo el mundo habla distinto, sostiene posiciones culturales que implícitamente califican las tuyas de atrasadas, y trata tus preocupaciones comunitarias como síntomas de un déficit moral. La oferta económica puede ser buena; el precio de entrada es la humillación cultural.</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-stone-200 mb-8 shadow-sm">
+                <h4 class="text-rose-800" style="margin-top: 0;">¿No es la derecha populista simplemente racista?</h4>
+                <p class="mb-0">La derecha populista tiene elementos genuinamente xenófobos, y minimizarlo sería deshonesto. Pero reducir su atractivo al racismo impide entender por qué funciona. El mecanismo que identifican Gidron y Hall es la <strong>herida de estatus</strong>: los votantes de clase obrera que perciben un declive no solo de sus ingresos, sino de su posición social, su reconocimiento y su consideración cultural, tienen una probabilidad significativamente mayor de apoyar a la derecha populista. La desindustrialización no solo redujo salarios; destruyó identidades ocupacionales, instituciones comunitarias y la posición social que el empleo industrial confería. La derecha populista se dirige directamente a esa herida —«habéis sido menospreciados por unas élites que os miran por encima del hombro»— y ofrece <strong>estatus</strong> («sois el verdadero pueblo»). La izquierda contemporánea ofrece <strong>administración</strong> («gestionaremos vuestra precariedad mediante mejor diseño de políticas»). La diferencia no es retórica; es estructural.</p>
+            </div>
+
+            <!-- Rest of Appendix B / Bibliografía here -->
+            <h2>Apéndice B: Guía temática de lecturas</h2>
+            
+            <h3>Sobre realineamiento de clase y transformación de los partidos</h3>
+            <ul>
+                <li><strong>Przeworski y Sprague, <em>Paper Stones</em> (1986):</strong> El dilema electoral: fundacional e insuperado sobre la lógica estructural.</li>
+                <li><strong>Kitschelt, <em>Transformation of European Social Democracy</em> (1994):</strong> Cómo los partidos de izquierda se adaptaron a las bases electorales posindustriales.</li>
+                <li><strong>Mudge, <em>Leftism Reinvented</em> (2018):</strong> Cómo la profesionalización estrechó la ventana de políticas posibles. La mejor descripción de los mecanismos de transformación interna.</li>
+                <li><strong>Piketty, <em>Capital and Ideology</em> (2020):</strong> "Izquierda brahmánica frente a derecha mercantil." Los datos comparativos más exhaustivos.</li>
+                <li><strong>Mair, <em>Ruling the Void</em> (2013):</strong> El vaciamiento de la democracia de partidos.</li>
+            </ul>
+
+            <h3>Sobre restricciones institucionales</h3>
+            <ul>
+                <li><strong>Scharpf, <em>Governing in Europe</em> (1999) y artículos posteriores:</strong> La asimetría entre integración negativa y positiva.</li>
+                <li><strong>Streeck, <em>Buying Time</em> (2014):</strong> La gestión secuencial de crisis del capitalismo democrático.</li>
+                <li><strong>Blyth, <em>Austerity</em> (2013):</strong> Historia intelectual de la austeridad y la "credibilidad fiscal" como restricción discursiva.</li>
+                <li><strong>Tooze, <em>Crashed</em> (2018):</strong> La respuesta institucional posterior a 2008; el papel político del BCE; el caso de Syriza.</li>
+                <li><strong>Pistor, <em>The Code of Capital</em> (2019):</strong> Instituciones jurídicas, gobernanza monetaria y distribución de la riqueza.</li>
+            </ul>
+
+            <h3>Sobre estatus, populismo y plataformas</h3>
+            <ul>
+                <li><strong>Bourdieu, <em>La distinción</em> (1984):</strong> El capital cultural como mecanismo de reproducción de clase. El fundamento teórico.</li>
+                <li><strong>Liu, <em>Virtue Hoarders</em> (2021):</strong> La clase profesional-directiva y la política contemporánea de izquierda.</li>
+                <li><strong>Gidron y Hall (2017):</strong> La pérdida de estatus como mecanismo causal que vincula las dimensiones económica y cultural.</li>
+                <li><strong>Srnicek, <em>Platform Capitalism</em> (2017):</strong> Analíticamente preciso sobre los mecanismos de las plataformas.</li>
+                <li><strong>Benkler, Faris y Roberts, <em>Network Propaganda</em> (2018):</strong> Mediación algorítmica e información política.</li>
+            </ul>
+
+            <h2>Notas a pie de página</h2>
+            <div class="text-sm text-stone-600 bg-stone-100 p-6 rounded-lg border border-stone-200">
+                <p>¹ Adam Przeworski y John Sprague, <em>Paper Stones: A History of Electoral Socialism</em> (Chicago: University of Chicago Press, 1986).</p>
+                <p>² Walter Korpi, <em>The Democratic Class Struggle</em> (Londres: Routledge & Kegan Paul, 1983); Gøsta Esping-Andersen, <em>The Three Worlds of Welfare Capitalism</em> (Princeton: Princeton University Press, 1990).</p>
+                <p>³ Sobre el papel de la Guerra Fría en la creación de condiciones para la expansión del Estado del bienestar, véanse Geoff Eley, <em>Forging Democracy</em> (Nueva York: Oxford University Press, 2002), capítulos 17–22; Perry Anderson, «Renewals», <em>New Left Review</em> II/1 (2000): 1–20.</p>
+                <p>⁴ Herbert Kitschelt, <em>The Transformation of European Social Democracy</em> (Cambridge: Cambridge University Press, 1994).</p>
+                <p>⁵ Thomas Piketty, <em>Capital e ideología</em>, trad. Daniel Fuentes (Barcelona: Deusto, 2019).</p>
+                <p>⁶ Daniel Oesch y Line Rennwald, «Electoral Competition in Europe's New Tripolar Political Space», <em>European Journal of Political Research</em> 57, n.º 4 (2018): 783–807.</p>
+                <p>⁷ Stephanie L. Mudge, <em>Leftism Reinvented: Western Parties from Socialism to Neoliberalism</em> (Cambridge, MA: Harvard University Press, 2018).</p>
+                <p>⁸ Peter Mair, <em>Ruling the Void: The Hollowing of Western Democracy</em> (Londres: Verso, 2013).</p>
+                <p>⁹ Fritz W. Scharpf, <em>Governing in Europe: Effective and Democratic?</em> (Oxford: Oxford University Press, 1999).</p>
+                <p>¹⁰ Matthias Matthijs y Mark Blyth, eds., <em>The Future of the Euro</em> (Nueva York: Oxford University Press, 2015).</p>
+                <p>¹¹ Wolfgang Streeck, <em>Comprando tiempo: la crisis pospuesta del capitalismo democrático</em>, trad. Gabriel Cano (Buenos Aires: Katz, 2016).</p>
+                <p>¹² Adam Tooze, <em>Crashed: How a Decade of Financial Crises Changed the World</em> (Nueva York: Viking, 2018).</p>
+                <p>¹⁶ Comisión Europea, Eurobarómetro Especial 543: Fiscalidad (2025).</p>
+                <p>²¹ Noam Gidron y Peter A. Hall, «The Politics of Social Status», <em>British Journal of Sociology</em> 68, n.º S1 (2017): S57–S84.</p>
+                <p>²⁴ Pierre Bourdieu, <em>La distinción: criterio y bases sociales del gusto</em>, trad. M.ª del Carmen Ruiz de Elvira (Madrid: Taurus, 1998).</p>
+                <p>³² Lisa Adkins, Melinda Cooper y Martijn Konings, <em>The Asset Economy</em> (Cambridge: Polity Press, 2020).</p>
+                <p>³⁴ Karen Dawisha, <em>Putin's Kleptocracy: Who Owns Russia?</em> (Nueva York: Simon & Schuster, 2014).</p>
+                <p>⁴¹ Nick Srnicek, <em>Platform Capitalism</em> (Cambridge: Polity Press, 2017).</p>
+                <p><em>(La lista completa de las 57 notas referenciadas en el texto original se encuentra disponible en los apartados correspondientes de la obra matriz).</em></p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-10 text-center mt-12">
+        <p class="max-w-2xl mx-auto px-6 text-sm">
+            Documento completo interactivo: <em>"La crisis estructural de la izquierda: Realineamiento de clase, restricción institucional y el problema de la oferta política"</em>.
+        </p>
+    </footer>
+
+    <script>
+        // Tab switching logic
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const sections = document.querySelectorAll('.view-section');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.add('hidden'));
+
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('hidden');
+                
+                // Scroll to top of main content on tab switch for better UX with long text
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Data for Comparative Chart (Appendix A)
+        const comparativeData = {
+            labels: ['Dinamarca', 'Suecia', 'Noruega', 'Alemania', 'Francia', 'Grecia', 'España', 'Reino Unido'],
+            unionDensity: [67, 65, 50, 16, 8, 20, 13, 23],
+            leftVote: [27.5, 30.3, 26.4, 25.7, 28, 17.8, 31.7, 33.7]
+        };
+
+        // Initialize charts when window loads
+        window.addEventListener('load', () => {
+            // Main comparative bar chart
+            const ctxComp = document.getElementById('comparativeChartFull').getContext('2d');
+            new Chart(ctxComp, {
+                type: 'bar',
+                data: {
+                    labels: comparativeData.labels,
+                    datasets: [
+                        {
+                            label: '% Densidad Sindical',
+                            data: comparativeData.unionDensity,
+                            backgroundColor: '#78716c',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '% Voto Izquierda',
+                            data: comparativeData.leftVote,
+                            backgroundColor: '#9f1239',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        tooltip: { backgroundColor: 'rgba(28, 25, 23, 0.9)', titleFont: { size: 14 }, bodyFont: { size: 13 }, padding: 10 },
+                        legend: { position: 'top', labels: { font: { family: 'sans-serif' }, color: '#44403c' } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 80, grid: { color: '#e7e5e4' }, ticks: { color: '#57534e' } },
+                        x: { grid: { display: false }, ticks: { color: '#57534e' } }
+                    }
+                }
+            });
+
+            // Doughnut charts for Section III
+            const donutOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            };
+
+            const ctxWealth = document.getElementById('chartWealthFull').getContext('2d');
+            new Chart(ctxWealth, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Apoyo', 'Oposición'],
+                    datasets: [{ data: [65, 35], backgroundColor: ['#9f1239', '#e7e5e4'], borderWidth: 0 }]
+                },
+                options: donutOptions,
+                plugins: [{
+                    id: 'centerTextWealth',
+                    beforeDraw: function(chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.restore();
+                        var fontSize = (height / 100).toFixed(2);
+                        ctx.font = "bold " + fontSize + "em sans-serif";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#9f1239";
+                        var text = "65%", textX = Math.round((width - ctx.measureText(text).width) / 2), textY = height / 2 - 10;
+                        ctx.fillText(text, textX, textY);
+                        ctx.font = "normal " + (fontSize/2.5).toFixed(2) + "em sans-serif";
+                        ctx.fillStyle = "#57534e";
+                        var text2 = "Impuesto Riqueza", text2X = Math.round((width - ctx.measureText(text2).width) / 2), text2Y = height / 2 + 15;
+                        ctx.fillText(text2, text2X, text2Y);
+                        ctx.save();
+                    }
+                }]
+            });
+
+            const ctxCorp = document.getElementById('chartCorpFull').getContext('2d');
+            new Chart(ctxCorp, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Apoyo', 'Oposición'],
+                    datasets: [{ data: [80, 20], backgroundColor: ['#1d4ed8', '#e7e5e4'], borderWidth: 0 }]
+                },
+                options: donutOptions,
+                plugins: [{
+                    id: 'centerTextCorp',
+                    beforeDraw: function(chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.restore();
+                        var fontSize = (height / 100).toFixed(2);
+                        ctx.font = "bold " + fontSize + "em sans-serif";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#1d4ed8";
+                        var text = "80%", textX = Math.round((width - ctx.measureText(text).width) / 2), textY = height / 2 - 10;
+                        ctx.fillText(text, textX, textY);
+                        ctx.font = "normal " + (fontSize/2.5).toFixed(2) + "em sans-serif";
+                        ctx.fillStyle = "#57534e";
+                        var text2 = "Imp. Multinacionales", text2X = Math.round((width - ctx.measureText(text2).width) / 2), text2Y = height / 2 + 15;
+                        ctx.fillText(text2, text2X, text2Y);
+                        ctx.save();
+                    }
+                }]
+            });
+        });
+    </script>
+</body>
+</html>
