@@ -118,9 +118,9 @@ export function useAXISRPL(
         const recentTitles = recentSessions.map(s => s.title);
         const latestTitle = recentTitles[recentTitles.length - 1];
 
-        // Count similar titles
+        // Count similar titles (0.5 threshold to catch paraphrased patterns like "fear of failure at work" vs "workplace failure anxiety")
         const similarCount = recentTitles.filter(t =>
-          jaccard(t, latestTitle) > 0.7 && t !== latestTitle
+          jaccard(t, latestTitle) > 0.5 && t !== latestTitle
         ).length;
 
         if (similarCount >= 2) {
