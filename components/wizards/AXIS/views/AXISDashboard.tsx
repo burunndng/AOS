@@ -85,6 +85,13 @@ export default function AXISDashboard({
 
   return (
     <div className="space-y-8 max-w-2xl">
+      {/* Header with meta-practice description */}
+      <div className="text-center">
+        <p className="text-xs text-slate-400 leading-relaxed">
+          A longitudinal practice container — integrates Mind, Shadow, and Spirit dimensions across your sessions.
+        </p>
+      </div>
+
       {/* Your Anchor */}
       <div>
         <div className="flex items-center justify-between mb-3">

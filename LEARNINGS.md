@@ -247,6 +247,21 @@ What: Calling `callGrokThenAIJson(name, prompt)` with only 2 args leaves AI resp
 Where: ContextAIRootCauseWizard:159-162 (was missing schema). Correct pattern: `callGrokThenAIJson(name, prompt, undefined, zodSchema)`.
 Reuse when: Reviewing AI service calls or adding new `callGrokThenAIJson` usage. Always verify 4th arg is a valid Zod schema. See wizardSchemas.ts for shared schemas.
 
+### <a id="setcooldown-in-usememo"></a>I/O side effects must never be in useMemo — 2026-03-04
+What: `setCooldown()` (writing to localStorage) called inside `useMemo(() => { setCooldown(...) })` causes React StrictMode double-firing in development, resetting cooldowns unexpectedly. useMemo must be pure computation only.
+Where: useAXISRPL.ts (was calling setCooldown on every trigger detection). Fix: Compute trigger in useMemo, return trigger + cooldown metadata, apply cooldown in useEffect when trigger changes.
+Reuse when: Adding new cooldown patterns or any memoized logic that needs side effects. Pattern: (1) useMemo returns pure data, (2) useEffect watches result and applies side effects.
+
+### <a id="message-truncation-continuity"></a>Smart message truncation preserves session context — 2026-03-04
+What: Naive `.slice(-10)` loses early session framing. For long AXIS sessions, AI loses anchor + opening context. Better: keep first 2 messages (anchor + opening) + last 8 (recent exchange). Preserves session continuity within token limits.
+Where: AXISLiveSession.tsx:338 (was `.slice(-10)`). New pattern: `if (msgs.length > 10) { [...msgs.slice(0, 2), ...msgs.slice(-8)] }`.
+Reuse when: Building multi-turn AI conversations. Always preserve first messages (session framing) + recent context (immediate state).
+
+### <a id="jaccard-threshold-paraphrase"></a>Jaccard similarity 0.5 catches paraphrased patterns — 2026-03-04
+What: 0.7 threshold is too strict for real-world session title variations. "fear of failure at work" vs "workplace failure anxiety" scores below 0.7 and registers as different topics, missing true thematic repetition.
+Where: useAXISRPL.ts:123 (was `jaccard(...) > 0.7`). Changed to `> 0.5` to detect semantic similarity even in paraphrased form.
+Reuse when: Implementing pattern detection on user text. 0.5 threshold balances semantic matching with avoiding false positives.
+
 ### <a id="practices-flatten-pattern"></a>Building practicesList: flatten module arrays, not iterate keys — 2026-03-02
 When you have `practices: { body: Practice[], mind: Practice[], ... }` and need a flat list:
 - ❌ `Object.entries(practices).map(([id, p]) => ...)` — iterates over keys (body, mind, etc.), not individual practices

@@ -47,6 +47,7 @@ export function createAXISInsight(
     reflection.salience,
     reflection.delta ? `\n**What changed:**\n${reflection.delta}` : null,
     reflection.residue ? `\n**What remains open:**\n${reflection.residue}` : null,
+    reflection.selfNoticing ? `\n**Self-noticing:**\n${reflection.selfNoticing}` : null,
   ].filter(Boolean).join('\n');
 
   return {
@@ -86,8 +87,13 @@ export async function generateSynthesisBrief(
 
   // Load prior persistentCoreTruths to carry forward (LLM must include all prior truths + optionally add new ones, never remove)
   const priorCoreTruths = previousBrief?.persistentCoreTruths?.length
-    ? `Prior Persistent Core Truths (MUST carry all forward — only add, never remove):\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
-    : 'No prior core truths yet (first session or none established).';
+    ? `Prior Persistent Observations (MUST carry all forward — only add, never remove):\nNote: these are patterns in the user's self-reported experience — they reflect what they've named, not verified psychological facts.\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+    : 'No prior observations yet (first session or none established).';
+
+  // Load prior enactment map to show how previous insights moved into lived change
+  const priorEnactment = previousBrief?.enactmentMap
+    ? `Prior Session Enactment (how last session's insight was enacted):\n  I (UL): ${previousBrief.enactmentMap.ul}\n  It (UR): ${previousBrief.enactmentMap.ur}\n  We (LL): ${previousBrief.enactmentMap.ll}\n  Its (LR): ${previousBrief.enactmentMap.lr}`
+    : 'No prior enactment map (first session).';
 
   const modeEmphasis: Record<string, string> = {
     'emotional-pattern': 'Emphasize emotional shifts, recurring feelings, avoidance patterns, what was unspoken.',
@@ -107,6 +113,7 @@ Success Criteria: ${successCriteria || 'None specified'}
 Activity Type: ${activityType || 'reflection'}
 Prior Context: ${cumulativePrior}
 ${priorCoreTruths}
+${priorEnactment}
 
 Session Transcript:
 ${transcript}
@@ -115,7 +122,7 @@ Generate the following JSON. Write descriptive, nuanced paragraphs for each fiel
 {
   "userPatterns": {
     "coreDynamic": "Describe the core dynamic in detail. How exactly does it manifest? What is the specific mechanism of avoidance or engagement?",
-    "typicalDefenses": "What specific defensive maneuvers were used in this session? Give examples of how they deflected or rationalized.",
+    "typicalDefenses": "Describe protective patterns as questions or tendencies — not clinical labels. E.g. 'tends to move toward analysis when uncomfortable' not 'rationalization'. What specific patterns were active in this session?",
     "blindSpots": "What are they still fundamentally not seeing? What is the protective function of this blind spot?",
     "triggers": "What specific words, concepts, or emotional stakes caused them to react or shut down?"
   },
@@ -135,7 +142,8 @@ Generate the following JSON. Write descriptive, nuanced paragraphs for each fiel
     "hypothesisToTest": "What is the next layer of the psychological or spiritual hypothesis to investigate?"
   },
   "cumulativeContext": "Synthesize the entire trajectory of their work so far, combining the Prior Context with today's breakthroughs into a cohesive narrative.",
-  "persistentCoreTruths": ["A fundamental, undeniable truth about their pattern", "Another core truth that must not be forgotten"]
+  "persistentCoreTruths": ["Avoidance of vulnerability consistently triggers intellectualization", "Holding both ambition and self-doubt simultaneously is possible"],
+  "behavioralCommitment": "Practice 10 seconds of silence before responding in next conflict with partner"
 }
 
 Note: persistentCoreTruths — include ALL truths from prior sessions plus any new ones established this session. Never remove a prior truth. Maximum 8 total.
@@ -145,7 +153,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     axisSynthesisSchema
   );
 
@@ -157,6 +165,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     nextSession: result.nextSession,
     cumulativeContext: result.cumulativeContext,
     persistentCoreTruths: result.persistentCoreTruths ?? [],
+    behavioralCommitment: result.behavioralCommitment,
     generatedAt: new Date().toISOString(),
   };
 }
@@ -231,7 +240,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-meta-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     z.object({
       emergingPatterns: z.string().max(500),
       stuckPoints: z.string().max(400),
