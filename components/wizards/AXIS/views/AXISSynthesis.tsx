@@ -37,6 +37,7 @@ export default function AXISSynthesis({
   const [retryCount, setRetryCount] = useState(0);
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | null>(null);
   const [userAnnotation, setUserAnnotation] = useState('');
+  const [enactment, setEnactment] = useState({ ul: '', ur: '', ll: '', lr: '' });
 
   const handleRetry = () => {
     setError(false);
@@ -68,6 +69,7 @@ export default function AXISSynthesis({
 
         if (UUID_RE.test(userId)) {
           setSaveStatus('saving');
+          // Synthesis is saved to Supabase via saveSessionToSupabase (includes synthesisBrief field)
           const saved = await saveSessionToSupabase(updatedSession, userId);
           if (cancelled) return;
           setSaveStatus(saved ? 'saved' : 'failed');
@@ -149,18 +151,27 @@ ${brief.openThreads?.map(t => `- ${t}`).join('\n') || 'None'}
 Entry Point: ${brief.nextSession?.entryPoint || 'N/A'}
 Hypothesis: ${brief.nextSession?.hypothesisToTest || 'N/A'}
 
+## Behavioral Commitment
+${brief.behavioralCommitment || 'None'}
+
 ## User Patterns
 Core Dynamic: ${brief.userPatterns?.coreDynamic || 'N/A'}
 Blind Spots: ${brief.userPatterns?.blindSpots || 'N/A'}
-Typical Defenses: ${brief.userPatterns?.typicalDefenses || 'N/A'}
+Protective Patterns: ${brief.userPatterns?.typicalDefenses || 'N/A'}
 Triggers: ${brief.userPatterns?.triggers || 'N/A'}
 
-## Established Truths
+## Patterns You've Named
 ${brief.persistentCoreTruths?.map(t => `- ${t}`).join('\n') || 'None'}
 
 ## Analyst Notes
 What Worked: ${brief.analystNotes?.effective || 'N/A'}
 What to Avoid: ${brief.analystNotes?.avoid || 'N/A'}
+
+## Enactment Map
+I (UL): ${brief.enactmentMap?.ul || '—'}
+It (UR): ${brief.enactmentMap?.ur || '—'}
+We (LL): ${brief.enactmentMap?.ll || '—'}
+Its (LR): ${brief.enactmentMap?.lr || '—'}
 
 ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
 `;
@@ -242,6 +253,14 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
         </div>
       )}
 
+      {/* Behavioral Commitment */}
+      {brief.behavioralCommitment && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Behavioral Commitment</h3>
+          <p className="text-slate-300 text-sm">{brief.behavioralCommitment}</p>
+        </div>
+      )}
+
       {/* User Patterns (collapsed summary) */}
       {up?.coreDynamic && (
         <div className="flex flex-col gap-1.5">
@@ -253,7 +272,7 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
       {/* Persistent Core Truths */}
       {brief.persistentCoreTruths?.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-xs uppercase tracking-widest text-slate-500">Established Truths</h3>
+          <h3 className="text-xs uppercase tracking-widest text-slate-500">Patterns You've Named</h3>
           <ul className="flex flex-col gap-1 list-disc list-inside">
             {brief.persistentCoreTruths.map((t, i) => (
               <li key={i} className="text-purple-200/80 text-sm">{t}</li>
@@ -279,6 +298,30 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
           )}
         </div>
       )}
+
+      {/* AQAL Enactment Map */}
+      <div className="flex flex-col gap-3">
+        <div>
+          <h3 className="text-xs uppercase tracking-widest text-slate-500 mb-1">Enactment Map</h3>
+          <p className="text-xs text-slate-600 mb-3">How this session moves into all four dimensions of your life.</p>
+        </div>
+        {[
+          { key: 'ul', label: 'I (UL)', placeholder: 'What I now understand differently is…' },
+          { key: 'ur', label: 'It (UR)', placeholder: 'One thing I will do differently this week is…' },
+          { key: 'll', label: 'We (LL)', placeholder: 'One relationship or conversation this calls me toward is…' },
+          { key: 'lr', label: 'Its (LR)', placeholder: 'One structure/environment/system I need to change or protect is…' },
+        ].map(({ key, label, placeholder }) => (
+          <div key={key} className="flex gap-2 items-center">
+            <span className="text-xs text-purple-400 font-mono w-14 shrink-0">{label}</span>
+            <input
+              value={enactment[key as keyof typeof enactment]}
+              onChange={e => setEnactment(prev => ({ ...prev, [key]: e.target.value }))}
+              placeholder={placeholder}
+              className="flex-1 bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-sm placeholder:text-slate-600 focus:outline-none focus:border-purple-600"
+            />
+          </div>
+        ))}
+      </div>
 
       {/* User Annotation */}
       <div className="flex flex-col gap-1.5">
@@ -307,7 +350,11 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
             Download .md
           </button>
           <button
-            onClick={() => onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined })}
+            onClick={() => {
+              const enactmentMap = (enactment.ul || enactment.ur || enactment.ll || enactment.lr)
+                ? enactment : undefined;
+              onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined, enactmentMap });
+            }}
             className="flex-1 px-4 py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors"
           >
             Complete Session
