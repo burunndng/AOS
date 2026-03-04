@@ -3643,7 +3643,7 @@ export interface RelationalFieldAnalysis {
   shadowHypothesis: string;
   attachmentPattern: 'secure' | 'anxious' | 'avoidant' | 'disorganized';
   developmentalEdge: string;
-  recommendedWizard: 'ifs' | '321' | 'golden-shadow' | 'attachment-practice';
+  recommendedWizard: 'ifs' | '321' | 'golden-shadow' | 'attachment-practice' | 'relational-blueprint';
   practicePerStrain: { relationship: string; practice: string }[];
 }
 
