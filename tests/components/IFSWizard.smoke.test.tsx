@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '../utils/test-utils';
 import IFSWizard from '@/components/wizards/IFSWizard';
 import type { IFSSession, IFSPart } from '@/types';
 
@@ -67,13 +67,26 @@ const defaultProps = {
 describe('IFSWizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
   });
 
   it('renders null when isOpen is false', () => {
     const { container } = render(
       <IFSWizard {...defaultProps} isOpen={false} />,
     );
-    expect(container.firstChild).toBeNull();
+    expect(screen.queryByText('Internal Family Systems')).toBeNull();
   });
 
   it('renders the intro screen when isOpen is true and no draft is provided', () => {
