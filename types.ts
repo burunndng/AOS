@@ -145,6 +145,13 @@ export interface AXISConversationMessage {
   timestamp: string;
 }
 
+export interface AXISEnactmentMap {
+  ul: string;  // I — what I now understand differently
+  ur: string;  // It — one thing I will do differently
+  ll: string;  // We — one relationship/conversation this calls toward
+  lr: string;  // Its — one structure/environment to change or protect
+}
+
 export interface AXISSynthesisBrief {
   userPatterns: {
     coreDynamic: string;
@@ -171,6 +178,7 @@ export interface AXISSynthesisBrief {
   persistentCoreTruths: string[];  // Append-only across sessions, always loaded into bridge context
   userAnnotation?: string;          // Free-text correction/addition by user
   behavioralCommitment?: string;    // One behavioral commitment from this session (UR quadrant)
+  enactmentMap?: AXISEnactmentMap;  // User-authored AQAL 4-box (carries into next session)
   generatedAt: string;
 }
 
@@ -189,6 +197,18 @@ export interface AXISAnchor {
   content: string;
   updatedAt: string;  // ISO timestamp
   mode?: AXISAnchorMode;
+}
+
+export interface AXISContextData {
+  topic: string;
+  prompt: string;
+  context: string;
+  helpType: 'exploration' | 'problem-solving' | 'reflection' | 'integration';
+  challengeLevel: 'gentle' | 'moderate' | 'rigorous';
+  urgency: 'low' | 'medium' | 'high';
+  broaderContext?: string;
+  broaderDetails?: string;
+  priorBrief?: AXISSynthesisBrief;
 }
 
 export interface AXISSession {
