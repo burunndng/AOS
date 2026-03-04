@@ -1,0 +1,116 @@
+
+ ▐▛███▜▌   Claude Code v2.1.63
+▝▜█████▛▘  Sonnet 4.6 · Claude Pro
+  ▘▘ ▝▝    …/AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXb…
+
+✻ Conversation compacted (ctrl+o for history)
+
+  ⎿  Read tests/utils/test-utils.tsx (49 lines)
+  ⎿  Read tests/components/KeganAssessmentWizard.fixes.test.tsx (259 lines)
+  ⎿  Referenced file components/wizards/IntegralBodyArchitectWizard.tsx
+  ⎿  Read src/components/mastery/ModulePod.tsx (140 lines)
+  ⎿  Referenced file components/wizards/StatesTrainingWizard.tsx
+  ⎿  Plan file referenced (~/.claude/plans/jazzy-painting-locket.md)
+  ⎿  Skills restored (ecomode)
+
+● Searched for 1 pattern (ctrl+o to expand)
+
+❯ just to be clear, how many of these left?                                 
+                                                                            
+  ## 🚫 Ship Blockers                                                       
+                                                                            
+  | # | Issue | Location | Impact × Urgency | Source |                      
+  |---|-------|----------|-------------------|--------|                     
+  | **B1** | **Import of non-existent export** — `aiService.ts:18` imports  
+  `getOpenRouterClient` from `ai/aiCore.ts` which doesn't exist. Any call   
+  to this path → TypeError at runtime. | `services/aiService.ts:18` |       
+  5×5=**25** | Phase 2 |                                                    
+  | **B2** | **8 property access errors on typed objects** —                
+  `useWizardHandlers.ts:600,602,1017,1085,1087` access undefined properties 
+   (traits, steps, summary, insight, topSchemas, dominantCopingStyle).      
+  Return `undefined` → corrupted insight data. |                            
+  `hooks/wizards/useWizardHandlers.ts` | 5×4=**20** | Phase 2 |             
+  | **B3** | **Crisis detection never called** — `GoldenShadowWizard.tsx`   
+  imports both `detectCrisisLevel` and `SafetyBanner` but never             
+  calls/renders them. User in HIGH crisis proceeds unchecked through shadow 
+   work. | `components/wizards/GoldenShadowWizard.tsx:31-32` | 5×5=**25** | 
+   Phase 3 |                                                                
+  | **B4** | **Insight generation missing in 4 wizards** — Bioenergetics,   
+  SubjectObject, DBT Coach, 3-2-1 are all registered in                     
+  `WIZARD_INSIGHT_POLICY.interactive` but completion handlers do NOT call   
+  `generateInsightFromSession()`. Wizard completes → data silently skipped  
+  from insight layer. | Bioenergetics, SubjectObject, DBTCoach, ThreeTwoOne 
+   wizards + `useWizardHandlers.ts` | 4×5=**20** | Phases 3, 4 |            
+  | **B5** | **8+ missing wizard handlers** — States Training, Moral        
+  Reasoning, 4-Quadrant Catalyst, Chronobiology, Relational Blueprint,      
+  Golden Shadow, Attachment Practice, Ultimate Concern, Contemplative       
+  Inquiry referenced in `WizardRoutes.tsx` but NOT defined in               
+  `useWizardHandlers.ts`. Wizard completes → `navigateBack()` with no save. 
+   Data lost. | `components/WizardRoutes.tsx:437–594`,                      
+  `hooks/wizards/useWizardHandlers.ts:1614-1623` | 5×4=**20** | Phase 3 |   
+  | **B6** | **Missing handler exports** — `handleLaunchYangPractice` and   
+  `handleLaunchYinPractice` referenced in `WizardRoutes.tsx:338-339` but    
+  not exported from `useWizardHandlers.ts`. IntegralBodyArchitectWizard     
+  crashes. | `components/WizardRoutes.tsx`,                                 
+  `hooks/wizards/useWizardHandlers.ts` | 5×4=**20** | Phase 3 |             
+  | **B7** | **Main bundle oversized** — `index-B2ZBMHHD.js` = 1,783 KB     
+  (exceeds 1,500 KB limit). Impacts initial load time and PWA precache (9.1 
+   MB total). | `vite.config.ts`, `dist/` | 4×4=**16** | Phase 2 |          
+  | **B8** | **Tests 34/429 fail (8%)** — 8 test files broken:              
+  KeganAssessment (mock missing export), SubjectObject/SchemaReflection/IFS 
+  /LifeArchitecture/RelationalFieldMapper/CulturalShadowExcavator           
+  (WizardFrame render crashes). | `tests/components/`,                      
+  `components/wizards/__tests__/` | 4×5=**20** | Phase 2 |                  
+                                                                            
+  **Subtotal:** 8 blockers, avg score **20.9**                              
+                                                                            
+  ---                                                                       
+                                                                            
+  ## ⚠️ Must Fix Before Launch                                              
+                                                                            
+  | # | Issue | Location | Score | Source |                                 
+  |---|-------|----------|-------|--------|                                 
+  | **M1** | **Wrong function arity** — `StatesTrainingWizard.tsx:460`      
+  calls function with 3 args, expects 2. Runtime TypeError. |               
+  `components/wizards/StatesTrainingWizard.tsx:460` | 4×4=16 | Phase 2 |    
+  | **M2** | **Broken session object** —                                    
+  `IntegralPracticeDesignerWizard.tsx:465` passes session missing 4         
+  required fields (`mode`, `weeklyMinutes`, `commitmentNotes`,              
+  `practicesToggled`). Type error + runtime failure. |                      
+  `components/wizards/IntegralPracticeDesignerWizard.tsx:465` | 4×3=12 |    
+  Phase 2 |                                                                 
+  | **M3** | **Broken types in authMigrationService** —                     
+  `authMigrationService.ts:23` inserts `{ user_id }[]` missing all required 
+   fields. Migration silently corrupts user records. |                      
+  `services/authMigrationService.ts:23` | 5×3=15 | Phase 2 |                
+  | **M4** | **adminService unsafe cast** — `adminService.ts:15,28` casts   
+  SelectQueryError to AdminUserRow[], schema drift on email column. Admin   
+  features broken. | `services/adminService.ts:15,28` | 4×3=12 | Phase 2 |  
+  | **M5** | **Supabase generated types out of sync** —                     
+  `AuthContext.tsx:81,121` accesses `is_admin` column but type definitions  
+  missing. User profile loading fails for admins. |                         
+  `contexts/AuthContext.tsx:81,121` | 3×4=12 | Phase 2 |                    
+  | **M6** | **Viewport unit bug (P0 in Phase 5)** — 5 tabs use             
+  `min-h-[100vh]` instead of `100dvh`. Mobile browsers with dynamic         
+  toolbars will clip content. | AQALLearningTab, LibraryTab, OutroTab,      
+  JourneyTab, ForumTab | 4×5=20 | Phase 5 |                                 
+  | **M7** | **Direct Supabase calls from components** — 3 components       
+  (AuthCallback, ProfileTab, ThreadView) bypass service layer. Violates     
+  architecture; hard to test/maintain. | `components/AuthCallback.tsx`,     
+  `components/tabs/ProfileTab.tsx`, `components/forum/ThreadView.tsx` |     
+  3×4=12 | Phase 5 |                                                        
+  | **M8** | **server SDK in browser bundle** — `stripe` (server SDK) in    
+  dependencies ships to browser. Only `@stripe/stripe-js` is appropriate.   
+  Security/bundle bloat. | `package.json` | 3×4=12 | Phase 2 |              
+  | **M9** | **AWS S3 SDK in browser** — `@aws-sdk/client-s3` in            
+  dependencies. Large bundle, exposes S3 creds if keys embedded. Should be  
+  Vercel Function only. | `package.json` | 3×3=9 | Phase 2 |                
+  | **M10** | **Subject-Object crisis detection dead code** — Imports       
+  `detectCrisisLevel` but never calls it. User in emotional distress        
+  proceeds unchecked through TRUTH_FEELINGS/COST/ORIGIN steps. |            
+  `components/wizards/SubjectObjectWizard.tsx:6` | 4×4=16 | Phases 3, 4 |   
+                                                                            
+  **Subtotal:** 10 must-fix, avg score **13.6**                             
+  /compact                                                                  
+  /export                                                                   
+  ⎿  Interrupted · What should Claude do instead?

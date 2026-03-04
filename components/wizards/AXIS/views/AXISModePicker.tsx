@@ -4,9 +4,10 @@
  */
 
 import React from 'react';
+import type { AXISSynthesisBrief } from '../../../../types';
 
 interface Props {
-  previousSynthesis?: any;
+  previousSynthesis?: AXISSynthesisBrief | null;
   onStartNative: () => void;
   onStartBridge: () => void;
   onBack: () => void;

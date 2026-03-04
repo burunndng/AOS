@@ -1,3 +1,21 @@
+## 2026-03-04 — AXIS Enactment Map + 5 Critical Fixes (2 commits)
+
+### Added
+- **`types.ts`** — Added `AXISEnactmentMap` interface (ul/ur/ll/lr quadrants) and `AXISContextData` interface for type-safe context flow through AXIS wizard. Extended `AXISSynthesisBrief` with optional `enactmentMap` field.
+- **`components/wizards/AXIS/views/AXISSynthesis.tsx`** — Added 4-box AQAL enactment form (I/It/We/Its) after Analyst Notes. User-authored inputs capture how session's insight moves into all four dimensions of life. Included in markdown download.
+- **`services/AXISService.ts`** — Injects prior enactment map as context into synthesis prompt so LLM can reference how previous session's insight was actually enacted when generating new brief.
+
+### Fixed
+- **`components/wizards/AXIS/hooks/useAXISRPL.ts`** — Moved `setCooldown()` I/O from `useMemo` to `useEffect`. Prevents React StrictMode double-firing that was resetting RPL cooldowns unexpectedly. Pure computation in memo, side effects in effect.
+- **`components/wizards/AXIS/AXISWizard.tsx`** — Added type safety: updated `contextData` state from `useState<any>` to `useState<AXISContextData | null>`. Runtime errors now caught at compile-time. Fixed `handleFramingComplete` race condition: sequential session closure + creation with atomic state batching.
+- **`components/wizards/AXIS/views/AXISModePicker.tsx`** — Replaced `previousSynthesis?: any` with `previousSynthesis?: AXISSynthesisBrief | null` in Props interface. Prevents silent runtime failures.
+- **`components/wizards/AXIS/views/AXISLiveSession.tsx`** — Fixed message truncation: replaced naive `.slice(-10)` with smart strategy that keeps first 2 messages (anchor + opening context) + last 8 (recent exchange). Preserves session continuity while staying within token limits.
+- **`components/wizards/AXIS/hooks/useAXISRPL.ts`** — Lowered Jaccard threshold from 0.7 to 0.5. Now detects thematic repetition even when paraphrased (e.g. "fear of failure at work" vs "workplace failure anxiety" now registers as similar).
+
+### Verified
+- Model fallback chain already correct: Grok 4.1 Fast → MiMo V2 Flash Nitro → Qwen 3 30B. MiMo Flash already first fallback before Qwen.
+- Build: ✅ passed (13.88s). Type-check: ✅ no new errors (only known exemptions: forumService.ts, supabaseClient.ts).
+
 ## 2026-03-03 — Pre-Launch QA Scan + Bug Fixes (3 commits)
 
 ### Fixed
