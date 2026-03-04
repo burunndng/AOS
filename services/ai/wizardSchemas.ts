@@ -298,6 +298,7 @@ export const axisSynthesisSchema = z.object({
   }),
   cumulativeContext: z.string().max(1500),
   persistentCoreTruths: z.array(z.string().max(400)).max(8),
+  behavioralCommitment: z.string().max(400).optional(),
 });
 export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
 
