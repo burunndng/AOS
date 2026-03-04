@@ -50,6 +50,7 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
   const [salience, setSalience] = useState('');
   const [delta, setDelta] = useState('');
   const [residue, setResidue] = useState('');
+  const [selfNoticing, setSelfNoticing] = useState('');
   const draftKey = `${DRAFT_STORAGE_PREFIX}${session.id}`;
   const prompts = MODE_PROMPTS[anchorMode ?? 'default'];
 
@@ -62,6 +63,7 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
         setSalience(draft.salience);
         setDelta(draft.delta);
         setResidue(draft.residue);
+        setSelfNoticing(draft.selfNoticing || '');
       } catch (e) {
         console.error('[AXIS] Failed to load reflection draft:', e);
       }
@@ -70,13 +72,13 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
 
   // Save draft on change
   useEffect(() => {
-    const draft = { salience, delta, residue };
+    const draft = { salience, delta, residue, selfNoticing };
     try {
       StorageManager.setUntyped(draftKey, draft);
     } catch (e) {
       console.error('[AXIS] Failed to save reflection draft:', e);
     }
-  }, [salience, delta, residue, draftKey]);
+  }, [salience, delta, residue, selfNoticing, draftKey]);
 
   const canContinue = salience.trim().length > 0;
 
@@ -88,6 +90,7 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
         salience: salience.trim(),
         delta: delta.trim() || undefined,
         residue: residue.trim() || undefined,
+        selfNoticing: selfNoticing.trim() || undefined,
       });
     }
   };
@@ -146,6 +149,23 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
           value={residue}
           onChange={(e) => setResidue(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
           placeholder={prompts.residue}
+          rows={3}
+          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
+        />
+      </div>
+
+      {/* Self-noticing (obsolescence scaffolding) */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
+            Self-noticing (optional)
+          </label>
+          <span className="text-xs text-slate-500">{selfNoticing.length} / {MAX_REFLECTION_LENGTH}</span>
+        </div>
+        <textarea
+          value={selfNoticing}
+          onChange={(e) => setSelfNoticing(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
+          placeholder="What are you now noticing on your own that AXIS used to surface for you?"
           rows={3}
           className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
         />

@@ -170,6 +170,7 @@ export interface AXISSynthesisBrief {
   cumulativeContext: string;
   persistentCoreTruths: string[];  // Append-only across sessions, always loaded into bridge context
   userAnnotation?: string;          // Free-text correction/addition by user
+  behavioralCommitment?: string;    // One behavioral commitment from this session (UR quadrant)
   generatedAt: string;
 }
 
@@ -216,6 +217,7 @@ export interface AXISReflection {
   salience: string;      // What stood out
   delta?: string;         // What changed
   residue?: string;       // What remains open
+  selfNoticing?: string;  // What you're now noticing on your own that AXIS used to surface
 }
 
 /**
