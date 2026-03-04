@@ -90,6 +90,11 @@ export async function generateSynthesisBrief(
     ? `Prior Persistent Observations (MUST carry all forward — only add, never remove):\nNote: these are patterns in the user's self-reported experience — they reflect what they've named, not verified psychological facts.\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
     : 'No prior observations yet (first session or none established).';
 
+  // Load prior enactment map to show how previous insights moved into lived change
+  const priorEnactment = previousBrief?.enactmentMap
+    ? `Prior Session Enactment (how last session's insight was enacted):\n  I (UL): ${previousBrief.enactmentMap.ul}\n  It (UR): ${previousBrief.enactmentMap.ur}\n  We (LL): ${previousBrief.enactmentMap.ll}\n  Its (LR): ${previousBrief.enactmentMap.lr}`
+    : 'No prior enactment map (first session).';
+
   const modeEmphasis: Record<string, string> = {
     'emotional-pattern': 'Emphasize emotional shifts, recurring feelings, avoidance patterns, what was unspoken.',
     'behavioral-change': 'Emphasize action edges, follow-through tracking, habit patterns, concrete next steps.',
@@ -108,6 +113,7 @@ Success Criteria: ${successCriteria || 'None specified'}
 Activity Type: ${activityType || 'reflection'}
 Prior Context: ${cumulativePrior}
 ${priorCoreTruths}
+${priorEnactment}
 
 Session Transcript:
 ${transcript}
