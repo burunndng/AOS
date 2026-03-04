@@ -19,9 +19,9 @@ import type {
   RelationalBlueprintArtifact,
 } from '../../types';
 
-type Step = 'ENTRY' | 'WITNESSES' | 'CAST' | 'PATTERN' | 'SOMATIC' | 'ORIGIN' | 'MOVE' | 'BLUEPRINT';
+type Step = 'ENTRY' | 'WITNESSES' | 'CAST' | 'PATTERN' | 'SOMATIC' | 'ORIGIN' | 'GROUND' | 'MOVE' | 'BLUEPRINT';
 
-const STEPS: Step[] = ['ENTRY', 'WITNESSES', 'CAST', 'PATTERN', 'SOMATIC', 'ORIGIN', 'MOVE', 'BLUEPRINT'];
+const STEPS: Step[] = ['ENTRY', 'WITNESSES', 'CAST', 'PATTERN', 'SOMATIC', 'ORIGIN', 'GROUND', 'MOVE', 'BLUEPRINT'];
 const TOTAL_STEPS = STEPS.length;
 
 interface RelationalBlueprintWizardProps {
@@ -250,11 +250,9 @@ const RelationshipCard = React.memo(function RelationshipCard({
   }, [entry]);
 
   const handleFieldChange = useCallback((field: keyof RelationalEntry, value: any) => {
-    setLocal((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  const handleBlur = useCallback(() => {
-    onChange(local);
+    const updated = { ...local, [field]: value };
+    setLocal(updated);
+    onChange(updated); // commit on every change, not just blur — prevents data loss on Next click
   }, [local, onChange]);
 
   return (
@@ -274,7 +272,6 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="Pseudonym (e.g., 'Alex', 'The Friend')"
             value={local.pseudonym}
             onChange={(e) => handleFieldChange('pseudonym', e.target.value)}
-            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
@@ -283,14 +280,12 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="Relationship type (e.g., 'romantic', 'parent', 'colleague')"
             value={local.relationshipType}
             onChange={(e) => handleFieldChange('relationshipType', e.target.value)}
-            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
           <select
             value={local.status}
             onChange={(e) => handleFieldChange('status', e.target.value as 'active' | 'past' | 'estranged')}
-            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           >
             <option value="active">Active</option>
@@ -303,7 +298,6 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="Duration (e.g., '5 years', '2 months')"
             value={local.duration}
             onChange={(e) => handleFieldChange('duration', e.target.value)}
-            onBlur={handleBlur}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
 
@@ -311,7 +305,6 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="Your role in this relationship"
             value={local.selfRole}
             onChange={(e) => handleFieldChange('selfRole', e.target.value)}
-            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
@@ -320,7 +313,6 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="Their role / how they are with you"
             value={local.otherRole}
             onChange={(e) => handleFieldChange('otherRole', e.target.value)}
-            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
@@ -329,7 +321,6 @@ const RelationshipCard = React.memo(function RelationshipCard({
             placeholder="What was the breakdown moment or key wound?"
             value={local.breakdownMoment}
             onChange={(e) => handleFieldChange('breakdownMoment', e.target.value)}
-            onBlur={handleBlur}
             rows={2}
             className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
           />
@@ -338,10 +329,7 @@ const RelationshipCard = React.memo(function RelationshipCard({
             <input
               type="checkbox"
               checked={local.isCurrent}
-              onChange={(e) => {
-                handleFieldChange('isCurrent', e.target.checked);
-              }}
-              onBlur={handleBlur}
+              onChange={(e) => handleFieldChange('isCurrent', e.target.checked)}
               className="w-4 h-4"
             />
             <span>Currently active</span>
@@ -351,10 +339,7 @@ const RelationshipCard = React.memo(function RelationshipCard({
             <input
               type="checkbox"
               checked={local.isHistorical}
-              onChange={(e) => {
-                handleFieldChange('isHistorical', e.target.checked);
-              }}
-              onBlur={handleBlur}
+              onChange={(e) => handleFieldChange('isHistorical', e.target.checked)}
               className="w-4 h-4"
             />
             <span>Past / closed</span>
@@ -375,8 +360,11 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   const { user } = useAuth();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [error, setError] = useState<string | null>(null);
+  const [blameCoachingNote, setBlameCoachingNote] = useState<string | null>(null);
+  const [originGateAcknowledged, setOriginGateAcknowledged] = useState(false);
 
   const currentStepIndex = STEPS.indexOf(step);
 
@@ -395,7 +383,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
       case 'WITNESSES': {
         const filled = draft.relationships.filter((r) => r.pseudonym && r.relationshipType && r.duration);
-        if (filled.length < 3) return 'Please fill in all 3 relationships (at least: name, type, duration).';
+        if (filled.length < 2) return 'Please fill in at least 2 relationships (at least: name, type, duration). Adding a 3rd gives stronger pattern insight.';
         const allHaveStatus = draft.relationships.every((r) => r.status === 'active' || r.status === 'past' || r.status === 'estranged');
         if (!allHaveStatus) return 'Please specify the status of each relationship.';
         const tempConstraint = draft.relationships.filter((r) => r.isCurrent || r.isHistorical).length;
@@ -427,6 +415,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         return null;
       }
 
+      case 'GROUND':
       case 'MOVE':
       case 'BLUEPRINT':
         return null;
@@ -472,13 +461,30 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
             .map((r) => `${r.pseudonym}: ${r.breakdownMoment}`)
             .join('\n');
 
-          const prompt = RELATIONAL_SYNTHESIS_ROLES_PROMPT(rolesText, breakdownsText);
-          const result = await callGPTOssExactoThenMimoJson('RelationalPatternHypothesis', prompt, relationalPatternHypothesisSchema);
+          const rolesPrompt = RELATIONAL_SYNTHESIS_ROLES_PROMPT(rolesText, breakdownsText);
+          const result = await callGPTOssExactoThenMimoJson('RelationalPatternHypothesis', rolesPrompt, relationalPatternHypothesisSchema);
+
+          let finalPattern = result.patternHypothesis;
+          let finalAngle = result.synthesisAngle;
+
+          // If roles synthesis produces a short/generic result, try breakdown synthesis as fallback
+          if (finalPattern.length < 60 && breakdownsText.trim().length > 20) {
+            try {
+              const breakdownPrompt = RELATIONAL_SYNTHESIS_BREAKDOWN_PROMPT(breakdownsText);
+              const breakdownResult = await callGPTOssExactoThenMimoJson('RelationalPatternBreakdown', breakdownPrompt, relationalPatternHypothesisSchema);
+              if (breakdownResult.patternHypothesis.length > finalPattern.length) {
+                finalPattern = breakdownResult.patternHypothesis;
+                finalAngle = breakdownResult.synthesisAngle;
+              }
+            } catch {
+              // Breakdown synthesis failed — keep roles result
+            }
+          }
 
           saveDraft({
             ...draft,
-            confirmedPattern: result.patternHypothesis,
-            synthesisAngleUsed: result.synthesisAngle,
+            confirmedPattern: finalPattern,
+            synthesisAngleUsed: finalAngle,
           });
         } catch (err) {
           console.error('Pattern synthesis failed:', err);
@@ -499,11 +505,17 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   };
 
   const handleComplete = async () => {
+    if (isSaving || draft.artifactSavedAt) return;
+    setIsSaving(true);
     setIsLoading(true);
     try {
       // Generate final synthesis
       const somaticSig = [...draft.somaticCues, draft.somaticFreeText].filter(Boolean).join(' · ');
-      const originNotes = [draft.originUsefulness, draft.originSource, draft.originProtection].filter(Boolean).join(' | ');
+      const originNotes = [
+        draft.originUsefulness && `Usefulness: ${draft.originUsefulness}`,
+        draft.originSource && `Source: ${draft.originSource}`,
+        draft.originProtection && `Protection: ${draft.originProtection}`,
+      ].filter(Boolean).join(' | ');
 
       const prompt = RELATIONAL_FINAL_SYNTHESIS_PROMPT(draft.confirmedPattern, somaticSig, originNotes);
       const synthesis = await callGPTOssExactoThenMimoJson('RelationalFinalSynthesis', prompt, relationalBlueprintFinalSynthesisSchema);
@@ -521,7 +533,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
           protection: draft.originProtection,
         },
         relationalMove: {
-          type: (draft.relationalMoveType as any) || 'disclosure',
+          type: (draft.relationalMoveType || 'disclosure') as 'disclosure' | 'request' | 'repair' | 'agreement',
           recipient: draft.relationalRecipient,
           message: draft.relationalMessage,
           savedAt: draft.artifactSavedAt,
@@ -534,7 +546,8 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
       };
 
-      // Save insight (non-blocking — never crashes completion)
+      // Save insight — only set artifactSavedAt after confirmed save
+      let insightSaved = false;
       if (user?.id) {
         try {
           const practicesList = [
@@ -552,23 +565,38 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
             userId: user.id,
             availablePractices: practicesList,
           });
+          insightSaved = true;
         } catch (insightErr) {
-          console.warn('[RelationalBlueprintWizard] Insight generation failed (non-blocking):', insightErr);
+          console.warn('[RelationalBlueprintWizard] Insight generation failed:', insightErr);
+          setError('Blueprint synthesized but could not save to Insights. Your data is preserved — try saving again.');
         }
+      } else {
+        // Anonymous user — local-only save counts as success
+        insightSaved = true;
       }
 
-      saveDraft({
-        ...draft,
-        patternMechanismSummary: synthesis.patternMechanismSummary,
-        relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
-        artifactSavedAt: new Date().toISOString(),
-        lastResurfacedDate: new Date().toISOString(),
-      });
+      if (insightSaved) {
+        saveDraft({
+          ...draft,
+          patternMechanismSummary: synthesis.patternMechanismSummary,
+          relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
+          artifactSavedAt: new Date().toISOString(),
+          lastResurfacedDate: new Date().toISOString(),
+        });
+      } else {
+        // Still save the synthesis text so it's visible, but don't mark as saved
+        saveDraft({
+          ...draft,
+          patternMechanismSummary: synthesis.patternMechanismSummary,
+          relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
+        });
+      }
     } catch (err) {
       console.error('Completion failed:', err);
       setError('Failed to generate insight. You can still save your work.');
     } finally {
       setIsLoading(false);
+      setIsSaving(false);
     }
   };
 
@@ -605,16 +633,20 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   const handleBlameCheck = async () => {
     if (!draft.relationalMessage) return;
     setIsLoading(true);
+    setBlameCoachingNote(null);
     try {
       const prompt = RELATIONAL_BLAME_CHECK_PROMPT(draft.relationalMessage);
       const result = await callGPTOssExactoThenMimoJson('RelationalBlameCheck', prompt, blameCheckSchema);
       if (result.hasBlamePhrasing) {
-        setError(`Blame detected. Suggestion: ${result.rewrite}`);
+        setBlameCoachingNote(result.rewrite);
+        setError(null);
       } else {
+        setBlameCoachingNote(null);
         setError(null);
       }
     } catch (err) {
       console.error('Blame check failed:', err);
+      setError('Blame check failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -675,6 +707,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 />
               ))}
             </div>
+            <p className="text-xs text-slate-500 mt-1">Adding 2–3 relationships gives the strongest pattern insight, but 2 is enough to begin.</p>
           </div>
         );
 
@@ -801,6 +834,41 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         );
 
       case 'ORIGIN':
+        if (!originGateAcknowledged) {
+          return (
+            <div className="space-y-5">
+              <div className="border border-purple-900/30 rounded p-4 bg-slate-900/40 space-y-3">
+                <p className="font-serif text-purple-300 text-lg">Before we go deeper</p>
+                <p className="text-slate-300 text-sm">
+                  This next step explores where your relational patterns may have started — including childhood and family experiences. This can bring up strong feelings.
+                </p>
+                <p className="text-xs text-slate-400">
+                  If you're working with a therapist, this is good material to bring to them. If strong feelings arise, you can always save and return later.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={() => setOriginGateAcknowledged(true)}
+                  className="w-full px-3 py-3 bg-purple-700 hover:bg-purple-600 text-white rounded text-sm font-serif min-h-[44px]"
+                >
+                  I'm ready to continue
+                </button>
+                <button
+                  onClick={() => { saveDraft(draft); onClose(); }}
+                  className="w-full px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-xs min-h-[44px]"
+                >
+                  Save &amp; come back later
+                </button>
+                <button
+                  onClick={() => setStep('GROUND')}
+                  className="w-full px-3 py-2 text-slate-400 hover:text-slate-300 rounded text-xs min-h-[44px]"
+                >
+                  Skip this step
+                </button>
+              </div>
+            </div>
+          );
+        }
         return (
           <div className="space-y-4">
             <SafetyBanner crisisLevel={crisisLevel} />
@@ -838,6 +906,35 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
               placeholder="What would happen if you didn't enact this pattern? What are you protecting against?"
               rows={3}
             />
+          </div>
+        );
+
+      case 'GROUND':
+        return (
+          <div className="space-y-6">
+            <div className="border border-purple-900/30 rounded p-4 bg-slate-900/40 space-y-3 text-center">
+              <p className="font-serif text-purple-300 text-lg">Pause & Ground</p>
+              <p className="text-slate-300 text-sm">Before moving into action, take a moment to arrive in your body.</p>
+              <ul className="text-slate-400 text-xs space-y-2 text-left max-w-xs mx-auto list-disc list-inside">
+                <li>Feel your feet on the floor</li>
+                <li>Take 3 slow breaths</li>
+                <li>Notice how your body feels right now</li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => setStep('MOVE')}
+                className="w-full px-3 py-3 bg-purple-700 hover:bg-purple-600 text-white rounded text-sm font-serif min-h-[44px]"
+              >
+                I feel grounded — continue
+              </button>
+              <button
+                onClick={() => { saveDraft(draft); onClose(); }}
+                className="w-full px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-xs min-h-[44px]"
+              >
+                Save &amp; come back later
+              </button>
+            </div>
           </div>
         );
 
@@ -901,6 +998,15 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 Check Blame
               </button>
             </div>
+
+            {blameCoachingNote && (
+              <div className="p-3 bg-amber-900/20 border border-amber-700/40 rounded text-xs text-amber-200 space-y-2">
+                <p className="font-semibold">We noticed some blame language.</p>
+                <p className="text-amber-300">Consider focusing on your feelings and needs. Here's a possible rewrite:</p>
+                <p className="italic text-amber-100">"{blameCoachingNote}"</p>
+                <p className="text-amber-400">You can use "Clarify" to rework this further.</p>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-serif text-purple-300 mb-2">Send Status</label>
@@ -971,10 +1077,10 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
             <button
               onClick={handleComplete}
-              disabled={isLoading}
+              disabled={isSaving || !!draft.artifactSavedAt}
               className="w-full px-3 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded text-sm font-serif"
             >
-              {isLoading ? 'Saving...' : 'Save Blueprint to Insights'}
+              {isSaving ? 'Saving...' : draft.artifactSavedAt ? 'Blueprint Saved' : 'Save Blueprint to Insights'}
             </button>
           </div>
         );
