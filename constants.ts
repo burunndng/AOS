@@ -57,6 +57,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Chronobiology Protocol',
     'Relational Blueprint',
     'Psychedelic Journey',
+    'Polyvagal Trainer',
   ] as const,
 
   /**

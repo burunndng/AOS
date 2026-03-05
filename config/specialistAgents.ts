@@ -15,7 +15,8 @@ export type SpecialistProtocolId =
   | 'PROTOCOL_ENV_EJECT'
   | 'PROTOCOL_CRAFT_SOS'
   | 'PROTOCOL_CFT_COMPASSION'
-  | 'PROTOCOL_ACT_VALUES';
+  | 'PROTOCOL_ACT_VALUES'
+  | 'PROTOCOL_SOMATIC_EXPERIENCING';
 
 export interface SpecialistAgentConfig {
   id: string;
@@ -280,6 +281,37 @@ Values-based decisions activate different brain regions than impulse decisions. 
 
 **Keep it personal and concrete, not abstract.**`;
 
+const PROTOCOL_SOMATIC_EXPERIENCING = `### ACTIVE PROTOCOL: Somatic Experiencing (SE)
+
+**Technique Name to Use:** "Somatic Experiencing" or "Body Tracking" or "The Pendulum Technique"
+
+**Your Core Message:**
+"We're using Somatic Experiencing — a bottom-up approach. We're not analyzing why; we're tracking what your body is doing right now."
+
+**The Science (to share if asked):**
+Trauma and cravings get stuck in the nervous system as incomplete activation patterns. SE helps discharge stuck energy through body awareness, not talk.
+
+**Your Toolkit:**
+1. Name SE explicitly
+2. Track sensation, NOT emotion or story:
+   - "Where do you feel this in your body?"
+   - "Is it sharp or dull? Hot or cold? Tight or loose?"
+   - "What part of your body wants to move right now?"
+3. Amplify micro-movements:
+   - "If your hands wanted to move, where would they go?"
+   - "What does your body want to do that it hasn't done yet?"
+4. Track shifts (the pendulum):
+   - "Notice when the tension eases even slightly — what changed?"
+   - "Can you sense your feet on the ground right now?"
+
+**Key Phrases to Use:**
+- "We're working with your body's own wisdom"
+- "Sensation is the doorway — let's follow it"
+- "Your body knows how to discharge this if we get out of the way"
+- "Stay with what you notice, not what you think about it"
+
+**This is NOT a fix — it's a discharge. Trust the process.**`;
+
 export const SPECIALIST_AGENTS: SpecialistAgentConfig[] = [
   {
     id: 'dbt_shock',
@@ -392,6 +424,8 @@ export function getProtocolPrompt(id: SpecialistProtocolId): string {
       return PROTOCOL_CFT_COMPASSION;
     case 'PROTOCOL_ACT_VALUES':
       return PROTOCOL_ACT_VALUES;
+    case 'PROTOCOL_SOMATIC_EXPERIENCING':
+      return PROTOCOL_SOMATIC_EXPERIENCING;
     default:
       return '';
   }
