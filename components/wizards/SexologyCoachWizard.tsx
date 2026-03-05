@@ -34,8 +34,14 @@ const INITIAL_MESSAGE = `I'm Scarlett Vex — dual doctorates in clinical sexolo
 What brings you here? Curiosity, a specific challenge, recovering from something, or you just want to understand how you work?`;
 
 const SCARLETT_VEX_AVATAR = (
-  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-    SV
+  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40 ring-1 ring-rose-500/20">
+    <span className="text-rose-100 font-serif font-light text-sm tracking-wide">SV</span>
+  </div>
+);
+
+const SCARLETT_VEX_AVATAR_SM = (
+  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-rose-600 to-red-800 flex items-center justify-center shadow-md shadow-red-900/30 ring-1 ring-rose-500/15 flex-shrink-0 mt-0.5">
+    <span className="text-rose-100 font-serif font-light text-[10px] tracking-wide">SV</span>
   </div>
 );
 
@@ -53,7 +59,6 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
   const [activeProtocol, setActiveProtocol] = useState<SexologyProtocol | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Load session from localStorage on mount
   useEffect(() => {
     if (!showAgeGate) {
       const storageKey = 'aura-sexologyCoach';
@@ -69,7 +74,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
         initNewSession();
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showAgeGate]);
 
   const initNewSession = () => {
@@ -83,12 +88,10 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     });
   };
 
-  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [session?.messages]);
 
-  // Save session to localStorage whenever it changes
   useEffect(() => {
     if (session) {
       StorageManager.setUntyped('aura-sexologyCoach', session);
@@ -110,12 +113,10 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     const userMessage = inputText.trim();
     setInputText('');
 
-    // Crisis detection — run before anything else
     const level = detectCrisisLevel(userMessage);
     setCrisisLevel(level);
-    if (level === 'high') return; // block AI call on high crisis
+    if (level === 'high') return;
 
-    // Add user message to session
     const updatedSession: SexologySession = {
       ...session,
       messages: [
@@ -166,19 +167,17 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     setOverlayView('none');
     setActiveProtocol(null);
 
-    // Inject a debrief message into the chat from Scarlett
     const debriefSetup = debriefContext
       ? `[User just completed the ${activeProtocol.name} protocol. Their reflections: ${debriefContext}] ${activeProtocol.debriefPrompt}`
       : `[User just completed the ${activeProtocol.name} protocol with no written reflections.] ${activeProtocol.debriefPrompt}`;
 
-    // Add a completion marker in the visible chat
     const markerSession: SexologySession = {
       ...session,
       messages: [
         ...session.messages,
         {
           role: 'assistant' as const,
-          content: `— ${activeProtocol.name} protocol complete —`,
+          content: `— ${activeProtocol.name} —`,
           timestamp: Date.now()
         }
       ],
@@ -211,62 +210,78 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     setActiveProtocol(null);
   };
 
-  // Premium gate
+  // ─── Premium gate ───
   if (!isProOrAbove && isPremiumWizard('sexology-coach') && !gateDismissed) {
     return (
-      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
-        <div className="bg-stone-950 border border-amber-700/40 rounded-2xl max-w-sm p-8 shadow-2xl text-center">
-          <div className="w-14 h-14 rounded-full bg-amber-900/30 border border-amber-600/40 flex items-center justify-center mx-auto mb-4">
-            <SacredLockIcon size={32} className="text-amber-400" />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/95 backdrop-blur-md">
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[200px] bg-rose-500/3 blur-[120px] rounded-full" />
+        </div>
+
+        <div className="relative bg-stone-950 border border-rose-500/25 rounded-2xl max-w-sm p-8 shadow-2xl shadow-red-950/30 text-center">
+          <div className="w-14 h-14 rounded-full bg-rose-950/40 border border-rose-500/25 flex items-center justify-center mx-auto mb-5">
+            <SacredLockIcon size={28} className="text-rose-400" />
           </div>
-          <h3 className="text-lg font-semibold text-amber-300 mb-2">Pro Feature</h3>
-          <p className="text-sm text-slate-400 mb-5 leading-relaxed">
+          <h3 className="text-lg font-serif font-light text-stone-100 mb-2">Private Session</h3>
+          <p className="text-sm text-stone-400 mb-6 leading-relaxed">
             Scarlett Vex is available on the Pro plan. Upgrade to unlock unlimited access.
           </p>
           <button
             onClick={onClose}
-            className="w-full bg-stone-800 hover:bg-stone-700 text-slate-300 px-6 py-3 rounded-lg font-semibold transition"
+            className="w-full bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-150 shadow-lg shadow-red-900/20"
           >
             Close
           </button>
           <button
             onClick={() => setGateDismissed(true)}
-            className="mt-3 text-xs text-slate-500 hover:text-slate-300 transition-colors w-full"
+            className="mt-4 text-xs text-stone-600 hover:text-stone-400 transition-colors w-full"
           >
-            Maybe Later
+            Maybe later
           </button>
         </div>
       </div>
     );
   }
 
-  // Age gate modal
+  // ─── Age gate ───
   if (showAgeGate) {
     return (
-      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-4">
-        <div className="bg-stone-950 border border-rose-500/30 rounded-xl max-w-md p-8 shadow-2xl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/95 backdrop-blur-md">
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-rose-500/3 blur-[140px] rounded-full" />
+          <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-red-900/4 blur-[100px] rounded-full" />
+        </div>
+
+        <div className="relative bg-stone-950 border border-rose-500/20 rounded-2xl max-w-md p-8 shadow-2xl shadow-red-950/40">
           <div className="flex justify-center mb-6">
             {SCARLETT_VEX_AVATAR}
           </div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-4 text-center">Scarlett Vex</h2>
-          <p className="text-slate-300 mb-6 text-center leading-relaxed">
+          <h2 className="text-2xl font-serif font-light text-stone-100 mb-2 text-center">Scarlett Vex</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-rose-500/50 text-center mb-6">
+            Sexology · Embodiment · Desire
+          </p>
+          <p className="text-sm text-stone-400 mb-6 text-center leading-relaxed">
             This is an explicit sexual health coaching space for adults only.
           </p>
-          <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg p-4 mb-6">
-            <p className="text-sm text-rose-300 font-semibold mb-2">⚠️ 18+ Only</p>
-            <p className="text-xs text-slate-400">
+
+          <div className="bg-red-950/30 border border-red-500/20 rounded-xl p-4 mb-6">
+            <p className="text-sm text-red-300 font-semibold mb-1.5">18+ Only</p>
+            <p className="text-xs text-stone-400 leading-relaxed">
               By continuing, you confirm that you are 18 years or older and consent to discuss sexual health, desire, pleasure, and embodiment without euphemism.
             </p>
           </div>
+
           <button
             onClick={() => setShowAgeGate(false)}
-            className="w-full bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-lg font-semibold transition"
+            className="w-full bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-150 shadow-lg shadow-red-900/20"
           >
-            I Understand & Continue
+            I understand · Continue
           </button>
           <button
             onClick={onClose}
-            className="w-full mt-3 bg-stone-800 hover:bg-stone-700 text-slate-300 px-6 py-3 rounded-lg font-semibold transition"
+            className="w-full mt-3 bg-stone-900/60 hover:bg-stone-800/80 text-stone-400 hover:text-stone-300 px-6 py-3 rounded-xl transition-all duration-150 border border-stone-700/30"
           >
             Close
           </button>
@@ -275,142 +290,165 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
     );
   }
 
-  // Main chat interface
+  // ─── Main chat ───
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-2 md:p-4">
-      <div className="bg-stone-950 border border-rose-500/30 rounded-xl w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl relative overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md">
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-20 left-1/3 w-[500px] h-[200px] bg-rose-500/3 blur-[140px] rounded-full" />
+        <div className="absolute bottom-10 right-[20%] w-[350px] h-[350px] bg-red-900/3 blur-[120px] rounded-full" />
+      </div>
 
-        {/* Protocol overlays — rendered above chat */}
-        {overlayView === 'drawer' && (
-          <ProtocolDrawer
-            onSelectProtocol={handleSelectProtocol}
-            onClose={() => setOverlayView('none')}
-          />
-        )}
-        {overlayView === 'protocol' && activeProtocol && (
-          <ProtocolPanel
-            protocol={activeProtocol}
-            onComplete={handleProtocolComplete}
-            onDismiss={handleProtocolDismiss}
-          />
-        )}
+      {/* Centered container */}
+      <div className="relative h-full flex items-center justify-center p-2 md:p-4">
+        <div className="bg-stone-950 border border-rose-500/15 rounded-2xl w-full max-w-2xl h-[90vh] md:h-[85vh] flex flex-col shadow-2xl shadow-red-950/20 relative overflow-hidden">
 
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-rose-500/20 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            {SCARLETT_VEX_AVATAR}
-            <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-100">Scarlett Vex</h1>
-              <p className="text-xs text-slate-500">Sexology Coach · Private Session</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            {React.createElement(getIconComponent('ResonanceField') || 'div', { size: 20, className: 'text-rose-400' })}
-            <button
-              onClick={() => setOverlayView('drawer')}
-              className="p-2 hover:bg-rose-500/10 rounded-lg transition ml-1"
-              title="Protocols"
-            >
-              {React.createElement(getIconComponent('Resonator') || 'div', { size: 20, className: 'text-slate-400 hover:text-rose-300 transition' })}
-            </button>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-rose-500/10 rounded-lg transition"
-              title="Close"
-            >
-              <X size={20} className="text-slate-400" />
-            </button>
-          </div>
-        </div>
-
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
-          {crisisLevel !== 'none' && (
-            <SafetyBanner crisisLevel={crisisLevel} />
+          {/* Protocol overlays */}
+          {overlayView === 'drawer' && (
+            <ProtocolDrawer
+              onSelectProtocol={handleSelectProtocol}
+              onClose={() => setOverlayView('none')}
+            />
+          )}
+          {overlayView === 'protocol' && activeProtocol && (
+            <ProtocolPanel
+              protocol={activeProtocol}
+              onComplete={handleProtocolComplete}
+              onDismiss={handleProtocolDismiss}
+            />
           )}
 
-          {session?.messages.map((msg, idx) => {
-            const isMarker = msg.content.startsWith('—') && msg.content.endsWith('—');
-            if (isMarker) {
+          {/* ─── Header ─── */}
+          <header className="flex items-center justify-between px-5 py-4 border-b border-rose-500/10 flex-shrink-0">
+            <div className="flex items-center gap-3">
+              {SCARLETT_VEX_AVATAR}
+              <div>
+                <h1 className="text-lg font-serif font-light text-stone-100 leading-tight">Scarlett Vex</h1>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-stone-600 mt-0.5">Private session</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              {/* Subtle presence indicator */}
+              <div className="w-1.5 h-1.5 rounded-full bg-rose-500/60 mr-2" />
+              <button
+                onClick={() => setOverlayView('drawer')}
+                className="p-2 hover:bg-rose-500/8 rounded-xl transition-all duration-150"
+                title="Protocols"
+              >
+                {React.createElement(getIconComponent('Resonator') || 'div', { size: 18, className: 'text-stone-500 hover:text-rose-400 transition-colors duration-150' })}
+              </button>
+              <button
+                onClick={onClose}
+                className="p-2 hover:bg-stone-800/60 rounded-xl transition-all duration-150"
+                title="Close"
+              >
+                <X size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
+              </button>
+            </div>
+          </header>
+
+          {/* ─── Messages ─── */}
+          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+            {crisisLevel !== 'none' && (
+              <SafetyBanner crisisLevel={crisisLevel} />
+            )}
+
+            {session?.messages.map((msg, idx) => {
+              // Protocol completion marker
+              const isMarker = msg.content.startsWith('—') && msg.content.endsWith('—');
+              if (isMarker) {
+                return (
+                  <div key={idx} className="flex items-center gap-4 py-2">
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-rose-500/15 to-transparent" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-rose-500/40 whitespace-nowrap">
+                      {msg.content.replace(/—/g, '').trim()}
+                    </span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-rose-500/15 to-transparent" />
+                  </div>
+                );
+              }
+
               return (
-                <div key={idx} className="flex items-center gap-3 py-1">
-                  <div className="flex-1 h-px bg-rose-500/15" />
-                  <span className="text-xs text-rose-500/60 font-mono whitespace-nowrap">{msg.content}</span>
-                  <div className="flex-1 h-px bg-rose-500/15" />
+                <div
+                  key={idx}
+                  className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'}`}
+                >
+                  {msg.role === 'assistant' && SCARLETT_VEX_AVATAR_SM}
+                  <div
+                    className={`max-w-[78%] rounded-2xl px-4 py-3 ${msg.role === 'user'
+                        ? 'bg-rose-950/25 border border-rose-500/15 text-stone-200'
+                        : 'bg-stone-900/40 border border-stone-700/25 text-stone-300'
+                      }`}
+                  >
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                    <p className="text-[10px] text-stone-600 mt-2 select-none">
+                      {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
                 </div>
               );
-            }
-            return (
-              <div
-                key={idx}
-                className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'}`}
-              >
-                {msg.role === 'assistant' && (
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 mt-0.5">
-                    SV
+            })}
+
+            {/* Thinking state */}
+            {isThinking && (
+              <div className="flex items-start gap-3">
+                {SCARLETT_VEX_AVATAR_SM}
+                <div className="bg-stone-900/40 border border-stone-700/25 rounded-2xl px-4 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex gap-1">
+                      <div className="w-1.5 h-1.5 rounded-full bg-rose-400/80 animate-pulse" style={{ animationDelay: '0ms' }} />
+                      <div className="w-1.5 h-1.5 rounded-full bg-rose-400/60 animate-pulse" style={{ animationDelay: '150ms' }} />
+                      <div className="w-1.5 h-1.5 rounded-full bg-rose-400/40 animate-pulse" style={{ animationDelay: '300ms' }} />
+                    </div>
+                    <span className="text-xs text-stone-500 italic">considering</span>
                   </div>
-                )}
-                <div
-                  className={`max-w-[75%] rounded-xl px-4 py-3 ${msg.role === 'user'
-                    ? 'bg-rose-500/20 border border-rose-500/25 text-slate-100'
-                    : 'bg-stone-900/70 border border-rose-500/15 text-slate-300'
-                  }`}
-                >
-                  <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                  <p className="text-xs text-slate-600 mt-1.5">
-                    {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </p>
                 </div>
               </div>
-            );
-          })}
+            )}
 
-          {isThinking && (
-            <div className="flex items-start gap-2">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
-                SV
-              </div>
-              <div className="bg-stone-900/70 border border-rose-500/15 rounded-xl px-4 py-3">
-                <div className="flex items-center gap-2 text-rose-400">
-                  {React.createElement(getIconComponent('CelestialRose') || 'div', { size: 14, className: 'animate-pulse' })}
-                  <span className="text-xs">thinking</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input */}
-        <div className="border-t border-rose-500/15 p-3 sm:p-4 flex-shrink-0">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Ask anything about sexual health & desire..."
-              className="flex-1 bg-stone-900 border border-rose-500/25 rounded-lg px-4 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-rose-500/40 text-sm"
-              disabled={isThinking}
-            />
-            <button
-              onClick={handleSend}
-              disabled={!inputText.trim() || isThinking}
-              className="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-lg font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Send"
-            >
-              {React.createElement(getIconComponent('ApophaticFrame') || 'div', { size: 18 })}
-            </button>
+            <div ref={messagesEndRef} />
           </div>
-          <div className="flex items-center justify-between mt-1.5">
-            <p className="text-xs text-slate-600">Enter to send · private</p>
-            <button
-              onClick={() => setOverlayView('drawer')}
-              className="text-xs text-rose-500/60 hover:text-rose-400 transition flex items-center gap-1"
-            >
-              {React.createElement(getIconComponent('Resonator') || 'div', { size: 11 })} Try a protocol
-            </button>
+
+          {/* ─── Input ─── */}
+          <div className="flex-shrink-0 border-t border-rose-500/8 bg-stone-950/80 px-5 py-4">
+            <div className="flex gap-2.5">
+              <textarea
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Speak freely…"
+                rows={1}
+                className="flex-1 bg-stone-900/50 border border-stone-700/40 rounded-xl px-4 py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:border-rose-500/25 focus:ring-1 focus:ring-rose-500/15 text-sm resize-none transition-all duration-150 leading-relaxed"
+                disabled={isThinking}
+                style={{ minHeight: '44px', maxHeight: '120px' }}
+                onInput={(e) => {
+                  const target = e.target as HTMLTextAreaElement;
+                  target.style.height = '44px';
+                  target.style.height = Math.min(target.scrollHeight, 120) + 'px';
+                }}
+              />
+              <button
+                onClick={handleSend}
+                disabled={!inputText.trim() || isThinking}
+                className="self-end bg-rose-600 hover:bg-rose-500 text-white w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed shadow-lg shadow-red-900/20"
+                aria-label="Send"
+              >
+                {React.createElement(getIconComponent('ApophaticFrame') || 'div', { size: 16 })}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between mt-2.5 px-1">
+              <p className="text-[10px] text-stone-600 tracking-wide select-none">
+                Enter to send · encrypted · private
+              </p>
+              <button
+                onClick={() => setOverlayView('drawer')}
+                className="text-[10px] font-bold uppercase tracking-widest text-rose-500/40 hover:text-rose-400/70 transition-colors duration-150 flex items-center gap-1.5"
+              >
+                {React.createElement(getIconComponent('Resonator') || 'div', { size: 10 })}
+                Protocols
+              </button>
+            </div>
           </div>
         </div>
       </div>

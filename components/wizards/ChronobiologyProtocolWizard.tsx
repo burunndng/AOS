@@ -11,7 +11,7 @@ import { ChronobiologyDraft, DailyEnergyLog, BiologicalWindow, ScheduledActivity
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGPTOssNitroJson } from '../../services/ai/aiCore';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import {
   chronobiologyWindowsSchema,
   chronobiologyMismatchSchema,
@@ -353,9 +353,12 @@ const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = 
       return;
     }
 
-    // Phase 'logging' when realtime and >= 3 days: proceed to analysis
-    if (draft.phase === 'logging' && draft.loggingMode === 'realtime' && draft.dailyLogs.length >= 3) {
-      // User clicked "Continue Wizard →" button on daily card
+    // Phase 'logging' when >= 3 days: proceed to analysis
+    if (draft.phase === 'logging' && draft.step === 1) {
+      if (draft.dailyLogs.length < 3) {
+        setError('Please log at least 3 days before continuing.');
+        return;
+      }
       // Move to analysis phase
       updateDraft({ phase: 'analysis', step: 2 });
       return;
@@ -453,9 +456,10 @@ Return ONLY valid JSON (no markdown, no explanation):
 }`;
 
     try {
-      const result = await callGPTOssNitroJson(
+      const result = await callGrokThenAIJson(
         'chronobiology-windows',
         prompt,
+        undefined,
         chronobiologyWindowsSchema
       );
 
@@ -512,9 +516,10 @@ Return ONLY valid JSON (no markdown):
 }`;
 
     try {
-      const result = await callGPTOssNitroJson(
+      const result = await callGrokThenAIJson(
         'chronobiology-mismatch',
         prompt,
+        undefined,
         chronobiologyMismatchSchema
       );
 
@@ -569,9 +574,10 @@ Return ONLY valid JSON (no markdown):
 }`;
 
     try {
-      const result = await callGPTOssNitroJson(
+      const result = await callGrokThenAIJson(
         'chronobiology-output',
         prompt,
+        undefined,
         chronobiologyOutputSchema
       );
 
@@ -680,8 +686,8 @@ Return ONLY valid JSON (no markdown):
   // ---------------------------------------------------------------------------
 
   const renderContent = () => {
-    // Realtime logging phase
-    if (draft.phase === 'logging' && draft.loggingMode === 'realtime' && draft.step === 1) {
+    // Realtime and Retrospective logging phase
+    if (draft.phase === 'logging' && draft.step === 1) {
       const nextDayNum = draft.dailyLogs.length + 1;
       const showContinueBtn = draft.dailyLogs.length >= 3;
 
@@ -710,7 +716,9 @@ Return ONLY valid JSON (no markdown):
       return (
         <div className="space-y-4">
           <div className="text-center">
-            <h3 className="font-serif text-lg text-emerald-300">Real-Time Energy Logging</h3>
+            <h3 className="font-serif text-lg text-emerald-300">
+              {draft.loggingMode === 'retrospective' ? 'Retrospective Energy Logging' : 'Real-Time Energy Logging'}
+            </h3>
             <p className="text-xs text-slate-500 mt-1">
               {showContinueBtn && draft.dailyLogs.length > 0
                 ? `${draft.dailyLogs.length} days logged. Minimum of 3 met — ready to continue.`
@@ -870,8 +878,8 @@ Return ONLY valid JSON (no markdown):
                 <input
                   type="text"
                   placeholder="Activity (e.g., Deep work, Meetings, Exercise)"
-                  value={a.name}
-                  onChange={(e) => handleUpdateActivity(idx, 'name', e.target.value)}
+                  defaultValue={a.name}
+                  onBlur={(e) => handleUpdateActivity(idx, 'name', e.target.value)}
                   className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
                 />
                 <select
@@ -929,10 +937,10 @@ Return ONLY valid JSON (no markdown):
                     <p className="font-medium text-slate-200 text-sm">{m.activity}</p>
                     <span
                       className={`text-xs px-2 py-1 rounded capitalize ${m.status === 'aligned'
-                          ? 'bg-emerald-900 text-emerald-200'
-                          : m.status === 'mismatched'
-                            ? 'bg-red-900 text-red-200'
-                            : 'bg-amber-900 text-amber-200'
+                        ? 'bg-emerald-900 text-emerald-200'
+                        : m.status === 'mismatched'
+                          ? 'bg-red-900 text-red-200'
+                          : 'bg-amber-900 text-amber-200'
                         }`}
                     >
                       {m.status}
@@ -994,8 +1002,8 @@ Return ONLY valid JSON (no markdown):
                 type="text"
                 maxLength={100}
                 placeholder="E.g., No notifications, 30-min buffer before, strong coffee"
-                value={draft.peakCognitiveProtection}
-                onChange={(e) => updateDraft({ peakCognitiveProtection: e.target.value })}
+                defaultValue={draft.peakCognitiveProtection}
+                onBlur={(e) => updateDraft({ peakCognitiveProtection: e.target.value })}
                 className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
@@ -1005,8 +1013,8 @@ Return ONLY valid JSON (no markdown):
                 type="text"
                 maxLength={100}
                 placeholder="E.g., Slack messages, unexpected meetings, low sleep"
-                value={draft.peakCognitiveDerailer}
-                onChange={(e) => updateDraft({ peakCognitiveDerailer: e.target.value })}
+                defaultValue={draft.peakCognitiveDerailer}
+                onBlur={(e) => updateDraft({ peakCognitiveDerailer: e.target.value })}
                 className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
@@ -1021,8 +1029,8 @@ Return ONLY valid JSON (no markdown):
                 type="text"
                 maxLength={100}
                 placeholder="E.g., Gym membership, accountability partner, proper nutrition"
-                value={draft.physicalWindowProtection}
-                onChange={(e) => updateDraft({ physicalWindowProtection: e.target.value })}
+                defaultValue={draft.physicalWindowProtection}
+                onBlur={(e) => updateDraft({ physicalWindowProtection: e.target.value })}
                 className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
@@ -1032,8 +1040,8 @@ Return ONLY valid JSON (no markdown):
                 type="text"
                 maxLength={100}
                 placeholder="E.g., Work overruns, fatigue, bad weather"
-                value={draft.physicalWindowDerailer}
-                onChange={(e) => updateDraft({ physicalWindowDerailer: e.target.value })}
+                defaultValue={draft.physicalWindowDerailer}
+                onBlur={(e) => updateDraft({ physicalWindowDerailer: e.target.value })}
                 className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/30 transition-colors"
               />
             </div>
