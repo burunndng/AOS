@@ -872,8 +872,6 @@ export interface SomaticDraft {
 export type PolyvagalStateValue = 'ventral' | 'sympathetic' | 'dorsal' | 'unknown';
 
 export interface PolyvagalStateAssessment {
-  bodyScore: number;         // 0-1: how much "shutdown" is felt
-  mobilizationScore: number; // 0-1: how much "activation/urgency" is felt
   derivedState: PolyvagalStateValue;
   selfReport: string;        // user's own words
   timestamp: string;
@@ -894,8 +892,6 @@ export interface PolyvagalSession {
 
 export interface PolyvagalDraft {
   state: PolyvagalStateValue;
-  bodyScore: number;
-  mobilizationScore: number;
   selfReport: string;
   interventionId: string | null;
   interventionCompleted: boolean;
@@ -3797,10 +3793,10 @@ export interface UltimateConcernDraft {
 export interface DailyEnergyLog {
   day: number;           // 1–5
   date: string;          // ISO
-  morning:   { cognitiveClarity: number; physicalEnergy: number; note?: string };
-  midday:    { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  morning: { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  midday: { cognitiveClarity: number; physicalEnergy: number; note?: string };
   afternoon: { cognitiveClarity: number; physicalEnergy: number; note?: string };
-  evening:   { cognitiveClarity: number; physicalEnergy: number; note?: string };
+  evening: { cognitiveClarity: number; physicalEnergy: number; note?: string };
   sleepHours?: number;
   anomalyNote?: string;
   isEstimate?: boolean;
@@ -3874,4 +3870,64 @@ export interface LanguageLabResult {
   exampleSentences: Array<{ original: string; gloss: string; translation: string }>;
   revivalPhilosophy: string;
   generatedAt: string;
+}
+
+// ============================================================================
+// Reality Tunnel Flexibility Wizard Types
+// ============================================================================
+
+export interface RealityTunnelDraft {
+  // Step 1 — Tunnel Identification
+  belief: string;
+  tunnelName: string;
+  certaintyBefore: number;
+  beliefDuration: 'weeks' | 'months' | 'years' | 'always' | '';
+  wrongFeeling: 'relieving' | 'terrifying' | 'confusing' | 'freeing' | 'impossible' | '';
+  // Step 2 — Archaeology
+  beliefOriginWhen: string;
+  beliefOriginSource: string;
+  beliefOriginContext: string;
+  // Step 3 — Counter-Tunnel
+  counterExperience: string;
+  counterArgument: string;
+  counterTunnelName: string;
+  // Step 4 — Somatic Check
+  originalBodyArea: string;
+  originalSensations: string[];
+  originalIntensity: number;
+  counterBodyArea: string;
+  counterSensations: string[];
+  counterIntensity: number;
+  conservationFlag: 'none' | 'protective-tunnel' | 'both-distressed';
+  // Step 5 — Flexibility Reflection
+  surpriseReflection: string;
+  relationshipShift: 'same' | 'lighter' | 'curious' | 'unsettled' | 'committed' | '';
+  certaintyAfter: number;
+  // AI outputs
+  originSynthesis: { reflection: string; acquisitionSummary: string; transitionPrompt: string; } | null;
+  counterModel: { strengthenedCounterModel: string; additionalPerspectives: string[]; flexibilityObservation: string; } | null;
+  integration: {
+    beliefHonoring: string;
+    flexibilityHonoring: string;
+    processReflection: string;
+    weeklyPractice: string;
+    flexibilityInsight: string;
+    routing: { beliefDomain: string; originDepth: string; somaticSignificance: string; };
+  } | null;
+}
+
+export interface RealityTunnelSession {
+  id: string;
+  date: string;
+  userId?: string;
+  tunnelName: string;
+  counterTunnelName: string;
+  belief: string;
+  certaintyBefore: number;
+  certaintyAfter: number;
+  relationshipShift: string;
+  conservationFlag: 'none' | 'protective-tunnel' | 'both-distressed';
+  weeklyPractice: string;
+  flexibilityInsight: string;
+  routing: { beliefDomain: string; originDepth: string; somaticSignificance: string; };
 }
