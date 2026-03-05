@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Loader2, Save, Users } from 'lucide-react';
 import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
+import { generateOpenRouterResponse, buildMessagesWithSystem } from '../../services/openRouterService';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -83,27 +84,13 @@ export default function RelationalPatternTracker({ isOpen, onClose }: Props) {
         setError(null);
 
         try {
-            const response = await fetch('/api/openrouter-proxy', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    model: 'x-ai/grok-4.1-fast',
-                    messages: [
-                        { role: 'system', content: SYSTEM_PROMPT },
-                        ...updatedMessages.map(msg => ({ role: msg.role, content: msg.content })),
-                    ],
-                    temperature: 0.7,
-                    max_tokens: 1000,
-                }),
+            const orMessages = buildMessagesWithSystem(SYSTEM_PROMPT, updatedMessages);
+            const result = await generateOpenRouterResponse(orMessages, undefined, {
+                model: 'x-ai/grok-4.1-fast',
+                maxTokens: 1000,
+                temperature: 0.7,
             });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData?.error?.message || `API error: ${response.status}`);
-            }
-
-            const data = await response.json();
-            const assistantMessage = data.choices?.[0]?.message?.content;
+            const assistantMessage = result.content;
             if (!assistantMessage) throw new Error('Empty response from API');
 
             setMessages([...updatedMessages, { role: 'assistant', content: assistantMessage }]);
