@@ -1,3 +1,12 @@
+## 2026-03-05 — CBM Scenario Bank Expansion (1 commit)
+
+### Added
+- **`data/cbmScenarios.ts`** — Expanded Interpretation Lens scenario library from 16 to 83 total scenarios. Organized into: Expansion Set A (005-008, 16 new), Set B (009-012, 16 new), Set C (013-016, 15 new), Set D (017-020, 15 new) across all AQAL quadrants, plus 5 high-ambiguity Difficulty 2 scenarios for advanced assessment. All scenarios include threat/neutral/growth interpretation completions. Quadrant distribution: UL 21, UR 21, LL 21, LR 20. D2 items flagged `onboardingEligible: false` for reserved advanced use.
+
+### Verified
+- Build: ✅ passed (14.96s). Type-check: ✅ no new errors (pre-existing forum/supabase exemptions).
+- Pushed to `chore/codebase-cleanup` branch.
+
 ## 2026-03-05 — InterpretationLensWizard Infinite Loading Fix (1 commit)
 
 ### Fixed
