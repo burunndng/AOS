@@ -256,17 +256,57 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
     });
   }, [setDraft]);
 
+  // Load draft from props on mount
+  useEffect(() => {
+    if (session) {
+      // Basic heuristic to see if this is a Session or a DraftState
+      if (session.implicitBeliefs && session.implicitBeliefs.length > 0) {
+        // Map session back to draft (partial mapping for resumption)
+        const b = session.implicitBeliefs[0];
+        const ci = session.contradictionInsights?.[0];
+        setD(prev => ({
+          ...prev,
+          situation: session.sessionNotes || '',
+          belief: b.belief || '',
+          bodyLocation: b.bodyLocation || '',
+          baselineIntensity: b.emotionalCharge || 7,
+          contradiction: ci?.anchors?.[0] || '',
+          newTruth: ci?.newTruths?.[0] || '',
+          currentIntensity: session.juxtapositionCycles?.[0]?.intensity?.postIntensity || 7,
+          juxtapositionNotes: session.juxtapositionCycles?.[0]?.notes || '',
+        }));
+      } else if (session.situation || session.belief) {
+        // Direct draft object
+        setD(prev => ({ ...prev, ...session }));
+      }
+    }
+  }, [session]);
+
   if (!isOpen) return null;
 
   // ─── AI Call 1: Belief Analysis (Step 1 → 2) ─────────────────────────────
   const runBeliefAnalysis = async () => {
     setAiLoading(true); setAiError(null);
     try {
-      const prompt = `${SYSTEM_PROMPT}\n\nSituation: "${d.situation}"\nBody Location: ${d.bodyLocation}\nBelief: "${d.belief}"\n\nWrite a warm, deeply attuned reflection on this belief. Validate how it might have once been protective, but gently invite the possibility that the nervous system is updating. Provide a core theme and a gentle challenge.\n\nReturn JSON: reflection (80-250 chars), coreTheme (20-60 chars), gentleChallenge (40-150 chars, ending in a question).`;
+      const prompt = `${SYSTEM_PROMPT}
+
+Situation: "${d.situation}"
+Body Location: ${d.bodyLocation}
+Belief: "${d.belief}"
+
+Write a warm, deeply attuned reflection on this belief. Validate how it might have once been protective, but gently invite the possibility that the nervous system is updating. Provide a core theme and a gentle challenge.
+
+Return JSON in this format:
+{
+  "reflection": "string (80-250 chars)",
+  "coreTheme": "string (20-60 chars)",
+  "gentleChallenge": "string (40-150 chars, ending in a question)"
+}`;
       const result = await callGrokThenAIJson('MemoryRecon.BeliefAnalysis', prompt, undefined, beliefAnalysisSchema);
       upd({ beliefAnalysis: result });
       setStep(2);
-    } catch {
+    } catch (err) {
+      console.warn('[MemoryRecon] Belief analysis fallback:', err);
       upd({
         beliefAnalysis: {
           reflection: `This belief — "${d.belief}" — lives in your ${d.bodyLocation || 'body'}. It likely formed to protect you, but we can now test if it's still entirely true.`,
@@ -285,10 +325,22 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
     setAiLoading(true); setAiError(null);
     const isStuck = userStuck || d.contradiction === 'USER_STUCK';
     try {
-      const prompt = `${SYSTEM_PROMPT}\n\nBelief: "${d.belief}".\nContradiction: "${d.contradiction}".\nNew Truth: "${d.newTruth}".\n${isStuck
-        ? `The person cannot find a contradiction. Provide a gentle, universal example of how this belief might have natural exceptions in human experience, and offer a plausible "New Truth" that creates space.`
-        : `Strengthen the felt sense of this contradiction. Emphasize how this lived experience disconfirms the old belief.`
-        }\n\nReturn JSON: amplifiedTruth (80-250 chars), somaticCue (a grounding cue, 40-100 chars), flexibilityObservation (40-150 chars reflection).`;
+      const prompt = `${SYSTEM_PROMPT}
+
+Belief: "${d.belief}".
+Contradiction: "${d.contradiction}".
+New Truth: "${d.newTruth}".
+${isStuck
+          ? `The person cannot find a contradiction. Provide a gentle, universal example of how this belief might have natural exceptions in human experience, and offer a plausible "New Truth" that creates space.`
+          : `Strengthen the felt sense of this contradiction. Emphasize how this lived experience disconfirms the old belief.`
+        }
+
+Return JSON in this format:
+{
+  "amplifiedTruth": "string (80-250 chars)",
+  "somaticCue": "string (grounding cue, 40-100 chars)",
+  "flexibilityObservation": "string (40-150 chars reflection)"
+}`;
 
       const result = await callGrokThenAIJson('MemoryRecon.Contradiction', prompt, undefined, contradictionStrengtheningSchema);
       upd({
@@ -297,7 +349,8 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
         newTruth: isStuck ? result.amplifiedTruth : d.newTruth
       });
       setStep(3);
-    } catch {
+    } catch (err) {
+      console.warn('[MemoryRecon] Contradiction strengthening fallback:', err);
       upd({
         contradictionStrengthened: {
           amplifiedTruth: isStuck ? "Small moments of exception exist, even if they are hard to see right now." : d.newTruth,
@@ -315,11 +368,32 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
   const runSynthesis = async () => {
     setAiLoading(true); setAiError(null);
     try {
-      const prompt = `${SYSTEM_PROMPT}\n\nOld Belief: "${d.belief}" (Intensity: ${d.baselineIntensity}/10)\nNew Truth: "${d.newTruth}"\nJuxtaposition Experience: "${d.juxtapositionNotes}"\nPost-Intensity: ${d.currentIntensity}/10\nSurprise Reflection: "${d.surpriseReflection}"\n\nSynthesize this memory reconsolidation cycle. The intensity shifted from ${d.baselineIntensity} to ${d.currentIntensity}. Write a shift analysis, an insight about the contradiction, and a weekly somatic practice to anchor the new truth.\n\nReturn JSON matching the schema.`;
+      const prompt = `${SYSTEM_PROMPT}
+
+Old Belief: "${d.belief}" (Intensity: ${d.baselineIntensity}/10)
+New Truth: "${d.newTruth}"
+Juxtaposition Experience: "${d.juxtapositionNotes}"
+Post-Intensity: ${d.currentIntensity}/10
+Surprise Reflection: "${d.surpriseReflection}"
+
+Synthesize this memory reconsolidation cycle. The intensity shifted from ${d.baselineIntensity} to ${d.currentIntensity}. Write a shift analysis, an insight about the contradiction, and a weekly somatic practice to anchor the new truth.
+
+Return JSON in this format:
+{
+  "shiftAnalysis": "string",
+  "contradictionInsight": "string",
+  "processReflection": "string",
+  "weeklyPractice": "string",
+  "routing": {
+    "domain": "shadow | self-identity | high-intensity",
+    "intensity": "low | moderate | high-intensity"
+  }
+}`;
       const result = await callGrokThenAIJson('MemoryRecon.Synthesis', prompt, undefined, reconsolidationSynthesisSchema);
       upd({ synthesis: result });
       setStep(5);
-    } catch {
+    } catch (err) {
+      console.warn('[MemoryRecon] Synthesis fallback:', err);
       upd({
         synthesis: {
           shiftAnalysis: `Your nervous system shifted the intensity from ${d.baselineIntensity} to ${d.currentIntensity}. This marks the opening of the memory window.`,
@@ -382,9 +456,14 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
     };
 
     try {
-      await onSave(sessionPayload);
+      if (onSave) {
+        await onSave(sessionPayload);
+      } else {
+        console.error('[MemoryRecon] onSave prop is missing');
+      }
     } catch (e) {
-      console.error(e);
+      console.error('[MemoryRecon] Save error:', e);
+      setAiError('Failed to save session. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -403,7 +482,7 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
       <div className="space-y-5">
         <FieldTextarea
           label="Describe the situation or pattern"
-          value={d.situation}
+          value={d.situation || ''}
           onChange={v => upd({ situation: v })}
           placeholder="e.g. When someone criticizes my work, I completely shut down and feel small..."
           rows={4}

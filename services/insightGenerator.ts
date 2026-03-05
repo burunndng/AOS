@@ -68,7 +68,8 @@ interface InsightGenerationInput {
   | 'Chronobiology Protocol'
   | 'Relational Blueprint'
   | 'Polyvagal Trainer'
-  | 'Reality Tunnel';
+  | 'Reality Tunnel'
+  | 'cbm-interpretation-lens';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
