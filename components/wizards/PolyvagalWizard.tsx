@@ -141,8 +141,10 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       } else {
         setStep('VENTRAL_ANCHOR');
       }
+    } else {
+      // User not yet regulated — return to intervention selection to try another
+      setStep('INTERVENTION_SELECT');
     }
-    // If not regulated: stay on REGULATION_CHECK — "save & pause" shown
   }, [traversalLevel]);
 
   const onSaveAndPause = useCallback(async () => {
