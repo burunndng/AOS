@@ -3936,3 +3936,98 @@ export interface RealityTunnelSession {
   flexibilityInsight: string;
   routing: { beliefDomain: string; originDepth: string; somaticSignificance: string; };
 }
+
+// ============================================================================
+// CBM-I Wizard Types (Interpretation Lens)
+// ============================================================================
+
+export type Quadrant = 'UL' | 'UR' | 'LL' | 'LR';
+
+export interface CbmBankScenario {
+  id: string;
+  quadrant: Quadrant;
+  difficulty: 1 | 2 | 3;
+  domain: string;
+  scenarioText: string;
+  completions: {
+    threat: string;
+    neutral: string;
+    growth: string;
+  };
+  onboardingEligible?: boolean;
+}
+
+export interface BiasFingerprint {
+  domains: {
+    UL: { threatPct: number; neutralPct: number; growthPct: number };
+    UR: { threatPct: number; neutralPct: number; growthPct: number };
+    LL: { threatPct: number; neutralPct: number; growthPct: number };
+    LR: { threatPct: number; neutralPct: number; growthPct: number };
+  };
+  highBiasDomains: Quadrant[];
+  baselineResponseTimeMs: number;
+  createdAt: string;
+  version: number;
+}
+
+export interface CbmProfile {
+  id: string;
+  userId: string;
+  biasFingerprint: BiasFingerprint;
+  currentPhase: 1 | 2;
+  sessionCount: number;
+  lastSessionAt: string | null;
+  streak: number;
+  seenScenarioIds: string[];
+}
+
+export interface TrialMetrics {
+  scenarioId: string;
+  quadrant: Quadrant;
+  selectedType: 'threat' | 'neutral' | 'growth';
+  responseTimeMs: number;
+  timestamp: number;
+}
+
+export interface QuadrantScores {
+  UL: { flexScore: number; trialCount: number };
+  UR: { flexScore: number; trialCount: number };
+  LL: { flexScore: number; trialCount: number };
+  LR: { flexScore: number; trialCount: number };
+}
+
+export interface CbmSession {
+  id: string;
+  userId: string;
+  sessionNumber: number;
+  phase: 1 | 2;
+  trials: TrialMetrics[];
+  accuracyScore: number;
+  quadrantScores: QuadrantScores;
+  reflectionText?: string;
+  createdAt: string;
+}
+
+export interface WeeklyReviewData {
+  sessionsCompleted: number;
+  meanFlexibilityScore: number;
+  flexibilityTrend: 'up' | 'stable' | 'down';
+  quadrantScores: {
+    UL: { mean: number; trend: 'up' | 'stable' | 'down' };
+    UR: { mean: number; trend: 'up' | 'stable' | 'down' };
+    LL: { mean: number; trend: 'up' | 'stable' | 'down' };
+    LR: { mean: number; trend: 'up' | 'stable' | 'down' };
+  };
+  hardestScenario: { text: string; quadrant: Quadrant };
+  reflectionTexts: string[];
+  weekNumber: number;
+}
+
+export interface CbmWeeklyReviewAI {
+  trendSummary: string;
+  hardestScenarioReflection: string;
+  microExperiment: string;
+  dominantQuadrant: Quadrant;
+  growingEdge: string;
+}
+
