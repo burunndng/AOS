@@ -307,3 +307,8 @@ Reuse when: Any Tailwind utility that varies by condition or prop — always use
 What: The Intelligence Hub classifies insights by modality (Body/Mind/Shadow/Spirit) using `isBodyModality()`, `isMindModality()`, etc. in `priorInsightContext.ts`. New wizards must add their keyword to the appropriate modality function, or cross-modal synthesis won't recognize insights from that wizard. Checked during code review; no compile-time error.
 Where: `services/priorInsightContext.ts` lines 57-71 (isBodyModality checks for keywords like 'Bioenergetics', 'Somatic', etc.). Wizard type checked against `mindToolType` field in IntegratedInsight.
 Reuse when: Registering a new insight-generating wizard — always add two places: `WIZARD_INSIGHT_POLICY` (constants.ts) + `InsightGenerationInput.wizardType` (insightGenerator.ts) + keyword in priorInsightContext.ts isModality() function (third place, easy to forget).
+
+### <a id="async-effect-early-return"></a>Async useEffect early returns must dispatch cleanup state — 2026-03-05
+What: When an async effect early-returns before cleanup dispatches (e.g., `if (!user) return;`), state gets stuck. Component shows infinite loading spinner if the cleanup dispatch is in a finally block. Pattern: always dispatch cleanup state before early return.
+Where: `components/wizards/InterpretationLensWizard.tsx` lines 150-168. Bug: `if (!user) return;` skipped `SET_LOADING(false)` in finally block. Fix: `if (!user) { dispatch({type: 'SET_LOADING', isLoading: false}); return; }`.
+Reuse when: Writing async initialization effects with conditional auth/data checks. Structure: try { if (!condition) { dispatch(cleanup); return; } load data; } catch { error handling; } finally { dispatch(cleanup); } — ensures cleanup always runs.

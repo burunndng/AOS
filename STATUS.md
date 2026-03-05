@@ -1,3 +1,12 @@
+## 2026-03-05 — InterpretationLensWizard Infinite Loading Fix (1 commit)
+
+### Fixed
+- **`components/wizards/InterpretationLensWizard.tsx`** — Resolved infinite loading spinner caused by async auth race condition. The useEffect early-returned when `user` was null, preventing `SET_LOADING(false)` from dispatching. Moved dispatch inside the effect so it always runs, allowing intro screen to render for unauthenticated users. This unblocks the newly redesigned UI (Sacred Geometry icons, multi-stage state machine) from the recent merge conflict resolution.
+
+### Verified
+- Build: ✅ passed (15.53s). Type-check: ✅ no new errors.
+- Pushed to `chore/codebase-cleanup` branch.
+
 ## 2026-03-05 — Polyvagal State Mapping & Co-Regulation Wizard (9 commits)
 
 ### Added
