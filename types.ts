@@ -868,6 +868,41 @@ export interface SomaticDraft {
   pacing: SomaticPacing;
 }
 
+// --- Polyvagal Wizard ---
+export type PolyvagalStateValue = 'ventral' | 'sympathetic' | 'dorsal' | 'unknown';
+
+export interface PolyvagalStateAssessment {
+  bodyScore: number;         // 0-1: how much "shutdown" is felt
+  mobilizationScore: number; // 0-1: how much "activation/urgency" is felt
+  derivedState: PolyvagalStateValue;
+  selfReport: string;        // user's own words
+  timestamp: string;
+}
+
+export interface PolyvagalSession {
+  id: string;
+  userId?: string;
+  createdAt: string;
+  assessment: PolyvagalStateAssessment;
+  interventionId: string | null;
+  interventionCompleted: boolean;
+  ventralAnchor: string;
+  sessionNotes: string;
+  regulatedAt: string | null;   // ISO timestamp if reached ventral
+  handoffWizard: string | null; // wizard slug to route to on exit
+}
+
+export interface PolyvagalDraft {
+  state: PolyvagalStateValue;
+  bodyScore: number;
+  mobilizationScore: number;
+  selfReport: string;
+  interventionId: string | null;
+  interventionCompleted: boolean;
+  ventralAnchor: string;
+  sessionNotes: string;
+}
+
 // Kegan Developmental Stage Assessment Types
 export type KeganStage =
   | 'The Socialized Mind'
@@ -2215,6 +2250,7 @@ export type AllSessionTypes =
   | BigMindSession
   | BiasFinderSession
   | SomaticPracticeSession
+  | PolyvagalSession
   | JhanaSession
   | IntegralBodyArchitectSession
   | MemoryReconsolidationSession
