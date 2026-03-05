@@ -57,6 +57,7 @@ export const WIZARD_INSIGHT_POLICY = {
     '4-Quadrant Catalyst',
     'Chronobiology Protocol',
     'Relational Blueprint',
+    'Daily Integration Check-in',
     'Psychedelic Journey',
     'Polyvagal Trainer',
     'Reality Tunnel',
