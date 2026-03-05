@@ -20,12 +20,16 @@ export const wizardSessionService = {
    */
   async saveSession(session: WizardSessionDTO): Promise<boolean> {
     try {
+      // Sanitize content: JSON round-trip strips `undefined` values which Supabase rejects with 400
+      const sanitizedContent = JSON.parse(JSON.stringify(session.content ?? {}));
+      const sanitizedInsights = JSON.parse(JSON.stringify(session.insights ?? []));
+
       const dbRow: Database['public']['Tables']['wizard_sessions']['Insert'] = {
         user_id: session.user_id,
         session_id: session.session_id,
         type: session.type,
-        content: session.content,
-        insights: (session.insights || []) as any,
+        content: sanitizedContent,
+        insights: sanitizedInsights as any,
         created_at: session.created_at || new Date().toISOString(),
         completed_at: session.completed_at || new Date().toISOString(),
         updated_at: new Date().toISOString()
@@ -34,7 +38,7 @@ export const wizardSessionService = {
       // Use upsert with onConflict for idempotent behavior on network retries
       const { error } = await (supabase
         .from('wizard_sessions') as any)
-        .upsert([dbRow as any], { onConflict: 'session_id' });
+        .upsert([dbRow as any], { onConflict: 'session_id', ignoreDuplicates: false });
 
       if (error) {
         console.error('[wizardSessionService] Error saving session:', error);
