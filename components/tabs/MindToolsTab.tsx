@@ -334,6 +334,34 @@ export default function MindToolsTab({
             color="emerald"
             onStart={() => setActiveWizard('cbm-interpretation-lens')}
           />
+          <ToolCard
+            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+            title="Bias Detective"
+            description="Diagnose which cognitive biases shaped a recent decision through AI-guided Socratic inquiry."
+            color="amber"
+            onStart={() => setActiveWizard('bias')}
+          />
+          <ToolCard
+            icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 20 })}
+            title="Examining Core Belief"
+            description="Deep dive into limiting beliefs using CBT and Stoic inquiry to gain agency over your narratives."
+            color="amber"
+            onStart={() => setActiveWizard('examining-core-belief')}
+          />
+          <ToolCard
+            icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
+            title="AXIS"
+            description="Synthesize insight across all four AQAL quadrants and map how understanding moves into action."
+            color="teal"
+            onStart={() => setActiveWizard('axis')}
+          />
+          <ToolCard
+            icon={React.createElement(getIconComponent('HyperTesseract') || 'div', { size: 20 })}
+            title="Four Quadrant Catalyst"
+            description="Explore how a challenge or goal manifests across interior/exterior and individual/collective dimensions."
+            color="purple"
+            onStart={() => setActiveWizard('4-quadrant-catalyst')}
+          />
           <button
             onClick={() => setShowCrisisTools(true)}
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
