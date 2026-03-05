@@ -164,21 +164,19 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     const scenario = state.scenarios[state.currentScenarioIndex];
     const responseTime = Date.now() - state.startTime;
     
-    dispatch({
-      type: 'RECORD_TRIAL',
-      trial: {
-        scenarioId: scenario.id,
-        quadrant: scenario.quadrant,
-        selectedType: type,
-        responseTimeMs: responseTime,
-        timestamp: Date.now()
-      }
-    });
+    const newTrial = {
+      scenarioId: scenario.id,
+      quadrant: scenario.quadrant,
+      selectedType: type,
+      responseTimeMs: responseTime,
+      timestamp: Date.now(),
+    };
+    dispatch({ type: 'RECORD_TRIAL', trial: newTrial });
 
     if (state.status === 'ONBOARDING') {
       if (state.currentScenarioIndex === state.scenarios.length - 1) {
         dispatch({ type: 'SET_LOADING', isLoading: true });
-        const finalTrials = [...state.trials, { scenarioId: scenario.id, quadrant: scenario.quadrant, selectedType: type, responseTimeMs: responseTime, timestamp: Date.now() }];
+        const finalTrials = [...state.trials, newTrial];
         
         const fp: BiasFingerprint = {
           domains: {
