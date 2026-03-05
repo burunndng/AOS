@@ -1,10 +1,12 @@
 /**
  * AXIS Live Session - Socratic chatbot facilitation
  * Full session context injected from framing + preparation data.
+ *
+ * Design: stone-950 base · Violet secondary
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Loader, AlertCircle, ChevronLeft, ChevronDown } from 'lucide-react';
+import { Send, Loader2, AlertCircle, ChevronLeft, ChevronDown, Crosshair } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types';
 
 const MIN_EXCHANGES_TO_END = 3;
@@ -103,7 +105,7 @@ function buildSystemPrompt(
     const up = previousSynthesis.userPatterns;
     const sf = previousSynthesis.sessionFindings;
     const an = previousSynthesis.analystNotes;
-    
+
     priorSection = [
       `**Prior Session Continuity Brief:**`,
       up?.coreDynamic && `Core dynamic: ${up.coreDynamic}`,
@@ -305,10 +307,10 @@ Be concise. Ask one question at a time. No preambles or pleasantries.
 
 Acknowledge their goal in one sentence, then ask your first question.`
     : buildSystemPrompt(
-        anchor, intention, successCriteria, activityType,
-        previousSynthesis, preparationHistory, contextData,
-        sessionCount, lastSessionDate
-      );
+      anchor, intention, successCriteria, activityType,
+      previousSynthesis, preparationHistory, contextData,
+      sessionCount, lastSessionDate
+    );
 
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
@@ -390,12 +392,12 @@ Acknowledge their goal in one sentence, then ask your first question.`
   const currentModelLabel = MODELS.find(m => m.id === selectedModel)?.label ?? selectedModel.split('/').pop() ?? '';
 
   return (
-    <div className="flex flex-col h-full max-w-3xl mx-auto">
+    <div className="flex flex-col -my-8 -mx-5" style={{ height: 'calc(100vh - 64px)' }}>
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-700/50 mb-4">
+      <div className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 text-slate-400 hover:text-slate-200 transition-colors text-sm group"
+          className="flex items-center gap-1.5 text-stone-400 hover:text-stone-200 transition-all text-sm group"
         >
           <ChevronLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />
           Back
@@ -403,7 +405,7 @@ Acknowledge their goal in one sentence, then ask your first question.`
 
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs text-slate-400 uppercase tracking-wider font-medium">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">
             Live Session
           </span>
         </div>
@@ -411,29 +413,28 @@ Acknowledge their goal in one sentence, then ask your first question.`
         {/* Model selector — dropdown before first message, badge after */}
         <div className="relative" ref={modelMenuRef}>
           {modelLocked ? (
-            <span className="text-xs text-slate-600 border border-slate-700 rounded px-1.5 py-0.5">
+            <span className="text-xs text-stone-600 border border-stone-800 rounded-lg px-2 py-1">
               {currentModelLabel}
             </span>
           ) : (
             <button
               onClick={() => setModelMenuOpen(o => !o)}
-              className="flex items-center gap-1 text-xs text-slate-400 border border-slate-700 hover:border-slate-500 rounded px-1.5 py-0.5 transition-colors"
+              className="flex items-center gap-1 text-xs text-stone-400 border border-stone-700/50 hover:border-stone-600 rounded-lg px-2 py-1 transition-all"
             >
               {currentModelLabel}
               <ChevronDown size={10} />
             </button>
           )}
           {modelMenuOpen && !modelLocked && (
-            <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 min-w-[140px] overflow-hidden">
+            <div className="absolute right-0 top-full mt-1 bg-stone-900 border border-stone-700/50 rounded-xl shadow-xl z-10 min-w-[140px] overflow-hidden">
               {MODELS.map(m => (
                 <button
                   key={m.id}
                   onClick={() => { setSelectedModel(m.id); setModelMenuOpen(false); }}
-                  className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                    selectedModel === m.id
-                      ? 'bg-teal-800/60 text-teal-200'
-                      : 'text-slate-300 hover:bg-slate-700'
-                  }`}
+                  className={`w-full text-left px-3 py-2 text-xs transition-all ${selectedModel === m.id
+                      ? 'bg-amber-500/15 text-amber-300'
+                      : 'text-stone-300 hover:bg-stone-800'
+                    }`}
                 >
                   {m.label}
                 </button>
@@ -444,20 +445,25 @@ Acknowledge their goal in one sentence, then ask your first question.`
       </div>
 
       {/* Intention banner */}
-      <div className="mb-4 px-4 py-2.5 bg-slate-800/40 border border-slate-700/40 rounded-lg">
-        <p className="text-xs text-slate-500 uppercase tracking-wider mb-0.5">Intention</p>
-        <p className="text-sm text-slate-300 leading-snug">{cleanIntention}</p>
+      <div className="mx-5 mt-3 mb-3 px-4 py-2.5 bg-stone-900/40 border border-violet-500/15 rounded-xl">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-violet-400/60 mb-0.5">Intention</p>
+        <p className="text-sm text-stone-300 leading-snug">{cleanIntention}</p>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-0">
+      <div className="flex-1 overflow-y-auto px-5 space-y-3 min-h-0">
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[80%] px-4 py-2.5 rounded-xl text-sm leading-relaxed ${
-              msg.role === 'user'
-                ? 'bg-slate-600/50 text-slate-100 border border-slate-500/30'
-                : 'bg-slate-800/60 text-slate-200 border border-slate-700/40'
-            }`}>
+            <div className={`max-w-[80%] px-4 py-3 rounded-xl text-sm leading-relaxed ${msg.role === 'user'
+                ? 'bg-violet-950/30 text-stone-100 border border-violet-500/20'
+                : 'bg-stone-900/60 text-stone-200 border border-stone-700/30'
+              }`}>
+              {msg.role === 'assistant' && (
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <Crosshair size={10} className="text-violet-400/60" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-violet-400/50">AXIS</span>
+                </div>
+              )}
               {msg.content}
             </div>
           </div>
@@ -465,16 +471,16 @@ Acknowledge their goal in one sentence, then ask your first question.`
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-2.5 flex items-center gap-2">
-              <Loader className="w-3.5 h-3.5 animate-spin text-slate-500" />
-              <span className="text-xs text-slate-500">Thinking…</span>
+            <div className="bg-stone-900/60 border border-stone-700/30 rounded-xl px-4 py-3 flex items-center gap-2">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+              <span className="text-xs text-stone-500 italic">Analysing your response…</span>
             </div>
           </div>
         )}
 
         {error && (
           <div className="flex justify-center">
-            <div className="bg-red-900/20 border border-red-700/40 rounded-lg px-4 py-2 flex items-start gap-2 max-w-sm">
+            <div className="bg-red-950/30 border border-red-700/30 rounded-xl px-4 py-2 flex items-start gap-2 max-w-sm">
               <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
               <span className="text-xs text-red-300">{error}</span>
             </div>
@@ -485,7 +491,7 @@ Acknowledge their goal in one sentence, then ask your first question.`
       </div>
 
       {/* Input area */}
-      <div className="mt-4 border-t border-slate-700/50 pt-4 space-y-3">
+      <div className="px-5 border-t border-stone-800/60 pt-3 pb-4 bg-stone-950/80 space-y-3">
         <form onSubmit={handleSubmit} className="flex gap-2 items-end">
           <textarea
             value={input}
@@ -494,12 +500,12 @@ Acknowledge their goal in one sentence, then ask your first question.`
             placeholder="Share what's arising… (Enter to send, Shift+Enter for newline)"
             disabled={isLoading}
             rows={2}
-            className="flex-1 bg-slate-800/60 border border-slate-700/40 rounded-xl px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-500/50 disabled:opacity-50 resize-none leading-relaxed"
+            className="flex-1 bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 disabled:opacity-50 resize-none leading-relaxed transition-all"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="px-3 py-2.5 bg-slate-600 hover:bg-slate-500 text-white rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center self-end"
+            className="px-3 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center shadow-lg shadow-amber-900/20"
             aria-label="Send message"
           >
             <Send className="w-4 h-4" />
@@ -508,7 +514,7 @@ Acknowledge their goal in one sentence, then ask your first question.`
 
         <div className="flex items-center justify-between gap-3">
           {!canEnd && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-600">
               {exchangesRemaining} more {exchangesRemaining === 1 ? 'exchange' : 'exchanges'} to unlock End Session
             </p>
           )}
@@ -516,11 +522,10 @@ Acknowledge their goal in one sentence, then ask your first question.`
           <button
             onClick={() => onSessionEnd(messages)}
             disabled={!canEnd}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-              canEnd
-                ? 'bg-slate-700 hover:bg-slate-600 text-slate-100'
-                : 'bg-slate-800/40 text-slate-600 cursor-not-allowed'
-            }`}
+            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${canEnd
+                ? 'bg-stone-800/60 hover:bg-stone-700/60 text-stone-200 border border-stone-700/30 hover:border-stone-600'
+                : 'bg-stone-900/40 text-stone-600 cursor-not-allowed border border-stone-800/30'
+              }`}
           >
             End Session
           </button>
