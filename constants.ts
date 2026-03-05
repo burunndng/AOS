@@ -606,6 +606,7 @@ export const practices: PracticesData = {
       roi: 'HIGH',
       difficulty: 'Very Low',
       affectsSystem: ['perspective', 'awareness', 'metacognition'],
+      wizardKey: 'aqal',
       how: [
         'Feel your "I-space": your individual awareness, thoughts, and feelings right now.',
         'Feel your "We-space": your connection to others, shared understanding, and relationships (even imagined).',
@@ -620,6 +621,7 @@ export const practices: PracticesData = {
       why: 'Develops cognitive, moral, and interpersonal lines of development. Reduces egocentrism and allows for more compassionate and effective solutions to complex problems.',
       evidence: "Robert Kegan's stages of adult development, developmental psychology research.",
       timePerWeek: 0.5,
+      wizardKey: 'ps',
       roi: 'VERY HIGH',
       difficulty: 'Medium',
       affectsSystem: ['cognition', 'empathy', 'moral-development', 'interpersonal'],
