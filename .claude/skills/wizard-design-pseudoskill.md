@@ -8,7 +8,7 @@
 
 ## SYSTEM CONTEXT
 
-You are building **full-screen wizard flows** for a contemplative web application. All wizards share a unified design system and UX philosophy described below. Every wizard you build MUST follow this specification exactly — the visual style, the component patterns, the emotional pacing, and the pro-level UX patterns. The tech stack is **React + TypeScript + Tailwind CSS + Lucide icons**.
+You are building **full-screen wizard flows** for a contemplative web application. All wizards share a unified design system and UX philosophy described below. Every wizard you build MUST follow this specification exactly — the visual style, the component patterns, the emotional pacing, and the pro-level UX patterns. The tech stack is **React + TypeScript + Tailwind CSS + SacredGeometry icons**.
 
 ---
 
