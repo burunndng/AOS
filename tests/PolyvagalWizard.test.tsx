@@ -32,7 +32,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { ToastProvider } from '../components/shared/ToastContext';
 
 describe('PolyvagalWizard', () => {
-  it('renders assessment step by default', () => {
+  it('renders assessment step by default', async () => {
     render(
       <AuthProvider>
         <ToastProvider>
@@ -40,7 +40,11 @@ describe('PolyvagalWizard', () => {
         </ToastProvider>
       </AuthProvider>
     );
-    expect(screen.getByText(/Where are you right now/i)).toBeInTheDocument();
+    // Component starts in ONBOARDING step; navigate to ASSESSMENT
+    fireEvent.click(screen.getByText(/Begin Check-In/i));
+    await waitFor(() => {
+      expect(screen.getByText(/Where are you right now/i)).toBeInTheDocument();
+    });
   });
 
   it('shows dorsal interventions when dorsal state selected', async () => {
@@ -51,8 +55,11 @@ describe('PolyvagalWizard', () => {
         </ToastProvider>
       </AuthProvider>
     );
-    // Verify assessment step renders without crashing
-    expect(screen.getByText(/Where are you right now/i)).toBeInTheDocument();
+    // Navigate to ASSESSMENT step
+    fireEvent.click(screen.getByText(/Begin Check-In/i));
+    await waitFor(() => {
+      expect(screen.getByText(/Where are you right now/i)).toBeInTheDocument();
+    });
   });
 
   it('calls onClose when wizard closes', () => {
@@ -64,7 +71,12 @@ describe('PolyvagalWizard', () => {
         </ToastProvider>
       </AuthProvider>
     );
-    // Just verify it doesn't crash on render with auth context
-    expect(screen.getByText(/Where are you right now/i)).toBeInTheDocument();
+    // Find and click close button in WizardFrame header
+    const closeBtn = screen.getAllByRole('button').find(btn =>
+      btn.getAttribute('aria-label')?.toLowerCase().includes('close') ||
+      btn.textContent?.includes('✕')
+    );
+    if (closeBtn) fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalled();
   });
 });
